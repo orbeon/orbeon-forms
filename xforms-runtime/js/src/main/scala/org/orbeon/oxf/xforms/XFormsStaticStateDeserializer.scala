@@ -290,9 +290,6 @@ object XFormsStaticStateDeserializer {
           Map.empty // replaced later
         )
 
-    implicit val decodeAnnotatedTemplate : Decoder[AnnotatedTemplate] = deriveDecoder
-    implicit val decodeNamespace         : Decoder[dom.Namespace]     = deriveDecoder
-    implicit val decodeBasicCredentials  : Decoder[BasicCredentials]  = deriveDecoder
     implicit val decodeLHHAValue         : Decoder[LHHAValue]         = deriveDecoder
 
     implicit lazy val decodeElement: Decoder[dom.Element] = (c: HCursor) =>

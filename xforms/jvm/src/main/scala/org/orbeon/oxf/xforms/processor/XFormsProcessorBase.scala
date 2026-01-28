@@ -44,7 +44,7 @@ abstract class XFormsProcessorBase extends ProcessorImpl {
 
   selfProcessor =>
 
-  import XFormsProcessorBase._
+  import XFormsProcessorBase.*
 
   protected def produceOutput(
     pipelineContext    : PipelineContext,

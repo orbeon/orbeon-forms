@@ -189,7 +189,7 @@ object SimplePath {
       case s          => Some(s.stringValue)
     }
 
-    def attValueNonBlankOpt(attName: String) = /@(attName) match {
+    def attValueNonBlankOpt(attName: String): Option[String] = /@(attName) match {
       case LazyList() => None
       case s          => Some(s.stringValue) filter (_.nonAllBlank)
     }

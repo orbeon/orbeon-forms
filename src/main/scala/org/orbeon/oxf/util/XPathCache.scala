@@ -517,7 +517,8 @@ object XPathCache extends XPathCacheTrait {
       xpathString,
       namespaceMapping,
       variableToValueMap,
-      functionLibrary, baseURI,
+      functionLibrary,
+      baseURI,
       isAVT = false,
       locationData
     )

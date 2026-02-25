@@ -23,5 +23,8 @@ if ! compgen -G "$JAR_DIR/db-to-s3-attachment-migration-*-shrunk.jar" >/dev/null
   exit 1
 fi
 
-docker build -t "${IMAGE_NAME}:${TAG}" "$SCRIPT_DIR"
-docker push "${IMAGE_NAME}:${TAG}"
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t "${IMAGE_NAME}:${TAG}" \
+  --push \
+  "$SCRIPT_DIR"

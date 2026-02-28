@@ -488,7 +488,7 @@ private object FormRunnerFunctions {
     }
   }
 
-  class FRControlStringValue extends FunctionSupport with RuntimeDependentFunction {
+  class FRControlStringValue extends FunctionSupport with RuntimeDependentFunction with ControlValuePathMapSupport {
 
     override def iterate(context: XPathContext): SequenceIterator = {
 
@@ -504,6 +504,41 @@ private object FormRunnerFunctions {
         _.map(_.getStringValue).toList // https://github.com/orbeon/orbeon-forms/issues/6016
       }
     }
+  }
+
+  class FRControlTypedValue extends FunctionSupport with RuntimeDependentFunction with ControlValuePathMapSupport {
+
+    override def evaluateItem(context: XPathContext): Item = {
+
+      implicit val xpc: XPathContext           = context
+      implicit val xfc: XFormsFunction.Context = XFormsFunction.context
+
+      val resolvedItems =
+        FormRunner.resolveTargetRelativeToActionSourceOpt(
+          actionSourceAbsoluteId  = XFormsId.effectiveIdToAbsoluteId(XFormsFunction.context.sourceEffectiveId),
+          targetControlName       = stringArgument(0),
+          followIndexes           = booleanArgumentOpt(1) getOrElse false,
+          libraryOrSectionNameOpt = stringArgumentOpt(2).map(_.trimAllToEmpty).map(Right.apply)
+        ) getOrElse
+          Iterator.empty
+
+      val allItems =
+        resolvedItems map { item =>
+          try {
+            // `TypedNodeWrapper.getTypedValue` *should* return a single value or throw
+            Option(item.getTypedValue.next()) getOrElse EmptySequence.getInstance
+          } catch {
+            case _: TypedValueException => EmptySequence.getInstance
+          }
+        }
+
+      ArrayFunctions.createValue(allItems.to(Vector))
+    }
+  }
+
+  trait ControlValuePathMapSupport {
+
+    self: FunctionSupport =>
 
     override def addToPathMap(
       pathMap       : PathMap,
@@ -565,36 +600,6 @@ private object FormRunnerFunctions {
       null
     } // addToPathMap
   }// class FRControlStringValue
-
-  class FRControlTypedValue extends FunctionSupport with RuntimeDependentFunction {
-
-    override def evaluateItem(context: XPathContext): Item = {
-
-      implicit val xpc: XPathContext           = context
-      implicit val xfc: XFormsFunction.Context = XFormsFunction.context
-
-      val resolvedItems =
-        FormRunner.resolveTargetRelativeToActionSourceOpt(
-          actionSourceAbsoluteId  = XFormsId.effectiveIdToAbsoluteId(XFormsFunction.context.sourceEffectiveId),
-          targetControlName       = stringArgument(0),
-          followIndexes           = booleanArgumentOpt(1) getOrElse false,
-          libraryOrSectionNameOpt = stringArgumentOpt(2).map(_.trimAllToEmpty).map(Right.apply)
-        ) getOrElse
-          Iterator.empty
-
-      val allItems =
-        resolvedItems map { item =>
-          try {
-            // `TypedNodeWrapper.getTypedValue` *should* return a single value or throw
-            Option(item.getTypedValue.next()) getOrElse EmptySequence.getInstance
-          } catch {
-            case _: TypedValueException => EmptySequence.getInstance
-          }
-        }
-
-      ArrayFunctions.createValue(allItems.to(Vector))
-    }
-  }
 
   // For instance, `fr:component-param-value('decimal-separator')`
   //

@@ -94,9 +94,9 @@ object Date {
 
               updateStateAndSendValueToServer(readValue)
 
-              // Always update visible value with XForms value:
+              // Always update the visible value with XForms value:
               //
-              // - relying on just value change event from server is not enough
+              // - relying on just value change event from the server is not enough
               // - value change is not dispatched if the server value hasn't changed
               // - if the visible changed, but XForms hasn't, we still need to show XForms value
               // - see: https://github.com/orbeon/orbeon-forms/issues/1026
@@ -109,7 +109,6 @@ object Date {
               // We also call `updateVisibleValue()` immediately in `updateStateAndSendValueToServer()` if the
               // edit value hasn't changed.
               //
-  //            val formId = $(containerElem).parents("form").attr("id").get
               AjaxClient.allEventsProcessedF("date").foreach { _ =>
                 stateOpt.foreach(updateVisibleValue)
               }

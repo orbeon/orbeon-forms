@@ -2,8 +2,6 @@
 
 Build, run, and manage web forms on-premises or in the cloud.
 
-Last updated in April 2026.
-
 [![Latest release](https://img.shields.io/github/v/release/orbeon/orbeon-forms?label=latest%20release)](https://github.com/orbeon/orbeon-forms/releases)
 [![License](https://img.shields.io/github/license/orbeon/orbeon-forms)](LICENSE.txt)
 [![Stack Overflow](https://img.shields.io/badge/Stack%20Overflow-orbeon-F58025)](https://stackoverflow.com/questions/tagged/orbeon)

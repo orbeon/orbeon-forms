@@ -164,7 +164,7 @@ object Undo {
   def popRedoAction()(implicit ctx: FormBuilderDocContext): Option[UndoAction] =
     popAction(UndoOrRedo.Redo)
 
-  object JsonConverter {
+  private object JsonConverter {
 
     import scala.util.{Failure, Success, Try}
 

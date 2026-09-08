@@ -86,7 +86,8 @@ object XFormsAPI {
             oldValue           = oldValue,
             newValue           = value,
             isCalculate        = false,
-            collector          = (event: XFormsEvent) => Dispatch.dispatchEvent(event, EventCollector.Throw))(
+            collector          = (event: XFormsEvent) => Dispatch.dispatchEvent(event, EventCollector.Throw)
+          )(
             containingDocument = doc,
             logger             = indentedLoggerOpt.orNull
           )

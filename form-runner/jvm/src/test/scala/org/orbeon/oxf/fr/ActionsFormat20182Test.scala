@@ -51,8 +51,6 @@ class ActionsFormat20182Test
                 assert(value.isAllBlank)
               }
             }
-              }
-            }
           }
         }
       }

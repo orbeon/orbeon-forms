@@ -30,7 +30,7 @@ object FRComponentParamSupport {
   def componentParamValue(
     paramName            : QName,
     sourceComponentIdOpt : Option[String],
-    property             : String => Option[AtomicValue])(implicit
+    property             : (String, Boolean) => Option[AtomicValue])(implicit
     xfc                  : XFormsFunction.Context
   ): Option[AtomicValue] =
     ComponentParamSupport.findSourceComponent(sourceComponentIdOpt) flatMap { sourceComponent =>
@@ -49,7 +49,7 @@ object FRComponentParamSupport {
           partAnalysis  = sourceComponent.container.partAnalysis,
           directNameOpt = staticControl.commonBinding.directName,
           paramName     = paramName,
-          property      = property
+          property      = property(_, sourceComponentIdOpt.isDefined)
         )
 
       fromAttributes orElse fromMetadataAndProperties flatMap {

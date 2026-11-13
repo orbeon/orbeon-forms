@@ -14,6 +14,8 @@
 package org.orbeon.oxf.fr.process
 
 import cats.syntax.option.*
+import org.orbeon.io.UriUtils
+import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.FormRunnerCommon.frc
 import org.orbeon.oxf.fr.FormRunnerPersistence.*
@@ -249,6 +251,17 @@ trait FormRunnerActions
         case Some(false) => RelevanceHandling.Keep
         case Some(true)  => RelevanceHandling.Remove
         case None        => relevanceHandling
+      }
+
+    val isUrlOnly = contentToSend match {
+      case ContentToSend.Single(ContentToken.Rendered(_, true)) => true
+      case ContentToSend.Multipart(parts)                       => parts.exists { case ContentToken.Rendered(_, true) => true; case _ => false }
+      case _                                                    => false
+    }
+
+    if (isUrlOnly && Try(Option(CoreCrossPlatformSupport.externalContext.getRequest.getSession(true))).toOption.flatten.isEmpty)
+      return ActionResult.trySync {
+        throw new IllegalStateException("Session is required when sending `pdf-url` or `tiff-url`")
       }
 
     // Create rendered format if needed
@@ -536,6 +549,14 @@ trait FormRunnerActions
         case Some(pathToTmpFileWithKey) => pathToTmpFileWithKey
         case None =>
 
+          implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
+
+          val hasOrCanCreateSession =
+            Try(Option(externalContext.getRequest.getSession(true))).toOption.flatten.isDefined
+
+          if (! hasOrCanCreateSession)
+            XFormsAssetServerRoute.ensureRequestDynamicResources(externalContext.getRequest)
+
           val path =
             buildRenderedFormatPath(
               params          = params,
@@ -559,7 +580,25 @@ trait FormRunnerActions
                 create               = true
               ).get
 
-            response.rootElement.stringValue.trimAllToOpt foreach { pathToTmpFile =>
+            response.rootElement.stringValue.trimAllToOpt.foreach { pathToTmpFileOrDynamic =>
+
+              val pathToTmpFile =
+                if (! hasOrCanCreateSession) {
+                  val unwrapped =
+                    XFormsAssetServerRoute
+                      .findDynamicResource(pathToTmpFileOrDynamic)
+                      .map(_.uri.toString)
+                      .getOrElse(pathToTmpFileOrDynamic)
+
+                  val fileUri = URI.create(unwrapped)
+                  if (fileUri.getScheme == "file")
+                    FileItemSupport.deleteFileOnRequestEnd(java.nio.file.Path.of(UriUtils.removeQueryAndFragment(fileUri)).toFile)
+
+                  unwrapped
+                } else {
+                  pathToTmpFileOrDynamic
+                }
+
               setvalue(
                 ref   = node,
                 value = pathToTmpFile

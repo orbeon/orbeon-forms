@@ -123,6 +123,30 @@
         xf:setvalue(ref = "//after-controls-no-initial-value", value = "'my-after-controls'")
         then xf:setvalue(ref = "//after-controls-with-initial-value", value = "'my-after-controls'")
     </property>
+    <property as="xs:string" name="oxf.fr.detail.process.my-send-pdf.issue.6669" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+        send(
+          uri     = "/fr/service/custom/orbeon/echo",
+          content = "pdf",
+          method  = "post",
+          replace = "none"
+        )
+        then xf:setvalue(
+          ref   = "//after-controls-no-initial-value",
+          value = "xxf:doc-base64(string(xxf:instance('fr-urls-instance')/*[1]))"
+        )
+        then xf:setvalue(
+          ref   = "//after-controls-with-initial-value",
+          value = "string(xxf:instance('fr-urls-instance')/*[1])"
+        )
+    </property>
+    <property as="xs:string" name="oxf.fr.detail.process.my-send-pdf-url.issue.6669">
+        send(
+          uri     = "/fr/service/custom/orbeon/echo",
+          content = "pdf-url",
+          method  = "post",
+          replace = "instance"
+        )
+    </property>
 
     <!-- Async processes -->
     <property as="xs:string" name="oxf.fr.detail.process.my-async-success.issue.6669">

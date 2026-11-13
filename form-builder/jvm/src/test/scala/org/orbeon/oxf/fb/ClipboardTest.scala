@@ -14,10 +14,16 @@
 package org.orbeon.oxf.fb
 
 import org.orbeon.builder.rpc.FormBuilderRpcApiImpl
+import org.orbeon.dom.saxon.DocumentWrapper
+import org.orbeon.oxf.externalcontext.{ExternalContext, TestExternalContext}
 import org.orbeon.oxf.fb.FormBuilder.*
 import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.{AppForm, FormRunner, FormRunnerParams}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.pipeline.api.PipelineContext
+import org.orbeon.oxf.processor.ProcessorUtils
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineSupport, ResourceManagerSupport}
+import org.orbeon.oxf.util.XPath
+import org.orbeon.oxf.xml.TransformerUtils
 import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -240,6 +246,45 @@ class ClipboardTest
 
         assertContainerCutPaste(NestedGridId,         List(RepeatedControl111, RepeatedControl112), List("value111⊙1", "value111⊙2", "value112⊙1", "value112⊙2"))
         assertContainerCutPaste(NestedRepeatedGridId, List(RepeatedControl121, RepeatedControl122), List("value121⊙1", "value121⊙2", "value122⊙1", "value122⊙2"))
+      }
+    }
+
+    it("must not create a session when reading from clipboard or generating next ids") {
+      withActionAndFBDoc(SectionsRepeatsDoc) { implicit ctx =>
+
+        val pipelineContext         = PipelineContext.get
+        val previousExternalContext = pipelineContext.getAttribute(PipelineContext.EXTERNAL_CONTEXT)
+
+        val statelessExternalContext =
+          new TestExternalContext(
+            pipelineContext,
+            ProcessorUtils.createDocumentFromURL(PipelineSupport.DefaultRequestUrl, null)
+          ) {
+            override def getSession(create: Boolean): ExternalContext.Session =
+              if (create)
+                throw new IllegalStateException("Session creation is disabled for Form Runner service calls")
+              else
+                null
+          }
+
+        pipelineContext.setAttribute(PipelineContext.EXTERNAL_CONTEXT, statelessExternalContext)
+        try {
+          assert(ToolboxOps.readXcvFromClipboard.isEmpty)
+          assert(FormBuilder.nextIds("grid", count = 0).isEmpty)
+          assert(FormBuilder.nextTmpIds(count = 0).isEmpty)
+          assert(FormBuilder.nextIds("grid", count = 1).nonEmpty)
+
+          val mutableDoc =
+            new DocumentWrapper(
+              TransformerUtils.tinyTreeToOrbeonDom(ctx.formDefinitionRootElem.root),
+              null,
+              XPath.GlobalConfiguration
+            )
+
+          FormBuilderMigrationXPathApi.migrateGridsEnclosingElements(mutableDoc)
+        } finally {
+          pipelineContext.setAttribute(PipelineContext.EXTERNAL_CONTEXT, previousExternalContext)
+        }
       }
     }
   }

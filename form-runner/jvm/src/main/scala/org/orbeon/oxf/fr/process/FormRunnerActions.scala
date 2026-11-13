@@ -14,6 +14,8 @@
 package org.orbeon.oxf.fr.process
 
 import cats.syntax.option.*
+import org.orbeon.io.UriUtils
+import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.externalcontext.ExternalContext.EmbeddableParam
 import org.orbeon.oxf.fr.*
 import org.orbeon.oxf.fr.FormRunner.*
@@ -265,8 +267,9 @@ trait FormRunnerActions
     implicit val formRunnerParams: FormRunnerParams = FormRunnerParams()
     val FormRunnerParams(currentApp, currentForm, currentFormVersion, currentDocumentOpt, currentIsDraft, _) = formRunnerParams
 
-    implicit val xfcd       : XFormsContainingDocument = inScopeContainingDocument
-    implicit val propertySet: PropertySet              = CoreCrossPlatformSupport.properties
+    implicit val xfcd           : XFormsContainingDocument = inScopeContainingDocument
+    implicit val propertySet    : PropertySet              = CoreCrossPlatformSupport.properties
+    implicit val externalContext: ExternalContext          = CoreCrossPlatformSupport.externalContext
 
     val propertyPrefixOpt = paramByNameOrDefaultUseAvt(params, "property")
 
@@ -405,7 +408,26 @@ trait FormRunnerActions
     // If submitting binary (from the `xf:submission`'s point of view) find the URL
     // For rendered formats, if there are multiple of them, we fall under the multipart case
     def binaryContentUrlOpt =
-      multipartTmpFileUriOpt.orElse(renderedFormatTmpFileUris.headOption).map(_._1)
+      multipartTmpFileUriOpt
+        .map(_._1)
+        .orElse {
+          renderedFormatTmpFileUris.headOption.flatMap { case (uri, format) =>
+            val isUrlOnly = contentToSend match {
+              case ContentToSend.Single(ContentToken.Rendered(_, true)) => true
+              case _                                                    => false
+            }
+            if (isUrlOnly && uri.getScheme == "file") {
+              if (Try(Option(externalContext.getRequest.getSession(true))).toOption.flatten.isEmpty)
+                throw new IllegalStateException("Session is required when sending `pdf-url` or `tiff-url`")
+
+              XFormsAssetServerRoute.proxyURI(
+                urlString   = uri.toString,
+                contentType = RenderedFormat.SupportedRenderFormatsMediatypes(format).some
+              )
+            } else
+              uri.some
+          }
+        }
 
     // Add the `boundary` parameter to the mediatype if needed
     def multipartContentTypeOpt =
@@ -712,6 +734,14 @@ trait FormRunnerActions
         case Some(pathToTmpFileWithKey) => pathToTmpFileWithKey
         case None =>
 
+          implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
+
+          val hasOrCanCreateSession =
+            Try(Option(externalContext.getRequest.getSession(true))).toOption.flatten.isDefined
+
+          if (! hasOrCanCreateSession)
+            XFormsAssetServerRoute.ensureRequestDynamicResources(externalContext.getRequest)
+
           val pathQuery =
             buildRenderedFormatPathWithParams(
               params          = params,
@@ -735,7 +765,19 @@ trait FormRunnerActions
                 create               = true
               ).get
 
-            responseInstance.rootElement.stringValue.trimAllToOpt foreach { pathToTmpFile =>
+            responseInstance.rootElement.stringValue.trimAllToOpt.foreach { pathToTmpFileOrDynamic =>
+
+              val pathToTmpFile =
+                XFormsAssetServerRoute
+                  .findDynamicResource(pathToTmpFileOrDynamic)
+                  .map(_.uri.toString)
+                  .getOrElse(pathToTmpFileOrDynamic)
+
+              if (! hasOrCanCreateSession) {
+                val fileUri = URI.create(pathToTmpFile)
+                if (fileUri.getScheme == "file")
+                  FileItemSupport.deleteFileOnRequestEnd(java.nio.file.Path.of(UriUtils.removeQueryAndFragment(fileUri)).toFile)
+              }
               setvalue(
                 ref   = node,
                 value = pathToTmpFile

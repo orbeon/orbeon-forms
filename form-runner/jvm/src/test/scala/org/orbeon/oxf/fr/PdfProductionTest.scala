@@ -5,6 +5,7 @@ import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.text.PDFTextStripper
 import org.orbeon.io.IOUtils.useAndClose
 import org.orbeon.oxf.common.Version
+import org.orbeon.oxf.http.StatusCode
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -69,6 +70,27 @@ class PdfProductionTest
       withTestExternalContext { _ =>
         useAndClose(PDDocument.load(content.stream)) { pdd =>
           // The test that follows assumes there is only one page
+          assert(pdd.getNumberOfPages == 1)
+          // Look for 2 images: the logo and our WebP image
+          val imageCount = pdd.getPage(0).getResources.getXObjectNames.asScala.size
+          assert(imageCount == 2)
+        }
+      }
+    }
+
+    it("stateless PDF export service must contain WebP image attachment without a session") {
+      val (_, content, response) =
+        runFormRunnerReturnContent(
+          app        = "tests",
+          form       = "pdf-production",
+          mode       = "export",
+          documentId = "9eff349bfd95aab8d4d5e048bd25a815".some,
+          query      = List("export-format" -> "pdf"),
+          background = true
+        )
+      assert(response.statusCode == StatusCode.Ok)
+      withTestExternalContext { _ =>
+        useAndClose(PDDocument.load(content.stream)) { pdd =>
           assert(pdd.getNumberOfPages == 1)
           // Look for 2 images: the logo and our WebP image
           val imageCount = pdd.getPage(0).getResources.getXObjectNames.asScala.size

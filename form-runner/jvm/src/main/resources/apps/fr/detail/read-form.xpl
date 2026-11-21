@@ -20,7 +20,8 @@
         xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
         xmlns:oxf="http://www.orbeon.com/oxf/processors"
         xmlns:xi="http://www.w3.org/2001/XInclude"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
 
     <!-- Parameters (app, form, form version, document, and mode) -->
     <p:param type="input" name="instance"/>
@@ -37,6 +38,7 @@
         <p:input name="config">
             <config>
                 <include>/request/method</include>
+                <include>/request/request-path</include>
                 <include>/request/scheme</include>
                 <include>/request/server-name</include>
                 <include>/request/server-port</include>
@@ -57,6 +59,11 @@
 
                 <xsl:variable name="params"  select="/*"/>
                 <xsl:variable name="request" select="doc('input:request')/*" as="element(request)"/>
+
+                <!-- #8111: reject requests for unknown modes early -->
+                <xsl:if test="not(starts-with($request/request-path, '/fr/service/')) and not(frf:isSupportedDetailModeForAppForm($params/app, $params/form, $params/mode))">
+                    <xsl:sequence select="frf:sendError(404)"/>
+                </xsl:if>
 
                 <!-- If we know the document id AND no data was POSTed to us, tell the persistence API, use the document
                      id, otherwise pass the requested form version if there is one.

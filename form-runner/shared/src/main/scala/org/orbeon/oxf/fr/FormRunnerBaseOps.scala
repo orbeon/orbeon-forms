@@ -378,10 +378,23 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
   //@XPathFunction
   def isSupportedMode(modePublicNameString: String): Boolean =
     FormRunnerDetailMode.isSupportedNonDetailMode(modePublicNameString) ||
-      isSupportedDetailMode(modePublicNameString, excludeSecondaryModes = false)
+      isSupportedDetailMode(modePublicNameString, excludeSecondaryModes = false)(FormRunnerParams())
 
-  def isSupportedDetailMode(modePublicNameString: String, excludeSecondaryModes: Boolean): Boolean =
-    ModeType.modeFromPublicName(modePublicNameString, excludeSecondaryModes, customModes(FormRunnerParams())).isDefined
+  //@XPathFunction
+  def isSupportedDetailModeForAppForm(
+    app                  : String,
+    form                 : String,
+    modePublicNameString : String
+  ): Boolean =
+    isSupportedDetailMode(modePublicNameString, excludeSecondaryModes = false)(FormRunnerParams(AppForm(app, form), modePublicNameString))
+
+  def isSupportedDetailMode(
+    modePublicNameString : String,
+    excludeSecondaryModes: Boolean
+  )(implicit
+    p                    : FormRunnerParams
+  ): Boolean =
+    ModeType.modeFromPublicName(modePublicNameString, excludeSecondaryModes, customModes).isDefined
 
   // XSLT only
   //@XPathFunction

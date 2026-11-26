@@ -126,10 +126,113 @@
                        <part name="text" content-type="text/plain">Please find attached the form in PDF and XML format.</part>
                        <part name="form-xml" content-type="application/xml" content-disposition="attachment; filename=&quot;form.xml&quot;" src="input:form-xml"/>
                        <part name="form-pdf" content-type="application/pdf" content-disposition="attachment; filename=&quot;form.pdf&quot;" src="input:form-pdf"/>
-                       <part name="attachment-1" content-type="" content-disposition="attachment; filename=&quot;&quot;" src="input:attachment-1" fr:uri="file:/tmp/attachment-14.bin?mac=88028ff2c469006f772e72642927c3c1f5b83fefd2389a7ed82e616c618c7096"/>
-                       <part name="attachment-2" content-type="" content-disposition="attachment; filename=&quot;&quot;" src="input:attachment-2" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-10.bin"/>
-                       <part name="attachment-3" content-type="" content-disposition="attachment; filename=&quot;&quot;" src="input:attachment-3" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-11.bin"/>
+                       <part name="attachment-1" content-type="application/octet-stream" content-disposition="attachment; filename=&quot;attachment-14.bin&quot;" src="input:attachment-1" fr:uri="file:/tmp/attachment-14.bin?mac=88028ff2c469006f772e72642927c3c1f5b83fefd2389a7ed82e616c618c7096"/>
+                       <part name="attachment-2" content-type="application/octet-stream" content-disposition="attachment; filename=&quot;attachment-10.bin&quot;" src="input:attachment-2" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-10.bin"/>
+                       <part name="attachment-3" content-type="application/octet-stream" content-disposition="attachment; filename=&quot;attachment-11.bin&quot;" src="input:attachment-3" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-11.bin"/>
                    </body>
+                </message>
+            </messages>
+        </output>
+    </test>
+
+    <test description="#8135: Multiple-attachment holder with empty metadata attributes" name="oxf:pipeline">
+        <input name="config">
+            <p:config>
+                <p:param type="output" name="message"/>
+
+                <p:processor name="oxf:unsafe-xslt">
+                    <p:input  name="data"   href="form-with-email-controls.xhtml"/>
+                    <p:input  name="config" href="oxf:/apps/fr/email/email-migrate-form.xsl"/>
+                    <p:output name="data"   id="xhtml"/>
+                </p:processor>
+
+                <p:processor name="oxf:xinclude">
+                    <p:input name="config" href="oxf:/apps/fr/i18n/resources.xml"/>
+                    <p:output name="data" id="xincluded-resources"/>
+                </p:processor>
+
+                <p:processor name="oxf:unsafe-xslt">
+                    <p:input name="config" href="oxf:/apps/fr/email/email-form.xsl"/>
+                    <p:input name="parameters">
+                        <request>
+                            <app>acme</app>
+                            <form>email</form>
+                            <form-version>1</form-version>
+                            <document>123456890</document>
+                            <mode>email</mode>
+                        </request>
+                    </p:input>
+                    <p:input name="data">
+                        <form>
+                            <section-1>
+                                <control-1>info+toplevel@orbeon.com</control-1>
+                                <control-2/>
+                                <control-3/>
+                                <control-4>from+toplevel@orbeon.com</control-4>
+                                <control-12/>
+                                <control-13 filename="" mediatype="" size=""/>
+                                <control-14 filename="" mediatype="" size="">
+                                    <_ filename="contract.pdf" mediatype="application/pdf" size="440424">
+                                        /fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-14.bin
+                                    </_>
+                                </control-14>
+                            </section-1>
+                            <section-3>
+                                <control-1/>
+                                <control-8/>
+                                <control-9/>
+                                <control-10 filename="" mediatype="" size="">
+                                    <_ filename="first.pdf" mediatype="application/pdf" size="100">
+                                        /fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-10-1.bin
+                                    </_>
+                                    <_ filename="" mediatype="" size="">
+                                        /fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-10-2.bin
+                                    </_>
+                                </control-10>
+                                <control-11 filename="" mediatype="" size=""/>
+                            </section-3>
+                        </form>
+                    </p:input>
+                    <p:input name="xhtml" href="#xhtml"/>
+                    <p:input name="request">
+                        <request>
+                            <parameters>
+                                <parameter>
+                                    <name>fr-language</name>
+                                    <value>en</value>
+                                </parameter>
+                            </parameters>
+                        </request>
+                    </p:input>
+                    <p:input name="fr-resources" href="#xincluded-resources"/>
+                    <p:output name="data" ref="message"/>
+                </p:processor>
+            </p:config>
+        </input>
+        <output name="message">
+            <messages>
+                <message>
+                    <smtp-host/>
+                    <encryption/>
+                    <credentials>
+                        <username/>
+                        <password/>
+                    </credentials>
+                    <from>
+                        <email>from+toplevel@orbeon.com</email>
+                    </from>
+                    <to>
+                        <email>info+toplevel@orbeon.com</email>
+                    </to>
+                    <subject>Orbeon Forms Confirmation</subject>
+                    <body content-type="multipart/related">
+                        <part name="text" content-type="text/plain">Please find attached the form in PDF and XML format.</part>
+                        <part name="form-xml" content-type="application/xml" content-disposition="attachment; filename=&quot;form.xml&quot;" src="input:form-xml"/>
+                        <part name="form-pdf" content-type="application/pdf" content-disposition="attachment; filename=&quot;form.pdf&quot;" src="input:form-pdf"/>
+                        <part name="attachment-1" content-type="application/pdf" content-disposition="attachment; filename=&quot;contract.pdf&quot;" src="input:attachment-1" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-14.bin"/>
+                        <part name="attachment-2" content-type="application/pdf" content-disposition="attachment; filename=&quot;first.pdf&quot;" src="input:attachment-2" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-10-1.bin"/>
+                        <part name="attachment-3" content-type="application/octet-stream" content-disposition="attachment; filename=&quot;attachment-10-2.bin&quot;" src="input:attachment-3" fr:uri="http://example.org/cool/service/fr/service/persistence/crud/issue2016/test/data/417b8b4473f6db9e0f94b05ccb9208be/attachment-10-2.bin"/>
+                    </body>
                 </message>
             </messages>
         </output>

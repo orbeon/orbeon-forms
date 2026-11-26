@@ -385,20 +385,28 @@
                         <xsl:for-each
                             select="
                                 $attachment-holders/(
-                                    self::*[@filename and (p:non-blank(.))], (: single attachment    :)
-                                    _[@filename and (p:non-blank(.))]        (: multiple attachments :)
+                                    self::*[empty(*) and @filename and p:non-blank(.)], (: single attachment    :)
+                                    _[@filename and p:non-blank(.)]                     (: multiple attachments :)
                                 )[
                                     (: #7970: only attach signed temporary uploads or persisted files; in particular, refuse oxf: URLs :)
                                     frf:isUploadedFileOrPersistenceURL(p:trim((@fr:tmp-file, .)[p:non-blank(.)][1]))
                                 ]">
                             <!-- URL may be absolute or already point to persistence layer -->
                             <!-- Use `@fr:tmp-file` first if present, see https://github.com/orbeon/orbeon-forms/issues/5768 -->
+                            <xsl:variable
+                                name="uri"
+                                select="p:rewrite-service-uri(p:trim((@fr:tmp-file, .)[p:non-blank(.)][1]), true())"
+                                as="xs:string"/>
+                            <xsl:variable
+                                name="filename"
+                                select="(@filename[p:non-blank(.)], tokenize(substring-before(concat($uri, '?'), '?'), '/')[p:non-blank(.)][last()], 'unknown')[1]"
+                                as="xs:string"/>
                             <part
                                 name="attachment-{position()}"
-                                content-type="{@mediatype}"
-                                content-disposition="attachment; filename=&quot;{@filename}&quot;"
+                                content-type="{(@mediatype[p:non-blank(.)], 'application/octet-stream')[1]}"
+                                content-disposition="attachment; filename=&quot;{$filename}&quot;"
                                 src="input:attachment-{position()}"
-                                fr:uri="{p:rewrite-service-uri(p:trim((@fr:tmp-file, .)[p:non-blank(.)][1]), true())}"/>
+                                fr:uri="{$uri}"/>
                         </xsl:for-each>
 
                     </body>

@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Jogosultságok párbeszédpanel beállításai</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>MI-asszisztens</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP-kiszolgáló</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Előnézeti eszköz-előbeállítások (JSON)</label>
         <hint>A Form Builder tesztelési párbeszédpaneljén megjelenő reszponzív eszköz-előbeállítások JSON-tömbje &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>MI-asszisztens proxy engedélyezése</label>
+        <hint>A beépített MI-asszisztens proxy engedélyezése a Form Builder felületén &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Nem)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Igen</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nem</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>MI-kiegészítési végpont URL-címe</label>
+        <hint>OpenAI-kompatibilis csevegés-kiegészítési végpont URL-címe &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>MI-modell neve</label>
+        <hint>Az MI-kiegészítési végpontnak küldött modellazonosító &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Max. kérés ügyfelenként és óránként</label>
+        <hint>Ügyfelenkénti óránkénti MI-kéréskorlát (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Max. globális kérés naponta</label>
+        <hint>Minden felhasználóra kiterjedő globális napi MI-kéréskorlát (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Max. token ügyfelenként és óránként</label>
+        <hint>Ügyfelenkénti óránkénti MI-tokenkeret (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Max. globális token naponta</label>
+        <hint>Minden felhasználóra kiterjedő globális napi MI-tokenkeret (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Kérés adatcsomagjának max. mérete</label>
+        <hint>Az MI-kérés adatcsomagjának maximális mérete bájtban &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Beszélgetési üzenetek max. száma</label>
+        <hint>Egy MI-kérésben elküldött beszélgetési üzenetek maximális száma &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Válasz max. tokenszáma</label>
+        <hint>MI-válaszonkénti kiegészítési tokenek maximális száma &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Max. eszközhívási kör utasításonként</label>
+        <hint>Egyetlen felhasználói utasításhoz engedélyezett MCP-eszközhívási körök maximális száma &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Friendly Captcha nyilvános kulcs</label>
+        <hint>Opcionális Friendly Captcha webhelykulcs az MI-asszisztens sebességkorlátozás-védelméhez &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Kérések száma Captcha-ellenőrzésenként</label>
+        <hint>Megoldott Friendly Captcha feladatonként engedélyezett MI-kérések száma &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Form Builder MCP-kiszolgáló engedélyezése</label>
         <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Builder számára &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>İzinler İletişim Kutusu Seçenekleri</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>Yapay Zeka Asistanı</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP Sunucusu</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Önizleme Cihazı Ön Ayarları (JSON)</label>
         <hint>Form Builder Test iletişim kutusunda gösterilen duyarlı cihaz ön ayarlarının JSON dizisi &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>Yapay Zeka Asistanı Vekil Sunucusunu Etkinleştir</label>
+        <hint>Form Builder'da yerleşik yapay zeka asistanı vekil sunucusunu etkinleştir &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Hayır)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Evet</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Hayır</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>Yapay Zeka Tamamlama Uç Noktası URL'si</label>
+        <hint>OpenAI uyumlu sohbet tamamlama uç noktası URL'si &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>Yapay Zeka Model Adı</label>
+        <hint>Yapay zeka tamamlama uç noktasına gönderilen model tanımlayıcısı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>İstemci Başına Saatlik Maks. İstek Sayısı</label>
+        <hint>İstemci başına saatlik yapay zeka istek sınırı (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Günlük Maks. Genel İstek Sayısı</label>
+        <hint>Tüm kullanıcılar genelinde günlük yapay zeka istek sınırı (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>İstemci Başına Saatlik Maks. Jeton Sayısı</label>
+        <hint>İstemci başına saatlik yapay zeka jeton bütçesi (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Günlük Maks. Genel Jeton Sayısı</label>
+        <hint>Tüm kullanıcılar genelinde günlük yapay zeka jeton bütçesi (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Maks. İstek Yükü Boyutu</label>
+        <hint>Bayt cinsinden maksimum yapay zeka istek yükü boyutu &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Maks. Sohbet Mesajı Sayısı</label>
+        <hint>Yapay zeka isteği başına gönderilen maksimum sohbet mesajı sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Maks. Tamamlama Jetonu Sayısı</label>
+        <hint>Yapay zeka yanıtı başına maksimum tamamlama jetonu sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>İstem Başına Maks. Araç Çağrısı Turu</label>
+        <hint>Tek bir kullanıcı istemi için izin verilen maksimum MCP araç çağırma turu sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Friendly Captcha Açık Anahtarı</label>
+        <hint>Yapay zeka asistanı hız koruması için isteğe bağlı Friendly Captcha site anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>CAPTCHA Doğrulaması Başına İstek Sayısı</label>
+        <hint>Çözülen her Friendly Captcha doğrulaması başına tanınan yapay zeka isteği sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Form Builder MCP Sunucusunu Etkinleştir</label>
         <hint>Form Builder için Model Bağlam Protokolü (MCP) sunucusunu etkinleştir &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

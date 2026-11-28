@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>権限ダイアログのオプション</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>AI アシスタント</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP サーバー</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>プレビューデバイスプリセット (JSON)</label>
         <hint>Form Builder のテストダイアログに表示するレスポンシブデバイスプリセットのJSON配列 &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>AI アシスタントプロキシを有効化</label>
+        <hint>Form Builder の組み込み AI アシスタントプロキシを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>デフォルト (いいえ)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>はい</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>いいえ</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>AI 補完エンドポイント URL</label>
+        <hint>OpenAI 互換のチャット補完エンドポイント URL &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>AI モデル名</label>
+        <hint>AI 補完エンドポイントに送信するモデル識別子 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>クライアントごとの1時間あたりの最大リクエスト数</label>
+        <hint>クライアントごとの1時間あたりの AI リクエスト上限（0 で無制限） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>1日あたりのグローバル最大リクエスト数</label>
+        <hint>全ユーザー合計の1日あたりの AI リクエスト上限（0 で無制限） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>クライアントごとの1時間あたりの最大トークン数</label>
+        <hint>クライアントごとの1時間あたりの AI トークン上限（0 で無制限） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>1日あたりのグローバル最大トークン数</label>
+        <hint>全ユーザー合計の1日あたりの AI トークン上限（0 で無制限） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>最大リクエストペイロードサイズ</label>
+        <hint>AI リクエストペイロードの最大サイズ（バイト単位） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>最大会話メッセージ数</label>
+        <hint>1回の AI リクエストあたりに送信する会話メッセージの最大数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>最大生成トークン数</label>
+        <hint>1回の AI 応答あたりの最大生成トークン数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>プロンプトあたりの最大ツール呼び出し回数</label>
+        <hint>1回のユーザープロンプトに対して許可される MCP ツール呼び出しの最大ターン数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Friendly Captcha 公開キー</label>
+        <hint>AI アシスタントのレート制限保護に使用する Friendly Captcha サイトキー（任意） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>CAPTCHA認証ごとの許可リクエスト数</label>
+        <hint>Friendly Captcha の認証1回あたりに許可される AI リクエスト数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Form Builder MCPサーバーを有効化</label>
         <hint>Form Builder の Model Context Protocol (MCP) サーバーを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

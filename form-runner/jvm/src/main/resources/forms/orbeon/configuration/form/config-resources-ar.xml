@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>خيارات مربع حوار الأذونات</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>المساعد الذكي (AI)</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>خادم MCP لـ Form Builder</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>الإعدادات المسبقة لأجهزة المعاينة (JSON)</label>
         <hint>مصفوفة JSON للإعدادات المسبقة للأجهزة المتجاوبة المعروضة في مربع حوار «اختبار» داخل Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>تفعيل وكيل المساعد الذكي (AI)</label>
+        <hint>تفعيل وكيل المساعد الذكي المدمج في Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (لا)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>نعم</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>لا</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>عنوان URL لنقطة نهاية إكمال الذكاء الاصطناعي</label>
+        <hint>عنوان URL لنقطة نهاية إكمال المحادثة المتوافقة مع OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>اسم نموذج الذكاء الاصطناعي</label>
+        <hint>معرّف النموذج المُرسَل إلى نقطة نهاية إكمال الذكاء الاصطناعي &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>الحد الأقصى للطلبات لكل عميل في الساعة</label>
+        <hint>حد معدل طلبات الذكاء الاصطناعي في الساعة لكل عميل (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>الحد الأقصى الإجمالي للطلبات في اليوم</label>
+        <hint>الحد اليومي الإجمالي لطلبات الذكاء الاصطناعي عبر جميع المستخدمين (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>الحد الأقصى للرموز لكل عميل في الساعة</label>
+        <hint>ميزانية رموز الذكاء الاصطناعي في الساعة لكل عميل (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>الحد الأقصى الإجمالي للرموز في اليوم</label>
+        <hint>الميزانية اليومية الإجمالية لرموز الذكاء الاصطناعي عبر جميع المستخدمين (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>الحجم الأقصى لحمولة الطلب</label>
+        <hint>الحجم الأقصى لحمولة طلب الذكاء الاصطناعي بالبايت &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>الحد الأقصى لرسائل المحادثة</label>
+        <hint>الحد الأقصى لرسائل المحادثة المُرسَلة في كل طلب ذكاء اصطناعي &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>الحد الأقصى لرموز الإكمال</label>
+        <hint>الحد الأقصى لرموز الإكمال لكل استجابة من الذكاء الاصطناعي &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>الحد الأقصى لجولات استدعاء الأدوات لكل مطالبة</label>
+        <hint>الحد الأقصى لجولات استدعاء أدوات MCP المسموح بها لمطالبة مستخدم واحدة &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>المفتاح العام لـ Friendly Captcha</label>
+        <hint>مفتاح موقع Friendly Captcha الاختياري لحماية معدل طلبات المساعد الذكي &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>عدد الطلبات لكل تحقق CAPTCHA</label>
+        <hint>عدد طلبات الذكاء الاصطناعي الممنوحة لكل تحدٍّ محلول من Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>تفعيل خادم MCP لـ Form Builder</label>
         <hint>تفعيل خادم بروتوكول سياق النموذج (MCP) لـ Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

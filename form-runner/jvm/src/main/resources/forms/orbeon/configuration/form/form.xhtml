@@ -6438,6 +6438,195 @@
                                             </xh:div>
                                         </xh:div>
                                     </xf:group>
+
+                                    <xh:div class="fr-config-subgroup">
+                                        <xh:div class="fr-config-subgroup-header">
+                                            <xh:span class="fr-config-toggle-card-title">
+                                                <xf:output ref="$form-resources/fb-ai-group/label"/>
+                                            </xh:span>
+                                        </xh:div>
+                                        <fr:grid id="fb-ai-grid" ref="$active-scope/curated/form-builder">
+                                            <fr:c x="1" y="1" w="6">
+                                                <xf:select1 id="fb-ai-proxy-enable-value-control" appearance="minimal" ref="fb-ai-proxy-enable/@selection" class="fr-config-select1">
+                                                    <xf:label ref="$form-resources/fb-ai-proxy-enable/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-proxy-enable/hint"/>
+                                                    <xf:itemset ref="$form-resources/fb-ai-proxy-enable/item">
+                                                        <xf:label ref="label"/>
+                                                        <xf:value ref="value"/>
+                                                    </xf:itemset>
+                                                    <xf:action event="xforms-value-changed">
+                                                        <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
+                                                        <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
+                                                    </xf:action>
+                                                </xf:select1>
+                                            </fr:c>
+
+                                            <fr:c x="7" y="1" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-proxy-model-override-control" ref="fb-ai-proxy-model/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <xf:input id="fb-ai-proxy-model-value-control" ref="fb-ai-proxy-model/@value" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-proxy-model/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-proxy-model/hint"/>
+                                                </xf:input>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="2" w="12" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-proxy-endpoint-override-control" ref="fb-ai-proxy-endpoint/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <xf:input id="fb-ai-proxy-endpoint-value-control" ref="fb-ai-proxy-endpoint/@value" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-proxy-endpoint/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-proxy-endpoint/hint"/>
+                                                </xf:input>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="3" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-rate-limit-per-client-hour-override-control" ref="fb-ai-rate-limit-per-client-hour/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-rate-limit-per-client-hour-value-control" ref="fb-ai-rate-limit-per-client-hour/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-rate-limit-per-client-hour/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-rate-limit-per-client-hour/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="7" y="3" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-rate-limit-global-day-override-control" ref="fb-ai-rate-limit-global-day/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-rate-limit-global-day-value-control" ref="fb-ai-rate-limit-global-day/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-rate-limit-global-day/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-rate-limit-global-day/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="4" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-token-limit-per-client-hour-override-control" ref="fb-ai-token-limit-per-client-hour/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-token-limit-per-client-hour-value-control" ref="fb-ai-token-limit-per-client-hour/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-token-limit-per-client-hour/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-token-limit-per-client-hour/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="7" y="4" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-token-limit-global-day-override-control" ref="fb-ai-token-limit-global-day/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-token-limit-global-day-value-control" ref="fb-ai-token-limit-global-day/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-token-limit-global-day/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-token-limit-global-day/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="5" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-max-request-bytes-override-control" ref="fb-ai-max-request-bytes/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-max-request-bytes-value-control" ref="fb-ai-max-request-bytes/@value" digits-after-decimal="0" suffix="B" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-max-request-bytes/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-request-bytes/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/positive-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="7" y="5" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-max-messages-override-control" ref="fb-ai-max-messages/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-max-messages-value-control" ref="fb-ai-max-messages/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-max-messages/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-messages/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/positive-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="6" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-max-completion-tokens-override-control" ref="fb-ai-max-completion-tokens/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-max-completion-tokens-value-control" ref="fb-ai-max-completion-tokens/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-max-completion-tokens/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-completion-tokens/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/positive-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="7" y="6" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-max-tool-turns-override-control" ref="fb-ai-max-tool-turns/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-max-tool-turns-value-control" ref="fb-ai-max-tool-turns/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-max-tool-turns/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-tool-turns/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/positive-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="7" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-captcha-public-key-override-control" ref="fb-ai-captcha-public-key/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <xf:input id="fb-ai-captcha-public-key-value-control" ref="fb-ai-captcha-public-key/@value" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-captcha-public-key/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-captcha-public-key/hint"/>
+                                                </xf:input>
+                                            </fr:c>
+
+                                            <fr:c x="7" y="7" w="6" class="fr-config-has-override">
+                                                <fr:checkbox-input id="fb-ai-captcha-max-requests-override-control" ref="fb-ai-captcha-max-requests/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <fr:number id="fb-ai-captcha-max-requests-value-control" ref="fb-ai-captcha-max-requests/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/fb-ai-captcha-max-requests/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-captcha-max-requests/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/positive-integer"/>
+                                                </fr:number>
+                                            </fr:c>
+                                        </fr:grid>
+                                    </xh:div>
                                 </xh:div>
                             </fr:tab>
 

@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Options de la boîte de dialogue Permissions</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>Assistant IA</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Serveur MCP Form Builder</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Appareils d'aperçu prédéfinis (JSON)</label>
         <hint>Tableau JSON des formats d'écran prédéfinis dans le dialogue Tester de Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>Activer le proxy de l'assistant IA</label>
+        <hint>Activer le proxy intégré de l'assistant IA dans Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Par défaut (Non)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Oui</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Non</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>URL du point de terminaison IA</label>
+        <hint>URL du point de terminaison compatible OpenAI Chat Completions &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>Nom du modèle IA</label>
+        <hint>Identifiant du modèle transmis au point de terminaison IA &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Requêtes max par client et par heure</label>
+        <hint>Limite horaire de requêtes IA par client (0 pour illimité) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Requêtes globales max par jour</label>
+        <hint>Limite journalière globale de requêtes IA tous utilisateurs confondus (0 pour illimité) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Jetons max par client et par heure</label>
+        <hint>Budget horaire de jetons IA par client (0 pour illimité) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Jetons globaux max par jour</label>
+        <hint>Budget journalier global de jetons IA tous utilisateurs confondus (0 pour illimité) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Taille maximale de requête</label>
+        <hint>Taille maximale de la charge utile d'une requête IA en octets &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Messages de conversation max</label>
+        <hint>Nombre maximal de messages de conversation envoyés par requête IA &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Jetons de complétion max</label>
+        <hint>Nombre maximal de jetons générés par réponse IA &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Tours d'outils max par requête</label>
+        <hint>Nombre maximal d'appels d'outils MCP successifs pour une même demande &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Clé publique Friendly Captcha</label>
+        <hint>Clé de site Friendly Captcha optionnelle pour protéger l'assistant IA &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Requêtes par vérification Captcha</label>
+        <hint>Nombre de requêtes IA accordées par défi Friendly Captcha résolu &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Activer le serveur MCP Form Builder</label>
         <hint>Activer le serveur Model Context Protocol (MCP) pour Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

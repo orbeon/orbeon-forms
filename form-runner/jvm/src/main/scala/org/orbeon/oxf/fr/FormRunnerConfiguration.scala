@@ -2169,6 +2169,119 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue  = DefaultFbTestDevicesJson,
       validationOpt = Some("preview-devices-json")
     ),
+    CuratedPropertyDef(
+      key          = "fb-ai-proxy-enable",
+      category     = "form-builder",
+      baseName     = "oxf.fb.ai.proxy.enable",
+      xsType       = "xs:boolean",
+      hasAppForm   = false,
+      defaultValue = "false"
+    ),
+    CuratedPropertyDef(
+      key          = "fb-ai-proxy-endpoint",
+      category     = "form-builder",
+      baseName     = "oxf.fb.ai.proxy.endpoint",
+      xsType       = "xs:string",
+      hasAppForm   = false,
+      defaultValue = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    ),
+    CuratedPropertyDef(
+      key          = "fb-ai-proxy-model",
+      category     = "form-builder",
+      baseName     = "oxf.fb.ai.proxy.model",
+      xsType       = "xs:string",
+      hasAppForm   = false,
+      defaultValue = "gemini-3.8-flash"
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-rate-limit-per-client-hour",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.rate-limit.per-client-per-hour",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "60",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-rate-limit-global-day",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.rate-limit.global-per-day",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "1000",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-token-limit-per-client-hour",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.token-limit.per-client-per-hour",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "50000",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-token-limit-global-day",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.token-limit.global-per-day",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "1000000",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-max-request-bytes",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.max-request-bytes",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "131072",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-max-messages",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.max-messages",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "80",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-max-completion-tokens",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.max-completion-tokens",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "2048",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-max-tool-turns",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.max-tool-turns",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "25",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key          = "fb-ai-captcha-public-key",
+      category     = "form-builder",
+      baseName     = "oxf.fb.ai.proxy.friendly-captcha.public-key",
+      xsType       = "xs:string",
+      hasAppForm   = false,
+      defaultValue = ""
+    ),
+    CuratedPropertyDef(
+      key           = "fb-ai-captcha-max-requests",
+      category      = "form-builder",
+      baseName      = "oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant",
+      xsType        = "xs:integer",
+      hasAppForm    = false,
+      defaultValue  = "30",
+      validationOpt = Some("positive-integer")
+    ),
 
     // 9b. Model Context Protocol (MCP)
     CuratedPropertyDef(

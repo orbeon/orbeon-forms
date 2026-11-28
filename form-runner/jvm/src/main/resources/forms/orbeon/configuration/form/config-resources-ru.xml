@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Параметры диалога «Настройка прав»</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>ИИ-ассистент</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Сервер MCP Form Builder</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Наборы устройств предпросмотра (JSON)</label>
         <hint>Массив JSON предустановок экранов устройств в диалоге тестирования Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>Включить прокси ИИ-ассистента</label>
+        <hint>Включить встроенный прокси ИИ-ассистента в Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Нет)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Да</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Нет</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>URL конечной точки генерации ИИ</label>
+        <hint>URL конечной точки чата, совместимой с OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>Имя модели ИИ</label>
+        <hint>Идентификатор модели, передаваемый конечной точке генерации ИИ &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Макс. число запросов на клиента в час</label>
+        <hint>Часовой лимит запросов к ИИ на одного клиента (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Макс. общее число запросов в сутки</label>
+        <hint>Общий суточный лимит запросов к ИИ для всех пользователей (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Макс. число токенов на клиента в час</label>
+        <hint>Часовой лимит токенов ИИ на одного клиента (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Макс. общее число токенов в сутки</label>
+        <hint>Общий суточный лимит токенов ИИ для всех пользователей (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Макс. размер тела запроса</label>
+        <hint>Максимальный размер тела запроса к ИИ в байтах &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Макс. число сообщений диалога</label>
+        <hint>Максимальное число сообщений диалога, передаваемых в одном запросе к ИИ &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Макс. число токенов ответа</label>
+        <hint>Максимальное число токенов генерации в одном ответе ИИ &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Макс. число вызовов инструментов на запрос</label>
+        <hint>Максимальное число шагов вызова инструментов MCP для одного запроса пользователя &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Открытый ключ Friendly Captcha</label>
+        <hint>Необязательный ключ сайта Friendly Captcha для защиты ИИ-ассистента от превышения частоты запросов &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Запросов на одну проверку Captcha</label>
+        <hint>Число запросов к ИИ, предоставляемых за одно решённое задание Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Включить сервер MCP Form Builder</label>
         <hint>Включить сервер протокола контекста модели (MCP) для Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

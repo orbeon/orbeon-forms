@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Opties in dialoogvenster Bevoegdheden</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>AI-assistent</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP-server</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Voorinstellingen voor voorbeeldapparaten (JSON)</label>
         <hint>JSON-array met responsieve apparaatvoorinstellingen in het voorbeelddialoogvenster van Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>AI-assistentproxy inschakelen</label>
+        <hint>De ingebouwde proxy voor de AI-assistent inschakelen in Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Standaard (Nee)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nee</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>Eindpunt-URL voor AI-aanvulling</label>
+        <hint>OpenAI-compatibele eindpunt-URL voor chataanvullingen &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>Naam van AI-model</label>
+        <hint>Model-id die naar het AI-aanvullingseindpunt wordt verzonden &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Max. verzoeken per client per uur</label>
+        <hint>Limiet voor AI-verzoeken per client per uur (0 voor onbeperkt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Max. globale verzoeken per dag</label>
+        <hint>Globale dagelijkse limiet voor AI-verzoeken over alle gebruikers (0 voor onbeperkt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Max. tokens per client per uur</label>
+        <hint>AI-tokenbudget per client per uur (0 voor onbeperkt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Max. globale tokens per dag</label>
+        <hint>Globaal dagelijks AI-tokenbudget over alle gebruikers (0 voor onbeperkt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Maximale payloadgrootte per verzoek</label>
+        <hint>Maximale payloadgrootte van een AI-verzoek in bytes &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Max. gespreksberichten</label>
+        <hint>Maximumaantal gespreksberichten verzonden per AI-verzoek &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Max. aanvullingstokens</label>
+        <hint>Maximumaantal aanvullingstokens per AI-antwoord &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Max. toolrondes per prompt</label>
+        <hint>Maximumaantal MCP-toolaanroeprondes toegestaan voor één gebruikersprompt &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Openbare sleutel voor Friendly Captcha</label>
+        <hint>Optionele Friendly Captcha-sitesleutel voor snelheidsbeveiliging van de AI-assistent &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Verzoeken per Captcha-verificatie</label>
+        <hint>Aantal toegestane AI-verzoeken per opgeloste Friendly Captcha-uitdaging &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Form Builder MCP-server inschakelen</label>
         <hint>De Model Context Protocol (MCP)-server voor Form Builder inschakelen &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

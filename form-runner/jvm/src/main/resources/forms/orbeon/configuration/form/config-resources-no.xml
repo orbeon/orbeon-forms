@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Alternativer i dialogboksen Tillatelser</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>AI-assistent</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP-server</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Enhetsforhåndsvalg for forhåndsvisning (JSON)</label>
         <hint>JSON-matrise med responsive enhetsforhåndsvalg vist i dialogboksen Test i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>Aktiver AI-assistentproxy</label>
+        <hint>Aktiver den innebygde AI-assistentproxyen i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nei</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>URL for AI-endepunkt</label>
+        <hint>OpenAI-kompatibel URL for chattfullføringsendepunkt &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>AI-modellnavn</label>
+        <hint>Modell-ID som sendes til AI-endepunktet &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Maks. forespørsler per klient per time</label>
+        <hint>Grense for AI-forespørsler per klient per time (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Maks. globale forespørsler per dag</label>
+        <hint>Global daglig grense for AI-forespørsler på tvers av alle brukere (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Maks. tokens per klient per time</label>
+        <hint>Timebudsjett for AI-tokens per klient (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Maks. globale tokens per dag</label>
+        <hint>Globalt daglig budsjett for AI-tokens på tvers av alle brukere (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Maks. størrelse på forespørselsdata</label>
+        <hint>Maksimal størrelse i byte for AI-forespørselsdata &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Maks. samtalemeldinger</label>
+        <hint>Maksimalt antall samtalemeldinger som sendes per AI-forespørsel &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Maks. svartokens</label>
+        <hint>Maksimalt antall genererte tokens per AI-svar &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Maks. verktøykall per forespørsel</label>
+        <hint>Maksimalt antall runder med MCP-verktøykall tillatt for én enkelt brukerforespørsel &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Offentlig nøkkel for Friendly Captcha</label>
+        <hint>Valgfri nettstedsnøkkel for Friendly Captcha for hastighetsbeskyttelse av AI-assistenten &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Forespørsler per Captcha-bekreftelse</label>
+        <hint>Antall AI-forespørsler som innvilges per løst Friendly Captcha-oppgave &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Aktiver MCP-server for Form Builder</label>
         <hint>Aktiver Model Context Protocol (MCP)-serveren for Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

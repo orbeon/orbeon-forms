@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>权限对话框选项</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>AI 助手</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP 服务器</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>预览设备预设 (JSON)</label>
         <hint>在 Form Builder 的测试对话框中显示的响应式设备预设 JSON 数组 &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>启用 AI 助手代理</label>
+        <hint>在 Form Builder 中启用内置 AI 助手代理 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (否)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>是</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>否</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>AI 补全端点 URL</label>
+        <hint>兼容 OpenAI 的聊天补全端点 URL &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>AI 模型名称</label>
+        <hint>发送到 AI 补全端点的模型标识符 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>每客户端每小时最大请求数</label>
+        <hint>每个客户端每小时的 AI 请求速率限制（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>每日全局最大请求数</label>
+        <hint>跨所有用户的每日全局 AI 请求速率限制（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>每客户端每小时最大令牌数</label>
+        <hint>每个客户端每小时的 AI 令牌预算（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>每日全局最大令牌数</label>
+        <hint>跨所有用户的每日全局 AI 令牌预算（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>最大请求负载大小</label>
+        <hint>AI 请求负载的最大大小（字节） &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>最大对话消息数</label>
+        <hint>每次 AI 请求发送的最大对话消息数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>最大补全令牌数</label>
+        <hint>每次 AI 响应的最大补全令牌数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>每次提示的最大工具调用轮数</label>
+        <hint>单个用户提示允许的最大 MCP 工具调用轮数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Friendly Captcha 公钥</label>
+        <hint>用于 AI 助手速率保护的可选 Friendly Captcha 站点密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>每次验证码验证允许的请求数</label>
+        <hint>每完成一次 Friendly Captcha 验证所授予的 AI 请求次数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>启用 Form Builder MCP 服务器</label>
         <hint>启用 Form Builder 的模型上下文协议 (MCP) 服务器 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

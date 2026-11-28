@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Käyttöoikeusikkunan asetukset</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>Tekoälyavustaja</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP -palvelin</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Esikatselulaitteiden esiasetukset (JSON)</label>
         <hint>Responsiivisten laite-esiasetusten JSON-taulukko Form Builder -työkalun esikatseluikkunassa &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>Ota tekoälyavustajan välityspalvelin käyttöön</label>
+        <hint>Ota sisäänrakennettu tekoälyavustajan välityspalvelin käyttöön Form Builder -työkalussa &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Ei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>Tekoälytäydennyksen päätepisteen URL</label>
+        <hint>OpenAI-yhteensopiva keskustelutäydennysten päätepisteen URL-osoite &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>Tekoälymallin nimi</label>
+        <hint>Tekoälytäydennyksen päätepisteelle lähetettävä mallin tunniste &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Enimmäispyynnöt asiakasta ja tuntia kohden</label>
+        <hint>Asiakaskohtainen tekoälypyyntöjen tuntiraja (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Globaalit enimmäispyynnöt päivässä</label>
+        <hint>Kaikkien käyttäjien yhteinen päivittäinen tekoälypyyntöraja (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Enimmäistokenit asiakasta ja tuntia kohden</label>
+        <hint>Asiakaskohtainen tekoälytokenien tuntikiintiö (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Globaalit enimmäistokenit päivässä</label>
+        <hint>Kaikkien käyttäjien yhteinen päivittäinen tekoälytokenien kiintiö (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Pyynnön sisällön enimmäiskoko</label>
+        <hint>Tekoälypyynnön sisällön enimmäiskoko tavuina &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Keskusteluviestien enimmäismäärä</label>
+        <hint>Tekoälypyyntöä kohden lähetettävien keskusteluviestien enimmäismäärä &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Vastauksen enimmäistokenit</label>
+        <hint>Tekoälyvastauksen täydennystokenien enimmäismäärä &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Työkalukutsujen enimmäismäärä kehotetta kohden</label>
+        <hint>Yhtä käyttäjäkehotetta kohden sallittujen MCP-työkalukutsukierrosten enimmäismäärä &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Friendly Captcha -julkisavain</label>
+        <hint>Valinnainen Friendly Captcha -sivustoavain tekoälyavustajan käyttörajoitussuojaukseen &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Pyynnöt Captcha-vahvistusta kohden</label>
+        <hint>Ratkaistua Friendly Captcha -haastetta kohden myönnettävien tekoälypyyntöjen määrä &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Ota Form Builder MCP -palvelin käyttöön</label>
         <hint>Ota Model Context Protocol (MCP) -palvelin käyttöön Form Builder -työkalulle &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

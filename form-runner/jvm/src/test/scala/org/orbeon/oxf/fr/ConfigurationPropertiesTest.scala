@@ -1938,7 +1938,7 @@ class ConfigurationPropertiesTest
       assert(acmeMaxFiles.element("count").getText == "5")
     }
 
-    it("must round-trip and validate MCP, Analytics, Console, Shared Instances Cache, Form Builder sub-options, and Detail/Appearance settings") {
+    it("must round-trip and validate MCP, Analytics, Console, Shared Instances Cache, AI Assistant, Form Builder sub-options, and Detail/Appearance settings") {
       // 1. Sample interval & preview devices JSON validators
       assert(FormRunnerConfiguration.isValidSampleIntervalQuantity("5", "s"))
       assert(FormRunnerConfiguration.isValidSampleIntervalQuantity("1000", "ms"))
@@ -1979,6 +1979,10 @@ class ConfigurationPropertiesTest
           |    <property as="xs:string"  name="oxf.fb.new-form.wizard-steps"                               value="  templates   general-settings "/>
           |    <property as="xs:integer" name="oxf.fb.section.close"                                       value="50"/>
           |    <property as="xs:string"  name="oxf.fb.test.devices"                                        value="[{&quot;id&quot;:&quot;m1&quot;,&quot;name&quot;:&quot;Mobile&quot;,&quot;width&quot;:390,&quot;height&quot;:844,&quot;category&quot;:&quot;mobile&quot;}]"/>
+          |    <property as="xs:boolean" name="oxf.fb.ai.proxy.enable"                                     value="true"/>
+          |    <property as="xs:string"  name="oxf.fb.ai.proxy.model"                                      value="gemini-3.8-pro"/>
+          |    <property as="xs:integer" name="oxf.fb.ai.proxy.rate-limit.per-client-per-hour"             value="30"/>
+          |    <property as="xs:integer" name="oxf.fb.ai.proxy.max-request-bytes"                          value="256000"/>
           |    <property as="xs:boolean" name="oxf.fr.navbar.admin-menu.enable"                            value="false"/>
           |    <property as="xs:boolean" name="oxf.fr.navbar.search-navigation.enable.*.*"                 value="false"/>
           |    <property as="xs:boolean" name="oxf.fr.navbar.attachment-quota.enable.*.*"                  value="true"/>
@@ -2020,6 +2024,10 @@ class ConfigurationPropertiesTest
       val wizardStepsEl = curated.element("form-builder").element("fb-new-form-wizard-steps")
       assert(wizardStepsEl.attributeValue("selection") == "templates general-settings")
 
+      val aiPayloadBytesEl = curated.element("form-builder").element("fb-ai-max-request-bytes")
+      assert(aiPayloadBytesEl.attributeValue("override") == "true")
+      assert(aiPayloadBytesEl.attributeValue("value") == "256000")
+
       val sharedBytesEl = curated.element("caches").element("cache-shared-instances-max-size-bytes")
       assert(sharedBytesEl.element("mode").getText == "size")
       assert(sharedBytesEl.element("quantity").getText == "64")
@@ -2035,7 +2043,7 @@ class ConfigurationPropertiesTest
       // Round-trip back to <properties>
       val roundTripDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
       val defs         = PropertyStore.parseToPropertyDefinitions(roundTripDoc).asScala
-      assert(defs.size == 42)
+      assert(defs.size == 46)
       val byName = defs.map(d => d.getName -> d.getValue.toString).toMap
       assert(byName("oxf.fr.mcp.enable") == "true")
       assert(byName("oxf.fb.mcp.token.validity") == "120")

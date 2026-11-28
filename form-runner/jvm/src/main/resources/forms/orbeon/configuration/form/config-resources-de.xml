@@ -324,6 +324,9 @@
     <fb-permissions-card>
         <title>Optionen im Berechtigungsdialog</title>
     </fb-permissions-card>
+    <fb-ai-group>
+        <label>KI-Assistent</label>
+    </fb-ai-group>
     <fb-mcp-group>
         <label>Form Builder-MCP-Server</label>
     </fb-mcp-group>
@@ -2774,6 +2777,70 @@
         <label>Voreinstellungen für Vorschaugeräte (JSON)</label>
         <hint>JSON-Array responsiver Gerätevoreinstellungen im Vorschaudialog von Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
     </fb-test-devices>
+    <fb-ai-proxy-enable>
+        <label>KI-Assistenten-Proxy aktivieren</label>
+        <hint>Den integrierten Proxy für den KI-Assistenten in Form Builder aktivieren &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nein)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nein</label>
+            <value>false</value>
+        </item>
+    </fb-ai-proxy-enable>
+    <fb-ai-proxy-endpoint>
+        <label>KI-Vervollständigungs-Endpunkt-URL</label>
+        <hint>OpenAI-kompatible Endpunkt-URL für Chat-Vervollständigungen &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fb-ai-proxy-endpoint>
+    <fb-ai-proxy-model>
+        <label>KI-Modellname</label>
+        <hint>An den KI-Vervollständigungs-Endpunkt gesendete Modellkennung &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.model&lt;/code&gt;</hint>
+    </fb-ai-proxy-model>
+    <fb-ai-rate-limit-per-client-hour>
+        <label>Max. Anfragen pro Client und Stunde</label>
+        <hint>Stündliches KI-Anfragelimit pro Client (0 für unbegrenzt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-per-client-hour>
+    <fb-ai-rate-limit-global-day>
+        <label>Max. globale Anfragen pro Tag</label>
+        <hint>Globales tägliches KI-Anfragelimit über alle Benutzer hinweg (0 für unbegrenzt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-rate-limit-global-day>
+    <fb-ai-token-limit-per-client-hour>
+        <label>Max. Tokens pro Client und Stunde</label>
+        <hint>Stündliches KI-Token-Budget pro Client (0 für unbegrenzt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fb-ai-token-limit-per-client-hour>
+    <fb-ai-token-limit-global-day>
+        <label>Max. globale Tokens pro Tag</label>
+        <hint>Globales tägliches KI-Token-Budget über alle Benutzer hinweg (0 für unbegrenzt) &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fb-ai-token-limit-global-day>
+    <fb-ai-max-request-bytes>
+        <label>Max. Nutzdatengröße pro Anfrage</label>
+        <hint>Maximale Größe der KI-Anfrage-Nutzdaten in Byte &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fb-ai-max-request-bytes>
+    <fb-ai-max-messages>
+        <label>Max. Konversationsnachrichten</label>
+        <hint>Maximale Anzahl gesendeter Konversationsnachrichten pro KI-Anfrage &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fb-ai-max-messages>
+    <fb-ai-max-completion-tokens>
+        <label>Max. Vervollständigungs-Tokens</label>
+        <hint>Maximale Anzahl von Vervollständigungs-Tokens pro KI-Antwort &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fb-ai-max-completion-tokens>
+    <fb-ai-max-tool-turns>
+        <label>Max. Werkzeugaufruf-Runden pro Eingabe</label>
+        <hint>Maximale Anzahl von MCP-Werkzeugaufruf-Runden für eine einzelne Benutzereingabe &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fb-ai-max-tool-turns>
+    <fb-ai-captcha-public-key>
+        <label>Öffentlicher Schlüssel für Friendly Captcha</label>
+        <hint>Optionaler Friendly Captcha-Website-Schlüssel zum Ratenschutz des KI-Assistenten &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-public-key>
+    <fb-ai-captcha-max-requests>
+        <label>Anfragen pro Captcha-Prüfung</label>
+        <hint>Anzahl gewährter KI-Anfragen pro gelöster Friendly Captcha-Aufgabe &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fb-ai-captcha-max-requests>
     <fb-mcp-enable>
         <label>Form Builder-MCP-Server aktivieren</label>
         <hint>Den Model Context Protocol (MCP)-Server für Form Builder aktivieren &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>

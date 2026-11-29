@@ -63,16 +63,37 @@ object Provider extends Enum[Provider] {
       case _                   => s"$tableName.xml xml"
     }
 
-  def xmlColUpdate(provider: Provider): String =
+  def xmlColInsert(provider: Provider): String =
     provider match {
       case _      => "xml"
     }
+
+  def xmlValInsert(provider: Provider): String =
+    provider match {
+      case PostgreSQL => "XMLPARSE( DOCUMENT ? )"
+      case _          => "?"
+    }
+
+  def xmlColUpdate(provider: Provider): String = "xml"
 
   def xmlValUpdate(provider: Provider): String =
     provider match {
       case PostgreSQL => "XMLPARSE( DOCUMENT ? )"
       case _          => "?"
     }
+
+  def withXmlUpdateParam[T](
+    provider  : Provider,
+    connection: Connection,
+    ps        : PreparedStatement,
+    paramIndex: Int,
+    xmlString : String
+  )(
+    body      : => T
+  ): T = {
+    ps.setString(paramIndex, xmlString)
+    body
+  }
 
   // We would like this search to be case-insensitive, but it is not on all databases:
   // - Oracle and SQL Server: based on the database collation

@@ -67,8 +67,8 @@ object SqlSupport {
     propertySet            : PropertySet
   ): List[Col]  = {
 
-    val xmlCol = Provider.xmlColUpdate(req.provider)
-    val xmlVal = Provider.xmlValUpdate(req.provider)
+    val xmlCol = Provider.xmlColInsert(req.provider)
+    val xmlVal = Provider.xmlValInsert(req.provider)
     val isFormDefinition = req.forForm && ! req.forAttachment
     val organizationToSet = req.forData match {
       case false => None

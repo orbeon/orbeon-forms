@@ -130,7 +130,7 @@ CREATE        INDEX orbeon_i_current_i3           ON orbeon_i_current           
 CREATE        INDEX orbeon_i_control_text_i1      ON orbeon_i_control_text         (data_id);
 
 CREATE OR REPLACE TRIGGER orbeon_form_data_xml
-         BEFORE INSERT ON orbeon_form_data
+         BEFORE INSERT OR UPDATE ON orbeon_form_data
 FOR EACH ROW
 BEGIN
     IF :new.xml_clob IS NOT NULL THEN
@@ -141,7 +141,7 @@ END;
 /
 
 CREATE OR REPLACE TRIGGER orbeon_form_definition_xml
-         BEFORE INSERT ON orbeon_form_definition
+         BEFORE INSERT OR UPDATE ON orbeon_form_definition
 FOR EACH ROW
 BEGIN
     IF :new.xml_clob IS NOT NULL THEN

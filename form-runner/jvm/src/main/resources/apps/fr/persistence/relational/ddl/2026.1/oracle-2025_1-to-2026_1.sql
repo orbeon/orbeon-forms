@@ -24,3 +24,25 @@ ALTER TABLE orbeon_i_control_text ADD CONSTRAINT orbeon_i_control_text_pk PRIMAR
 ALTER TABLE orbeon_i_control_text RENAME COLUMN id_new TO id;
 
 ALTER TABLE orbeon_organization ADD CONSTRAINT orbeon_organization_pk PRIMARY KEY (id, pos);
+
+CREATE OR REPLACE TRIGGER orbeon_form_data_xml
+         BEFORE INSERT OR UPDATE ON orbeon_form_data
+FOR EACH ROW
+BEGIN
+    IF :new.xml_clob IS NOT NULL THEN
+        :new.xml      := XMLType(:new.xml_clob);
+        :new.xml_clob := NULL;
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER orbeon_form_definition_xml
+         BEFORE INSERT OR UPDATE ON orbeon_form_definition
+FOR EACH ROW
+BEGIN
+    IF :new.xml_clob IS NOT NULL THEN
+        :new.xml      := XMLType(:new.xml_clob);
+        :new.xml_clob := NULL;
+    END IF;
+END;
+/

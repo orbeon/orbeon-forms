@@ -989,7 +989,7 @@ lazy val formRunnerJVM = formRunner.jvm
     }
   ).settings(
     libraryDependencies ++= Seq(
-      "org.bouncycastle" % "bc-fips"     % "2.1.2"  % FipsTest,
+      "org.bouncycastle" % "bc-fips"     % "2.1.3"  % FipsTest,
       "org.bouncycastle" % "bcutil-fips" % "2.1.8"  % FipsTest,
       "org.bouncycastle" % "bcpkix-fips" % "2.1.13" % FipsTest
     ),

@@ -39,6 +39,9 @@
         <hint>Descrição do formulário na língua actual</hint>
         <alert>A descrição do formulário é obrigatória</alert>
     </description>
+    <thumbnail>
+        <label>Miniatura do Formulário</label>
+    </thumbnail>
     <logo>
         <label>Logotipo</label>
         <hint>O logotipo que aparece to topo do formulário</hint>

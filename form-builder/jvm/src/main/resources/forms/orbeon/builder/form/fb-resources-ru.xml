@@ -38,6 +38,9 @@
         <hint>Нажмите чтобы ввести описание (не обязательно)</hint>
         <alert>Описание формы обязательно</alert>
     </description>
+    <thumbnail>
+        <label>Миниатюра формы</label>
+    </thumbnail>
     <logo>
         <label>Логотип</label>
         <hint>Логотип отображается в верхней части формы</hint>

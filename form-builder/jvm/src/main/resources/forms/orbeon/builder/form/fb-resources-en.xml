@@ -58,6 +58,9 @@
         <hint>Form description in the current language</hint>
         <alert>Form description is required</alert>
     </description>
+    <thumbnail>
+        <label>Form Thumbnail</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>The logo appears at the top of your form</hint>

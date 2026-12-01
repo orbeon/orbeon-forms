@@ -39,6 +39,9 @@
         <hint>Form omschrijving in de huidige taal</hint>
         <alert>Form omschrijving is verplicht</alert>
     </description>
+    <thumbnail>
+        <label>Formulier thumbnail</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Het logo verschijnt bovenin uw form</hint>

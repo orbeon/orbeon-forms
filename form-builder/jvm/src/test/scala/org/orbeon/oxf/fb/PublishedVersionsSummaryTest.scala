@@ -50,14 +50,42 @@ class PublishedVersionsSummaryTest
 
   private val SampleFormUrl = "oxf:/org/orbeon/oxf/fb/template-with-sections-repeats.xhtml"
 
-  private def buildFormDefinitionBytes(app: String, form: String): Array[Byte] = {
+  private def buildFormDefinitionBytes(app: String, form: String, thumbnailPathOpt: Option[String] = None): Array[Byte] = {
     val doc        = ProcessorUtils.createDocumentFromURL(SampleFormUrl, null)
     val docWrapper = new DocumentWrapper(doc, null, XPath.GlobalConfiguration)
 
     (docWrapper.rootElement descendant "application-name").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(app)
     (docWrapper.rootElement descendant "form-name")       .head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(form)
 
+    thumbnailPathOpt.foreach { path =>
+      val metadataElem = (docWrapper.rootElement descendant "metadata").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element]
+      val thumbElem    = metadataElem.addElement("thumbnail")
+      thumbElem.addAttribute("filename", "thumb.png")
+      thumbElem.addAttribute("mediatype", "image/png")
+      thumbElem.addAttribute("size", "67")
+      thumbElem.setText(path)
+    }
+
     doc.getRootElement.serializeToString().getBytes(StandardCharsets.UTF_8)
+  }
+
+  private def saveAttachmentInFormBuilder(documentId: String, filename: String, bytes: Array[Byte], attributes: Map[String, AnyRef]): Unit = {
+    val (_, response, _, _) =
+      TestHttpClient.connect(
+        url        = s"/fr/service/persistence/crud/orbeon/builder/data/$documentId/$filename",
+        method     = HttpMethod.PUT,
+        headers    = Map(
+          Headers.ContentType                 -> List(ContentTypes.OctetStreamContentType),
+          Version.OrbeonFormDefinitionVersion -> List("1")
+        ),
+        content    = Some(StreamedContent.fromBytes(bytes, Some(ContentTypes.OctetStreamContentType))),
+        attributes = attributes
+      )
+    try {
+      assert(response.statusCode == StatusCode.Created)
+    } finally {
+      response.disconnect()
+    }
   }
 
   private def saveInFormBuilder(documentId: String, formBytes: Array[Byte], attributes: Map[String, AnyRef]): Unit = {
@@ -246,6 +274,14 @@ class PublishedVersionsSummaryTest
         )
       assert(! searchable.controls.map(_.name).contains("published-version"))
 
+      // `thumbnail` must be indexed, shown on Summary as `image-attachment`, not searchable, and have localized labels
+      val thumbnailControl = searchable.controls.find(_.name == "thumbnail").get
+      assert(thumbnailControl.control == "image-attachment")
+      assert(thumbnailControl.summarySettings.show)
+      assert(! thumbnailControl.summarySettings.search)
+      assert(thumbnailControl.resources.size == 14)
+      assert(thumbnailControl.resources.collectFirst { case ("en", r) => (r / "label").stringValue }.contains("Form Thumbnail"))
+
       val builtDynamic =
         FormRunnerSummary.buildSummaryDynamicFormImpl(
           formDoc                   = builderFormDoc,
@@ -269,12 +305,14 @@ class PublishedVersionsSummaryTest
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/form-name",
         "published-version",
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/title",
-        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/description"
+        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/description",
+        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/thumbnail"
       ))
       assert(columns(2)._2 == "false")
+      assert(columns(5)._2 == "false")
     }
 
-    it("must render live published versions (including unavailable and library forms) on `/fr/orbeon/builder/summary` (#1795)") {
+    it("must render live published versions (including unavailable and library forms) and thumbnails on `/fr/orbeon/builder/summary` (#1795)") {
       withTempSQLite { _ =>
         val sqliteOverrides =
           propertiesOverride(
@@ -282,16 +320,25 @@ class PublishedVersionsSummaryTest
             PropertyParams(Map.empty, "oxf.fr.persistence.provider.orbeon.builder.data", XS_STRING_QNAME, "sqlite")
           )
 
+        val multiDocId    = "1795000000000000000000000000000000000002"
+        val thumbFilename = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2.bin"
+        val thumbPath     = s"/fr/service/persistence/crud/orbeon/builder/data/$multiDocId/$thumbFilename"
+        // Minimal 1x1 PNG
+        val tinyPngBytes  = ju.Base64.getDecoder.decode(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        )
+
         val unpubBytes = buildFormDefinitionBytes("sqlite", "form-unpublished")
-        val multiBytes = buildFormDefinitionBytes("sqlite", "form-multi")
+        val multiBytes = buildFormDefinitionBytes("sqlite", "form-multi", thumbnailPathOpt = Some(thumbPath))
         val libBytes   = buildFormDefinitionBytes("sqlite", "library")
 
+        saveAttachmentInFormBuilder(multiDocId, thumbFilename, tinyPngBytes, sqliteOverrides)
         saveInFormBuilder("1795000000000000000000000000000000000001", unpubBytes, sqliteOverrides)
-        saveInFormBuilder("1795000000000000000000000000000000000002", multiBytes, sqliteOverrides)
+        saveInFormBuilder(multiDocId,                                 multiBytes, sqliteOverrides)
         saveInFormBuilder("1795000000000000000000000000000000000003", libBytes,   sqliteOverrides)
 
-        publishFormDefinition("1795000000000000000000000000000000000002", multiBytes, version = "next", available = true,  sqliteOverrides)
-        publishFormDefinition("1795000000000000000000000000000000000002", multiBytes, version = "next", available = false, sqliteOverrides)
+        publishFormDefinition(multiDocId,                                 multiBytes, version = "next", available = true,  sqliteOverrides)
+        publishFormDefinition(multiDocId,                                 multiBytes, version = "next", available = false, sqliteOverrides)
         publishFormDefinition("1795000000000000000000000000000000000003", libBytes,   version = "next", available = true,  sqliteOverrides)
 
         val (_, summaryResponse, _, _) =
@@ -316,6 +363,8 @@ class PublishedVersionsSummaryTest
           assert(html.contains("fr-pill-unavailable"))
           assert(html.contains(">v1<"))
           assert(html.contains(">v2<"))
+          assert(html.contains("Form Thumbnail"))
+          assert(html.contains("fr-image-attachment-summary-frame"))
         } finally {
           summaryResponse.disconnect()
         }

@@ -58,6 +58,9 @@
         <hint>現在の言語での説明</hint>
         <alert>フォーム説明は必須です</alert>
     </description>
+    <thumbnail>
+        <label>フォームのサムネイル</label>
+    </thumbnail>
     <logo>
         <label>ロゴ</label>
         <hint>フォーム上部に表示されます</hint>

@@ -58,6 +58,9 @@
         <hint>Lomakkeen kuvaus nykyisellä kielellä</hint>
         <alert>Lomakkeen kuvaus vaaditaan</alert>
     </description>
+    <thumbnail>
+        <label>Lomakkeen pikkukuva</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Logo näkyy lomakkeesi yläosassa</hint>

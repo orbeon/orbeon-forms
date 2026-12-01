@@ -39,6 +39,9 @@
         <hint>Descripción del Formulario en el idioma configurado</hint>
         <alert>La descripción del formulario es obligatoria</alert>
     </description>
+    <thumbnail>
+        <label>Miniatura del formulario</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>El logo se desplega en la parte superior del formulario</hint>

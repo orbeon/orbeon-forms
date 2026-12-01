@@ -58,6 +58,9 @@
         <hint>Beskrivning av formuläret på aktuellt språk</hint>
         <alert>Formulärbeskrivning krävs</alert>
     </description>
+    <thumbnail>
+        <label>Formulärminiatyr</label>
+    </thumbnail>
     <logo>
         <label>Logotyp</label>
         <hint>Bild som visas överst på formuläret</hint>

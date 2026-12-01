@@ -58,6 +58,9 @@
         <hint>وصف النموذج باللغة الحالية</hint>
         <alert>وصف النموذج مطلوب</alert>
     </description>
+    <thumbnail>
+        <label>صورة مصغرة للنموذج</label>
+    </thumbnail>
     <logo>
         <label>الشعار</label>
         <hint>يظهر الشعار في أعلى النموذج</hint>

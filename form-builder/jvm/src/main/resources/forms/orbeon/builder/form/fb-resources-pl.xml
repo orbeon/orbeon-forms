@@ -58,6 +58,9 @@
         <hint>Opis formularza w bieżącym języku</hint>
         <alert>Opis formularza jest wymagany</alert>
     </description>
+    <thumbnail>
+        <label>Miniatura formularza</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Logo pojawia się u góry formularza</hint>

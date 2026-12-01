@@ -56,6 +56,9 @@
         <hint>Cliquer pour entrer une description du formulaire</hint>
         <alert>La description du formulaire est obligatoire</alert>
     </description>
+    <thumbnail>
+        <label>Image d'aperçu</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Le logo apparaît au sommet de votre formulaire</hint>

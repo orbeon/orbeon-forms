@@ -46,6 +46,9 @@
         <hint>Descrizione del modulo nella lingua attualmente usata</hint>
         <alert>La descrizione del modulo è obbligatoria</alert>
     </description>
+    <thumbnail>
+        <label>Miniatura del modulo</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Il logo appare nella testa del modulo</hint>

@@ -1,5 +1,8 @@
 @import (reference)  "../../../apps/fr/style/form-runner-common";
 
+@summary-thumbnail-width:  64px;
+@summary-thumbnail-height: 48px;
+
 .orbeon {
     .xbl-fr-image-attachment {
         .xforms-output.xforms-mediatype-image {
@@ -648,13 +651,12 @@
 
         // Summary page 4:3 thumbnail & multiple-image count badge
         .fr-image-attachment-summary {
-            display: inline-block;
-            vertical-align: middle;
+            display: block;
 
             .fr-image-attachment-summary-frame {
                 position: relative;
-                width: 64px;
-                height: 48px;
+                width: @summary-thumbnail-width;
+                height: @summary-thumbnail-height;
                 aspect-ratio: 4 / 3;
                 display: flex;
                 align-items: center;
@@ -700,6 +702,19 @@
                 }
             }
         }
+    }
+
+    // When any row in a Summary table shows an image thumbnail, reserve the same vertical height
+    // in empty image-attachment cells so all rows share a uniform height
+    .fr-search-results tbody:has(
+        > tr:not(.xforms-disabled) .xbl-fr-image-attachment:not(.xforms-disabled)
+        > .xforms-group:not(.xforms-disabled)
+        > .xforms-group:not(.xforms-disabled)
+        > .fr-image-attachment-summary
+    ) .xbl-fr-image-attachment {
+        display: flex;
+        align-items: center;
+        min-block-size: @summary-thumbnail-height;
     }
 
     .fr-mode-view, .fr-mode-pdf {

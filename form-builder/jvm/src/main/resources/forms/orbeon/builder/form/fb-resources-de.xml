@@ -50,6 +50,9 @@
         <hint>Formularbeschreibung in der zur Zeit verwendeten Sprache</hint>
         <alert>Formularbeschreibung ist erforderlich</alert>
     </description>
+    <thumbnail>
+        <label>Formular-Miniaturansicht</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Das Logo erscheint oberhalb des Formulars</hint>

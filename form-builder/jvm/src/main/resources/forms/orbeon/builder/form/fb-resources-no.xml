@@ -38,6 +38,9 @@
         <hint>Klikk for å skrive inn skjemainnstillinger</hint>
         <alert>Skjemabeskrivelse er påkrevd</alert>
     </description>
+    <thumbnail>
+        <label>Skjemaminiatyrbilde</label>
+    </thumbnail>
     <logo>
         <label>Logo</label>
         <hint>Logoen synes på toppen av skjemaene</hint>

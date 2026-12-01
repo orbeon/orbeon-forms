@@ -1,48 +1,557 @@
+// Copyright (C) 2013 Orbeon, Inc.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the
+// GNU Lesser General Public License as published by the Free Software Foundation; either version
+// 2.1 of the License, or (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU Lesser General Public License for more details.
+//
+// The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
 .orbeon {
+
     .xbl-fr-wpaint {
 
         position: relative;
 
-        .fr-wpaint-container-a {
-            max-width: 100%;
+        // Ensure hidden XForms image outputs never take layout space (specificity wins over form-runner-base / grid.less)
+        .fr-wpaint-image.xforms-hidden,
+        .fr-wpaint-annotation.xforms-hidden,
+        .fr-wpaint-editor.xforms-hidden {
+            display: none;
         }
 
-        .fr-wpaint-container-b {
-            width: 100%;
+        // Readonly / View / Static-readonly image presentation
+        .fr-wpaint-annotation.xforms-mediatype-image:not(.xforms-hidden) {
+            inline-size: 100%;
+            box-sizing: border-box;
+            display: block;
+            .fieldDecorations();
+            background-color: var(--orbeon-image-attachment-background-color);
+            padding: 4px;
+
+            img {
+                display: block;
+                margin-inline: auto;
+                max-inline-size: 100%;
+                block-size: auto;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        }
+
+        // Unified bordered frame when an image is loaded in readwrite mode
+        .fr-wpaint-root.fr-wpaint-has-image {
+            .fieldBorder();
+            border-radius: var(--orbeon-control-border-radius);
+            background-color: var(--orbeon-control-background-color);
+            overflow: clip;
+            box-sizing: border-box;
+
+            // Fuse the inner <fr:attachment> item into the bottom bar of the unified frame
+            .xbl-fr-attachment {
+                display: block;
+
+                .xforms-dnd-item {
+                    margin: 0;
+                    border: 0;
+                    border-block-start: 1px solid var(--orbeon-control-border-color);
+                    border-radius: 0;
+                    padding: 6px 10px;
+                }
+
+                .fr-attachment-quota {
+                    margin: 0;
+                    padding: 4px 10px;
+                    border-block-start: 1px solid var(--orbeon-control-border-color);
+                }
+
+                .fr-attachment-upload-error-message {
+                    margin: 6px 8px;
+                }
+            }
+        }
+
+        // Docked annotation toolbar
+        .fr-wpaint-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 6px;
+            background-color: var(--orbeon-wpaint-toolbar-background-color);
+            border-block-end: 1px solid var(--orbeon-control-border-color);
+            box-sizing: border-box;
+
+            .fr-wpaint-group {
+                display: inline-flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 2px;
+            }
+
+            .fr-wpaint-separator {
+                display: inline-block;
+                inline-size: 0;
+                block-size: 1.25em;
+                margin-inline: 3px;
+                border-inline-start: 1px solid var(--orbeon-control-border-color);
+                flex-shrink: 0;
+
+                &:last-of-type {
+                    margin-inline-start: auto;
+                }
+            }
+        }
+
+        // Toolbar buttons (tools, style popovers, history actions)
+        .fr-wpaint-btn {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-inline-size: 28px;
+            min-block-size: 28px;
+            padding: 4px 5px;
+            border: 1px solid transparent;
+            border-radius: var(--orbeon-body-decorations-border-radius);
+            background-color: transparent;
+            color: var(--orbeon-base-color);
+            font-family: var(--orbeon-button-font-family);
+            font-size: 1em;
+            line-height: 1;
+            cursor: pointer;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+
+            @media (pointer: coarse) {
+                min-inline-size: 36px;
+                min-block-size: 36px;
+                padding: 6px 7px;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                transition:
+                    background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+            }
+
+            @media (hover: hover) {
+                &:not([aria-pressed="true"]):not([aria-disabled="true"]):hover {
+                    background-color: var(--orbeon-wpaint-tool-hover-background-color);
+                }
+            }
+
+            &[aria-expanded="true"]:not([aria-pressed="true"]) {
+                background-color: var(--orbeon-wpaint-tool-hover-background-color);
+            }
+
+            &[aria-pressed="true"] {
+                background-color: var(--orbeon-wpaint-tool-active-background-color);
+                color: var(--orbeon-wpaint-tool-active-color);
+            }
+
+            &[aria-disabled="true"] {
+                color: var(--orbeon-button-disabled-color);
+                opacity: var(--orbeon-button-disabled-icon-opacity);
+                cursor: default;
+            }
+
+            &:focus {
+                outline: none;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--orbeon-focus-border-color);
+                outline-offset: 1px;
+            }
+
+            @media (forced-colors: active) {
+                &[aria-pressed="true"] {
+                    background-color: Highlight;
+                    color: HighlightText;
+                    border-color: Highlight;
+                    forced-color-adjust: none;
+                }
+            }
+
+            svg {
+                inline-size: 1.15em;
+                block-size: 1.15em;
+                flex: none;
+                pointer-events: none;
+                forced-color-adjust: none;
+            }
+
+            .fr-wpaint-caret {
+                inline-size: 0.68em;
+                block-size: 0.68em;
+                opacity: 0.75;
+            }
+
+            .fr-wpaint-swatch-indicator {
+                display: inline-block;
+                inline-size: 1.1em;
+                block-size: 1.1em;
+                border-radius: 50%;
+                border: 1px solid var(--orbeon-control-border-color);
+                box-sizing: border-box;
+                flex: none;
+                pointer-events: none;
+                forced-color-adjust: none;
+
+                &.fr-wpaint-swatch-fill {
+                    border-radius: 3px;
+                }
+
+                &.fr-wpaint-swatch-empty {
+                    background-color: var(--orbeon-control-background-color);
+                    background-image: linear-gradient(
+                        to top left,
+                        transparent calc(50% - 1px),
+                        var(--orbeon-error-color) calc(50% - 1px),
+                        var(--orbeon-error-color) calc(50% + 1px),
+                        transparent calc(50% + 1px)
+                    );
+                }
+            }
+
+            .fr-wpaint-width-indicator {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                pointer-events: none;
+
+                .fr-wpaint-width-dot {
+                    display: inline-block;
+                    border-radius: 50%;
+                    background-color: currentColor;
+                    flex: none;
+                    forced-color-adjust: none;
+                }
+            }
+        }
+
+        // Centered canvas stage
+        .fr-wpaint-stage {
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--orbeon-image-attachment-background-color);
+            overflow: hidden;
+
+            .fr-wpaint-canvas-wrapper {
+                position: relative;
+                display: block;
+                max-inline-size: 100%;
+                line-height: 0;
+                -webkit-user-select: none;
+                user-select: none;
+
+                canvas.fr-wpaint-canvas-bg {
+                    display: block;
+                    max-inline-size: 100%;
+                    block-size: auto;
+                }
+
+                canvas.fr-wpaint-canvas-main,
+                canvas.fr-wpaint-canvas-temp {
+                    position: absolute;
+                    inset: 0;
+                    inline-size: 100%;
+                    block-size: 100%;
+                    display: block;
+                }
+
+                canvas.fr-wpaint-canvas-main {
+                    pointer-events: none;
+                }
+
+                canvas.fr-wpaint-canvas-temp {
+                    touch-action: none;
+                    cursor: crosshair;
+
+                    &.fr-wpaint-cursor-text {
+                        cursor: text;
+                    }
+                }
+
+                textarea.fr-wpaint-text-input {
+                    position: absolute;
+                    margin: 0;
+                    padding: 2px 4px;
+                    border: 1px dashed var(--orbeon-focus-border-color);
+                    border-radius: 3px;
+                    background-color: transparent;
+                    font-family: sans-serif;
+                    font-weight: 600;
+                    line-height: 1.25;
+                    outline: none;
+                    resize: none;
+                    overflow: hidden;
+                    min-inline-size: 2.5em;
+                    min-block-size: 1.4em;
+                    white-space: pre;
+                    z-index: 3;
+                    box-sizing: border-box;
+
+                    &.xforms-hidden {
+                        display: none;
+                    }
+                }
+            }
         }
 
-        .fr-wpaint-container-c {
-            position: absolute;
-            top: 0;
-            max-width: 100%;
+        // Top-layer popovers for Stroke Color, Fill Color, and Stroke Width
+        .fr-wpaint-popover {
+            position: fixed;
+            inset: auto;
+            margin: 0;
+            padding: 8px;
+            z-index: 1060;
+            box-sizing: border-box;
+            background-color: var(--orbeon-dropdown-menu-background-color);
+            color: var(--orbeon-dropdown-menu-color);
+            border: var(--orbeon-dropdown-menu-border-width) solid var(--orbeon-dropdown-menu-border-color);
+            border-radius: var(--orbeon-dropdown-menu-border-radius);
+            box-shadow: var(--orbeon-help-box-shadow);
+            font-family: var(--orbeon-base-font-family);
+            font-size: 1em;
 
-            canvas {
-                max-width: 100%;
+            &.xforms-hidden {
+                display: none;
+            }
+
+            .fr-wpaint-nofill-btn {
+                appearance: none;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                inline-size: 100%;
+                min-block-size: 30px;
+                padding: 4px 8px;
+                margin-block-end: 8px;
+                border: 1px solid var(--orbeon-control-border-color);
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                background-color: transparent;
+                color: var(--orbeon-dropdown-menu-color);
+                font-family: inherit;
+                font-size: 0.93em;
+                cursor: pointer;
+                text-align: start;
+
+                @media (hover: hover) {
+                    &:not([aria-pressed="true"]):hover {
+                        background-color: var(--orbeon-wpaint-tool-hover-background-color);
+                    }
+                }
+
+                &[aria-pressed="true"] {
+                    border-color: var(--orbeon-focus-border-color);
+                    background-color: var(--orbeon-wpaint-tool-hover-background-color);
+                    font-weight: 600;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 1px;
+                }
+
+                .fr-wpaint-nofill-swatch {
+                    display: inline-block;
+                    inline-size: 16px;
+                    block-size: 16px;
+                    border-radius: 3px;
+                    border: 1px solid var(--orbeon-control-border-color);
+                    box-sizing: border-box;
+                    flex: none;
+                    background-color: var(--orbeon-control-background-color);
+                    background-image: linear-gradient(
+                        to top left,
+                        transparent calc(50% - 1px),
+                        var(--orbeon-error-color) calc(50% - 1px),
+                        var(--orbeon-error-color) calc(50% + 1px),
+                        transparent calc(50% + 1px)
+                    );
+                }
+            }
+
+            .fr-wpaint-swatch-grid {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 6px;
+                justify-items: center;
+            }
+
+            .fr-wpaint-swatch-btn {
+                appearance: none;
+                inline-size: 26px;
+                block-size: 26px;
+                padding: 0;
+                border-radius: 50%;
+                border: 1px solid var(--orbeon-control-border-color);
+                cursor: pointer;
+                box-sizing: border-box;
+                forced-color-adjust: none;
+
+                @media (pointer: coarse) {
+                    inline-size: 32px;
+                    block-size: 32px;
+                }
+
+                &[aria-pressed="true"] {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 2px;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 2px;
+                }
+            }
+
+            .fr-wpaint-custom-color-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-block-start: 8px;
+                padding-block-start: 8px;
+                border-block-start: 1px solid var(--orbeon-dropdown-menu-divider-color);
+
+                input[type="color"].fr-wpaint-color-native {
+                    flex: none;
+                    inline-size: 26px;
+                    block-size: 26px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 4px;
+                    background: transparent;
+                    cursor: pointer;
+                    forced-color-adjust: none;
+
+                    &::-webkit-color-swatch-wrapper {
+                        padding: 0;
+                    }
+
+                    &::-webkit-color-swatch {
+                        border: 1px solid var(--orbeon-control-border-color);
+                        border-radius: 4px;
+                    }
+
+                    &::-moz-color-swatch {
+                        border: 1px solid var(--orbeon-control-border-color);
+                        border-radius: 4px;
+                    }
+                }
+
+                input[type="text"].fr-wpaint-color-hex {
+                    flex: 1 1 auto;
+                    inline-size: 6.5em;
+                    min-inline-size: 0;
+                    margin: 0;
+                    padding: 3px 6px;
+                    .fieldBorder();
+                    border-radius: var(--orbeon-control-border-radius);
+                    background-color: var(--orbeon-control-background-color);
+                    color: var(--orbeon-control-color);
+                    font-family: var(--orbeon-code-font-family);
+                    font-size: 0.92em;
+                    font-variant-numeric: tabular-nums;
+                    box-sizing: border-box;
+
+                    &:focus-visible {
+                        outline: 2px solid var(--orbeon-focus-border-color);
+                        outline-offset: 0;
+                    }
+                }
+            }
+
+            .fr-wpaint-width-list {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                min-inline-size: 9.5em;
+            }
+
+            .fr-wpaint-width-option {
+                appearance: none;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                inline-size: 100%;
+                min-block-size: 30px;
+                padding: 4px 8px;
+                border: 1px solid transparent;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                background-color: transparent;
+                color: var(--orbeon-dropdown-menu-color);
+                font-family: inherit;
+                font-size: 0.92em;
+                cursor: pointer;
+                box-sizing: border-box;
+
+                @media (hover: hover) {
+                    &:not([aria-pressed="true"]):hover {
+                        background-color: var(--orbeon-wpaint-tool-hover-background-color);
+                    }
+                }
+
+                &[aria-pressed="true"] {
+                    background-color: var(--orbeon-wpaint-tool-active-background-color);
+                    color: var(--orbeon-wpaint-tool-active-color);
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 1px;
+                }
+
+                .fr-wpaint-width-bar {
+                    flex: 1 1 auto;
+                    border-radius: 999px;
+                    background-color: currentColor;
+                    forced-color-adjust: none;
+                }
+
+                .fr-wpaint-width-label {
+                    flex: none;
+                    font-variant-numeric: tabular-nums;
+                    opacity: 0.85;
+                }
             }
         }
     }
 
-    // wPaint sizes its toolbar buttons expecting content-box; Bootstrap 5's global border-box shrinks them and crops
-    // their icons
-    ._wPaint_menu,
-    ._wPaint_menu * {
-        box-sizing: content-box;
+    // Stronger selector to ensure hidden source image stays hidden inside Form Runner grids
+    .xbl-fr-grid .fr-grid .xbl-fr-wpaint {
+        .fr-wpaint-image.xforms-mediatype-image {
+            display: none;
+        }
     }
 
-    // ...except its form controls (e.g. the line-width <select>), which wPaint sizes as border-box
-    ._wPaint_menu select,
-    ._wPaint_menu input,
-    ._wPaint_menu textarea {
-        box-sizing: border-box;
-    }
-
-    // Make rules stronger than `.orbeon .fr-density-* .xbl-fr-grid .fr-grid .xforms-mediatype-image`
-    .xbl-fr-grid .fr-grid {
+    @media print {
         .xbl-fr-wpaint {
-            .fr-wpaint-image.xforms-mediatype-image {
-                visibility: hidden; // Hide, and don't use `display: none` so we know the height/width
-                position: absolute; // So the image shows "below" the canvas, and doesn't take space
+            .fr-wpaint-editor,
+            .fr-wpaint-popover {
+                display: none !important;
+            }
+        }
+
+        // #7999: center static/readonly output image in openhtmltopdf
+        .fr-mode-pdf .xbl-fr-grid .fr-grid .xbl-fr-wpaint .fr-wpaint-annotation.xforms-mediatype-image {
+            text-align: center;
+            line-height: 0;
+
+            img {
+                display: inline-block;
             }
         }
     }

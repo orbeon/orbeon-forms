@@ -17,16 +17,7 @@
          xmlns:xbl="http://www.w3.org/ns/xbl"
          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
-         xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
-         xmlns:exf="http://www.exforms.org/exf/1-0">
-
-    <xbl:script src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/inc/jquery.ui.core.min.js"/>
-    <xbl:script src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/inc/jquery.ui.widget.min.js"/>
-    <xbl:script src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/inc/jquery.ui.mouse.min.js"/>
-    <xbl:script src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/inc/jquery.ui.draggable.min.js"/>
-    <xbl:script src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/inc/wColorPicker.js"/>
-    <xbl:script src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/wPaint.js"/>
-    <xbl:script src="/ops/javascript/imagesloaded/imagesloaded.pkgd.min.js"/>
+         xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
 
     <xbl:binding
         id="fr-wpaint"
@@ -35,8 +26,6 @@
         xxf:external-events="fr-update-annotation">
 
         <xbl:resources>
-            <xbl:style src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/inc/wColorPicker.css"/>
-            <xbl:style src="/webjars/orbeon__wpaint/1.13.1-orbeon.1/wPaint.css"/>
             <xbl:style src="/xbl/orbeon/wpaint/wpaint.css"/>
         </xbl:resources>
 
@@ -73,7 +62,10 @@
         <xbl:handlers>
             <!-- On upload, set annotation to be the image that was just uploaded -->
             <xbl:handler event="xxforms-upload-done" observer="upload"><xf:setvalue ref="annotation" value="../image"/></xbl:handler>
-            <xbl:handler event="fr-update-annotation"><xf:setvalue ref="annotation" value="event('value')"/></xbl:handler>
+            <!-- Empty event value resets annotation back to the clean uploaded image -->
+            <xbl:handler event="fr-update-annotation">
+                <xf:setvalue ref="annotation" value="if (xxf:is-blank(event('value'))) then ../image else event('value')"/>
+            </xbl:handler>
         </xbl:handlers>
 
         <xbl:implementation>
@@ -90,82 +82,482 @@
                         <resource xml:lang="en">
                             <canvas-not-supported>To do image annotations, your browser needs to support the HTML5 canvas</canvas-not-supported>
                             <annotated-image>Annotated image</annotated-image>
+                            <toolbar>Annotation tools</toolbar>
+                            <tools>Drawing tools</tools>
+                            <style>Stroke and fill style</style>
+                            <history>History</history>
+                            <pen>Pen</pen>
+                            <highlighter>Highlighter</highlighter>
+                            <arrow>Arrow</arrow>
+                            <line>Line</line>
+                            <rectangle>Rectangle</rectangle>
+                            <ellipse>Ellipse</ellipse>
+                            <text>Text</text>
+                            <eraser>Eraser</eraser>
+                            <stroke-color>Stroke color</stroke-color>
+                            <fill-color>Fill color</fill-color>
+                            <no-fill>No fill</no-fill>
+                            <custom-color>Custom color</custom-color>
+                            <stroke-width>Stroke width</stroke-width>
+                            <undo>Undo</undo>
+                            <redo>Redo</redo>
+                            <clear>Clear annotations</clear>
                         </resource>
                         <resource xml:lang="fi">
                             <canvas-not-supported>Voidakseni tehdä kuvakommentointia tulee selaimen tukea HTML5:n canvas-elementtiä</canvas-not-supported>
                             <annotated-image>Kommentoitu kuva</annotated-image>
+                            <toolbar>Merkintätyökalut</toolbar>
+                            <tools>Piirtotyökalut</tools>
+                            <style>Viivan ja täytön tyyli</style>
+                            <history>Historia</history>
+                            <pen>Kynä</pen>
+                            <highlighter>Korostuskynä</highlighter>
+                            <arrow>Nuoli</arrow>
+                            <line>Viiva</line>
+                            <rectangle>Suorakulmio</rectangle>
+                            <ellipse>Ellipsi</ellipse>
+                            <text>Teksti</text>
+                            <eraser>Pyyhekumi</eraser>
+                            <stroke-color>Viivan väri</stroke-color>
+                            <fill-color>Täyttöväri</fill-color>
+                            <no-fill>Ei täyttöä</no-fill>
+                            <custom-color>Mukautettu väri</custom-color>
+                            <stroke-width>Viivan paksuus</stroke-width>
+                            <undo>Kumoa</undo>
+                            <redo>Tee uudelleen</redo>
+                            <clear>Tyhjennä merkinnät</clear>
                         </resource>
                         <resource xml:lang="fr">
                             <canvas-not-supported>Pour annoter des images, votre navigateur doit supporter le canvas HTML5</canvas-not-supported>
                             <annotated-image>Image annotée</annotated-image>
+                            <toolbar>Outils d'annotation</toolbar>
+                            <tools>Outils de dessin</tools>
+                            <style>Style de trait et de remplissage</style>
+                            <history>Historique</history>
+                            <pen>Stylo</pen>
+                            <highlighter>Surligneur</highlighter>
+                            <arrow>Flèche</arrow>
+                            <line>Ligne</line>
+                            <rectangle>Rectangle</rectangle>
+                            <ellipse>Ellipse</ellipse>
+                            <text>Texte</text>
+                            <eraser>Gomme</eraser>
+                            <stroke-color>Couleur du trait</stroke-color>
+                            <fill-color>Couleur de remplissage</fill-color>
+                            <no-fill>Aucun remplissage</no-fill>
+                            <custom-color>Couleur personnalisée</custom-color>
+                            <stroke-width>Épaisseur du trait</stroke-width>
+                            <undo>Annuler</undo>
+                            <redo>Rétablir</redo>
+                            <clear>Effacer les annotations</clear>
                         </resource>
                         <resource xml:lang="de">
                             <canvas-not-supported>Um bearbeitbare Bilder zu verwenden, muss ihr Browser das Canvas-Element von HTML5 unterstützen</canvas-not-supported>
                             <annotated-image>Bearbeitbares Bild</annotated-image>
+                            <toolbar>Anmerkungswerkzeuge</toolbar>
+                            <tools>Zeichenwerkzeuge</tools>
+                            <style>Linien- und Füllstil</style>
+                            <history>Verlauf</history>
+                            <pen>Stift</pen>
+                            <highlighter>Textmarker</highlighter>
+                            <arrow>Pfeil</arrow>
+                            <line>Linie</line>
+                            <rectangle>Rechteck</rectangle>
+                            <ellipse>Ellipse</ellipse>
+                            <text>Text</text>
+                            <eraser>Radierer</eraser>
+                            <stroke-color>Linienfarbe</stroke-color>
+                            <fill-color>Füllfarbe</fill-color>
+                            <no-fill>Keine Füllung</no-fill>
+                            <custom-color>Benutzerdefinierte Farbe</custom-color>
+                            <stroke-width>Linienbreite</stroke-width>
+                            <undo>Rückgängig</undo>
+                            <redo>Wiederholen</redo>
+                            <clear>Anmerkungen löschen</clear>
                         </resource>
                         <resource xml:lang="it">
                             <canvas-not-supported>Per usare le immagini modificabili, suo Browser deve avere il supporto per canvas di HTML5</canvas-not-supported>
                             <annotated-image>Immagine modificabile</annotated-image>
+                            <toolbar>Strumenti di annotazione</toolbar>
+                            <tools>Strumenti di disegno</tools>
+                            <style>Stile tratto e riempimento</style>
+                            <history>Cronologia</history>
+                            <pen>Penna</pen>
+                            <highlighter>Evidenziatore</highlighter>
+                            <arrow>Freccia</arrow>
+                            <line>Linea</line>
+                            <rectangle>Rettangolo</rectangle>
+                            <ellipse>Ellisse</ellipse>
+                            <text>Testo</text>
+                            <eraser>Gomma</eraser>
+                            <stroke-color>Colore tratto</stroke-color>
+                            <fill-color>Colore riempimento</fill-color>
+                            <no-fill>Nessun riempimento</no-fill>
+                            <custom-color>Colore personalizzato</custom-color>
+                            <stroke-width>Spessore tratto</stroke-width>
+                            <undo>Annulla</undo>
+                            <redo>Ripeti</redo>
+                            <clear>Cancella annotazioni</clear>
                         </resource>
                         <resource xml:lang="sv">
                             <canvas-not-supported>För att kunna göra noteringar måste webbläsaren stödja HTML5 canvas</canvas-not-supported>
                             <annotated-image>Bild med noteringar</annotated-image>
+                            <toolbar>Anteckningsverktyg</toolbar>
+                            <tools>Ritverktyg</tools>
+                            <style>Linje- och fyllningsstil</style>
+                            <history>Historik</history>
+                            <pen>Penna</pen>
+                            <highlighter>Överstrykningspenna</highlighter>
+                            <arrow>Pil</arrow>
+                            <line>Linje</line>
+                            <rectangle>Rektangel</rectangle>
+                            <ellipse>Ellips</ellipse>
+                            <text>Text</text>
+                            <eraser>Suddgummi</eraser>
+                            <stroke-color>Linjefärg</stroke-color>
+                            <fill-color>Fyllningsfärg</fill-color>
+                            <no-fill>Ingen fyllning</no-fill>
+                            <custom-color>Anpassad färg</custom-color>
+                            <stroke-width>Linjebredd</stroke-width>
+                            <undo>Ångra</undo>
+                            <redo>Gör om</redo>
+                            <clear>Rensa anteckningar</clear>
                         </resource>
                         <resource xml:lang="nl">
                             <canvas-not-supported>Voor annotaties op afbeeldingen, moet uw browser het HTML5 canvas ondersteunen</canvas-not-supported>
                             <annotated-image>Geannoteerde afbeelding</annotated-image>
+                            <toolbar>Annotatiegereedschap</toolbar>
+                            <tools>Tekengereedschap</tools>
+                            <style>Lijn- en vulstijl</style>
+                            <history>Geschiedenis</history>
+                            <pen>Pen</pen>
+                            <highlighter>Markeerstift</highlighter>
+                            <arrow>Pijl</arrow>
+                            <line>Lijn</line>
+                            <rectangle>Rechthoek</rectangle>
+                            <ellipse>Ellips</ellipse>
+                            <text>Tekst</text>
+                            <eraser>Gum</eraser>
+                            <stroke-color>Lijnkleur</stroke-color>
+                            <fill-color>Vulkleur</fill-color>
+                            <no-fill>Geen vulling</no-fill>
+                            <custom-color>Aangepaste kleur</custom-color>
+                            <stroke-width>Lijndikte</stroke-width>
+                            <undo>Ongedaan maken</undo>
+                            <redo>Opnieuw</redo>
+                            <clear>Annotaties wissen</clear>
                         </resource>
                         <resource xml:lang="da">
                             <canvas-not-supported>For at annotere et billede, skal din browser understøtte HTML5 canvas</canvas-not-supported>
                             <annotated-image>Annoteret billede</annotated-image>
+                            <toolbar>Annoteringsværktøjer</toolbar>
+                            <tools>Tegneværktøjer</tools>
+                            <style>Streg- og fyldstil</style>
+                            <history>Historik</history>
+                            <pen>Pen</pen>
+                            <highlighter>Overstregningstusch</highlighter>
+                            <arrow>Pil</arrow>
+                            <line>Linje</line>
+                            <rectangle>Rektangel</rectangle>
+                            <ellipse>Ellipse</ellipse>
+                            <text>Tekst</text>
+                            <eraser>Viskelæder</eraser>
+                            <stroke-color>Stregfarve</stroke-color>
+                            <fill-color>Fyldfarve</fill-color>
+                            <no-fill>Intet fyld</no-fill>
+                            <custom-color>Brugerdefineret farve</custom-color>
+                            <stroke-width>Stregtykkelse</stroke-width>
+                            <undo>Fortryd</undo>
+                            <redo>Gentag</redo>
+                            <clear>Ryd annoteringer</clear>
                         </resource>
                         <resource xml:lang="ar">
                             <canvas-not-supported>للقيام بالتعليق التوضيحي على الصور، يجب أن يدعم متصفحك عنصر HTML5 canvas</canvas-not-supported>
                             <annotated-image>صورة معلق عليها</annotated-image>
+                            <toolbar>أدوات التعليق التوضيحي</toolbar>
+                            <tools>أدوات الرسم</tools>
+                            <style>نمط الخط والتعبئة</style>
+                            <history>السجل</history>
+                            <pen>قلم</pen>
+                            <highlighter>قلم تمييز</highlighter>
+                            <arrow>سهم</arrow>
+                            <line>خط</line>
+                            <rectangle>مستطيل</rectangle>
+                            <ellipse>قطع ناقص</ellipse>
+                            <text>نص</text>
+                            <eraser>ممحاة</eraser>
+                            <stroke-color>لون الخط</stroke-color>
+                            <fill-color>لون التعبئة</fill-color>
+                            <no-fill>بدون تعبئة</no-fill>
+                            <custom-color>لون مخصص</custom-color>
+                            <stroke-width>سُمك الخط</stroke-width>
+                            <undo>تراجع</undo>
+                            <redo>إعادة</redo>
+                            <clear>مسح التعليقات التوضيحية</clear>
                         </resource>
                         <resource xml:lang="ca">
                             <canvas-not-supported>Per fer anotacions d'imatge, el vostre navegador ha de suportar el canvas HTML5</canvas-not-supported>
                             <annotated-image>Imatge anotada</annotated-image>
+                            <toolbar>Eines d'anotació</toolbar>
+                            <tools>Eines de dibuix</tools>
+                            <style>Estil de traç i emplenament</style>
+                            <history>Historial</history>
+                            <pen>Bolígraf</pen>
+                            <highlighter>Marcador</highlighter>
+                            <arrow>Fletxa</arrow>
+                            <line>Línia</line>
+                            <rectangle>Rectangle</rectangle>
+                            <ellipse>El·lipse</ellipse>
+                            <text>Text</text>
+                            <eraser>Goma d'esborrar</eraser>
+                            <stroke-color>Color del traç</stroke-color>
+                            <fill-color>Color d'emplenament</fill-color>
+                            <no-fill>Sense emplenament</no-fill>
+                            <custom-color>Color personalitzat</custom-color>
+                            <stroke-width>Gruix del traç</stroke-width>
+                            <undo>Desfés</undo>
+                            <redo>Refés</redo>
+                            <clear>Esborra les anotacions</clear>
                         </resource>
                         <resource xml:lang="es">
                             <canvas-not-supported>Para hacer anotaciones de imágenes, su navegador debe admitir el canvas HTML5</canvas-not-supported>
                             <annotated-image>Imagen anotada</annotated-image>
+                            <toolbar>Herramientas de anotación</toolbar>
+                            <tools>Herramientas de dibujo</tools>
+                            <style>Estilo de trazo y relleno</style>
+                            <history>Historial</history>
+                            <pen>Bolígrafo</pen>
+                            <highlighter>Resaltador</highlighter>
+                            <arrow>Flecha</arrow>
+                            <line>Línea</line>
+                            <rectangle>Rectángulo</rectangle>
+                            <ellipse>Elipse</ellipse>
+                            <text>Texto</text>
+                            <eraser>Borrador</eraser>
+                            <stroke-color>Color de trazo</stroke-color>
+                            <fill-color>Color de relleno</fill-color>
+                            <no-fill>Sin relleno</no-fill>
+                            <custom-color>Color personalizado</custom-color>
+                            <stroke-width>Grosor de trazo</stroke-width>
+                            <undo>Deshacer</undo>
+                            <redo>Rehacer</redo>
+                            <clear>Borrar anotaciones</clear>
                         </resource>
                         <resource xml:lang="hu">
                             <canvas-not-supported>A képek megjegyzéséhez a böngészőnek támogatnia kell a HTML5 canvas elemet</canvas-not-supported>
                             <annotated-image>Megjegyzésekkel ellátott kép</annotated-image>
+                            <toolbar>Jelölőeszközök</toolbar>
+                            <tools>Rajzeszközök</tools>
+                            <style>Körvonal és kitöltés stílusa</style>
+                            <history>Előzmények</history>
+                            <pen>Toll</pen>
+                            <highlighter>Szövegkiemelő</highlighter>
+                            <arrow>Nyíl</arrow>
+                            <line>Vonal</line>
+                            <rectangle>Téglalap</rectangle>
+                            <ellipse>Ellipszis</ellipse>
+                            <text>Szöveg</text>
+                            <eraser>Radír</eraser>
+                            <stroke-color>Vonalszín</stroke-color>
+                            <fill-color>Kitöltési szín</fill-color>
+                            <no-fill>Nincs kitöltés</no-fill>
+                            <custom-color>Egyéni szín</custom-color>
+                            <stroke-width>Vonalvastagság</stroke-width>
+                            <undo>Visszavonás</undo>
+                            <redo>Újra</redo>
+                            <clear>Jelölések törlése</clear>
                         </resource>
                         <resource xml:lang="ja">
                             <canvas-not-supported>画像に注釈を付けるには、ブラウザがHTML5のcanvasをサポートしている必要があります</canvas-not-supported>
                             <annotated-image>注釈付き画像</annotated-image>
+                            <toolbar>注釈ツール</toolbar>
+                            <tools>描画ツール</tools>
+                            <style>線と塗りつぶしのスタイル</style>
+                            <history>履歴</history>
+                            <pen>ペン</pen>
+                            <highlighter>蛍光ペン</highlighter>
+                            <arrow>矢印</arrow>
+                            <line>直線</line>
+                            <rectangle>四角形</rectangle>
+                            <ellipse>楕円</ellipse>
+                            <text>テキスト</text>
+                            <eraser>消しゴム</eraser>
+                            <stroke-color>線の色</stroke-color>
+                            <fill-color>塗りつぶしの色</fill-color>
+                            <no-fill>塗りつぶしなし</no-fill>
+                            <custom-color>カスタムカラー</custom-color>
+                            <stroke-width>線の太さ</stroke-width>
+                            <undo>元に戻す</undo>
+                            <redo>やり直す</redo>
+                            <clear>注釈をクリア</clear>
                         </resource>
                         <resource xml:lang="no">
                             <canvas-not-supported>For å gjøre bildemerknader må nettleseren din støtte HTML5 canvas</canvas-not-supported>
                             <annotated-image>Kommentert bilde</annotated-image>
+                            <toolbar>Merknadsverktøy</toolbar>
+                            <tools>Tegneverktøy</tools>
+                            <style>Strek- og fyllstil</style>
+                            <history>Historikk</history>
+                            <pen>Penn</pen>
+                            <highlighter>Merkepenn</highlighter>
+                            <arrow>Pil</arrow>
+                            <line>Linje</line>
+                            <rectangle>Rektangel</rectangle>
+                            <ellipse>Ellipse</ellipse>
+                            <text>Tekst</text>
+                            <eraser>Viskelær</eraser>
+                            <stroke-color>Strekfarge</stroke-color>
+                            <fill-color>Fyllfarge</fill-color>
+                            <no-fill>Ingen fyll</no-fill>
+                            <custom-color>Egendefinert farge</custom-color>
+                            <stroke-width>Strektykkelse</stroke-width>
+                            <undo>Angre</undo>
+                            <redo>Gjør om</redo>
+                            <clear>Tøm merknader</clear>
                         </resource>
                         <resource xml:lang="pl">
                             <canvas-not-supported>Aby dodawać adnotacje do obrazów, przeglądarka musi obsługiwać HTML5 canvas</canvas-not-supported>
                             <annotated-image>Obraz z adnotacjami</annotated-image>
+                            <toolbar>Narzędzia adnotacji</toolbar>
+                            <tools>Narzędzia rysowania</tools>
+                            <style>Styl obrysu i wypełnienia</style>
+                            <history>Historia</history>
+                            <pen>Pióro</pen>
+                            <highlighter>Zakreślacz</highlighter>
+                            <arrow>Strzałka</arrow>
+                            <line>Linia</line>
+                            <rectangle>Prostokąt</rectangle>
+                            <ellipse>Elipsa</ellipse>
+                            <text>Tekst</text>
+                            <eraser>Gumka</eraser>
+                            <stroke-color>Kolor linii</stroke-color>
+                            <fill-color>Kolor wypełnienia</fill-color>
+                            <no-fill>Brak wypełnienia</no-fill>
+                            <custom-color>Kolor niestandardowy</custom-color>
+                            <stroke-width>Grubość linii</stroke-width>
+                            <undo>Cofnij</undo>
+                            <redo>Ponów</redo>
+                            <clear>Wyczyść adnotacje</clear>
                         </resource>
                         <resource xml:lang="pt">
                             <canvas-not-supported>Para fazer anotações de imagens, o seu navegador deve suportar o canvas HTML5</canvas-not-supported>
                             <annotated-image>Imagem anotada</annotated-image>
+                            <toolbar>Ferramentas de anotação</toolbar>
+                            <tools>Ferramentas de desenho</tools>
+                            <style>Estilo de traço e preenchimento</style>
+                            <history>Histórico</history>
+                            <pen>Caneta</pen>
+                            <highlighter>Marcador</highlighter>
+                            <arrow>Seta</arrow>
+                            <line>Linha</line>
+                            <rectangle>Retângulo</rectangle>
+                            <ellipse>Elipse</ellipse>
+                            <text>Texto</text>
+                            <eraser>Borracha</eraser>
+                            <stroke-color>Cor do traço</stroke-color>
+                            <fill-color>Cor de preenchimento</fill-color>
+                            <no-fill>Sem preenchimento</no-fill>
+                            <custom-color>Cor personalizada</custom-color>
+                            <stroke-width>Espessura do traço</stroke-width>
+                            <undo>Desfazer</undo>
+                            <redo>Refazer</redo>
+                            <clear>Limpar anotações</clear>
                         </resource>
                         <resource xml:lang="ru">
                             <canvas-not-supported>Для аннотирования изображений ваш браузер должен поддерживать canvas HTML5</canvas-not-supported>
                             <annotated-image>Изображение с аннотациями</annotated-image>
+                            <toolbar>Инструменты аннотации</toolbar>
+                            <tools>Инструменты рисования</tools>
+                            <style>Стиль контура и заливки</style>
+                            <history>История</history>
+                            <pen>Ручка</pen>
+                            <highlighter>Маркер</highlighter>
+                            <arrow>Стрелка</arrow>
+                            <line>Линия</line>
+                            <rectangle>Прямоугольник</rectangle>
+                            <ellipse>Эллипс</ellipse>
+                            <text>Текст</text>
+                            <eraser>Ластик</eraser>
+                            <stroke-color>Цвет линии</stroke-color>
+                            <fill-color>Цвет заливки</fill-color>
+                            <no-fill>Без заливки</no-fill>
+                            <custom-color>Пользовательский цвет</custom-color>
+                            <stroke-width>Толщина линии</stroke-width>
+                            <undo>Отменить</undo>
+                            <redo>Повторить</redo>
+                            <clear>Очистить аннотации</clear>
                         </resource>
                         <resource xml:lang="tr">
                             <canvas-not-supported>Resim açıklamaları yapabilmek için tarayıcınızın HTML5 canvas'ı desteklemesi gerekir</canvas-not-supported>
                             <annotated-image>Açıklamalı görüntü</annotated-image>
+                            <toolbar>Açıklama araçları</toolbar>
+                            <tools>Çizim araçları</tools>
+                            <style>Çizgi ve dolgu stili</style>
+                            <history>Geçmiş</history>
+                            <pen>Kalem</pen>
+                            <highlighter>Fosforlu kalem</highlighter>
+                            <arrow>Ok</arrow>
+                            <line>Çizgi</line>
+                            <rectangle>Dikdörtgen</rectangle>
+                            <ellipse>Elips</ellipse>
+                            <text>Metin</text>
+                            <eraser>Silgi</eraser>
+                            <stroke-color>Çizgi rengi</stroke-color>
+                            <fill-color>Dolgu rengi</fill-color>
+                            <no-fill>Dolgu yok</no-fill>
+                            <custom-color>Özel renk</custom-color>
+                            <stroke-width>Çizgi kalınlığı</stroke-width>
+                            <undo>Geri al</undo>
+                            <redo>Yinele</redo>
+                            <clear>Açıklamaları temizle</clear>
                         </resource>
                         <resource xml:lang="zh-Hans">
                             <canvas-not-supported>要进行图像标注，您的浏览器需要支持HTML5 canvas</canvas-not-supported>
                             <annotated-image>带注释的图像</annotated-image>
+                            <toolbar>标注工具</toolbar>
+                            <tools>绘图工具</tools>
+                            <style>线条和填充样式</style>
+                            <history>历史记录</history>
+                            <pen>画笔</pen>
+                            <highlighter>荧光笔</highlighter>
+                            <arrow>箭头</arrow>
+                            <line>直线</line>
+                            <rectangle>矩形</rectangle>
+                            <ellipse>椭圆</ellipse>
+                            <text>文本</text>
+                            <eraser>橡皮擦</eraser>
+                            <stroke-color>线条颜色</stroke-color>
+                            <fill-color>填充颜色</fill-color>
+                            <no-fill>无填充</no-fill>
+                            <custom-color>自定义颜色</custom-color>
+                            <stroke-width>线条粗细</stroke-width>
+                            <undo>撤销</undo>
+                            <redo>重做</redo>
+                            <clear>清除标注</clear>
                         </resource>
                         <resource xml:lang="zh-Hant">
                             <canvas-not-supported>要進行圖像標注，您的瀏覽器需要支援HTML5 canvas</canvas-not-supported>
                             <annotated-image>帶注釋的圖像</annotated-image>
+                            <toolbar>標註工具</toolbar>
+                            <tools>繪圖工具</tools>
+                            <style>線條與填滿樣式</style>
+                            <history>歷史記錄</history>
+                            <pen>畫筆</pen>
+                            <highlighter>螢光筆</highlighter>
+                            <arrow>箭頭</arrow>
+                            <line>直線</line>
+                            <rectangle>矩形</rectangle>
+                            <ellipse>橢圓</ellipse>
+                            <text>文字</text>
+                            <eraser>橡皮擦</eraser>
+                            <stroke-color>線條顏色</stroke-color>
+                            <fill-color>填滿顏色</fill-color>
+                            <no-fill>無填滿</no-fill>
+                            <custom-color>自訂顏色</custom-color>
+                            <stroke-width>線條粗細</stroke-width>
+                            <undo>復原</undo>
+                            <redo>重做</redo>
+                            <clear>清除標註</clear>
                         </resource>
                     </_>
                 </xf:instance>
@@ -176,62 +568,94 @@
 
         <xbl:template>
 
-            <xf:var name="is-readonly" value="xxf:is-control-readonly('fr-wpaint')"/>
+            <xf:var name="is-readonly"           value="xxf:is-control-readonly('fr-wpaint')"/>
+            <xf:var name="has-image"             value="xxf:non-blank(image)"/>
+            <xf:var name="has-annotation"        value="xxf:non-blank(annotation)"/>
+            <xf:var name="has-custom-annotation" value="$has-annotation and string(annotation) != string(image)"/>
+            <xf:var name="start-stroke-color"    value="fr:component-param-value('start-stroke-color')"/>
 
-            <!-- Allow access to annotation and image from JavaScript -->
-            <xf:output id="image"      class="fr-wpaint-image"      ref="image[not($is-readonly)]" mediatype="image/*"/>
-            <xf:output id="annotation" class="fr-wpaint-annotation {'xforms-hidden'[not($is-readonly)]}" ref="annotation" alt="{fr:r('annotated-image')}" mediatype="image/*"/>
+            <xh:div
+                class="fr-wpaint-root{' fr-wpaint-has-image'[$has-image and not($is-readonly)]}{' fr-wpaint-readonly'[$is-readonly]}"
+                data-has-image="{$has-image}"
+                data-has-custom-annotation="{$has-custom-annotation}"
+                data-readonly="{$is-readonly}"
+                data-start-stroke-color="{$start-stroke-color}"
+                data-r-toolbar="{fr:r('toolbar')}"
+                data-r-tools="{fr:r('tools')}"
+                data-r-style="{fr:r('style')}"
+                data-r-history="{fr:r('history')}"
+                data-r-pen="{fr:r('pen')}"
+                data-r-highlighter="{fr:r('highlighter')}"
+                data-r-arrow="{fr:r('arrow')}"
+                data-r-line="{fr:r('line')}"
+                data-r-rectangle="{fr:r('rectangle')}"
+                data-r-ellipse="{fr:r('ellipse')}"
+                data-r-text="{fr:r('text')}"
+                data-r-eraser="{fr:r('eraser')}"
+                data-r-stroke-color="{fr:r('stroke-color')}"
+                data-r-fill-color="{fr:r('fill-color')}"
+                data-r-no-fill="{fr:r('no-fill')}"
+                data-r-custom-color="{fr:r('custom-color')}"
+                data-r-stroke-width="{fr:r('stroke-width')}"
+                data-r-undo="{fr:r('undo')}"
+                data-r-redo="{fr:r('redo')}"
+                data-r-clear="{fr:r('clear')}">
 
-            <!-- Block in which wPaint renders its canvas -->
-            <xf:var
-                name="start-stroke-color-class"
-                value="
-                    for $start-stroke-color in fr:component-param-value('start-stroke-color')
-                    return
-                        concat(
-                            'fr-wpaint-start-stroke-color-',
-                            if (contains($start-stroke-color, '#'))
-                            then substring-after($start-stroke-color, '#')
-                            else $start-stroke-color
-                        )"/>
-            <xh:div class="fr-wpaint-container-a{ for $c in $start-stroke-color-class return concat(' ', $c) }{' xforms-hidden'[not($is-readonly)]}">
-                <xh:div class="fr-wpaint-container-b"/>
+                <!-- Source image for JS in readwrite mode; annotation image for JS preload and readonly display -->
+                <xf:output
+                    id="image"
+                    class="fr-wpaint-image xforms-hidden"
+                    ref="image[not($is-readonly)]"
+                    mediatype="image/*"/>
+                <xf:output
+                    id="annotation"
+                    class="fr-wpaint-annotation{' xforms-hidden'[not($is-readonly) or not($has-annotation)]}"
+                    ref="annotation"
+                    alt="{fr:r('annotated-image')}"
+                    mediatype="image/*"/>
+
+                <!-- Interactive canvas editor host (managed by WPaint.scala) -->
+                <xh:div class="fr-wpaint-editor{' xforms-hidden'[$is-readonly or not($has-image)]}"/>
+
+                <!-- Background image selection / attachment footer -->
+                <fr:attachment id="upload" ref="image[not($is-readonly)]" accept="image/*">
+                    <xf:filename ref="@filename"/>
+                    <xf:mediatype ref="@mediatype"/>
+                    <xxf:size ref="@size"/>
+
+                    <!-- Clear annotation when the image is cleared -->
+                    <xf:action event="xforms-value-changed" if="xxf:is-blank(event('xxf:value'))">
+                        <xf:setvalue ref="../annotation"/>
+                        <!-- https://github.com/orbeon/orbeon-forms/issues/5768 -->
+                        <xf:delete
+                            ref="@fr:tmp-file"/>
+                    </xf:action>
+                    <xf:action event="xxforms-upload-done">
+                        <!-- https://github.com/orbeon/orbeon-forms/issues/5768 -->
+                        <xf:delete
+                            ref="@fr:tmp-file"/>
+                    </xf:action>
+                </fr:attachment>
+
             </xh:div>
-
-            <!-- Background image selection -->
-            <fr:attachment id="upload" ref="image[not(xxf:is-control-readonly('fr-wpaint'))]">
-                <xf:filename ref="@filename"/>
-                <xf:mediatype ref="@mediatype"/>
-                <xxf:size ref="@size"/>
-
-                <!-- Clear annotation when the image is cleared -->
-                <xf:action event="xforms-value-changed" if="xxf:is-blank(event('xxf:value'))">
-                    <xf:setvalue ref="../annotation"/>
-                    <!-- https://github.com/orbeon/orbeon-forms/issues/5768 -->
-                    <xf:delete
-                        ref="@fr:tmp-file"/>
-                </xf:action>
-                <xf:action event="xxforms-upload-done">
-                    <!-- https://github.com/orbeon/orbeon-forms/issues/5768 -->
-                    <xf:delete
-                        ref="@fr:tmp-file"/>
-                </xf:action>
-            </fr:attachment>
 
         </xbl:template>
     </xbl:binding>
 
     <xbl:binding
         id="fr-wpaint-output"
-        element="fr|wpaint[fr|static-readonly = true]"
+        element="
+            fr|wpaint[fr|static-readonly = true],
+            fr|wpaint[fr|pdf-template = true]"
         xxbl:mode="lhha binding">
         <xbl:resources>
             <xbl:style src="/xbl/orbeon/wpaint/wpaint.css"/>
         </xbl:resources>
         <xbl:template>
+            <xf:var name="annotation" value="xxf:binding('fr-wpaint-output')/annotation"/>
             <xf:output
-                class="fr-wpaint-annotation"
-                ref="xxf:binding('fr-wpaint-output')/annotation"
+                class="fr-wpaint-annotation{' xforms-hidden'[xxf:is-blank($annotation)]}"
+                ref="$annotation"
                 alt="{fr:r('annotated-image')}"
                 mediatype="image/*"/>
         </xbl:template>

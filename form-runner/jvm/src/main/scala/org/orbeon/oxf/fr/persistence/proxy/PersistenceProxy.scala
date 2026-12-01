@@ -85,6 +85,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
 
   val SupportedMethods               = Set[HttpMethod](HttpMethod.GET, HttpMethod.HEAD, HttpMethod.DELETE, HttpMethod.PUT, HttpMethod.POST, HttpMethod.LOCK, HttpMethod.UNLOCK)
   val GetOrPutMethods                = Set[HttpMethod](HttpMethod.GET, HttpMethod.PUT)
+  private val HashHeadersLower       = Set(OrbeonHashAlgorithm.toLowerCase, OrbeonHashValue.toLowerCase)
 
   val Logger: log4s.Logger = LoggerFactory.createLogger(PersistenceProxy.getClass)
 
@@ -192,7 +193,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       case (_,      DataPath(path, app, form, dataOrDraft, documentId, filename)) => proxyRequest               (request, response, AppForm(app, form), FormOrData.Data, isDraft = dataOrDraft == "draft", Some(filename), path, Some(documentId))
       case (DELETE, DataCollectionPath(path, app, form))                          => BatchDelete.process        (request, response, AppForm(app, form))
       case (POST,   SearchPath(path, app, form))                                  => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
-      case (POST,   ReEncryptAppFormPath(path, app, form))                        => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Form, path)
+      case (POST,   ReEncryptAppFormPath(path, app, form))                        => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
       case (GET,    HistoryPath(path, app, form, _, _))                           => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
       case (POST,   DistinctValuesPath(path, app, form))                          => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
       case (_,      DistinctAppsPath())                                           => proxyDistinctApps          (request, response)
@@ -227,7 +228,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     )
 
     // Proxy the request body
-    val bodyContentOpt =
+    val (bodyContentOpt, _) =
       bodyContent(
         request          = request,
         isDataXmlRequest = false,
@@ -590,7 +591,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       response.setStatus(StatusCode.NoContent)
     } else {
 
-      val bodyContentOpt =
+      val (bodyContentOpt, didEncrypt) =
         bodyContent(
           request          = request,
           isDataXmlRequest = isDataXmlRequest,
@@ -603,6 +604,16 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
           }
         )
 
+      // Don't forward plaintext hash headers when encrypting an attachment (#7192)
+      val outgoingRequest =
+        if (isAttachment && didEncrypt)
+          OutgoingRequest(
+            request.getMethod,
+            OutgoingRequest.headersFromRequest(request).view.filterKeys(k => ! HashHeadersLower(k.toLowerCase)).toMap
+          )
+        else
+          OutgoingRequest(request)
+
       def establishConnection(bodyContent: Option[StreamedContent]): ConnectionResult = {
         val passSingletonHeader = isDataXmlRequest && request.getMethod == HttpMethod.PUT
         val singletonHeaderOpt  = passSingletonHeader.flatOption(getSingletonHeader(appForm, effectiveFormDefinitionVersionOpt))
@@ -613,7 +624,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
           existingFormOrDataHeaders
 
         proxyEstablishConnection(
-          OutgoingRequest(request),
+          outgoingRequest,
           bodyContent,
           serviceUri,
           allHeaders
@@ -623,7 +634,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       lazy val attachmentsProviderCxrOpt: Option[ConnectionResult] =
         attachmentsProviderCxr(
           isAttachment,
-          request,
+          outgoingRequest,
           appForm,
           formOrData,
           path,
@@ -681,9 +692,8 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
   )(implicit
     indentedLogger  : IndentedLogger,
     propertySet     : PropertySet
-  ): Option[StreamedContent] =
-    HttpMethod.HttpMethodsWithRequestBody(request.getMethod).option {
-
+  ): (Option[StreamedContent], Boolean) =
+    if (HttpMethod.HttpMethodsWithRequestBody(request.getMethod)) {
       val withEncryptionOpt =
         encrypt.flatOption {
           FieldEncryption.encryptDataIfNecessary(
@@ -696,12 +706,16 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       val (bodyInputStream, bodyContentLength) =
         withEncryptionOpt.getOrElse(request.getInputStream -> request.contentLengthOpt)
 
-      StreamedContent(
-        bodyInputStream,
-        Option(request.getContentType),
-        bodyContentLength,
-        None
-      )
+      Some(
+        StreamedContent(
+          bodyInputStream,
+          Option(request.getContentType),
+          bodyContentLength,
+          None
+        )
+      ) -> withEncryptionOpt.isDefined
+    } else {
+      None -> false
     }
 
   private def getSingletonHeader(
@@ -722,7 +736,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
 
   private def attachmentsProviderCxr(
     isAttachment            : Boolean,
-    request                 : Request,
+    outgoingRequest         : OutgoingRequest,
     appForm                 : AppForm,
     formOrData              : FormOrData,
     path                    : String,
@@ -737,7 +751,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
         val (baseURI, headers) = getPersistenceURLHeadersFromProvider(provider)
         val serviceURI         = baseURI + PathUtils.encodePath(path)
 
-        proxyEstablishConnection(OutgoingRequest(request), streamedContent, serviceURI, headers ++ outgoingVersionHeaderOpt)
+        proxyEstablishConnection(outgoingRequest, streamedContent, serviceURI, headers ++ outgoingVersionHeaderOpt)
       }
     } else {
       None

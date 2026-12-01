@@ -191,6 +191,8 @@ object FormRunnerPersistence {
   val OrbeonDidEncryptHeader              = "Orbeon-Did-Encrypt"
   val OrbeonDecryptHeader                 = "Orbeon-Decrypt"
   val AttachmentEncryptedAttributeName    = QName("attachment-encrypted", XMLNames.FRNamespace)
+  val HashAlgorithmAttributeName          = QName(XFormsNames.XXFORMS_HASH_ALGORITHM_QNAME.localName)
+  val HashValueAttributeName              = QName(XFormsNames.XXFORMS_HASH_VALUE_QNAME.localName)
   val TmpFileAttributeName                = QName("tmp-file", XMLNames.FRNamespace)
   val ValueEncryptedAttributeName         = QName("value-encrypted"     , XMLNames.FRNamespace)
   val LagacyValueEncryptedAttributeName   = QName("encrypted")
@@ -1148,8 +1150,8 @@ trait FormRunnerPersistence {
         getCr             <- fs2.Stream.bracket(readAttachmentIo(fromBasePaths, beforeUrl))(cr => IO(cr.close()))
         getCxr            <- fs2.Stream.eval(IO.fromTry(ConnectionResult.trySuccessConnection(getCr)))
         pathToHolder      = pathToHolderForEncryption(migratedHolder)
-        hashAlgorithmOpt  = migratedHolder.attValueOpt(XFormsNames.XXFORMS_HASH_ALGORITHM_QNAME.localName)
-        hashValueOpt      = migratedHolder.attValueOpt(XFormsNames.XXFORMS_HASH_VALUE_QNAME.localName)
+        hashAlgorithmOpt  = migratedHolder.attValueOpt(HashAlgorithmAttributeName).flatMap(_.trimAllToOpt)
+        hashValueOpt      = migratedHolder.attValueOpt(HashValueAttributeName).flatMap(_.trimAllToOpt)
         resolvedPutUri    = URI.create(rewriteServiceUrl(PathUtils.appendQueryString(toBaseURI + afterUrl, commonQueryString)))
         putCr             <- fs2.Stream.bracket(saveAttachmentIo(getCxr.contentWithTypeAndLengthFromHeadersIfMissing, pathToHolder, resolvedPutUri, formVersion, hashAlgorithmOpt, hashValueOpt, credentials))(cr => IO(cr.close()))
         putCxr            <- fs2.Stream.eval(IO.fromTry(ConnectionResult.trySuccessConnection(putCr)))
@@ -1192,11 +1194,15 @@ trait FormRunnerPersistence {
   private def updateHolder(holder: NodeInfo, attachment: AttachmentWithEncryptedAtRest, setTmpFileAtt: Boolean): Unit = {
     setvalue(holder, attachment.toPath)
     XFormsAPI.delete(holder /@ AttachmentEncryptedAttributeName)
-    if (attachment.isEncryptedAtRest)
+    if (attachment.isEncryptedAtRest) {
       XFormsAPI.insert(
         into   = holder,
         origin = AttachmentEncryptedAttribute
       )
+      // Don't store plaintext hashes for encrypted attachments (#7192)
+      XFormsAPI.delete(holder /@ HashAlgorithmAttributeName)
+      XFormsAPI.delete(holder /@ HashValueAttributeName)
+    }
     if (setTmpFileAtt) {
       // Only store a temporary file URI in `fr:tmp-file`, not other URIs pointing to the persistence layer, which
       // might be outdated (e.g. draft), or that `email` might not be able to access.

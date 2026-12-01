@@ -1354,6 +1354,9 @@
         <hint-header>
             <label>Podpowiedź</label>
         </hint-header>
+        <default-header>
+            <label>Domyślny</label>
+        </default-header>
         <clear-value>
             <label>Odznacz</label>
             <help>
@@ -1377,6 +1380,15 @@
         <group-toggle>
             <label>Nagłówek grupy</label>
         </group-toggle>
+        <tab-choices>
+            <label>Wybory</label>
+        </tab-choices>
+        <more-actions>
+            <label>Więcej akcji</label>
+        </more-actions>
+        <clear-default>
+            <label>Wyczyść domyślny</label>
+        </clear-default>
         <filter>
             <label>Formuła filtru</label>
             <help>

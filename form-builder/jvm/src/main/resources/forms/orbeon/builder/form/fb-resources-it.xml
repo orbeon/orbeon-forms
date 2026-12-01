@@ -1310,6 +1310,9 @@
         <hint-header>
             <label>Suggerimento</label>
         </hint-header>
+        <default-header>
+            <label>Predefinito</label>
+        </default-header>
         <clear-value>
             <label>Deseleziona</label>
             <help>
@@ -1333,6 +1336,15 @@
         <group-toggle>
             <label>Intestazione gruppo</label>
         </group-toggle>
+        <tab-choices>
+            <label>Scelte</label>
+        </tab-choices>
+        <more-actions>
+            <label>Altre azioni</label>
+        </more-actions>
+        <clear-default>
+            <label>Cancella predefinito</label>
+        </clear-default>
         <filter>
             <label>Formula di filtro</label>
             <help>

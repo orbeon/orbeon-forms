@@ -1349,6 +1349,9 @@
         <hint-header>
             <label>ヒント</label>
         </hint-header>
+        <default-header>
+            <label>デフォルト</label>
+        </default-header>
         <clear-value>
             <label>選択解除</label>
             <help>
@@ -1372,6 +1375,15 @@
         <group-toggle>
             <label>グループ見出し</label>
         </group-toggle>
+        <tab-choices>
+            <label>選択肢</label>
+        </tab-choices>
+        <more-actions>
+            <label>その他の操作</label>
+        </more-actions>
+        <clear-default>
+            <label>デフォルトをクリア</label>
+        </clear-default>
         <filter>
             <label>フィルター式</label>
             <help>

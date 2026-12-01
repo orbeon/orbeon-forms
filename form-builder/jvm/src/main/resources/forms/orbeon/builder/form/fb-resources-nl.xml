@@ -1338,6 +1338,9 @@
         <hint-header>
             <label>Hint</label>
         </hint-header>
+        <default-header>
+            <label>Standaard</label>
+        </default-header>
         <clear-value>
             <label>Deselecteren</label>
             <help>
@@ -1361,6 +1364,15 @@
         <group-toggle>
             <label>Groepskop</label>
         </group-toggle>
+        <tab-choices>
+            <label>Keuzes</label>
+        </tab-choices>
+        <more-actions>
+            <label>Meer acties</label>
+        </more-actions>
+        <clear-default>
+            <label>Standaard wissen</label>
+        </clear-default>
         <filter>
             <label>Filterformule</label>
             <help>

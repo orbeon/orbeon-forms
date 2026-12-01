@@ -1323,6 +1323,9 @@
         <hint-header>
             <label>Ayuda</label>
         </hint-header>
+        <default-header>
+            <label>Predeterminado</label>
+        </default-header>
         <clear-value>
             <label>Deseleccionar</label>
             <help>
@@ -1346,6 +1349,15 @@
         <group-toggle>
             <label>Encabezado de grupo</label>
         </group-toggle>
+        <tab-choices>
+            <label>Opciones</label>
+        </tab-choices>
+        <more-actions>
+            <label>Más acciones</label>
+        </more-actions>
+        <clear-default>
+            <label>Borrar predeterminado</label>
+        </clear-default>
         <filter>
             <label>Fórmula de filtrado</label>
             <help>

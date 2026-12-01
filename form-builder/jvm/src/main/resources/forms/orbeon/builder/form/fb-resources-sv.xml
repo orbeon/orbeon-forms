@@ -1357,6 +1357,9 @@
         <hint-header>
             <label>Anvisning</label>
         </hint-header>
+        <default-header>
+            <label>Standard</label>
+        </default-header>
         <clear-value>
             <label>Avmarkera</label>
             <help>
@@ -1380,6 +1383,15 @@
         <group-toggle>
             <label>Grupprubrik</label>
         </group-toggle>
+        <tab-choices>
+            <label>Alternativ</label>
+        </tab-choices>
+        <more-actions>
+            <label>Fler åtgärder</label>
+        </more-actions>
+        <clear-default>
+            <label>Rensa standard</label>
+        </clear-default>
         <filter>
             <label>Filterformel</label>
             <help>

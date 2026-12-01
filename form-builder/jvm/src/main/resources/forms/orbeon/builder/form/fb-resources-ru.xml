@@ -1337,6 +1337,9 @@
         <hint-header>
             <label>Подсказка</label>
         </hint-header>
+        <default-header>
+            <label>По умолчанию</label>
+        </default-header>
         <clear-value>
             <label>Снять выбор</label>
             <help>
@@ -1360,6 +1363,15 @@
         <group-toggle>
             <label>Заголовок группы</label>
         </group-toggle>
+        <tab-choices>
+            <label>Варианты</label>
+        </tab-choices>
+        <more-actions>
+            <label>Другие действия</label>
+        </more-actions>
+        <clear-default>
+            <label>Сбросить по умолчанию</label>
+        </clear-default>
         <filter>
             <label>Формула фильтра</label>
             <help>

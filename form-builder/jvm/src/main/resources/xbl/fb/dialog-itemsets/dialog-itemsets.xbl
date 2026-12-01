@@ -23,7 +23,7 @@
     xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
     xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi">
 
-    <xbl:binding id="fb-dialog-itemsets" element="fb|dialog-itemsets" xxf:external-events="fb-paste-itemset-from-clipboard">
+    <xbl:binding id="fb-dialog-itemsets" element="fb|dialog-itemsets" xxf:external-events="fb-paste-itemset-from-clipboard fb-clear-value">
         <xbl:resources>
             <xbl:style src="/xbl/fb/dialog-itemsets/dialog-itemsets.css"/>
         </xbl:resources>
@@ -58,6 +58,11 @@
                 <xf:delete   ref="$i/template/item/@group"/>
                 <xf:setvalue iterate="$i/template/item/*" ref="."/>
 
+                <!-- Always open on the Choices tab -->
+                <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
+                    <xf:property name="tab-index" value="0"/>
+                </xf:dispatch>
+
                 <!-- Set focus on input rather than button -->
                 <xf:setfocus control="fb-itemset-label-input"/>
             </xbl:handler>
@@ -90,7 +95,10 @@
 
             <!-- Clear Value -->
             <xbl:handler event="DOMActivate" observer="clear-value-trigger">
-                <xf:setvalue ref="$i/control-value" />
+                <xf:setvalue ref="$i/control-value"/>
+            </xbl:handler>
+            <xbl:handler event="fb-clear-value" phase="target">
+                <xf:setvalue if="not(fr:is-readonly-mode())" ref="$i/control-value"/>
             </xbl:handler>
 
             <!-- Copy to Clipboard -->
@@ -280,153 +288,226 @@
             <xxf:dialog id="dialog" class="fb-dialog-itemsets" appearance="full" model="model" level="modal">
                 <xf:label ref="$resources/dialog-itemsets/label"/>
                 <xh:div class="fb-dialog-body">
+                    <fr:tabbable id="fb-tabbable">
+                        <fr:tab id="choices-tab" class="fb-itemset-choices-tab">
+                            <fr:label ref="$resources/dialog-itemsets/tab-choices/label"/>
 
-                    <fr:language-choice ref="$i/lang" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
+                            <xh:div class="fb-itemset-header">
+                                <xh:div class="fb-itemset-header-start">
+                                    <fr:language-choice ref="$i/lang" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
 
-                    <!-- Only allow HTML for full appearance -->
-                    <fr:checkbox-input ref="$i/html[../appearance = 'full']" class="fb-html-checkbox fb-hide-alert">
-                        <xf:label ref="$resources/messages/lhha-checkbox"/>
-                    </fr:checkbox-input>
+                                    <!-- Only allow HTML for full appearance -->
+                                    <fr:checkbox-input ref="$i/html[../appearance = 'full']" class="fb-html-checkbox fb-hide-alert">
+                                        <xf:label ref="$resources/messages/lhha-checkbox"/>
+                                    </fr:checkbox-input>
+                                </xh:div>
 
-                    <fr:grid
-                        id="fb-itemset-repeat"
-                        repeat="content"
-                        ref="$i/items"
-                        iteration-name="item"
-                        template="$i/template/item"
-                        class="fb-hide-alert">
-                            <xh:tr>
-                                <xh:td class="fb-itemset-label-cell">
-                                    <xf:var name="current-item" value="."/>
-                                    <xh:span
-                                        class="fb-itemset-row-state xforms-hidden"
-                                        hidden="hidden"
-                                        data-is-group="{$current-item/@group = 'true'}"
-                                        data-in-group="{not($current-item/@group = 'true') and exists($current-item/preceding-sibling::item[@group = 'true'])}"/>
+                                <xh:div class="fb-itemset-header-actions">
                                     <xf:trigger
+                                        id="add-group-trigger"
                                         appearance="minimal"
-                                        class="fb-itemset-group-toggle"
+                                        class="fb-itemset-add-group"
                                         ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                                        <xf:label>
-                                            <xh:i
-                                                class="fa fa-fw {if ($current-item/@group = 'true') then 'fa-folder-open-o' else 'fa-folder-o'}"
-                                                title="{$resources/dialog-itemsets/group-toggle/label}"/>
-                                        </xf:label>
-                                        <xf:action event="DOMActivate">
-                                            <xf:var name="was-group" value="$current-item/@group = 'true'"/>
-                                            <xf:action if="$was-group">
-                                                <xf:delete ref="$current-item/@group"/>
-                                                <xf:action if="xxf:is-blank($current-item/value) and xxf:non-blank($current-item/label[@lang = $i/lang])">
-                                                    <xf:setvalue
-                                                        ref="$current-item/value"
-                                                        value="lower-case(replace(xxf:trim($current-item/label[@lang = $i/lang]), '\s+', '-'))"/>
-                                                </xf:action>
-                                            </xf:action>
-                                            <xf:action if="not($was-group)">
-                                                <xf:var name="old-val" value="string($current-item/value)"/>
-                                                <xf:insert context="$current-item" origin="xf:attribute('group', 'true')"/>
-                                                <xf:action if="xxf:non-blank($old-val)">
-                                                    <xf:setvalue
-                                                        if="frf:isSingleSelectionControl($i/control-type) and $i/control-value = $old-val"
-                                                        ref="$i/control-value"/>
-                                                    <xf:setvalue
-                                                        if="not(frf:isSingleSelectionControl($i/control-type))"
-                                                        ref="$i/control-value"
-                                                        value="string-join(xxf:split($i/control-value)[. != $old-val], ' ')"/>
-                                                </xf:action>
-                                            </xf:action>
-                                        </xf:action>
+                                        <xf:label><xh:i class="fa fa-fw fa-folder-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/add-group/label"/></xf:label>
                                     </xf:trigger>
-                                    <xf:input ref="label[@lang = $i/lang]" id="fb-itemset-label-input" class="fb-itemset-label-input">
-                                        <xf:label ref="$resources/dialog-itemsets/label-header/label"/>
-                                    </xf:input>
-                                </xh:td>
-                                <xh:td>
-                                    <xf:input ref="value[not(../@group = 'true')]" id="fb-itemset-value-input" class="fb-itemset-value-input">
-                                        <xf:label ref="$resources/dialog-itemsets/value-header/label"/>
-                                    </xf:input>
-                                </xh:td>
-                                <xh:td class="fb-itemset-hint-cell {if (not(exists($i/items/item/hint))) then 'xforms-hidden' else ()}">
-                                    <xf:input ref="hint[@lang = $i/lang and not(../@group = 'true')]" id="fb-itemset-hint-input" class="fb-itemset-hint-input">
-                                        <xf:label ref="$resources/dialog-itemsets/hint-header/label"/>
-                                    </xf:input>
-                                </xh:td>
-                                <xh:td class="fb-itemset-selected">
-                                    <xf:var name="item" value="."/>
-                                    <xf:group ref=".[not(@group = 'true')]">
-                                        <xf:var name="is-single-selection" value="frf:isSingleSelectionControl($i/control-type)"/>
-                                        <xf:switch caseref="frf:isSingleSelectionControl($i/control-type)">
-                                            <xf:case value="false()">
-                                                <xf:select ref="$i/control-value"
-                                                           appearance="full">
-                                                    <xf:item>
-                                                        <xf:label ref="''"/>
-                                                        <xf:value ref="$item/value"/>
-                                                    </xf:item>
-                                                </xf:select>
-                                            </xf:case>
-                                            <xf:case value="true()">
-                                                <xf:select1 ref="$i/control-value"
-                                                            appearance="full">
-                                                    <xf:item>
-                                                        <xf:label ref="''"/>
-                                                        <xf:value ref="$item/value"/>
-                                                    </xf:item>
-                                                </xf:select1>
-                                            </xf:case>
-                                        </xf:switch>
-                                    </xf:group>
-                                </xh:td>
-                            </xh:tr>
-                    </fr:grid>
 
-                    <xh:div class="fb-itemset-toolbar">
-                        <xf:trigger id="add-group-trigger" ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                            <xf:label><xh:i class="fa fa-fw fa-folder-o"/> <xf:output value="$resources/dialog-itemsets/add-group/label"/></xf:label>
-                        </xf:trigger>
-                        <xf:trigger id="clipboard-copy-trigger">
-                            <xf:label ref="$resources/dialog-itemsets/copy/label"/>
-                            <xf:help ref="xxf:r('dialog-itemsets.copy.help', '|fr-form-resources|')" mediatype="text/html"/>
-                        </xf:trigger>
-                        <xf:trigger id="clipboard-paste-trigger" ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                            <xf:label ref="$resources/dialog-itemsets/paste/label"/>
-                            <xf:help ref="xxf:r('dialog-itemsets.paste.help', '|fr-form-resources|')" mediatype="text/html"/>
-                        </xf:trigger>
-                        <xf:trigger id="clear-value-trigger" ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                            <xf:label ref="$resources/dialog-itemsets/clear-value/label"/>
-                            <xf:help ref="xxf:r('dialog-itemsets.clear-value.help', '|fr-form-resources|')" mediatype="text/html"/>
-                        </xf:trigger>
-                        <xf:trigger id="remove-all-trigger" appearance="xxf:danger" class="fb-itemset-remove-all" ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                            <xf:label ref="$resources/dialog-itemsets/remove-all/label"/>
-                        </xf:trigger>
-                    </xh:div>
+                                    <xh:div class="dropdown fb-itemset-more-menu">
+                                        <xh:button
+                                            type="button"
+                                            class="btn btn-link fb-itemset-more-button"
+                                            data-orbeon-bs-toggle="dropdown"
+                                            data-orbeon-bs-auto-close="outside"
+                                            aria-expanded="false"
+                                            aria-label="{$resources/dialog-itemsets/more-actions/label}"
+                                            title="{$resources/dialog-itemsets/more-actions/label}">
+                                            <xh:i class="fa fa-fw fa-ellipsis-h" aria-hidden="true"/>
+                                        </xh:button>
+                                        <xh:ul class="dropdown-menu dropdown-menu-end" role="menu">
+                                            <xh:li role="presentation" class="{'disabled'[empty($i/items/item)]}">
+                                                <xf:trigger
+                                                    id="clipboard-copy-trigger"
+                                                    appearance="minimal"
+                                                    role="menuitem"
+                                                    ref="$i/triggers/(if (empty($i/items/item)) then disabled else enabled)">
+                                                    <xf:label><xh:i class="fa fa-fw fa-copy" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/copy/label"/></xf:label>
+                                                    <xf:help ref="xxf:r('dialog-itemsets.copy.help', '|fr-form-resources|')" mediatype="text/html"/>
+                                                </xf:trigger>
+                                            </xh:li>
+                                            <xh:li role="presentation" class="{'disabled'[fr:is-readonly-mode()]}">
+                                                <xf:trigger
+                                                    id="clipboard-paste-trigger"
+                                                    appearance="minimal"
+                                                    role="menuitem"
+                                                    ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
+                                                    <xf:label><xh:i class="fa fa-fw fa-paste" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/paste/label"/></xf:label>
+                                                    <xf:help ref="xxf:r('dialog-itemsets.paste.help', '|fr-form-resources|')" mediatype="text/html"/>
+                                                </xf:trigger>
+                                            </xh:li>
+                                            <xh:li role="presentation" class="{'disabled'[fr:is-readonly-mode() or xxf:is-blank($i/control-value)]}">
+                                                <xf:trigger
+                                                    id="clear-value-trigger"
+                                                    appearance="minimal"
+                                                    role="menuitem"
+                                                    ref="$i/triggers/(if (fr:is-readonly-mode() or xxf:is-blank($i/control-value)) then disabled else enabled)">
+                                                    <xf:label><xh:i class="fa fa-fw fa-times-circle-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/clear-default/label"/></xf:label>
+                                                </xf:trigger>
+                                            </xh:li>
+                                            <xh:li role="presentation" class="dropdown-divider"/>
+                                            <xh:li role="presentation" class="fb-itemset-remove-all-item {'disabled'[fr:is-readonly-mode() or empty($i/items/item)]}">
+                                                <xf:trigger
+                                                    id="remove-all-trigger"
+                                                    appearance="minimal"
+                                                    role="menuitem"
+                                                    class="fb-itemset-remove-all"
+                                                    ref="$i/triggers/(if (fr:is-readonly-mode() or empty($i/items/item)) then disabled else enabled)">
+                                                    <xf:label><xh:i class="fa fa-fw fa-trash-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/remove-all/label"/></xf:label>
+                                                </xf:trigger>
+                                            </xh:li>
+                                        </xh:ul>
+                                    </xh:div>
+                                </xh:div>
+                            </xh:div>
 
-                    <fr:grid ref="$i" markup="css-grid">
-                        <fr:c y="1" x="1" w="12">
-                            <xf:textarea ref="filter" appearance="xpath-completion" xpath-completion-updates="">
-                                <xf:label ref="xxf:r('dialog-itemsets.filter.label', '|fr-form-resources|')"/>
-                                <xf:help ref="xxf:r('dialog-itemsets.filter.help', '|fr-form-resources|')" mediatype="text/html"/>
-                                <xf:alert ref="xxf:r('components.parameters-editor.xpath.alert', '|fr-form-resources|')"/>
-                            </xf:textarea>
-                        </fr:c>
-                        <fr:c y="2" x="1" w="12">
-                            <xf:select1 ref="itemsetid-mode" appearance="full xxf:horizontal">
-                                <xf:label ref="xxf:r('dialog-itemsets.itemsetid-mode.label', '|fr-form-resources|')"/>
-                                <xf:itemset ref="xxf:resource-elements('dialog-itemsets.itemsetid-mode.item', '|fr-form-resources|')">
-                                    <xf:label ref="."/>
-                                    <xf:value ref="
-                                        if (@id = '0') then
-                                            ''
-                                        else if (@id = '1') then
-                                            'always'
-                                        else if (@id = '2') then
-                                            'never'
+                            <xh:div class="fb-itemset-grid-scroll">
+                                <fr:grid
+                                    id="fb-itemset-repeat"
+                                    repeat="content"
+                                    ref="$i/items"
+                                    iteration-name="item"
+                                    template="$i/template/item"
+                                    class="fb-hide-alert">
+                                    <xh:tr>
+                                        <xh:td class="fb-itemset-label-cell">
+                                            <xf:var name="current-item" value="."/>
+                                            <xh:span
+                                                class="fb-itemset-row-state xforms-hidden"
+                                                hidden="hidden"
+                                                data-is-group="{$current-item/@group = 'true'}"
+                                                data-in-group="{not($current-item/@group = 'true') and exists($current-item/preceding-sibling::item[@group = 'true'])}"/>
+                                            <xf:input ref="label[@lang = $i/lang]" id="fb-itemset-label-input" class="fb-itemset-label-input">
+                                                <xf:label ref="$resources/dialog-itemsets/label-header/label"/>
+                                            </xf:input>
+                                            <xf:trigger
+                                                appearance="minimal"
+                                                class="fb-itemset-group-toggle"
+                                                ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
+                                                <xf:label>
+                                                    <xh:i
+                                                        class="fa fa-fw {if ($current-item/@group = 'true') then 'fa-folder-open-o' else 'fa-folder-o'}"
+                                                        title="{$resources/dialog-itemsets/group-toggle/label}"/>
+                                                </xf:label>
+                                                <xf:action event="DOMActivate">
+                                                    <xf:var name="was-group" value="$current-item/@group = 'true'"/>
+                                                    <xf:action if="$was-group">
+                                                        <xf:delete ref="$current-item/@group"/>
+                                                        <xf:action if="xxf:is-blank($current-item/value) and xxf:non-blank($current-item/label[@lang = $i/lang])">
+                                                            <xf:setvalue
+                                                                ref="$current-item/value"
+                                                                value="lower-case(replace(xxf:trim($current-item/label[@lang = $i/lang]), '\s+', '-'))"/>
+                                                        </xf:action>
+                                                    </xf:action>
+                                                    <xf:action if="not($was-group)">
+                                                        <xf:var name="old-val" value="string($current-item/value)"/>
+                                                        <xf:insert context="$current-item" origin="xf:attribute('group', 'true')"/>
+                                                        <xf:action if="xxf:non-blank($old-val)">
+                                                            <xf:setvalue
+                                                                if="frf:isSingleSelectionControl($i/control-type) and $i/control-value = $old-val"
+                                                                ref="$i/control-value"/>
+                                                            <xf:setvalue
+                                                                if="not(frf:isSingleSelectionControl($i/control-type))"
+                                                                ref="$i/control-value"
+                                                                value="string-join(xxf:split($i/control-value)[. != $old-val], ' ')"/>
+                                                        </xf:action>
+                                                    </xf:action>
+                                                </xf:action>
+                                            </xf:trigger>
+                                        </xh:td>
+                                        <xh:td>
+                                            <xf:input ref="value[not(../@group = 'true')]" id="fb-itemset-value-input" class="fb-itemset-value-input">
+                                                <xf:label ref="$resources/dialog-itemsets/value-header/label"/>
+                                            </xf:input>
+                                        </xh:td>
+                                        <xh:td class="fb-itemset-hint-cell {if (not(exists($i/items/item/hint))) then 'xforms-hidden' else ()}">
+                                            <xf:input ref="hint[@lang = $i/lang and not(../@group = 'true')]" id="fb-itemset-hint-input" class="fb-itemset-hint-input">
+                                                <xf:label ref="$resources/dialog-itemsets/hint-header/label"/>
+                                            </xf:input>
+                                        </xh:td>
+                                        <xh:td class="fb-itemset-selected">
+                                            <xf:var name="item" value="."/>
+                                            <xf:group id="fb-itemset-selected-group">
+                                                <xf:label ref="$resources/dialog-itemsets/default-header/label"/>
+                                                <xf:group ref=".[not(@group = 'true')]">
+                                                    <xf:switch caseref="frf:isSingleSelectionControl($i/control-type)">
+                                                        <xf:case value="false()">
+                                                            <xf:select ref="$i/control-value"
+                                                                       appearance="full">
+                                                                <xf:item>
+                                                                    <xf:label ref="''"/>
+                                                                    <xf:value ref="$item/value"/>
+                                                                </xf:item>
+                                                            </xf:select>
+                                                        </xf:case>
+                                                        <xf:case value="true()">
+                                                            <xf:select1 ref="$i/control-value"
+                                                                        appearance="full">
+                                                                <xf:item>
+                                                                    <xf:label ref="''"/>
+                                                                    <xf:value ref="$item/value"/>
+                                                                </xf:item>
+                                                            </xf:select1>
+                                                        </xf:case>
+                                                    </xf:switch>
+                                                </xf:group>
+                                            </xf:group>
+                                        </xh:td>
+                                    </xh:tr>
+                                </fr:grid>
+                            </xh:div>
+                        </fr:tab>
+
+                        <fr:tab id="advanced-tab" class="fb-itemset-advanced-tab">
+                            <fr:label>
+                                <xf:output value="$resources/advanced/label"/>
+                                <xh:span
+                                    class="fb-itemset-tab-dot {
+                                        if (not(valid($i/filter))) then
+                                            'fb-itemset-tab-dot-error'
+                                        else if (xxf:non-blank($i/filter) or xxf:non-blank($i/itemsetid-mode)) then
+                                            'fb-itemset-tab-dot-active'
                                         else
-                                            error()"/>
-                                </xf:itemset>
-                            </xf:select1>
-                        </fr:c>
-                    </fr:grid>
+                                            'xforms-hidden'
+                                    }"
+                                    aria-hidden="true"/>
+                            </fr:label>
+
+                            <fr:grid ref="$i" markup="css-grid" class="fb-itemset-advanced-grid">
+                                <fr:c y="1" x="1" w="12">
+                                    <xf:textarea ref="filter" appearance="xpath-completion" xpath-completion-updates="">
+                                        <xf:label ref="xxf:r('dialog-itemsets.filter.label', '|fr-form-resources|')"/>
+                                        <xf:help ref="xxf:r('dialog-itemsets.filter.help', '|fr-form-resources|')" mediatype="text/html"/>
+                                        <xf:alert ref="xxf:r('components.parameters-editor.xpath.alert', '|fr-form-resources|')"/>
+                                    </xf:textarea>
+                                </fr:c>
+                                <fr:c y="2" x="1" w="12">
+                                    <xf:select1 ref="itemsetid-mode" appearance="full">
+                                        <xf:label ref="xxf:r('dialog-itemsets.itemsetid-mode.label', '|fr-form-resources|')"/>
+                                        <xf:itemset ref="xxf:resource-elements('dialog-itemsets.itemsetid-mode.item', '|fr-form-resources|')">
+                                            <xf:label ref="."/>
+                                            <xf:value ref="
+                                                if (@id = '0') then
+                                                    ''
+                                                else if (@id = '1') then
+                                                    'always'
+                                                else if (@id = '2') then
+                                                    'never'
+                                                else
+                                                    error()"/>
+                                        </xf:itemset>
+                                    </xf:select1>
+                                </fr:c>
+                            </fr:grid>
+                        </fr:tab>
+                    </fr:tabbable>
                 </xh:div>
                 <xh:div class="fr-dialog-buttons">
                     <xf:trigger ref="$i/triggers/(if (valid($i)) then enabled else disabled)" id="save-trigger" appearance="xxf:primary">

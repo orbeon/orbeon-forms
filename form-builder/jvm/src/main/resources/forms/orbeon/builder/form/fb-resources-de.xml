@@ -1307,6 +1307,9 @@
         <hint-header>
             <label>Hinweis</label>
         </hint-header>
+        <default-header>
+            <label>Standard</label>
+        </default-header>
         <clear-value>
             <label>Auswahl aufheben</label>
             <help>
@@ -1330,6 +1333,15 @@
         <group-toggle>
             <label>Gruppenüberschrift</label>
         </group-toggle>
+        <tab-choices>
+            <label>Auswahl</label>
+        </tab-choices>
+        <more-actions>
+            <label>Weitere Aktionen</label>
+        </more-actions>
+        <clear-default>
+            <label>Standard löschen</label>
+        </clear-default>
         <filter>
             <label>Filterformel</label>
             <help>

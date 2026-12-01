@@ -1337,6 +1337,9 @@
         <hint-header>
             <label>Pista</label>
         </hint-header>
+        <default-header>
+            <label>Padrão</label>
+        </default-header>
         <clear-value>
             <label>Desmarcar</label>
             <help>
@@ -1360,6 +1363,15 @@
         <group-toggle>
             <label>Cabeçalho de grupo</label>
         </group-toggle>
+        <tab-choices>
+            <label>Escolhas</label>
+        </tab-choices>
+        <more-actions>
+            <label>Mais ações</label>
+        </more-actions>
+        <clear-default>
+            <label>Limpar padrão</label>
+        </clear-default>
         <filter>
             <label>Fórmula de Filtro</label>
             <help>

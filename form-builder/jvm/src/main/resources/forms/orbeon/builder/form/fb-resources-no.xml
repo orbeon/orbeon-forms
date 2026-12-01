@@ -1338,6 +1338,9 @@
         <hint-header>
             <label>Hint</label>
         </hint-header>
+        <default-header>
+            <label>Standard</label>
+        </default-header>
         <clear-value>
             <label>Avmarker</label>
             <help>
@@ -1361,6 +1364,15 @@
         <group-toggle>
             <label>Gruppeoverskrift</label>
         </group-toggle>
+        <tab-choices>
+            <label>Valg</label>
+        </tab-choices>
+        <more-actions>
+            <label>Flere handlinger</label>
+        </more-actions>
+        <clear-default>
+            <label>Fjern standard</label>
+        </clear-default>
         <filter>
             <label>Filterformel</label>
             <help>

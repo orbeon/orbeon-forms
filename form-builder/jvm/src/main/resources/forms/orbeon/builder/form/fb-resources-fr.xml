@@ -1376,6 +1376,9 @@
         <hint-header>
             <label>Suggestion</label>
         </hint-header>
+        <default-header>
+            <label>Par défaut</label>
+        </default-header>
         <clear-value>
             <label>Désélectionner</label>
             <help>
@@ -1399,6 +1402,15 @@
         <group-toggle>
             <label>En-tête de groupe</label>
         </group-toggle>
+        <tab-choices>
+            <label>Choix</label>
+        </tab-choices>
+        <more-actions>
+            <label>Plus d'actions</label>
+        </more-actions>
+        <clear-default>
+            <label>Effacer par défaut</label>
+        </clear-default>
         <filter>
             <label>Formule filtre</label>
             <help>

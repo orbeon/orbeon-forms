@@ -1375,6 +1375,9 @@
         <hint-header>
             <label>Hint</label>
         </hint-header>
+        <default-header>
+            <label>Default</label>
+        </default-header>
         <clear-value>
             <label>Deselect</label>
             <help>
@@ -1398,6 +1401,15 @@
         <group-toggle>
             <label>Group header</label>
         </group-toggle>
+        <tab-choices>
+            <label>Choices</label>
+        </tab-choices>
+        <more-actions>
+            <label>More actions</label>
+        </more-actions>
+        <clear-default>
+            <label>Clear Default</label>
+        </clear-default>
         <filter>
             <label>Filter Formula</label>
             <help>

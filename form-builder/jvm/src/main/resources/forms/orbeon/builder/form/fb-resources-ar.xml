@@ -1357,6 +1357,9 @@
         <hint-header>
             <label>تلميح</label>
         </hint-header>
+        <default-header>
+            <label>الافتراضي</label>
+        </default-header>
         <clear-value>
             <label>إلغاء التحديد</label>
             <help>
@@ -1380,6 +1383,15 @@
         <group-toggle>
             <label>عنوان المجموعة</label>
         </group-toggle>
+        <tab-choices>
+            <label>الخيارات</label>
+        </tab-choices>
+        <more-actions>
+            <label>المزيد من الإجراءات</label>
+        </more-actions>
+        <clear-default>
+            <label>مسح الاختيار الافتراضي</label>
+        </clear-default>
         <filter>
             <label>صيغة التصفية</label>
             <help>

@@ -520,11 +520,9 @@
                     </xh:button>
                     <xh:div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <xh:ul class="navbar-nav ms-auto">
-                            <xsl:if test="$is-landing or $is-home or $is-form-configuration or $is-console or $is-analytics or $is-form-analytics">
-                                <xh:li class="nav-item px-0 py-1 py-lg-1 d-flex align-items-center">
-                                    <fr:admin-nav/>
-                                </xh:li>
-                            </xsl:if>
+                            <xh:li class="nav-item px-0 py-1 py-lg-1 d-flex align-items-center">
+                                <fr:admin-nav/>
+                            </xh:li>
                             <xh:li class="nav-item px-0 py-1 py-lg-1 d-flex align-items-center">
                                 <fr:language-selector appearance="bootstrap5" fr:dropdown-align="right"/>
                             </xh:li>
@@ -1204,7 +1202,6 @@
                 not(fr:mode() = 'test')                         and
                 not(fr:is-embedded())                           and
                 xxf:property('oxf.fr.navbar.admin-menu.enable') and
-                {if ($is-home) then 'xxf:get-request-path() = ''/fr/admin'' and ' else ''}
                 (
                     frf:isAdminAuthorized() or
                     frf:isAnalyticsAuthorized()
@@ -1230,7 +1227,7 @@
                     <xh:li class="dropdown-item {{'xforms-hidden'[not($show-forms-admin)]}}">
                         <xh:a href="/fr/admin" class="btn-link">
                             <xsl:if test="$is-home">
-                                <xsl:attribute name="aria-current">page</xsl:attribute>
+                                <xsl:attribute name="aria-current">{if (xxf:get-request-path() = '/fr/admin') then 'page' else 'false'}</xsl:attribute>
                             </xsl:if>
                             <xh:i class="fa fa-fw fa-sliders me-2" aria-hidden="true"/>
                             <xf:output value="xxf:r('landing.titles.form-runner-admin', '|fr-fr-resources|')"/>

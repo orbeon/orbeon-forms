@@ -85,11 +85,12 @@ object DomMemorySizeEstimator {
       case _ =>
         var totalBytes   = 0L
         var visitedElems = 0
-        val stack        = new java.util.ArrayDeque[dom.Element](64)
-        stack.push(root)
+        // Avoid `java.util.ArrayDeque`: Scala.js's implementation has a wraparound bug with `push`/`pop`
+        val stack        = new scala.collection.mutable.ArrayBuffer[dom.Element](64)
+        stack += root
 
-        while (! stack.isEmpty && visitedElems < maxElements) {
-          val elem = stack.pop()
+        while (stack.nonEmpty && visitedElems < maxElements) {
+          val elem = stack.remove(stack.length - 1)
           visitedElems += 1
 
           elem match {
@@ -108,7 +109,7 @@ object DomMemorySizeEstimator {
               while (contentIt.hasNext) {
                 contentIt.next() match {
                   case childElem: dom.Element =>
-                    stack.push(childElem)
+                    stack += childElem
                   case text: dom.Text =>
                     totalBytes += 32L + estimateStringBytes(text.getText)
                   case _: dom.Namespace =>
@@ -120,7 +121,7 @@ object DomMemorySizeEstimator {
           }
         }
 
-        if (! stack.isEmpty && visitedElems > 0) {
+        if (stack.nonEmpty && visitedElems > 0) {
           val avgPerElem = totalBytes / visitedElems
           totalBytes + stack.size.toLong * avgPerElem * 2L
         } else {

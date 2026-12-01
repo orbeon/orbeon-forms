@@ -82,6 +82,12 @@ object FunctionSupport2 {
       case _              => throw new IllegalArgumentException
     }
 
+  implicit val DateValueDecode: Decode[DateValue] = (s: om.Sequence) =>
+    s.iterate().next() match {
+      case v: DateValue => v
+      case _            => throw new IllegalArgumentException
+    }
+
   implicit val InstantDecode: Decode[Instant] = (s: om.Sequence) =>
     s.iterate().next() match {
       case v: DateTimeValue => v.toJavaInstant

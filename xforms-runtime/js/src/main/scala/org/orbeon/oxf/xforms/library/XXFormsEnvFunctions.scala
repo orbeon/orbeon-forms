@@ -20,11 +20,12 @@ import org.orbeon.oxf.xforms.model.{BindNode, InstanceData, XFormsInstance, XFor
 import org.orbeon.oxf.xml.{FunctionSupport, OrbeonFunctionLibrary, SaxonUtils}
 import org.orbeon.saxon.expr.XPathContext
 import org.orbeon.saxon.function.{CoreSupport, GetRequestHeaderSupport}
+import org.orbeon.saxon.lib.ConversionRules
 import org.orbeon.saxon.ma.map.MapItem
 import org.orbeon.saxon.model.BuiltInAtomicType
 import org.orbeon.saxon.om
 import org.orbeon.saxon.om.{Item, SequenceTool, StandardNames}
-import org.orbeon.saxon.value.{AtomicValue, QNameValue, SequenceExtent, StringValue}
+import org.orbeon.saxon.value.{AtomicValue, DateValue, QNameValue, SequenceExtent, StringValue}
 import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.orbeon.xforms.XFormsId
 import shapeless.syntax.typeable.*
@@ -715,9 +716,21 @@ trait XXFormsEnvFunctions extends OrbeonFunctionLibrary {
         true
     }
 
-//    Fun(ExcludedDatesValidation.PropertyName, classOf[ExcludedDatesValidation], op = 0, min = 1, BOOLEAN, EXACTLY_ONE,
-//      Arg(DATE, ALLOWS_ZERO_OR_MORE)
-//    )
+  @XPathFunction
+  def excludedDates(dates: Iterable[DateValue])(implicit xpc: XPathContext): Boolean = {
+
+    val mipValue = dates.map(_.getStringValueCS).mkString(" ")
+
+    def evaluate(value: String): Boolean =
+      DateValue.makeDateValue(value, ConversionRules.DEFAULT) match {
+        case dateValue: DateValue =>
+          ! dates.exists(_.compareTo(dateValue, 0) == 0)
+        case _ =>
+          false
+      }
+
+    evaluateAndSetConstraint("excluded-dates", Some(mipValue), evaluate)
+  }
 
   def evaluateImpl(expr: String)(implicit xpc: XPathContext, xfc: XFormsFunction.Context): Iterable[om.Item] = {
 

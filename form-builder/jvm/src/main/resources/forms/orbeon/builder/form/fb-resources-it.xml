@@ -1339,9 +1339,9 @@
         <tab-choices>
             <label>Scelte</label>
         </tab-choices>
-        <more-actions>
-            <label>Altre azioni</label>
-        </more-actions>
+        <edit-menu>
+            <label>Modifica</label>
+        </edit-menu>
         <clear-default>
             <label>Cancella predefinito</label>
         </clear-default>

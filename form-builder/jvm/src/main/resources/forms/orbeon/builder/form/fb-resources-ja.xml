@@ -1378,9 +1378,9 @@
         <tab-choices>
             <label>選択肢</label>
         </tab-choices>
-        <more-actions>
-            <label>その他の操作</label>
-        </more-actions>
+        <edit-menu>
+            <label>編集</label>
+        </edit-menu>
         <clear-default>
             <label>デフォルトをクリア</label>
         </clear-default>

@@ -1405,9 +1405,9 @@
         <tab-choices>
             <label>Choix</label>
         </tab-choices>
-        <more-actions>
-            <label>Plus d'actions</label>
-        </more-actions>
+        <edit-menu>
+            <label>Édition</label>
+        </edit-menu>
         <clear-default>
             <label>Effacer par défaut</label>
         </clear-default>

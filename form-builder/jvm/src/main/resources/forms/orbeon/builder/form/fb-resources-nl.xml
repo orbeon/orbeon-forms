@@ -1367,9 +1367,9 @@
         <tab-choices>
             <label>Keuzes</label>
         </tab-choices>
-        <more-actions>
-            <label>Meer acties</label>
-        </more-actions>
+        <edit-menu>
+            <label>Bewerken</label>
+        </edit-menu>
         <clear-default>
             <label>Standaard wissen</label>
         </clear-default>

@@ -1386,9 +1386,9 @@
         <tab-choices>
             <label>Alternativ</label>
         </tab-choices>
-        <more-actions>
-            <label>Fler åtgärder</label>
-        </more-actions>
+        <edit-menu>
+            <label>Redigera</label>
+        </edit-menu>
         <clear-default>
             <label>Rensa standard</label>
         </clear-default>

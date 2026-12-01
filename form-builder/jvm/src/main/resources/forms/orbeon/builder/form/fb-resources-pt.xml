@@ -1366,9 +1366,9 @@
         <tab-choices>
             <label>Escolhas</label>
         </tab-choices>
-        <more-actions>
-            <label>Mais ações</label>
-        </more-actions>
+        <edit-menu>
+            <label>Editar</label>
+        </edit-menu>
         <clear-default>
             <label>Limpar padrão</label>
         </clear-default>

@@ -1386,9 +1386,9 @@
         <tab-choices>
             <label>الخيارات</label>
         </tab-choices>
-        <more-actions>
-            <label>المزيد من الإجراءات</label>
-        </more-actions>
+        <edit-menu>
+            <label>تحرير</label>
+        </edit-menu>
         <clear-default>
             <label>مسح الاختيار الافتراضي</label>
         </clear-default>

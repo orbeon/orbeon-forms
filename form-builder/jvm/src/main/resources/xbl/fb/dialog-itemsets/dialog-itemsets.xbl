@@ -317,10 +317,9 @@
                                             class="btn btn-link fb-itemset-more-button"
                                             data-orbeon-bs-toggle="dropdown"
                                             data-orbeon-bs-auto-close="outside"
-                                            aria-expanded="false"
-                                            aria-label="{$resources/dialog-itemsets/more-actions/label}"
-                                            title="{$resources/dialog-itemsets/more-actions/label}">
-                                            <xh:i class="fa fa-fw fa-ellipsis-h" aria-hidden="true"/>
+                                            aria-expanded="false">
+                                            <xf:output value="$resources/dialog-itemsets/edit-menu/label"/>
+                                            <xh:i class="fa fa-caret-down" aria-hidden="true"/>
                                         </xh:button>
                                         <xh:ul class="dropdown-menu dropdown-menu-end" role="menu">
                                             <xh:li role="presentation" class="{'disabled'[empty($i/items/item)]}">

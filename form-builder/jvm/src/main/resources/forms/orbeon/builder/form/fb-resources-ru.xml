@@ -1366,9 +1366,9 @@
         <tab-choices>
             <label>Варианты</label>
         </tab-choices>
-        <more-actions>
-            <label>Другие действия</label>
-        </more-actions>
+        <edit-menu>
+            <label>Правка</label>
+        </edit-menu>
         <clear-default>
             <label>Сбросить по умолчанию</label>
         </clear-default>

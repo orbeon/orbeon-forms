@@ -1352,9 +1352,9 @@
         <tab-choices>
             <label>Opciones</label>
         </tab-choices>
-        <more-actions>
-            <label>Más acciones</label>
-        </more-actions>
+        <edit-menu>
+            <label>Editar</label>
+        </edit-menu>
         <clear-default>
             <label>Borrar predeterminado</label>
         </clear-default>

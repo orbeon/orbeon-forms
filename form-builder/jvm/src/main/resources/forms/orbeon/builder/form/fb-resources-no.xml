@@ -1367,9 +1367,9 @@
         <tab-choices>
             <label>Valg</label>
         </tab-choices>
-        <more-actions>
-            <label>Flere handlinger</label>
-        </more-actions>
+        <edit-menu>
+            <label>Rediger</label>
+        </edit-menu>
         <clear-default>
             <label>Fjern standard</label>
         </clear-default>

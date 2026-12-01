@@ -1336,9 +1336,9 @@
         <tab-choices>
             <label>Auswahl</label>
         </tab-choices>
-        <more-actions>
-            <label>Weitere Aktionen</label>
-        </more-actions>
+        <edit-menu>
+            <label>Bearbeiten</label>
+        </edit-menu>
         <clear-default>
             <label>Standard löschen</label>
         </clear-default>

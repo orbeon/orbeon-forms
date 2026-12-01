@@ -1383,9 +1383,9 @@
         <tab-choices>
             <label>Wybory</label>
         </tab-choices>
-        <more-actions>
-            <label>Więcej akcji</label>
-        </more-actions>
+        <edit-menu>
+            <label>Edycja</label>
+        </edit-menu>
         <clear-default>
             <label>Wyczyść domyślny</label>
         </clear-default>

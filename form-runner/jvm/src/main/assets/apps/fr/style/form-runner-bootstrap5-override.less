@@ -395,6 +395,7 @@
 
     &:focus {
       box-shadow: none;
+      outline   : none;
     }
 
     &:focus-visible:not(.show) {
@@ -463,6 +464,7 @@
       color: var(--orbeon-dropdown-menu-hover-color);
       background-color: var(--orbeon-dropdown-menu-hover-background-color);
       text-decoration: none;
+      outline: none;
     }
 
     .dropdown-item.active, .dropdown-item:active {
@@ -994,6 +996,12 @@
   .btn:focus {
     box-shadow: var(--orbeon-button-focus-ring);
   }
+  .btn:focus-visible,
+  .xforms-dialog .btn:focus,
+  .xforms-message-dialog .btn:focus {
+    outline       : var(--orbeon-button-focus-outline);
+    outline-offset: var(--orbeon-button-focus-outline-offset);
+  }
 
   // Bootstrap 2's .btn-mini (row-menu carets); after .btn so it wins the same-specificity tie
   .btn-mini {
@@ -1035,16 +1043,25 @@
   .btn-group > .dropdown-toggle {
     box-shadow: var(--orbeon-button-toggle-box-shadow);
     &:focus {
-      box-shadow: var(--orbeon-focus-ring); // the separator would otherwise mask the focus ring
+      box-shadow: var(--orbeon-button-focus-ring); // the separator would otherwise mask the focus ring
+    }
+    &:focus-visible {
+      outline       : var(--orbeon-button-focus-outline);
+      outline-offset: var(--orbeon-button-focus-outline-offset);
     }
   }
   .btn-group:has(> .btn + .dropdown-toggle) {
     > .btn:focus {
       box-shadow: none;
+      outline   : none;
     }
     &:has(> .btn:focus) {
       box-shadow   : var(--orbeon-button-focus-ring);
       border-radius: var(--orbeon-button-border-radius);
+    }
+    &:has(> .btn:focus-visible) {
+      outline       : var(--orbeon-button-focus-outline);
+      outline-offset: var(--orbeon-button-focus-outline-offset);
     }
   }
 

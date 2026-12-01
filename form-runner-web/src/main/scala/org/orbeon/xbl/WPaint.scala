@@ -363,16 +363,19 @@ object WPaint {
               val resolvedSrc          = imageEl.src
               val sessionStillAttached = sessionOpt.exists(s => containerElem.contains(s.toolbarEl))
               if (! mountedBgSrcOpt.contains(resolvedSrc) || ! sessionStillAttached) {
-                val annSrcOpt =
+                val annReadyOpt: Option[Option[String]] =
                   if (hasCustomAnnotation)
                     annotationOutputImgOpt
                       .filter(a => ! a.getAttribute("src").trimAllToEmpty.contains(DummyImageUri))
                       .map(_.src)
                       .filter(_.nonEmpty)
+                      .map(Some(_))
                   else
-                    None
+                    Some(None)
 
-                mountEditorForImage(rootElem, imageEl, resolvedSrc, annSrcOpt)
+                annReadyOpt.foreach { annSrcOpt =>
+                  mountEditorForImage(rootElem, imageEl, resolvedSrc, annSrcOpt)
+                }
               }
             }
         }
@@ -427,16 +430,16 @@ object WPaint {
                       ctxMain.clearRect(0, 0, canvasW, canvasH)
                       ctxMain.drawImage(loadedAnnImg, 0, 0, canvasW, canvasH)
                     }
-                    val initialDataUrl = session.ctxMainOpt.map(_ => session.canvasMain.toDataURL("image/png"))
+                    val initialCanvasOpt = session.ctxMainOpt.flatMap(_ => captureSnapshotCanvas(session.canvasMain))
                     session.undoStack.clear()
-                    session.undoStack += Snapshot(initialDataUrl, hasContent = true)
+                    session.undoStack += Snapshot(initialCanvasOpt, hasContent = true)
                     session.undoIndex = 0
                     updateToolbarStates(session)
                   }
                 }
               case None =>
                 session.undoStack.clear()
-                session.undoStack += Snapshot(dataUrlOpt = None, hasContent = false)
+                session.undoStack += Snapshot(canvasOpt = None, hasContent = false)
                 session.undoIndex = 0
                 updateToolbarStates(session)
             }
@@ -969,17 +972,25 @@ object WPaint {
         }
       }
 
+    private def captureSnapshotCanvas(source: html.Canvas): Option[html.Canvas] = {
+      val snap = createCanvas("fr-wpaint-snapshot", source.width, source.height)
+      getContext2dOpt(snap).map { ctx =>
+        ctx.drawImage(source, 0, 0)
+        snap
+      }
+    }
+
     private def recordUndoAndSync(session: EditorSession, hasContent: Boolean): Unit = {
       if (session.undoIndex < session.undoStack.length - 1)
         session.undoStack.remove(session.undoIndex + 1, session.undoStack.length - session.undoIndex - 1)
 
-      val dataUrlOpt =
+      val canvasOpt =
         if (hasContent)
-          session.ctxMainOpt.map(_ => session.canvasMain.toDataURL("image/png"))
+          session.ctxMainOpt.flatMap(_ => captureSnapshotCanvas(session.canvasMain))
         else
           None
 
-      session.undoStack += Snapshot(dataUrlOpt, hasContent = hasContent)
+      session.undoStack += Snapshot(canvasOpt, hasContent = hasContent)
       if (session.undoStack.length > MaxUndoSnapshots)
         session.undoStack.remove(0)
       session.undoIndex = session.undoStack.length - 1
@@ -993,10 +1004,9 @@ object WPaint {
         commitActiveText(session, syncServer = true)
       if (session.undoIndex > 0) {
         session.undoIndex -= 1
-        restoreSnapshotAtIndex(session, session.undoIndex, onRestored = () => {
-          updateToolbarStates(session)
-          sendAnnotationToServer(session)
-        })
+        restoreSnapshotAtIndex(session, session.undoIndex)
+        updateToolbarStates(session)
+        sendAnnotationToServer(session)
       }
     }
 
@@ -1005,10 +1015,9 @@ object WPaint {
         commitActiveText(session, syncServer = true)
       if (session.undoIndex < session.undoStack.length - 1) {
         session.undoIndex += 1
-        restoreSnapshotAtIndex(session, session.undoIndex, onRestored = () => {
-          updateToolbarStates(session)
-          sendAnnotationToServer(session)
-        })
+        restoreSnapshotAtIndex(session, session.undoIndex)
+        updateToolbarStates(session)
+        sendAnnotationToServer(session)
       }
     }
 
@@ -1023,29 +1032,15 @@ object WPaint {
     }
 
     private def restoreSnapshotAtIndex(
-      session    : EditorSession,
-      index      : Int,
-      onRestored : () => Unit = () => ()
+      session : EditorSession,
+      index   : Int
     ): Unit =
       session.undoStack.lift(index).foreach { snap =>
-        session.ctxMainOpt match {
-          case Some(ctxMain) =>
-            clearCanvas(ctxMain, session.canvasMain)
-            snap.dataUrlOpt match {
-              case Some(dataUrl) =>
-                val img = createDetachedImage(dataUrl)
-                whenImageReady(img, dataUrl) { loaded =>
-                  if (sessionOpt.contains(session) && session.undoIndex == index) {
-                    clearCanvas(ctxMain, session.canvasMain)
-                    ctxMain.drawImage(loaded, 0, 0, session.canvasMain.width, session.canvasMain.height)
-                    onRestored()
-                  }
-                }
-              case None =>
-                onRestored()
-            }
-          case None =>
-            onRestored()
+        session.ctxMainOpt.foreach { ctxMain =>
+          clearCanvas(ctxMain, session.canvasMain)
+          snap.canvasOpt.foreach { snapCanvas =>
+            ctxMain.drawImage(snapCanvas, 0, 0, session.canvasMain.width, session.canvasMain.height)
+          }
         }
       }
 
@@ -1446,7 +1441,7 @@ object WPaint {
       }
     }
 
-    case class Snapshot(dataUrlOpt: Option[String], hasContent: Boolean)
+    case class Snapshot(canvasOpt: Option[html.Canvas], hasContent: Boolean)
 
     case class ActiveStroke(
       pointerId       : Double,

@@ -26,23 +26,25 @@ import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
 
 import scala.collection.mutable
 import scala.scalajs.js
+import scala.scalajs.js.JSConverters.*
 
 
 object WPaint {
 
   import Private.*
 
-  val DefaultStrokeColor: String    = "#ef4444"
-  val DefaultStrokeWidth: Int       = 4
-  val MaxCanvasEdge     : Int       = 2560
-  val MaxUndoSnapshots  : Int       = 25
-  val HighlighterAlpha  : Double    = 0.38
-  val StrokeWidths      : List[Int] = List(2, 4, 8, 14)
+  val DefaultStrokeColor  : String    = "#dc2626"
+  val DefaultStrokeWidth  : Int       = 2
+  val MaxCanvasEdge       : Int       = 2560
+  val MaxUndoSnapshots    : Int       = 25
+  val HighlighterAlpha    : Double    = 0.38
+  val StrokeWidths        : List[Int] = List(2, 4, 8, 14)
+  val CanvasTextFontFamily: String    = """system-ui, -apple-system, "Segoe UI", Roboto, sans-serif"""
 
   val PresetColors: List[String] = List(
-    "#ef4444", // Red
+    "#dc2626", // Red
     "#f97316", // Orange
-    "#eab308", // Yellow
+    "#facc15", // Yellow
     "#22c55e", // Green
     "#06b6d4", // Cyan
     "#3b82f6", // Blue
@@ -188,6 +190,9 @@ object WPaint {
       )
     }
 
+  private[xbl] def syncToolbarLabelsFromRoot(toolbarEl: html.Element, rootElem: html.Element): Unit =
+    syncToolbarLabels(toolbarEl, readLabels(rootElem))
+
   XFormsXbl.declareCompanion("fr|wpaint", js.constructorOf[WPaintCompanion])
 
   private class WPaintCompanion(containerElem: html.Element) extends XBLCompanion {
@@ -229,13 +234,7 @@ object WPaint {
             childList       = true
             subtree         = true
             attributes      = true
-            attributeFilter = js.Array(
-              "src",
-              "data-has-image",
-              "data-has-custom-annotation",
-              "data-readonly",
-              "data-start-stroke-color"
-            )
+            attributeFilter = ObservedAttributes.toJSArray
           }
         )
         observerOpt = Some(observer)
@@ -376,6 +375,15 @@ object WPaint {
                 annReadyOpt.foreach { annSrcOpt =>
                   mountEditorForImage(rootElem, imageEl, resolvedSrc, annSrcOpt)
                 }
+              } else {
+                sessionOpt.foreach { session =>
+                  val updatedLabels = readLabels(rootElem)
+                  if (updatedLabels != session.labels) {
+                    closeActivePopover(restoreFocus = false)
+                    session.labels = updatedLabels
+                    syncToolbarLabels(session.toolbarEl, updatedLabels)
+                  }
+                }
               }
             }
         }
@@ -489,16 +497,19 @@ object WPaint {
       styleGroup.setAttribute("aria-label", labels.style)
 
       val strokeColorBtn    = createPopoverTriggerButton(labels.strokeColor)
+      strokeColorBtn.setAttribute("data-action", "stroke-color")
       val strokeSwatchSpan  = dom.document.createElementT("span")
       strokeSwatchSpan.className = "fr-wpaint-swatch-indicator fr-wpaint-swatch-stroke"
       strokeColorBtn.insertBefore(strokeSwatchSpan, strokeColorBtn.firstChild)
 
       val fillColorBtn   = createPopoverTriggerButton(labels.fillColor)
+      fillColorBtn.setAttribute("data-action", "fill-color")
       val fillSwatchSpan = dom.document.createElementT("span")
       fillSwatchSpan.className = "fr-wpaint-swatch-indicator fr-wpaint-swatch-fill"
       fillColorBtn.insertBefore(fillSwatchSpan, fillColorBtn.firstChild)
 
       val strokeWidthBtn  = createPopoverTriggerButton(labels.strokeWidth)
+      strokeWidthBtn.setAttribute("data-action", "stroke-width")
       val widthIndicator  = dom.document.createElementT("span")
       widthIndicator.className = "fr-wpaint-width-indicator"
       val widthDot = dom.document.createElementT("span")
@@ -958,7 +969,7 @@ object WPaint {
 
             ctxMain.save()
             ctxMain.fillStyle    = strokeColor
-            ctxMain.font         = s"600 ${canvasFontPx}px sans-serif"
+            ctxMain.font         = s"600 ${canvasFontPx}px $CanvasTextFontFamily"
             ctxMain.textBaseline = "top"
 
             rawText.linesIterator.zipWithIndex.foreach { case (line, lineIdx) =>
@@ -1458,9 +1469,37 @@ object WPaint {
       popoverEl  : html.Div
     )
 
+    val ObservedAttributes: List[String] = List(
+      "src",
+      "data-has-image",
+      "data-has-custom-annotation",
+      "data-readonly",
+      "data-start-stroke-color",
+      "data-r-toolbar",
+      "data-r-tools",
+      "data-r-style",
+      "data-r-history",
+      "data-r-pen",
+      "data-r-highlighter",
+      "data-r-arrow",
+      "data-r-line",
+      "data-r-rectangle",
+      "data-r-ellipse",
+      "data-r-text",
+      "data-r-eraser",
+      "data-r-stroke-color",
+      "data-r-fill-color",
+      "data-r-no-fill",
+      "data-r-custom-color",
+      "data-r-stroke-width",
+      "data-r-undo",
+      "data-r-redo",
+      "data-r-clear"
+    )
+
     class EditorSession(
       val editorHost     : html.Element,
-      val labels         : Labels,
+      var labels         : Labels,
       val toolbarEl      : html.Div,
       val toolButtons    : Map[Tool, html.Button],
       val strokeColorBtn : html.Button,
@@ -1517,8 +1556,39 @@ object WPaint {
       )
     }
 
-    def visualTextFontSizePx(strokeW: Int): Double =
-      math.max(14.0, 10.0 + strokeW * 2.0)
+    def syncToolbarLabels(toolbarEl: html.Element, labels: Labels): Unit = {
+      def setBtnLabel(selector: String, label: String): Unit =
+        toolbarEl
+          .querySelectorOpt(selector)
+          .map(_.asInstanceOf[html.Button])
+          .foreach { btn =>
+            btn.title = label
+            btn.setAttribute("aria-label", label)
+          }
+
+      toolbarEl.setAttribute("aria-label", labels.toolbar)
+      toolbarEl.querySelectorOpt(".fr-wpaint-group-tools").foreach(_.setAttribute("aria-label", labels.tools))
+      toolbarEl.querySelectorOpt(".fr-wpaint-group-style").foreach(_.setAttribute("aria-label", labels.style))
+      toolbarEl.querySelectorOpt(".fr-wpaint-group-history").foreach(_.setAttribute("aria-label", labels.history))
+
+      Tool.All.foreach { tool =>
+        setBtnLabel(s"[data-tool='${tool.id}']", labels.forTool(tool))
+      }
+
+      setBtnLabel("[data-action='stroke-color']", labels.strokeColor)
+      setBtnLabel("[data-action='fill-color']",   labels.fillColor)
+      setBtnLabel("[data-action='stroke-width']", labels.strokeWidth)
+      setBtnLabel("[data-action='undo']",         labels.undo)
+      setBtnLabel("[data-action='redo']",         labels.redo)
+      setBtnLabel("[data-action='clear']",        labels.clear)
+    }
+
+    def visualTextFontSizePx(strokeW: Int): Double = strokeW match {
+      case w if w <= 2 => 12.0
+      case w if w <= 4 => 15.0
+      case w if w <= 8 => 20.0
+      case _           => 28.0
+    }
 
     def createCanvas(cls: String, width: Int, height: Int): html.Canvas = {
       val c = dom.document.createElement("canvas").asInstanceOf[html.Canvas]

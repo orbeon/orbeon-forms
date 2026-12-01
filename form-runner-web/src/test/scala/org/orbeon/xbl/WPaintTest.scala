@@ -25,11 +25,11 @@ class WPaintTest extends AnyFunSpecLike {
   describe("WPaint.resolveStartStrokeColor") {
 
     it("returns default high-contrast red when unset, blank, or invalid") {
-      assert(WPaint.resolveStartStrokeColor(None)             == "#ef4444")
-      assert(WPaint.resolveStartStrokeColor(Some(""))         == "#ef4444")
-      assert(WPaint.resolveStartStrokeColor(Some("   "))      == "#ef4444")
-      assert(WPaint.resolveStartStrokeColor(Some("not-hex"))  == "#ef4444")
-      assert(WPaint.resolveStartStrokeColor(Some("#12345"))   == "#ef4444")
+      assert(WPaint.resolveStartStrokeColor(None)             == WPaint.DefaultStrokeColor)
+      assert(WPaint.resolveStartStrokeColor(Some(""))         == WPaint.DefaultStrokeColor)
+      assert(WPaint.resolveStartStrokeColor(Some("   "))      == WPaint.DefaultStrokeColor)
+      assert(WPaint.resolveStartStrokeColor(Some("not-hex"))  == WPaint.DefaultStrokeColor)
+      assert(WPaint.resolveStartStrokeColor(Some("#12345"))   == WPaint.DefaultStrokeColor)
     }
 
     it("normalizes 6-digit and 3-digit hex colors with or without leading '#'") {
@@ -145,6 +145,57 @@ class WPaintTest extends AnyFunSpecLike {
         Events.clearAllListeners()
         dom.document.body.removeChild(host)
       }
+    }
+  }
+
+  describe("WPaint.syncToolbarLabelsFromRoot") {
+
+    it("updates button titles and ARIA labels when language data-r-* attributes change") {
+      val root = dom.document.createDivElement
+      root.setAttribute("data-r-toolbar", "Annotation tools")
+      root.setAttribute("data-r-tools", "Drawing tools")
+      root.setAttribute("data-r-pen", "Pen")
+      root.setAttribute("data-r-stroke-color", "Stroke color")
+      root.setAttribute("data-r-undo", "Undo")
+
+      val toolbar = dom.document.createDivElement
+      val toolsGroup = dom.document.createDivElement
+      toolsGroup.className = "fr-wpaint-group-tools"
+      val penBtn = dom.document.createButtonElement
+      penBtn.setAttribute("data-tool", "pen")
+      toolsGroup.appendChild(penBtn)
+
+      val strokeBtn = dom.document.createButtonElement
+      strokeBtn.setAttribute("data-action", "stroke-color")
+      val undoBtn = dom.document.createButtonElement
+      undoBtn.setAttribute("data-action", "undo")
+
+      toolbar.appendChild(toolsGroup)
+      toolbar.appendChild(strokeBtn)
+      toolbar.appendChild(undoBtn)
+
+      WPaint.syncToolbarLabelsFromRoot(toolbar, root)
+      assert(toolbar.getAttribute("aria-label") == "Annotation tools")
+      assert(toolsGroup.getAttribute("aria-label") == "Drawing tools")
+      assert(penBtn.title == "Pen")
+      assert(penBtn.getAttribute("aria-label") == "Pen")
+      assert(strokeBtn.title == "Stroke color")
+      assert(undoBtn.title == "Undo")
+
+      // Switch language attributes from English to French
+      root.setAttribute("data-r-toolbar", "Outils d'annotation")
+      root.setAttribute("data-r-tools", "Outils de dessin")
+      root.setAttribute("data-r-pen", "Stylo")
+      root.setAttribute("data-r-stroke-color", "Couleur du trait")
+      root.setAttribute("data-r-undo", "Annuler")
+
+      WPaint.syncToolbarLabelsFromRoot(toolbar, root)
+      assert(toolbar.getAttribute("aria-label") == "Outils d'annotation")
+      assert(toolsGroup.getAttribute("aria-label") == "Outils de dessin")
+      assert(penBtn.title == "Stylo")
+      assert(penBtn.getAttribute("aria-label") == "Stylo")
+      assert(strokeBtn.title == "Couleur du trait")
+      assert(undoBtn.title == "Annuler")
     }
   }
 }

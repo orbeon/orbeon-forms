@@ -64,23 +64,46 @@
                         <p:output name="data" id="theme-config"/>
                     </p:processor>
                 </p:when>
-                <!-- Get regular, embeddable or renderer theme -->
+                <!-- Non-embeddable: check document-level plain theme opt-out before app/default theme -->
+                <p:when test="not(p:property('oxf.epilogue.embeddable')
+                                  or /request/parameters/parameter[name = 'orbeon-embeddable']/value = 'true')">
+                    <p:choose href="#xformed-data">
+                        <p:when test="/xh:html/@data-orbeon-theme = 'plain'">
+                            <p:processor name="oxf:identity">
+                                <p:input name="data">
+                                    <config>oxf:/config/theme-plain.xsl</config>
+                                </p:input>
+                                <p:output name="data" id="theme-config"/>
+                            </p:processor>
+                        </p:when>
+                        <p:otherwise>
+                            <p:processor name="oxf:identity">
+                                <p:input name="data"
+                                         href="aggregate('config', #request#xpointer(for $app in tokenize(/request/request-path, '/')[2] return
+                                                    for $is-renderer in
+                                                        p:get-request-attribute('oxf.xforms.renderer.deployment', 'text/plain') = ('separate', 'integrated') return
+                                                    for $app-style in concat('oxf:/apps/', $app, '/theme.xsl') return
+                                                    if (not($is-renderer) and doc-available($app-style))
+                                                        then $app-style
+                                                        else if ($is-renderer) then p:property('oxf.epilogue.theme.renderer')
+                                                             else if ($app = 'fr') then ()
+                                                             else p:property('oxf.epilogue.theme')))"/>
+                                <p:output name="data" id="theme-config"/>
+                            </p:processor>
+                        </p:otherwise>
+                    </p:choose>
+                </p:when>
+                <!-- Embeddable -->
                 <p:otherwise>
                     <p:processor name="oxf:identity">
                         <p:input name="data"
                                  href="aggregate('config', #request#xpointer(for $app in tokenize(/request/request-path, '/')[2] return
-                                            for $is-embeddable in
-                                                p:property('oxf.epilogue.embeddable')
-                                                    or /request/parameters/parameter[name = 'orbeon-embeddable']/value = 'true' return
                                             for $is-renderer in
                                                 p:get-request-attribute('oxf.xforms.renderer.deployment', 'text/plain') = ('separate', 'integrated') return
-                                            for $app-style in concat('oxf:/apps/', $app, if ($is-embeddable) then '/theme-embeddable.xsl' else '/theme.xsl') return
+                                            for $app-style in concat('oxf:/apps/', $app, '/theme-embeddable.xsl') return
                                             if (not($is-renderer) and doc-available($app-style))
                                                 then $app-style
-                                                else if ($is-embeddable) then p:property('oxf.epilogue.theme.embeddable')
-                                                     else if ($is-renderer) then p:property('oxf.epilogue.theme.renderer')
-                                                     else if ($app = 'fr') then ()
-                                                     else p:property('oxf.epilogue.theme')))"/>
+                                                else p:property('oxf.epilogue.theme.embeddable')))"/>
                         <p:output name="data" id="theme-config"/>
                     </p:processor>
                 </p:otherwise>

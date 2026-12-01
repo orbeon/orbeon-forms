@@ -22,10 +22,10 @@ class PageLoadPermissionsTest
     describe("#7373: New page still shows for form with no `create` permission") {
 
       val expectedCodeForParams = (_: (Option[Credentials], HttpMethod, Option[String], Boolean)) match {
-        case (_,       HttpMethod.GET, _,       true) => StatusCode.Found     // TODO: should be `NotFound`, as this redirects to `/orbeon/not-found`!
-        case (None, _, _, _)                          => StatusCode.Forbidden // no credentials, so no role can match
-        case (Some(_), HttpMethod.GET, Some(_), _)    => StatusCode.Forbidden // special case, see `persistence-model.xml`
-        case (Some(_), _, _, _)                       => StatusCode.Ok        // credentials provided with role
+        case (_,       HttpMethod.GET, _,       true) => StatusCode.MethodNotAllowed // background service only supports POST
+        case (None, _, _, _)                          => StatusCode.Forbidden        // no credentials, so no role can match
+        case (Some(_), HttpMethod.GET, Some(_), _)    => StatusCode.Forbidden        // special case, see `persistence-model.xml`
+        case (Some(_), _, _, _)                       => StatusCode.Ok               // credentials provided with role
       }
 
       for {

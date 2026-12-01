@@ -12,14 +12,27 @@
     The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 -->
 <?orbeon-serializer status-code="403"?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" data-orbeon-theme="plain">
     <head>
-        <title>Orbeon Forms - Unauthorized</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Unauthorized — Orbeon Forms</title>
+        <link rel="icon" href="/ops/images/orbeon-icon.svg" type="image/svg+xml"/>
+        <link rel="icon" href="/ops/images/orbeon-icon-16.png" type="image/png"/>
+        <link rel="stylesheet" href="/config/theme/status-page.css" type="text/css" media="all"/>
     </head>
-    <body>
-        <h1>Orbeon Forms - Unauthorized</h1>
-        <p>
-            You do not have access to this page.
-        </p>
+    <body class="orbeon-status-page-body">
+        <main class="orbeon-status-page">
+            <div class="orbeon-status-card">
+                <img class="orbeon-status-logo" src="/ops/images/orbeon-icon.svg" alt="Orbeon Forms" width="44" height="44"/>
+                <p class="orbeon-status-code">403</p>
+                <h1 class="orbeon-status-title">Unauthorized</h1>
+                <p class="orbeon-status-message">
+                    You do not have permission to access this resource.
+                </p>
+                <div class="orbeon-status-actions">
+                    <a class="orbeon-status-button" href="/">Go to Home</a>
+                </div>
+            </div>
+        </main>
     </body>
 </html>

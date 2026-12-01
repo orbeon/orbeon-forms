@@ -23,6 +23,7 @@
     xmlns:xpl="java:org.orbeon.oxf.pipeline.api.FunctionLibrary">
 
     <xsl:template match="/">
+        <xsl:copy-of select="processing-instruction('orbeon-serializer')"/>
         <xh:div>
             <!-- Copy `id` and `lang` from the root element, see https://github.com/orbeon/orbeon-forms/issues/3787. -->
             <xsl:copy-of select="/*/(@id | @lang)"/>

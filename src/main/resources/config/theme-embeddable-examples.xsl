@@ -26,16 +26,21 @@
                                             then (/xh:html/xh:body/xh:h1)[1]
                                             else '[Untitled]'" as="xs:string"/>
 
+    <xsl:variable name="is-plain" select="/xh:html/@data-orbeon-theme = 'plain'" as="xs:boolean"/>
+
     <xsl:template match="/">
+        <xsl:copy-of select="processing-instruction('orbeon-serializer')"/>
         <xh:div>
             <!-- Copy xforms-[dis|en]able-hint-as-tooltip and xforms-[dis|en]able-alert-as-tooltip from the body to the div -->
             <!-- NOTE: Since Orbeon Forms 2016.2, the XForms engine places the hint classes on the `<xh:form>` element. -->
             <xsl:variable name="classes-to-copy" select="p:split(/xh:html/xh:body/@class)[matches(., '^xforms-(dis|en)able-[^-]+-as-tooltip$')]"/>
             <xsl:attribute name="class" select="string-join(('orbeon orbeon-portlet-div', $classes-to-copy), ' ')"/>
             <!-- Styles -->
-            <xh:link rel="stylesheet" href="/config/theme/examples.css" type="text/css" media="all"/>
+            <xsl:if test="not($is-plain)">
+                <xh:link rel="stylesheet" href="/config/theme/examples.css" type="text/css" media="all"/>
+            </xsl:if>
             <!-- Handle head elements except scripts -->
-            <xsl:for-each select="/xh:html/xh:head/(xh:meta | xh:link[not(@rel = 'icon')] | xh:style)">
+            <xsl:for-each select="/xh:html/xh:head/(xh:meta[not(@name = ('viewport', 'generator'))] | xh:link[not(@rel = 'icon')] | xh:style)">
                 <xsl:element name="xh:{local-name()}" namespace="{namespace-uri()}">
                     <xsl:copy-of select="@*"/>
                     <xsl:apply-templates/>
@@ -50,29 +55,40 @@
             <!-- Handle head scripts if present -->
             <xsl:apply-templates select="/xh:html/xh:head/xh:script"/>
             <!-- Navbar -->
-            <xh:div class="navbar navbar-inverse">
-                <xh:div class="navbar-inner">
-                    <xh:div class="container">
-                        <xh:div class="navbar-brand">
-                            <xh:img src="/apps/fr/style/orbeon-navbar-logo.png" alt="Orbeon Forms"/>
+            <xsl:if test="not($is-plain)">
+                <xh:div class="navbar navbar-inverse">
+                    <xh:div class="navbar-inner">
+                        <xh:div class="container">
+                            <xh:div class="navbar-brand">
+                                <xh:img src="/apps/fr/style/orbeon-navbar-logo.png" alt="Orbeon Forms"/>
+                            </xh:div>
+                            <xh:h1>
+                                <xsl:value-of select="$title"/>
+                            </xh:h1>
+                            <xh:ul class="nav pull-right">
+                                <xh:li>
+                                    <xh:a xmlns:f="http://orbeon.org/oxf/xml/formatting" href="/" f:portlet-mode="view">Home</xh:a>
+                                </xh:li>
+                            </xh:ul>
                         </xh:div>
-                        <xh:h1>
-                            <xsl:value-of select="$title"/>
-                        </xh:h1>
-                        <xh:ul class="nav pull-right">
-                            <xh:li>
-                                <xh:a xmlns:f="http://orbeon.org/oxf/xml/formatting" href="/" f:portlet-mode="view">Home</xh:a>
-                            </xh:li>
-                        </xh:ul>
                     </xh:div>
                 </xh:div>
-            </xh:div>
+            </xsl:if>
             <!-- Body -->
-            <xh:div class="container-fluid">
-                <xh:div class="orbeon-portlet-body">
-                    <xsl:apply-templates select="/xh:html/xh:body/(node() except xh:script)"/>
-                </xh:div>
-            </xh:div>
+            <xsl:choose>
+                <xsl:when test="$is-plain">
+                    <xh:div class="orbeon-portlet-body">
+                        <xsl:apply-templates select="/xh:html/xh:body/(node() except xh:script)"/>
+                    </xh:div>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xh:div class="container-fluid">
+                        <xh:div class="orbeon-portlet-body">
+                            <xsl:apply-templates select="/xh:html/xh:body/(node() except xh:script)"/>
+                        </xh:div>
+                    </xh:div>
+                </xsl:otherwise>
+            </xsl:choose>
             <!-- Handle body scripts if present. They can be placed here by `oxf:assets-aggregator` -->
             <xsl:apply-templates select="/xh:html/xh:body/xh:script"/>
         </xh:div>

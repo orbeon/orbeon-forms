@@ -219,6 +219,8 @@ param3: <ul><li>Email 1: email1@from\.control</li><li>Email 3: email3@from\.cont
 
           setControlValue(resolveObject[XFormsValueControl]("custom-1-control").get.effectiveId, "hello\r\nBcc: evil@example.org\nX-Other: injected")
 
+          process.SimpleProcess.clearRenderedFormatsResources()
+
           val emailContent = process.SimpleProcess.emailsToSend(
             emailDataFormatVersion = DataFormatVersion.Edge,
             templateMatch          = TemplateMatch.First,

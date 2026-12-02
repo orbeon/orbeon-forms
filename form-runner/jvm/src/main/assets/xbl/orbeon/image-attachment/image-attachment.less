@@ -704,17 +704,18 @@
         }
     }
 
-    // When any row in a Summary table shows an image thumbnail, reserve the same vertical height
-    // in empty image-attachment cells so all rows share a uniform height
-    .fr-search-results tbody:has(
-        > tr:not(.xforms-disabled) .xbl-fr-image-attachment:not(.xforms-disabled)
-        > .xforms-group:not(.xforms-disabled)
-        > .xforms-group:not(.xforms-disabled)
-        > .fr-image-attachment-summary
-    ) .xbl-fr-image-attachment {
-        display: flex;
-        align-items: center;
-        min-block-size: @summary-thumbnail-height;
+    // Reserve thumbnail height in Summary table image-attachment cells so all rows share a
+    // uniform height across pages, including pages where no row has an image
+    .fr-search-results tbody {
+        .fr-summary-cell-value:has(> .xbl-fr-image-attachment) {
+            min-block-size: @summary-thumbnail-height;
+        }
+
+        .xbl-fr-image-attachment:not(.xforms-disabled) {
+            display: flex;
+            align-items: center;
+            min-block-size: @summary-thumbnail-height;
+        }
     }
 
     .fr-mode-view, .fr-mode-pdf {

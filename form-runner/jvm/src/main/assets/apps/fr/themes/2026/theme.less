@@ -62,29 +62,29 @@
 @layer orbeon-theme {
   .orbeon {
 
-    // General
+    /* General */
     --orbeon-page-background-color         : @gray-99;
     --orbeon-base-border-color             : @gray-90;
     --orbeon-form-background-color         : white;
     --orbeon-body-decorations-border-radius: @radius-box;
-    --orbeon-view-border                   : none;        // top-level sections are cards, see `--orbeon-section-border`
+    --orbeon-view-border                   : none;        /* top-level sections are cards, see `--orbeon-section-border` */
     --orbeon-view-background-color         : transparent;
 
-    // Max width of the (non-fluid) form view
+    /* Max width of the (non-fluid) form view */
     --orbeon-view-max-width: 1140px;
 
-    // Base font
+    /* Base font */
     --orbeon-base-font-size  : 14px;
     --orbeon-base-font-family: Inter, @frBaseFontFamily;
     --orbeon-base-font-weight: normal;
     --orbeon-base-color      : @gray-30;
 
-    // Accent and links
+    /* Accent and links */
     --orbeon-accent-color    : @accent;
     --orbeon-link-color      : @accent-text;
     --orbeon-link-hover-color: @accent-text-hover;
 
-    // Labels
+    /* Labels */
     --orbeon-label-font-size      : @text-base;
     --orbeon-label-font-family    : var(--orbeon-base-font-family);
     --orbeon-label-font-weight    : 500;
@@ -94,18 +94,18 @@
     --orbeon-label-text-transform : none;
     --orbeon-label-margin         : 0;
     --orbeon-label-padding        : 0;
-    --orbeon-cell-label-padding-top: 7px; // 6px control top padding + 1px border
+    --orbeon-cell-label-padding-top: 7px; /* 6px control top padding + 1px border */
 
-    // Hints
+    /* Hints */
     --orbeon-hint-font-size  : smaller;
     --orbeon-hint-font-family: var(--orbeon-base-font-family);
     --orbeon-hint-font-weight: var(--orbeon-base-font-weight);
     --orbeon-hint-color      : @gray-52;
 
-    // Help
+    /* Help */
     --orbeon-help-icon-font-size              : 0.86em;
     --orbeon-help-icon-color                  : @gray-30;
-    --orbeon-help-icon-content                : "\f05a"; // FontAwesome question-circle
+    --orbeon-help-icon-content                : "\f05a"; /* FontAwesome question-circle */
     --orbeon-help-icon-font-family            : FontAwesome;
     --orbeon-help-icon-font-weight            : normal;
     --orbeon-help-icon-background-color       : transparent;
@@ -138,7 +138,7 @@
     --orbeon-help-close-color                 : @gray-30;
     --orbeon-help-close-text-shadow-color     : transparent;
 
-    // Controls
+    /* Controls */
     --orbeon-control-font-size                 : @text-base;
     --orbeon-control-font-family               : var(--orbeon-base-font-family);
     --orbeon-control-font-weight               : var(--orbeon-base-font-weight);
@@ -155,12 +155,12 @@
     --orbeon-control-border-style              : solid;
     --orbeon-control-padding                   : 6px 10px;
 
-    // Specific controls
+    /* Specific controls */
     --orbeon-add-on-color                                    : var(--orbeon-base-color);
     --orbeon-add-on-background-color                         : @tint-hover;
     --orbeon-add-on-text-shadow-color                        : transparent;
     --orbeon-add-on-border-radius                            : var(--orbeon-control-border-radius);
-    --orbeon-add-on-gap                                      : -1px; // fused with the field
+    --orbeon-add-on-gap                                      : -1px; /* fused with the field */
     --orbeon-add-on-inner-border-radius                      : 0;
     --orbeon-attachment-drop-color                           : @gray-52;
     --orbeon-attachment-drop-hover-background-color          : @tint-band;
@@ -180,7 +180,7 @@
     --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
     --orbeon-textarea-resize                                 : vertical;
 
-    // Control heights
+    /* Control heights */
     --orbeon-control-height          : 34px;
     --orbeon-textarea-height         : @fixedTextareaHeight;
     --orbeon-multiple-select-height  : @fixedMultipleSelectHeight;
@@ -190,26 +190,26 @@
       --orbeon-multiple-select-height: @fluidMultipleSelectHeight;
     }
 
-    // Focus
+    /* Focus */
     --orbeon-focus-border-color   : @accent;
     --orbeon-focus-highlight-color: fade(@accent, 25%);
     --orbeon-focus-ring           : 0 0 0 3px var(--orbeon-focus-highlight-color);
     --orbeon-control-focus-ring   : var(--orbeon-focus-ring);
 
-    // Motion
+    /* Motion */
     --orbeon-transition-duration       : 0.15s;
     --orbeon-transition-timing-function: ease-in-out;
 
-    // Checkable controls (checkbox, radio)
+    /* Checkable controls (checkbox, radio) */
     --orbeon-checkable-background-color         : white;
     --orbeon-checkable-border-color             : var(--orbeon-control-border-color);
     --orbeon-checkable-checked-background-color : var(--orbeon-button-primary-background-color);
     --orbeon-checkable-checked-border-color     : var(--orbeon-button-primary-background-color);
-    --orbeon-checkable-disabled-background-color: var(--orbeon-checkable-background-color); // unchecked and disabled
-    --orbeon-checkable-disabled-border-color    : var(--orbeon-checkable-border-color);     // unchecked and disabled
+    --orbeon-checkable-disabled-background-color: var(--orbeon-checkable-background-color); /* unchecked and disabled */
+    --orbeon-checkable-disabled-border-color    : var(--orbeon-checkable-border-color);     /* unchecked and disabled */
     --orbeon-checkable-focus-ring               : var(--orbeon-focus-ring);
 
-    // Buttons
+    /* Buttons */
     --orbeon-button-font-size                         : @text-base;
     --orbeon-button-border-radius                     : @radius-button;
     --orbeon-button-inner-border-radius               : 0;
@@ -265,11 +265,11 @@
     --orbeon-button-inverse-disabled-color            : var(--orbeon-button-inverse-color);
     --orbeon-button-inverse-disabled-background-color : var(--orbeon-button-inverse-background-color);
 
-    // Disabled buttons (in light mode, use same colors as enabled with reduced opacity)
+    /* Disabled buttons (in light mode, use same colors as enabled with reduced opacity) */
     --orbeon-button-disabled-opacity     : 0.65;
     --orbeon-button-disabled-icon-opacity: 0.4;
 
-    // Status labels (.label), e.g. character counters, draft labels: white text on a solid color
+    /* Status labels (.label), e.g. character counters, draft labels: white text on a solid color */
     --orbeon-status-color                   : white;
     --orbeon-status-text-shadow-color       : transparent;
     --orbeon-status-background-color        : @tint-muted;
@@ -279,7 +279,7 @@
     --orbeon-status-error-background-color  : #b94a48;
     --orbeon-status-border-radius           : @radius-box;
 
-    // Pills (.fr-table-pill), e.g. table filters and statuses: lightness and maximum chroma of the colored pills
+    /* Pills (.fr-table-pill), e.g. table filters and statuses: lightness and maximum chroma of the colored pills */
     --orbeon-pill-background-lightness: 0.96;
     --orbeon-pill-background-chroma   : 0.018;
     --orbeon-pill-border-lightness    : 0.86;
@@ -287,12 +287,12 @@
     --orbeon-pill-color-lightness     : 0.43;
     --orbeon-pill-color-chroma        : 0.13;
 
-    // Badges (.badge), e.g. selection counts
+    /* Badges (.badge), e.g. selection counts */
     --orbeon-badge-border-radius: @radius-box;
     --orbeon-badge-padding      : 2px 8px;
     --orbeon-badge-in-button-top: 0;
 
-    // Dropdowns
+    /* Dropdowns */
     --orbeon-dropdown-open-toggle-background-color  : var(--orbeon-button-highlight-background-color);
     --orbeon-dropdown-menu-color                    : @gray-30;
     --orbeon-dropdown-menu-background-color         : white;
@@ -307,8 +307,8 @@
     --orbeon-dropdown-menu-item-padding             : 3px 20px;
     --orbeon-dropdown-menu-border-radius            : @radius-floating;
 
-    // Sections
-    --orbeon-section-border                       : @base-border; // each top-level section is a card
+    /* Sections */
+    --orbeon-section-border                       : @base-border; /* each top-level section is a card */
     --orbeon-section-hover-border-color           : @gray-82;
     --orbeon-section-hover-box-shadow             : 0 2px 8px rgba(0, 0, 0, 0.06);
     --orbeon-section-border-radius                : @radius-box;
@@ -323,11 +323,11 @@
     --orbeon-section-title-background-color       : @tint-band;
     --orbeon-section-title-border-radius          : @radius-box;
     --orbeon-section-gap                          : 20px;
-    --orbeon-section-untitled-gap                 : var(--orbeon-section-gap); // top-level sections are cards, even without a title
-    --orbeon-section-content-padding              : 10px 16px; // 16px: title padding minus grid cell padding
+    --orbeon-section-untitled-gap                 : var(--orbeon-section-gap); /* top-level sections are cards, even without a title */
+    --orbeon-section-content-padding              : 10px 16px; /* 16px: title padding minus grid cell padding */
     --orbeon-section-iteration-title-margin       : 10px 0 0 0;
     --orbeon-section-iteration-title-padding      : 0 0 0 10px;
-    --orbeon-section-title-border-top             : none;         // the card's border is above the title
+    --orbeon-section-title-border-top             : none;         /* the card's border is above the title */
     --orbeon-section-title-border-bottom          : @base-border;
     --orbeon-subsection-title-border              : @base-border;
     --orbeon-section-iteration-title-border       : var(--orbeon-subsection-title-border);
@@ -345,12 +345,12 @@
     --orbeon-repeater-content-padding             : 6px 6px 4px 6px;
     --orbeon-repeat-menu-background-color         : @gray-98;
     --orbeon-repeat-menu-border-left              : none;
-    --orbeon-repeat-border-width                  : 1px; // full appearance
+    --orbeon-repeat-border-width                  : 1px; /* full appearance */
     --orbeon-repeat-border-style                  : solid;
-    --orbeon-repeat-separator-width               : 2px; // minimal appearance
+    --orbeon-repeat-separator-width               : 2px; /* minimal appearance */
     --orbeon-repeat-separator-style               : solid;
 
-    // Grids
+    /* Grids */
     --orbeon-grid-label-margin                   : 2px 0 @frGridCellPadding 0;
     --orbeon-repetition-number-font-size         : smaller;
     --orbeon-repetition-number-font-family       : var(--orbeon-base-font-family);
@@ -360,7 +360,7 @@
     --orbeon-repetition-number-text-shadow-color : transparent;
     --orbeon-repetition-selected-background-color: @tint-band;
 
-    // Regular and wizard table of contents (TOC)
+    /* Regular and wizard table of contents (TOC) */
     --orbeon-toc-color                          : var(--orbeon-base-color);
     --orbeon-toc-subsection-color               : @gray-52;
     --orbeon-toc-hover-color                    : @gray-15;
@@ -379,7 +379,7 @@
     --orbeon-toc-selected-error-border-color    : #e4b4b3;
     --orbeon-toc-guide-color                    : var(--orbeon-base-border-color);
 
-    // Navbar
+    /* Navbar */
     --orbeon-navbar-color                                : @gray-30;
     --orbeon-navbar-title-color                          : var(--orbeon-base-color);
     --orbeon-navbar-background-color                     : @tint-band;
@@ -395,7 +395,7 @@
     --orbeon-navbar-search-navigation-background-color   : var(--orbeon-control-background-color);
     --orbeon-navbar-search-navigation-border-color       : var(--orbeon-base-border-color);
 
-    // Form Builder
+    /* Form Builder */
     --orbeon-fb-background-color                    : @gray-90;
     --orbeon-fb-form-area-background-color          : @gray-96;
     --orbeon-fb-hover-background-color              : @tint-hover;
@@ -416,7 +416,7 @@
     --orbeon-fb-console-title-color                 : var(--orbeon-base-color);
     --orbeon-fb-console-title-background-color      : #fabb01;
 
-    // Form Builder XPath syntax highlighting
+    /* Form Builder XPath syntax highlighting */
     --orbeon-fb-xpath-keyword-color             : #7928ca;
     --orbeon-fb-xpath-variable-color            : #0070c1;
     --orbeon-fb-xpath-string-color              : #22863a;
@@ -430,14 +430,14 @@
     --orbeon-fb-xpath-selection-background-color: rgba(0, 120, 215, 0.3);
     --orbeon-fb-xpath-expanded-box-shadow       : 0 4px 16px rgba(0, 0, 0, 0.2);
 
-    // Code syntax highlighting (Form Runner)
+    /* Code syntax highlighting (Form Runner) */
     --orbeon-syntax-keyword-color               : #7928ca;
     --orbeon-syntax-function-color              : #795e26;
     --orbeon-syntax-parameter-color             : #0070c1;
     --orbeon-syntax-string-color                : #22863a;
     --orbeon-syntax-punctuation-color           : #555555;
 
-    // Tables
+    /* Tables */
     --orbeon-table-background-color          : white;
     --orbeon-table-striped-background-color  : @gray-98;
     --orbeon-table-hover-background-color    : @tint-hover;
@@ -450,7 +450,7 @@
     --orbeon-table-header-sorted-color       : var(--orbeon-base-color);
     --orbeon-table-header-sorted-border-color: var(--orbeon-accent-color);
 
-    // Tabs
+    /* Tabs */
     --orbeon-tab-background-color     : white;
     --orbeon-tab-bar-background-color : @gray-94;
     --orbeon-tab-inactive-color       : @gray-52;
@@ -459,16 +459,16 @@
     --orbeon-tab-border-width         : 1px;
     --orbeon-tab-padding              : 10px;
 
-    // Search
+    /* Search */
     --orbeon-search-free-input-read-only-background-color: @gray-98;
 
-    // Revision history
+    /* Revision history */
     --orbeon-revision-history-pane-title-font-size      : @text-lg;
     --orbeon-revision-history-pane-head-background-color: @tint-band;
     --orbeon-revision-history-entry-background-color    : @gray-96;
     --orbeon-revision-history-entry-border-color        : var(--orbeon-base-border-color);
 
-    // HTML elements
+    /* HTML elements */
     --orbeon-blockquote-font-size  : @text-xl;
     --orbeon-blockquote-font-family: var(--orbeon-base-font-family);
     --orbeon-blockquote-font-weight: 300;
@@ -483,21 +483,21 @@
     --orbeon-pre-color             : var(--orbeon-base-color);
     --orbeon-sub-sup-font-size     : 0.75em;
 
-    // Icons
+    /* Icons */
     --orbeon-search-caret-font-size : 0.70em;
     --orbeon-section-caret-font-size: 0.75em;
     --orbeon-dialog-icon-font-size  : 50px;
     --orbeon-fa-icon-font-size      : 0.92em;
     --orbeon-required-icon-font-size: 0.60em;
 
-    // Form description
+    /* Form description */
     --orbeon-form-description-background-color: var(--orbeon-alert-background-color);
     --orbeon-form-description-color           : var(--orbeon-base-color);
     --orbeon-form-description-border-left     : 1px solid var(--orbeon-alert-border-color);
     --orbeon-form-description-padding         : var(--orbeon-alert-padding);
     --orbeon-form-description-font-weight     : var(--orbeon-base-font-weight);
 
-    // Alerts
+    /* Alerts */
     --orbeon-active-alert-font-size        : @text-sm;
     --orbeon-active-alert-font-family      : var(--orbeon-base-font-family);
     --orbeon-active-alert-font-weight      : 500;
@@ -540,18 +540,18 @@
     --orbeon-alert-warning-border-color    : oklch(56% 0.17 65);
     --orbeon-alert-warning-icon-color      : white;
 
-    // Inline save messages
+    /* Inline save messages */
     --orbeon-message-width       : 100%;
     --orbeon-message-margin-top  : 10px;
     --orbeon-message-padding     : 8px 14px;
     --orbeon-message-icon-display: inline-block;
 
-    // Toast messages
+    /* Toast messages */
     --orbeon-toast-close-filter       : invert(1) grayscale(100%) brightness(200%);
     --orbeon-toast-close-opacity      : 0.8;
     --orbeon-toast-close-hover-opacity: 1;
 
-    // Errors and error summary
+    /* Errors and error summary */
     --orbeon-error-summary-display                         : block;
     --orbeon-error-summary-title-color                     : @gray-15;
     --orbeon-error-summary-title-bottom-border-color       : @gray-90;
@@ -574,16 +574,16 @@
     --orbeon-warning-color                                 : @warning;
     --orbeon-error-color                                   : @error;
 
-    // Invalid state
+    /* Invalid state */
     --orbeon-invalid-label-color         : var(--orbeon-label-color);
     --orbeon-invalid-control-border-color: var(--orbeon-error-color);
     --orbeon-invalid-control-border-width: 1px;
 
-    // Required icon: before the label (swap the two to put it after)
+    /* Required icon: before the label (swap the two to put it after) */
     --orbeon-required-icon-display-before: inline;
     --orbeon-required-icon-display-after : none;
 
-    // Dialogs
+    /* Dialogs */
     --orbeon-dialog-background-color      : white;
     --orbeon-dialog-title-font-size       : @text-lg;
     --orbeon-dialog-title-color           : @gray-15;
@@ -591,7 +591,7 @@
     --orbeon-dialog-border-radius         : @radius-floating;
   --orbeon-dialog-backdrop-color        : rgba(0, 0, 0, 0.5);
 
-    // Image lightbox
+    /* Image lightbox */
     --orbeon-lightbox-backdrop-color               : rgba(0, 0, 0, 0.90);
     --orbeon-lightbox-chrome-background-color      : rgba(23, 23, 23, 0.82);
     --orbeon-lightbox-chrome-border-color          : rgba(255, 255, 255, 0.10);
@@ -603,7 +603,7 @@
     --orbeon-lightbox-image-border-radius          : @radius-floating;
     --orbeon-lightbox-image-box-shadow             : 0 20px 60px rgba(0, 0, 0, 0.55);
 
-    // Misc
+    /* Misc */
     --orbeon-header-footer-font-size: @text-lg;
     --orbeon-kbd-hint-display       : inline-block;
     --orbeon-kbd-hint-font-size     : @text-xs;
@@ -613,7 +613,7 @@
     --orbeon-kbd-muted-color        : @gray-47;
     --orbeon-version-color          : @gray-52;
 
-    // Headings
+    /* Headings */
     --orbeon-h1-font-size: 2.96em;
     --orbeon-h2-font-size: 2.42em;
     --orbeon-h3-font-size: 1.88em;
@@ -621,17 +621,17 @@
     --orbeon-h5-font-size: @text-lg;
     --orbeon-h6-font-size: @text-sm;
 
-    // Tooltips (e.g. tabs tooltips)
+    /* Tooltips (e.g. tabs tooltips) */
     --orbeon-tooltip-font-size       : @text-xs;
     --orbeon-tooltip-color           : white;
     --orbeon-tooltip-background-color: @gray-15;
     --orbeon-tooltip-border-radius   : @radius-box;
 
-    // Progress bars (upload, import, reindex): track and filled bar
+    /* Progress bars (upload, import, reindex): track and filled bar */
     --orbeon-progress-background-color    : @tint-hover;
     --orbeon-progress-bar-background-color: @accent;
 
-    // Landing page
+    /* Landing page */
     --orbeon-landing-card-border-color           : @gray-90;
     --orbeon-landing-card-border-radius          : @radius-box;
     --orbeon-landing-card-image-border           : var(--orbeon-base-border-color);
@@ -644,21 +644,21 @@
     --orbeon-landing-card-link-hover-color       : @accent-text-hover;
     --orbeon-landing-tile-border-radius          : @radius-field;
 
-    // Captcha
+    /* Captcha */
     --orbeon-friendly-captcha-font-size    : @text-lg;
     --orbeon-on-premise-captcha-label-color: var(--orbeon-base-color);
 
-    // XForms inspector (by default, keep the font size absolute)
+    /* XForms inspector (by default, keep the font size absolute) */
     --orbeon-inspector-font-size: 13px;
 
-    // Diagonal stripes background
+    /* Diagonal stripes background */
     --orbeon-stripe-color-1: @gray-98;
     --orbeon-stripe-color-2: white;
 
-    // On screen, every color that uses the accent derives from --orbeon-accent-color, so a custom theme changes one color
-    // and the rest follows; openhtmltopdf uses the hex values above.
+    /* On screen, every color that uses the accent derives from --orbeon-accent-color, so a custom theme changes one color */
+    /* and the rest follows; openhtmltopdf uses the hex values above. */
     @media screen {
-      // @accent
+      /* @accent */
       --orbeon-button-primary-background-color        : var(--orbeon-accent-color);
       --orbeon-toc-selected-error-background-color           : color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
       --orbeon-toc-selected-error-border-color               : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
@@ -684,14 +684,14 @@
       --orbeon-focus-highlight-color                  : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
       --orbeon-fb-selected-background-color           : color-mix(in oklab, var(--orbeon-accent-color) 6%, transparent);
 
-      // @accent-hover, @accent-text, @accent-text-hover
+      /* @accent-hover, @accent-text, @accent-text-hover */
       --orbeon-button-primary-highlight-background-color: color-mix(in oklab, var(--orbeon-accent-color) 88%, black);
       --orbeon-link-color                               : color-mix(in oklab, var(--orbeon-accent-color) 83%, black);
       --orbeon-link-hover-color                         : color-mix(in oklab, var(--orbeon-accent-color) 62%, black);
       --orbeon-landing-card-link-color                  : var(--orbeon-link-color);
       --orbeon-landing-card-link-hover-color            : var(--orbeon-link-hover-color);
 
-      // @tint-band: 5% on gray 97
+      /* @tint-band: 5% on gray 97 */
       --orbeon-navbar-background-color                    : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-97);
       --orbeon-section-title-background-color             : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-97);
       --orbeon-help-title-background-color                : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-97);
@@ -705,7 +705,7 @@
       --orbeon-attachment-drop-hover-background-color     : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-97);
       --orbeon-wpaint-toolbar-background-color            : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-97);
 
-      // @tint-hover: 5% on gray 94
+      /* @tint-hover: 5% on gray 94 */
       --orbeon-add-on-background-color                     : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-94);
       --orbeon-wpaint-tool-hover-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-94);
       --orbeon-dropdown-selected-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-94);
@@ -716,14 +716,14 @@
       --orbeon-progress-background-color                   : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-94);
       --orbeon-fb-hover-background-color                   : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-94);
 
-      // @tint-edit-hover: 5% on gray 90
+      /* @tint-edit-hover: 5% on gray 90 */
       --orbeon-fb-editable-hover-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-90);
 
-      // @tint-button, @tint-button-hover: 10% on gray 94 and 90
+      /* @tint-button, @tint-button-hover: 10% on gray 94 and 90 */
       --orbeon-button-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 10%, @gray-94);
       --orbeon-button-highlight-background-color: color-mix(in oklab, var(--orbeon-accent-color) 10%, @gray-90);
 
-      // @tint-muted: 5% on gray 55
+      /* @tint-muted: 5% on gray 55 */
       --orbeon-status-background-color           : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-55);
       --orbeon-repetition-number-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-55);
     }
@@ -964,23 +964,23 @@
 
   @media print {
     .orbeon {
-      // For CSS debugging with "Preview" and the relevant .fr-pdf-color-mode-* classes
+      /* For CSS debugging with "Preview" and the relevant .fr-pdf-color-mode-* classes */
       &:has(.fr-pdf-color-mode-black-and-white), &:has(.fr-pdf-color-mode-keep-field-colors) {
-        // Use !important instead of more complex selectors to win over .orbeon:not(:has(.fb-main)), etc.
+        /* Use !important instead of more complex selectors to win over .orbeon:not(:has(.fb-main)), etc. */
         --orbeon-page-background-color: white !important;
       }
 
       --orbeon-page-background-color                           : white;
       --orbeon-form-background-color                           : white;
       --orbeon-base-border-color                               : #e3e3e3;
-      --orbeon-base-font-size                                  : 13px; // Same as 2025
+      --orbeon-base-font-size                                  : 13px; /* Same as 2025 */
       --orbeon-base-font-family                                : @frPrintBaseFontFamily;
       --orbeon-base-color                                      : black;
       --orbeon-control-read-only-background-color              : white;
       --orbeon-control-border-color                            : #ccc;
-      --orbeon-control-padding                                 : 4px 6px; // Same as 2025
+      --orbeon-control-padding                                 : 4px 6px; /* Same as 2025 */
       --orbeon-handwritten-signature-read-only-background-color: white;
-      --orbeon-control-height                                  : 28px; // Same as 2025
+      --orbeon-control-height                                  : 28px; /* Same as 2025 */
       --orbeon-section-title-color                             : black;
       --orbeon-section-title-background-color                  : white;
       --orbeon-subsection-title-border                         : none;
@@ -1007,7 +1007,7 @@
       --orbeon-alert-warning-background-color                  : white;
       --orbeon-alert-warning-border-color                      : #ffecb5;
 
-      // Black-and-white PDF files: gray borders for the alerts and for the invalid controls
+      /* Black-and-white PDF files: gray borders for the alerts and for the invalid controls */
       &.fr-pdf-color-mode-black-and-white {
         --orbeon-invalid-alert-border-color        : var(--orbeon-alert-border-color);
         --orbeon-warning-alert-border-color        : var(--orbeon-alert-border-color);

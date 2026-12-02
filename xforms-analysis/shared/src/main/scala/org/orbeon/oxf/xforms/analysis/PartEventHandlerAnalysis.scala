@@ -64,7 +64,8 @@ trait PartEventHandlerAnalysis {
   // Deregister the given handler
   def deregisterEventHandler(eventHandler: EventHandler): Unit = {
 
-    eventHandler.observersPrefixedIds foreach (_handlersForObserver -= _)
+    if (eventHandler.observersPrefixedIds ne null)
+      eventHandler.observersPrefixedIds foreach (_handlersForObserver -= _)
 
     if (eventHandler.eventNames intersect EventNames.KeyboardEvents nonEmpty)
       _keyboardHandlers = _keyboardHandlers filterNot (_ eq eventHandler)

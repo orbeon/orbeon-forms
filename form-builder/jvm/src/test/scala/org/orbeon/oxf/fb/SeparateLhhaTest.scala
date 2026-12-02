@@ -14,11 +14,14 @@
 package org.orbeon.oxf.fb
 
 import cats.syntax.option.*
+import org.orbeon.dom.Document
+import org.orbeon.oxf.common.ValidationException
 import org.orbeon.oxf.fb.FormBuilder.*
 import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.NodeInfoCell.{CellTest, NodeInfoCellOps}
-import org.orbeon.oxf.fr.{AppForm, ControlOps as FRControlOps, FormRunner, FormRunnerParams}
+import org.orbeon.oxf.fr.{AppForm, ControlOps as FRControlOps, FormRunner, FormRunnerParams, Names}
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
@@ -32,6 +35,25 @@ class SeparateLhhaTest
 
   private val SectionsGridsRepeatsDoc = "oxf:/org/orbeon/oxf/fb/template-with-sections-grids-repeats.xhtml"
   private val SectionsRepeatsDoc      = "oxf:/org/orbeon/oxf/fb/template-with-sections-repeats.xhtml"
+
+  private def fbDocWithDynamic(url: String): Document = {
+    val doc  = formBuilderDoc(url)
+    val body = doc.getRootElement.element("body")
+    val dynamicElem = NodeConversions.elemToOrbeonDom(
+      <xxf:dynamic xmlns:xxf="http://orbeon.org/oxf/xml/xforms" id="fb" ref="instance('fb-form-instance')"/>
+    ).getRootElement.detach()
+    body.add(dynamicElem)
+    doc
+  }
+
+  private def withDynamicFBDoc[T](url: String)(body: FormBuilderDocContext => T): T =
+    withTestExternalContext { _ =>
+      val doc = setupDocument(fbDocWithDynamic(url))
+      withActionAndDoc(doc) {
+        val model = doc.models.find(_.getId == Names.FormModel).get
+        body(FormBuilderDocContext(model))
+      }
+    }
 
   describe("Separate cell control labels (#2865)") {
 
@@ -325,6 +347,39 @@ class SeparateLhhaTest
         assert(! FormBuilder.hasSeparateLabel(myInputAfterRowDelete))
         assert((myInputAfterRowDelete / "*:label").nonEmpty)
         assert(NodeInfoCellOps.w(myInputAfterRowDelete.parentUnsafe).contains(initW))
+      }
+    }
+
+    it("deindexes partially analyzed event handlers cleanly after a failed dynamic subtree refresh") {
+      withDynamicFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        implicit val formRunnerParams: FormRunnerParams =
+          FormRunnerParams(AppForm.FormBuilder.app, AppForm.FormBuilder.form, 1.some, None, None, "new")
+
+        val doc      = ctx.formBuilderModel.get.containingDocument
+        val control1 = FormRunner.findControlByName("control-1").get
+
+        FormBuilder.moveControlLabelToLeft(control1)
+        doc.synchronizeAndRefresh()
+
+        // Temporarily orphan `<xf:label for="control-1-control"/>` and force a dynamic refresh, which fails
+        // in `attachToControl` before `registerEventHandlers` initializes `observersPrefixedIds`.
+        val (_, undoDeleteControlOpt) =
+          ToolboxOps.dndControlBefore(
+            FormRunner.findControlByName("control-1").get.parentUnsafe,
+            copy                     = false,
+            keepSeparateLabelInPlace = true
+          )
+
+        intercept[ValidationException] {
+          doc.synchronizeAndRefresh()
+        }
+
+        // Restore the control and refresh again: deindexing the partially analyzed subtree must not NPE
+        undoDeleteControlOpt.foreach(FormBuilderXPathApi.undoActionWith)
+        doc.synchronizeAndRefresh()
+
+        assert(FormRunner.findControlByName("control-1").isDefined)
+        assert(FormBuilder.hasSeparateLabel(FormRunner.findControlByName("control-1").get))
       }
     }
   }

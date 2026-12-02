@@ -58,6 +58,7 @@ class ConnectionTest
     val externalContext = Mockito.mock(classOf[ExternalContext])
     Mockito when externalContext.getRequest thenReturn incomingRequest
     Mockito when externalContext.getWebAppContext thenReturn webAppContext
+    Mockito when externalContext.getSessionOpt(false) thenReturn None
 
     externalContext
   }

@@ -121,12 +121,7 @@
                             <xf:select1
                                 id         = "select1"
                                 ref        = "$binding[not($view and property('xxf:readonly-appearance.static.select1') = 'minimal' and not($closed-value))]"
-                                appearance = "{
-                                    if (tokenize(/*/@appearance, '\s+') = 'minimal') then
-                                        string(/*/@appearance)
-                                    else
-                                        string-join(distinct-values(('full', tokenize(/*/@appearance, '\s+'))), ' ')
-                                }"
+                                appearance = "{string-join(distinct-values(('full', tokenize(/*/@appearance, '\s+'))), ' ')}"
                                 xbl:attr   = "xxf:encrypt-item-values"
                                 class      = "xxforms-events-mode-default">
 
@@ -160,6 +155,185 @@
                                     then  if ($view) then () else ''
                                     else  $binding
                                 </xsl:attribute>
+                                <xsl:copy-of select="@fr:static-readonly"/>
+                                <xsl:if test="@type = ('integer', 'decimal')">
+                                    <xsl:copy-of
+                                        select="
+                                            @prefix                |
+                                            @suffix                |
+                                            @decimal-separator     |
+                                            @grouping-separator    |
+                                            @digits-after-decimal  |
+                                            @round-when-formatting |
+                                            @round-when-storing"/>
+                                </xsl:if>
+                                <xf:label class="xforms-hidden" ref="xxf:r('components.labels.other', '|fr-fr-resources|')"/>
+                            </xsl:element>
+                        </xh:div>
+                    </xf:group>
+                </xsl:template>
+            </xsl:transform>
+        </xbl:template>
+    </xbl:binding>
+
+    <xbl:binding
+        id="fr-open-select1-minimal"
+        element="
+            fr|open-select1[appearance ~= minimal],
+            xf|select1[selection = open][appearance ~= minimal]"
+        xxbl:container="span"
+        xxbl:mode="lhha binding value selection allow-minimal-label-hint"
+        xxbl:label-for="fr-open-select1-elem">
+
+        <xbl:resources>
+            <xbl:style src="/xbl/orbeon/open-select1/open-select1.css"/>
+        </xbl:resources>
+
+        <xbl:handlers>
+            <xbl:handler event="xforms-enabled xforms-readonly xforms-readwrite" phase="target">
+                <xf:setvalue
+                    ref="instance('i')/is-readonly"
+                    value="xxf:is-control-readonly('fr-open-select1-minimal')"/>
+            </xbl:handler>
+            <xbl:handler event="DOMFocusOut" phase="target">
+                <xf:setvalue
+                    if="instance('i')/selection = '&#xE000;' and string(xxf:binding('fr-open-select1-minimal')) = ''"
+                    ref="instance('i')/selection"
+                    value="''"/>
+            </xbl:handler>
+        </xbl:handlers>
+
+        <xbl:implementation>
+            <xf:model id="open-select1-model">
+                <xf:instance id="i" xxf:exclude-result-prefixes="#all">
+                    <_>
+                        <selection/>
+                        <is-readonly>false</is-readonly>
+                    </_>
+                </xf:instance>
+                <xf:bind
+                    ref="selection"
+                    readonly="../is-readonly = 'true'"/>
+            </xf:model>
+        </xbl:implementation>
+
+        <xbl:template xxbl:transform="oxf:unsafe-xslt" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+            <xsl:transform version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+                <xsl:import href="oxf:/oxf/xslt/utils/copy-modes.xsl"/>
+
+                <xsl:template match="/*">
+                    <xf:group appearance="xxf:internal">
+
+                        <xf:var name="binding" value="xxf:binding('fr-open-select1-minimal')"/>
+                        <xf:var
+                            name="view"
+                            value="
+                                xxf:is-control-static-readonly('fr-open-select1-minimal') or
+                                fr:mode() = 'pdf'
+                            "/>
+
+                        <xf:select1 id="hidden-select1" ref="$binding" appearance="xxf:internal">
+                            <!-- Copy user items -->
+                            <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
+                        </xf:select1>
+
+                        <xf:var name="items"          value="xxf:itemset('hidden-select1', 'xml')//item"/>
+                        <xf:var name="value"          value="xxf:value('fr-open-select1-minimal')"/>
+                        <xf:var name="closed-value"   value="$value = $items/value/string()"/>
+                        <xf:var name="has-empty-item" value="'' = $items/value/string()"/>
+                        <xf:var name="other-value"    value="'&#xE000;'"/>
+                        <xf:var name="is-other"       value="instance('i')/selection = $other-value"/>
+
+                        <xf:var name="value-var" value="$value">
+                            <xf:action event="xforms-enabled xforms-value-changed">
+                                <xf:setvalue
+                                    ref="instance('i')/selection"
+                                    value="
+                                        if ($closed-value) then
+                                            $value
+                                        else if ($value != '') then
+                                            $other-value
+                                        else
+                                            ''
+                                    "/>
+                            </xf:action>
+                        </xf:var>
+
+                        <xf:var name="items-var" value="string-join($items/value/string(), '&#xE000;')">
+                            <xf:action event="xforms-value-changed">
+                                <xf:setvalue
+                                    ref="instance('i')/selection"
+                                    value="
+                                        if ($value = '' and $is-other) then
+                                            $other-value
+                                        else if ($closed-value) then
+                                            $value
+                                        else if ($value != '') then
+                                            $other-value
+                                        else
+                                            ''
+                                    "/>
+                            </xf:action>
+                        </xf:var>
+
+                        <xh:div id="fr-open-select1-elem" class="fr-component-group" xxf:control="true">
+                            <xf:select1
+                                id         = "select1"
+                                ref        = "instance('i')/selection[not($view and property('xxf:readonly-appearance.static.select1') = 'minimal' and $is-other)]"
+                                appearance = "{string(/*/@appearance)}"
+                                xbl:attr   = "xxf:encrypt-item-values xxf:readonly-appearance"
+                                class      = "xxforms-events-mode-default">
+
+                                <xf:itemset ref=".[not($has-empty-item)]">
+                                    <xf:label
+                                        value="
+                                            if (xxf:readonly()) then
+                                                ''
+                                            else if (xxf:label-appearance('fr-open-select1-minimal') = 'minimal') then
+                                                xxf:label('fr-open-select1-minimal')
+                                            else
+                                                xxf:r('components.labels.please-select', '|fr-fr-resources|')"/>
+                                    <xf:value/>
+                                </xf:itemset>
+                                <xf:itemset ref="$items">
+                                    <xf:label ref="label"/>
+                                    <xf:hint  ref="hint"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                                <xf:itemset ref=".[not($view and not($is-other))]">
+                                    <xf:label ref="xxf:r('components.labels.other', '|fr-fr-resources|')"/>
+                                    <xf:value value="$other-value"/>
+                                </xf:itemset>
+
+                                <xf:action event="xforms-value-changed">
+                                    <xf:var name="sel" value="string(instance('i')/selection)"/>
+                                    <xf:action if="$sel = $other-value">
+                                        <xf:action if="$closed-value and $value != ''">
+                                            <xf:setvalue ref="$binding" value="''"/>
+                                            <xf:refresh/>
+                                            <xf:setvalue ref="instance('i')/selection" value="$other-value"/>
+                                        </xf:action>
+                                        <!-- Focus asynchronously because the input is not visible yet and a plain `setfocus` would fail -->
+                                        <xf:dispatch
+                                            if="$closed-value or $value = ''"
+                                            delay="0"
+                                            name="xforms-focus"
+                                            targetid="input"/>
+                                    </xf:action>
+                                    <xf:action if="$sel != $other-value">
+                                        <xf:setvalue if="$value != $sel" ref="$binding" value="$sel"/>
+                                    </xf:action>
+                                </xf:action>
+                            </xf:select1>
+                            <xsl:element
+                                name="{
+                                    if (@type = ('integer', 'decimal')) then
+                                        'fr:number'
+                                    else
+                                        'xf:input'
+                                }">
+                                <xsl:attribute name="id">input</xsl:attribute>
+                                <xsl:attribute name="ref">$binding[$is-other]</xsl:attribute>
                                 <xsl:copy-of select="@fr:static-readonly"/>
                                 <xsl:if test="@type = ('integer', 'decimal')">
                                     <xsl:copy-of

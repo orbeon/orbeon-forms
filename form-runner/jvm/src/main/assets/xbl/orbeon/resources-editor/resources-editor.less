@@ -46,18 +46,14 @@
                         }
                     }
 
-                    .xforms-select1:has(~ .xforms-input:not(.xforms-readonly)) {
+                    .xforms-select1:has(~ .xforms-input:not(.xforms-disabled)) {
                         flex: 0 0 100px;
                     }
 
-                    .xforms-input:not(.xforms-readonly) {
+                    .xforms-input:not(.xforms-disabled) {
                         flex: 1 1 auto;
                         min-width: 0;
                     }
-                }
-
-                &:not(.xforms-readonly) .xforms-input.xforms-readonly {
-                    display: none;
                 }
             }
         }

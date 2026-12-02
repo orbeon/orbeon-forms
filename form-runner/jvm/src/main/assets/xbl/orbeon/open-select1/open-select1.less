@@ -13,7 +13,8 @@
 @import (reference)  "../../../apps/fr/style/form-runner-common";
 
 .orbeon {
-    .xbl-fr-open-select1 {
+    .xbl-fr-open-select1,
+    .xbl-xf-select1 {
         &.xforms-open-select1-appearance-minimal, &.xforms-select1-appearance-minimal {
 
             .fr-component-group {
@@ -21,7 +22,7 @@
                 display: flex;
                 column-gap: 1em;
                 .xforms-select1 { flex: 0 1 auto; }
-                .xforms-select1:has(~ .xforms-input.xforms-disabled) { flex-grow: 1; } // allow the input to grow when the input field is disabled (view mode)
+                .xforms-select1:has(~ .xforms-disabled) { flex-grow: 1; }
                 // #7943: by default, the field next to the dropdown takes all the available width, so the dropdown becomes
                 // too narrow and its items are cut; with a 7em basis, the dropdown only becomes narrower once the field is 7em wide
                 .xforms-select1 ~ * {
@@ -29,8 +30,23 @@
                     min-width: 7em;
                 }
             }
-        }
 
+            &.xforms-invalid.xforms-visited .xforms-select1 > select {
+                border-color: var(--orbeon-invalid-control-border-color);
+                border-width: var(--orbeon-invalid-control-border-width);
+            }
+
+            &.xforms-warning.xforms-visited .xforms-select1 > select {
+                border-color: var(--orbeon-warning-color);
+            }
+
+            &.xforms-info.xforms-visited .xforms-select1 > select {
+                border-color: var(--orbeon-info-color);
+            }
+        }
+    }
+
+    .xbl-fr-open-select1 {
         &.xforms-open-select1-appearance-full, &.xforms-select1-appearance-full {
             .fr-component-group {
                 padding: 4px 6px; // so that this matches the padding when we have `tabindex="0"`
@@ -66,22 +82,25 @@
                     }
                 }
             }
+        }
 
-            &.xforms-open-select1-appearance-minimal {
+        .xbl-fr-open-select1,
+        .xbl-xf-select1 {
+            &.xforms-open-select1-appearance-minimal,
+            &.xforms-select1-appearance-minimal {
                 .fr-component-group {
                     display: table; // flex is not supported by the PDF renderer
                     width: 100%;
 
-                    & > * {
+                    & > *:not(.xforms-disabled) {
                         display: table-cell; // flex is not supported by the PDF renderer
                     }
 
-                    .xforms-input {
+                    .xforms-select1:not(.xforms-disabled) ~ * {
                         padding-left: 1em;
                     }
                 }
             }
-
         }
     }
 }

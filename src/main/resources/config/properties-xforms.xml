@@ -341,6 +341,7 @@
         fr:tinymce
         fr:markdown
         fr:dropdown-select1
+        fr:open-select1
         fr:dropdown-date
         fr:dropdown-year
         fr:dropdown-month-year

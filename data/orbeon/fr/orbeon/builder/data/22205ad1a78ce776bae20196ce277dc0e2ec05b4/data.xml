@@ -293,6 +293,7 @@
 
 
 
+                    <thumbnail filename="formulas.webp" mediatype="image/webp" size="37280">/fr/service/persistence/crud/orbeon/builder/data/22205ad1a78ce776bae20196ce277dc0e2ec05b4/2707fcf9316295551fad4171e2b40f179a11f7b0.bin</thumbnail>
                     <singleton>true</singleton>
                     <xbl>
                         <fr:number field-width="natural"/>

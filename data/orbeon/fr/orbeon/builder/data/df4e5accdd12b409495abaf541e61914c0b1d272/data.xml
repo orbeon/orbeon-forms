@@ -97,7 +97,7 @@
                         </templates>
                         <parameters/>
                     </email>
-                    <thumbnail filename="screenshot.webp" mediatype="image/webp" size="29310">/fr/service/persistence/crud/orbeon/builder/data/df4e5accdd12b409495abaf541e61914c0b1d272/2f7e3cb74f2b2e3b565f9f15ee97088d25e2bdfc.bin</thumbnail>
+                    <thumbnail filename="dependent-dropdowns.webp" mediatype="image/webp" size="19252">/fr/service/persistence/crud/orbeon/builder/data/df4e5accdd12b409495abaf541e61914c0b1d272/2ee9dabe0eb5ae6eb40e65fd97bf92ef84ad0181.bin</thumbnail>
                     <allow-template-use>true</allow-template-use>
                     <singleton>true</singleton>
                 </metadata>

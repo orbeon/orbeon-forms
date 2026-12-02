@@ -58,6 +58,7 @@
                     </library-versions>
                     <created-with-version>2024.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="image-annotation.webp" mediatype="image/webp" size="25370">/fr/service/persistence/crud/orbeon/builder/data/3908640e295e7e5dc7088c0d2024d95f87e9fa9d/bd01676601ed2560b0c67313a6b616e088849b70.bin</thumbnail>
                     <email>
                         <templates>
                             <template name="default">

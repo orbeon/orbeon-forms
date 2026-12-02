@@ -555,7 +555,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
 
 
-                    <thumbnail filename="" mediatype="" size="">/fr/service/persistence/crud/orbeon-features/controls/form/9d6db6998461fe76ae4e9d453f7d26f5bafce443.bin</thumbnail>
+                    <thumbnail filename="controls.webp" mediatype="image/webp" size="24294">/fr/service/persistence/crud/orbeon/builder/data/417b8b4473f6db9e0f94b05ccb9208be/422438237d65d54929c1e72907ae8cbe1ffc69a3.bin</thumbnail>
                     <singleton>true</singleton>
                     <wizard>true</wizard>
                     <wizard-subsections-nav>true</wizard-subsections-nav>

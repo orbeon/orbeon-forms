@@ -653,6 +653,18 @@
             <move-up>Subir</move-up>
             <move-down>Bajar</move-down>
         </summary-control-columns>
+        <new-form-title>Nuevo formulario</new-form-title>
+        <new-form-details-title>Nuevo formulario — Nombre y detalles</new-form-details-title>
+        <start-editing>Empezar a editar</start-editing>
+        <set-form-name>Definir nombre…</set-form-name>
+        <back>Atrás</back>
+        <template-search>
+            <placeholder>Filtrar plantillas…</placeholder>
+            <clear>Borrar filtro</clear>
+            <count>{0,choice,0#Sin plantillas|1#1 plantilla|1&lt;{0,number,integer} plantillas}</count>
+            <filtered-count>{0,number,integer} de {1,number,integer} plantillas</filtered-count>
+            <empty>No hay plantillas coincidentes.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Configuración de Controles: "{1}" / "{0}" ({2})</label>

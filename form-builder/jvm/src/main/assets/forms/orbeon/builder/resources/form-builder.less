@@ -2132,47 +2132,183 @@ body.orbeon {
 
         .fb-dialog-form-settings-fields {
 
-            // Only constrain/scroll the tab-content when the active, *visible* pane shows the template cards; a plain
+            @fbTemplateCardHeight  : 172px;
+            @fbTemplateCardsGap    : 1em;
+            @fbTemplateCardsPadding: 5px;
+
+            // Only constrain/scroll when the active, *visible* pane shows the template cards; a plain
             // :has() would also match when the pane is hidden (.xforms-disabled) and clip taller tabs
             .tab-content:has(> .tab-pane.active:not(.xforms-disabled) .fb-template-cards-container) {
-                min-height: 234px; // empirically fit one line
-                max-height: 482px; // empirically fit two lines
+                display: flex;
+                flex-direction: column;
+                overflow-y: hidden;
 
                 & > .tab-pane.active:has(.fb-template-cards-container) {
                     display: flex;
                     flex-direction: column;
-                    height: 100%;
+                    flex: 1 1 auto;
+                    min-height: 0;
+
+                    & > .fb-template-toolbar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 1em;
+                        margin-bottom: .6em;
+                        flex-shrink: 0;
+
+                        .fb-template-instruction {
+                            margin: 0;
+                            color: var(--orbeon-fb-muted-color);
+                        }
+
+                        .fb-template-search-bar:not(.xforms-disabled) {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: .75em;
+                            flex-shrink: 0;
+                        }
+
+                        .fb-template-search-box {
+                            position: relative;
+                            display: inline-flex;
+                            align-items: center;
+
+                            .fb-template-search-icon {
+                                position: absolute;
+                                left: 8px;
+                                color: var(--orbeon-hint-color);
+                                font-size: 12px;
+                                pointer-events: none;
+                                z-index: 1;
+                            }
+
+                            .fb-template-search-input {
+                                margin: 0;
+
+                                .xforms-label {
+                                    display: none;
+                                }
+
+                                input.xforms-input-input {
+                                    width: 240px;
+                                    height: 30px;
+                                    padding: 2px 26px;
+                                    margin: 0;
+                                    box-sizing: border-box;
+                                    border-radius: var(--orbeon-control-border-radius);
+                                }
+                            }
+
+                            .fb-template-search-clear {
+                                position: absolute;
+                                right: 4px;
+                                margin: 0;
+
+                                button.btn-link {
+                                    padding: 2px 4px;
+                                    color: var(--orbeon-hint-color);
+                                    text-decoration: none;
+
+                                    &:hover {
+                                        color: var(--orbeon-base-color);
+                                    }
+                                }
+                            }
+                        }
+
+                        .fb-template-count {
+                            color: var(--orbeon-fb-muted-color);
+                            white-space: nowrap;
+                            font-size: .92em;
+                        }
+                    }
+
+                    & > .fb-form-description {
+                        margin-top: .75em;
+                        margin-bottom: 0;
+                        flex-shrink: 0;
+                    }
+                }
+            }
+
+            .fb-template-cards-scroll-wrapper {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                flex: 1 1 auto;
+                min-height: 0;
+
+                &::before,
+                &::after {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    height: 24px;
+                    pointer-events: none;
+                    opacity: 0;
+                    transition: opacity 150ms ease;
+                    z-index: 1;
+                }
+
+                &::before {
+                    top: 0;
+                    background: linear-gradient(to bottom, var(--orbeon-tab-background-color), transparent);
+                }
+
+                &::after {
+                    bottom: 0;
+                    background: linear-gradient(to top, var(--orbeon-tab-background-color), transparent);
+                }
+
+                &.fb-scroll-top::before,
+                &.fb-scroll-bottom::after {
+                    opacity: 1;
                 }
             }
 
             div.fb-template-cards-container {
-                padding: 5px; // so that selection outline/shadow is not clipped
+                flex: 1 1 auto;
+                min-height: 0;
+                // Fit two full rows cleanly without clipping the second row (or its focus ring)
+                max-height: ~"calc(2 * @{fbTemplateCardHeight} + @{fbTemplateCardsGap} + 2 * @{fbTemplateCardsPadding})";
+                padding: @fbTemplateCardsPadding; // so that selection outline/shadow is not clipped
                 overflow-y: auto;
             }
 
-            div.fb-template-cards { // try to make stronger
+            .fb-template-empty:not(.xforms-disabled) {
                 display: flex;
-                flex-wrap: wrap;
-                gap: 1em;
+                align-items: center;
+                justify-content: center;
+                min-height: @fbTemplateCardHeight;
+                color: var(--orbeon-fb-muted-color);
+            }
 
-                justify-content: space-between;
+            div.fb-template-cards { // try to make stronger
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: @fbTemplateCardsGap;
 
                 & > span {
                     display: none;
                 }
 
                 .fb-template-card {
-                    width: 200px; // empirically fit 4 cards in a row
-                    height: 230px;
+                    height: @fbTemplateCardHeight;
                     display: flex;
                     flex-direction: column;
-                    white-space: nowrap;
                     border: 1px solid var(--orbeon-base-border-color);
                     padding: .5em;
                     border-radius: 10px;
-                    row-gap: 2px;
+                    row-gap: 4px;
                     overflow: hidden;
                     box-sizing: border-box;
+                    cursor: pointer;
+
+                    &:hover:not(.xforms-repeat-selected-item-1) {
+                        border-color: var(--orbeon-focus-border-color);
+                    }
 
                     &.fb-builtin-template {
                         img {
@@ -2187,16 +2323,121 @@ body.orbeon {
                     }
 
                     .fb-template-title {
-                        overflow-x: hidden;
-                        text-overflow: ellipsis;
-                        //text-decoration: underline;
+                        flex-shrink: 0;
+                        display: -webkit-box;
+                        -webkit-line-clamp: 2;
+                        -webkit-box-orient: vertical;
+                        overflow: hidden;
+                        white-space: normal;
                         text-align: center;
-                        min-height: 2em;
-                        border-bottom: 2px solid var(--orbeon-base-border-color);
+                        line-height: 1.25;
+                        height: 2.5em;
+                        padding-bottom: .3em;
+                        border-bottom: 1px solid var(--orbeon-base-border-color);
                     }
-                    .fb-template-thumbnail {
+                    .fb-template-thumbnail:not(.xforms-disabled) {
+                        flex: 1;
+                        min-height: 0;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        overflow: hidden;
+
                         img {
                             margin: 0;
+                            max-width: 100%;
+                            max-height: 100%;
+                            object-fit: contain;
+                        }
+                    }
+                    .fb-template-placeholder:not(.xforms-disabled) {
+                        flex: 1;
+                        min-height: 0;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: var(--orbeon-fb-placeholder-color);
+                        font-size: 3em;
+
+                        &.fb-template-wireframe {
+                            font-size: 1em;
+
+                            svg {
+                                width: 100%;
+                                height: 100%;
+                                max-width: 176px;
+                                max-height: 110px;
+                                fill: none;
+                            }
+
+                            .fb-wf-frame {
+                                stroke: var(--orbeon-fb-placeholder-color);
+                                stroke-width: 2;
+                                fill: var(--orbeon-tab-background-color);
+                            }
+
+                            .fb-wf-surface {
+                                fill: var(--orbeon-dialog-title-background-color);
+                            }
+
+                            .fb-wf-divider {
+                                stroke: var(--orbeon-base-border-color);
+                                stroke-width: 1.5;
+                            }
+
+                            .fb-wf-field {
+                                stroke: var(--orbeon-fb-placeholder-color);
+                                stroke-width: 1.5;
+                                fill: none;
+                            }
+
+                            .fb-wf-active-item {
+                                fill: var(--orbeon-tab-background-color);
+                                stroke: var(--orbeon-fb-muted-color);
+                                stroke-width: 1.5;
+                            }
+
+                            .fb-wf-muted-fill {
+                                fill: var(--orbeon-fb-placeholder-color);
+                            }
+
+                            .fb-wf-muted-fill-soft {
+                                fill: var(--orbeon-fb-placeholder-color);
+                                fill-opacity: 0.6;
+                            }
+
+                            .fb-wf-strong-fill {
+                                fill: var(--orbeon-fb-muted-color);
+                            }
+
+                            .fb-wf-cutout-stroke {
+                                stroke: var(--orbeon-tab-background-color);
+                                stroke-width: 1.6;
+                                stroke-linecap: round;
+                                stroke-linejoin: round;
+                                fill: none;
+                            }
+
+                            .fb-wf-dropzone {
+                                stroke: var(--orbeon-fb-placeholder-color);
+                                stroke-width: 1.6;
+                                stroke-dasharray: 4 4;
+                                fill: var(--orbeon-dialog-title-background-color);
+                                fill-opacity: 0.5;
+                            }
+
+                            .fb-wf-plus-ring {
+                                fill: var(--orbeon-tab-background-color);
+                                stroke: var(--orbeon-fb-muted-color);
+                                stroke-width: 1.8;
+                            }
+
+                            .fb-wf-plus-mark {
+                                stroke: var(--orbeon-fb-muted-color);
+                                stroke-width: 2;
+                                stroke-linecap: round;
+                                fill: none;
+                            }
                         }
                     }
                 }
@@ -2210,49 +2451,27 @@ body.orbeon {
         div[class ^= "fb-settings-mode-"] {
             display: grid;
             min-height: 0;
-            grid-template-columns: auto 1fr;
-            column-gap: 10px;
+            grid-template-columns: 1fr;
+            grid-template-rows: auto auto minmax(0, 1fr) auto;
 
             &> .alert-error {
                 grid-row-start: 1;
                 grid-column-start: 1;
-                grid-column-end: span 2;
             }
 
             &> .alert-info {
                 grid-row-start: 2;
                 grid-column-start: 1;
-                grid-column-end: span 2;
-            }
-
-            &.fb-settings-mode-new {
-                &> .icon {
-                    grid-row-start: 3;
-                    grid-column-start: 1;
-
-                    font-size: 50px;
-                    font-family: sans-serif; // looks better (or at least a little different)  on OS X, what about other platforms?
-                    line-height: 50px;
-                    box-sizing: content-box; // border-box would shrink the box below the 50px line-height and push the digit off-center
-                    width: 50px;
-                    height: 50px;
-                    text-align: center;
-                    color: var(--orbeon-form-background-color);
-                    background-color: var(--orbeon-base-color);
-                    padding: 10%;
-                    margin: 10px 10px 0 0;
-                    border-radius: 50%;
-                }
             }
 
             &> .xbl-fr-tabbable {
                 grid-row-start: 3;
-                grid-column-start: 2;
+                grid-column-start: 1;
             }
 
             &> .xbl-fr-error-summary {
                 grid-row-start: 4;
-                grid-column-start: 2;
+                grid-column-start: 1;
             }
         }
 

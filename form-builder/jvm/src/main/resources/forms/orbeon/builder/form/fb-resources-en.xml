@@ -673,6 +673,18 @@
             <move-up>Move up</move-up>
             <move-down>Move down</move-down>
         </summary-control-columns>
+        <new-form-title>New Form</new-form-title>
+        <new-form-details-title>New Form — Form Name &amp; Details</new-form-details-title>
+        <start-editing>Start Editing</start-editing>
+        <set-form-name>Set Form Name…</set-form-name>
+        <back>Back</back>
+        <template-search>
+            <placeholder>Filter templates…</placeholder>
+            <clear>Clear filter</clear>
+            <count>{0,choice,0#No templates|1#1 template|1&lt;{0,number,integer} templates}</count>
+            <filtered-count>{0,number,integer} of {1,number,integer} templates</filtered-count>
+            <empty>No matching templates.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Control Settings: "{1}" / "{0}" ({2})</label>

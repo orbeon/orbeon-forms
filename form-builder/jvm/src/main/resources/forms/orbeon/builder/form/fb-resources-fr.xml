@@ -671,6 +671,18 @@
             <move-up>Monter</move-up>
             <move-down>Descendre</move-down>
         </summary-control-columns>
+        <new-form-title>Nouveau formulaire</new-form-title>
+        <new-form-details-title>Nouveau formulaire — Nom et détails</new-form-details-title>
+        <start-editing>Commencer l'édition</start-editing>
+        <set-form-name>Définir le nom…</set-form-name>
+        <back>Retour</back>
+        <template-search>
+            <placeholder>Filtrer les modèles…</placeholder>
+            <clear>Effacer le filtre</clear>
+            <count>{0,choice,0#Aucun modèle|1#1 modèle|1&lt;{0,number,integer} modèles}</count>
+            <filtered-count>{0,number,integer} sur {1,number,integer} modèles</filtered-count>
+            <empty>Aucun modèle correspondant.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Paramètres du contrôle: "{1}" / "{0}" ({2})</label>

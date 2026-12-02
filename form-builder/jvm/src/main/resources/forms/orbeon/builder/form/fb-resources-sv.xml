@@ -673,6 +673,18 @@
             <move-up>Flytta upp</move-up>
             <move-down>Flytta ner</move-down>
         </summary-control-columns>
+        <new-form-title>Nytt formulär</new-form-title>
+        <new-form-details-title>Nytt formulär — Namn och detaljer</new-form-details-title>
+        <start-editing>Börja redigera</start-editing>
+        <set-form-name>Ange formulärnamn…</set-form-name>
+        <back>Tillbaka</back>
+        <template-search>
+            <placeholder>Filtrera mallar…</placeholder>
+            <clear>Rensa filter</clear>
+            <count>{0,choice,0#Inga mallar|1#1 mall|1&lt;{0,number,integer} mallar}</count>
+            <filtered-count>{0,number,integer} av {1,number,integer} mallar</filtered-count>
+            <empty>Inga matchande mallar.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Inställningar för kontroll: "{1}" / "{0}" ({2})</label>

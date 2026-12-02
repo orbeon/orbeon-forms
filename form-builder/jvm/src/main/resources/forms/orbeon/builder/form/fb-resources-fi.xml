@@ -674,6 +674,18 @@
             <move-up>Siirrä ylös</move-up>
             <move-down>Siirrä alas</move-down>
         </summary-control-columns>
+        <new-form-title>Uusi lomake</new-form-title>
+        <new-form-details-title>Uusi lomake — Nimi ja tiedot</new-form-details-title>
+        <start-editing>Aloita muokkaus</start-editing>
+        <set-form-name>Aseta lomakkeen nimi…</set-form-name>
+        <back>Takaisin</back>
+        <template-search>
+            <placeholder>Suodata malleja…</placeholder>
+            <clear>Tyhjennä suodatin</clear>
+            <count>{0,choice,0#Ei malleja|1#1 malli|1&lt;{0,number,integer} mallia}</count>
+            <filtered-count>{0,number,integer} / {1,number,integer} mallia</filtered-count>
+            <empty>Ei vastaavia malleja.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Kontrolliyksityiskohdat: "{1}" / "{0}" ({2})</label>

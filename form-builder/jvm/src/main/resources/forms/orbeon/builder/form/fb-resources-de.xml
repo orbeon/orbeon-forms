@@ -665,6 +665,18 @@
             <move-up>Nach oben</move-up>
             <move-down>Nach unten</move-down>
         </summary-control-columns>
+        <new-form-title>Neues Formular</new-form-title>
+        <new-form-details-title>Neues Formular — Name und Details</new-form-details-title>
+        <start-editing>Bearbeitung starten</start-editing>
+        <set-form-name>Formularnamen festlegen…</set-form-name>
+        <back>Zurück</back>
+        <template-search>
+            <placeholder>Vorlagen filtern…</placeholder>
+            <clear>Filter löschen</clear>
+            <count>{0,choice,0#Keine Vorlagen|1#1 Vorlage|1&lt;{0,number,integer} Vorlagen}</count>
+            <filtered-count>{0,number,integer} von {1,number,integer} Vorlagen</filtered-count>
+            <empty>Keine passenden Vorlagen.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Einstellungen Steuerelemente: "{1}" / "{0}" ({2})</label>

@@ -673,6 +673,18 @@
             <move-up>تحريك لأعلى</move-up>
             <move-down>تحريك لأسفل</move-down>
         </summary-control-columns>
+        <new-form-title>نموذج جديد</new-form-title>
+        <new-form-details-title>نموذج جديد — الاسم والتفاصيل</new-form-details-title>
+        <start-editing>بدء التحرير</start-editing>
+        <set-form-name>تحديد اسم النموذج…</set-form-name>
+        <back>رجوع</back>
+        <template-search>
+            <placeholder>تصفية القوالب…</placeholder>
+            <clear>مسح التصفية</clear>
+            <count>{0,choice,0#لا توجد قوالب|1#قالب واحد|1&lt;{0,number,integer} قوالب}</count>
+            <filtered-count>{0,number,integer} من {1,number,integer} قوالب</filtered-count>
+            <empty>لا توجد قوالب مطابقة.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>إعدادات عنصر التحكم: "{1}" / "{0}" ({2})</label>

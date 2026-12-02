@@ -653,6 +653,18 @@
             <move-up>Переместить вверх</move-up>
             <move-down>Переместить вниз</move-down>
         </summary-control-columns>
+        <new-form-title>Новая форма</new-form-title>
+        <new-form-details-title>Новая форма — Имя и сведения</new-form-details-title>
+        <start-editing>Начать редактирование</start-editing>
+        <set-form-name>Задать имя формы…</set-form-name>
+        <back>Назад</back>
+        <template-search>
+            <placeholder>Фильтровать шаблоны…</placeholder>
+            <clear>Очистить фильтр</clear>
+            <count>{0,choice,0#Нет шаблонов|1#1 шаблон|1&lt;{0,number,integer} шаблонов}</count>
+            <filtered-count>{0,number,integer} из {1,number,integer} шаблонов</filtered-count>
+            <empty>Нет подходящих шаблонов.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Настройки элемента: "{1}" / "{0}" ({2})</label>

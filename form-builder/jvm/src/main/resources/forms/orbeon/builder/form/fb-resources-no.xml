@@ -653,6 +653,18 @@
             <move-up>Flytt opp</move-up>
             <move-down>Flytt ned</move-down>
         </summary-control-columns>
+        <new-form-title>Nytt skjema</new-form-title>
+        <new-form-details-title>Nytt skjema — Navn og detaljer</new-form-details-title>
+        <start-editing>Start redigering</start-editing>
+        <set-form-name>Angi skjemanavn…</set-form-name>
+        <back>Tilbake</back>
+        <template-search>
+            <placeholder>Filtrer maler…</placeholder>
+            <clear>Tøm filter</clear>
+            <count>{0,choice,0#Ingen maler|1#1 mal|1&lt;{0,number,integer} maler}</count>
+            <filtered-count>{0,number,integer} av {1,number,integer} maler</filtered-count>
+            <empty>Ingen samsvarende maler.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Rediger elementdetaljer: "{1}" / "{0}" ({2})</label>

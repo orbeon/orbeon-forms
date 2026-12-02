@@ -421,10 +421,22 @@
                 <xf:setvalue
                     ref="instance('navigation')"
                     value="if ($show-templates) then 'templates' else 'general'"/>
+                <xf:setvalue
+                    ref="instance('template-filter')"
+                    value="''"/>
+                <xf:dispatch
+                    if="$is-new-form and $show-templates"
+                    name="fr-select-tab"
+                    targetid="fb-tabbable">
+                    <xf:property name="tab-index" value="1"/>
+                </xf:dispatch>
                 <!-- Explicit focus is necessary or the tab might not consistently open -->
                 <xf:setfocus
-                    if="$is-new-form and $show-templates"
-                    control="fb-templates-grid"/>
+                    if="$is-new-form and $show-templates and count(instance('template-forms')/*) gt 8"
+                    control="fb-template-search-input"/>
+                <xf:setfocus
+                    if="$is-new-form and $show-templates and count(instance('template-forms')/*) le 8"
+                    control="fb-template-cards-container"/>
                 <xf:setfocus
                     if="$is-new-form and not($show-templates)"
                     control="fb-general-settings-grid"/>
@@ -469,8 +481,8 @@
             <!-- Save and close if valid -->
             <xbl:handler
                 event="DOMActivate"
-                observer="fb-app-name-input fb-form-name-input fb-title-input fb-continue-button"
-                if="$i/mode != 'new' or instance('navigation') = 'general' or not($show-general-settings)">
+                observer="fb-app-name-input fb-form-name-input fb-title-input fb-template-search-input fb-continue-button"
+                if="not($i/mode = 'new' and instance('navigation') = 'templates' and empty($filtered-templates))">
 
                 <!-- If we have an invalid title/description for another language, switch to that language -->
                 <xf:action if="$i/@valid = 'true' and not(valid($i))">
@@ -626,7 +638,7 @@
                             value="
                                 if ($i/mode/string() = 'new') then
                                     if ($show-templates) then
-                                        instance('template-forms')/*[index('form-template-repeat')]/url/string()
+                                        $filtered-templates[index('form-template-repeat')]/url/string()
                                     else
                                         (: Templates page not shown: use the first (default/blank) template :)
                                         instance('template-forms')/*[1]/url/string()
@@ -658,14 +670,33 @@
 
             </xbl:handler>
 
-            <!-- Put his handler after the above handler, otherwise the above handler condition will be satisfied as we
-                 set `instance('navigation') = 'templates'`. -->
+            <!-- Optional step 2: navigate from template selection to form name & details -->
             <xbl:handler
                 event="DOMActivate"
-                observer="fb-continue-button"
-                if="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings">
-                <xf:setfocus control="fb-general-settings-grid"/>
+                observer="fb-form-details-button"
+                if="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings and exists($filtered-templates)">
                 <xf:setvalue ref="instance('navigation')" value="'general'"/>
+                <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
+                    <xf:property name="tab-index" value="2"/>
+                </xf:dispatch>
+                <xf:setfocus control="fb-general-settings-grid"/>
+            </xbl:handler>
+
+            <!-- Navigate back from form name & details to template selection -->
+            <xbl:handler
+                event="DOMActivate"
+                observer="fb-back-button"
+                if="$i/mode = 'new' and instance('navigation') = 'general' and $show-templates">
+                <xf:setvalue ref="instance('navigation')" value="'templates'"/>
+                <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
+                    <xf:property name="tab-index" value="1"/>
+                </xf:dispatch>
+                <xf:setfocus
+                    if="count(instance('template-forms')/*) gt 8"
+                    control="fb-template-search-input"/>
+                <xf:setfocus
+                    if="count(instance('template-forms')/*) le 8"
+                    control="fb-template-cards-container"/>
             </xbl:handler>
 
             <xbl:handler observer="dialog" event="xxforms-dialog-close" phase="target">
@@ -929,6 +960,18 @@
                     <_>templates</_>
                 </xf:instance>
 
+                <xf:instance id="template-filter">
+                    <_/>
+                </xf:instance>
+
+                <xf:instance id="triggers">
+                    <_>
+                        <continue/>
+                        <form-details/>
+                        <back/>
+                    </_>
+                </xf:instance>
+
                 <xf:instance id="template-forms">
                     <_>
                         <_>
@@ -945,10 +988,38 @@
                             <title xml:lang="fr">Formulaire "Wizard"</title>
                             <description xml:lang="en">Use this template to automatically use the Wizard view, which presents the form as a series of steps.</description>
                             <description xml:lang="fr">Utilisez ce modèle pour automatiquement utiliser la vue "Wizard", qui présente le formulaire comme une série d'étapes.</description>
-                            <thumbnail>oxf:/forms/orbeon/builder/form/template-wizard.jpg</thumbnail>
+                            <thumbnail/>
                         </_>
                     </_>
                 </xf:instance>
+
+                <xf:var
+                    name="template-filter-normalized"
+                    value="lower-case(normalize-space(instance('template-filter')))"/>
+
+                <xf:var
+                    name="filtered-templates"
+                    value="
+                        let $all := instance('template-forms')/*
+                        return
+                            if ($template-filter-normalized = '') then
+                                $all
+                            else
+                                $all[
+                                    some $text in (title, description, app)
+                                    satisfies contains(lower-case($text), $template-filter-normalized)
+                                ]"/>
+
+                <xf:bind
+                    ref="instance('triggers')/continue"
+                    readonly="fr:is-readonly-mode() or ($i/mode = 'new' and instance('navigation') = 'templates' and empty($filtered-templates))"/>
+                <xf:bind
+                    ref="instance('triggers')/form-details"
+                    relevant="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings"
+                    readonly="fr:is-readonly-mode() or empty($filtered-templates)"/>
+                <xf:bind
+                    ref="instance('triggers')/back"
+                    relevant="$i/mode = 'new' and instance('navigation') = 'general' and $show-templates"/>
 
                 <xf:instance id="search-templates-instance">
                     <search xmlns="" return-all-indexed-fields="true">
@@ -1080,6 +1151,9 @@
                                 value="string-join($remaining-app-names, ' ')"
                                 xxf:tunnel="true"/>
                         </xf:send>
+                        <xf:setfocus
+                            if="empty($remaining-app-names) and $i/mode = 'new' and $show-templates and instance('navigation') = 'templates' and count(instance('template-forms')/*) gt 8"
+                            control="fb-template-search-input"/>
                     </xf:action>
                 </xf:submission>
 
@@ -1220,8 +1294,10 @@
                     <xf:label
                         value="
                             if ($is-new-form) then
-                                (: No title in this case :)
-                                ()
+                                if (instance('navigation') = 'templates') then
+                                    $resources/dialog-form-settings/new-form-title
+                                else
+                                    $resources/dialog-form-settings/new-form-details-title
                             else if (xxf:non-blank($i/for-button-name)) then
                                 (: The action must match a process button and we use the associated text label if present :)
                                 let $r := xxf:r(concat('buttons.', $i/for-button-name), '|fr-fr-resources|')
@@ -1259,79 +1335,166 @@
                             <a href="mailto:info@orbeon.com?subject=Form Builder Microsoft Browser Version">let us know</a>.
                         </xf:group>
 
-                        <!-- Show a number "icon" in new mode only, and only when both wizard pages are shown -->
-                        <xf:output
-                            class="icon"
-                            ref=".[$is-new-form and $show-templates and $show-general-settings]"
-                            value="
-                                if (instance('navigation') = 'templates') then
-                                    1
-                                else
-                                    2"/>
-
                         <fr:language-choice ref="$i/lang[not($is-new-form)]" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
 
                         <fr:tabbable id="fb-tabbable" class="fb-dialog-form-settings-fields">
                             <fr:tab visible="$is-new-form and $show-templates">
 
-                                <xh:p class="alert alert-info">
-                                    <xf:output value="$resources/messages/select-template-output"/>
-                                </xh:p>
+                                <xh:div class="fb-template-toolbar">
+                                    <xh:p class="fb-template-instruction">
+                                        <xf:output value="$resources/messages/select-template-output"/>
+                                    </xh:p>
+
+                                    <xf:group
+                                        ref=".[count(instance('template-forms')/*) gt 8]"
+                                        class="fb-template-search-bar"
+                                        xxf:element="div">
+                                        <xh:div class="fb-template-search-box">
+                                            <xh:i class="fa fa-fw fa-search fb-template-search-icon" aria-hidden="true"/>
+                                            <xf:input
+                                                id="fb-template-search-input"
+                                                ref="instance('template-filter')"
+                                                incremental="true"
+                                                xxf:autocomplete="off"
+                                                class="fb-template-search-input">
+                                                <xf:label appearance="minimal" ref="$resources/dialog-form-settings/template-search/placeholder"/>
+                                                <xf:action event="xforms-value-changed">
+                                                    <xf:setindex repeat="form-template-repeat" index="1"/>
+                                                    <xf:setvalue
+                                                        if="$app-chooser = ('select1', 'output')"
+                                                        ref="$i/app"
+                                                        value="($filtered-templates[1]/app[xxf:non-blank()]/string(), $i/original-app)[1]"/>
+                                                </xf:action>
+                                            </xf:input>
+                                            <xf:trigger
+                                                ref=".[xxf:non-blank(instance('template-filter'))]"
+                                                appearance="minimal"
+                                                class="fb-template-search-clear">
+                                                <xf:label><xh:i class="fa fa-fw fa-times-circle" aria-hidden="true"/></xf:label>
+                                                <xf:hint ref="$resources/dialog-form-settings/template-search/clear"/>
+                                                <xf:action event="DOMActivate">
+                                                    <xf:setvalue ref="instance('template-filter')" value="''"/>
+                                                    <xf:setindex repeat="form-template-repeat" index="1"/>
+                                                    <xf:setfocus control="fb-template-search-input"/>
+                                                </xf:action>
+                                            </xf:trigger>
+                                        </xh:div>
+                                        <xf:output
+                                            class="fb-template-count"
+                                            value="
+                                                let $total    := count(instance('template-forms')/*),
+                                                    $filtered := count($filtered-templates)
+                                                return
+                                                    if ($filtered = $total) then
+                                                        xxf:format-message($resources/dialog-form-settings/template-search/count, $total)
+                                                    else
+                                                        xxf:format-message($resources/dialog-form-settings/template-search/filtered-count, ($filtered, $total))"/>
+                                    </xf:group>
+                                </xh:div>
 
                                 <xf:var
                                     name="lang"
                                     value="fr:lang()"/>
 
                                 <!-- Make this an `xf:group` so we can focus on it -->
-                                <xf:group xxf:element="div" class="fb-template-cards-container" id="fb-template-cards-container">
-                                    <xh:div class="fb-template-cards">
+                                <xh:div class="fb-template-cards-scroll-wrapper">
+                                    <xf:group xxf:element="div" class="fb-template-cards-container" id="fb-template-cards-container">
+                                        <xh:div class="fb-template-cards">
 
-                                        <xf:repeat ref="instance('template-forms')/*" id="form-template-repeat">
-                                            <xh:div class="fb-template-card {if (position() le 2) then 'fb-builtin-template' else ()}" title="{{title}}">
-                                                <xf:output class="fb-template-title" value="(title[@xml:lang = $lang], title)[1]"/>
-                                                <xf:output class="fb-template-thumbnail" mediatype="image/*" ref="thumbnail[xxf:non-blank()]"/>
-                                            </xh:div>
-                                        </xf:repeat>
-                                        <!-- If the user selects a template, and there is an app name associated,
-                                             then set the app name to the selected template's app name. This makes
-                                             sense because the user is more likely to be creating a form in an app
-                                             that matches the template's app. The user can change this later.
+                                            <xf:repeat ref="$filtered-templates" id="form-template-repeat">
+                                                <xf:var name="template-title" value="(title[@xml:lang = $lang], title)[1]"/>
+                                                <xf:var name="is-blank-template"  value="url = 'oxf:/forms/orbeon/builder/form/template-blank.xml'"/>
+                                                <xf:var name="is-wizard-template" value="url = 'oxf:/forms/orbeon/builder/form/template-wizard.xml'"/>
+                                                <xh:div
+                                                    class="fb-template-card {{if ($is-blank-template or $is-wizard-template) then 'fb-builtin-template' else ()}}"
+                                                    title="{{$template-title}}">
+                                                    <xf:output class="fb-template-title" value="$template-title"/>
+                                                    <xf:output class="fb-template-thumbnail" mediatype="image/*" ref="thumbnail[xxf:non-blank()]"/>
+                                                    <!-- Built-in Blank Form wireframe SVG -->
+                                                    <xf:group ref=".[xxf:is-blank(thumbnail) and $is-blank-template]" class="fb-template-placeholder fb-template-wireframe" xxf:element="div">
+                                                        <xh:svg viewBox="0 0 180 112" aria-hidden="true">
+                                                            <xh:rect class="fb-wf-frame" x="14" y="6" width="152" height="100" rx="8"/>
+                                                            <xh:path class="fb-wf-surface" d="M15 14C15 10.134 18.134 7 22 7H158C161.866 7 165 10.134 165 14V26H15V14Z"/>
+                                                            <xh:line class="fb-wf-divider" x1="15" y1="26" x2="165" y2="26"/>
+                                                            <xh:rect class="fb-wf-muted-fill" x="26" y="13.5" width="44" height="6" rx="3"/>
+                                                            <xh:rect class="fb-wf-dropzone" x="26" y="36" width="128" height="58" rx="6"/>
+                                                            <xh:circle class="fb-wf-plus-ring" cx="90" cy="65" r="13"/>
+                                                            <xh:path class="fb-wf-plus-mark" d="M90 59.5V70.5M84.5 65H95.5"/>
+                                                        </xh:svg>
+                                                    </xf:group>
+                                                    <!-- Built-in Wizard Form (Orbeon TOC) wireframe SVG -->
+                                                    <xf:group ref=".[xxf:is-blank(thumbnail) and $is-wizard-template]" class="fb-template-placeholder fb-template-wireframe" xxf:element="div">
+                                                        <xh:svg viewBox="0 0 180 112" aria-hidden="true">
+                                                            <xh:rect class="fb-wf-frame" x="14" y="6" width="152" height="100" rx="8"/>
+                                                            <xh:path class="fb-wf-surface" d="M15 14C15 10.134 18.134 7 22 7H62V105H22C18.134 105 15 101.866 15 98V14Z"/>
+                                                            <xh:line class="fb-wf-divider" x1="62" y1="7" x2="62" y2="105"/>
+                                                            <xh:circle class="fb-wf-strong-fill" cx="27" cy="24" r="5"/>
+                                                            <xh:path class="fb-wf-cutout-stroke" d="M25 24.2L26.5 25.7L29.2 22.8"/>
+                                                            <xh:rect class="fb-wf-muted-fill" x="36" y="21.5" width="18" height="5" rx="2.5"/>
+                                                            <xh:rect class="fb-wf-active-item" x="19" y="36" width="39" height="16" rx="4"/>
+                                                            <xh:circle class="fb-wf-strong-fill" cx="27" cy="44" r="3.5"/>
+                                                            <xh:rect class="fb-wf-strong-fill" x="35" y="41.5" width="18" height="5" rx="2.5"/>
+                                                            <xh:circle class="fb-wf-field" cx="27" cy="64" r="4.5"/>
+                                                            <xh:rect class="fb-wf-muted-fill-soft" x="36" y="61.5" width="16" height="5" rx="2.5"/>
+                                                            <xh:rect class="fb-wf-strong-fill" x="74" y="20" width="46" height="6" rx="3"/>
+                                                            <xh:rect class="fb-wf-field" x="74" y="34" width="78" height="12" rx="3"/>
+                                                            <xh:rect class="fb-wf-field" x="74" y="53" width="78" height="12" rx="3"/>
+                                                            <xh:rect class="fb-wf-field" x="96" y="81" width="24" height="13" rx="6.5"/>
+                                                            <xh:rect class="fb-wf-strong-fill" x="125" y="81" width="27" height="13" rx="6.5"/>
+                                                            <xh:path class="fb-wf-cutout-stroke" d="M135.5 87.5H141.5M139.2 85L141.8 87.5L139.2 90"/>
+                                                        </xh:svg>
+                                                    </xf:group>
+                                                    <!-- Generic placeholder for custom templates without a thumbnail -->
+                                                    <xf:group ref=".[xxf:is-blank(thumbnail) and not($is-blank-template or $is-wizard-template)]" class="fb-template-placeholder" xxf:element="div">
+                                                        <xh:i class="fa fa-file-text-o" aria-hidden="true"/>
+                                                    </xf:group>
+                                                </xh:div>
+                                            </xf:repeat>
+                                            <!-- If the user selects a template, and there is an app name associated,
+                                                 then set the app name to the selected template's app name. This makes
+                                                 sense because the user is more likely to be creating a form in an app
+                                                 that matches the template's app. The user can change this later.
 
-                                             The user can have access to any app, or to a specific set. The search
-                                             only searches for and returns templates from apps the user has access
-                                             to. So it is safe to use those app names here.
+                                                 The user can have access to any app, or to a specific set. The search
+                                                 only searches for and returns templates from apps the user has access
+                                                 to. So it is safe to use those app names here.
 
-                                             Some templates are in no app (like the "blank" template), which means
-                                             they are global. If the user changes between a template with an app,
-                                             and then a template without an app, we don't want the new app to be
-                                             sticky. So we restore it to the original app. This makes sense because
-                                             the user cannot directly change the app name in `new` mode.
+                                                 Some templates are in no app (like the "blank" template), which means
+                                                 they are global. If the user changes between a template with an app,
+                                                 and then a template without an app, we don't want the new app to be
+                                                 sticky. So we restore it to the original app. This makes sense because
+                                                 the user cannot directly change the app name in `new` mode.
 
-                                             UPDATE: We only set the app name if the user only has access to a limited
-                                             number of apps using `form-builder-permissions.xml`. We think that it might
-                                             be too confusing to automatically set an app name in the general case.
-                                        -->
-                                        <xf:setvalue
-                                            event="xxforms-index-changed"
-                                            observer="form-template-repeat"
-                                            if="$app-chooser = ('select1', 'output')"
+                                                 UPDATE: We only set the app name if the user only has access to a limited
+                                                 number of apps using `form-builder-permissions.xml`. We think that it might
+                                                 be too confusing to automatically set an app name in the general case.
+                                            -->
+                                            <xf:setvalue
+                                                event="xxforms-index-changed"
+                                                observer="form-template-repeat"
+                                                if="$app-chooser = ('select1', 'output')"
 
-                                            ref="$i/app"
-                                            value="
-                                                (
-                                                    (: Selected app if present :)
-                                                    instance('template-forms')/*[event('xxf:new-index')]/app[xxf:non-blank()]/string(),
-                                                    (: Original app passed when the dialog opened otherwise :)
-                                                    $i/original-app
-                                                )[1]"/>
-                                    </xh:div>
-                                </xf:group>
+                                                ref="$i/app"
+                                                value="
+                                                    (
+                                                        (: Selected app if present :)
+                                                        $filtered-templates[event('xxf:new-index')]/app[xxf:non-blank()]/string(),
+                                                        (: Original app passed when the dialog opened otherwise :)
+                                                        $i/original-app
+                                                    )[1]"/>
+                                        </xh:div>
+
+                                        <xf:group ref=".[empty($filtered-templates)]" class="fb-template-empty" xxf:element="div">
+                                            <xf:output value="$resources/dialog-form-settings/template-search/empty"/>
+                                        </xf:group>
+                                    </xf:group>
+                                </xh:div>
 
                                 <!-- Languages are not separated, so we cannot see the description in the current language :( -->
                                 <xf:var
                                     name="description-opt"
                                     value="
-                                        let $descriptions := instance('template-forms')/*[index('form-template-repeat')]/description[xxf:non-blank()]
+                                        let $descriptions := $filtered-templates[index('form-template-repeat')]/description[xxf:non-blank()]
                                         return
                                             ($descriptions[@xml:lang = $lang], $descriptions)[1]/xxf:trim()"/>
 
@@ -2323,10 +2486,24 @@
 
                     <!-- See https://github.com/orbeon/orbeon-forms/issues/2337 -->
                     <xh:div class="fr-dialog-buttons" xml:space="preserve">
+                        <xf:trigger id="fb-back-button" ref="instance('triggers')/back">
+                            <xf:label value="$resources/dialog-form-settings/back"/>
+                        </xf:trigger>
+                        <xf:trigger id="fb-form-details-button" ref="instance('triggers')/form-details">
+                            <xf:label value="$resources/dialog-form-settings/set-form-name"/>
+                        </xf:trigger>
                         <!-- `autofocus="true"` so we can press ↵ on the template selection screen,
                              otherwise the scrollable `tab-content` gets the focus -->
-                        <xf:trigger id="fb-continue-button" appearance="xxf:primary" autofocus="true" ref="$i/continue-trigger">
-                            <xf:label mediatype="text/html" value="$resources/(if ($is-new-form or $is-app-form) then continue else apply)/label"/>
+                        <xf:trigger id="fb-continue-button" appearance="xxf:primary" autofocus="true" ref="instance('triggers')/continue">
+                            <xf:label
+                                mediatype="text/html"
+                                value="
+                                    if ($is-new-form) then
+                                        $resources/dialog-form-settings/start-editing
+                                    else if ($is-app-form) then
+                                        $resources/continue/label
+                                    else
+                                        $resources/apply/label"/>
                         </xf:trigger>
                         <xf:output value="$resources/or/label"/>
                         <xf:trigger appearance="minimal">

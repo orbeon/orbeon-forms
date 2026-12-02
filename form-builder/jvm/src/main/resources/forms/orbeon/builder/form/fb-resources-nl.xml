@@ -654,6 +654,18 @@
             <move-up>Omhoog verplaatsen</move-up>
             <move-down>Omlaag verplaatsen</move-down>
         </summary-control-columns>
+        <new-form-title>Nieuw formulier</new-form-title>
+        <new-form-details-title>Nieuw formulier — Naam en details</new-form-details-title>
+        <start-editing>Beginnen met bewerken</start-editing>
+        <set-form-name>Formuliernaam instellen…</set-form-name>
+        <back>Terug</back>
+        <template-search>
+            <placeholder>Sjablonen filteren…</placeholder>
+            <clear>Filter wissen</clear>
+            <count>{0,choice,0#Geen sjablonen|1#1 sjabloon|1&lt;{0,number,integer} sjablonen}</count>
+            <filtered-count>{0,number,integer} van {1,number,integer} sjablonen</filtered-count>
+            <empty>Geen overeenkomende sjablonen.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Control-instellingen: "{1}" / "{0}" ({2})</label>

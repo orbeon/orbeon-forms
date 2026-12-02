@@ -673,6 +673,18 @@
             <move-up>Przenieś wyżej</move-up>
             <move-down>Przenieś niżej</move-down>
         </summary-control-columns>
+        <new-form-title>Nowy formularz</new-form-title>
+        <new-form-details-title>Nowy formularz — Nazwa i szczegóły</new-form-details-title>
+        <start-editing>Rozpocznij edycję</start-editing>
+        <set-form-name>Ustaw nazwę formularza…</set-form-name>
+        <back>Wstecz</back>
+        <template-search>
+            <placeholder>Filtruj szablony…</placeholder>
+            <clear>Wyczyść filtr</clear>
+            <count>{0,choice,0#Brak szablonów|1#1 szablon|1&lt;{0,number,integer} szablonów}</count>
+            <filtered-count>{0,number,integer} z {1,number,integer} szablonów</filtered-count>
+            <empty>Brak pasujących szablonów.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Ustawienia kontrolki: "{1}" / "{0}" ({2})</label>

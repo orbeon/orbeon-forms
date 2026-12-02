@@ -661,6 +661,18 @@
             <move-up>Sposta su</move-up>
             <move-down>Sposta giù</move-down>
         </summary-control-columns>
+        <new-form-title>Nuovo modulo</new-form-title>
+        <new-form-details-title>Nuovo modulo — Nome e dettagli</new-form-details-title>
+        <start-editing>Inizia a modificare</start-editing>
+        <set-form-name>Imposta nome modulo…</set-form-name>
+        <back>Indietro</back>
+        <template-search>
+            <placeholder>Filtra modelli…</placeholder>
+            <clear>Cancella filtro</clear>
+            <count>{0,choice,0#Nessun modello|1#1 modello|1&lt;{0,number,integer} modelli}</count>
+            <filtered-count>{0,number,integer} di {1,number,integer} modelli</filtered-count>
+            <empty>Nessun modello corrispondente.</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Impostazioni di controllo: "{1}" / "{0}" ({2})</label>

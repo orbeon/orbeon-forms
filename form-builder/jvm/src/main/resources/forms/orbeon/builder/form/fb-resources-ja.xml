@@ -673,6 +673,18 @@
             <move-up>上へ移動</move-up>
             <move-down>下へ移動</move-down>
         </summary-control-columns>
+        <new-form-title>新規フォーム</new-form-title>
+        <new-form-details-title>新規フォーム — フォーム名と詳細</new-form-details-title>
+        <start-editing>編集を開始</start-editing>
+        <set-form-name>フォーム名を設定…</set-form-name>
+        <back>戻る</back>
+        <template-search>
+            <placeholder>テンプレートを絞り込む…</placeholder>
+            <clear>フィルターをクリア</clear>
+            <count>{0,choice,0#テンプレートなし|1#1 件のテンプレート|1&lt;{0,number,integer} 件のテンプレート}</count>
+            <filtered-count>{0,number,integer} / {1,number,integer} 件のテンプレート</filtered-count>
+            <empty>一致するテンプレートがありません。</empty>
+        </template-search>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>コントロール設定: "{1}" / "{0}" ({2})</label>

@@ -2,10 +2,10 @@ package org.orbeon.builder
 
 import org.orbeon.datatypes.Direction
 import org.orbeon.web.DomSupport.{DomElemOps, moveIntoViewIfNeeded}
-import org.orbeon.xforms.EventListenerSupport
-import org.orbeon.xforms.XFormsXbl
+import org.orbeon.xforms.{EventListenerSupport, XFormsXbl}
 import org.orbeon.xforms.facade.XBLCompanion
-import org.scalajs.dom.{KeyboardEvent, html}
+import org.scalajs.dom
+import org.scalajs.dom.{Event, KeyboardEvent, MouseEvent, MutationObserver, MutationObserverInit, html}
 
 import scala.scalajs.js
 
@@ -17,6 +17,7 @@ object FormSettings {
   private class ControlSettingsCompanion(containerElem: html.Element) extends XBLCompanion {
 
     private object EventSupport extends EventListenerSupport
+    private var cardsObserverOpt: Option[MutationObserver] = None
 
     private val KeyMapping = Map(
       "ArrowLeft"  -> Direction.Left,
@@ -29,10 +30,22 @@ object FormSettings {
 
       val isNew = containerElem.querySelectorOpt(".fb-settings-mode-new").nonEmpty
 
+      def isTemplateCardsActive: Boolean =
+        containerElem.querySelectorAllT(".tab-pane.active .fb-template-cards").nonEmpty
+
+      def cardsPerRow(cards: collection.Seq[html.Element]): Int =
+        if (cards.size <= 1)
+          cards.size.max(1)
+        else {
+          val firstTop = cards.head.offsetTop
+          val idx      = cards.indexWhere(_.offsetTop > firstTop)
+          if (idx > 0) idx else cards.size
+        }
+
       def findCardsForDirections(direction: Direction): Option[html.Element] = {
         val cards = containerElem.querySelectorAllT(".fb-template-card")
 
-        val CardsOnRow = 4 // this is what the CSS allows right now; could we determine it dynamically?
+        val cols = cardsPerRow(cards)
 
         Some(cards.indexWhere(_.hasClass("xforms-repeat-selected-item-1")))
           .filter(_ >= 0)
@@ -43,36 +56,106 @@ object FormSettings {
             direction match {
               case Direction.Left  => lifted(index - 1)
               case Direction.Right => lifted(index + 1)
-              case Direction.Up    => lifted(index - CardsOnRow)
-              case Direction.Down  => lifted(index + CardsOnRow)
+              case Direction.Up    => lifted(index - cols)
+              case Direction.Down  => lifted(index + cols)
             }
           }
       }
 
+      def activateStartEditing(): Unit =
+        for {
+          button <- containerElem.querySelectorOpt("""[id $= "fb-continue-button"] button""")
+          if ! button.hasAttribute("disabled")
+        } {
+          button.click()
+        }
+
+      def updateScrollIndicators(): Unit =
+        for {
+          wrapper   <- containerElem.querySelectorOpt(".fb-template-cards-scroll-wrapper")
+          container <- containerElem.querySelectorOpt(".fb-template-cards-container")
+        } {
+          val canScrollTop    = container.scrollTop > 2
+          val canScrollBottom = container.scrollTop + container.clientHeight < container.scrollHeight - 2
+          wrapper.toggleClass("fb-scroll-top", canScrollTop)
+          wrapper.toggleClass("fb-scroll-bottom", canScrollBottom)
+        }
+
       if (isNew) {
         EventSupport.addListener[KeyboardEvent](containerElem, "keydown", e => {
-          val templateCardsActive =
-            containerElem.querySelectorAllT(".tab-pane.active .fb-template-cards").nonEmpty
-          if (templateCardsActive)
-            for {
-              direction              <- KeyMapping.get(e.key)
-              templateCardsContainer <- containerElem.querySelectorOpt(".fb-template-cards-container")
-              templateCards          <- containerElem.querySelectorOpt(".fb-template-cards")
-              card                   <- findCardsForDirections(direction)
-            } {
-              moveIntoViewIfNeeded(
-                templateCardsContainer,
-                templateCards,
-                card,
-                margin = 10
-              )
-              card.click()
+          if (isTemplateCardsActive) {
+            val targetTagOpt = e.target match {
+              case elem: html.Element => Some(elem.tagName.toUpperCase)
+              case _                  => None
             }
+            val isInput  = targetTagOpt.contains("INPUT")
+            val isAction = targetTagOpt.exists(t => t == "BUTTON" || t == "A")
+
+            if (e.key == "Enter" && ! isInput && ! isAction) {
+              e.preventDefault()
+              activateStartEditing()
+            } else {
+              val directionOpt =
+                KeyMapping.get(e.key).filter {
+                  case Direction.Left | Direction.Right if isInput => false
+                  case _                                           => true
+                }
+
+              for {
+                direction              <- directionOpt
+                templateCardsContainer <- containerElem.querySelectorOpt(".fb-template-cards-container")
+                templateCards          <- containerElem.querySelectorOpt(".fb-template-cards")
+                card                   <- findCardsForDirections(direction)
+              } {
+                e.preventDefault()
+                moveIntoViewIfNeeded(
+                  templateCardsContainer,
+                  templateCards,
+                  card,
+                  margin = 10
+                )
+                card.click()
+              }
+            }
+          }
         })
+
+        EventSupport.addListener[MouseEvent](containerElem, "dblclick", e => {
+          if (isTemplateCardsActive) {
+            val cardOpt = e.target match {
+              case elem: html.Element => elem.closestOpt(".fb-template-card")
+              case _                  => None
+            }
+            for (card <- cardOpt) {
+              if (! card.hasClass("xforms-repeat-selected-item-1"))
+                card.click()
+              activateStartEditing()
+            }
+          }
+        })
+
+        for (container <- containerElem.querySelectorOpt(".fb-template-cards-container")) {
+          EventSupport.addListener[Event](container, "scroll", _ => updateScrollIndicators())
+        }
+        EventSupport.addListener[Event](dom.window, "resize", _ => updateScrollIndicators())
+
+        for (cardsEl <- containerElem.querySelectorOpt(".fb-template-cards")) {
+          val observer = new MutationObserver((_, _) => {
+            dom.window.requestAnimationFrame(_ => updateScrollIndicators())
+          })
+          val init = js.Dynamic.literal(childList = true).asInstanceOf[MutationObserverInit]
+          observer.observe(cardsEl, init)
+          cardsObserverOpt = Some(observer)
+        }
+
+        dom.window.requestAnimationFrame(_ => updateScrollIndicators())
       }
     }
 
-    def dialogClosing(): Unit =
+    def dialogClosing(): Unit = {
+      cardsObserverOpt.foreach(_.disconnect())
+      cardsObserverOpt = None
       EventSupport.clearAllListeners()
+    }
   }
 }

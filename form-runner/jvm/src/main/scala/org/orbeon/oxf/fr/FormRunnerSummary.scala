@@ -680,6 +680,7 @@ object FormRunnerSummary extends FormRunnerSummary {
     "documents",
     "have-drafts",
     "have-read-only",
+    "show-labels-column",
     "labels-class",
     "encoded-search-context",
     "search-page-offset",

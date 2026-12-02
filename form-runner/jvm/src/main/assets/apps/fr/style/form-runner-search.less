@@ -349,6 +349,14 @@
             }
           }
 
+          .fr-summary-th-label {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            font-weight: var(--orbeon-table-header-font-weight);
+            white-space: nowrap;
+          }
+
           // Override the style of a "minimal" button
           button.btn-link {
             border: 0;
@@ -870,6 +878,10 @@
 
     .fr-repeat-labels {
       .narrow-td();
+    }
+
+    tbody td.fr-repeat-labels {
+      padding: 5px 10px;
     }
 
     .fr-repeat-selection-checkbox {

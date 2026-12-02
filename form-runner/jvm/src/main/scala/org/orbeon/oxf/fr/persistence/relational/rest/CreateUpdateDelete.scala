@@ -494,7 +494,7 @@ trait CreateUpdateDelete {
 
             connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE)
 
-            val (_, count) = SearchLogic.doSearch(
+            val (_, counts) = SearchLogic.doSearch(
               request = SearchRequest(
                 provider            = req.provider,
                 appForm             = req.appForm,
@@ -510,7 +510,7 @@ trait CreateUpdateDelete {
               ),
               connectionOpt = Some(connection)
             )
-            if (count > 0)
+            if (counts.total > 0)
               throw HttpStatusCodeException(StatusCode.Conflict)
 
             val storeResult = store(connection, req, reqBodyOpt, delete, versionToSet)

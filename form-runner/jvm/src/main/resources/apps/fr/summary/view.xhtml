@@ -363,6 +363,7 @@
                     <page-offset>0</page-offset>
                     <restored-from-param>false</restored-from-param>
                     <restored-structured-filters>false</restored-structured-filters>
+                    <labels-column-visible>false</labels-column-visible>
                 </_>
             </xf:instance>
 
@@ -501,10 +502,11 @@
                             value="(xxf:lang()[frf:hasXPathNumberer(.)], 'en')[1]"/>
 
                         <xf:group ref="instance('fr-form-instance')[exists(document)]">
-                            <xf:var name="documents"      value="document"/>
+                            <xf:var name="documents"              value="document"/>
                             <xf:var name="have-drafts"            value="exists($documents[@draft = 'true'])"/>
                             <xf:var name="have-read-only"         value="exists($documents[not(xxf:split(@operations) = ('*', 'update'))])"/>
-                            <xf:var name="labels-class"           value="string-join(('fr-repeat-labels', if ($have-drafts or $have-read-only) then () else 'xforms-hidden'), ' ')"/>
+                            <xf:var name="show-labels-column"     value="$have-drafts or $have-read-only or xxf:instance('fr-last-search-context-instance')/labels-column-visible = 'true'"/>
+                            <xf:var name="labels-class"           value="string-join(('fr-repeat-labels', if ($show-labels-column) then () else 'xforms-hidden'), ' ')"/>
                             <xf:var name="encoded-search-context" value="xxf:instance('fr-last-search-context-instance')/encoded/string()"/>
                             <xf:var name="search-page-offset"     value="xs:integer(xxf:instance('fr-last-search-context-instance')/page-offset)"/>
 
@@ -518,7 +520,11 @@
                                     <xh:thead>
                                         <xh:tr id="fr-summary-header-row">
                                             <xh:th class="fr-repeat-selection-checkbox" scope="col"/>
-                                            <xh:th class="{$labels-class}" scope="col"/>
+                                            <xh:th class="{$labels-class}" scope="col">
+                                                <xh:span class="fr-summary-th-label">
+                                                    <xf:output value="$fr-resources/home/titles/status"/>
+                                                </xh:span>
+                                            </xh:th>
 
                                             <xf:repeat ref="$metadata-columns">
                                                 <xf:var name="column" value="."/>
@@ -594,8 +600,10 @@
                                                     </xf:select>
                                                 </xh:td>
                                                 <xh:td class="{$labels-class}">
-                                                    <xf:output ref=".[$document/@draft = 'true']" value="$fr-resources/summary/labels/draft" class="label"/>
-                                                    <xf:output ref=".[not(xxf:split($document/@operations) = ('*', 'update'))]" value="$fr-resources/summary/labels/read-only" class="label"/>
+                                                    <xh:span class="fr-status-pills">
+                                                        <xf:output ref=".[$document/@draft = 'true']" value="$fr-resources/summary/labels/draft" class="fr-table-pill fr-pill-warning"/>
+                                                        <xf:output ref=".[not(xxf:split($document/@operations) = ('*', 'update'))]" value="$fr-resources/summary/labels/read-only" class="fr-table-pill fr-pill-muted"/>
+                                                    </xh:span>
                                                 </xh:td>
                                                 <xf:group ref="''[$show-created]">
                                                     <xf:var
@@ -1066,6 +1074,7 @@
                     <xf:body>ORBEON.fr.private.API.resetSearchResultsColumnWidths();</xf:body>
                 </xf:action>
 
+                <xf:setvalue ref="instance('fr-last-search-context-instance')/labels-column-visible" value="'false'"/>
                 <xf:setvalue ref="instance('fr-search-instance')/page-number" value="1"/>
 
                 <xf:send submission="fr-summary-search-submission"/>
@@ -1098,7 +1107,7 @@
             <!-- Don't use `xxf:exclude-result-prefixes="#all"` as eXist search needs the `xh` and `xf` namespaces -->
             <!-- TODO: Could we now get rid of the `<query>` elements since eXist support is no longer needed? -->
             <xf:instance id="fr-search-results-instance">
-                <documents search-total="0">
+                <documents search-total="0" search-drafts-total="0">
                     <!-- Content will be like this -->
                     <!--
                     <document name="" created="" last-modified="">
@@ -1226,6 +1235,13 @@
                     <xf:setvalue
                         ref="instance('fr-last-search-context-instance')/page-offset"
                         value="(xs:integer(instance('fr-search-instance')/page-number) - 1) * xs:integer(instance('fr-search-instance')/page-size)"/>
+                    <xf:setvalue
+                        if="
+                            xs:integer((instance('fr-search-results-instance')/@search-drafts-total[. castable as xs:integer], 0)[1]) gt 0 or
+                            exists(instance('fr-search-results-instance')/document[@draft = 'true' or not(xxf:split(@operations) = ('*', 'update'))])
+                        "
+                        ref="instance('fr-last-search-context-instance')/labels-column-visible"
+                        value="'true'"/>
                     <xf:var name="i" value="instance('fr-dynamic-instance')//xf:instance[@id = 'fr-form-instance']/*"/>
                     <xf:delete
                         ref="$i/*"/>

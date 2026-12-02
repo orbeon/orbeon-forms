@@ -59,8 +59,8 @@ object SearchRoute extends XmlNativeRoute {
           val aroundResult = SearchLogic.doSearchAround(request, around, connectionOpt = None)
           SearchResult.outputAroundResult(aroundResult, getResponseXmlReceiverSetContentType)
         case None =>
-          val (result, count) = SearchLogic.doSearch(request, connectionOpt = None)
-          SearchResult.outputResult(request, result, count, getResponseXmlReceiverSetContentType)
+          val (result, counts) = SearchLogic.doSearch(request, connectionOpt = None)
+          SearchResult.outputResult(request, result, counts, getResponseXmlReceiverSetContentType)
       }
     } catch {
       case e: IllegalArgumentException =>

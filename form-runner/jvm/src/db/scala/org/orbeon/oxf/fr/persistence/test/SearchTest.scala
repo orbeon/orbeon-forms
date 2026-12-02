@@ -75,7 +75,7 @@ class SearchTest
             </search>.toDocument
 
           val searchResult =
-            <documents search-total="0"/>.toDocument
+            <documents search-total="0" search-drafts-total="0"/>.toDocument
 
           HttpCall.assertCall(
             HttpCall.SolicitedRequest(
@@ -533,6 +533,67 @@ class SearchTest
           assertSearch("asc",  pageNumber = 2, List("3" -> List("three", "c"),      "4" -> List("four",  "e1, e2")))
           assertSearch("desc", pageNumber = 1, List("4" -> List("four",  "e1, e2"), "2" -> List("two",   "d, b")))
           assertSearch("desc", pageNumber = 2, List("3" -> List("three", "c"),      "1" -> List("one",   "a2, a1")))
+        }
+      }
+    }
+
+    it("returns search-drafts-total across paginated results") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("form definition") { (_, provider) =>
+
+          val testForm    = TestForm(provider, controls = Seq(TestForm.Control("control 1")))
+          val controlPath = testForm.controlPath(0)
+          val version     = Specific(1)
+          val userCreds   = TestForm.credentials("user").some
+
+          testForm.putFormDefinition(version)
+
+          testForm.putSingleFormData(version, id = "1", values = Seq("alpha"), update = false, credentialsOpt = userCreds)
+          testForm.putSingleFormData(version, id = "2", values = Seq("beta"),  update = false, credentialsOpt = userCreds)
+          HttpAssert.put(
+            url          = HttpCall.crudURLPrefix(testForm.appForm) + "draft/3/data.xml",
+            version      = version,
+            body         = HttpCall.XML(testForm.formDataRepeated(Seq(Seq("gamma")))),
+            expectedCode = StatusCode.Created,
+            credentials  = userCreds
+          )
+
+          def assertCounts(draftsMode: String, pageNumber: Int, expectedTotal: Int, expectedDraftsTotal: Int, expectedDraftOnPage: Boolean): Unit =
+            eventually(timeout(Span(10, Seconds)), interval(Span(1, Second))) {
+              val req =
+                <search>
+                  <query/>
+                  <query path={controlPath} sort="asc"/>
+                  <drafts>{draftsMode}</drafts>
+                  <page-size>1</page-size>
+                  <page-number>{pageNumber}</page-number>
+                  <lang>en</lang>
+                </search>.toDocument
+
+              assertCall(
+                actualRequest = HttpCall.SolicitedRequest(
+                  path        = HttpCall.searchURL(provider),
+                  version     = Unspecified,
+                  method      = POST,
+                  body        = Some(HttpCall.XML(req)),
+                  credentials = userCreds
+                ),
+                assertResponse = actualResponse => {
+                  assert(actualResponse.code == StatusCode.Ok)
+                  val root = IOSupport.readOrbeonDom(new ByteArrayInputStream(actualResponse.body)).getRootElement
+                  assert(root.attributeValue("search-total").toInt == expectedTotal)
+                  assert(root.attributeValue("search-drafts-total").toInt == expectedDraftsTotal)
+                  val hasDraftOnPage = root.elements("document").exists(_.attributeValue("draft") == "true")
+                  assert(hasDraftOnPage == expectedDraftOnPage)
+                }
+              )
+            }
+
+          // Page 1 ("alpha") and Page 2 ("beta") have no draft rows on the page, yet still report `search-drafts-total="1"`
+          assertCounts("include", pageNumber = 1, expectedTotal = 3, expectedDraftsTotal = 1, expectedDraftOnPage = false)
+          assertCounts("include", pageNumber = 2, expectedTotal = 3, expectedDraftsTotal = 1, expectedDraftOnPage = false)
+          assertCounts("include", pageNumber = 3, expectedTotal = 3, expectedDraftsTotal = 1, expectedDraftOnPage = true)
+          assertCounts("exclude", pageNumber = 1, expectedTotal = 2, expectedDraftsTotal = 0, expectedDraftOnPage = false)
         }
       }
     }

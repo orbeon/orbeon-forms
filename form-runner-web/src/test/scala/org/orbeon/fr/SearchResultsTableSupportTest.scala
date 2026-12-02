@@ -379,6 +379,46 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       assert(after("dyn:2") == before("dyn:2"))
     }
 
+    it("must reserve width for `.fr-repeat-labels` when visible with blank cells on Page 1 and widen if a later page has wider pills") {
+      val (_, table) = buildSummaryDom(wrapperWidth = 1400)
+      val labelsTh   = table.querySelectorT("th.fr-repeat-labels")
+      val labelsTd   = table.querySelectorT("td.fr-repeat-labels")
+      labelsTh.classList.remove("xforms-hidden")
+      labelsTd.classList.remove("xforms-hidden")
+      labelsTh.innerHTML = """<span class="fr-summary-th-label">Status</span>"""
+      mockRect(labelsTh, 62.0)
+
+      // Page 1 has no drafts on the page (column visible via search-wide draft count)
+      SearchResultsTableSupport.syncTable(table)
+      val page1Width = colWidthsByKey(table)("_labels").stripSuffix("px").toDouble
+      assert(page1Width >= 100.0)
+
+      // Page 2 shows a standard Autosaved pill that fits inside the reserved floor -> zero width jump
+      labelsTd.innerHTML = """<span class="fr-status-pills"><span class="xforms-output fr-table-pill fr-pill-warning">Autosaved</span></span>"""
+      val pill = labelsTd.querySelectorT(".fr-table-pill")
+      mockRect(pill, 72.0)
+      defineNumericProp(pill, "scrollWidth", 72)
+
+      SearchResultsTableSupport.syncTable(table)
+      assert(colWidthsByKey(table)("_labels").stripSuffix("px").toDouble == page1Width)
+
+      // Page 3 shows a wider dual-pill row -> widens cleanly without clipping
+      labelsTd.innerHTML =
+        """<span class="fr-status-pills">""" +
+        """<span class="xforms-output fr-table-pill fr-pill-warning">Autosaved</span>""" +
+        """<span class="xforms-output fr-table-pill fr-pill-muted">Read-Only</span>""" +
+        """</span>"""
+      val pills = labelsTd.querySelectorAllT(".fr-table-pill")
+      pills.foreach { p =>
+        mockRect(p, 76.0)
+        defineNumericProp(p, "scrollWidth", 76)
+      }
+
+      SearchResultsTableSupport.syncTable(table)
+      val page3Width = colWidthsByKey(table)("_labels").stripSuffix("px").toDouble
+      assert(page3Width > page1Width)
+    }
+
     it("must unlock and re-measure un-resized dynamic columns on search reset while keeping manual column resizes") {
       val (_, table) = buildSummaryDom(wrapperWidth = 1400)
       SearchResultsTableSupport.syncTable(table)

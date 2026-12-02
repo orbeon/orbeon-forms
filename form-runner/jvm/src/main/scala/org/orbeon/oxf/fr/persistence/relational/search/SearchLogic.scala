@@ -39,6 +39,11 @@ import scala.collection.mutable
 
 object SearchLogic {
 
+  case class SearchCounts(
+    total : Int,
+    drafts: Int
+  )
+
   case class PositionedDocument(
     document: Document,
     position: Int
@@ -151,24 +156,30 @@ object SearchLogic {
     )
   }
 
-  private def executeSearchCount(
+  private def executeSearchCounts(
     connection    : Connection,
     innerSQL      : String,
     statementParts: List[StatementPart]
   )(implicit
     indentedLogger: IndentedLogger
-  ): Int = {
+  ): SearchCounts = {
     val sql =
-      s"""SELECT count(*)
+      s"""SELECT count(*),
+         |       coalesce(sum(case when c.draft = 'Y' then 1 else 0 end), 0)
          |  FROM (
          |       $innerSQL
          |       ) a
+         |  INNER JOIN orbeon_i_current c
+         |    ON c.data_id = a.data_id
          |""".stripMargin
 
     debug(s"search total query\n$sql")
     executeQuery(connection, sql, statementParts) { rs =>
       rs.next()
-      rs.getInt(1)
+      SearchCounts(
+        total  = rs.getInt(1),
+        drafts = rs.getInt(2)
+      )
     }
   }
 
@@ -273,18 +284,18 @@ object SearchLogic {
   )(implicit
     externalContext: ExternalContext,
     indentedLogger : IndentedLogger
-  ): (List[Document], Int) =
+  ): (List[Document], SearchCounts) =
     SearchLogic.runBodyIfHasSomePermissions(
       request           = request,
       queries           = request.queries,
       freeTextSearch    = request.freeTextSearch,
-      noPermissionValue = (List[Document](), 0),
+      noPermissionValue = (List[Document](), SearchCounts(0, 0)),
       connectionOpt     = connectionOpt
     ) {
       (connection: Connection, commonAndPermissionsParts: List[StatementPart], permissions: SearchPermissions) =>
 
-        val prepared    = prepareSearchQuery(request, connection, commonAndPermissionsParts)
-        val searchCount = executeSearchCount(connection, prepared.innerSQL, prepared.statementParts)
+        val prepared     = prepareSearchQuery(request, connection, commonAndPermissionsParts)
+        val searchCounts = executeSearchCounts(connection, prepared.innerSQL, prepared.statementParts)
 
         val startOffsetZeroBased = (request.pageNumber - 1) * request.pageSize
 
@@ -340,7 +351,7 @@ object SearchLogic {
           val operations = computeOperations(connection, request, permissions, metadata, organizationsCache)
           Document(metadata, operations, values)
         }
-        (documents, searchCount)
+        (documents, searchCounts)
     }
 
   def doSearchAround(
@@ -361,7 +372,7 @@ object SearchLogic {
       (connection: Connection, commonAndPermissionsParts: List[StatementPart], permissions: SearchPermissions) =>
 
         val prepared    = prepareSearchQuery(request, connection, commonAndPermissionsParts)
-        val searchCount = executeSearchCount(connection, prepared.innerSQL, prepared.statementParts)
+        val searchCount = executeSearchCounts(connection, prepared.innerSQL, prepared.statementParts).total
 
         if (searchCount == 0) {
           AroundSearchResult(0, None, None, None, None, None, None)

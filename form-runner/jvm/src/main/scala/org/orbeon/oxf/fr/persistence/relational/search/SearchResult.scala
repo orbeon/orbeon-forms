@@ -25,7 +25,7 @@ object SearchResult {
   def outputResult(
     request   : SearchRequest,
     documents : List[Document],
-    count     : Int,
+    counts    : SearchLogic.SearchCounts,
     receiver  : XMLReceiver
   )(implicit
     indentedLogger: IndentedLogger
@@ -33,7 +33,7 @@ object SearchResult {
 
     // Produce XML result
     val documentsElem =
-      <documents search-total={count.toString}>{
+      <documents search-total={counts.total.toString} search-drafts-total={counts.drafts.toString}>{
         documents.map(doc =>
           <document
             created             ={DateUtils.formatIsoDateTimeUtc(doc.metadata.createdTime.toInstant)}

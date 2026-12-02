@@ -208,6 +208,8 @@ object SearchResultsTableSupport {
                 }
                 if (ensureActionsColumnFits(tableElem, cols, state))
                   widthsAdjusted = true
+                if (ensureLabelsColumnFits(tableElem, cols, state))
+                  widthsAdjusted = true
                 if (widthsAdjusted)
                   persistToSession(sig, state)
               }
@@ -237,6 +239,7 @@ object SearchResultsTableSupport {
     val StorageKeyPrefix         = "orbeon.fr.table.widths:"
     val MinManualWidthPx         = 48.0
     val SelectionMinPx           = 24.0
+    val LabelsMinCh              = 11.5
     val MetadataDateCh           = 10.5
     val MetadataUserMinCh        = 13.0
     val MetadataUserMaxCh        = 22.0
@@ -808,6 +811,35 @@ object SearchResultsTableSupport {
       }
     }
 
+    def ensureLabelsColumnFits(
+      tableElem : html.Element,
+      cols      : Vector[ColumnDescriptor],
+      state     : TableState
+    ): Boolean = {
+      val labelCols = cols.filter(_.kind == ColumnKind.Labels)
+      if (labelCols.isEmpty) {
+        false
+      } else {
+        val (ch, padPx)    = measureFontAndPadding(tableElem)
+        val rows           = findVisibleBodyRows(tableElem)
+        val wrapperElemOpt = tableElem.closestOpt(".fr-search-results")
+        var changed        = false
+        labelCols.foreach { col =>
+          val maxCellW =
+            rows.iterator.flatMap { r =>
+              findVisibleRowCells(r).lift(col.index).map(measureCellIntrinsicWidth(_, padPx, Some(state), wrapperElemOpt))
+            }.maxOption.getOrElse(0.0)
+          val neededPx  = math.ceil(maxCellW + math.ceil(0.5 * ch))
+          val currentPx = state.lockedWidths.getOrElse(col.key, 0.0)
+          if (neededPx > currentPx + 4.0) {
+            state.lockedWidths.put(col.key, neededPx)
+            changed = true
+          }
+        }
+        changed
+      }
+    }
+
     def clamp(minVal: Double, value: Double, maxVal: Double): Double =
       math.max(minVal, math.min(maxVal, value))
 
@@ -854,7 +886,8 @@ object SearchResultsTableSupport {
                   math.max(SelectionMinPx, pageW)
 
                 case ColumnKind.Labels =>
-                  math.max(headerMin, pageW + math.ceil(0.5 * ch))
+                  val minPx = math.max(headerMin, math.ceil(LabelsMinCh * ch + padPx))
+                  math.max(minPx, pageW + math.ceil(0.5 * ch))
 
                 case ColumnKind.Actions =>
                   val actionsW = measureMaxActionsWidth(bodyRows, col.index, padPx)
@@ -961,7 +994,8 @@ object SearchResultsTableSupport {
           rows.iterator.flatMap { r =>
             findVisibleRowCells(r).lift(col.index).map(measureCellIntrinsicWidth(_, padPx, Some(state), wrapperElemOpt))
           }.maxOption.getOrElse(0.0)
-        val measured = math.ceil(math.max(headerMin, maxCellW + math.ceil(0.5 * ch)))
+        val floorPx  = if (col.kind == ColumnKind.Labels) math.ceil(LabelsMinCh * ch + padPx) else 0.0
+        val measured = math.ceil(math.max(math.max(headerMin, floorPx), maxCellW + math.ceil(0.5 * ch)))
         state.lockedWidths.put(col.key, measured)
       }
     }

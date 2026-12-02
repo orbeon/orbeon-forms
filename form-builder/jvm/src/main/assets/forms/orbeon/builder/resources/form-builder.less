@@ -5690,27 +5690,29 @@ body.orbeon {
                         box-shadow: var(--orbeon-fb-selected-box-shadow) !important;
                         background-color: var(--orbeon-fb-selected-background-color);
                         outline: 0;
-                        transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out, background-color .15s ease-in-out;
-                        border-radius: var(--orbeon-body-decorations-border-radius);
+                        transition: box-shadow .15s ease-in-out, background-color .15s ease-in-out;
+                        border-radius: var(--orbeon-fb-selected-border-radius);
                         z-index: 1; // Highlight to show over grey background for hover cell
                     }
-                }
 
-                .fr-grid-td {
                     &:hover:not(.fb-selected) { // Grey background on hover on non-selected cell, to indicate it can be selected
                         background-color: var(--orbeon-fb-hover-background-color);
-                        border-radius: var(--orbeon-body-decorations-border-radius);
                     }
                 }
 
                 &.fr-repeat {
                     overflow: visible; // Don't clip the .fb-selected focus ring or .fb-control-editor-top badge
 
-                    .fr-grid-repeat-iteration:first-child > .fr-repeat-column-left {
+                    &:not(:has(> .fr-grid-repeat-top-row)) .fr-grid-repeat-iteration:not(.fr-grid-repeat-iteration ~ .fr-grid-repeat-iteration) > .fr-repeat-column-left {
                         border-top-left-radius: calc(var(--orbeon-body-decorations-border-radius) - 1px);
                     }
-                    .fr-grid-repeat-iteration:last-child > .fr-repeat-column-left {
-                        border-bottom-left-radius: calc(var(--orbeon-body-decorations-border-radius) - 1px);
+                    .fr-grid-repeat-iteration:not(:has(~ .fr-grid-repeat-iteration)) {
+                        > .fr-repeat-column-left {
+                            border-bottom-left-radius: calc(var(--orbeon-body-decorations-border-radius) - 1px);
+                        }
+                        > .fr-grid-body > .fr-grid-td:last-child:hover:not(.fb-selected) {
+                            border-bottom-right-radius: calc(var(--orbeon-body-decorations-border-radius) - 1px);
+                        }
                     }
                 }
 

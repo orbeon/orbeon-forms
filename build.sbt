@@ -82,11 +82,11 @@ val AngusMailVersion                 = "2.0.5"
 val JavaActivationVersion            = "2.0.1"
 val AntVersion                       = "1.10.11"
 val ThumbnailatorVersion             = "0.4.16"
-val AwsSdkVersion                    = "2.57.8"
-val AwsNettyVersion                  = "4.2.19.Final"
+val AwsSdkVersion                    = "2.59.11"
+val AwsNettyVersion                  = "4.2.20.Final"
 val InfinispanVersion                = "14.0.35.Final"
 val SqliteJdbcVersion                = "3.54.1.0"
-val PostgresqlVersion                = "42.7.14"
+val PostgresqlVersion                = "42.7.15"
 val OracleJdbcVersion                = "23.26.4.0.0"
 
 // "Provided" Java libraries
@@ -146,7 +146,7 @@ val CoreLibraryDependencies = Seq(
   "org.apache.commons"          % "commons-exec"                    % "1.3"             % Test,
   "org.apache.commons"          % "commons-dbcp2"                   % "2.9.0"           % Test,
   "com.google.guava"            % "guava"                           % "30.0-jre"        % Test,
-  "org.mockito"                 % "mockito-core"                    % "5.12.0"          % Test,
+  "org.mockito"                 % "mockito-core"                    % "5.23.0"          % Test,
   "mysql"                       % "mysql-connector-java"            % "8.0.26"          % Test,
   "org.postgresql"              % "postgresql"                      % PostgresqlVersion % Test,
   "org.seleniumhq.selenium"     % "selenium-java"                   % "3.141.59"        % Test,
@@ -437,7 +437,7 @@ lazy val scala3CommonSettings = baseCommonSettings ++ Seq(
 lazy val commonScalaJvmSettings = Seq(
   libraryDependencies ++= Seq(
     "org.scalatestplus" %%% "junit-4-13"    % "3.2.20.0" % Test,
-    "org.scalatestplus" %%% "mockito-5-12"  % "3.2.19.0" % Test,
+    "org.scalatestplus" %%% "mockito-5-23"  % "3.2.20.0" % Test,
     "org.scalatestplus" %%% "selenium-4-21" % "3.2.19.0" % Test,
   )
 )
@@ -786,6 +786,7 @@ lazy val formRunnerJVM = formRunner.jvm
     libraryDependencies += "org.scala-lang.modules" %% "scala-parallel-collections" % ScalaParallelCollectionsVersion,
 
     libraryDependencies += "software.amazon.awssdk" % "s3"                            % AwsSdkVersion,
+    libraryDependencies += "io.netty"               % "netty-codec"                   % AwsNettyVersion,
     libraryDependencies += "io.netty"               % "netty-codec-http"              % AwsNettyVersion,
     libraryDependencies += "io.netty"               % "netty-codec-http2"             % AwsNettyVersion,
     libraryDependencies += "io.netty"               % "netty-handler"                 % AwsNettyVersion,
@@ -979,7 +980,7 @@ lazy val formBuilderJS = formBuilder.js
   .enablePlugins(JSDependenciesPlugin)
   .settings(
 
-    jsDependencies += "org.webjars" % "jquery" % "3.6.1" / "jquery.js",
+    jsDependencies += "org.webjars" % "jquery" % "3.6.4" / "jquery.js",
 
     libraryDependencies ++= Seq(
       "org.scala-js" %%% "scalajs-dom"  % ScalaJsDomVersion,

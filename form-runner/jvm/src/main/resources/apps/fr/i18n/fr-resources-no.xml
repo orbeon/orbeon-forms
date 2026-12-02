@@ -176,6 +176,21 @@
             <dark>Mørkt</dark>
             <system>Automatisk</system>
         </color-scheme>
+        <code-mirror>
+            <find>Søk</find>
+            <replace>Erstatt</replace>
+            <replace-all>Erstatt alle</replace-all>
+            <toggle-replace>Vis/skjul erstatning</toggle-replace>
+            <match-case>Skill mellom store og små bokstaver</match-case>
+            <whole-word>Hele ord</whole-word>
+            <use-regex>Bruk regulært uttrykk</use-regex>
+            <previous-match>Forrige treff</previous-match>
+            <next-match>Neste treff</next-match>
+            <close>Lukk</close>
+            <no-matches>Ingen treff</no-matches>
+            <matches-count>{0} av {1}</matches-count>
+            <invalid-regex>Ugyldig regulært uttrykk</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Skjema ikke navngitt</untitled-form>
     <loading>Laster</loading>

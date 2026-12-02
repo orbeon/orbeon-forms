@@ -176,6 +176,21 @@
             <dark>Sötét</dark>
             <system>Automatikus</system>
         </color-scheme>
+        <code-mirror>
+            <find>Keresés</find>
+            <replace>Csere</replace>
+            <replace-all>Összes cseréje</replace-all>
+            <toggle-replace>Csere megjelenítése/elrejtése</toggle-replace>
+            <match-case>Kis- és nagybetűk megkülönböztetése</match-case>
+            <whole-word>Teljes szó</whole-word>
+            <use-regex>Reguláris kifejezés használata</use-regex>
+            <previous-match>Előző találat</previous-match>
+            <next-match>Következő találat</next-match>
+            <close>Bezárás</close>
+            <no-matches>Nincs találat</no-matches>
+            <matches-count>{0} / {1}</matches-count>
+            <invalid-regex>Érvénytelen reguláris kifejezés</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Cím nélküli űrlap</untitled-form>
     <loading>Betöltés</loading>

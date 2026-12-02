@@ -176,6 +176,21 @@
             <dark>Tumma</dark>
             <system>Automaattinen</system>
         </color-scheme>
+        <code-mirror>
+            <find>Etsi</find>
+            <replace>Korvaa</replace>
+            <replace-all>Korvaa kaikki</replace-all>
+            <toggle-replace>Näytä/piilota korvaus</toggle-replace>
+            <match-case>Sama kirjainkoko</match-case>
+            <whole-word>Koko sana</whole-word>
+            <use-regex>Käytä säännöllistä lauseketta</use-regex>
+            <previous-match>Edellinen osuma</previous-match>
+            <next-match>Seuraava osuma</next-match>
+            <close>Sulje</close>
+            <no-matches>Ei tuloksia</no-matches>
+            <matches-count>{0} / {1}</matches-count>
+            <invalid-regex>Virheellinen säännöllinen lauseke</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Nimetön lomake</untitled-form>
     <loading>Ladataan</loading>

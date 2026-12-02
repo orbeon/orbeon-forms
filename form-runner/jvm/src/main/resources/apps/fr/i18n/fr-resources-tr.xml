@@ -176,6 +176,21 @@
             <dark>Koyu</dark>
             <system>Otomatik</system>
         </color-scheme>
+        <code-mirror>
+            <find>Bul</find>
+            <replace>Değiştir</replace>
+            <replace-all>Tümünü Değiştir</replace-all>
+            <toggle-replace>Değiştirmeyi Aç/Kapat</toggle-replace>
+            <match-case>Büyük/Küçük Harf Eşleştir</match-case>
+            <whole-word>Tam Sözcük Eşleştir</whole-word>
+            <use-regex>Düzenli İfade Kullan</use-regex>
+            <previous-match>Önceki Eşleşme</previous-match>
+            <next-match>Sonraki Eşleşme</next-match>
+            <close>Kapat</close>
+            <no-matches>Sonuç yok</no-matches>
+            <matches-count>{0} / {1}</matches-count>
+            <invalid-regex>Geçersiz düzenli ifade</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Başlıksız Form</untitled-form>
     <loading>Yükleniyor</loading>

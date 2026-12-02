@@ -36,11 +36,35 @@ object Ladda extends js.Object {
 }
 
 @js.native
+trait CodeMirrorPos extends js.Object {
+  val line: Int = js.native
+  val ch  : Int = js.native
+}
+
+@js.native
+trait CodeMirrorTextMarker extends js.Object {
+  def clear(): Unit = js.native
+}
+
+@js.native
+trait CodeMirrorScrollbarAnnotation extends js.Object {
+  def update(annotations: js.Array[js.Object]): Unit = js.native
+  def clear(): Unit = js.native
+}
+
+@js.native
+@JSGlobal("CodeMirror")
+object CodeMirror extends js.Object {
+  val Pass: js.Any = js.native
+}
+
+@js.native
 @JSGlobal("CodeMirror")
 class CodeMirror(
   elem: dom.Element,
   config: js.Dictionary[js.Any]
 ) extends js.Object {
+  def getOption(key: String): js.Any = js.native
   def setOption(key: String, value: js.Any): Unit = js.native
   def getValue(): String = js.native
   def setValue(value: String): Unit = js.native
@@ -48,4 +72,20 @@ class CodeMirror(
   def focus(): Unit = js.native
   def on(event: String, handler: js.Function): Unit = js.native
   def off(event: String, handler: js.Function): Unit = js.native
+  def getSelection(): String = js.native
+  def getCursor(start: js.UndefOr[String] = js.undefined): CodeMirrorPos = js.native
+  def setSelection(anchor: CodeMirrorPos, head: CodeMirrorPos): Unit = js.native
+  def scrollIntoView(range: js.Object, margin: js.UndefOr[Double] = js.undefined): Unit = js.native
+  def replaceRange(
+    replacement: String,
+    from       : CodeMirrorPos,
+    to         : CodeMirrorPos,
+    origin     : js.UndefOr[String] = js.undefined
+  ): Unit = js.native
+  def markText(from: CodeMirrorPos, to: CodeMirrorPos, options: js.Object): CodeMirrorTextMarker = js.native
+  def addOverlay(overlay: js.Object): Unit = js.native
+  def removeOverlay(overlay: js.Object): Unit = js.native
+  def operation[T](f: js.Function0[T]): T = js.native
+  def getWrapperElement(): html.Element = js.native
+  def annotateScrollbar(options: js.Object): CodeMirrorScrollbarAnnotation = js.native
 }

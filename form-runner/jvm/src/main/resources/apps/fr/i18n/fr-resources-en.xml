@@ -176,6 +176,21 @@
             <dark>Dark</dark>
             <system>Auto</system>
         </color-scheme>
+        <code-mirror>
+            <find>Find</find>
+            <replace>Replace</replace>
+            <replace-all>Replace All</replace-all>
+            <toggle-replace>Toggle Replace</toggle-replace>
+            <match-case>Match Case</match-case>
+            <whole-word>Match Whole Word</whole-word>
+            <use-regex>Use Regular Expression</use-regex>
+            <previous-match>Previous Match</previous-match>
+            <next-match>Next Match</next-match>
+            <close>Close</close>
+            <no-matches>No results</no-matches>
+            <matches-count>{0} of {1}</matches-count>
+            <invalid-regex>Invalid regular expression</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Untitled Form</untitled-form>
     <loading>Loading</loading>

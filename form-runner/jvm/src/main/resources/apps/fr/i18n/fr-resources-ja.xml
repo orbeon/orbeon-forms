@@ -176,6 +176,21 @@
             <dark>ダーク</dark>
             <system>自動</system>
         </color-scheme>
+        <code-mirror>
+            <find>検索</find>
+            <replace>置換</replace>
+            <replace-all>すべて置換</replace-all>
+            <toggle-replace>置換の切り替え</toggle-replace>
+            <match-case>大文字と小文字を区別</match-case>
+            <whole-word>単語単位で検索</whole-word>
+            <use-regex>正規表現を使用</use-regex>
+            <previous-match>前の一致</previous-match>
+            <next-match>次の一致</next-match>
+            <close>閉じる</close>
+            <no-matches>結果なし</no-matches>
+            <matches-count>{0} / {1}</matches-count>
+            <invalid-regex>無効な正規表現</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>無題のフォーム</untitled-form>
     <loading>読み込み中</loading>

@@ -27,12 +27,7 @@
     <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/foldgutter.js"/>
     <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/xml-fold.js"/>
     <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/brace-fold.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/dialog/dialog.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/search/searchcursor.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/search/search.js"/>
     <xbl:script src="/webjars/codemirror/5.65.20/addon/scroll/annotatescrollbar.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/search/matchesonscrollbar.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/search/jump-to-line.js"/>
 
     <xbl:binding
         id="fr-code-mirror"
@@ -45,14 +40,25 @@
             <xbl:style src="/webjars/codemirror/5.65.20/theme/solarized.css"/>
             <xbl:style src="/xbl/orbeon/code-mirror/code-mirror.css"/>
             <xbl:style src="/webjars/codemirror/5.65.20/addon/fold/foldgutter.css"/>
-            <xbl:style src="/webjars/codemirror/5.65.20/addon/dialog/dialog.css"/>
-            <xbl:style src="/webjars/codemirror/5.65.20/addon/search/matchesonscrollbar.css"/>
         </xbl:resources>
         <xbl:template>
             <xh:div
                 class="xbl-fr-code-mirror-editor"
                 data-code-mirror-theme="{fr:component-param-value('theme')}"
-                data-code-mirror-mediatype="{fr:component-param-value('mediatype')}"/>
+                data-code-mirror-mediatype="{fr:component-param-value('mediatype')}"
+                data-cm-i18n-find="{xxf:r('components.code-mirror.find', '|fr-fr-resources|')}"
+                data-cm-i18n-replace="{xxf:r('components.code-mirror.replace', '|fr-fr-resources|')}"
+                data-cm-i18n-replace-all="{xxf:r('components.code-mirror.replace-all', '|fr-fr-resources|')}"
+                data-cm-i18n-toggle-replace="{xxf:r('components.code-mirror.toggle-replace', '|fr-fr-resources|')}"
+                data-cm-i18n-match-case="{xxf:r('components.code-mirror.match-case', '|fr-fr-resources|')}"
+                data-cm-i18n-whole-word="{xxf:r('components.code-mirror.whole-word', '|fr-fr-resources|')}"
+                data-cm-i18n-use-regex="{xxf:r('components.code-mirror.use-regex', '|fr-fr-resources|')}"
+                data-cm-i18n-previous-match="{xxf:r('components.code-mirror.previous-match', '|fr-fr-resources|')}"
+                data-cm-i18n-next-match="{xxf:r('components.code-mirror.next-match', '|fr-fr-resources|')}"
+                data-cm-i18n-close="{xxf:r('components.code-mirror.close', '|fr-fr-resources|')}"
+                data-cm-i18n-no-matches="{xxf:r('components.code-mirror.no-matches', '|fr-fr-resources|')}"
+                data-cm-i18n-matches-count="{xxf:r('components.code-mirror.matches-count', '|fr-fr-resources|')}"
+                data-cm-i18n-invalid-regex="{xxf:r('components.code-mirror.invalid-regex', '|fr-fr-resources|')}"/>
         </xbl:template>
 
     </xbl:binding>

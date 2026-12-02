@@ -172,6 +172,21 @@
             <dark>深色</dark>
             <system>自动</system>
         </color-scheme>
+        <code-mirror>
+            <find>查找</find>
+            <replace>替换</replace>
+            <replace-all>全部替换</replace-all>
+            <toggle-replace>切换替换</toggle-replace>
+            <match-case>区分大小写</match-case>
+            <whole-word>全字匹配</whole-word>
+            <use-regex>使用正则表达式</use-regex>
+            <previous-match>上一个匹配项</previous-match>
+            <next-match>下一个匹配项</next-match>
+            <close>关闭</close>
+            <no-matches>无结果</no-matches>
+            <matches-count>{0} / {1}</matches-count>
+            <invalid-regex>无效的正则表达式</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>无标题表单</untitled-form>
     <loading>加载中</loading>

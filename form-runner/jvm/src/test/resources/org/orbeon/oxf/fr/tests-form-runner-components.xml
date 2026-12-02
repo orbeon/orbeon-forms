@@ -85,8 +85,6 @@
                 <xh:link href="/webjars/codemirror/5.65.20/theme/solarized.css" class="xforms-baseline"/>
                 <xh:link href="/xbl/orbeon/code-mirror/code-mirror.css" class="xforms-baseline"/>
                 <xh:link href="/webjars/codemirror/5.65.20/addon/fold/foldgutter.css" class="xforms-baseline"/>
-                <xh:link href="/webjars/codemirror/5.65.20/addon/dialog/dialog.css" class="xforms-baseline"/>
-                <xh:link href="/webjars/codemirror/5.65.20/addon/search/matchesonscrollbar.css" class="xforms-baseline"/>
                 <xh:link href="/xbl/orbeon/date/date.css" class="xforms-baseline"/>
                 <xh:link href="/xbl/orbeon/date/bootstrap-datepicker-1.8.0-dist/css/bootstrap-datepicker.css" class="xforms-baseline"/>
                 <xh:link href="/xbl/orbeon/number/number.css" class="xforms-baseline"/>
@@ -106,12 +104,7 @@
                 <xh:script src="/webjars/codemirror/5.65.20/addon/fold/foldgutter.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/codemirror/5.65.20/addon/fold/xml-fold.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/codemirror/5.65.20/addon/fold/brace-fold.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/codemirror/5.65.20/addon/dialog/dialog.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/codemirror/5.65.20/addon/search/searchcursor.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/codemirror/5.65.20/addon/search/search.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/codemirror/5.65.20/addon/scroll/annotatescrollbar.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/codemirror/5.65.20/addon/search/matchesonscrollbar.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/codemirror/5.65.20/addon/search/jump-to-line.js" class="xforms-baseline"/>
                 <xh:script src="/xbl/orbeon/date/bootstrap-datepicker-1.8.0-dist/js/bootstrap-datepicker.min.js" class="xforms-baseline"/>
                 <xh:script src="/xbl/orbeon/date/bootstrap-datepicker-1.8.0-dist/locales/bootstrap-datepicker.ar.min.js" class="xforms-baseline"/>
                 <xh:script src="/xbl/orbeon/date/bootstrap-datepicker-1.8.0-dist/locales/bootstrap-datepicker.ca.min.js" class="xforms-baseline"/>

@@ -181,6 +181,21 @@
             <dark>Fosc</dark>
             <system>Automàtic</system>
         </color-scheme>
+        <code-mirror>
+            <find>Cerca</find>
+            <replace>Substitueix</replace>
+            <replace-all>Substitueix-ho tot</replace-all>
+            <toggle-replace>Mostra/amaga la substitució</toggle-replace>
+            <match-case>Distingeix majúscules i minúscules</match-case>
+            <whole-word>Paraula sencera</whole-word>
+            <use-regex>Utilitza una expressió regular</use-regex>
+            <previous-match>Coincidència anterior</previous-match>
+            <next-match>Coincidència següent</next-match>
+            <close>Tanca</close>
+            <no-matches>Sense resultats</no-matches>
+            <matches-count>{0} de {1}</matches-count>
+            <invalid-regex>Expressió regular no vàlida</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Formulari sense Títol</untitled-form>
     <loading>S'està carregant</loading>

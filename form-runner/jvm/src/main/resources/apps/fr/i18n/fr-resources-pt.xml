@@ -176,6 +176,21 @@
             <dark>Escuro</dark>
             <system>Automático</system>
         </color-scheme>
+        <code-mirror>
+            <find>Localizar</find>
+            <replace>Substituir</replace>
+            <replace-all>Substituir tudo</replace-all>
+            <toggle-replace>Alternar substituição</toggle-replace>
+            <match-case>Diferenciar maiúsculas de minúsculas</match-case>
+            <whole-word>Palavra inteira</whole-word>
+            <use-regex>Usar expressão regular</use-regex>
+            <previous-match>Correspondência anterior</previous-match>
+            <next-match>Próxima correspondência</next-match>
+            <close>Fechar</close>
+            <no-matches>Sem resultados</no-matches>
+            <matches-count>{0} de {1}</matches-count>
+            <invalid-regex>Expressão regular inválida</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Formulário sem título</untitled-form>
     <loading>A carregar</loading>

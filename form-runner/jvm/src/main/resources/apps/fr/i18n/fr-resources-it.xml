@@ -176,6 +176,21 @@
             <dark>Scuro</dark>
             <system>Automatico</system>
         </color-scheme>
+        <code-mirror>
+            <find>Trova</find>
+            <replace>Sostituisci</replace>
+            <replace-all>Sostituisci tutto</replace-all>
+            <toggle-replace>Mostra/nascondi sostituzione</toggle-replace>
+            <match-case>Maiuscole/minuscole</match-case>
+            <whole-word>Parola intera</whole-word>
+            <use-regex>Usa espressione regolare</use-regex>
+            <previous-match>Corrispondenza precedente</previous-match>
+            <next-match>Corrispondenza successiva</next-match>
+            <close>Chiudi</close>
+            <no-matches>Nessun risultato</no-matches>
+            <matches-count>{0} di {1}</matches-count>
+            <invalid-regex>Espressione regolare non valida</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Modulo senza nome</untitled-form>
     <loading>Caricamento in corso</loading>

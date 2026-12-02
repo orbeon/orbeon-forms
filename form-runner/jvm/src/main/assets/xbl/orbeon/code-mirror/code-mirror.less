@@ -1,4 +1,4 @@
-.xbl-fr-code-mirror {
+.orbeon .xbl-fr-code-mirror {
 
   &.xforms-readonly .CodeMirror-cursor {
     display: none; // Hide cursor in readonly mode (yes, CodeMirror doesn't do that by itself)
@@ -6,5 +6,220 @@
 
   .cm-s-darcula span.cm-tag {
     font-style: normal; // don't italicize tags
+  }
+
+  .xbl-fr-code-mirror-editor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  // Docked Find & Replace bar
+  .fr-cm-search-bar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    background-color: var(--orbeon-control-read-only-background-color);
+    border-bottom: 1px solid var(--orbeon-base-border-color);
+    color: var(--orbeon-base-color);
+    font-family: var(--orbeon-base-font-family);
+    font-size: var(--orbeon-code-font-size);
+
+    &[hidden] {
+      display: none;
+    }
+
+    .fr-cm-search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .fr-cm-search-replace-spacer {
+      flex: 0 0 24px;
+      width: 24px;
+    }
+
+    .fr-cm-search-input-group {
+      flex: 1 1 200px;
+      min-width: 140px;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 3px 1px 6px;
+      background-color: var(--orbeon-control-background-color);
+      border: 1px solid var(--orbeon-control-border-color);
+      border-radius: var(--orbeon-control-border-radius);
+      box-sizing: border-box;
+
+      &:focus-within {
+        border-color: var(--orbeon-focus-border-color);
+        box-shadow: var(--orbeon-focus-ring);
+      }
+
+      &.is-no-matches,
+      &.is-invalid-regex {
+        border-color: var(--orbeon-error-color);
+      }
+
+      input[type="text"].fr-cm-search-input {
+        flex: 1 1 auto;
+        min-width: 60px;
+        width: auto;
+        height: 24px;
+        padding: 0 4px 0 0;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--orbeon-control-color);
+        font-family: var(--orbeon-code-font-family);
+        font-size: 1em;
+        line-height: 24px;
+        box-shadow: none;
+        outline: none;
+
+        &:focus {
+          border: none;
+          box-shadow: none;
+          outline: none;
+        }
+
+        &::placeholder {
+          color: var(--orbeon-control-placeholder-color);
+        }
+      }
+    }
+
+    .fr-cm-search-status {
+      flex: 0 0 auto;
+      min-width: 5.5em;
+      font-size: 0.92em;
+      color: var(--orbeon-hint-color);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .fr-cm-search-input-group.is-no-matches + .fr-cm-search-status,
+    .fr-cm-search-input-group.is-invalid-regex + .fr-cm-search-status {
+      color: var(--orbeon-error-color);
+    }
+
+    .fr-cm-search-nav,
+    .fr-cm-search-replace-actions {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .fr-cm-search-nav {
+      margin-left: auto;
+    }
+
+    .fr-cm-search-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 4px;
+      margin: 0;
+      border: 1px solid transparent;
+      border-radius: var(--orbeon-button-border-radius);
+      background-color: transparent;
+      color: var(--orbeon-base-color);
+      font-family: var(--orbeon-base-font-family);
+      font-size: 0.92em;
+      line-height: 1;
+      cursor: pointer;
+
+      &[hidden] {
+        display: none;
+      }
+
+      &:hover:not(:disabled) {
+        background-color: var(--orbeon-button-highlight-background-color);
+      }
+
+      &:focus-visible {
+        border-color: var(--orbeon-focus-border-color);
+        box-shadow: var(--orbeon-focus-ring);
+        outline: none;
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      &.fr-cm-search-option {
+        min-width: 22px;
+        height: 20px;
+        padding: 0 4px;
+        font-family: var(--orbeon-code-font-family);
+        font-size: 0.88em;
+        font-weight: 600;
+        color: var(--orbeon-hint-color);
+
+        &.fr-cm-search-option-wholeWord {
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+
+        &.is-active {
+          border-color: var(--orbeon-accent-color);
+          background-color: var(--orbeon-pill-active-background-color);
+          color: var(--orbeon-pill-active-color);
+        }
+      }
+
+      &.fr-cm-search-action {
+        padding: 0 8px;
+        border-color: var(--orbeon-control-border-color);
+        background-color: var(--orbeon-control-background-color);
+        font-size: 0.92em;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  // Two-tier search match highlighting inside CodeMirror
+  .CodeMirror {
+    .cm-fr-cm-search-match {
+      background-color: var(--orbeon-code-search-match-background-color);
+      box-shadow: inset 0 0 0 1px var(--orbeon-code-search-match-border-color);
+      border-radius: 2px;
+    }
+
+    .fr-cm-search-match-current {
+      background-color: var(--orbeon-code-search-match-current-background-color);
+      color: var(--orbeon-code-search-match-current-color) !important;
+      box-shadow: 0 0 0 1px var(--orbeon-code-search-match-current-border-color);
+      border-radius: 2px;
+    }
+
+    .fr-cm-search-match-scrollbar {
+      background-color: var(--orbeon-code-search-match-border-color);
+      min-height: 2px;
+      box-sizing: border-box;
+    }
+
+    .fr-cm-search-match-current-scrollbar {
+      background-color: var(--orbeon-code-search-match-current-background-color);
+      border-top: 1px solid var(--orbeon-code-search-match-current-border-color);
+      border-bottom: 1px solid var(--orbeon-code-search-match-current-border-color);
+      min-height: 4px;
+      box-sizing: border-box;
+      z-index: 8;
+    }
   }
 }

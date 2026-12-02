@@ -176,6 +176,21 @@
             <dark>Mörkt</dark>
             <system>Automatiskt</system>
         </color-scheme>
+        <code-mirror>
+            <find>Sök</find>
+            <replace>Ersätt</replace>
+            <replace-all>Ersätt alla</replace-all>
+            <toggle-replace>Visa/dölj ersättning</toggle-replace>
+            <match-case>Matcha gemener/VERSALER</match-case>
+            <whole-word>Matcha hela ord</whole-word>
+            <use-regex>Använd reguljärt uttryck</use-regex>
+            <previous-match>Föregående träff</previous-match>
+            <next-match>Nästa träff</next-match>
+            <close>Stäng</close>
+            <no-matches>Inga resultat</no-matches>
+            <matches-count>{0} av {1}</matches-count>
+            <invalid-regex>Ogiltigt reguljärt uttryck</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Formulär utan titel</untitled-form>
     <loading>Läser in</loading>

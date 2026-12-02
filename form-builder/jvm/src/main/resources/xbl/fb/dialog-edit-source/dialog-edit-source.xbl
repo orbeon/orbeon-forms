@@ -125,9 +125,19 @@
                     </xh:div>
                 </xf:group>
 
-                <fr:code-mirror ref="source" id="code-mirror">
-                    <xf:alert ref="$resources/dialog-edit-source/source/alert"/>
-                </fr:code-mirror>
+                <xh:div class="fb-edit-source-editor">
+                    <fr:code-mirror ref="source" id="code-mirror">
+                        <xf:alert ref="$resources/dialog-edit-source/source/alert"/>
+                    </fr:code-mirror>
+                    <xh:button
+                        type="button"
+                        class="fb-edit-source-find-button"
+                        data-fr-code-mirror-find=""
+                        title="{xxf:r('components.code-mirror.find', '|fr-fr-resources|')}"
+                        aria-label="{xxf:r('components.code-mirror.find', '|fr-fr-resources|')}">
+                        <xh:i class="fa fa-fw fa-magnifying-glass" aria-hidden="true"/>
+                    </xh:button>
+                </xh:div>
                 <xh:div class="fr-dialog-buttons">
                     <xh:span>
                         <xf:trigger appearance="xxf:primary" id="apply-trigger" ref="apply-trigger">

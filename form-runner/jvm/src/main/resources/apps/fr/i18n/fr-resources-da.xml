@@ -176,6 +176,21 @@
             <dark>Mørkt</dark>
             <system>Automatisk</system>
         </color-scheme>
+        <code-mirror>
+            <find>Søg</find>
+            <replace>Erstat</replace>
+            <replace-all>Erstat alle</replace-all>
+            <toggle-replace>Vis/skjul erstatning</toggle-replace>
+            <match-case>Forskel på store og små bogstaver</match-case>
+            <whole-word>Hele ord</whole-word>
+            <use-regex>Brug regulært udtryk</use-regex>
+            <previous-match>Forrige match</previous-match>
+            <next-match>Næste match</next-match>
+            <close>Luk</close>
+            <no-matches>Ingen resultater</no-matches>
+            <matches-count>{0} af {1}</matches-count>
+            <invalid-regex>Ugyldigt regulært udtryk</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Blanket uden navn</untitled-form>
     <loading>Indlæser</loading>

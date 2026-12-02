@@ -176,6 +176,21 @@
             <dark>Темная</dark>
             <system>Автоматически</system>
         </color-scheme>
+        <code-mirror>
+            <find>Найти</find>
+            <replace>Заменить</replace>
+            <replace-all>Заменить все</replace-all>
+            <toggle-replace>Показать/скрыть замену</toggle-replace>
+            <match-case>Учитывать регистр</match-case>
+            <whole-word>Слово целиком</whole-word>
+            <use-regex>Регулярное выражение</use-regex>
+            <previous-match>Предыдущее совпадение</previous-match>
+            <next-match>Следующее совпадение</next-match>
+            <close>Закрыть</close>
+            <no-matches>Нет результатов</no-matches>
+            <matches-count>{0} из {1}</matches-count>
+            <invalid-regex>Недопустимое регулярное выражение</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Форма без названия</untitled-form>
     <loading>Загрузка</loading>

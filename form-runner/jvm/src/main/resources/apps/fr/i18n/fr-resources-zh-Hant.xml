@@ -176,6 +176,21 @@
             <dark>深色</dark>
             <system>自動</system>
         </color-scheme>
+        <code-mirror>
+            <find>尋找</find>
+            <replace>取代</replace>
+            <replace-all>全部取代</replace-all>
+            <toggle-replace>切換取代</toggle-replace>
+            <match-case>區分大小寫</match-case>
+            <whole-word>全字拼寫須相符</whole-word>
+            <use-regex>使用規則運算式</use-regex>
+            <previous-match>上一個相符項目</previous-match>
+            <next-match>下一個相符項目</next-match>
+            <close>關閉</close>
+            <no-matches>無結果</no-matches>
+            <matches-count>{0} / {1}</matches-count>
+            <invalid-regex>無效的規則運算式</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>未命名表單</untitled-form>
     <loading>載入中</loading>

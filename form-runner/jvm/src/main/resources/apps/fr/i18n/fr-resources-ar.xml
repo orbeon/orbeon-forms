@@ -176,6 +176,21 @@
             <dark>داكن</dark>
             <system>تلقائي</system>
         </color-scheme>
+        <code-mirror>
+            <find>بحث</find>
+            <replace>استبدال</replace>
+            <replace-all>استبدال الكل</replace-all>
+            <toggle-replace>إظهار/إخفاء الاستبدال</toggle-replace>
+            <match-case>مطابقة حالة الأحرف</match-case>
+            <whole-word>مطابقة الكلمة بأكملها</whole-word>
+            <use-regex>استخدام تعبير نمطي</use-regex>
+            <previous-match>المطابقة السابقة</previous-match>
+            <next-match>المطابقة التالية</next-match>
+            <close>إغلاق</close>
+            <no-matches>لا توجد نتائج</no-matches>
+            <matches-count>{0} من {1}</matches-count>
+            <invalid-regex>تعبير نمطي غير صالح</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>نموذج بدون عنوان</untitled-form>
     <loading>جارٍ التحميل</loading>

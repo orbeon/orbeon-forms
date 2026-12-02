@@ -176,6 +176,21 @@
             <dark>Ciemny</dark>
             <system>Automatyczny</system>
         </color-scheme>
+        <code-mirror>
+            <find>Znajdź</find>
+            <replace>Zamień</replace>
+            <replace-all>Zamień wszystko</replace-all>
+            <toggle-replace>Pokaż/ukryj zamianę</toggle-replace>
+            <match-case>Uwzględniaj wielkość liter</match-case>
+            <whole-word>Całe wyrazy</whole-word>
+            <use-regex>Użyj wyrażenia regularnego</use-regex>
+            <previous-match>Poprzednie dopasowanie</previous-match>
+            <next-match>Następne dopasowanie</next-match>
+            <close>Zamknij</close>
+            <no-matches>Brak wyników</no-matches>
+            <matches-count>{0} z {1}</matches-count>
+            <invalid-regex>Nieprawidłowe wyrażenie regularne</invalid-regex>
+        </code-mirror>
     </components>
     <untitled-form>Bez tytułu</untitled-form>
     <loading>Ładowanie</loading>

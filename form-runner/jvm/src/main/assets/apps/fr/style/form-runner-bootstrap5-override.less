@@ -144,6 +144,10 @@
     &:hover {
       background-color: var(--orbeon-navbar-hover-background-color);
     }
+
+    &:active {
+      background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
+    }
   }
 
   // Navbar status icons: Bootstrap 2's navbar icon color (the default text color is invisible on the dark navbar)
@@ -178,7 +182,7 @@
         margin-left: 0;
       }
 
-      &:hover:not(.show) {
+      &:hover:not(.show):not(:active) {
         background-color: var(--orbeon-navbar-hover-background-color);
       }
 
@@ -186,6 +190,7 @@
         .focusDecorations();
       }
 
+      &:active,
       &.show {
         background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
         box-shadow      : none;
@@ -262,6 +267,10 @@
 
       &:hover {
         background-color: var(--orbeon-navbar-hover-background-color);
+      }
+
+      &:active {
+        background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
       }
     }
   }
@@ -414,6 +423,10 @@
 
   .navbar .dropdown .btn-secondary.dropdown-toggle:not(.disabled):not([disabled]):not(.show):hover {
     background-color: var(--orbeon-navbar-hover-background-color);
+  }
+
+  .navbar .dropdown .btn-secondary.dropdown-toggle:not(.disabled):not([disabled]):not(.show):active {
+    background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
   }
 
   .fr-language-choice .dropdown .btn-secondary {

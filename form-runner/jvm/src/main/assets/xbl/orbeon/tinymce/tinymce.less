@@ -30,6 +30,8 @@
         box-sizing: border-box;
         padding: 4px 6px;
         background-color: var(--orbeon-control-background-color);
+        overflow-wrap: break-word;
+        word-wrap: break-word;          // keep also `word-wrap`, even if it's deprecated in favor of `overflow-wrap`, for the PDF renderer
 
         .focusHighlight();
     }

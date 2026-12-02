@@ -1020,6 +1020,54 @@ object FormDefinitionValidator {
       )
     }
 
+    // 10. PDF header/footer in metadata (`fr-form-metadata/pdf-header-footer`)
+    for (pdfElem <- ctx.metadataRootElemOpt.toList / "pdf-header-footer") {
+      for (paramElem <- pdfElem / "parameters" / "param") {
+        val pName = paramElem.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("(unnamed)")
+        val pType = paramElem.attValueOpt("type").flatMap(_.trimAllToOpt).getOrElse("")
+        pType match {
+          case "control-value" =>
+            for (cn <- paramElem.attValueOpt("control-name").flatMap(_.trimAllToOpt))
+              issues ++= checkControlName(None, s"pdf-header-footer:param:$pName", cn)
+          case "formula" =>
+            val exprOpt =
+              paramElem.attValueOpt("value").flatMap(_.trimAllToOpt)
+                .orElse(paramElem.stringValue.trimAllToOpt)
+            for (rawExpr <- exprOpt) {
+              val pdfXPathNamespaces =
+                NamespaceMapping(ProcessEditorUI.ProcessNamespaceMapping ++ paramElem.namespaceMappings.toMap)
+              issues ++= validateRawExpression(
+                rawValue         = rawExpr,
+                namespaceMapping = pdfXPathNamespaces,
+                contextElem      = paramElem,
+                avt              = false,
+                controlNameOpt   = None,
+                location         = s"pdf-header-footer:param:$pName/@value"
+              )
+            }
+          case _ =>
+        }
+      }
+
+      for {
+        pageElem <- pdfElem / "pages" / *
+        bandElem <- pageElem / *
+        cellElem <- bandElem / *
+        rawVis   <- cellElem.attValueOpt("visible").flatMap(_.trimAllToOpt)
+      } locally {
+        val pdfXPathNamespaces =
+          NamespaceMapping(ProcessEditorUI.ProcessNamespaceMapping ++ cellElem.namespaceMappings.toMap)
+        issues ++= validateRawExpression(
+          rawValue         = rawVis,
+          namespaceMapping = pdfXPathNamespaces,
+          contextElem      = cellElem,
+          avt              = false,
+          controlNameOpt   = None,
+          location         = s"pdf-header-footer:${pageElem.localname}/${bandElem.localname}/${cellElem.localname}/@visible"
+        )
+      }
+    }
+
     issues.toList
   }
 

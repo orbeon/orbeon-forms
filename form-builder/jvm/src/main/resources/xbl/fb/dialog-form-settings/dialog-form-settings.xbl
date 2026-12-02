@@ -21,6 +21,8 @@
          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
          xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
          xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
+         xmlns:phf="java:org.orbeon.oxf.fr.pdf.PdfHeaderFooterEditorUI"
+         xmlns:phfxml="java:org.orbeon.oxf.fr.pdf.PdfHeaderFooterXML"
          xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
          xmlns:oxf="http://www.orbeon.com/oxf/processors">
 
@@ -234,6 +236,22 @@
                     context="$i/summary-control-columns"
                     origin="fbf:buildSummaryControlColumnsXml()/*"/>
 
+                <!-- Load available languages, control itemset, and PDF header/footer settings (#5660) -->
+                <xf:setvalue
+                    ref="$i/avail-langs"
+                    value="(event('avail-langs')[xxf:non-blank()], 'en')[1]"/>
+                <xf:delete ref="instance('controls-label-value-itemset')/*"/>
+                <xf:insert
+                    if="$is-form-settings"
+                    context="instance('controls-label-value-itemset')"
+                    origin="fbf:getControlsLabelValueItemset()"/>
+                <xf:setvalue
+                    ref="$i/pdf-header-footer/@mode"
+                    value="if ($is-form-settings and exists(event('pdf-header-footer'))) then 'custom' else 'default'"/>
+                <xf:setvalue
+                    ref="$i/pdf-header-footer/json"
+                    value="if ($is-form-settings and exists(event('pdf-header-footer'))) then phfxml:metadataXmlToJson(event('pdf-header-footer')) else ''"/>
+
                 <!-- Process `fb:control-details` -->
 
                 <!-- Initialize specific control settings -->
@@ -350,6 +368,11 @@
                 </xf:action>
 
                 <xxf:show dialog="dialog"/>
+
+                <xf:dispatch
+                    if="$is-form-settings"
+                    name="fr-pdf-header-footer-reload"
+                    targetid="fb-pdf-header-footer-editor"/>
 
                 <xf:var name="form" value="xxf:instance('fb-form-instance')"/>
 
@@ -550,6 +573,7 @@
                         <xf:property name="grid-tab-order"                         value="$i/grid-tab-order/string()"/>
                         <xf:property name="rendered-page-orientation"              value="$i/rendered-page-orientation/string()"/>
                         <xf:property name="rendered-page-size"                     value="$i/rendered-page-size/string()"/>
+                        <xf:property name="pdf-header-footer"                      value="if ($i/pdf-header-footer/@mode = 'custom') then phfxml:jsonToMetadataXml($i/pdf-header-footer/json) else ()"/>
                         <xf:property name="readonly-disable-calculate"             value="$i/readonly-disable-calculate/string()"/>
                         <xf:property name="nonrelevant"                            value="$i/nonrelevant/string()"/>
                         <xf:property name="relevant"                               value="$i/relevant/string()"/>
@@ -618,7 +642,8 @@
                         ref="
                             instance('dynamic')/* |
                             instance('control-details-metadata')/* |
-                            instance('template-forms')/*"/>
+                            instance('template-forms')/* |
+                            instance('controls-label-value-itemset')/*"/>
 
                     <!-- Hide this dialog -->
                     <xxf:hide dialog="dialog"/>
@@ -675,6 +700,10 @@
                         <wizard-section-status/>
                         <rendered-page-orientation/>
                         <rendered-page-size/>
+                        <avail-langs/>
+                        <pdf-header-footer mode="default">
+                            <json/>
+                        </pdf-header-footer>
                         <readonly-disable-calculate/>
                         <nonrelevant/>
                         <readonly/>
@@ -859,6 +888,15 @@
                         <xf:constraint id="role-non-duplicated" value="xxf:is-blank() or not(. = (../require-role except .))"/>
                     </xf:bind>
                 </xf:bind>
+
+                <xf:bind
+                    ref="pdf-header-footer/json"
+                    readonly="fr:is-readonly-mode() or ../@mode != 'custom'"
+                    constraint="../@mode != 'custom' or phf:isValidPdfHeaderFooterJson(.)"/>
+
+                <xf:instance id="controls-label-value-itemset" xxf:exclude-result-prefixes="#all">
+                    <_/>
+                </xf:instance>
 
                 <xf:instance id="dynamic" xxf:exclude-result-prefixes="#all">
                     <_/>
@@ -1819,8 +1857,6 @@
                                                 </xf:itemset>
                                             </xf:select1>
                                         </xh:td>
-                                    </xh:tr>
-                                    <xh:tr>
                                         <xh:td>
                                             <xf:select1 ref="rendered-page-size" appearance="full xxf:horizontal">
                                                 <xf:label ref="$resources/dialog-form-settings/rendered-page-size/label"/>
@@ -1830,6 +1866,37 @@
                                                     <xf:value ref="@id"/>
                                                 </xf:itemset>
                                             </xf:select1>
+                                        </xh:td>
+                                    </xh:tr>
+                                </fr:grid>
+
+                                <fr:grid>
+                                    <xh:tr>
+                                        <xh:td>
+                                            <xf:select1 ref="pdf-header-footer/@mode" appearance="full xxf:horizontal">
+                                                <xf:label ref="$resources/dialog-form-settings/pdf-header-footer/label"/>
+                                                <xf:hint  ref="$resources/dialog-form-settings/pdf-header-footer/hint"/>
+                                                <xf:itemset ref="$resources/dialog-form-settings/pdf-header-footer/item">
+                                                    <xf:label ref="."/>
+                                                    <xf:value ref="@id"/>
+                                                </xf:itemset>
+                                                <xf:action event="xforms-value-changed" if=". = 'custom' and xxf:is-blank(../json)">
+                                                    <xf:setvalue ref="../json" value="phf:formatPdfHeaderFooterJson('')"/>
+                                                </xf:action>
+                                            </xf:select1>
+                                        </xh:td>
+                                    </xh:tr>
+                                    <xh:tr>
+                                        <xh:td>
+                                            <fr:pdf-header-footer-editor
+                                                id="fb-pdf-header-footer-editor"
+                                                ref="pdf-header-footer/json"
+                                                override="{{$i/pdf-header-footer/@mode = 'custom'}}"
+                                                inherited-value="{{phf:resolveFormBuilderInheritedConfigJson($i/app, $i/form, $i/property-profile)}}"
+                                                languages="{{$i/avail-langs}}"
+                                                readonly-hint="{{$resources/dialog-form-settings/pdf-header-footer/readonly-hint}}"
+                                                show-json-tab="false"
+                                                controls-ref="instance('controls-label-value-itemset')/item"/>
                                         </xh:td>
                                     </xh:tr>
                                 </fr:grid>

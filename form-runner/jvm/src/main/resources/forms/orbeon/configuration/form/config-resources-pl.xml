@@ -2226,10 +2226,10 @@
         <label>Ścieżki czcionek szablonów PDF</label>
         <hint>Ścieżki do niestandardowych czcionek dla szablonów PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>Domyślna konfiguracja nagłówka/stopki PDF (JSON)</label>
-        <hint>Domyślna konfiguracja JSON dla nagłówków i stopek PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>Nagłówek i stopka PDF</label>
+        <hint>Konfiguracja nagłówków i stopek PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>Transport wiadomości e-mail</label>
         <hint>Mechanizm dostarczania wiadomości e-mail &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

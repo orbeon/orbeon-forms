@@ -115,7 +115,7 @@
             <xsl:variable
                 xmlns:FormRunnerPdfConfig="java:org.orbeon.oxf.fr.pdf.PdfConfig20231"
                 name="pdf-header-footer-config-elem"
-                select="FormRunnerPdfConfig:getHeaderFooterConfigXml($app, $form)/*"/>
+                select="FormRunnerPdfConfig:getHeaderFooterConfigXml($app, $form, $metadata, $property-profile-opt)/*"/>
 
             <xsl:if test="exists($pdf-header-footer-config-elem/pages/*/*/*/values)">
 

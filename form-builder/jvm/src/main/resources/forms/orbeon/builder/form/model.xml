@@ -528,6 +528,7 @@
                     <xf:bind id="grid-tab-order-bind"             ref="grid-tab-order"/>
                     <xf:bind id="rendered-page-orientation-bind"  ref="rendered-page-orientation"/>
                     <xf:bind id="rendered-page-size-bind"         ref="rendered-page-size"/>
+                    <xf:bind id="pdf-header-footer-bind"          ref="pdf-header-footer"/>
                     <xf:bind id="html-page-layout-bind"           ref="html-page-layout"/>
                     <xf:bind id="density-bind"                    ref="density"/>
                     <xf:bind id="initial-focus-bind"              ref="initial-focus"/>

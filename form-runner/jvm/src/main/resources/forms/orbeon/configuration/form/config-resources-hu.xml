@@ -2226,10 +2226,10 @@
         <label>PDF-sablonok betűtípus-elérési útjai</label>
         <hint>Egyéni betűtípusok elérési útjai PDF-sablonokhoz &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>PDF fejléc/lábléc alapértelmezett konfigurációja (JSON)</label>
-        <hint>Alapértelmezett JSON-konfiguráció a PDF fejlécekhez és láblécekhez &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>PDF fejléc és lábléc</label>
+        <hint>A PDF fejlécek és láblécek konfigurációja &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>E-mail továbbítás</label>
         <hint>E-mail küldési mechanizmus &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

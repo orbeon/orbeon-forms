@@ -2,13 +2,16 @@ package org.orbeon.oxf.fr
 
 import org.orbeon.oxf.fr.pdf.PdfConfig20231
 import org.orbeon.oxf.fr.pdf.definitions20231.*
-import org.orbeon.oxf.test.XMLSupport
+import org.orbeon.oxf.test.{ResourceManagerSupport, XMLSupport}
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions.*
-import org.scalatest.funspec.AnyFunSpec
+import org.scalatest.funspec.AnyFunSpecLike
 
 
-class PdfConfig20231Test extends AnyFunSpec with XMLSupport {
+class PdfConfig20231Test
+  extends ResourceManagerSupport
+     with AnyFunSpecLike
+     with XMLSupport {
 
   describe("PDF header/footer configuration conversions between ADT/JSON/XML") {
 
@@ -372,6 +375,36 @@ class PdfConfig20231Test extends AnyFunSpec with XMLSupport {
         PdfConfig20231.decode(mergedJson).map(x => x.copy(parameters = x.parameters.sortBy(_.name))).get ==
           merged.copy(parameters = merged.parameters.sortBy(_.name))
       )
+    }
+
+    it("must deduplicate overridden parameter names when merging configs (#5660)") {
+      val overridePageFormatAdt =
+        FormRunnerPdfConfigRoot(
+          pages = Map(
+            HeaderFooterPageType.First -> Map(
+              HeaderFooterType.Header -> Map(
+                HeaderFooterPosition.Left   -> PdfHeaderFooterCellConfig.None,
+                HeaderFooterPosition.Center -> PdfHeaderFooterCellConfig.Inherit
+              )
+            )
+          ),
+          parameters = List(
+            Param.PageNumberParam("fr-page-number", Some(CounterFormat.DecimalLeadingZero)),
+            Param.ControlValueParam("order-number", Some("order-num"), None)
+          )
+        )
+
+      val merged = PdfConfig20231.merge(defaultOrbeonFormsConfigAdt, overridePageFormatAdt)
+
+      val pageNumParams = merged.parameters.filter(_.name == "fr-page-number")
+      assert(pageNumParams == List(Param.PageNumberParam("fr-page-number", Some(CounterFormat.DecimalLeadingZero))))
+      assert(merged.parameters.map(_.name).distinct.size == merged.parameters.size)
+
+      // First page header left is explicitly `none`, center (`inherit`) is omitted so runtime falls back to `all`
+      assert(merged.pages(HeaderFooterPageType.First)(HeaderFooterType.Header).get(HeaderFooterPosition.Left).contains(PdfHeaderFooterCellConfig.None))
+      assert(! merged.pages(HeaderFooterPageType.First)(HeaderFooterType.Header).contains(HeaderFooterPosition.Center))
+      // All pages header left from base config remains intact
+      assert(merged.pages(HeaderFooterPageType.All)(HeaderFooterType.Header).contains(HeaderFooterPosition.Left))
     }
   }
 }

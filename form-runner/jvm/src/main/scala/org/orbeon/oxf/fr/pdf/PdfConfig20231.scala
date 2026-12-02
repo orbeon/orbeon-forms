@@ -1,84 +1,125 @@
+/**
+ * Copyright (C) 2023 Orbeon, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify it under the terms of the
+ * GNU Lesser General Public License as published by the Free Software Foundation; either version
+ * 2.1 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Lesser General Public License for more details.
+ *
+ * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+ */
 package org.orbeon.oxf.fr.pdf
 
 import io.circe.*
 import io.circe.syntax.EncoderOps
 import org.orbeon.oxf.fr.pdf.definitions20231.*
 import org.orbeon.oxf.fr.ui.ScalaToXml
-import org.orbeon.oxf.fr.{AppForm, FormRunner, FormRunnerParams}
-import org.orbeon.oxf.properties.Property
+import org.orbeon.oxf.fr.AppForm
+import org.orbeon.oxf.properties.{Property, PropertySet}
+import org.orbeon.oxf.util.CoreCrossPlatformSupport
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.saxon.om.DocumentInfo
+import org.orbeon.oxf.xforms.action.XFormsAPI.inScopeContainingDocumentOpt
+import org.orbeon.saxon.om.{DocumentInfo, NodeInfo}
 import org.orbeon.xml.NamespaceMapping
+
+import java.util.concurrent.ConcurrentHashMap
 
 
 object PdfConfig20231 extends ScalaToXml {
 
-  private val HeaderFooterUserPropertyName    = "oxf.fr.detail.pdf.header-footer"
-  private val HeaderFooterDefaultPropertyName = "oxf.fr.detail.pdf.header-footer.default"
+  import Private.*
+
+  val HeaderFooterUserPropertyName   : String = "oxf.fr.detail.pdf.header-footer"
+  val HeaderFooterDefaultPropertyName: String = "oxf.fr.detail.pdf.header-footer.default"
+
+  val EmptyConfig: FormRunnerPdfConfigRoot = FormRunnerPdfConfigRoot(Map.empty, Nil)
 
   type MyState = FormRunnerPdfConfigRoot
 
-  // We use `auto` for what we can, and custom encoders/decoders for the rest
-  import io.circe.generic.auto.*
-
-  implicit val headerFooterTypeEncoder: KeyEncoder[HeaderFooterType] = {
+  def headerFooterTypeToString(t: HeaderFooterType): String = t match {
     case HeaderFooterType.Header => "header"
     case HeaderFooterType.Footer => "footer"
   }
 
-  implicit val fooKeyDecoder: KeyDecoder[HeaderFooterType] = {
+  def stringToHeaderFooterTypeOpt(s: String): Option[HeaderFooterType] = s match {
     case "header" => Some(HeaderFooterType.Header)
     case "footer" => Some(HeaderFooterType.Footer)
+    case _        => None
   }
 
-  implicit val headerFooterPageTypeEncoder: KeyEncoder[HeaderFooterPageType] = {
+  def pageTypeToString(pt: HeaderFooterPageType): String = pt match {
     case HeaderFooterPageType.All   => "all"
     case HeaderFooterPageType.Even  => "even"
     case HeaderFooterPageType.Odd   => "odd"
     case HeaderFooterPageType.First => "first"
   }
 
-  implicit val headerFooterPageTypeDecoder: KeyDecoder[HeaderFooterPageType] = {
+  def stringToPageTypeOpt(s: String): Option[HeaderFooterPageType] = s match {
     case "all"   => Some(HeaderFooterPageType.All)
     case "even"  => Some(HeaderFooterPageType.Even)
     case "odd"   => Some(HeaderFooterPageType.Odd)
     case "first" => Some(HeaderFooterPageType.First)
+    case _       => None
   }
 
-  implicit val headerFooterPositionEncoder: KeyEncoder[HeaderFooterPosition] = {
+  def positionToString(pos: HeaderFooterPosition): String = pos match {
     case HeaderFooterPosition.Left   => "left"
     case HeaderFooterPosition.Center => "center"
     case HeaderFooterPosition.Right  => "right"
   }
 
-  implicit val headerFooterPositionDecoder: KeyDecoder[HeaderFooterPosition] = {
+  def stringToPositionOpt(s: String): Option[HeaderFooterPosition] = s match {
     case "left"   => Some(HeaderFooterPosition.Left)
     case "center" => Some(HeaderFooterPosition.Center)
     case "right"  => Some(HeaderFooterPosition.Right)
+    case _        => None
   }
 
-  implicit val counterFormatEncoder: Encoder[CounterFormat] = {
-    case CounterFormat.Decimal            => Json.fromString("decimal")
-    case CounterFormat.DecimalLeadingZero => Json.fromString("decimal-leading-zero")
-    case CounterFormat.LowerRoman         => Json.fromString("lower-roman")
-    case CounterFormat.UpperRoman         => Json.fromString("upper-roman")
-    case CounterFormat.LowerGreek         => Json.fromString("lower-greek")
-    case CounterFormat.LowerAlpha         => Json.fromString("lower-alpha")
-    case CounterFormat.UpperAlpha         => Json.fromString("upper-alpha")
+  def counterFormatToString(f: CounterFormat): String = f match {
+    case CounterFormat.Decimal            => "decimal"
+    case CounterFormat.DecimalLeadingZero => "decimal-leading-zero"
+    case CounterFormat.LowerRoman         => "lower-roman"
+    case CounterFormat.UpperRoman         => "upper-roman"
+    case CounterFormat.LowerGreek         => "lower-greek"
+    case CounterFormat.LowerAlpha         => "lower-alpha"
+    case CounterFormat.UpperAlpha         => "upper-alpha"
   }
+
+  def stringToCounterFormatOpt(s: String): Option[CounterFormat] = s match {
+    case "decimal"              => Some(CounterFormat.Decimal)
+    case "decimal-leading-zero" => Some(CounterFormat.DecimalLeadingZero)
+    case "lower-roman"          => Some(CounterFormat.LowerRoman)
+    case "upper-roman"          => Some(CounterFormat.UpperRoman)
+    case "lower-greek"          => Some(CounterFormat.LowerGreek)
+    case "lower-alpha"          => Some(CounterFormat.LowerAlpha)
+    case "upper-alpha"          => Some(CounterFormat.UpperAlpha)
+    case _                      => None
+  }
+
+  // We use `auto` for what we can, and custom encoders/decoders for the rest
+  import io.circe.generic.auto.*
+
+  implicit val headerFooterTypeEncoder: KeyEncoder[HeaderFooterType] = headerFooterTypeToString(_)
+  implicit val fooKeyDecoder          : KeyDecoder[HeaderFooterType] = stringToHeaderFooterTypeOpt(_)
+
+  implicit val headerFooterPageTypeEncoder: KeyEncoder[HeaderFooterPageType] = pageTypeToString(_)
+  implicit val headerFooterPageTypeDecoder: KeyDecoder[HeaderFooterPageType] = stringToPageTypeOpt(_)
+
+  implicit val headerFooterPositionEncoder: KeyEncoder[HeaderFooterPosition] = positionToString(_)
+  implicit val headerFooterPositionDecoder: KeyDecoder[HeaderFooterPosition] = stringToPositionOpt(_)
+
+  implicit val counterFormatEncoder: Encoder[CounterFormat] = f => Json.fromString(counterFormatToString(f))
 
   implicit val counterFormatDecoder: Decoder[CounterFormat] = (c: HCursor) =>
     c.value.asString match {
-      case None | Some("decimal")       => Right(CounterFormat.Decimal)
-      case Some("decimal-leading-zero") => Right(CounterFormat.DecimalLeadingZero)
-      case Some("lower-roman")          => Right(CounterFormat.LowerRoman)
-      case Some("upper-roman")          => Right(CounterFormat.UpperRoman)
-      case Some("lower-greek")          => Right(CounterFormat.LowerGreek)
-      case Some("lower-alpha")          => Right(CounterFormat.LowerAlpha)
-      case Some("upper-alpha")          => Right(CounterFormat.UpperAlpha)
-      case other                        => Left(DecodingFailure(s"Invalid counter format: `$other`", Nil))
-  }
+      case None    => Right(CounterFormat.Decimal)
+      case Some(s) =>
+        stringToCounterFormatOpt(s).toRight(DecodingFailure(s"Invalid counter format: `Some($s)`", Nil))
+    }
 
   implicit val pdfHeaderFooterCellConfigEncoder: Encoder[PdfHeaderFooterCellConfig] = {
     case PdfHeaderFooterCellConfig.None                      => Json.fromString("none")
@@ -156,70 +197,6 @@ object PdfConfig20231 extends ScalaToXml {
       case Param.LinkToPdfParam        (name) => name -> Json.obj("type" -> Json.fromString("link-to-pdf"))
     })
 
-  private def decodeParamEntry(nameWithJson: (String, Json)): Either[DecodingFailure, Param] = nameWithJson match {
-    case (name, json) =>
-      json.asObject match {
-        case Some(obj) =>
-          obj("type").flatMap(_.asString) match {
-            case Some("control-value") =>
-              obj("control-name").map(_.asString) match {
-                case Some(Some(controlName)) => Right(Param.ControlValueParam(name, Some(controlName), None))
-                case _                       =>
-                  obj("control-css-class").map(_.asString) match {
-                    case Some(Some(controlCssClass)) => Right(Param.ControlValueParam(name, None, Some(controlCssClass)))
-                    case _                           => Left(DecodingFailure(s"Missing `control-name` or `control-css-class` for `control-value` param `$name`", Nil))
-                  }
-              }
-            case Some("formula") =>
-              obj("value").map(_.asString) match {
-                case Some(Some(expr)) => Right(Param.ExpressionParam(name, expr))
-                case _                => Left(DecodingFailure(s"Missing `value` for `formula` param `$name`", Nil))
-              }
-            case Some("page-number") =>
-              obj("format").map(_.as[Option[CounterFormat]]) match {
-                case Some(Right(format)) => Right(Param.PageNumberParam(name, format))
-                case Some(Left(err))     => Left(err)
-                case None                => Right(Param.PageNumberParam(name, None))
-              }
-            case Some("page-count") =>
-              obj("format").map(_.as[Option[CounterFormat]]) match {
-                case Some(Right(format)) => Right(Param.PageCountParam(name, format))
-                case Some(Left(err))     => Left(err)
-                case None                => Right(Param.PageCountParam(name, None))
-              }
-            case Some("form-title") =>
-              Right(Param.FormTitleParam(name))
-            case Some("image") =>
-              obj("url").map(_.as[Option[String]]) match {
-                case Some(Right(url)) => Right(Param.ImageParam(name, url))
-                case Some(Left(err))  => Left(err)
-                case None             => Right(Param.ImageParam(name, None))
-              }
-            case Some("link-to-edit-page")    => Right(Param.LinkToEditPageParam   (name))
-            case Some("link-to-view-page")    => Right(Param.LinkToViewPageParam   (name))
-            case Some("link-to-new-page")     => Right(Param.LinkToNewPageParam    (name))
-            case Some("link-to-summary-page") => Right(Param.LinkToSummaryPageParam(name))
-            case Some("link-to-home-page")    => Right(Param.LinkToHomePageParam   (name))
-            case Some("link-to-forms-page")   => Right(Param.LinkToFormsPageParam  (name))
-            case Some("link-to-admin-page")   => Right(Param.LinkToAdminPageParam  (name))
-            case Some("link-to-pdf")          => Right(Param.LinkToPdfParam        (name))
-            case Some(other) =>
-              Left(DecodingFailure(s"Invalid param type: `$other`", Nil))
-            case None =>
-              Left(DecodingFailure(s"Missing `type` for param `$name`", Nil))
-          }
-        case None =>
-          Left(DecodingFailure(s"Invalid param `$name`", Nil))
-      }
-  }
-
-  private def foldEitherList[A, B](x: List[Either[A, B]]): Either[A, List[B]] =
-    x.foldRight[Either[A, List[B]]](Right(Nil)) {
-      case (Right(b), Right(bs)) => Right(b :: bs)
-      case (Left(a), _)          => Left(a)
-      case (_, Left(a))          => Left(a)
-    }
-
   implicit val paramDecoder: Decoder[List[Param]] = (c: HCursor) =>
     c.as[Map[String, Json]].flatMap(m => foldEitherList(m.toList.map(decodeParamEntry)))
 
@@ -228,72 +205,67 @@ object PdfConfig20231 extends ScalaToXml {
 
   // Called from XSLT and XForms
   //@XPathFunction
-  def getHeaderFooterConfigXml(app: String, form: String): DocumentInfo = {
+  def getHeaderFooterConfigXml(app: String, form: String): DocumentInfo =
+    getHeaderFooterConfigXml(app, form, metadataElemOrNull = null, propertyProfileOrNull = null)
 
-    // Only `app` and `form` are used
-    implicit val params: FormRunnerParams = FormRunnerParams(AppForm(app, form), "pdf")
+  //@XPathFunction
+  def getHeaderFooterConfigXml(
+    app                  : String,
+    form                 : String,
+    metadataElemOrNull   : NodeInfo,
+    propertyProfileOrNull: String
+  ): DocumentInfo = {
+    val effProfileOpt =
+      Option(propertyProfileOrNull)
+        .flatMap(_.trimAllToOpt)
+        .orElse(inScopeContainingDocumentOpt.flatMap(_.staticState.propertyProfileOpt))
 
-    type CachedConfig = (MyState, NamespaceMapping, Option[DocumentInfo])
+    val propertySet     = CoreCrossPlatformSupport.properties
+    val metadataOpt     = Option(metadataElemOrNull).flatMap(PdfHeaderFooterXML.parseFromMetadataWithNs)
+    val matchingProps   = collectMatchingProperties(app, form, effProfileOpt, propertySet)
 
-    def findAndCacheDecodedConfig(propertyName: String): Option[(Property, CachedConfig)] =
-      FormRunner.formRunnerRawProperty(propertyName) collect { case p if p.stringValue.nonAllBlank =>
-        p ->
-          p.associatedValue { _ =>
-            (
-              decode(p.stringValue).get, // can throw if invalid JSON
-              p.namespaceMapping,
-              None // don't associate any XML here, see other comments
-            )
-          }
+    if (matchingProps.isEmpty && metadataOpt.isEmpty) {
+      null
+    } else if (metadataOpt.isEmpty && matchingProps.nonEmpty) {
+      // Cache compiled DocumentInfo on the highest-precedence matched Property so it automatically
+      // invalidates whenever PropertySet reloads
+      val leafProp = matchingProps.last
+      val (_, _, xmlCache) = decodeAndAssociateProperty(leafProp)
+      val cacheKey = (AppForm(app, form), effProfileOpt)
+      Option(xmlCache.get(cacheKey)) match {
+        case Some(cachedXml) =>
+          cachedXml
+        case None =>
+          val (mergedState, mergedNs) = foldDecodedProperties(matchingProps)
+          val compiledXml             = fullXmlToSimplifiedXml(stateToFullXml(mergedState), namespaceMapping = mergedNs)
+          xmlCache.put(cacheKey, compiledXml)
+          compiledXml
       }
+    } else {
+      val (propState, propNs) =
+        if (matchingProps.nonEmpty) foldDecodedProperties(matchingProps)
+        else (EmptyConfig, NamespaceMapping.EmptyMapping)
 
-    findAndCacheDecodedConfig(HeaderFooterUserPropertyName) match {
-      case Some((_, (_, _, Some(xml)))) =>
-        // Already fully associated, including the XML
-        xml
-      case Some((userProperty, (userConfig, userConfigNs, None))) =>
-        // Local state is associated, but not the XML
-
-        val (combinedConfig, combinedConfigNs, canAssociate) =
-          findAndCacheDecodedConfig(HeaderFooterDefaultPropertyName) match {
-            case Some((defaultProperty, (defaultConfig, defaultConfigNs, _))) =>
-              (
-                merge(defaultConfig, userConfig),
-                NamespaceMapping.merge(defaultConfigNs, userConfigNs), // not perfect as one just wins over the other
-                // Associating a final XML result with the default property works in all cases. Associating a final XML
-                // result with the user property works only if the base property is less specific than the user property.
-                // This means things will be slower if we cannot associate with the user property, but we don't expect
-                // that to happen. We should probably warn in that case.
-                FormRunner.trailingAppFormFromProperty(HeaderFooterUserPropertyName, userProperty)
-                  .isNotLessSpecificThan(FormRunner.trailingAppFormFromProperty(HeaderFooterDefaultPropertyName, defaultProperty))
-              )
-            case None =>
-              // This shouldn't happen as we have a default property for `*.*` in `properties-form-runner.xml`
-              (userConfig, userConfigNs, true)
-          }
-
-        val combinedConfigXml = fullXmlToSimplifiedXml(stateToFullXml(combinedConfig), namespaceMapping = combinedConfigNs)
-        if (canAssociate)
-          userProperty.associateValue((combinedConfig, combinedConfigNs, Some(combinedConfigXml)))
-        else
-          () // TODO: warn?
-        combinedConfigXml
-      case None =>
-        // No user property found, just use the default property
-        findAndCacheDecodedConfig(HeaderFooterDefaultPropertyName) match {
-          case Some((_, (_, _, Some(xml)))) =>
-            // Already fully associated, including the XML
-            xml
-          case Some((defaultProperty, (defaultConfig, defaultConfigNs, None))) =>
-            // State is associated, but not the XML, so compute that and update the associated value
-            val defaultConfigXml = fullXmlToSimplifiedXml(stateToFullXml(defaultConfig), namespaceMapping = defaultConfigNs)
-            defaultProperty.associateValue((defaultConfig, defaultConfigNs, Some(defaultConfigXml)))
-            defaultConfigXml
+      val (finalState, finalNs) =
+        metadataOpt match {
+          case Some((metaState, metaNs)) =>
+            (merge(propState, metaState), NamespaceMapping.merge(propNs, metaNs))
           case None =>
-            // This shouldn't happen as we have a default property for `*.*` in `properties-form-runner.xml`
-            null
+            (propState, propNs)
         }
+
+      fullXmlToSimplifiedXml(stateToFullXml(finalState), namespaceMapping = finalNs)
     }
+  }
+
+  def resolvePropertyChainConfig(
+    app               : String,
+    form              : String,
+    propertyProfileOpt: Option[String],
+    propertySet       : PropertySet = CoreCrossPlatformSupport.properties
+  ): Option[(MyState, NamespaceMapping)] = {
+    val props = collectMatchingProperties(app, form, propertyProfileOpt, propertySet)
+    props.nonEmpty option foldDecodedProperties(props)
   }
 
   // Cell configurations of the new config override those of the base config. The `Inherit` value can be used to
@@ -325,6 +297,161 @@ object PdfConfig20231 extends ScalaToXml {
         headerOrFooters.nonEmpty option (headerFooterPageType -> headerOrFooters.toMap)
       }
 
-    FormRunnerPdfConfigRoot(pageTypes.toMap, superConfig.parameters ++ subConfig.parameters) // parameters are not merged, just overridden
+    // Parameters are overridden by name when redefined in `subConfig`
+    val subParamNames = subConfig.parameters.map(_.name).toSet
+    val mergedParams  = superConfig.parameters.filterNot(p => subParamNames(p.name)) ++ subConfig.parameters
+
+    FormRunnerPdfConfigRoot(pageTypes.toMap, mergedParams)
+  }
+
+  private object Private {
+
+    type CachedXmlMap = ConcurrentHashMap[(AppForm, Option[String]), DocumentInfo]
+    type CachedConfig = (MyState, NamespaceMapping, CachedXmlMap)
+
+    def decodeParamEntry(nameWithJson: (String, Json)): Either[DecodingFailure, Param] = nameWithJson match {
+      case (name, json) =>
+        json.asObject match {
+          case Some(obj) =>
+            obj("type").flatMap(_.asString) match {
+              case Some("control-value") =>
+                obj("control-name").map(_.asString) match {
+                  case Some(Some(controlName)) => Right(Param.ControlValueParam(name, Some(controlName), None))
+                  case _                       =>
+                    obj("control-css-class").map(_.asString) match {
+                      case Some(Some(controlCssClass)) => Right(Param.ControlValueParam(name, None, Some(controlCssClass)))
+                      case _                           => Left(DecodingFailure(s"Missing `control-name` or `control-css-class` for `control-value` param `$name`", Nil))
+                    }
+                }
+              case Some("formula") =>
+                obj("value").map(_.asString) match {
+                  case Some(Some(expr)) => Right(Param.ExpressionParam(name, expr))
+                  case _                => Left(DecodingFailure(s"Missing `value` for `formula` param `$name`", Nil))
+                }
+              case Some("page-number") =>
+                obj("format").map(_.as[Option[CounterFormat]]) match {
+                  case Some(Right(format)) => Right(Param.PageNumberParam(name, format))
+                  case Some(Left(err))     => Left(err)
+                  case None                => Right(Param.PageNumberParam(name, None))
+                }
+              case Some("page-count") =>
+                obj("format").map(_.as[Option[CounterFormat]]) match {
+                  case Some(Right(format)) => Right(Param.PageCountParam(name, format))
+                  case Some(Left(err))     => Left(err)
+                  case None                => Right(Param.PageCountParam(name, None))
+                }
+              case Some("form-title") =>
+                Right(Param.FormTitleParam(name))
+              case Some("image") =>
+                obj("url").map(_.as[Option[String]]) match {
+                  case Some(Right(url)) => Right(Param.ImageParam(name, url))
+                  case Some(Left(err))  => Left(err)
+                  case None             => Right(Param.ImageParam(name, None))
+                }
+              case Some("link-to-edit-page")    => Right(Param.LinkToEditPageParam   (name))
+              case Some("link-to-view-page")    => Right(Param.LinkToViewPageParam   (name))
+              case Some("link-to-new-page")     => Right(Param.LinkToNewPageParam    (name))
+              case Some("link-to-summary-page") => Right(Param.LinkToSummaryPageParam(name))
+              case Some("link-to-home-page")    => Right(Param.LinkToHomePageParam   (name))
+              case Some("link-to-forms-page")   => Right(Param.LinkToFormsPageParam  (name))
+              case Some("link-to-admin-page")   => Right(Param.LinkToAdminPageParam  (name))
+              case Some("link-to-pdf")          => Right(Param.LinkToPdfParam        (name))
+              case Some(other) =>
+                Left(DecodingFailure(s"Invalid param type: `$other`", Nil))
+              case None =>
+                Left(DecodingFailure(s"Missing `type` for param `$name`", Nil))
+            }
+          case None =>
+            Left(DecodingFailure(s"Invalid param `$name`", Nil))
+        }
+    }
+
+    def foldEitherList[A, B](x: List[Either[A, B]]): Either[A, List[B]] =
+      x.foldRight[Either[A, List[B]]](Right(Nil)) {
+        case (Right(b), Right(bs)) => Right(b :: bs)
+        case (Left(a), _)          => Left(a)
+        case (_, Left(a))          => Left(a)
+      }
+
+    def decodeAndAssociateProperty(p: Property): CachedConfig =
+      p.associatedValue { _ =>
+        (
+          decode(p.stringValue).get, // can throw if invalid JSON
+          p.namespaceMapping,
+          new ConcurrentHashMap[(AppForm, Option[String]), DocumentInfo]()
+        )
+      }
+
+    def exactPropertyOpt(
+      propertySet: PropertySet,
+      baseName   : String,
+      app        : String,
+      form       : String,
+      profileOpt : Option[String]
+    ): Option[Property] = {
+      val fullName = s"$baseName.$app.$form"
+      propertySet.getPropertyOpt(fullName, profileOpt).filter { p =>
+        p.name == fullName && (
+          profileOpt match {
+            case None       => p.profiles.isEmpty
+            case Some(prof) => p.profiles.contains(prof)
+          }
+        ) && p.stringValue.nonAllBlank
+      }
+    }
+
+    def specificityScopesFor(app: String, form: String): List[(String, String)] = {
+      val effApp  = app.trimAllToOpt.getOrElse("*")
+      val effForm = form.trimAllToOpt.getOrElse("*")
+      val scopes  = List.newBuilder[(String, String)]
+      scopes += (("*"   , "*"    ))
+      if (effForm != "*")
+        scopes += (("*", effForm))
+      if (effApp != "*")
+        scopes += ((effApp, "*"))
+      if (effApp != "*" && effForm != "*")
+        scopes += ((effApp, effForm))
+      scopes.result()
+    }
+
+    def collectChainForBaseName(
+      baseName   : String,
+      scopes     : List[(String, String)],
+      profileOpt : Option[String],
+      propertySet: PropertySet
+    ): List[Property] = {
+      val profileSteps: List[Option[String]] =
+        profileOpt match {
+          case Some(prof) => List(None, Some(prof))
+          case None       => List(None)
+        }
+      for {
+        (a, f) <- scopes
+        pStep  <- profileSteps
+        prop   <- exactPropertyOpt(propertySet, baseName, a, f, pStep)
+      } yield prop
+    }
+
+    def collectMatchingProperties(
+      app        : String,
+      form       : String,
+      profileOpt : Option[String],
+      propertySet: PropertySet
+    ): List[Property] = {
+      val scopes       = specificityScopesFor(app, form)
+      val defaultProps = collectChainForBaseName(HeaderFooterDefaultPropertyName, scopes, profileOpt, propertySet)
+      val userProps    = collectChainForBaseName(HeaderFooterUserPropertyName,    scopes, profileOpt, propertySet)
+      defaultProps ++ userProps
+    }
+
+    def foldDecodedProperties(props: List[Property]): (MyState, NamespaceMapping) = {
+      val decoded = props.map { p =>
+        val (state, ns, _) = decodeAndAssociateProperty(p)
+        (state, ns)
+      }
+      decoded.reduceLeft[(MyState, NamespaceMapping)] { case ((accState, accNs), (nextState, nextNs)) =>
+        (merge(accState, nextState), NamespaceMapping.merge(accNs, nextNs))
+      }
+    }
   }
 }

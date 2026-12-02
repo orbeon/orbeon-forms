@@ -2226,10 +2226,10 @@
         <label>Chemins des polices pour modèles PDF</label>
         <hint>Chemins vers les polices personnalisées pour modèles PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>Configuration par défaut des en-têtes/pieds de page PDF (JSON)</label>
-        <hint>Configuration JSON par défaut des en-têtes et pieds de page PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>En-tête et pied de page PDF</label>
+        <hint>Configuration des en-têtes et pieds de page PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>Transport email</label>
         <hint>Mécanisme d'envoi d'emails &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

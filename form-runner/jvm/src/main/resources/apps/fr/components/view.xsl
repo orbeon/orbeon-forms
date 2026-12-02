@@ -1752,7 +1752,7 @@
         <xsl:variable
             xmlns:FormRunnerPdfConfig="java:org.orbeon.oxf.fr.pdf.PdfConfig20231"
             name="pdf-header-footer-config-elem"
-            select="FormRunnerPdfConfig:getHeaderFooterConfigXml($app, $form)/*"/>
+            select="FormRunnerPdfConfig:getHeaderFooterConfigXml($app, $form, $metadata, $property-profile-opt)/*"/>
 
         <xsl:if test="exists($pdf-header-footer-config-elem/pages/*/*/*/values)">
             <xf:group ref="instance('fr-form-instance')[fr:mode() = 'pdf']" class="fr-pdf-header-footer-details xforms-hidden">
@@ -1761,7 +1761,7 @@
                 <xf:var
                     xmlns:FormRunnerPdfConfig="java:org.orbeon.oxf.fr.pdf.PdfConfig20231"
                     name="pdf-header-footer-config-elem"
-                    value="FormRunnerPdfConfig:getHeaderFooterConfigXml(fr:app-name(), fr:form-name())/*"/>
+                    value="FormRunnerPdfConfig:getHeaderFooterConfigXml(fr:app-name(), fr:form-name(), xxf:instance('fr-form-metadata'), ())/*"/>
 
                 <!-- Poor man's hashmap until we use XSLT 3 -->
                 <xsl:variable

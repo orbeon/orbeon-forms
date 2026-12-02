@@ -142,10 +142,16 @@ trait FormRunnerConfiguration {
 
   //@XPathFunction
   def isValidPdfHeaderFooterJson(value: String): Boolean =
-    Option(value).flatMap(_.trimAllToOpt) match {
-      case None           => true
-      case Some(nonEmpty) => Try(org.orbeon.oxf.fr.pdf.PdfConfig20231.decode(nonEmpty)).toOption.exists(_.isSuccess)
-    }
+    org.orbeon.oxf.fr.pdf.PdfHeaderFooterEditorUI.isValidPdfHeaderFooterJson(value)
+
+  //@XPathFunction
+  def resolveInheritedPdfHeaderFooterJson(
+    app             : String,
+    form            : String,
+    profiles        : String,
+    parentScopeJsons: Array[String]
+  ): String =
+    org.orbeon.oxf.fr.pdf.PdfHeaderFooterEditorUI.resolveInheritedConfigJson(app, form, profiles, parentScopeJsons)
 
   //@XPathFunction
   def isValidPreviewDevicesJson(value: String): Boolean =
@@ -1817,9 +1823,9 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue = ""
     ),
     CuratedPropertyDef(
-      key           = "pdf-header-footer-default",
+      key           = "pdf-header-footer",
       category      = "pdf",
-      baseName      = "oxf.fr.detail.pdf.header-footer.default",
+      baseName      = "oxf.fr.detail.pdf.header-footer",
       xsType        = "xs:string",
       hasAppForm    = true,
       hasProfiles   = true,

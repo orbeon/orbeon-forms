@@ -580,6 +580,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>PDF-koptekst en -voettekst</label>
+            <hint />
+            <readonly-hint>Toont de effectieve configuratie uit de properties. Selecteer Aangepast om deze voor dit formulier te overschrijven.</readonly-hint>
+            <item id="default">Gebruik property</item>
+            <item id="custom">Aangepast</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Berekeningen in alleen-lezen modus (Review, PDF)</label>
             <hint />

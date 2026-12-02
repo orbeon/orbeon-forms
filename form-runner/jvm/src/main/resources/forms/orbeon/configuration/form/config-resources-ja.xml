@@ -2226,10 +2226,10 @@
         <label>PDFテンプレートのフォントパス</label>
         <hint>PDFテンプレート用のカスタムフォントへのパス &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>PDFヘッダー/フッターのデフォルト設定 (JSON)</label>
-        <hint>PDFのヘッダーおよびフッターのデフォルトJSON設定 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>PDFヘッダーとフッター</label>
+        <hint>PDFのヘッダーおよびフッターの設定 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>メール送信方式</label>
         <hint>メール送信メカニズム &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

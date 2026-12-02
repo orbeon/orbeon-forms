@@ -2226,10 +2226,10 @@
         <label>Skriftbaner for PDF-maler</label>
         <hint>Baner til tilpassede skrifttyper for PDF-maler &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>Standardkonfigurasjon for PDF-topptekst/-bunntekst (JSON)</label>
-        <hint>Standard JSON-konfigurasjon for topptekster og bunntekster i PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>PDF-topptekst og -bunntekst</label>
+        <hint>Konfigurasjon for topptekster og bunntekster i PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>E-posttransport</label>
         <hint>Mekanisme for e-posttransport &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

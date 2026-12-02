@@ -2053,5 +2053,63 @@ class ConfigurationPropertiesTest
       assert(byName("oxf.fr.detail.captcha.location.*.*") == "inside-wizard-last-page")
       assert(byName("oxf.fr.detail.available-from.dateTime.*.*") == "2026-01-01T00:00:00Z")
     }
+
+    it("must round-trip scoped `oxf.fr.detail.pdf.header-footer` curated overrides and resolve inherited parent scopes (#5660)") {
+      val globalJson =
+        """{"pages":{"all":{"header":{"right":{"values":{"_":"Global Right"}}}}},"parameters":{}}"""
+      val appJson =
+        """{"pages":{"first":{"header":{"left":"none"}}},"parameters":{"doc-ref":{"type":"control-value","control-name":"ref-num"}}}"""
+
+      val inputPropsXml =
+        s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+           |    <property as="xs:string" name="oxf.fr.detail.pdf.header-footer.*.*">${scala.xml.Utility.escape(globalJson)}</property>
+           |    <property as="xs:string" name="oxf.fr.detail.pdf.header-footer.acme.*">${scala.xml.Utility.escape(appJson)}</property>
+           |    <property as="xs:string" name="oxf.fr.detail.pdf.header-footer.default.*.*">{"pages":{},"parameters":{}}</property>
+           |</properties>""".stripMargin
+
+      val configDoc  = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inputPropsXml))
+      val configRoot = configDoc.getRootElement
+
+      // Global curated `pdf-header-footer` is overridden
+      val globalPdfElem = configRoot.element("curated").element("pdf").element("pdf-header-footer")
+      assert(globalPdfElem.attributeValue("override") == "true")
+      assert(globalPdfElem.attributeValue("name") == "oxf.fr.detail.pdf.header-footer.*.*")
+      assert(globalPdfElem.attributeValue("value") == globalJson)
+
+      // App scope `acme.*` is overridden
+      val acmeScope =
+        configRoot.element("app-form-overrides").elements("override")
+          .find(e => e.attributeValue("app") == "acme" && e.attributeValue("form") == "*")
+          .get
+      val acmePdfElem = acmeScope.element("curated").element("pdf").element("pdf-header-footer")
+      assert(acmePdfElem.attributeValue("override") == "true")
+      assert(acmePdfElem.attributeValue("value") == appJson)
+
+      // `.default` remains a raw custom property (not swallowed by `pdf-header-footer`)
+      val customNames = configRoot.element("custom-properties").elements("property").map(_.attributeValue("name")).toSet
+      assert(customNames == Set("oxf.fr.detail.pdf.header-footer.default.*.*"))
+
+      // Multi-level inherited config resolution for `acme.order` merges closest-parent-first (`acme.*`, `*.*`) in ascending order
+      val inheritedForFormJson =
+        FormRunnerConfiguration.resolveInheritedPdfHeaderFooterJson(
+          "acme",
+          "order",
+          "",
+          Array(appJson, globalJson)
+        )
+      val decodedInherited = org.orbeon.oxf.fr.pdf.PdfConfig20231.decode(inheritedForFormJson).get
+      assert(decodedInherited.pages(org.orbeon.oxf.fr.pdf.definitions20231.HeaderFooterPageType.All)(org.orbeon.oxf.fr.pdf.definitions20231.HeaderFooterType.Header).contains(org.orbeon.oxf.fr.pdf.definitions20231.HeaderFooterPosition.Right))
+      assert(decodedInherited.pages(org.orbeon.oxf.fr.pdf.definitions20231.HeaderFooterPageType.First)(org.orbeon.oxf.fr.pdf.definitions20231.HeaderFooterType.Header).contains(org.orbeon.oxf.fr.pdf.definitions20231.HeaderFooterPosition.Left))
+      assert(decodedInherited.parameters.exists(_.name == "doc-ref"))
+
+      // Round-trip back to `<properties>`
+      val outDoc   = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
+      val outByName = outDoc.getRootElement.elements("property").map { p =>
+        p.attributeValue("name") -> Option(p.attributeValue("value")).getOrElse(p.getText)
+      }.toMap
+      assert(outByName("oxf.fr.detail.pdf.header-footer.*.*") == globalJson)
+      assert(outByName("oxf.fr.detail.pdf.header-footer.acme.*") == appJson)
+      assert(outByName("oxf.fr.detail.pdf.header-footer.default.*.*") == """{"pages":{},"parameters":{}}""")
+    }
   }
 }

@@ -580,6 +580,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>Cabeçalho e rodapé PDF</label>
+            <hint />
+            <readonly-hint>A mostrar a configuração efetiva das propriedades. Selecione Personalizado para a substituir neste formulário.</readonly-hint>
+            <item id="default">Usar propriedade</item>
+            <item id="custom">Personalizado</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Cálculos em Modos de Apenas Leitura (Revisão, PDF)</label>
             <hint />

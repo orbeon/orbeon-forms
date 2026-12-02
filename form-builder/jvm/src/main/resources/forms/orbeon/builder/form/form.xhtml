@@ -1261,6 +1261,14 @@
                     </xf:action>
 
                     <xf:delete
+                        bind="pdf-header-footer-bind"/>
+                    <xf:insert
+                        if="exists(event('pdf-header-footer'))"
+                        context="bind('metadata-bind')"
+                        ref="*"
+                        origin="event('pdf-header-footer')"/>
+
+                    <xf:delete
                         bind="readonly-disable-calculate-bind"/>
                     <xf:insert
                         if="event('readonly-disable-calculate') = ('true', 'false')"

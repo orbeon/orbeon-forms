@@ -579,6 +579,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>PDF-topptekst og -bunntekst</label>
+            <hint />
+            <readonly-hint>Viser gjeldende konfigurasjon fra egenskaper. Velg Egendefinert for å overstyre for dette skjemaet.</readonly-hint>
+            <item id="default">Bruk egenskap</item>
+            <item id="custom">Egendefinert</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Beregninger i skrivebeskyttede moduser (gjennomgang, PDF)</label>
             <hint />

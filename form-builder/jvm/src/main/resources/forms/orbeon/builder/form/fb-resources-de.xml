@@ -591,6 +591,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>PDF-Kopf- und -Fußzeilen</label>
+            <hint />
+            <readonly-hint>Zeigt die effektive Konfiguration aus den Eigenschaften. Wählen Sie „Benutzerdefiniert“, um sie für dieses Formular zu überschreiben.</readonly-hint>
+            <item id="default">Eigenschaft verwenden</item>
+            <item id="custom">Benutzerdefiniert</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Berechnungen in schreibgeschützten Modi (Überprüfung, PDF)</label>
             <hint />

@@ -599,6 +599,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>PDF header and footer</label>
+            <hint />
+            <readonly-hint>Showing effective configuration from properties. Select Custom to override for this form.</readonly-hint>
+            <item id="default">Use property</item>
+            <item id="custom">Custom</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Calculations in Read-Only Modes (Review, PDF)</label>
             <hint />

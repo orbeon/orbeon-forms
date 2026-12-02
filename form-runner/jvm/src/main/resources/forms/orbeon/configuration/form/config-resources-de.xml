@@ -2226,10 +2226,10 @@
         <label>Schriftartenpfade für PDF-Vorlagen</label>
         <hint>Pfade zu benutzerdefinierten Schriftarten für PDF-Vorlagen &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>Standardkonfiguration für PDF-Kopf-/Fußzeilen (JSON)</label>
-        <hint>Standard-JSON-Konfiguration für PDF-Kopf- und -Fußzeilen &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>PDF-Kopf- und -Fußzeilen</label>
+        <hint>Konfiguration für PDF-Kopf- und -Fußzeilen &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>E-Mail-Transport</label>
         <hint>Mechanismus für den E-Mail-Versand &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

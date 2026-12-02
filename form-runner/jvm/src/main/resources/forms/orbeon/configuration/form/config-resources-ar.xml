@@ -2226,10 +2226,10 @@
         <label>مسارات خطوط قوالب PDF</label>
         <hint>مسارات الخطوط المخصصة لقوالب PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>التكوين الافتراضي لترويسة وتذييل PDF (JSON)</label>
-        <hint>تكوين JSON الافتراضي لترويسات وتذييلات صفحات PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>ترويسة وتذييل PDF</label>
+        <hint>تكوين ترويسات وتذييلات صفحات PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>نقل البريد الإلكتروني</label>
         <hint>آلية إرسال البريد الإلكتروني &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

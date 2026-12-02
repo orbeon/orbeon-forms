@@ -597,6 +597,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>En-tête et pied de page PDF</label>
+            <hint />
+            <readonly-hint>Affichage de la configuration effective issue des propriétés. Sélectionnez Personnalisé pour la surcharger sur ce formulaire.</readonly-hint>
+            <item id="default">Utiliser la propriété</item>
+            <item id="custom">Personnalisé</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Valeurs calculées dans les modes en lecture seule (visualisation, PDF)</label>
             <hint />

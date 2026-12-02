@@ -599,6 +599,13 @@
             <item id="a4">A4</item>
             <item id="legal">قانوني</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>ترويسة وتذييل PDF</label>
+            <hint />
+            <readonly-hint>يتم عرض التكوين الفعلي الموروث من الخصائص. اختر «مخصص» لتجاوزه لهذا النموذج.</readonly-hint>
+            <item id="default">استخدام الخاصية</item>
+            <item id="custom">مخصص</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>الحسابات في أوضاع القراءة فقط (المراجعة، PDF)</label>
             <hint />

@@ -1674,5 +1674,121 @@ class FormDefinitionValidatorTest
         case _                                                         => false
       })
     }
+
+    it("must validate `<pdf-header-footer>` parameters and cell visibility formulas in form metadata (#5660)") {
+      val validPdfForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xs="http://www.w3.org/2001/XMLSchema"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form><section-1><order-number/></section-1></form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="order-number-bind" name="order-number" ref="order-number"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                  <pdf-header-footer>
+                    <pages>
+                      <all>
+                        <header>
+                          <right visible="xxf:non-blank($order-number)">
+                            <value>Order {{$ord-num}} ({{$printed-on}})</value>
+                          </right>
+                        </header>
+                      </all>
+                    </pages>
+                    <parameters>
+                      <param name="ord-num" type="control-value" control-name="order-number"/>
+                      <param name="printed-on" type="formula" value="format-date(current-date(), '[Y]-[M01]-[D01]')"/>
+                    </parameters>
+                  </pdf-header-footer>
+                </metadata>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="12"><xf:input id="order-number-control" bind="order-number-bind"/></fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      assert(validateFormDefinition(validPdfForm).isEmpty)
+
+      val invalidPdfForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xs="http://www.w3.org/2001/XMLSchema"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form><section-1><order-number/></section-1></form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="order-number-bind" name="order-number" ref="order-number"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                  <pdf-header-footer>
+                    <pages>
+                      <all>
+                        <header>
+                          <right visible="1 + )">
+                            <value>Order</value>
+                          </right>
+                        </header>
+                      </all>
+                    </pages>
+                    <parameters>
+                      <param name="ord-num" type="control-value" control-name="nonexistent-control"/>
+                      <param name="bad-var" type="formula" value="concat('Ref: ', $missing-var)"/>
+                    </parameters>
+                  </pdf-header-footer>
+                </metadata>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="12"><xf:input id="order-number-control" bind="order-number-bind"/></fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val pdfIssues = validateFormDefinition(invalidPdfForm)
+      assert(pdfIssues.contains(UnresolvedControlReference(None, "pdf-header-footer:param:ord-num", "nonexistent-control")))
+      assert(pdfIssues.contains(UnresolvedVariableReference(None, "pdf-header-footer:param:bad-var/@value", "missing-var")))
+      assert(pdfIssues.exists {
+        case InvalidXPathExpression(None, "pdf-header-footer:all/header/right/@visible", _) => true
+        case _                                                                              => false
+      })
+    }
   }
 }

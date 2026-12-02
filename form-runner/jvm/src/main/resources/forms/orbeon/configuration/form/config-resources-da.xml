@@ -2226,10 +2226,10 @@
         <label>Skrifttypestier til PDF-skabeloner</label>
         <hint>Stier til brugerdefinerede skrifttyper til PDF-skabeloner &lt;code class="fr-config-prop-name"&gt;oxf.fr.pdf.template.font.paths&lt;/code&gt;</hint>
     </pdf-template-font-paths>
-    <pdf-header-footer-default>
-        <label>Standardkonfiguration for PDF-sidehoved/-sidefod (JSON)</label>
-        <hint>Standard-JSON-konfiguration for sidehoveder og sidefødder i PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.default.*.*&lt;/code&gt;</hint>
-    </pdf-header-footer-default>
+    <pdf-header-footer>
+        <label>PDF-sidehoved og -sidefod</label>
+        <hint>Konfiguration af sidehoveder og sidefødder i PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.pdf.header-footer.*.*&lt;/code&gt;</hint>
+    </pdf-header-footer>
     <email-transport>
         <label>E-mailtransport</label>
         <hint>Mekanisme til e-mailtransport &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.transport.*.*&lt;/code&gt;</hint>

@@ -600,6 +600,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>PDF-ylä- ja alatunniste</label>
+            <hint />
+            <readonly-hint>Näytetään ominaisuuksista peritty voimassa oleva määritys. Valitse Mukautettu ohittaaksesi sen tässä lomakkeessa.</readonly-hint>
+            <item id="default">Käytä ominaisuutta</item>
+            <item id="custom">Mukautettu</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Laskutoimitukset vain luku -tiloissa (Katselu, PDF)</label>
             <hint />

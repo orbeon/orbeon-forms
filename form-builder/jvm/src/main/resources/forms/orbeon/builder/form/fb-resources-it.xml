@@ -587,6 +587,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>Intestazione e piè di pagina PDF</label>
+            <hint />
+            <readonly-hint>Visualizzazione della configurazione effettiva dalle proprietà. Seleziona Personalizzato per sovrascriverla per questo modulo.</readonly-hint>
+            <item id="default">Usa proprietà</item>
+            <item id="custom">Personalizzato</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Calcoli in modalità sola lettura (Revisione, PDF)</label>
             <hint />

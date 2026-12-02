@@ -599,6 +599,13 @@
             <item id="a4">A4</item>
             <item id="legal">Legal</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>Nagłówek i stopka PDF</label>
+            <hint />
+            <readonly-hint>Wyświetlanie efektywnej konfiguracji z właściwości. Wybierz Niestandardowe, aby nadpisać ją dla tego formularza.</readonly-hint>
+            <item id="default">Użyj właściwości</item>
+            <item id="custom">Niestandardowe</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Obliczenia w trybach tylko do odczytu (Przegląd, PDF)</label>
             <hint />

@@ -5408,56 +5408,71 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="4" w="12" class="fr-config-has-override">
-                                                <fr:checkbox-input id="pdf-header-footer-default-override-control" ref="pdf-header-footer-default/@override" class="fr-config-override-checkbox">
+                                                <xf:var
+                                                    name="pdf-active-app"
+                                                    value="if ($is-global-scope) then '*' else string($active-override/@app)"/>
+                                                <xf:var
+                                                    name="pdf-active-form"
+                                                    value="if ($is-global-scope) then '*' else string($active-override/@form)"/>
+                                                <xf:var
+                                                    name="pdf-parent-scopes"
+                                                    value="
+                                                        if ($is-global-scope) then
+                                                            ()
+                                                        else
+                                                            (
+                                                                if ($pdf-active-app != '*' and $pdf-active-form != '*' and xxf:non-blank($active-scope-profiles)) then
+                                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $pdf-active-app and @form = $pdf-active-form and xxf:is-blank(@profiles)]
+                                                                else (),
+                                                                if ($pdf-active-app != '*' and $pdf-active-form != '*' and xxf:non-blank($active-scope-profiles)) then
+                                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $pdf-active-app and @form = '*' and @profiles = $active-scope-profiles]
+                                                                else (),
+                                                                if ($pdf-active-app != '*' and ($pdf-active-form != '*' or xxf:non-blank($active-scope-profiles))) then
+                                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $pdf-active-app and @form = '*' and xxf:is-blank(@profiles)]
+                                                                else (),
+                                                                if ($pdf-active-app = '*' and $pdf-active-form != '*' and xxf:non-blank($active-scope-profiles)) then
+                                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = '*' and @form = $pdf-active-form and xxf:is-blank(@profiles)]
+                                                                else (),
+                                                                if (($pdf-active-app != '*' or $pdf-active-form != '*') and xxf:non-blank($active-scope-profiles)) then
+                                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = '*' and @form = '*' and @profiles = $active-scope-profiles]
+                                                                else (),
+                                                                instance('fr-configuration-instance')
+                                                            )"/>
+                                                <xf:var
+                                                    name="pdf-parent-jsons"
+                                                    as="xs:string*"
+                                                    value="for $s in $pdf-parent-scopes return $s/curated/pdf/pdf-header-footer[string(@override) = 'true']/@value/string()[xxf:non-blank()]"/>
+                                                <xf:var
+                                                    name="inherited-pdf-header-footer-json"
+                                                    value="frf:resolveInheritedPdfHeaderFooterJson($pdf-active-app, $pdf-active-form, string($active-scope-profiles), $pdf-parent-jsons)"/>
+                                                <xf:var
+                                                    name="pdf-avail-langs"
+                                                    value="
+                                                        (
+                                                            $active-scope/curated/system/available-languages[string(@override) = 'true']/@value/string()[. != '*'][xxf:non-blank()],
+                                                            $pdf-parent-scopes/curated/system/available-languages[string(@override) = 'true']/@value/string()[. != '*'][xxf:non-blank()],
+                                                            instance('fr-configuration-instance')/curated/system/global-available-languages/@value/string()[xxf:non-blank()]
+                                                        )[1]"/>
+                                                <fr:checkbox-input id="pdf-header-footer-override-control" ref="pdf-header-footer/@override" class="fr-config-override-checkbox">
                                                     <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'true' and xxf:is-blank(../@value)">
+                                                        <xf:setvalue ref="../@value" value="'{&quot;pages&quot;: {}, &quot;parameters&quot;: {}}'"/>
+                                                    </xf:action>
                                                     <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <xh:span class="xforms-label fr-config-json-label">
-                                                    <xf:output ref="$form-resources/pdf-header-footer-default/label"/>
-                                                </xh:span>
-                                                <xh:div class="fr-config-json-overlay">
-                                                    <fr:code-mirror id="pdf-header-footer-default-value-control" ref="pdf-header-footer-default/@value" mediatype="application/json" class="fr-config-value-control fr-config-code-mirror">
-                                                        <xf:label ref="$form-resources/pdf-header-footer-default/label"/>
-                                                        <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-header-footer-default/hint else replace($form-resources/pdf-header-footer-default/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
-                                                        <xf:alert ref="$form-resources/alerts/pdf-header-footer-json"/>
-                                                    </fr:code-mirror>
-                                                    <xh:div class="fr-config-json-buttons">
-                                                        <xf:group ref=".[string(pdf-header-footer-default/@override) = 'true']">
-                                                            <xf:trigger appearance="minimal" id="pdf-header-footer-default-format-btn">
-                                                                <xf:label><xh:i class="fa fa-fw fa-align-left" aria-hidden="true"/></xf:label>
-                                                                <xf:hint ref="$form-resources/json-actions/format"/>
-                                                                <xf:action event="DOMActivate">
-                                                                    <xf:setvalue ref="pdf-header-footer-default/@value" value="frf:formatJson(string(.))"/>
-                                                                </xf:action>
-                                                            </xf:trigger>
-                                                        </xf:group>
-                                                        <xf:trigger appearance="minimal" id="pdf-header-footer-default-copy-btn">
-                                                            <xf:label><xh:i class="fa fa-fw fa-copy" aria-hidden="true"/></xf:label>
-                                                            <xf:hint ref="$form-resources/json-actions/copy"/>
-                                                            <xf:action event="DOMActivate" type="javascript">
-                                                                <xf:param name="text" value="string(pdf-header-footer-default/@value)"/>
-                                                                <xf:body>
-                                                                    const btn = (this instanceof Element &amp;&amp; this.querySelector('button')) || this;
-                                                                    if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
-                                                                        navigator.clipboard.writeText(text).then(() =&gt; {
-                                                                            if (btn &amp;&amp; btn.classList) {
-                                                                                btn.classList.add('fr-config-copy-success');
-                                                                                const icon = btn.querySelector('i');
-                                                                                if (icon) icon.className = 'fa fa-fw fa-check';
-                                                                                setTimeout(() =&gt; {
-                                                                                    btn.classList.remove('fr-config-copy-success');
-                                                                                    if (icon) icon.className = 'fa fa-fw fa-copy';
-                                                                                }, 1200);
-                                                                            }
-                                                                        });
-                                                                    }
-                                                                </xf:body>
-                                                            </xf:action>
-                                                        </xf:trigger>
-                                                    </xh:div>
-                                                </xh:div>
+                                                <fr:pdf-header-footer-editor
+                                                    id="pdf-header-footer-value-control"
+                                                    ref="pdf-header-footer/@value"
+                                                    inherited-value="{$inherited-pdf-header-footer-json}"
+                                                    languages="{$pdf-avail-langs}"
+                                                    show-json-tab="true"
+                                                    class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/pdf-header-footer/label"/>
+                                                    <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-header-footer/hint else replace($form-resources/pdf-header-footer/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/pdf-header-footer-json"/>
+                                                </fr:pdf-header-footer-editor>
                                             </fr:c>
                                         </fr:grid>
                                     </xh:div>

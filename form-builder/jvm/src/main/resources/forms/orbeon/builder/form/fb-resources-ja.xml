@@ -599,6 +599,13 @@
             <item id="a4">A4</item>
             <item id="legal">リーガル</item>
         </rendered-page-size>
+        <pdf-header-footer>
+            <label>PDFのヘッダーとフッター</label>
+            <hint />
+            <readonly-hint>プロパティから継承された有効な設定を表示しています。このフォームで上書きするには「カスタム」を選択してください。</readonly-hint>
+            <item id="default">プロパティを使う</item>
+            <item id="custom">カスタム</item>
+        </pdf-header-footer>
         <readonly-disable-calculate>
             <label>閲覧/PDF時の計算</label>
             <hint />

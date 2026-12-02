@@ -390,6 +390,10 @@
                 &.fr-process-can-move:hover .fr-process-grab {
                     opacity: 0.8;
                 }
+
+                &.fr-process-can-move .fr-process-grab:hover {
+                    opacity: 1;
+                }
             }
 
             // Control labels inside step rows are used only by error-summary, not shown inline
@@ -672,6 +676,7 @@
                 .fr-process-param-actions {
                     display: flex;
                     align-items: center;
+                    gap: 4px;
                     min-height: 30px;
                     white-space: nowrap;
                 }
@@ -689,12 +694,31 @@
                     line-height: 16px;
                     color: var(--orbeon-hint-color);
                     background-color: var(--orbeon-control-background-color);
+                    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
                 }
 
-                &.fr-process-avt-active .fr-process-avt-badge {
-                    color: var(--orbeon-accent-color);
-                    border-color: var(--orbeon-accent-color);
-                    background-color: color-mix(in oklab, var(--orbeon-accent-color) 10%, transparent);
+                @media (hover: hover) {
+                    &:not(.xforms-readonly) button.btn-link:hover .fr-process-avt-badge {
+                        color: var(--orbeon-base-color);
+                        border-color: var(--orbeon-focus-border-color);
+                        background-color: var(--orbeon-pill-muted-background-color);
+                    }
+                }
+
+                &.fr-process-avt-active {
+                    .fr-process-avt-badge {
+                        color: var(--orbeon-accent-color);
+                        border-color: var(--orbeon-accent-color);
+                        background-color: color-mix(in oklab, var(--orbeon-accent-color) 10%, transparent);
+                    }
+
+                    @media (hover: hover) {
+                        &:not(.xforms-readonly) button.btn-link:hover .fr-process-avt-badge {
+                            color: var(--orbeon-accent-color);
+                            border-color: var(--orbeon-accent-color);
+                            background-color: color-mix(in oklab, var(--orbeon-accent-color) 18%, transparent);
+                        }
+                    }
                 }
             }
 
@@ -728,7 +752,50 @@
             }
 
             .fr-process-btn {
-                padding: 2px 4px;
+                padding: 0;
+
+                button.btn-link {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-width: 24px;
+                    min-height: 24px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: calc(var(--orbeon-body-decorations-border-radius) - 2px);
+                    background-color: transparent;
+                    text-decoration: none;
+                    cursor: pointer;
+                    transition: background-color 120ms ease, color 120ms ease;
+
+                    @media (hover: hover) {
+                        &:hover {
+                            background-color: var(--orbeon-pill-muted-background-color);
+                            text-decoration: none;
+                        }
+                    }
+                }
+
+                &:has(.fr-process-btn-badge, .fr-process-avt-badge) button.btn-link {
+                    min-width: auto;
+                    min-height: auto;
+
+                    @media (hover: hover) {
+                        &:hover {
+                            background-color: transparent;
+                        }
+                    }
+                }
+
+                &.xforms-readonly button.btn-link {
+                    cursor: default;
+
+                    @media (hover: hover) {
+                        &:hover {
+                            background-color: transparent;
+                        }
+                    }
+                }
 
                 i {
                     font-size: 14px;
@@ -746,12 +813,30 @@
                     color: var(--orbeon-base-color);
                     background-color: var(--orbeon-control-background-color);
                     white-space: nowrap;
+                    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
                 }
 
-                &.fr-process-btn-active .fr-process-btn-badge {
-                    color: var(--orbeon-accent-color);
-                    border-color: var(--orbeon-accent-color);
-                    background-color: color-mix(in oklab, var(--orbeon-accent-color) 10%, transparent);
+                @media (hover: hover) {
+                    &:not(.xforms-readonly) button.btn-link:hover .fr-process-btn-badge {
+                        border-color: var(--orbeon-focus-border-color);
+                        background-color: var(--orbeon-pill-muted-background-color);
+                    }
+                }
+
+                &.fr-process-btn-active {
+                    .fr-process-btn-badge {
+                        color: var(--orbeon-accent-color);
+                        border-color: var(--orbeon-accent-color);
+                        background-color: color-mix(in oklab, var(--orbeon-accent-color) 10%, transparent);
+                    }
+
+                    @media (hover: hover) {
+                        &:not(.xforms-readonly) button.btn-link:hover .fr-process-btn-badge {
+                            color: var(--orbeon-accent-color);
+                            border-color: var(--orbeon-accent-color);
+                            background-color: color-mix(in oklab, var(--orbeon-accent-color) 18%, transparent);
+                        }
+                    }
                 }
             }
         }

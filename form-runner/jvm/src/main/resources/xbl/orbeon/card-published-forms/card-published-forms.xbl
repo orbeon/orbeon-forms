@@ -265,6 +265,9 @@
                         xxf:r('landing.buttons.sort-by-last-modified', '|fr-fr-resources|')
                     else
                         xxf:r('landing.buttons.sort-by-title', '|fr-fr-resources|')"/>
+            <xf:var
+                name="published-forms-label"
+                value="xxf:r('landing.titles.published-forms', '|fr-fr-resources|')"/>
 
             <xf:var
                 name="show-empty-cta"
@@ -340,6 +343,13 @@
                             <xf:send submission="fr-read-demo-forms-submission"/>
                         </xf:action>
                     </xf:trigger>
+                    <xh:a
+                        href="{$show-more-href}"
+                        title="{$published-forms-label}"
+                        aria-label="{$published-forms-label}"
+                        class="fr-card-action-btn">
+                        <xh:i class="fa fa-list" aria-hidden="true"/>
+                    </xh:a>
                 </fr:card-actions>
 
                 <fr:card-body>

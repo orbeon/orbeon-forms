@@ -233,10 +233,10 @@
                 min-width: 296px;
                 max-width: 360px;
                 flex-shrink: 0;
-                background-color: var(--orbeon-tab-bar-background-color);
-                border: 1px solid var(--orbeon-tab-border-color);
-                border-radius: 8px;
-                padding: 8px;
+                background-color: var(--orbeon-toc-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                padding: 6px;
                 box-sizing: border-box;
             }
             .orbeon .fr-config-scope-sidebar-header {
@@ -244,12 +244,12 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 8px;
-                padding: 4px 4px 8px 8px;
+                padding: 4px 4px 8px 10px;
                 margin-bottom: 6px;
-                border-bottom: 1px solid var(--orbeon-tab-border-color);
+                border-bottom: 1px solid var(--orbeon-base-border-color);
             }
             .orbeon .fr-config-scope-sidebar-title {
-                font-size: 12px;
+                font-size: 0.85em;
                 font-weight: 600;
                 text-transform: uppercase;
                 letter-spacing: 0.04em;
@@ -260,17 +260,18 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 4px;
-                font-size: 12px;
+                font-size: 0.85em;
                 font-weight: 600;
                 padding: 3px 8px;
-                border-radius: 5px;
+                border-radius: var(--orbeon-control-border-radius);
                 text-decoration: none !important;
                 color: var(--orbeon-base-color);
-                background-color: var(--orbeon-tab-background-color);
-                border: 1px solid var(--orbeon-tab-border-color);
+                background-color: var(--orbeon-control-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
             }
             .orbeon .fr-config-add-scope-btn button.btn:hover,
             .orbeon .fr-config-add-scope-btn a:hover {
+                background-color: var(--orbeon-toc-hover-background-color);
                 border-color: var(--orbeon-accent-color);
                 color: var(--orbeon-accent-color);
             }
@@ -284,20 +285,26 @@
                 display: flex;
                 align-items: center;
                 gap: 4px;
-                min-height: 34px;
-                padding-inline-end: 6px;
-                border-radius: 6px;
-                border: 1px solid transparent;
+                padding-inline-end: 10px;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                border: none;
                 box-sizing: border-box;
+                transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                            color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+            }
+            .orbeon .fr-config-scope-row:has(.fr-config-scope-select :focus-visible) {
+                outline: var(--orbeon-button-focus-outline);
+                outline-offset: var(--orbeon-button-focus-outline-offset);
             }
             .orbeon .fr-config-scope-row:hover {
-                background-color: var(--orbeon-control-read-only-background-color);
+                background-color: var(--orbeon-toc-hover-background-color);
             }
-            .orbeon .fr-config-scope-row.fr-config-scope-active {
-                background-color: var(--orbeon-tab-background-color);
-                border-color: var(--orbeon-tab-border-color);
+            .orbeon .fr-config-scope-row.fr-config-scope-active,
+            .orbeon .fr-config-scope-row.fr-config-scope-active:hover {
+                background-color: var(--orbeon-toc-selected-background-color);
+                box-shadow: inset 0 0 0 1px var(--orbeon-toc-selected-border-color);
             }
-            /* Tree Connector Lines (Level 1 = App / Global-Profile, Level 2 = App-Profile / Form, Level 3 = Form-Profile) */
+            /* Vertical Guide Rails (Level 1 = App / Global-Profile, Level 2 = App-Profile / Form, Level 3 = Form-Profile), matching Wizard TOC */
             .orbeon .fr-config-scope-row.fr-config-scope-level-1 {
                 margin-left: 18px;
             }
@@ -312,48 +319,37 @@
             .orbeon .fr-config-scope-row.fr-config-scope-level-3::before {
                 content: "";
                 position: absolute;
-                left: -9px;
-                top: -4px;
-                bottom: -4px;
-                border-left: 1px solid var(--orbeon-base-border-color);
+                left: -8px;
+                top: 0;
+                bottom: -2px;
+                border-left: 1px solid var(--orbeon-toc-guide-color);
                 pointer-events: none;
             }
             .orbeon .fr-config-scope-row.fr-config-scope-last-sibling::before {
-                bottom: 50%;
-            }
-            .orbeon .fr-config-scope-row.fr-config-scope-level-1::after,
-            .orbeon .fr-config-scope-row.fr-config-scope-level-2::after,
-            .orbeon .fr-config-scope-row.fr-config-scope-level-3::after {
-                content: "";
-                position: absolute;
-                left: -9px;
-                top: 50%;
-                width: 8px;
-                border-top: 1px solid var(--orbeon-base-border-color);
-                pointer-events: none;
+                bottom: 0;
             }
             .orbeon .fr-config-scope-row.fr-config-scope-level-2.fr-config-scope-more-d1 &gt; .fr-config-scope-guide-d1 {
                 position: absolute;
-                left: -27px;
-                top: -4px;
-                bottom: -4px;
-                border-left: 1px solid var(--orbeon-base-border-color);
+                left: -26px;
+                top: 0;
+                bottom: -2px;
+                border-left: 1px solid var(--orbeon-toc-guide-color);
                 pointer-events: none;
             }
             .orbeon .fr-config-scope-row.fr-config-scope-level-3.fr-config-scope-more-d1 &gt; .fr-config-scope-guide-d1 {
                 position: absolute;
-                left: -45px;
-                top: -4px;
-                bottom: -4px;
-                border-left: 1px solid var(--orbeon-base-border-color);
+                left: -44px;
+                top: 0;
+                bottom: -2px;
+                border-left: 1px solid var(--orbeon-toc-guide-color);
                 pointer-events: none;
             }
             .orbeon .fr-config-scope-row.fr-config-scope-level-3.fr-config-scope-more-d2 &gt; .fr-config-scope-guide-d2 {
                 position: absolute;
-                left: -27px;
-                top: -4px;
-                bottom: -4px;
-                border-left: 1px solid var(--orbeon-base-border-color);
+                left: -26px;
+                top: 0;
+                bottom: -2px;
+                border-left: 1px solid var(--orbeon-toc-guide-color);
                 pointer-events: none;
             }
             .orbeon .fr-config-scope-select {
@@ -368,13 +364,22 @@
                 gap: 6px;
                 width: 100%;
                 min-width: 0;
-                padding: 5px 6px;
+                padding: 7px 6px 7px 10px;
+                line-height: 1.4;
                 box-sizing: border-box;
+                border: none;
+                background-color: transparent;
                 text-align: left;
                 text-decoration: none !important;
-                color: var(--orbeon-tab-inactive-color);
-                font-size: 13px;
-                font-weight: 500;
+                text-shadow: none;
+                color: var(--orbeon-toc-color);
+                font-weight: 400;
+                transition: color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+            }
+            .orbeon .fr-config-scope-select a:focus,
+            .orbeon .fr-config-scope-select button.btn-link:focus {
+                box-shadow: none;
+                outline: none;
             }
             .orbeon .fr-config-scope-select a::after,
             .orbeon .fr-config-scope-select button.btn-link::after {
@@ -383,22 +388,33 @@
                 inset: 0;
                 z-index: 0;
             }
-            .orbeon .fr-config-scope-row:hover .fr-config-scope-select a,
-            .orbeon .fr-config-scope-row:hover .fr-config-scope-select button.btn-link {
-                color: var(--orbeon-tab-inactive-hover-color);
+            .orbeon .fr-config-scope-row.fr-config-scope-level-1 .fr-config-scope-select a,
+            .orbeon .fr-config-scope-row.fr-config-scope-level-1 .fr-config-scope-select button.btn-link,
+            .orbeon .fr-config-scope-row.fr-config-scope-level-2 .fr-config-scope-select a,
+            .orbeon .fr-config-scope-row.fr-config-scope-level-2 .fr-config-scope-select button.btn-link,
+            .orbeon .fr-config-scope-row.fr-config-scope-level-3 .fr-config-scope-select a,
+            .orbeon .fr-config-scope-row.fr-config-scope-level-3 .fr-config-scope-select button.btn-link {
+                font-size: 0.93em;
+                line-height: 1.35;
+                padding: 5px 6px 5px 10px;
+                color: var(--orbeon-toc-subsection-color);
             }
-            .orbeon .fr-config-scope-row.fr-config-scope-active .fr-config-scope-select a,
-            .orbeon .fr-config-scope-row.fr-config-scope-active .fr-config-scope-select button.btn-link {
-                color: var(--orbeon-base-color);
+            .orbeon .fr-config-scope-row:not(.fr-config-scope-active):hover .fr-config-scope-select a,
+            .orbeon .fr-config-scope-row:not(.fr-config-scope-active):hover .fr-config-scope-select button.btn-link {
+                color: var(--orbeon-toc-hover-color);
+            }
+            .orbeon .fr-config-scope-tree .fr-config-scope-row.fr-config-scope-active .fr-config-scope-select a,
+            .orbeon .fr-config-scope-tree .fr-config-scope-row.fr-config-scope-active .fr-config-scope-select button.btn-link {
+                color: var(--orbeon-toc-selected-color);
                 font-weight: 600;
             }
             .orbeon .fr-config-scope-icon {
                 flex-shrink: 0;
                 opacity: 0.75;
-                font-size: 12px;
+                font-size: 0.9em;
             }
-            .orbeon .fr-config-scope-row.fr-config-scope-active .fr-config-scope-icon {
-                color: var(--orbeon-accent-color);
+            .orbeon .fr-config-scope-tree .fr-config-scope-row.fr-config-scope-active .fr-config-scope-icon {
+                color: var(--orbeon-toc-selected-color);
                 opacity: 1;
             }
             .orbeon .fr-config-scope-name {
@@ -423,6 +439,9 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
                 flex-shrink: 0;
+            }
+            .orbeon .fr-config-scope-row.fr-config-scope-active .fr-config-profile-badge {
+                background-color: var(--orbeon-toc-background-color);
             }
             .orbeon .fr-config-scope-badges {
                 margin-inline-start: auto;
@@ -477,16 +496,22 @@
                 text-decoration: none !important;
                 font-size: 11px;
             }
+            .orbeon .fr-config-scope-row.fr-config-scope-active .fr-config-scope-icon-btn a,
+            .orbeon .fr-config-scope-row.fr-config-scope-active .fr-config-scope-icon-btn button.btn-link {
+                color: var(--orbeon-toc-selected-color);
+                opacity: 0.75;
+            }
             .orbeon .fr-config-scope-icon-btn a:hover,
             .orbeon .fr-config-scope-icon-btn button.btn-link:hover {
-                color: var(--orbeon-base-color);
-                background-color: var(--orbeon-control-read-only-background-color);
+                color: var(--orbeon-toc-hover-color);
+                background-color: var(--orbeon-toc-hover-background-color);
+                opacity: 1;
             }
             .orbeon .fr-config-scope-remove-btn a:hover,
             .orbeon .fr-config-scope-remove-btn button.btn-link:hover {
                 color: var(--orbeon-error-color);
             }
-            /* Vertical Category Tabs */
+            /* Vertical Category Tabs (styled consistently with Wizard TOC) */
             .orbeon .fr-config-category-tabs {
                 flex: 1;
                 min-width: 0;
@@ -503,6 +528,11 @@
                 max-width: 360px;
                 flex-shrink: 0;
                 margin-right: 0;
+                padding: 6px;
+                gap: 2px;
+                background-color: var(--orbeon-toc-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                border-radius: var(--orbeon-body-decorations-border-radius);
                 box-sizing: border-box;
             }
             @media (max-width: 992px) {
@@ -526,11 +556,37 @@
                     max-width: none;
                 }
             }
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li &gt; a {
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li &gt; a {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding: 8px 12px;
+                padding: 7px 10px;
+                line-height: 1.4;
+                font-weight: 400;
+                border: none;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                color: var(--orbeon-toc-color);
+                background-color: transparent;
+                box-shadow: none;
+                transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                            color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:not(.active) &gt; a {
+                color: var(--orbeon-toc-color);
+                background-color: transparent;
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:not(.active) &gt; a:hover {
+                color: var(--orbeon-toc-hover-color);
+                background-color: var(--orbeon-toc-hover-background-color);
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(7):not(.active):has(~ li:nth-child(-n+14).active) &gt; a {
+                color: var(--orbeon-toc-active-parent-color);
+                background-color: var(--orbeon-toc-active-parent-background-color);
+                font-weight: 600;
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(7):not(.active):has(~ li:nth-child(-n+14).active) &gt; a:hover {
+                color: var(--orbeon-toc-active-parent-color);
+                background-color: var(--orbeon-toc-hover-background-color);
             }
             .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li &gt; a &gt; .xforms-output {
                 display: block;
@@ -556,51 +612,49 @@
                 display: block;
                 height: 1px;
                 margin: 5px 10px;
-                background-color: var(--orbeon-base-border-color);
+                background-color: var(--orbeon-toc-guide-color);
             }
-            /* Sub-categories nested under Detail Page (Buttons = 8, Wizard = 9, Formulas = 10, Processes = 11, Lease = 12, Attachments = 13, Control Settings = 14), matching Scopes tree guides */
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(8),
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(9),
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(10),
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(11),
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(12),
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(13),
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(14) {
+            /* Sub-categories nested under Detail Page (Buttons = 8, Wizard = 9, Formulas = 10, Processes = 11, Lease = 12, Attachments = 13, Control Settings = 14), matching Wizard TOC */
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(n+8):nth-child(-n+14) {
                 position: relative;
                 margin-left: 18px;
             }
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(8)::before,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(9)::before,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(10)::before,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(11)::before,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(12)::before,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(13)::before,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(14)::before {
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(8) {
+                margin-top: 2px;
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(14) {
+                margin-bottom: 4px;
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(n+8):nth-child(-n+14)::before {
                 content: "";
                 position: absolute;
-                left: -9px;
-                top: -4px;
-                bottom: -4px;
-                border-left: 1px solid var(--orbeon-base-border-color);
+                left: -8px;
+                top: 0;
+                bottom: -2px;
+                border-left: 1px solid var(--orbeon-toc-guide-color);
                 pointer-events: none;
             }
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(14)::before {
-                bottom: 50%;
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(14)::before {
+                bottom: 0;
             }
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(8)::after,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(9)::after,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(10)::after,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(11)::after,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(12)::after,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(13)::after,
-            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(14)::after {
-                content: "";
-                position: absolute;
-                left: -9px;
-                top: 50%;
-                width: 8px;
-                border-top: 1px solid var(--orbeon-base-border-color);
-                pointer-events: none;
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(n+8):nth-child(-n+14) &gt; a {
+                font-size: 0.93em;
+                line-height: 1.35;
+                padding: 5px 10px;
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(n+8):nth-child(-n+14):not(.active) &gt; a {
+                color: var(--orbeon-toc-subsection-color);
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(n+8):nth-child(-n+14):not(.active) &gt; a:hover {
+                color: var(--orbeon-toc-hover-color);
+                background-color: var(--orbeon-toc-hover-background-color);
+            }
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li.active &gt; a,
+            .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs &gt; li.active &gt; a:hover {
+                color: var(--orbeon-toc-selected-color);
+                background-color: var(--orbeon-toc-selected-background-color);
+                box-shadow: inset 0 0 0 1px var(--orbeon-toc-selected-border-color);
+                font-weight: 600;
             }
             .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .tab-content {
                 flex: 1;

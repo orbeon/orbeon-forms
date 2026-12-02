@@ -1160,6 +1160,18 @@
       background-color: transparent;
     }
 
+    // Show the focus ring only on keyboard navigation, not mouse clicks (beats `.xforms-trigger button:not(.btn):focus`)
+    span.xforms-trigger .btn-link {
+      &:focus {
+        outline: none;
+        box-shadow: none;
+      }
+
+      &:focus-visible {
+        .focusDecorations();
+      }
+    }
+
     .disabled > span {
       &, & > button {
         background-color: transparent;

@@ -39,6 +39,15 @@
                     border-bottom: var(--orbeon-repeater-iteration-border-bottom);
                 }
             }
+
+            // No separator after the last iteration when printing
+            @media print {
+                .fr-repeat-container:not(.fr-repeater-paging) {
+                    .fr-repeater-repeat-iteration:not(:has(~ .fr-repeater-repeat-iteration)) {
+                        border-bottom: none;
+                    }
+                }
+            }
         }
 
         .fr-repeater-repeat-iteration {

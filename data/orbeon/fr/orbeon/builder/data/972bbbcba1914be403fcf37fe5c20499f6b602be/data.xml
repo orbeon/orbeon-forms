@@ -1,0 +1,119 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xxi="http://orbeon.org/oxf/xml/xinclude" xmlns:xxf="http://orbeon.org/oxf/xml/xforms" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:math="http://www.w3.org/2005/xpath-functions/math" xmlns:exf="http://www.exforms.org/exf/1-0" xmlns:fr="http://orbeon.org/oxf/xml/form-runner" xmlns:saxon="http://saxon.sf.net/" xmlns:sql="http://orbeon.org/oxf/xml/sql" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+
+            <!-- Main instance -->
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <grid-1><overall-satisfaction></overall-satisfaction><ease-of-use></ease-of-use><responsiveness></responsiveness><information-quality></information-quality><recommend></recommend><comments></comments></grid-1>
+
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <!-- Bindings -->
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1"><xf:bind id="overall-satisfaction-bind" ref="overall-satisfaction" name="overall-satisfaction" type="fr:scale" required="true()"></xf:bind><xf:bind id="ease-of-use-bind" ref="ease-of-use" name="ease-of-use" type="fr:scale" required="true()"></xf:bind><xf:bind id="responsiveness-bind" ref="responsiveness" name="responsiveness" type="fr:scale" required="true()"></xf:bind><xf:bind id="information-quality-bind" ref="information-quality" name="information-quality" type="fr:scale" required="true()"></xf:bind><xf:bind id="recommend-bind" ref="recommend" name="recommend" type="fr:scale" required="true()"></xf:bind><xf:bind id="comments-bind" ref="comments" name="comments"></xf:bind></xf:bind>
+
+                </xf:bind>
+            </xf:bind>
+
+            <!-- Metadata -->
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon</application-name>
+                    <form-name>survey</form-name>
+                    <title xml:lang="en">Customer Satisfaction Survey</title>
+                    <description xml:lang="en">A demonstration survey featuring left-aligned labels in dedicated grid cells alongside Scale rating controls.</description>
+                    
+                    <library-versions>
+                        <_>1</_><orbeon>2</orbeon>
+                    </library-versions>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                <thumbnail filename="survey.webp" mediatype="image/webp" size="23402">/fr/service/persistence/crud/orbeon/builder/data/972bbbcba1914be403fcf37fe5c20499f6b602be/e3a697851a102b3862f3b646114ecefeb315a1bd.bin</thumbnail><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata>
+            </xf:instance>
+
+            <!-- Attachments -->
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments></attachments>
+            </xf:instance>
+
+            <!-- All form resources -->
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en"><overall-satisfaction><label>Overall, how satisfied are you with our customer service?</label><hint></hint><item>
+        <label>1</label>
+        
+        <value>1</value>
+      </item><item>
+        <label>2</label>
+        
+        <value>2</value>
+      </item><item>
+        <label>3</label>
+        
+        <value>3</value>
+      </item><item>
+        <label>4</label>
+        
+        <value>4</value>
+      </item><item>
+        <label>5</label>
+        
+        <value>5</value>
+      </item></overall-satisfaction><ease-of-use><label>Ease of navigating and finding what you need</label><hint></hint></ease-of-use><responsiveness><label>Speed and responsiveness of support</label><hint></hint></responsiveness><information-quality><label>Quality and clarity of information provided</label><hint></hint></information-quality><recommend><label>Likelihood of recommending our service to a colleague</label><hint></hint></recommend><comments><label>Additional comments or suggestions</label><hint>Please share any specific thoughts, experiences, or suggestions for improvement.</hint></comments>
+                        <section-1><label>Service Evaluation</label>
+                            
+                        </section-1>
+
+                    </resource>
+                </resources>
+            </xf:instance>
+
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section collapsible="false" id="section-1-section" bind="section-1-bind"><xf:label ref="$form-resources/section-1/label"></xf:label>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="overall-satisfaction-label" for="overall-satisfaction-control" ref="$form-resources/overall-satisfaction/label"></label></fr:c><fr:c x="6" y="1" w="7" h="1"><fr:scale id="overall-satisfaction-control" bind="overall-satisfaction-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        
+                        <xf:hint ref="$form-resources/overall-satisfaction/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:scale></fr:c><fr:c x="1" y="2" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="ease-of-use-label" for="ease-of-use-control" ref="$form-resources/ease-of-use/label"></label></fr:c><fr:c x="6" y="2" w="7" h="1"><fr:scale id="ease-of-use-control" bind="ease-of-use-bind">
+                        
+                        <xf:hint ref="$form-resources/ease-of-use/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:scale></fr:c><fr:c x="1" y="3" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="responsiveness-label" for="responsiveness-control" ref="$form-resources/responsiveness/label"></label></fr:c><fr:c x="6" y="3" w="7" h="1"><fr:scale id="responsiveness-control" bind="responsiveness-bind">
+                        
+                        <xf:hint ref="$form-resources/responsiveness/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:scale></fr:c><fr:c x="1" y="4" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="information-quality-label" for="information-quality-control" ref="$form-resources/information-quality/label"></label></fr:c><fr:c x="6" y="4" w="7" h="1"><fr:scale id="information-quality-control" bind="information-quality-bind">
+                        
+                        <xf:hint ref="$form-resources/information-quality/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:scale></fr:c><fr:c x="1" y="5" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="recommend-label" for="recommend-control" ref="$form-resources/recommend/label"></label></fr:c><fr:c x="6" y="5" w="7" h="1"><fr:scale id="recommend-control" bind="recommend-bind">
+                        
+                        <xf:hint ref="$form-resources/recommend/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:scale></fr:c><fr:c x="1" y="6" w="5" h="2"><label xmlns="http://www.w3.org/2002/xforms" id="comments-label" for="comments-control" ref="$form-resources/comments/label"></label></fr:c><fr:c x="6" y="6" w="7" h="2"><xf:textarea id="comments-control" appearance="xxf:autosize" bind="comments-bind">
+                        
+                        <xf:hint ref="$form-resources/comments/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:textarea></fr:c>
+                        
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

@@ -14,6 +14,21 @@
 // These pages are static XHTML in the core layer and do not load Form Runner themes, so they
 // define their own local custom properties aligned with the 2026 visual palette.
 
+.status-page-dark-vars() {
+    --status-page-bg            : oklch(21% 0.009 260);
+    --status-page-surface       : oklch(28% 0.009 260);
+    --status-page-border        : oklch(38% 0.009 260);
+    --status-page-title         : oklch(96% 0.0046 260);
+    --status-page-text          : oklch(76% 0.007 260);
+    --status-page-badge-bg      : oklch(34% 0.04 262);
+    --status-page-badge-text    : oklch(84% 0.09 262);
+    --status-page-accent        : oklch(50% 0.17 262);
+    --status-page-accent-hover  : oklch(56% 0.17 262);
+    --status-page-button-text   : #ffffff;
+    --status-page-focus-ring    : oklch(68% 0.15 262 / 45%);
+    --status-page-shadow        : 0 10px 28px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
 .orbeon-status-page-body,
 .orbeon-status-page {
     --status-page-bg            : #fafcff;
@@ -33,26 +48,20 @@
     -webkit-font-smoothing: antialiased;
 }
 
+.orbeon-status-page-body[data-orbeon-color-scheme="dark"],
+.orbeon-status-page[data-orbeon-color-scheme="dark"] {
+    .status-page-dark-vars();
+}
+
 @media (prefers-color-scheme: dark) {
-    .orbeon-status-page-body,
-    .orbeon-status-page {
-        --status-page-bg            : oklch(21% 0.009 260);
-        --status-page-surface       : oklch(28% 0.009 260);
-        --status-page-border        : oklch(38% 0.009 260);
-        --status-page-title         : oklch(96% 0.0046 260);
-        --status-page-text          : oklch(76% 0.007 260);
-        --status-page-badge-bg      : oklch(34% 0.04 262);
-        --status-page-badge-text    : oklch(84% 0.09 262);
-        --status-page-accent        : oklch(50% 0.17 262);
-        --status-page-accent-hover  : oklch(56% 0.17 262);
-        --status-page-button-text   : #ffffff;
-        --status-page-focus-ring    : oklch(68% 0.15 262 / 45%);
-        --status-page-shadow        : 0 10px 28px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+    .orbeon-status-page-body[data-orbeon-color-scheme="system"],
+    .orbeon-status-page[data-orbeon-color-scheme="system"] {
+        .status-page-dark-vars();
     }
 }
 
 body.orbeon-status-page-body {
-    color-scheme: light dark;
+    color-scheme: light;
     margin: 0;
     min-height: 100vh;
     min-height: 100svh;
@@ -63,6 +72,14 @@ body.orbeon-status-page-body {
     color: var(--status-page-text);
     font-size: 14px;
     line-height: 1.5;
+
+    &[data-orbeon-color-scheme="dark"] {
+        color-scheme: dark;
+    }
+
+    &[data-orbeon-color-scheme="system"] {
+        color-scheme: light dark;
+    }
 }
 
 .orbeon-status-page {
@@ -91,9 +108,11 @@ body.orbeon-status-page-body {
 
     .orbeon-status-logo {
         display: block;
-        width: 44px;
-        height: 44px;
-        margin: 0 auto 20px;
+        width: auto;
+        height: auto;
+        max-width: 220px;
+        max-height: 40px;
+        margin: 0 auto 24px;
     }
 
     .orbeon-status-code {

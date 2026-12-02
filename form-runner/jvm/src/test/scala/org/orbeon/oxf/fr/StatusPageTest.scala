@@ -16,6 +16,8 @@ package org.orbeon.oxf.fr
 import org.apache.commons.io.IOUtils
 import org.orbeon.connection.BufferedContent
 import org.orbeon.io.CharsetNames
+import org.orbeon.oxf.externalcontext.ExternalContext.Session
+import org.orbeon.oxf.externalcontext.SimpleSession
 import org.orbeon.oxf.http.{HttpMethod, StatusCode}
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
 import org.scalatest.funspec.AnyFunSpecLike
@@ -26,16 +28,21 @@ class StatusPageTest
      with ResourceManagerSupport
      with AnyFunSpecLike {
 
-  private def get(url: String): (Int, String) = {
-    val (_, response, _, _) =
+  private def get(
+    url            : String,
+    headers        : Map[String, List[String]] = Map.empty,
+    providedSession: Option[Session]           = None
+  ): (Int, String, Option[Session]) = {
+    val (_, response, sessionOpt, _) =
       TestHttpClient.connect(
-        url     = url,
-        method  = HttpMethod.GET,
-        headers = Map.empty,
-        content = None
+        url             = url,
+        method          = HttpMethod.GET,
+        headers         = headers,
+        content         = None,
+        providedSession = providedSession
       )
     val body = new String(BufferedContent(response.content)(IOUtils.toByteArray).body, CharsetNames.Utf8)
-    (response.statusCode, body)
+    (response.statusCode, body, sessionOpt)
   }
 
   private val H1Regex = "<h1\\b".r
@@ -51,14 +58,16 @@ class StatusPageTest
     )
 
     for ((path, expectedStatus, expectedCode, expectedTitle) <- standaloneCases) {
-      it(s"must return $expectedStatus with a single styled heading for `$path`") {
-        val (status, body) = get(path)
+      it(s"must return $expectedStatus with a single styled heading, default light scheme, and configured logo for `$path`") {
+        val (status, body, _) = get(path)
 
         assert(status == expectedStatus)
         assert(H1Regex.findAllMatchIn(body).size == 1)
         assert(body.contains(expectedTitle))
         assert(body.contains(s">$expectedCode<"))
         assert(body.contains("/config/theme/status-page.css"))
+        assert(body.contains("/apps/fr/style/orbeon-logo.svg"))
+        assert(body.contains("""data-orbeon-color-scheme="light""""))
         assert(! body.contains("navbar-inverse"))
         assert(! body.contains("/config/theme/examples.css"))
       }
@@ -72,7 +81,7 @@ class StatusPageTest
 
     for ((path, expectedStatus, expectedCode, expectedTitle) <- embeddableCases) {
       it(s"must return $expectedStatus embeddable fragment with a single heading for `$path`") {
-        val (status, body) = get(path)
+        val (status, body, _) = get(path)
 
         assert(status == expectedStatus)
         assert(! body.toLowerCase.contains("<!doctype"))
@@ -81,8 +90,56 @@ class StatusPageTest
         assert(body.contains(expectedTitle))
         assert(body.contains(s">$expectedCode<"))
         assert(body.contains("/config/theme/status-page.css"))
+        assert(body.contains("/apps/fr/style/orbeon-logo.svg"))
+        assert(body.contains("""data-orbeon-color-scheme="light""""))
         assert(! body.contains("navbar-inverse"))
         assert(! body.contains("/config/theme/examples.css"))
+      }
+    }
+
+    describe("color scheme resolution (light / dark / system)") {
+
+      for (scheme <- List("light", "dark", "system")) {
+        it(s"must pick up `$scheme` from `fr-color-scheme` query parameter") {
+          val (status, body, _) = get(s"/not-found?fr-color-scheme=$scheme")
+          assert(status == StatusCode.NotFound)
+          assert(body.contains(s"""data-orbeon-color-scheme="$scheme""""))
+        }
+      }
+
+      it("must fall back to `light` for invalid `fr-color-scheme` parameter") {
+        val (status, body, _) = get("/not-found?fr-color-scheme=invalid")
+        assert(status == StatusCode.NotFound)
+        assert(body.contains("""data-orbeon-color-scheme="light""""))
+      }
+
+      it("must pick up scheme from `orbeon-color-scheme` cookie header") {
+        val (status, body, _) = get("/not-found", headers = Map("Cookie" -> List("orbeon-color-scheme=dark")))
+        assert(status == StatusCode.NotFound)
+        assert(body.contains("""data-orbeon-color-scheme="dark""""))
+      }
+
+      it("must prefer `fr-color-scheme` query parameter over cookie") {
+        val (status, body, _) = get(
+          "/not-found?fr-color-scheme=system",
+          headers = Map("Cookie" -> List("orbeon-color-scheme=dark"))
+        )
+        assert(status == StatusCode.NotFound)
+        assert(body.contains("""data-orbeon-color-scheme="system""""))
+      }
+
+      it("must pick up scheme from existing session attribute") {
+        val session = new SimpleSession("test-status-page-session")
+        session.setAttribute(FormRunner.ColorSchemeCookieName, "dark")
+        val (status, body, _) = get("/unauthorized", providedSession = Some(session))
+        assert(status == StatusCode.Forbidden)
+        assert(body.contains("""data-orbeon-color-scheme="dark""""))
+      }
+
+      it("must propagate color scheme in embeddable mode") {
+        val (status, body, _) = get("/not-found?orbeon-embeddable=true&fr-color-scheme=dark")
+        assert(status == StatusCode.NotFound)
+        assert(body.contains("""data-orbeon-color-scheme="dark""""))
       }
     }
   }

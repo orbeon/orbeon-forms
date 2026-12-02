@@ -728,43 +728,44 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
   val ColorSchemeParamName  = "fr-color-scheme"
   val AllowedColorSchemes   = Set("light", "dark", "system")
 
+  private def parseColorSchemeCookie(cookieHeader: String): Option[String] =
+    cookieHeader.splitTo[List](";")
+      .flatMap(_.trimAllToOpt)
+      .find(_.startsWith(ColorSchemeCookieName + "="))
+      .map(_.substring(ColorSchemeCookieName.length + 1).trimAllToEmpty)
+      .filter(AllowedColorSchemes)
+
+  private def colorSchemeFromIncomingCookies(req: ExternalContext.Request): Option[String] =
+    Option(req.incomingCookies).flatMap { cookies =>
+      cookies.find(_._1 == ColorSchemeCookieName).map(_._2.trimAllToEmpty).filter(AllowedColorSchemes)
+    }
+
+  private def colorSchemeFromSession(req: ExternalContext.Request): Option[String] =
+    req.sessionOpt
+      .flatMap(_.getAttribute(ColorSchemeCookieName))
+      .map {
+        case item: Item => item.getStringValue
+        case other      => other.toString
+      }
+      .flatMap(_.trimAllToOpt)
+      .filter(AllowedColorSchemes)
+
   //@XPathFunction
   def effectiveColorScheme(): String = {
-    val xfcd = inScopeContainingDocument
+    val xfcd   = inScopeContainingDocument
+    val reqOpt = Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest))
 
     def fromParam: Option[String] =
       xfcd.getFirstParamAsString(ColorSchemeParamName)
         .flatMap(_.trimAllToOpt)
         .filter(AllowedColorSchemes)
 
-    def fromCookie: Option[String] = {
-      val fromIncomingCookies =
-        Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest)).flatMap { req =>
-          Option(req.incomingCookies).flatMap { cookies =>
-            cookies.find(_._1 == ColorSchemeCookieName).map(_._2.trimAllToEmpty).filter(AllowedColorSchemes)
-          }
-        }
-
-      fromIncomingCookies orElse {
-        xfcd.getFirstHeaderIgnoreCase(Headers.Cookie).flatMap { cookieHeader =>
-          cookieHeader.splitTo[List](";")
-            .flatMap(_.trimAllToOpt)
-            .find(_.startsWith(ColorSchemeCookieName + "="))
-            .map(_.substring(ColorSchemeCookieName.length + 1).trimAllToEmpty)
-            .filter(AllowedColorSchemes)
-        }
-      }
-    }
+    def fromCookie: Option[String] =
+      reqOpt.flatMap(colorSchemeFromIncomingCookies) orElse
+        xfcd.getFirstHeaderIgnoreCase(Headers.Cookie).flatMap(parseColorSchemeCookie)
 
     def fromSession: Option[String] =
-      Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest)).flatMap(_.sessionOpt)
-        .flatMap(_.getAttribute(ColorSchemeCookieName))
-        .map {
-          case item: Item => item.getStringValue
-          case other      => other.toString
-        }
-        .flatMap(_.trimAllToOpt)
-        .filter(AllowedColorSchemes)
+      reqOpt.flatMap(colorSchemeFromSession)
 
     def fromMetadataOrProperties: String = {
       implicit val indentedLogger: IndentedLogger = xfcd.getIndentedLogger("form-runner")
@@ -776,6 +777,33 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
     }
 
     fromParam orElse fromCookie orElse fromSession getOrElse fromMetadataOrProperties
+  }
+
+  //@XPathFunction
+  def effectiveColorSchemeForRequest(): String = {
+    val reqOpt = Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest))
+
+    def fromParam: Option[String] =
+      reqOpt.flatMap(_.getFirstParamAsString(ColorSchemeParamName))
+        .flatMap(_.trimAllToOpt)
+        .filter(AllowedColorSchemes)
+
+    def fromCookie: Option[String] =
+      reqOpt.flatMap { req =>
+        colorSchemeFromIncomingCookies(req) orElse
+          req.getFirstHeaderIgnoreCase(Headers.Cookie).flatMap(parseColorSchemeCookie)
+      }
+
+    def fromSession: Option[String] =
+      reqOpt.flatMap(colorSchemeFromSession)
+
+    def fromProperties: String =
+      CoreCrossPlatformSupport.properties
+        .getNonBlankString("oxf.fr.style.color-scheme.*.*")
+        .filter(AllowedColorSchemes)
+        .getOrElse("light")
+
+    fromParam orElse fromCookie orElse fromSession getOrElse fromProperties
   }
 
   def formTitleFromMetadata: Option[String] =

@@ -314,8 +314,8 @@
 
     <!-- ==== Epilogue and handlers ================================================================================ -->
 
-    <page id="not-found"    path="/not-found"    view="/config/not-found.xhtml"/>
-    <page id="unauthorized" path="/unauthorized" view="/config/unauthorized.xhtml"/>
+    <page id="not-found"    path="/not-found"    model="/config/not-found.xhtml"    view="status-page.xpl"/>
+    <page id="unauthorized" path="/unauthorized" model="/config/unauthorized.xhtml" view="status-page.xpl"/>
     <page id="error"        path="/error"        model="/config/error.xpl"/>
 
     <not-found-handler      page="not-found"/>

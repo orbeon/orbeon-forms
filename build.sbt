@@ -41,7 +41,7 @@ val ScalaJsStubsVersion              = "1.1.0" // can be different from Scala.js
 val ScalaJsFakeWeakReferencesVersion = "1.0.0" // switch to `scalajs-weakreferences` when browser support is there
 val ScalaJsFakeSecureRandomVersion   = "1.0.0" // switch to `scalajs-java-securerandom` when we upgrade to JSDOM 20+
 val ScalaJsTimeVersion               = "2.6.0"
-val ScalaJsLocalesVersion            = "1.4.1"
+val ScalaJsLocalesVersion            = "1.5.4"
 
 // Scala libraries for Scala JVM only
 val ScalaLoggingVersion              = "3.9.4"
@@ -53,9 +53,9 @@ val ScalaTestVersion                 = "3.2.20"
 val CirceVersion                     = "0.14.15"
 val EnumeratumVersion                = "1.9.7"
 val EnumeratumCirceVersion           = "1.9.7"
-val ShapelessVersion                 = "2.3.7"
+val ShapelessVersion                 = "2.3.13"
 val ScalaXmlVersion                  = "2.4.0"
-val ScalaParallelCollectionsVersion  = "1.2.0"
+val ScalaParallelCollectionsVersion  = "1.3.0"
 val ScalaAsyncVersion                = "1.0.1"
 val Parboiled2Version                = "2.5.1"
 val AutowireVersion                  = "0.3.3"
@@ -65,16 +65,16 @@ val Log4sVersion                     = "1.10.0"
 val PPrintVersion                    = "0.9.6"
 
 // Java libraries
-val SaxonJvmVersion                  = "9.1.0.8.3"
+val SaxonJvmVersion                  = "9.1.0.8.4"
 val JUnitInterfaceVersion            = "0.13.3"
 val Slf4jVersion                     = "2.0.20"
 val HttpComponentsVersion            = "4.5.14"
-val Log4j2Version                    = "2.25.3"
+val Log4j2Version                    = "2.25.4"
 val CommonsIoVersion                 = "2.15.1"
 val OpenHtmlToPdfVersion             = "1.0.10"
 val PdfBoxVersion                    = "2.0.36"
 val TinkVersion                      = "1.20.0"
-val JacksonVersion                   = "2.22.2"
+val JacksonVersion                   = "2.22.4"
 val JavaMailApiVersion               = "2.1.3"
 val AngusMailVersion                 = "2.0.5"
 val JavaActivationVersion            = "2.0.1"
@@ -108,7 +108,7 @@ val CoreLibraryDependencies = Seq(
   "com.sun.xml.bind"            % "jaxb-core"                       % "2.3.0.1", // for Ehcache 3
   "com.sun.xml.bind"            % "jaxb-impl"                       % "2.3.1",   // for Ehcache 3
   "javax.xml.bind"              % "jaxb-api"                        % "2.3.1",   // for Ehcache 3
-  "commons-codec"               % "commons-codec"                   % "1.19.0",
+  "commons-codec"               % "commons-codec"                   % "1.23.0",
   "org.apache.commons"          % "commons-collections4"            % "4.4",
   "commons-fileupload"          % "commons-fileupload"              % "1.6.0",
   "commons-io"                  % "commons-io"                      % CommonsIoVersion,
@@ -139,17 +139,17 @@ val CoreLibraryDependencies = Seq(
   "org.apache.commons"          % "commons-exec"                    % "1.3"             % Test,
   "org.apache.commons"          % "commons-dbcp2"                   % "2.9.0"           % Test,
   "com.google.guava"            % "guava"                           % "30.0-jre"        % Test,
-  "org.mockito"                 % "mockito-core"                    % "5.12.0"          % Test,
+  "org.mockito"                 % "mockito-core"                    % "5.23.0"          % Test,
   "mysql"                       % "mysql-connector-java"            % "8.0.26"          % Test,
-  "org.postgresql"              % "postgresql"                      % "42.2.24"         % Test,
+  "org.postgresql"              % "postgresql"                      % "42.7.15"         % Test,
   "org.seleniumhq.selenium"     % "selenium-java"                   % "3.141.59"        % Test,
-  "org.xerial"                  % "sqlite-jdbc"                     % "3.44.1.0",
+  "org.xerial"                  % "sqlite-jdbc"                     % "3.54.1.0",
   "com.openhtmltopdf"           % "openhtmltopdf-core"              % OpenHtmlToPdfVersion,
   "com.openhtmltopdf"           % "openhtmltopdf-pdfbox"            % OpenHtmlToPdfVersion,
   "com.openhtmltopdf"           % "openhtmltopdf-java2d"            % OpenHtmlToPdfVersion,
   "org.apache.pdfbox"           % "pdfbox"                          % PdfBoxVersion,
   "com.github.librepdf"         % "openpdf"                         % "1.3.26",
-  "org.bouncycastle"            % "bcmail-jdk18on"                  % "1.84", // for `openpdf`, also pulls `bcprov` and `bcpkix`
+  "org.bouncycastle"            % "bcmail-jdk18on"                  % "1.87", // for `openpdf`, also pulls `bcprov` and `bcpkix`
   "com.drewnoakes"              % "metadata-extractor"              % "2.19.0",
   "net.coobird"                 % "thumbnailator"                   % ThumbnailatorVersion,
   "com.adobe.xmp"               % "xmpcore"                         % "6.1.11",
@@ -406,8 +406,8 @@ lazy val commonSettings = Seq(
 
 lazy val commonScalaJvmSettings = Seq(
   libraryDependencies ++= Seq(
-    "org.scalatestplus" %%% "junit-4-13"    % "3.2.19.1" % Test,
-    "org.scalatestplus" %%% "mockito-5-12"  % "3.2.19.0" % Test,
+    "org.scalatestplus" %%% "junit-4-13"    % "3.2.20.0" % Test,
+    "org.scalatestplus" %%% "mockito-5-23"  % "3.2.20.0" % Test,
     "org.scalatestplus" %%% "selenium-4-21" % "3.2.19.0" % Test,
   )
 )
@@ -712,7 +712,7 @@ lazy val formRunnerJVM = formRunner.jvm
     libraryDependencies += "javax.servlet"        % "javax.servlet-api"         % JavaxServletApiVersion   % Provided,
     libraryDependencies += "jakarta.servlet"      % "jakarta.servlet-api"       % JakartaServletApiVersion % Provided,
     libraryDependencies += "javax.portlet"        % "portlet-api"               % PortletApiVersion        % Provided,
-    libraryDependencies += "org.wildfly.security" % "wildfly-elytron-http-oidc" % "2.7.1.Final"            % Provided,
+    libraryDependencies += "org.wildfly.security" % "wildfly-elytron-http-oidc" % "2.9.4.Final"            % Provided,
 
     libraryDependencies += "org.scala-lang.modules" %% "scala-parallel-collections" % ScalaParallelCollectionsVersion,
 
@@ -752,7 +752,7 @@ lazy val formRunnerJS = formRunner.js
       "org.scala-lang.modules" %%% "scala-xml"    % ScalaXmlVersion
     ),
 
-    jsDependencies                      += "org.webjars" % "jquery" % "3.6.1" / "jquery.js",
+    jsDependencies                      += "org.webjars" % "jquery" % "3.6.4" / "jquery.js",
     Test / jsDependencies               += ProvidedJS / "ops/javascript/orbeon/util/jquery-orbeon.js" dependsOn "jquery.js",
     Test / unmanagedResourceDirectories += (xformsWeb / baseDirectory).value / "src" / "main" / "assets",
 
@@ -904,7 +904,7 @@ lazy val formBuilderJS = formBuilder.js
   .enablePlugins(JSDependenciesPlugin)
   .settings(
 
-    jsDependencies += "org.webjars" % "jquery" % "3.6.1" / "jquery.js",
+    jsDependencies += "org.webjars" % "jquery" % "3.6.4" / "jquery.js",
 
     libraryDependencies ++= Seq(
       "org.scala-js" %%% "scalajs-dom"  % ScalaJsDomVersion,
@@ -1185,7 +1185,7 @@ lazy val xformsWeb = (project in file("xforms-web"))
       "io.github.cquiroz"      %%% "scala-java-time"  % ScalaJsTimeVersion,
     ),
 
-    jsDependencies                      += "org.webjars" % "jquery" % "3.6.1" / "jquery.js",
+    jsDependencies                      += "org.webjars" % "jquery" % "3.6.4" / "jquery.js",
     Test / jsDependencies               += ProvidedJS / "ops/javascript/orbeon/util/jquery-orbeon.js" dependsOn "jquery.js",
     Test / unmanagedResourceDirectories += baseDirectory.value / "src" / "main" / "assets",
 

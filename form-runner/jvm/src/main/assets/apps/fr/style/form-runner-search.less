@@ -274,6 +274,38 @@
       }
     }
 
+    table.table:not(.fr-table-no-form-data) {
+      // Use separate borders so `position: sticky` cells paint their own backgrounds and
+      // borders without leaving a 1px transparent gap between adjacent sticky columns
+      border-collapse: separate;
+      border-spacing: 0;
+      border-style: none;
+
+      > thead > tr > th,
+      > tbody > tr > td {
+        border: 0;
+      }
+
+      > thead > tr > th {
+        border-bottom: 1px solid var(--orbeon-table-header-border-color);
+      }
+
+      > tbody > tr:not(.xforms-repeat-begin-end):not(.xforms-repeat-delimiter):not(.xforms-disabled)
+        ~ tr:not(.xforms-repeat-begin-end):not(.xforms-repeat-delimiter):not(.xforms-disabled) > td {
+        border-top: 1px solid var(--orbeon-table-border-color);
+      }
+    }
+
+    &.fr-table-frame > .table:not(.fr-table-no-form-data):not(.fr-forms-table) {
+      > thead > tr,
+      > tbody > tr {
+        > :is(th, td):not(.xforms-hidden):not(.xforms-disabled)
+          ~ :is(th, td):not(.xforms-hidden):not(.xforms-disabled) {
+          border-inline-start: 1px solid var(--orbeon-table-border-color);
+        }
+      }
+    }
+
     .table > thead {
       tr {
         &.header-groups {
@@ -670,7 +702,9 @@
         white-space: nowrap;
 
         &.fr-sticky-col:has(> .fr-summary-cell-value),
-        &.fr-sticky-col:has(> a:not(.fr-summary-cell-link)) {
+        &.fr-sticky-col:has(> a:not(.fr-summary-cell-link)),
+        &.fr-repeat-selection-checkbox.fr-sticky-edge,
+        &.fr-repeat-labels.fr-sticky-edge {
           overflow: visible;
         }
       }

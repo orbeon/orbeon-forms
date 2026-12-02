@@ -146,7 +146,7 @@
                     border-collapse: separate;    // For Liferay, see https://github.com/orbeon/orbeon-forms/issues/2716
                 }
 
-                &:is(*) {                         // Hide the caret in PDF, as Open HTML to PDF doesn't understand `:is()`
+                @media screen {                   // No caret in PDF or print: useless there, and PDF/A-2a and 3a reject this Font Awesome glyph
                     &.fr-section-open::before,
                     &.fr-section-closed::before {
                         width: 1em;               // So the section open/close icon doesn't make the title jump

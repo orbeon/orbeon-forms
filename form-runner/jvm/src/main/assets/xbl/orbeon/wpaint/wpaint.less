@@ -25,21 +25,24 @@
             display: none;
         }
 
-        // Readonly / View / Static-readonly image presentation
-        .fr-wpaint-annotation.xforms-mediatype-image:not(.xforms-hidden) {
-            inline-size: 100%;
-            box-sizing: border-box;
-            display: block;
-            .fieldDecorations();
-            background-color: var(--orbeon-image-attachment-background-color);
-            padding: 4px;
-
-            img {
+        // Readonly / View / Static-readonly image presentation, on screen only: the PDF has its own rule at the end of
+        // this file
+        @media screen {
+            .fr-wpaint-annotation.xforms-mediatype-image:not(.xforms-hidden) {
+                inline-size: 100%;
+                box-sizing: border-box;
                 display: block;
-                margin-inline: auto;
-                max-inline-size: 100%;
-                block-size: auto;
-                border-radius: var(--orbeon-body-decorations-border-radius);
+                .fieldDecorations();
+                background-color: var(--orbeon-image-attachment-background-color);
+                padding: 4px;
+
+                img {
+                    display: block;
+                    margin-inline: auto;
+                    max-inline-size: 100%;
+                    block-size: auto;
+                    border-radius: var(--orbeon-body-decorations-border-radius);
+                }
             }
         }
 

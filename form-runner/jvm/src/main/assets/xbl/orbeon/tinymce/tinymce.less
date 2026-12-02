@@ -26,7 +26,10 @@
     }
     .xbl-fr-tinymce-div {
         min-width: 1px;                 // So we can use jQuery's :visible selector
-        min-height: @fluidTextareaHeight;
+        @media screen {
+            // In PDF, align the behavior on other empty fields (i.e. one line)
+            min-height: @fluidTextareaHeight;
+        }
         box-sizing: border-box;
         padding: 4px 6px;
         background-color: var(--orbeon-control-background-color);

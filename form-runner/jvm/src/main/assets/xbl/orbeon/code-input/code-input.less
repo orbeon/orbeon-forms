@@ -34,8 +34,11 @@
                 }
             }
 
-            .fr-code-input-static-boxes > :not(.fr-code-input-cell):not(.fr-code-input-separator) {
-                display: none;
+            // Hide the repeat delimiters between the boxes, on screen only: the PDF keeps its spacing
+            @media screen {
+                .fr-code-input-static-boxes > :not(.fr-code-input-cell):not(.fr-code-input-separator) {
+                    display: none;
+                }
             }
 
             .fr-code-input-separator {

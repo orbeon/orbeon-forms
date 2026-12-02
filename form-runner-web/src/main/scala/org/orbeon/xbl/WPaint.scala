@@ -33,26 +33,13 @@ object WPaint {
 
   import Private.*
 
-  val DefaultStrokeColor  : String    = "#dc2626"
+  val DefaultStrokeColor  : String    = ColorPalette.DefaultStrokeColor
   val DefaultStrokeWidth  : Int       = 2
   val MaxCanvasEdge       : Int       = 2560
   val MaxUndoSnapshots    : Int       = 25
   val HighlighterAlpha    : Double    = 0.38
   val StrokeWidths        : List[Int] = List(2, 4, 8, 14)
   val CanvasTextFontFamily: String    = """system-ui, -apple-system, "Segoe UI", Roboto, sans-serif"""
-
-  val PresetColors: List[String] = List(
-    "#dc2626", // Red
-    "#f97316", // Orange
-    "#facc15", // Yellow
-    "#22c55e", // Green
-    "#06b6d4", // Cyan
-    "#3b82f6", // Blue
-    "#a855f7", // Purple
-    "#ec4899", // Pink
-    "#ffffff", // White
-    "#111827"  // Near-black
-  )
 
   sealed trait Tool {
     def id: String
@@ -213,8 +200,12 @@ object WPaint {
     private var strokeWidth: Int                          = DefaultStrokeWidth
 
     // Active mounted editor DOM & state
-    private var sessionOpt: Option[EditorSession]         = None
-    private var openPopoverOpt: Option[OpenPopover]       = None
+    private var sessionOpt          : Option[EditorSession]              = None
+    private var openPopoverOpt      : Option[OpenPopover]                = None
+    private var openColorPopoverOpt : Option[ColorPalette.PopoverHandle] = None
+
+    private def activePopoverElOpt: Option[html.Element] =
+      openColorPopoverOpt.map(_.popoverEl).orElse(openPopoverOpt.map(_.popoverEl))
 
     override def init(): Unit = {
       rootElemOpt.foreach { rootElem =>
@@ -709,7 +700,7 @@ object WPaint {
                 .collect { case n: dom.Node => n }
                 .exists { targetNode =>
                   session.toolbarEl.querySelectorOpt(".fr-wpaint-group-style").exists(_.contains(targetNode)) ||
-                  openPopoverOpt.exists(_.popoverEl.contains(targetNode))
+                  activePopoverElOpt.exists(_.contains(targetNode))
                 }
             if (! intoStyleOrPopover)
               commitActiveText(session, syncServer = true)
@@ -1124,15 +1115,15 @@ object WPaint {
     // ---- Popovers (Stroke Color, Fill Color, Stroke Width) ----
 
     private def toggleStrokeColorPopover(session: EditorSession): Unit =
-      if (openPopoverOpt.exists(_.triggerBtn eq session.strokeColorBtn)) {
+      if (openColorPopoverOpt.exists(_.triggerBtn eq session.strokeColorBtn)) {
         closeActivePopover(restoreFocus = true)
       } else {
         openColorPopover(
-          session        = session,
-          triggerBtn     = session.strokeColorBtn,
-          allowNoFill    = false,
+          session         = session,
+          triggerBtn      = session.strokeColorBtn,
+          clearLabelOpt   = None,
           currentColorOpt = Some(strokeColor),
-          onPick         = pickedOpt => {
+          onPick          = pickedOpt => {
             pickedOpt.foreach { c =>
               strokeColor = c
               if (session.textActive)
@@ -1144,13 +1135,13 @@ object WPaint {
       }
 
     private def toggleFillColorPopover(session: EditorSession): Unit =
-      if (openPopoverOpt.exists(_.triggerBtn eq session.fillColorBtn)) {
+      if (openColorPopoverOpt.exists(_.triggerBtn eq session.fillColorBtn)) {
         closeActivePopover(restoreFocus = true)
       } else {
         openColorPopover(
           session         = session,
           triggerBtn      = session.fillColorBtn,
-          allowNoFill     = true,
+          clearLabelOpt   = Some(session.labels.noFill),
           currentColorOpt = fillColorOpt,
           onPick          = pickedOpt => {
             fillColorOpt = pickedOpt
@@ -1162,140 +1153,27 @@ object WPaint {
     private def openColorPopover(
       session         : EditorSession,
       triggerBtn      : html.Button,
-      allowNoFill     : Boolean,
+      clearLabelOpt   : Option[String],
       currentColorOpt : Option[String],
       onPick          : Option[String] => Unit
     ): Unit = {
       closeActivePopover(restoreFocus = false)
 
-      val popoverEl = createPopoverContainer()
-      var selectedOpt: Option[String] = currentColorOpt
-
-      var noFillBtnOpt: Option[html.Button] = None
-      val swatchBtns = mutable.ArrayBuffer.empty[(String, html.Button)]
-
-      val nativeInput = dom.document.createInputElement
-      nativeInput.`type`    = "color"
-      nativeInput.className = "fr-wpaint-color-native"
-      nativeInput.setAttribute("aria-label", session.labels.customColor)
-      nativeInput.value = currentColorOpt.getOrElse(DefaultStrokeColor)
-
-      val hexInput = dom.document.createInputElement
-      hexInput.`type`      = "text"
-      hexInput.className   = "fr-wpaint-color-hex"
-      hexInput.maxLength   = 7
-      hexInput.placeholder = "#000000"
-      hexInput.setAttribute("aria-label", session.labels.customColor)
-      hexInput.value = currentColorOpt.getOrElse("")
-
-      def refreshPressedStates(): Unit = {
-        noFillBtnOpt.foreach(_.setAttribute("aria-pressed", selectedOpt.isEmpty.toString))
-        swatchBtns.foreach { case (hex, b) =>
-          b.setAttribute("aria-pressed", selectedOpt.exists(_.equalsIgnoreCase(hex)).toString)
-        }
-        selectedOpt.foreach { hex =>
-          nativeInput.value = hex
-          if (! (dom.document.activeElement eq hexInput))
-            hexInput.value = hex
-        }
-      }
-
-      if (allowNoFill) {
-        val noFillBtn = dom.document.createButtonElement
-        noFillBtn.`type`    = "button"
-        noFillBtn.className = "fr-wpaint-nofill-btn"
-        val swatch = dom.document.createElementT("span")
-        swatch.className = "fr-wpaint-nofill-swatch"
-        swatch.setAttribute("aria-hidden", "true")
-        val txt = dom.document.createElementT("span")
-        txt.textContent = session.labels.noFill
-        noFillBtn.appendChild(swatch)
-        noFillBtn.appendChild(txt)
-        noFillBtn.addEventListener(
-          DomEventNames.Click,
-          (_: dom.MouseEvent) => {
-            selectedOpt = None
-            hexInput.value = ""
-            refreshPressedStates()
-            onPick(None)
-            closeActivePopover(restoreFocus = true)
-          }
-        )
-        popoverEl.appendChild(noFillBtn)
-        noFillBtnOpt = Some(noFillBtn)
-      }
-
-      val grid = dom.document.createDivElement
-      grid.className = "fr-wpaint-swatch-grid"
-
-      PresetColors.foreach { hex =>
-        val b = dom.document.createButtonElement
-        b.`type`                = "button"
-        b.className             = "fr-wpaint-swatch-btn"
-        b.style.backgroundColor = hex
-        b.title                 = hex
-        b.setAttribute("aria-label", hex)
-        b.addEventListener(
-          DomEventNames.Click,
-          (_: dom.MouseEvent) => {
-            selectedOpt = Some(hex)
-            refreshPressedStates()
-            onPick(Some(hex))
-            closeActivePopover(restoreFocus = true)
-          }
-        )
-        grid.appendChild(b)
-        swatchBtns += ((hex, b))
-      }
-      popoverEl.appendChild(grid)
-
-      val customRow = dom.document.createDivElement
-      customRow.className = "fr-wpaint-custom-color-row"
-
-      nativeInput.addEventListener(
-        DomEventNames.Input,
-        (_: dom.Event) => {
-          val picked = nativeInput.value.toLowerCase
-          selectedOpt    = Some(picked)
-          hexInput.value = picked
-          refreshPressedStates()
-          onPick(Some(picked))
-        }
+      val colors = ColorPalette.parseColorPalette(rootElemOpt.flatMap(_.attValueOpt("data-color-palette")))
+      val handle = ColorPalette.openPopover(
+        hostElem            = containerElem,
+        triggerBtn          = triggerBtn,
+        colors              = colors,
+        currentColorOpt     = currentColorOpt,
+        fallbackNativeColor = DefaultStrokeColor,
+        clearLabelOpt       = clearLabelOpt,
+        customColorLabel    = session.labels.customColor,
+        showHexInput        = true,
+        onPreview           = picked => onPick(Some(picked)),
+        onSelect            = onPick,
+        onClose             = () => openColorPopoverOpt = None
       )
-
-      hexInput.addEventListener(
-        DomEventNames.Input,
-        (_: dom.Event) => {
-          val candidate = Color.normalizeHexValue(hexInput.value)
-          if (Color.isValidHexColor(candidate)) {
-            selectedOpt = Some(candidate)
-            refreshPressedStates()
-            onPick(Some(candidate))
-          }
-        }
-      )
-
-      hexInput.addEventListener(
-        DomEventNames.KeyDown,
-        (ev: dom.KeyboardEvent) =>
-          if (ev.key == "Enter") {
-            ev.preventDefault()
-            val candidate = Color.normalizeHexValue(hexInput.value)
-            if (Color.isValidHexColor(candidate)) {
-              selectedOpt    = Some(candidate)
-              hexInput.value = candidate
-              onPick(Some(candidate))
-              closeActivePopover(restoreFocus = true)
-            }
-          }
-      )
-
-      customRow.appendChild(nativeInput)
-      customRow.appendChild(hexInput)
-      popoverEl.appendChild(customRow)
-
-      refreshPressedStates()
-      showAndTrackPopover(triggerBtn, popoverEl)
+      openColorPopoverOpt = Some(handle)
     }
 
     private def toggleStrokeWidthPopover(session: EditorSession): Unit =
@@ -1351,7 +1229,7 @@ object WPaint {
       openPopoverOpt = Some(tracked)
       triggerBtn.setAttribute("aria-expanded", "true")
 
-      if (hasNativePopover) {
+      if (ColorPalette.hasNativePopover) {
         popoverEl.addEventListener(
           "toggle",
           (ev: dom.Event) => {
@@ -1374,15 +1252,20 @@ object WPaint {
 
       positionPopover(tracked)
       popoverEl
-        .querySelectorOpt("button[aria-pressed='true'], button, input")
+        .querySelectorOpt("button[aria-pressed='true']")
+        .orElse(popoverEl.querySelectorOpt("button, input"))
         .foreach(_.focus())
     }
 
-    private def closeActivePopover(restoreFocus: Boolean): Unit =
+    private def closeActivePopover(restoreFocus: Boolean): Unit = {
+      openColorPopoverOpt.foreach { handle =>
+        openColorPopoverOpt = None
+        handle.close(restoreFocus)
+      }
       openPopoverOpt.foreach { open =>
         openPopoverOpt = None
         open.triggerBtn.setAttribute("aria-expanded", "false")
-        if (hasNativePopover) {
+        if (ColorPalette.hasNativePopover) {
           try {
             if (open.popoverEl.matches(":popover-open"))
               open.popoverEl.asInstanceOf[js.Dynamic].hidePopover()
@@ -1395,20 +1278,10 @@ object WPaint {
         if (restoreFocus && dom.document.contains(open.triggerBtn))
           open.triggerBtn.focus()
       }
+    }
   }
 
   private object Private {
-
-    val ViewportMarginPx = 8.0
-    val TriggerGapPx     = 4.0
-
-    lazy val hasNativePopover: Boolean = {
-      val proto: js.Dynamic = js.Dynamic.global.HTMLElement.prototype
-      if (js.isUndefined(proto))
-        false
-      else
-        proto.asInstanceOf[js.Object].hasOwnProperty("popover")
-    }
 
     lazy val hasNativeFocusGroup: Boolean = {
       val proto: js.Dynamic = js.Dynamic.global.HTMLElement.prototype
@@ -1475,6 +1348,7 @@ object WPaint {
       "data-has-custom-annotation",
       "data-readonly",
       "data-start-stroke-color",
+      "data-color-palette",
       "data-r-toolbar",
       "data-r-tools",
       "data-r-style",
@@ -1670,33 +1544,13 @@ object WPaint {
     def createPopoverContainer(): html.Div = {
       val div = dom.document.createDivElement
       div.className = "fr-wpaint-popover"
-      if (hasNativePopover)
+      if (ColorPalette.hasNativePopover)
         div.setAttribute("popover", "auto")
       div
     }
 
-    def positionPopover(open: OpenPopover): Unit = {
-      val triggerRect = open.triggerBtn.getBoundingClientRect()
-      val popRect     = open.popoverEl.getBoundingClientRect()
-      val vw          = dom.window.innerWidth
-      val vh          = dom.window.innerHeight
-
-      val fitsBelow = triggerRect.bottom + TriggerGapPx + popRect.height + ViewportMarginPx <= vh
-      val top =
-        if (fitsBelow || triggerRect.top - TriggerGapPx - popRect.height < ViewportMarginPx)
-          math.min(vh - popRect.height - ViewportMarginPx, triggerRect.bottom + TriggerGapPx)
-        else
-          math.max(ViewportMarginPx, triggerRect.top - TriggerGapPx - popRect.height)
-
-      val left =
-        math.max(
-          ViewportMarginPx,
-          math.min(triggerRect.left, vw - popRect.width - ViewportMarginPx)
-        )
-
-      open.popoverEl.style.top  = s"${math.max(ViewportMarginPx, top)}px"
-      open.popoverEl.style.left = s"${left}px"
-    }
+    def positionPopover(open: OpenPopover): Unit =
+      ColorPalette.positionPopover(open.triggerBtn, open.popoverEl)
 
     def setAriaDisabled(btn: html.Button, disabled: Boolean): Unit =
       if (disabled)

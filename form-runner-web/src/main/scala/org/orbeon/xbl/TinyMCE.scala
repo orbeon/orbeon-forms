@@ -67,6 +67,17 @@ object TinyMCE {
 
   var baseUrlInitialized = false
 
+  def applyDefaultColorPalette(
+    tinyMceConfig     : TinyMceConfig,
+    colorPaletteRawOpt: Option[String]
+  ): Unit =
+    if (tinyMceConfig.color_map.isEmpty) {
+      val palette = ColorPalette.parseColorPalette(colorPaletteRawOpt)
+      tinyMceConfig.color_map = ColorPalette.toTinyMceColorMap(palette)
+      if (tinyMceConfig.color_cols.isEmpty)
+        tinyMceConfig.color_cols = ColorPalette.computeColumns(palette.size)
+    }
+
   XFormsXbl.declareCompanion("fr|tinymce", js.constructorOf[TinyMCECompanion])
 
   private class TinyMCECompanion(containerElem: html.Element) extends XBLCompanion {
@@ -95,6 +106,12 @@ object TinyMCE {
           .flatMap(_.trimAllToOpt)
           .map(js.JSON.parse(_).asInstanceOf[TinyMceConfig])
 
+      def colorPaletteFromDataAtt: Option[String] =
+        containerElem.querySelectorT(".tinymce-base-url")
+          .dataset
+          .get("colorPalette")
+          .flatMap(_.trimAllToOpt)
+
       val tinyMceDiv = containerElem.querySelectorT(".xbl-fr-tinymce-div")
       def newTinyMceConfig() =
         clonedConfig(
@@ -107,6 +124,7 @@ object TinyMCE {
 
         val tinyMceConfig = newTinyMceConfig()
         setLanguage(tinyMceConfig, Language.findFullLang)
+        applyDefaultColorPalette(tinyMceConfig, colorPaletteFromDataAtt)
 
         // Without this, with `combine-resources` set to `false`, instead of `silver/theme.min.js`,
         // TinyMCE tried to load `silver/theme.js`, which doesn't exist

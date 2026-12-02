@@ -59,44 +59,35 @@ object Color {
 
   private class ColorCompanion(containerElem: html.Element) extends XBLCompanion {
 
-    companion =>
-
     private object EventSupport extends EventListenerSupport
 
-    private var swatchAddonElemOpt: Option[html.Element] = None
-    private var colorInputElemOpt : Option[html.Input]   = None
-    private var hexInputElemOpt   : Option[html.Input]   = None
-    private var currentValue      : String               = ""
+    private var swatchAddonElemOpt  : Option[html.Element]               = None
+    private var swatchBtnElemOpt    : Option[html.Button]                = None
+    private var swatchPreviewElemOpt: Option[html.Element]               = None
+    private var hexInputElemOpt     : Option[html.Input]                 = None
+    private var popoverHandleOpt    : Option[ColorPalette.PopoverHandle] = None
+    private var pendingPreviewOpt   : Option[String]                     = None
+    private var currentValue        : String                             = ""
 
     override def init(): Unit = {
 
       logger.debug("init")
 
-      swatchAddonElemOpt = containerElem.querySelectorOpt(".fr-color-swatch-addon")
-      colorInputElemOpt  = containerElem.querySelectorOpt("input.fr-color-picker").map(_.asInstanceOf[html.Input])
-      hexInputElemOpt    = containerElem.querySelectorOpt("input.fr-color-hex").map(_.asInstanceOf[html.Input])
+      swatchAddonElemOpt   = containerElem.querySelectorOpt(".fr-color-swatch-addon")
+      swatchBtnElemOpt     = containerElem.querySelectorOpt("button.fr-color-swatch-btn").map(_.asInstanceOf[html.Button])
+      swatchPreviewElemOpt = containerElem.querySelectorOpt(".fr-color-swatch-preview")
+      hexInputElemOpt      = containerElem.querySelectorOpt("input.fr-color-hex").map(_.asInstanceOf[html.Input])
 
       updateDom(currentValue)
       xformsUpdateReadonly(isMarkedReadonly)
 
-      colorInputElemOpt.foreach { colorInputElem =>
-        EventSupport.addListener[dom.Event](colorInputElem, DomEventNames.Input, e => {
+      swatchBtnElemOpt.foreach { swatchBtnElem =>
+        EventSupport.addListener[dom.MouseEvent](swatchBtnElem, DomEventNames.Click, e => {
+          e.stopPropagation()
           if (XFormsUI.modalProgressPanelShown || isMarkedReadonly) {
             e.preventDefault()
           } else {
-            val picked = colorInputElem.value.toLowerCase
-            hexInputElemOpt.foreach(_.value = picked)
-            swatchAddonElemOpt.foreach(_.classList.remove(EmptyColorClass))
-          }
-        })
-
-        EventSupport.addListener[dom.Event](colorInputElem, DomEventNames.Change, e => {
-          if (XFormsUI.modalProgressPanelShown || isMarkedReadonly) {
-            e.preventDefault()
-          } else {
-            val picked = colorInputElem.value.toLowerCase
-            updateDom(picked)
-            sendValueToServerIfNeeded(picked)
+            toggleColorPopover(swatchBtnElem)
           }
         })
       }
@@ -105,12 +96,7 @@ object Color {
         EventSupport.addListener[dom.Event](hexInputElem, DomEventNames.Input, _ => {
           if (! isMarkedReadonly) {
             val candidate = normalizeHexValue(hexInputElem.value)
-            if (isValidHexColor(candidate)) {
-              colorInputElemOpt.foreach(_.value = candidate)
-              swatchAddonElemOpt.foreach(_.classList.remove(EmptyColorClass))
-            } else {
-              swatchAddonElemOpt.foreach(_.classList.add(EmptyColorClass))
-            }
+            updateSwatchPreview(candidate)
           }
         })
 
@@ -141,10 +127,12 @@ object Color {
 
     override def destroy(): Unit = {
       logger.debug("destroy")
+      closePopover(restoreFocus = false)
       EventSupport.clearAllListeners()
-      swatchAddonElemOpt = None
-      colorInputElemOpt  = None
-      hexInputElemOpt    = None
+      swatchAddonElemOpt   = None
+      swatchBtnElemOpt     = None
+      swatchPreviewElemOpt = None
+      hexInputElemOpt      = None
     }
 
     override def xformsGetValue(): String =
@@ -159,7 +147,9 @@ object Color {
 
     override def xformsUpdateReadonly(readonly: Boolean): Unit = {
       logger.debug(s"xformsUpdateReadonly: $readonly")
-      colorInputElemOpt.foreach(_.disabled = readonly)
+      if (readonly)
+        closePopover(restoreFocus = false)
+      swatchBtnElemOpt.foreach(_.disabled = readonly)
       hexInputElemOpt.foreach(_.readOnly = readonly)
     }
 
@@ -168,18 +158,75 @@ object Color {
       hexInputElemOpt.foreach(_.focus())
     }
 
+    private def toggleColorPopover(triggerBtn: html.Button): Unit =
+      if (popoverHandleOpt.isDefined) {
+        closePopover(restoreFocus = true)
+      } else {
+        val colors = ColorPalette.parseColorPalette(triggerBtn.attValueOpt("data-color-palette"))
+        val customColorLabel =
+          triggerBtn.attValueOpt("data-r-custom-color").flatMap(_.trimAllToOpt).getOrElse("Custom color")
+
+        pendingPreviewOpt = None
+
+        val handle = ColorPalette.openPopover(
+          hostElem            = containerElem,
+          triggerBtn          = triggerBtn,
+          colors              = colors,
+          currentColorOpt     = Option(currentValue).filter(isValidHexColor),
+          fallbackNativeColor = DefaultPickerColor,
+          clearLabelOpt       = None,
+          customColorLabel    = customColorLabel,
+          showHexInput        = false,
+          onPreview           = picked => {
+            if (! XFormsUI.modalProgressPanelShown && ! isMarkedReadonly) {
+              pendingPreviewOpt = Some(picked)
+              hexInputElemOpt.foreach(_.value = picked)
+              updateSwatchPreview(picked)
+            }
+          },
+          onSelect            = pickedOpt => {
+            if (! XFormsUI.modalProgressPanelShown && ! isMarkedReadonly) {
+              pendingPreviewOpt = None
+              val picked = pickedOpt.getOrElse("")
+              updateDom(picked)
+              sendValueToServerIfNeeded(picked)
+            }
+          },
+          onClose             = () => {
+            popoverHandleOpt = None
+            pendingPreviewOpt.foreach { pending =>
+              pendingPreviewOpt = None
+              if (! XFormsUI.modalProgressPanelShown && ! isMarkedReadonly) {
+                updateDom(pending)
+                sendValueToServerIfNeeded(pending)
+              }
+            }
+          }
+        )
+        popoverHandleOpt = Some(handle)
+      }
+
+    private def closePopover(restoreFocus: Boolean): Unit =
+      popoverHandleOpt.foreach { handle =>
+        popoverHandleOpt = None
+        handle.close(restoreFocus)
+      }
+
+    private def updateSwatchPreview(value: String): Unit =
+      if (isValidHexColor(value)) {
+        swatchPreviewElemOpt.foreach(_.style.backgroundColor = value.toLowerCase)
+        swatchAddonElemOpt.foreach(_.classList.remove(EmptyColorClass))
+      } else {
+        swatchPreviewElemOpt.foreach(_.style.backgroundColor = "")
+        swatchAddonElemOpt.foreach(_.classList.add(EmptyColorClass))
+      }
+
     private def updateDom(value: String): Unit = {
       hexInputElemOpt.foreach { hexInputElem =>
         if (hexInputElem.value != value)
           hexInputElem.value = value
       }
-      if (isValidHexColor(value)) {
-        colorInputElemOpt.foreach(_.value = value.toLowerCase)
-        swatchAddonElemOpt.foreach(_.classList.remove(EmptyColorClass))
-      } else {
-        colorInputElemOpt.foreach(_.value = DefaultPickerColor)
-        swatchAddonElemOpt.foreach(_.classList.add(EmptyColorClass))
-      }
+      updateSwatchPreview(value)
     }
 
     private def sendValueToServerIfNeeded(newValue: String): Unit =

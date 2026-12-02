@@ -266,6 +266,9 @@
     <property as="xs:string"  name="oxf.fr.style.color-scheme.*.*"                                 value="light"/>
     <property as="xs:string"  name="oxf.fr.style.color-scheme"                                     value="light"/>
 
+    <property as="xs:string"  name="oxf.fr.color-palette.*.*"                                      value="#000000 #374151 #6b7280 #9ca3af #d1d5db #ffffff #b91c1c #c2410c #a16207 #15803d #1d4ed8 #7e22ce #ef4444 #f97316 #eab308 #22c55e #3b82f6 #a855f7 #fecaca #fed7aa #fef08a #bbf7d0 #bfdbfe #e9d5ff"/>
+    <property as="xs:string"  name="oxf.fr.color-palette"                                          value="#000000 #374151 #6b7280 #9ca3af #d1d5db #ffffff #b91c1c #c2410c #a16207 #15803d #1d4ed8 #7e22ce #ef4444 #f97316 #eab308 #22c55e #3b82f6 #a855f7 #fecaca #fed7aa #fef08a #bbf7d0 #bfdbfe #e9d5ff"/>
+
     <property as="xs:string"  name="oxf.fr.style.theme.*.*"                                        value="2026"/>
     <property as="xs:string"  name="oxf.fr.style.theme"                                            value="2026"/>
 

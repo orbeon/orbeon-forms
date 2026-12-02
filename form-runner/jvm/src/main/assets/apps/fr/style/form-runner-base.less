@@ -810,12 +810,234 @@
                 opacity: 0.35;
             }
         }
+
+        // Shared color palette popover (used by fr:color and fr:wpaint)
+        .fr-color-palette-popover {
+            position: fixed;
+            inset: auto;
+            margin: 0;
+            padding: 8px;
+            z-index: 1060;
+            box-sizing: border-box;
+            background-color: var(--orbeon-dropdown-menu-background-color);
+            color: var(--orbeon-dropdown-menu-color);
+            border: var(--orbeon-dropdown-menu-border-width) solid var(--orbeon-dropdown-menu-border-color);
+            border-radius: var(--orbeon-dropdown-menu-border-radius);
+            box-shadow: var(--orbeon-help-box-shadow);
+            font-family: var(--orbeon-base-font-family);
+            font-size: 1em;
+
+            &.xforms-hidden {
+                display: none;
+            }
+
+            .fr-color-palette-clear-btn {
+                appearance: none;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                inline-size: 100%;
+                min-block-size: 30px;
+                padding: 4px 8px;
+                margin-block-end: 8px;
+                border: 1px solid var(--orbeon-control-border-color);
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                background-color: transparent;
+                color: var(--orbeon-dropdown-menu-color);
+                font-family: inherit;
+                font-size: 0.93em;
+                cursor: pointer;
+                text-align: start;
+
+                @media (hover: hover) {
+                    &:not([aria-pressed="true"]):hover {
+                        background-color: var(--orbeon-dropdown-selected-background-color);
+                    }
+                }
+
+                &[aria-pressed="true"] {
+                    border-color: var(--orbeon-focus-border-color);
+                    background-color: var(--orbeon-dropdown-selected-background-color);
+                    font-weight: 600;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 1px;
+                }
+
+                .fr-color-palette-clear-swatch {
+                    display: inline-block;
+                    inline-size: 16px;
+                    block-size: 16px;
+                    border-radius: 3px;
+                    border: 1px solid var(--orbeon-control-border-color);
+                    box-sizing: border-box;
+                    flex: none;
+                    background-color: var(--orbeon-control-background-color);
+                    background-image: linear-gradient(
+                        to top left,
+                        transparent calc(50% - 1px),
+                        var(--orbeon-error-color) calc(50% - 1px),
+                        var(--orbeon-error-color) calc(50% + 1px),
+                        transparent calc(50% + 1px)
+                    );
+                }
+            }
+
+            .fr-color-palette-grid {
+                --fr-color-palette-cols: 6;
+                display: grid;
+                grid-template-columns: repeat(var(--fr-color-palette-cols), 1fr);
+                gap: 6px;
+                justify-items: center;
+            }
+
+            .fr-color-palette-swatch {
+                appearance: none;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                inline-size: 26px;
+                block-size: 26px;
+                padding: 0;
+                border-radius: 50%;
+                border: 1px solid var(--orbeon-control-border-color);
+                cursor: pointer;
+                box-sizing: border-box;
+                forced-color-adjust: none;
+                transition: transform 0.1s ease;
+
+                @media (pointer: coarse) {
+                    inline-size: 32px;
+                    block-size: 32px;
+                }
+
+                @media (hover: hover) {
+                    &:hover {
+                        transform: scale(1.1);
+                    }
+                }
+
+                .fr-color-palette-check {
+                    display: none;
+                    inline-size: 14px;
+                    block-size: 14px;
+                    pointer-events: none;
+                    forced-color-adjust: none;
+                }
+
+                &[aria-pressed="true"] {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 2px;
+
+                    .fr-color-palette-check {
+                        display: block;
+                    }
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: 2px;
+                }
+            }
+
+            .fr-color-palette-custom-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-block-start: 8px;
+                padding-block-start: 8px;
+                border-block-start: 1px solid var(--orbeon-dropdown-menu-divider-color);
+
+                input[type="color"].fr-color-palette-native {
+                    flex: none;
+                    width: 26px !important; // override grid.less `width: 100%` on inputs
+                    min-width: 26px;
+                    height: 26px !important;
+                    min-height: 0 !important;
+                    margin: 0;
+                    padding: 0 !important;
+                    border: 0 !important;
+                    border-radius: 4px;
+                    background: transparent;
+                    box-shadow: none !important;
+                    cursor: pointer;
+                    forced-color-adjust: none;
+
+                    &::-webkit-color-swatch-wrapper {
+                        padding: 0;
+                    }
+
+                    &::-webkit-color-swatch {
+                        border: 1px solid var(--orbeon-control-border-color);
+                        border-radius: 4px;
+                    }
+
+                    &::-moz-color-swatch {
+                        border: 1px solid var(--orbeon-control-border-color);
+                        border-radius: 4px;
+                    }
+                }
+
+                .fr-color-palette-custom-label {
+                    display: flex !important;
+                    align-items: center;
+                    gap: 8px;
+                    flex: 1 1 auto;
+                    margin: 0 !important;
+                    padding: 2px 4px;
+                    border-radius: var(--orbeon-body-decorations-border-radius);
+                    cursor: pointer;
+                    font-size: 0.92em;
+                    font-weight: normal;
+                    color: var(--orbeon-dropdown-menu-color);
+
+                    @media (hover: hover) {
+                        &:hover {
+                            background-color: var(--orbeon-dropdown-selected-background-color);
+                        }
+                    }
+
+                    .fr-color-palette-custom-text {
+                        white-space: nowrap;
+                    }
+                }
+
+                input[type="text"].fr-color-palette-hex {
+                    flex: 1 1 auto;
+                    width: 6.5em !important; // override grid.less `width: 100%`
+                    min-width: 0;
+                    height: auto !important;
+                    min-height: 0 !important;
+                    margin: 0;
+                    padding: 3px 6px;
+                    .fieldBorder();
+                    border-radius: var(--orbeon-control-border-radius);
+                    background-color: var(--orbeon-control-background-color);
+                    color: var(--orbeon-control-color);
+                    font-family: var(--orbeon-code-font-family);
+                    font-size: 0.92em;
+                    font-variant-numeric: tabular-nums;
+                    box-sizing: border-box;
+
+                    &:focus-visible {
+                        outline: 2px solid var(--orbeon-focus-border-color);
+                        outline-offset: 0;
+                    }
+                }
+            }
+        }
     }
 }
 
 @media print {
 
     .orbeon {
+        .fr-color-palette-popover {
+            display: none !important;
+        }
+
         body& {
             // Bootstrap 2's inherited 20px body line height; the PDF renderer drops Bootstrap 5's var()-based
             // equivalent

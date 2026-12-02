@@ -117,9 +117,12 @@ object TinyMce {
     var autoresize_min_height    : js.UndefOr[Double]  = js.undefined
     var autoresize_bottom_margin : js.UndefOr[Double]  = js.undefined
     var suffix                   : js.UndefOr[String]  = js.undefined
-    var convert_urls             : js.UndefOr[Boolean] = js.undefined
-    var sandbox_iframes          : js.UndefOr[Boolean] = js.undefined
-    var convert_unsafe_embeds    : js.UndefOr[Boolean] = js.undefined
+    var convert_urls             : js.UndefOr[Boolean]          = js.undefined
+    var sandbox_iframes          : js.UndefOr[Boolean]          = js.undefined
+    var convert_unsafe_embeds    : js.UndefOr[Boolean]          = js.undefined
+    var color_map                : js.UndefOr[js.Array[String]] = js.undefined
+    var color_cols               : js.UndefOr[Int]              = js.undefined
+    var custom_colors            : js.UndefOr[Boolean]          = js.undefined
   }
 
   object TinyMceDefaultConfig extends TinyMceConfig {

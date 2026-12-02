@@ -59,7 +59,7 @@
                 </view>
             </templates>
             <custom-settings>
-                <setting name="preset-colors" type="xs:string"/>
+                <setting name="color-palette" type="xs:string"/>
             </custom-settings>
             <control-details>
                 <xf:model xmlns="" id="fb-editor-color-model">
@@ -73,73 +73,73 @@
 
                     <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                         <_>
-                            <preset-colors/>
+                            <color-palette/>
                         </_>
                     </xf:instance>
 
                     <xf:bind ref="instance('local')">
                         <xf:bind
-                            ref="preset-colors"
+                            ref="color-palette"
                             xxf:whitespace="trim"/>
                     </xf:bind>
 
                     <xf:instance id="fr-form-resources" xxf:readonly="true">
                         <_>
                             <resource xml:lang="en">
-                                <preset-colors>Preset Colors</preset-colors>
-                                <preset-colors-hint>Space-separated hex colors (e.g. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Color Palette</color-palette>
+                                <color-palette-hint>Space-separated hex colors (e.g. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="fr">
-                                <preset-colors>Couleurs prédéfinies</preset-colors>
-                                <preset-colors-hint>Couleurs hexadécimales séparées par des espaces (ex. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Palette de couleurs</color-palette>
+                                <color-palette-hint>Couleurs hexadécimales séparées par des espaces (ex. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="no">
-                                <preset-colors>Forhåndsdefinerte farger</preset-colors>
-                                <preset-colors-hint>Mellomromseparerte heksadesimale farger (f.eks. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Fargepalett</color-palette>
+                                <color-palette-hint>Mellomromseparerte heksadesimale farger (f.eks. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="ru">
-                                <preset-colors>Предустановленные цвета</preset-colors>
-                                <preset-colors-hint>Шестнадцатеричные цвета через пробел (например, #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Цветовая палитра</color-palette>
+                                <color-palette-hint>Шестнадцатеричные цвета через пробел (например, #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="it">
-                                <preset-colors>Colori predefiniti</preset-colors>
-                                <preset-colors-hint>Colori esadecimali separati da spazi (es. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Tavolozza dei colori</color-palette>
+                                <color-palette-hint>Colori esadecimali separati da spazi (es. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="de">
-                                <preset-colors>Voreingestellte Farben</preset-colors>
-                                <preset-colors-hint>Durch Leerzeichen getrennte Hex-Farben (z. B. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Farbpalette</color-palette>
+                                <color-palette-hint>Durch Leerzeichen getrennte Hex-Farben (z. B. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="fi">
-                                <preset-colors>Esiasetetut värit</preset-colors>
-                                <preset-colors-hint>Välilyönnein erotetut heksavärit (esim. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Väripaletti</color-palette>
+                                <color-palette-hint>Välilyönnein erotetut heksavärit (esim. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="es">
-                                <preset-colors>Colores predefinidos</preset-colors>
-                                <preset-colors-hint>Colores hexadecimales separados por espacios (p. ej. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Paleta de colores</color-palette>
+                                <color-palette-hint>Colores hexadecimales separados por espacios (p. ej. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="nl">
-                                <preset-colors>Vooraf ingestelde kleuren</preset-colors>
-                                <preset-colors-hint>Door spaties gescheiden hex-kleuren (bijv. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Kleurenpalet</color-palette>
+                                <color-palette-hint>Door spaties gescheiden hex-kleuren (bijv. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="pt">
-                                <preset-colors>Cores predefinidas</preset-colors>
-                                <preset-colors-hint>Cores hexadecimais separadas por espaço (ex. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Paleta de cores</color-palette>
+                                <color-palette-hint>Cores hexadecimais separadas por espaço (ex. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="sv">
-                                <preset-colors>Förinställda färger</preset-colors>
-                                <preset-colors-hint>Blankstegsavgränsade hexfärger (t.ex. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Färgpalett</color-palette>
+                                <color-palette-hint>Blankstegsavgränsade hexfärger (t.ex. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="ar">
-                                <preset-colors>الألوان المحددة مسبقًا</preset-colors>
-                                <preset-colors-hint>ألوان ست عشرية مفصولة بمسافات (مثل #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>لوحة الألوان</color-palette>
+                                <color-palette-hint>ألوان ست عشرية مفصولة بمسافات (مثل #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="pl">
-                                <preset-colors>Predefiniowane kolory</preset-colors>
-                                <preset-colors-hint>Rozdzielone spacjami kolory szesnastkowe (np. #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>Paleta kolorów</color-palette>
+                                <color-palette-hint>Rozdzielone spacjami kolory szesnastkowe (np. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                             <resource xml:lang="ja">
-                                <preset-colors>プリセットカラー</preset-colors>
-                                <preset-colors-hint>スペース区切りの16進カラーコード (例: #ef4444 #3b82f6 #22c55e)</preset-colors-hint>
+                                <color-palette>カラーパレット</color-palette>
+                                <color-palette-hint>スペース区切りの16進カラーコード (例: #ef4444 #3b82f6 #22c55e)</color-palette-hint>
                             </resource>
                         </_>
                     </xf:instance>
@@ -147,9 +147,9 @@
                 <fr:grid xmlns="" id="fb-editor-color-grid">
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:input ref="instance('local')/preset-colors" id="preset-colors-control">
-                                <xf:label ref="xxf:r('preset-colors')"/>
-                                <xf:hint ref="xxf:r('preset-colors-hint')"/>
+                            <xf:input ref="instance('local')/color-palette" id="color-palette-control">
+                                <xf:label ref="xxf:r('color-palette')"/>
+                                <xf:hint ref="xxf:r('color-palette-hint')"/>
                                 <xf:alert/>
                             </xf:input>
                         </xh:td>
@@ -158,7 +158,7 @@
                 <xf:action
                     id="fb-editor-color-action"
                     event="xforms-value-changed"
-                    observer="preset-colors-control">
+                    observer="color-palette-control">
 
                     <xf:var name="name"      value="name(event('xxf:binding'))"/>
                     <xf:var name="new-value" value="string(event('xxf:binding'))"/>
@@ -177,21 +177,124 @@
             <xbl:style src="/xbl/orbeon/color/color.css"/>
         </xbl:resources>
 
+        <xbl:implementation>
+            <xf:model>
+                <xf:instance id="orbeon-resources" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                    <_>
+                        <resource xml:lang="en">
+                            <choose-color>Choose color</choose-color>
+                            <custom-color>Custom color</custom-color>
+                        </resource>
+                        <resource xml:lang="fr">
+                            <choose-color>Choisir une couleur</choose-color>
+                            <custom-color>Couleur personnalisée</custom-color>
+                        </resource>
+                        <resource xml:lang="ar">
+                            <choose-color>اختر لونًا</choose-color>
+                            <custom-color>لون مخصص</custom-color>
+                        </resource>
+                        <resource xml:lang="ca">
+                            <choose-color>Tria un color</choose-color>
+                            <custom-color>Color personalitzat</custom-color>
+                        </resource>
+                        <resource xml:lang="da">
+                            <choose-color>Vælg farve</choose-color>
+                            <custom-color>Brugerdefineret farve</custom-color>
+                        </resource>
+                        <resource xml:lang="de">
+                            <choose-color>Farbe auswählen</choose-color>
+                            <custom-color>Benutzerdefinierte Farbe</custom-color>
+                        </resource>
+                        <resource xml:lang="es">
+                            <choose-color>Elegir color</choose-color>
+                            <custom-color>Color personalizado</custom-color>
+                        </resource>
+                        <resource xml:lang="fi">
+                            <choose-color>Valitse väri</choose-color>
+                            <custom-color>Mukautettu väri</custom-color>
+                        </resource>
+                        <resource xml:lang="hu">
+                            <choose-color>Szín kiválasztása</choose-color>
+                            <custom-color>Egyéni szín</custom-color>
+                        </resource>
+                        <resource xml:lang="it">
+                            <choose-color>Scegli colore</choose-color>
+                            <custom-color>Colore personalizzato</custom-color>
+                        </resource>
+                        <resource xml:lang="ja">
+                            <choose-color>色を選択</choose-color>
+                            <custom-color>カスタムカラー</custom-color>
+                        </resource>
+                        <resource xml:lang="nl">
+                            <choose-color>Kleur kiezen</choose-color>
+                            <custom-color>Aangepaste kleur</custom-color>
+                        </resource>
+                        <resource xml:lang="no">
+                            <choose-color>Velg farge</choose-color>
+                            <custom-color>Egendefinert farge</custom-color>
+                        </resource>
+                        <resource xml:lang="pl">
+                            <choose-color>Wybierz kolor</choose-color>
+                            <custom-color>Kolor niestandardowy</custom-color>
+                        </resource>
+                        <resource xml:lang="pt">
+                            <choose-color>Escolher cor</choose-color>
+                            <custom-color>Cor personalizada</custom-color>
+                        </resource>
+                        <resource xml:lang="ru">
+                            <choose-color>Выбрать цвет</choose-color>
+                            <custom-color>Пользовательский цвет</custom-color>
+                        </resource>
+                        <resource xml:lang="sv">
+                            <choose-color>Välj färg</choose-color>
+                            <custom-color>Anpassad färg</custom-color>
+                        </resource>
+                        <resource xml:lang="tr">
+                            <choose-color>Renk seç</choose-color>
+                            <custom-color>Özel renk</custom-color>
+                        </resource>
+                        <resource xml:lang="zh-Hans">
+                            <choose-color>选择颜色</choose-color>
+                            <custom-color>自定义颜色</custom-color>
+                        </resource>
+                        <resource xml:lang="zh-Hant">
+                            <choose-color>選擇顏色</choose-color>
+                            <custom-color>自訂顏色</custom-color>
+                        </resource>
+                    </_>
+                </xf:instance>
+            </xf:model>
+        </xbl:implementation>
+
         <xbl:template>
             <xf:var
-                name="preset-colors"
-                value="distinct-values(xxf:split(translate(lower-case(fr:component-param-value('preset-colors')), ',', ' '))[matches(., '^#[0-9a-f]{6}$')])"/>
+                name="color-palette"
+                value="
+                    (
+                        fr:component-param-value('color-palette')[xxf:non-blank()],
+                        if (xxf:non-blank(fr:app-name()) and xxf:non-blank(fr:form-name())) then
+                            xxf:property(string-join(('oxf.fr.color-palette', fr:app-name(), fr:form-name()), '.'))[xxf:non-blank()]
+                        else
+                            (),
+                        xxf:property('oxf.fr.color-palette')[xxf:non-blank()]
+                    )[1]"/>
 
             <xf:group
                 ref="xxf:binding('fr-color')"
                 class="input-prepend fr-field-width-natural">
                 <xh:span class="add-on fr-color-swatch-addon fr-color-empty">
-                    <xh:input
-                        class="fr-color-picker"
-                        type="color"
-                        list="{xxf:client-id('datalist')}"
-                        tabindex="-1"
-                        aria-hidden="true"/>
+                    <xh:button
+                        type="button"
+                        class="fr-color-swatch-btn"
+                        data-color-palette="{$color-palette}"
+                        data-r-choose-color="{fr:r('choose-color')}"
+                        data-r-custom-color="{fr:r('custom-color')}"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        aria-label="{fr:r('choose-color')}"
+                        title="{fr:r('choose-color')}">
+                        <xh:span class="fr-color-swatch-preview" aria-hidden="true"/>
+                    </xh:button>
                 </xh:span>
                 <xh:input
                     id="input"
@@ -201,11 +304,6 @@
                     placeholder="#000000"
                     xxf:control="true"
                     xbl:attr="tabindex tabindex=navindex autocomplete"/>
-                <xh:datalist id="datalist">
-                    <xf:repeat ref="$preset-colors">
-                        <xh:option value="{.}"/>
-                    </xf:repeat>
-                </xh:datalist>
             </xf:group>
         </xbl:template>
     </xbl:binding>

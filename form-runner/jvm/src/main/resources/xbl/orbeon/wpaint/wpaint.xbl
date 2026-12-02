@@ -57,6 +57,119 @@
                     </fr:wpaint>
                 </fb:view>
             </fb:templates>
+            <fb:custom-settings>
+                <fb:setting name="color-palette" type="xs:string"/>
+            </fb:custom-settings>
+            <fb:control-details>
+                <xf:model xmlns="" id="fb-editor-wpaint-model">
+
+                    <xf:action event="xforms-model-construct-done" iterate="instance('local')/*">
+                        <xf:var name="c" value="."/>
+                        <xf:setvalue
+                            ref="$c"
+                            value="instance()/@*[name() = name($c)]"/>
+                    </xf:action>
+
+                    <xf:instance id="local" xxf:exclude-result-prefixes="#all">
+                        <_>
+                            <color-palette/>
+                        </_>
+                    </xf:instance>
+
+                    <xf:bind ref="instance('local')">
+                        <xf:bind
+                            ref="color-palette"
+                            xxf:whitespace="trim"/>
+                    </xf:bind>
+
+                    <xf:instance id="fr-form-resources" xxf:readonly="true">
+                        <_>
+                            <resource xml:lang="en">
+                                <color-palette>Color Palette</color-palette>
+                                <color-palette-hint>Space-separated hex colors (e.g. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="fr">
+                                <color-palette>Palette de couleurs</color-palette>
+                                <color-palette-hint>Couleurs hexadécimales séparées par des espaces (ex. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="no">
+                                <color-palette>Fargepalett</color-palette>
+                                <color-palette-hint>Mellomromseparerte heksadesimale farger (f.eks. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="ru">
+                                <color-palette>Цветовая палитра</color-palette>
+                                <color-palette-hint>Шестнадцатеричные цвета через пробел (например, #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="it">
+                                <color-palette>Tavolozza dei colori</color-palette>
+                                <color-palette-hint>Colori esadecimali separati da spazi (es. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="de">
+                                <color-palette>Farbpalette</color-palette>
+                                <color-palette-hint>Durch Leerzeichen getrennte Hex-Farben (z. B. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="fi">
+                                <color-palette>Väripaletti</color-palette>
+                                <color-palette-hint>Välilyönnein erotetut heksavärit (esim. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="es">
+                                <color-palette>Paleta de colores</color-palette>
+                                <color-palette-hint>Colores hexadecimales separados por espacios (p. ej. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="nl">
+                                <color-palette>Kleurenpalet</color-palette>
+                                <color-palette-hint>Door spaties gescheiden hex-kleuren (bijv. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="pt">
+                                <color-palette>Paleta de cores</color-palette>
+                                <color-palette-hint>Cores hexadecimais separadas por espaço (ex. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="sv">
+                                <color-palette>Färgpalett</color-palette>
+                                <color-palette-hint>Blankstegsavgränsade hexfärger (t.ex. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="ar">
+                                <color-palette>لوحة الألوان</color-palette>
+                                <color-palette-hint>ألوان ست عشرية مفصولة بمسافات (مثل #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="pl">
+                                <color-palette>Paleta kolorów</color-palette>
+                                <color-palette-hint>Rozdzielone spacjami kolory szesnastkowe (np. #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                            <resource xml:lang="ja">
+                                <color-palette>カラーパレット</color-palette>
+                                <color-palette-hint>スペース区切りの16進カラーコード (例: #ef4444 #3b82f6 #22c55e)</color-palette-hint>
+                            </resource>
+                        </_>
+                    </xf:instance>
+                </xf:model>
+                <fr:grid xmlns="" id="fb-editor-wpaint-grid">
+                    <xh:tr>
+                        <xh:td colspan="6">
+                            <xf:input ref="instance('local')/color-palette" id="wpaint-color-palette-control">
+                                <xf:label ref="xxf:r('color-palette')"/>
+                                <xf:hint ref="xxf:r('color-palette-hint')"/>
+                                <xf:alert/>
+                            </xf:input>
+                        </xh:td>
+                    </xh:tr>
+                </fr:grid>
+                <xf:action
+                    id="fb-editor-wpaint-action"
+                    event="xforms-value-changed"
+                    observer="wpaint-color-palette-control">
+
+                    <xf:var name="name"      value="name(event('xxf:binding'))"/>
+                    <xf:var name="new-value" value="string(event('xxf:binding'))"/>
+                    <xf:insert
+                        context="instance()"
+                        if="xxf:non-blank($new-value)"
+                        origin="xf:attribute($name, $new-value)"/>
+                    <xf:delete
+                        if="xxf:is-blank($new-value)"
+                        ref="instance()/@*[name() = $name]"/>
+                </xf:action>
+            </fb:control-details>
         </fb:metadata>
 
         <xbl:handlers>
@@ -573,6 +686,17 @@
             <xf:var name="has-annotation"        value="xxf:non-blank(annotation)"/>
             <xf:var name="has-custom-annotation" value="$has-annotation and string(annotation) != string(image)"/>
             <xf:var name="start-stroke-color"    value="fr:component-param-value('start-stroke-color')"/>
+            <xf:var
+                name="color-palette"
+                value="
+                    (
+                        fr:component-param-value('color-palette')[xxf:non-blank()],
+                        if (xxf:non-blank(fr:app-name()) and xxf:non-blank(fr:form-name())) then
+                            xxf:property(string-join(('oxf.fr.color-palette', fr:app-name(), fr:form-name()), '.'))[xxf:non-blank()]
+                        else
+                            (),
+                        xxf:property('oxf.fr.color-palette')[xxf:non-blank()]
+                    )[1]"/>
 
             <xh:div
                 class="fr-wpaint-root{' fr-wpaint-has-image'[$has-image and not($is-readonly)]}{' fr-wpaint-readonly'[$is-readonly]}"
@@ -580,6 +704,7 @@
                 data-has-custom-annotation="{$has-custom-annotation}"
                 data-readonly="{$is-readonly}"
                 data-start-stroke-color="{$start-stroke-color}"
+                data-color-palette="{$color-palette}"
                 data-r-toolbar="{fr:r('toolbar')}"
                 data-r-tools="{fr:r('tools')}"
                 data-r-style="{fr:r('style')}"

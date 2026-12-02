@@ -98,6 +98,18 @@
             <xbl:style src="/webjars/hugerte/1.0.15/skins/ui/oxide/skin.min.css"/>
         </xbl:resources>
         <xbl:template>
+            <xf:var
+                name="color-palette"
+                value="
+                    (
+                        fr:component-param-value('color-palette')[xxf:non-blank()],
+                        if (xxf:non-blank(fr:app-name()) and xxf:non-blank(fr:form-name())) then
+                            xxf:property(string-join(('oxf.fr.color-palette', fr:app-name(), fr:form-name()), '.'))[xxf:non-blank()]
+                        else
+                            (),
+                        xxf:property('oxf.fr.color-palette')[xxf:non-blank()]
+                    )[1]"/>
+
             <!-- In portlet mode, we want the resource id to be processed into a base URL, and we use a magic value to
                  indicate that. Search for 1b713b2e6d7fd45753f4b8a6270b776e in the code for more details.
                  NOTE: Don't put '/' before 1b713b2e6d7fd45753f4b8a6270b776e because TinyMCE will automatically
@@ -110,6 +122,7 @@
             <xh:a
                 f:url-type="resource"
                 data-tinymce-config="{fr:component-param-value('config')}"
+                data-color-palette="{$color-palette}"
                 href="/webjars/hugerte/1.0.151b713b2e6d7fd45753f4b8a6270b776e.js"
                 class="tinymce-base-url xforms-hidden"/>
 

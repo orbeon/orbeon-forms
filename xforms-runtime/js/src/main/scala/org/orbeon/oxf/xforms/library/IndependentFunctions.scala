@@ -52,7 +52,7 @@ trait IndependentFunctions extends OrbeonFunctionLibrary {
   }
 
   @XPathFunction
-  def setSessionAttribute(attributeName: String, items: Iterable[om.Item]): Unit = {
+  def setSessionAttribute(attributeName: String, items: Iterable[om.Item], createSession: Boolean = true): Unit = {
 
     // NOTE: We take only the first item, even though the parameter is declared as supporting
     // multiple items. This is incorrect but it's what we've done in the past. We could fix this.
@@ -64,7 +64,13 @@ trait IndependentFunctions extends OrbeonFunctionLibrary {
         case _ => throw new OXFException(s"xxf:set-*-attribute() does not support storing objects of type: ${items.getClass.getName}")
       }
 
-    CoreCrossPlatformSupport.externalContext.getSession(true).setAttribute(attributeName, value)
+    val sessionOpt =
+      if (createSession)
+        Option(CoreCrossPlatformSupport.externalContext.getSession(true))
+      else
+        CoreCrossPlatformSupport.externalContext.getRequest.sessionOpt
+
+    sessionOpt.foreach(_.setAttribute(attributeName, value))
   }
 
   @XPathFunction

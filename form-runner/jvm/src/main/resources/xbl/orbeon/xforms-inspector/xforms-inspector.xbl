@@ -159,7 +159,8 @@
                         <xf:action type="xpath">
                             xxf:set-session-attribute(
                                 'fr-orbeon-form-runner-inspector-layout',
-                                instance('inspector-instance')/layout/string()
+                                instance('inspector-instance')/layout/string(),
+                                false()
                             )
                         </xf:action>
                         <xf:setfocus
@@ -253,7 +254,8 @@
                                                 <xf:action type="xpath">
                                                     xxf:set-session-attribute(
                                                         'fr-orbeon-form-runner-inspector-current-model',
-                                                        instance('inspector-instance')/current-model/string()
+                                                        instance('inspector-instance')/current-model/string(),
+                                                        false()
                                                     )
                                                 </xf:action>
                                                 <xf:setvalue ref="instance('inspector-instance')/current-instance"/>
@@ -271,7 +273,8 @@
                                                 <xf:action type="xpath">
                                                     xxf:set-session-attribute(
                                                         'fr-orbeon-form-runner-inspector-current-model',
-                                                        instance('inspector-instance')/current-model/string()
+                                                        instance('inspector-instance')/current-model/string(),
+                                                        false()
                                                     )
                                                 </xf:action>
                                                 <xf:setvalue ref="instance('inspector-instance')/current-instance"/>
@@ -306,7 +309,8 @@
                                                 <xf:action type="xpath">
                                                     xxf:set-session-attribute(
                                                         'fr-orbeon-form-runner-inspector-current-instance',
-                                                        instance('inspector-instance')/current-instance/string()
+                                                        instance('inspector-instance')/current-instance/string(),
+                                                        false()
                                                     )
                                                 </xf:action>
                                             </xf:action>
@@ -323,7 +327,8 @@
                                                 <xf:action type="xpath">
                                                     xxf:set-session-attribute(
                                                         'fr-orbeon-form-runner-inspector-current-instance',
-                                                        instance('inspector-instance')/current-instance/string()
+                                                        instance('inspector-instance')/current-instance/string(),
+                                                        false()
                                                     )
                                                 </xf:action>
                                             </xf:action>

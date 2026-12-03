@@ -207,7 +207,7 @@ object XFormsProperties {
       PropertyDefinition(LabelAppearanceProperty,                         "full",                      propagateToClient = false),
       PropertyDefinition(HintAppearanceProperty,                          "full",                      propagateToClient = false),
       PropertyDefinition(HelpAppearanceProperty,                          "dialog",                    propagateToClient = false),
-      PropertyDefinition(A11yFocusOnGroupsProperty,                       true,                        propagateToClient = false),
+      PropertyDefinition(A11yFocusOnGroupsProperty,                       false,                       propagateToClient = false),
       PropertyDefinition(StaticReadonlyHintProperty,                      false,                       propagateToClient = false, supportAVT = true),
       PropertyDefinition(StaticReadonlyAlertProperty,                     false,                       propagateToClient = false, supportAVT = true),
       PropertyDefinition(UploadMaxSizeProperty,                           "",                          propagateToClient = false), // backward compatibility

@@ -1421,6 +1421,17 @@
         </filter>
         <itemsetid-mode>
             <label>Bruk valg fra metadata</label>
+            <help>
+                &lt;p&gt;
+                    Angir om denne kontrollen kan lese valgene sine fra &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt;-elementet i skjemadataene når dataelementet har et &lt;code&gt;fr:itemsetid&lt;/code&gt;-attributt.
+                    Hvis det ikke finnes noe &lt;code&gt;fr:itemsetid&lt;/code&gt;-attributt, brukes de statiske valgene som er definert i fanen &lt;b&gt;Valg&lt;/b&gt;.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Når kontrollen er målet for en handling (standard):&lt;/b&gt; Bruker valg fra metadata bare hvis en handling angir valgene for denne kontrollen.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Alltid:&lt;/b&gt; Bruker valg fra metadata når et &lt;code&gt;fr:itemsetid&lt;/code&gt;-attributt er til stede, selv om ingen handling har denne kontrollen som mål (for eksempel når valg oppgis i de opprinnelige skjemadataene).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Aldri:&lt;/b&gt; Bruker alltid de statiske valgene og ignorerer eventuelle &lt;code&gt;fr:itemsetid&lt;/code&gt;-attributter i skjemadataene.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Når kontrollen er målet for en handling (standard)</item>
             <item id="1">Alltid</item>
             <item id="2">Aldri</item>

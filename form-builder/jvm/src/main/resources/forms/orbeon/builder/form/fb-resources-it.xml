@@ -1393,6 +1393,17 @@
         </filter>
         <itemsetid-mode>
             <label>Usa le scelte dai metadati</label>
+            <help>
+                &lt;p&gt;
+                    Specifica se questo controllo può leggere le proprie scelte dall'elemento &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt; dei dati del modulo quando il relativo elemento di dati ha un attributo &lt;code&gt;fr:itemsetid&lt;/code&gt;.
+                    Se non è presente alcun attributo &lt;code&gt;fr:itemsetid&lt;/code&gt;, vengono utilizzate le scelte statiche definite nella scheda &lt;b&gt;Scelte&lt;/b&gt;.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Quando il controllo è il target di un'azione (predefinito):&lt;/b&gt; Usa le scelte dai metadati solo se un'azione imposta le scelte di questo controllo.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Sempre:&lt;/b&gt; Usa le scelte dai metadati ogni volta che è presente un attributo &lt;code&gt;fr:itemsetid&lt;/code&gt;, anche se nessuna azione ha come target questo controllo (ad esempio, quando le scelte sono fornite nei dati iniziali del modulo).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Mai:&lt;/b&gt; Usa sempre le scelte statiche, ignorando qualsiasi attributo &lt;code&gt;fr:itemsetid&lt;/code&gt; nei dati del modulo.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Quando il controllo è il target di un'azione (predefinito)</item>
             <item id="1">Sempre</item>
             <item id="2">Mai</item>

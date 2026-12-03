@@ -1434,6 +1434,17 @@
         </filter>
         <itemsetid-mode>
             <label>Käytä valintoja metatiedoista</label>
+            <help>
+                &lt;p&gt;
+                    Määrittää, voiko tämä ohjauselementti lukea valintansa lomaketietojen &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt;-elementistä, kun sen tietoelementillä on &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuutti.
+                    Jos &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuuttia ei ole, käytetään &lt;b&gt;Valinnat&lt;/b&gt;-välilehdellä määritettyjä staattisia valintoja.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Kun ohjauselementti on toiminnon kohde (oletus):&lt;/b&gt; Käyttää metatietojen valintoja vain, jos toiminto asettaa tämän ohjauselementin valinnat.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Aina:&lt;/b&gt; Käyttää metatietojen valintoja aina, kun &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuutti on olemassa, vaikka mikään toiminto ei kohdistuisi tähän ohjauselementtiin (esimerkiksi kun valinnat annetaan lomakkeen alkutiedoissa).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Ei koskaan:&lt;/b&gt; Käyttää aina staattisia valintoja ja ohittaa kaikki lomaketietojen &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuutit.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Kun ohjauselementti on toiminnon kohde (oletus)</item>
             <item id="1">Aina</item>
             <item id="2">Ei koskaan</item>

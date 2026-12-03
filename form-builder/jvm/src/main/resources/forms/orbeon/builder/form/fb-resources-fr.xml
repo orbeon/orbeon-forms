@@ -1459,6 +1459,17 @@
         </filter>
         <itemsetid-mode>
             <label>Utiliser les choix provenant des métadonnées</label>
+            <help>
+                &lt;p&gt;
+                    Spécifie si ce contrôle peut lire ses choix depuis l'élément &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt; des données du formulaire lorsque son élément de données possède un attribut &lt;code&gt;fr:itemsetid&lt;/code&gt;.
+                    Si aucun attribut &lt;code&gt;fr:itemsetid&lt;/code&gt; n'est présent, les choix statiques définis dans l'onglet &lt;b&gt;Choix&lt;/b&gt; sont utilisés.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Lorsque le contrôle est la cible d'une action&#160;:&lt;/b&gt; Utilise les choix provenant des métadonnées uniquement si une action définit les choix de ce contrôle.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Toujours&#160;:&lt;/b&gt; Utilise les choix provenant des métadonnées dès qu'un attribut &lt;code&gt;fr:itemsetid&lt;/code&gt; est présent, même si aucune action ne cible ce contrôle (par exemple, lorsque les choix sont fournis dans les données initiales du formulaire).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Jamais&#160;:&lt;/b&gt; Utilise toujours les choix statiques, en ignorant tout attribut &lt;code&gt;fr:itemsetid&lt;/code&gt; dans les données du formulaire.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Lorsque le contrôle est la cible d'une action</item>
             <item id="1">Toujours</item>
             <item id="2">Jamais</item>

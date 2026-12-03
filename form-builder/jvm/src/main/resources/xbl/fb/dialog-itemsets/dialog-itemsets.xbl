@@ -490,6 +490,7 @@
                                 <fr:c y="2" x="1" w="12">
                                     <xf:select1 ref="itemsetid-mode" appearance="full">
                                         <xf:label ref="xxf:r('dialog-itemsets.itemsetid-mode.label', '|fr-form-resources|')"/>
+                                        <xf:help ref="xxf:r('dialog-itemsets.itemsetid-mode.help', '|fr-form-resources|')" mediatype="text/html"/>
                                         <xf:itemset ref="xxf:resource-elements('dialog-itemsets.itemsetid-mode.item', '|fr-form-resources|')">
                                             <xf:label ref="."/>
                                             <xf:value ref="

@@ -1421,6 +1421,17 @@
         </filter>
         <itemsetid-mode>
             <label>Keuzes uit metadata gebruiken</label>
+            <help>
+                &lt;p&gt;
+                    Bepaalt of dit besturingselement zijn keuzes kan lezen uit het &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt;-element van de formuliergegevens wanneer het bijbehorende gegevenselement een &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuut heeft.
+                    Als er geen &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuut aanwezig is, worden de statische keuzes gebruikt die op het tabblad &lt;b&gt;Keuzes&lt;/b&gt; zijn gedefinieerd.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Wanneer de besturing het doel is van een actie (standaard):&lt;/b&gt; Gebruikt alleen keuzes uit metadata als een actie de keuzes van dit besturingselement instelt.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Altijd:&lt;/b&gt; Gebruikt keuzes uit metadata telkens wanneer een &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuut aanwezig is, ook als geen enkele actie gericht is op dit besturingselement (bijvoorbeeld wanneer keuzes in de initiële formuliergegevens worden aangeleverd).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Nooit:&lt;/b&gt; Gebruikt altijd de statische keuzes en negeert elk &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribuut in de formuliergegevens.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Wanneer de besturing het doel is van een actie (standaard)</item>
             <item id="1">Altijd</item>
             <item id="2">Nooit</item>

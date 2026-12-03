@@ -1458,6 +1458,17 @@
         </filter>
         <itemsetid-mode>
             <label>Use choices from metadata</label>
+            <help>
+                &lt;p&gt;
+                    Specifies whether this control can read its choices from the form data's &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt; element when its data element has an &lt;code&gt;fr:itemsetid&lt;/code&gt; attribute.
+                    If no &lt;code&gt;fr:itemsetid&lt;/code&gt; attribute is present, the static choices defined in the &lt;b&gt;Choices&lt;/b&gt; tab are used.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;When the control is the target of an action (default):&lt;/b&gt; Uses choices from metadata only if an action sets this control's choices.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Always:&lt;/b&gt; Uses choices from metadata whenever an &lt;code&gt;fr:itemsetid&lt;/code&gt; attribute is present, even if no action targets this control (for example, when choices are supplied in initial form data).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Never:&lt;/b&gt; Always uses the static choices, ignoring any &lt;code&gt;fr:itemsetid&lt;/code&gt; attribute in the form data.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">When the control is the target of an action (default)</item>
             <item id="1">Always</item>
             <item id="2">Never</item>

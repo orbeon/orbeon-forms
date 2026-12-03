@@ -1440,6 +1440,17 @@
         </filter>
         <itemsetid-mode>
             <label>Använd val från metadata</label>
+            <help>
+                &lt;p&gt;
+                    Anger om den här kontrollen kan läsa sina val från &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt;-elementet i formulärdata när dess dataelement har ett &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribut.
+                    Om inget &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribut finns används de statiska alternativen som definierats på fliken &lt;b&gt;Alternativ&lt;/b&gt;.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;När kontrollen är målet för en åtgärd (standard):&lt;/b&gt; Använder val från metadata endast om en åtgärd anger kontrollens val.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Alltid:&lt;/b&gt; Använder val från metadata när ett &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribut finns, även om ingen åtgärd har kontrollen som mål (till exempel när val tillhandahålls i formulärets initiala data).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Aldrig:&lt;/b&gt; Använder alltid de statiska alternativen och ignorerar eventuella &lt;code&gt;fr:itemsetid&lt;/code&gt;-attribut i formulärdata.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">När kontrollen är målet för en åtgärd (standard)</item>
             <item id="1">Alltid</item>
             <item id="2">Aldrig</item>

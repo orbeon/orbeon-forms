@@ -1390,6 +1390,17 @@
         </filter>
         <itemsetid-mode>
             <label>Auswahlen aus Metadaten verwenden</label>
+            <help>
+                &lt;p&gt;
+                    Legt fest, ob dieses Steuerelement seine Auswahlmöglichkeiten aus dem &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt;-Element der Formulardaten lesen kann, wenn sein Datenelement ein &lt;code&gt;fr:itemsetid&lt;/code&gt;-Attribut besitzt.
+                    Ist kein &lt;code&gt;fr:itemsetid&lt;/code&gt;-Attribut vorhanden, werden die im Tab &lt;b&gt;Auswahl&lt;/b&gt; definierten statischen Auswahlmöglichkeiten verwendet.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Wenn das Steuerelement Ziel einer Aktion ist (Standard):&lt;/b&gt; Verwendet Auswahlmöglichkeiten aus den Metadaten nur dann, wenn eine Aktion die Auswahlmöglichkeiten dieses Steuerelements festlegt.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Immer:&lt;/b&gt; Verwendet Auswahlmöglichkeiten aus den Metadaten immer dann, wenn ein &lt;code&gt;fr:itemsetid&lt;/code&gt;-Attribut vorhanden ist, auch wenn keine Aktion auf dieses Steuerelement abzielt (zum Beispiel, wenn Auswahlmöglichkeiten in den anfänglichen Formulardaten bereitgestellt werden).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Nie:&lt;/b&gt; Verwendet immer die statischen Auswahlmöglichkeiten und ignoriert jedes &lt;code&gt;fr:itemsetid&lt;/code&gt;-Attribut in den Formulardaten.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Wenn das Steuerelement Ziel einer Aktion ist (Standard)</item>
             <item id="1">Immer</item>
             <item id="2">Nie</item>

@@ -1420,6 +1420,17 @@
         </filter>
         <itemsetid-mode>
             <label>Usar opções dos metadados</label>
+            <help>
+                &lt;p&gt;
+                    Especifica se este controle pode ler suas opções do elemento &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt; dos dados do formulário quando seu elemento de dados tiver um atributo &lt;code&gt;fr:itemsetid&lt;/code&gt;.
+                    Se nenhum atributo &lt;code&gt;fr:itemsetid&lt;/code&gt; estiver presente, são usadas as opções estáticas definidas na aba &lt;b&gt;Escolhas&lt;/b&gt;.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Quando o controle é o alvo de uma ação (padrão):&lt;/b&gt; Usa opções dos metadados somente se uma ação definir as opções deste controle.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Sempre:&lt;/b&gt; Usa opções dos metadados sempre que um atributo &lt;code&gt;fr:itemsetid&lt;/code&gt; estiver presente, mesmo que nenhuma ação tenha este controle como alvo (por exemplo, quando as opções são fornecidas nos dados iniciais do formulário).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Nunca:&lt;/b&gt; Usa sempre as opções estáticas, ignorando qualquer atributo &lt;code&gt;fr:itemsetid&lt;/code&gt; nos dados do formulário.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Quando o controle é o alvo de uma ação (padrão)</item>
             <item id="1">Sempre</item>
             <item id="2">Nunca</item>

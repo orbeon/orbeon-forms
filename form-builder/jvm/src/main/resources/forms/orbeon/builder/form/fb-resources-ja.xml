@@ -1432,6 +1432,17 @@
         </filter>
         <itemsetid-mode>
             <label>メタデータの選択肢を使用</label>
+            <help>
+                &lt;p&gt;
+                    このコントロールのデータ要素に &lt;code&gt;fr:itemsetid&lt;/code&gt; 属性がある場合、フォームデータの &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt; 要素から選択肢を読み取れるかどうかを指定します。
+                    &lt;code&gt;fr:itemsetid&lt;/code&gt; 属性がない場合は、&lt;b&gt;選択肢&lt;/b&gt;タブで定義された静的な選択肢が使用されます。
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;コントロールがアクション対象のとき（既定）:&lt;/b&gt; このコントロールの選択肢を設定するアクションがある場合にのみ、メタデータの選択肢を使用します。&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;常に:&lt;/b&gt; このコントロールを対象とするアクションがない場合でも（たとえば初期フォームデータで選択肢が提供されている場合など）、&lt;code&gt;fr:itemsetid&lt;/code&gt; 属性があれば常にメタデータの選択肢を使用します。&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;使用しない:&lt;/b&gt; フォームデータ内の &lt;code&gt;fr:itemsetid&lt;/code&gt; 属性を無視し、常に静的な選択肢を使用します。&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">コントロールがアクション対象のとき（既定）</item>
             <item id="1">常に</item>
             <item id="2">使用しない</item>

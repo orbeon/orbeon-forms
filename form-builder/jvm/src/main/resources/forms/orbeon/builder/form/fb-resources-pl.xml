@@ -1437,6 +1437,17 @@
         </filter>
         <itemsetid-mode>
             <label>Użyj wyborów z metadanych</label>
+            <help>
+                &lt;p&gt;
+                    Określa, czy ta kontrolka może odczytywać swoje wybory z elementu &lt;code&gt;&amp;lt;fr:metadata&amp;gt;&lt;/code&gt; w danych formularza, gdy jej element danych ma atrybut &lt;code&gt;fr:itemsetid&lt;/code&gt;.
+                    Jeśli atrybut &lt;code&gt;fr:itemsetid&lt;/code&gt; nie występuje, używane są statyczne wybory zdefiniowane na karcie &lt;b&gt;Wybory&lt;/b&gt;.
+                &lt;/p&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;&lt;b&gt;Gdy kontrolka jest celem akcji (domyślnie):&lt;/b&gt; Używa wyborów z metadanych tylko wtedy, gdy akcja ustawia wybory tej kontrolki.&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Zawsze:&lt;/b&gt; Używa wyborów z metadanych zawsze, gdy obecny jest atrybut &lt;code&gt;fr:itemsetid&lt;/code&gt;, nawet jeśli żadna akcja nie jest skierowana na tę kontrolkę (na przykład gdy wybory są przekazane w początkowych danych formularza).&lt;/li&gt;
+                    &lt;li&gt;&lt;b&gt;Nigdy:&lt;/b&gt; Zawsze używa statycznych wyborów, ignorując wszelkie atrybuty &lt;code&gt;fr:itemsetid&lt;/code&gt; w danych formularza.&lt;/li&gt;
+                &lt;/ul&gt;
+            </help>
             <item id="0">Gdy kontrolka jest celem akcji (domyślnie)</item>
             <item id="1">Zawsze</item>
             <item id="2">Nigdy</item>

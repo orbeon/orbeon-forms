@@ -30,10 +30,19 @@
     <xf:var   model="fr-form-model" name="form-resources" value="$form-resources"/>
 
     <xf:action event="xxforms-dialog-open">
+        <xf:var
+            name="deannotated"
+            value="
+                xxf:call-xpl(
+                    'oxf:/forms/orbeon/builder/form/deannotate.xpl',
+                    'data',
+                    xxf:instance('fb-form-instance'),
+                    'data'
+                )"/>
         <xf:delete ref="instance()/validation"/>
         <xf:insert
             context="instance()"
-            origin="fbf:validateForm(xxf:instance('fb-form-instance'), (), $form-resources)"/>
+            origin="fbf:validateForm($deannotated, (), $form-resources)"/>
     </xf:action>
 
     <xh:div class="fb-check-form-dialog-body">

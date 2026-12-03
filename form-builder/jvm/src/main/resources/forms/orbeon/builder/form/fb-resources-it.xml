@@ -2205,8 +2205,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Correggi gli errori bloccanti prima di pubblicare.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Sono stati trovati avvisi nel codice sorgente del modulo. Controllali di seguito o fai clic nuovamente su Applica per salvare comunque:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2227,6 +2228,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Lavviso su {0} fa riferimento a una validazione sconosciuta "{1}"</unresolved-validation>
+            <unresolved-separate-label>Letichetta separata su {0} fa riferimento a un ID controllo sconosciuto "{1}"</unresolved-separate-label>
+            <duplicate-control-label>Il controllo "{0}" ha sia unetichetta integrata che unetichetta separata</duplicate-control-label>
+            <unresolved-action>Il listener ({0}) fa riferimento a unazione sconosciuta "{1}"</unresolved-action>
+            <unresolved-service>Lazione "{0}" fa riferimento a un servizio sconosciuto "{1}"</unresolved-service>
+            <invalid-xml-schema>Schema XML incorporato non valido: {0}</invalid-xml-schema>
+            <invalid-permissions>Configurazione dei permessi non valida: {0}</invalid-permissions>
+            <unknown-detail-button>La barra dei pulsanti "{0}" fa riferimento a un pulsante sconosciuto "{1}"</unknown-detail-button>
+            <unresolved-template-param>Il modello ({0}) fa riferimento a un parametro non dichiarato "${1}"</unresolved-template-param>
+            <invalid-metadata-value>Valore non valido "{1}" per limpostazione di metadati "{0}"</invalid-metadata-value>
+            <orphan-bind>Il bind inutilizzato "{0}" non è referenziato da alcun controllo o contenitore</orphan-bind>
+            <orphan-data-holder>L''elemento dati inutilizzato \"{0}\" nei dati del modulo non ha alcun bind corrispondente</orphan-data-holder>
+            <orphan-resource-holder>La voce di risorsa inutilizzata "{0}" nelle risorse del modulo non è referenziata da alcun controllo</orphan-resource-holder>
+            <missing-resource-subelement>Il controllo "{0}" fa riferimento alla risorsa mancante \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

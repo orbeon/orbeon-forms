@@ -14,6 +14,7 @@
 package org.orbeon.oxf.fb
 
 import java.text.MessageFormat
+import java.time.OffsetDateTime
 import enumeratum.EnumEntry.Lowercase
 import enumeratum.*
 import org.orbeon.dom.QName
@@ -24,15 +25,17 @@ import org.orbeon.oxf.fr.permission.*
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.{ActionNode, ConditionNode, ExprNode, GroupNode}
-import org.orbeon.oxf.fr.{FormRunner, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
+import org.orbeon.oxf.fr.{ButtonsEditorUI, FormRunner, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xforms.action.XFormsAPI.inScopeContainingDocumentOpt
 import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer
 import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer.BindNode
+import org.orbeon.oxf.xforms.model.XFormsModelSchemaValidator
+import org.orbeon.oxf.xforms.xbl.{BindingDescriptor, BindingIndex, BindingLoader, GlobalBindingIndex}
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.orbeon.oxf.xml.{SaxonUtils, ShareableXPathStaticContext}
+import org.orbeon.oxf.xml.{SaxonUtils, ShareableXPathStaticContext, TransformerUtils, XMLConstants}
 import org.orbeon.saxon.expr.{Expression, Literal, StringLiteral}
 import org.orbeon.saxon.functions.FunctionLibrary
 import org.orbeon.saxon.om.{NodeInfo, StructuredQName}
@@ -42,8 +45,10 @@ import org.orbeon.scaxon.SimplePath.*
 import org.orbeon.xforms.XFormsNames
 import org.orbeon.xforms.XFormsNames.*
 import org.orbeon.xml.NamespaceMapping
+import org.xml.sax.helpers.AttributesImpl
 
 import scala.collection.immutable
+import scala.util.control.NonFatal
 import scala.util.{Failure, Success, Try}
 
 
@@ -175,12 +180,11 @@ object ValidationIssue {
 
   case class StructuralValidationError(
     message         : String,
-    code            : String         = "structural-error",
-    controlName     : Option[String] = None
-  ) extends ValidationIssue {
-    val severity: ValidationSeverity = ValidationSeverity.Error
-    val blocking: Boolean            = true
-  }
+    code            : String             = "structural-error",
+    controlName     : Option[String]     = None,
+    severity        : ValidationSeverity = ValidationSeverity.Error,
+    blocking        : Boolean            = true
+  ) extends ValidationIssue
 
   case class InvalidProcess(
     processName: String,
@@ -199,6 +203,138 @@ object ValidationIssue {
     val severity   : ValidationSeverity = ValidationSeverity.Error
     val blocking   : Boolean            = false
     val code       : String             = "unresolved-schema-type"
+    val controlName: Option[String]     = Some(controlNameValue)
+  }
+
+  case class UnresolvedValidationReference(
+    controlName : Option[String],
+    validationId: String
+  ) extends ValidationIssue {
+    val severity: ValidationSeverity = ValidationSeverity.Error
+    val blocking: Boolean            = false
+    val code    : String             = "unresolved-validation"
+  }
+
+  case class UnresolvedSeparateLabelTarget(
+    controlName: Option[String],
+    targetId   : String
+  ) extends ValidationIssue {
+    val severity: ValidationSeverity = ValidationSeverity.Error
+    val blocking: Boolean            = false
+    val code    : String             = "unresolved-separate-label"
+  }
+
+  case class DuplicateControlLabel(
+    controlNameValue: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "duplicate-control-label"
+    val controlName: Option[String]     = Some(controlNameValue)
+  }
+
+  case class UnresolvedActionReference(
+    listenerDesc: String,
+    actionName  : String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "unresolved-action"
+    val controlName: Option[String]     = None
+  }
+
+  case class UnresolvedServiceReference(
+    actionName : String,
+    serviceName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "unresolved-service"
+    val controlName: Option[String]     = None
+  }
+
+  case class InvalidXmlSchema(
+    details: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "invalid-xml-schema"
+    val controlName: Option[String]     = None
+  }
+
+  case class InvalidPermissions(
+    details: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "invalid-permissions"
+    val controlName: Option[String]     = None
+  }
+
+  case class UnknownDetailButton(
+    barName   : String,
+    buttonName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "unknown-detail-button"
+    val controlName: Option[String]     = None
+  }
+
+  case class UnresolvedTemplateParam(
+    location : String,
+    paramName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "unresolved-template-param"
+    val controlName: Option[String]     = None
+  }
+
+  case class InvalidMetadataValue(
+    elementName: String,
+    value      : String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "invalid-metadata-value"
+    val controlName: Option[String]     = None
+  }
+
+  case class OrphanBind(
+    bindName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "orphan-bind"
+    val controlName: Option[String]     = Some(bindName)
+  }
+
+  case class OrphanDataHolder(
+    holderName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "orphan-data-holder"
+    val controlName: Option[String]     = Some(holderName)
+  }
+
+  case class OrphanResourceHolder(
+    holderName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "orphan-resource-holder"
+    val controlName: Option[String]     = Some(holderName)
+  }
+
+  case class MissingResourceSubElement(
+    controlNameValue: String,
+    subElementName  : String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "missing-resource-subelement"
     val controlName: Option[String]     = Some(controlNameValue)
   }
 }
@@ -251,10 +387,18 @@ object FormDefinitionValidator {
     XFormsNames.READONLY_QNAME
 
   private val NestedBindFormulaElemTest: Test =
-    FBConstraintTest ||
-    XFConstraintTest ||
-    FBRequiredTest   ||
-    XFRequiredTest
+    FBConstraintTest     ||
+    XFConstraintTest     ||
+    FBRequiredTest       ||
+    XFRequiredTest       ||
+    FBRelevantTest       ||
+    (XF -> "relevant")   ||
+    FBReadonlyTest       ||
+    (XF -> "readonly")   ||
+    FBCalculateTest      ||
+    (XF -> "calculate")  ||
+    FBDefaultTest        ||
+    (XXF -> "default")
 
   private val ServiceSubmissionTest: Test =
     FBSubmissionTest || (XF -> "submission")
@@ -274,7 +418,35 @@ object FormDefinitionValidator {
     FRRemoveIterationLabelQName ||
     XFItemsetTest
 
-  private val FormResourceRefRegex = """\$form-resources/([A-Za-z0-9_\-.]+)/""".r
+  private val FormResourceRefRegex           = """\$form-resources/([A-Za-z0-9_\-.]+)/""".r
+  private val FormResourceSubElemRefRegex    = """\$form-resources/([A-Za-z0-9_\-.]+)/([A-Za-z0-9_\-.]+)""".r
+  private val TemplateParamPlaceholderRegex  = """\{\$([A-Za-z_][A-Za-z0-9_\-.]*)\}""".r
+  private val BuiltInPdfHeaderFooterParams   = Set("fr-form-title", "fr-page-number", "fr-page-count")
+  private val StandardDetailButtonNames      = ButtonsEditorUI.StandardDetailButtons.map(_.name).toSet
+  private val SchemaIncludeElementNames      = Set("include", "import", "redefine")
+  private val CheckedResourceSubElements     = Set(
+    "label", "hint", "help", "alert", "text",
+    "short-label", "iteration-label", "add-iteration-label", "remove-iteration-label"
+  )
+
+  private val MetadataEnumValues: Map[String, Set[String]] = Map(
+    "wizard"                     -> Set("true", "false"),
+    "wizard-mode"                -> Set("free", "lax", "strict"),
+    "wizard-toc-position"        -> Set("left", "top", "none"),
+    "wizard-subsections-nav"     -> Set("true", "false"),
+    "wizard-subsections-toc"     -> Set("all", "active", "none", "true", "false"),
+    "wizard-separate-toc"        -> Set("true", "false"),
+    "wizard-section-status"      -> Set("true", "false"),
+    "density"                    -> Set("compact", "comfortable", "roomy"),
+    "grid-tab-order"             -> Set("default", "rows", "columns"),
+    "grid-markup"                -> Set("css-grid", "html-table"),
+    "html-page-layout"           -> Set("fixed", "fluid"),
+    "data-migration"             -> Set("enabled", "disabled", "error"),
+    "singleton"                  -> Set("true", "false"),
+    "allow-template-use"         -> Set("true", "false"),
+    "available"                  -> Set("true", "false"),
+    "readonly-disable-calculate" -> Set("true", "false")
+  )
 
   // Safe context wrapper over a form definition root element
   private class SafeFormDocContext(val formDefinitionRootElem: NodeInfo) extends FormRunnerDocContext {
@@ -286,10 +458,16 @@ object FormDefinitionValidator {
   def validateFormDefinition(formDefinitionRootElem: NodeInfo): List[ValidationIssue] = {
     val ctx = new SafeFormDocContext(formDefinitionRootElem.rootElement)
 
-    checkCircularDependencies(ctx) ++
+    (
+      checkCircularDependencies(ctx) ++
       checkFormulasAndReferences(ctx) ++
       checkResourcePointerControlNames(ctx) ++
-      checkSchemaTypes(ctx)
+      checkSchemaTypes(ctx) ++
+      checkInlineXmlSchema(ctx) ++
+      checkSemanticCrossReferences(ctx) ++
+      checkMetadataValues(ctx) ++
+      checkOrphansAndMissingResourceSubElements(ctx)
+    ).distinct
   }
 
   private def checkSchemaTypes(ctx: SafeFormDocContext): List[UnresolvedSchemaType] = {
@@ -299,6 +477,28 @@ object FormDefinitionValidator {
       UnresolvedSchemaType(usage.controlName, usage.rawType)
     }
   }
+
+  private def checkInlineXmlSchema(ctx: SafeFormDocContext): List[InvalidXmlSchema] =
+    ctx.modelElemOpt.toList.flatMap(m => (m / XSSchemaTest).toList).flatMap { schemaNode =>
+      try {
+        val domDoc  = TransformerUtils.tinyTreeToOrbeonDom(schemaNode)
+        val rootEl  = domDoc.getRootElement
+        // Strip external include/import/redefine so validation does not attempt network/file I/O
+        rootEl.elements.filter { e =>
+          e.getNamespaceURI == XMLConstants.XSD_URI && SchemaIncludeElementNames(e.getName)
+        }.foreach(rootEl.remove)
+
+        val dummyModel = org.orbeon.dom.Element(org.orbeon.dom.QName("model", XFormsNames.XFORMS_NAMESPACE))
+        dummyModel.add(rootEl.createCopy)
+        val validator = new XFormsModelSchemaValidator(dummyModel, null)
+        validator.loadSchemas(null)
+        if (validator.hasSchema) Nil
+        else List(InvalidXmlSchema("Inline XML Schema could not be compiled"))
+      } catch {
+        case NonFatal(t) =>
+          List(InvalidXmlSchema(Option(t.getMessage).flatMap(_.trimAllToOpt).getOrElse(t.getClass.getSimpleName)))
+      }
+    }
 
   // Check whether setting `mipName` (`"calculate"` or `"default"`) on `originalControlNameOpt` (possibly renamed to `controlName`)
   // to `expressionOpt` introduces a circular dependency involving this control.
@@ -440,11 +640,14 @@ object FormDefinitionValidator {
     val validVariableNames: Set[String] =
       validControlNames ++ allBindNames ++ StandardVariableNames ++ modelVarNames
 
+    val permissionsParseTry =
+      Try(PermissionsXML.parse(ctx.metadataRootElemOpt.flatMap(_.child("permissions").headOption)))
+
     val permissions: Permissions =
-      Try(PermissionsXML.parse(ctx.metadataRootElemOpt.flatMap(_.child("permissions").headOption))).toOption match {
-        case Some(defined: Permissions.Defined) => Permissions.normalizePermissions(defined)
-        case Some(undefined)                    => undefined
-        case None                               => Permissions.Undefined
+      permissionsParseTry match {
+        case Success(defined: Permissions.Defined) => Permissions.normalizePermissions(defined)
+        case Success(undefined)                    => undefined
+        case Failure(_)                            => Permissions.Undefined
       }
 
     def checkTokenPermission(
@@ -619,6 +822,12 @@ object FormDefinitionValidator {
 
     val issues = scala.collection.mutable.ListBuffer[ValidationIssue]()
 
+    permissionsParseTry match {
+      case Failure(t) =>
+        issues += InvalidPermissions(Option(t.getMessage).flatMap(_.trimAllToOpt).getOrElse(t.getClass.getSimpleName))
+      case Success(_) =>
+    }
+
     // 1. Binds
     for {
       topLevelBind <- ctx.topLevelBindElemOpt.toList
@@ -682,13 +891,22 @@ object FormDefinitionValidator {
     }
 
     // 3. Email and confirmation templates in metadata
-    val emailTemplates =
-      (ctx.metadataRootElemOpt.toList / "email" / "templates" / "template") ++
-        (ctx.metadataRootElemOpt.toList / "confirmation" / "templates" / "template")
+    val emailContainerParamNames: Map[String, Set[String]] =
+      List("email", "confirmation").map { containerName =>
+        val paramNames =
+          (ctx.metadataRootElemOpt.toList / containerName / "parameters" / ParamElemTest / NameElemTest)
+            .flatMap(_.stringValue.trimAllToOpt)
+            .toSet
+        containerName -> paramNames
+      }.toMap
 
-    for (template <- emailTemplates) {
+    val emailTemplates =
+      (ctx.metadataRootElemOpt.toList / "email" / "templates" / "template").map("email" -> _) ++
+        (ctx.metadataRootElemOpt.toList / "confirmation" / "templates" / "template").map("confirmation" -> _)
+
+    for ((containerName, template) <- emailTemplates) {
       val templateName = template.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("default")
-      val location     = s"email-template:$templateName"
+      val location     = s"$containerName-template:$templateName"
 
       for (header <- template / "headers" / "header") {
         header.attValueOpt("type") match {
@@ -709,6 +927,19 @@ object FormDefinitionValidator {
 
       for (enableIfTrue <- template / "enable-if-true")
         issues ++= validateExpression(enableIfTrue, avt = false, None, location)
+
+      val inlineParamNames =
+        ((template descendant ParamElemTest) / NameElemTest).flatMap(_.stringValue.trimAllToOpt).toSet
+      val declaredParams = emailContainerParamNames.getOrElse(containerName, Set.empty) ++ inlineParamNames
+
+      for {
+        textElem <- (template / "subject") ++ (template / "body")
+        m        <- TemplateParamPlaceholderRegex.findAllMatchIn(textElem.stringValue)
+        pName    = m.group(1)
+        if ! declaredParams(pName)
+      } locally {
+        issues += UnresolvedTemplateParam(s"$location/${textElem.localname}", pName)
+      }
     }
 
     // 4. New actions & listeners
@@ -821,6 +1052,17 @@ object FormDefinitionValidator {
         val enclosingControlNameOpt =
           itemsetElem.ancestor(*).flatMap(e => e.idOpt.flatMap(frc.controlNameFromIdOpt)).headOption
         issues ++= validateExpression(exprElem, avt = false, enclosingControlNameOpt, "filter")
+      }
+
+      // AVTs on `@class` (or `@fb:class` if annotated) in `<fr:body>`
+      for {
+        elem     <- viewElem descendant *
+        classAtt <- elem /@ (QName("class") || FBClass)
+        if classAtt.stringValue.contains("{") || classAtt.stringValue.contains("}")
+      } locally {
+        val enclosingControlNameOpt =
+          elem.ancestorOrSelf(*).flatMap(e => e.idOpt.flatMap(frc.controlNameFromIdOpt)).headOption
+        issues ++= validateExpression(classAtt, avt = true, enclosingControlNameOpt, "class")
       }
     }
 
@@ -1001,27 +1243,52 @@ object FormDefinitionValidator {
       }
     }
 
-    // 9. Detail buttons in metadata (`fr-form-metadata/detail-buttons/button`)
-    for {
-      btnElem <- ctx.metadataRootElemOpt.toList / "detail-buttons" / "button"
-      btnName =  btnElem.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("(unnamed)")
-      attName <- List("visible", "enabled")
-      rawExpr <- btnElem.attValueOpt(attName).flatMap(_.trimAllToOpt)
-    } locally {
-      val buttonXPathNamespaces =
-        NamespaceMapping(ProcessEditorUI.ProcessNamespaceMapping ++ btnElem.namespaceMappings.toMap)
-      issues ++= validateRawExpression(
-        rawValue         = rawExpr,
-        namespaceMapping = buttonXPathNamespaces,
-        contextElem      = btnElem,
-        avt              = false,
-        controlNameOpt   = None,
-        location         = s"button:$btnName/@$attName"
-      )
+    // 9. Detail buttons in metadata (`fr-form-metadata/detail-buttons`)
+    val formProcessNamesForButtons: Set[String] =
+      (ctx.metadataRootElemOpt.toList / "processes" / "process")
+        .flatMap(_.attValueOpt("name").flatMap(_.trimAllToOpt))
+        .toSet
+
+    for (detailButtonsElem <- ctx.metadataRootElemOpt.toList / "detail-buttons") {
+      val customButtonNames =
+        (detailButtonsElem / "button").flatMap(_.attValueOpt("name").flatMap(_.trimAllToOpt)).toSet
+      val knownButtonNames = StandardDetailButtonNames ++ customButtonNames ++ formProcessNamesForButtons
+
+      for {
+        barElem <- detailButtonsElem / "bar"
+        barName = barElem.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("(unnamed)")
+        token   <- barElem.stringValue.splitTo[List]()
+        btnName <- token.splitTo[List]("|")
+        if btnName.nonEmpty && ! knownButtonNames(btnName)
+      } locally {
+        issues += UnknownDetailButton(barName, btnName)
+      }
+
+      for {
+        btnElem <- detailButtonsElem / "button"
+        btnName =  btnElem.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("(unnamed)")
+        attName <- List("visible", "enabled")
+        rawExpr <- btnElem.attValueOpt(attName).flatMap(_.trimAllToOpt)
+      } locally {
+        val buttonXPathNamespaces =
+          NamespaceMapping(ProcessEditorUI.ProcessNamespaceMapping ++ btnElem.namespaceMappings.toMap)
+        issues ++= validateRawExpression(
+          rawValue         = rawExpr,
+          namespaceMapping = buttonXPathNamespaces,
+          contextElem      = btnElem,
+          avt              = false,
+          controlNameOpt   = None,
+          location         = s"button:$btnName/@$attName"
+        )
+      }
     }
 
     // 10. PDF header/footer in metadata (`fr-form-metadata/pdf-header-footer`)
     for (pdfElem <- ctx.metadataRootElemOpt.toList / "pdf-header-footer") {
+      val declaredPdfParams =
+        (pdfElem / "parameters" / "param").flatMap(_.attValueOpt("name").flatMap(_.trimAllToOpt)).toSet ++
+          BuiltInPdfHeaderFooterParams
+
       for (paramElem <- pdfElem / "parameters" / "param") {
         val pName = paramElem.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("(unnamed)")
         val pType = paramElem.attValueOpt("type").flatMap(_.trimAllToOpt).getOrElse("")
@@ -1053,18 +1320,325 @@ object FormDefinitionValidator {
         pageElem <- pdfElem / "pages" / *
         bandElem <- pageElem / *
         cellElem <- bandElem / *
-        rawVis   <- cellElem.attValueOpt("visible").flatMap(_.trimAllToOpt)
       } locally {
-        val pdfXPathNamespaces =
-          NamespaceMapping(ProcessEditorUI.ProcessNamespaceMapping ++ cellElem.namespaceMappings.toMap)
-        issues ++= validateRawExpression(
-          rawValue         = rawVis,
-          namespaceMapping = pdfXPathNamespaces,
-          contextElem      = cellElem,
-          avt              = false,
-          controlNameOpt   = None,
-          location         = s"pdf-header-footer:${pageElem.localname}/${bandElem.localname}/${cellElem.localname}/@visible"
-        )
+        val cellLocation = s"pdf-header-footer:${pageElem.localname}/${bandElem.localname}/${cellElem.localname}"
+
+        for (rawVis <- cellElem.attValueOpt("visible").flatMap(_.trimAllToOpt)) {
+          val pdfXPathNamespaces =
+            NamespaceMapping(ProcessEditorUI.ProcessNamespaceMapping ++ cellElem.namespaceMappings.toMap)
+          issues ++= validateRawExpression(
+            rawValue         = rawVis,
+            namespaceMapping = pdfXPathNamespaces,
+            contextElem      = cellElem,
+            avt              = false,
+            controlNameOpt   = None,
+            location         = s"$cellLocation/@visible"
+          )
+        }
+
+        for {
+          valElem <- cellElem / "value"
+          m       <- TemplateParamPlaceholderRegex.findAllMatchIn(valElem.stringValue)
+          pName   = m.group(1)
+          if ! declaredPdfParams(pName)
+        } locally {
+          issues += UnresolvedTemplateParam(cellLocation, pName)
+        }
+      }
+    }
+
+    issues.toList
+  }
+
+  private def checkSemanticCrossReferences(ctx: SafeFormDocContext): List[ValidationIssue] = {
+    val issues = scala.collection.mutable.ListBuffer[ValidationIssue]()
+
+    // 1. `<xf:alert validation="...">` references under `<fr:body>`
+    val bindAndValidationIds: Set[String] =
+      ctx.topLevelBindElemOpt.toList
+        .descendantOrSelf(*)
+        .flatMap(_.idOpt)
+        .toSet
+
+    for {
+      viewBody <- ctx.viewContainerElemOpt.toList
+      alert    <- viewBody descendant XFAlertTest
+      valAtt   <- alert.attValueOpt("validation").flatMap(_.trimAllToOpt)
+      valId    <- valAtt.splitTo[List]()
+      if ! bindAndValidationIds.contains(valId)
+    } locally {
+      val controlNameOpt = alert.ancestor(*).flatMap(e => e.idOpt.flatMap(frc.controlNameFromIdOpt)).headOption
+      issues += UnresolvedValidationReference(controlNameOpt, valId)
+    }
+
+    // 2. Separate `<xf:label for="...">` references and duplicate labels
+    for {
+      viewBody <- ctx.viewContainerElemOpt.toList
+      gridElem <- viewBody descendant FRGridTest
+    } locally {
+      val controlsByIdInGrid: Map[String, NodeInfo] =
+        (gridElem descendant *)
+          .flatMap(e => e.idOpt.map(_ -> e))
+          .toMap
+
+      for {
+        sepLabel <- gridElem descendant XFLabelTest
+        targetId <- sepLabel.attValueOpt("for").flatMap(_.trimAllToOpt)
+      } locally {
+        val labelControlNameOpt =
+          sepLabel.idOpt.flatMap(org.orbeon.oxf.fr.ControlOps.controlNameFromSeparateLabelIdOpt)
+            .orElse(frc.controlNameFromIdOpt(targetId))
+
+        controlsByIdInGrid.get(targetId) match {
+          case None =>
+            issues += UnresolvedSeparateLabelTarget(labelControlNameOpt, targetId)
+          case Some(targetCtrl) =>
+            if ((targetCtrl / XFLabelTest).nonEmpty)
+              issues += DuplicateControlLabel(frc.controlNameFromIdOpt(targetId).getOrElse(targetId))
+        }
+      }
+    }
+
+    // 3. `<fr:listener actions="...">` -> `<fr:action name="...">`
+    val definedActionNames: Set[String] =
+      FormBuilder.findNewActions(ctx.modelElemOpt)
+        .flatMap(_.attValueOpt("name").flatMap(_.trimAllToOpt))
+        .toSet
+
+    for {
+      listener   <- FormBuilder.findNewListeners(ctx.modelElemOpt)
+      actionsAtt <- listener.attValueOpt("actions").flatMap(_.trimAllToOpt)
+      actionName <- actionsAtt.splitTo[List]()
+      if ! definedActionNames.contains(actionName)
+    } locally {
+      val listenerDesc = listener.attValueOpt("controls").flatMap(_.trimAllToOpt).getOrElse("listener")
+      issues += UnresolvedActionReference(listenerDesc, actionName)
+    }
+
+    // 4. `<fr:service-call service="...">` -> `<xf:submission id="<service>-submission">`
+    val definedServiceNames: Set[String] =
+      ctx.modelElemOpt.toList
+        .flatMap(m => (m / ServiceSubmissionTest).toList)
+        .flatMap(_.idOpt)
+        .filter(_.endsWith("-submission"))
+        .map(_.stripSuffix("-submission"))
+        .toSet
+
+    for {
+      action      <- FormBuilder.findNewActions(ctx.modelElemOpt)
+      actionName  = action.attValueOpt("name").orElse(action.idOpt).getOrElse("action")
+      serviceCall <- action descendant FRServiceCallTest
+      serviceName <- serviceCall.attValueOpt("service").flatMap(_.trimAllToOpt)
+      if ! definedServiceNames.contains(serviceName)
+    } locally {
+      issues += UnresolvedServiceReference(actionName, serviceName)
+    }
+
+    // 5. `<fr:synchronize-repeated-content left="..." right="...">` and `<fr:map left="..." right="..."/>`
+    val validControlNames: Set[String] =
+      (
+        ctx.viewContainerElemOpt.toList
+          .descendantOrSelf(*)
+          .flatMap(_.idOpt)
+          .flatMap(frc.controlNameFromIdOpt) ++
+        ctx.topLevelBindElemOpt.toList
+          .descendant(XFBindTest || FBBindTest)
+          .flatMap(b => b.attValueOpt("name").flatMap(_.trimAllToOpt).orElse(frc.controlNameFromIdOpt(b.id)))
+      ).filterNot(_.endsWith(frc.DefaultIterationSuffix)).toSet
+
+    val repeatedContainerNames: Set[String] =
+      ctx.viewContainerElemOpt.toList
+        .descendant(FRContainerTest)
+        .filter(FormRunner.isRepeat)
+        .flatMap(_.idOpt)
+        .flatMap(frc.controlNameFromIdOpt)
+        .toSet
+
+    for {
+      modelElem <- ctx.modelElemOpt.toList
+      syncElem  <- modelElem / ((FR -> "synchronize-repeated-content") || (FB -> "synchronize-repeated-content"))
+    } locally {
+      val location = "synchronize-repeated-content"
+      for (side <- List("left", "right")) {
+        syncElem.attValueOpt(side).flatMap(_.trimAllToOpt) match {
+          case Some(name) if ! SaxonUtils.isValidNCName(name) || ! repeatedContainerNames.contains(name) =>
+            issues += UnresolvedControlReference(None, s"$location/@$side", name)
+          case _ =>
+        }
+      }
+      for {
+        mapElem <- syncElem / (FR -> "map")
+        side    <- List("left", "right")
+        name    <- mapElem.attValueOpt(side).flatMap(_.trimAllToOpt)
+        if ! SaxonUtils.isValidNCName(name) || ! validControlNames.contains(name)
+      } locally {
+        issues += UnresolvedControlReference(None, s"$location/map/@$side", name)
+      }
+    }
+
+    issues.toList
+  }
+
+  private def checkMetadataValues(ctx: SafeFormDocContext): List[ValidationIssue] = {
+    val issues = scala.collection.mutable.ListBuffer[ValidationIssue]()
+
+    for (metadataRoot <- ctx.metadataRootElemOpt.toList) {
+      for {
+        child       <- metadataRoot / *
+        allowedVals <- MetadataEnumValues.get(child.localname)
+        rawVal      <- child.stringValue.trimAllToOpt
+        if ! allowedVals.contains(rawVal)
+      } locally {
+        issues += InvalidMetadataValue(child.localname, rawVal)
+      }
+
+      for {
+        elemName <- List("available-from", "available-to")
+        elem     <- metadataRoot / elemName
+        rawDt    <- elem.attValueOpt("dateTime").flatMap(_.trimAllToOpt)
+        if Try(OffsetDateTime.parse(rawDt)).isFailure
+      } locally {
+        issues += InvalidMetadataValue(s"$elemName/@dateTime", rawDt)
+      }
+    }
+
+    issues.toList
+  }
+
+  private def checkOrphansAndMissingResourceSubElements(ctx: SafeFormDocContext): List[ValidationIssue] = {
+    val issues = scala.collection.mutable.ListBuffer[ValidationIssue]()
+
+    val viewBodyOpt = ctx.viewContainerElemOpt
+
+    val templateIterationNames: Set[String] =
+      (
+        for {
+          modelElem        <- ctx.modelElemOpt.toList
+          instance         <- modelElem / XFORMS_INSTANCE_QNAME
+          if FormRunner.isTemplateId(instance.id)
+          instanceRootElem <- instance.firstChildOpt(*)
+        } yield
+          instanceRootElem.localname
+      ).toSet
+
+    def isIterationBindName(name: String): Boolean =
+      templateIterationNames(name) || name.endsWith(frc.DefaultIterationSuffix)
+
+    val referencedBindIds: Set[String] =
+      viewBodyOpt.toList
+        .descendant(*)
+        .filterNot(FormRunner.isSectionTemplateContent)
+        .flatMap(_.attValueOpt("bind").flatMap(_.trimAllToOpt))
+        .toSet
+
+    val sectionTemplateSectionNames: Set[String] =
+      viewBodyOpt.toList
+        .descendant(FRSectionTest)
+        .filter(FormRunner.isSectionWithTemplateContent)
+        .flatMap(_.idOpt)
+        .flatMap(frc.controlNameFromIdOpt)
+        .toSet
+
+    // 1. Orphan binds (excluding iteration binds)
+    for {
+      topLevelBind <- ctx.topLevelBindElemOpt.toList
+      bindElem     <- topLevelBind descendant (XFBindTest || FBBindTest)
+    } locally {
+      val bindNameOpt =
+        bindElem.attValueOpt("name").flatMap(_.trimAllToOpt)
+          .orElse(frc.controlNameFromIdOpt(bindElem.id))
+      val bindIdOpt = bindElem.idOpt.flatMap(_.trimAllToOpt)
+
+      val isIter = bindNameOpt.exists(isIterationBindName)
+      val isReferenced =
+        bindIdOpt.exists(referencedBindIds.contains) ||
+        bindNameOpt.exists(n => referencedBindIds.contains(frc.bindId(n)))
+
+      if (! isIter && ! isReferenced) {
+        for (bindName <- bindNameOpt)
+          issues += OrphanBind(bindName)
+      }
+    }
+
+    // 2. Orphan data holders in fr-form-instance (excluding subtrees inside section templates)
+    for {
+      topLevelBind <- ctx.topLevelBindElemOpt
+      dataRoot     <- ctx.formInstanceElemOpt.flatMap(_.firstChildOpt(*))
+    } locally {
+      def checkHolders(dataParent: NodeInfo, bindParent: NodeInfo): Unit = {
+        val childBinds = (bindParent / (XFBindTest || FBBindTest)).toList
+        val childBindsByRef: Map[String, NodeInfo] =
+          childBinds.flatMap { b =>
+            val refOpt =
+              b.attValueOpt("ref")
+                .orElse(b.attValueOpt("nodeset"))
+                .flatMap(_.trimAllToOpt)
+                .orElse(b.attValueOpt("name").flatMap(_.trimAllToOpt))
+                .orElse(frc.controlNameFromIdOpt(b.id))
+            refOpt.map(_ -> b)
+          }.toMap
+
+        for (holder <- dataParent / *) {
+          val hName = holder.localname
+          childBindsByRef.get(hName) match {
+            case None =>
+              issues += OrphanDataHolder(hName)
+            case Some(matchingBind) =>
+              // Only descend into container binds (those with child binds) and skip section-template sections;
+              // leaf control data holders can legitimately contain structured sub-elements (e.g. wpaint, multi-attachment).
+              val hasChildBinds = (matchingBind / (XFBindTest || FBBindTest)).nonEmpty
+              if (hasChildBinds && ! sectionTemplateSectionNames.contains(hName))
+                checkHolders(holder, matchingBind)
+          }
+        }
+      }
+
+      checkHolders(dataRoot, topLevelBind)
+    }
+
+    // 3. Orphan resource holders & missing resource sub-elements
+    val firstLangResourceOpt =
+      ctx.resourcesInstanceElemOpt.flatMap(res => (res / "resources" / "resource").headOption)
+
+    for (firstLangRes <- firstLangResourceOpt) {
+      val viewControlNames: Set[String] =
+        viewBodyOpt.toList
+          .descendantOrSelf(*)
+          .flatMap(_.idOpt)
+          .flatMap(frc.controlNameFromIdOpt)
+          .toSet
+
+      val referencedResourceNames: Set[String] =
+        (viewBodyOpt.toList ++ ctx.metadataRootElemOpt.toList)
+          .flatMap(root => (root descendantOrSelf *).flatMap(e => (e /@ @*).map(_.stringValue) ++ List(e.stringValue)))
+          .flatMap(s => FormResourceRefRegex.findAllMatchIn(s).map(_.group(1)))
+          .toSet
+
+      val holdersByName: Map[String, Set[String]] =
+        (firstLangRes / *).map { holder =>
+          holder.localname -> (holder / *).map(_.localname).toSet
+        }.toMap
+
+      for (holderName <- holdersByName.keys.toList.sorted) {
+        if (! viewControlNames.contains(holderName) && ! referencedResourceNames.contains(holderName))
+          issues += OrphanResourceHolder(holderName)
+      }
+
+      // Missing resource sub-elements referenced by `$form-resources/<name>/<subelem>`
+      for {
+        viewBody <- viewBodyOpt.toList
+        elem     <- viewBody descendant *
+        lhha     <- elem / ResourcePointerElemTest
+        refValue <- lhha.attValueOpt("ref")
+        m        <- FormResourceSubElemRefRegex.findFirstMatchIn(refValue)
+        resName  = m.group(1)
+        subElem  = m.group(2)
+        if CheckedResourceSubElements.contains(subElem)
+        subElems <- holdersByName.get(resName)
+        if ! subElems.contains(subElem)
+      } locally {
+        val controlName = elem.idOpt.flatMap(frc.controlNameFromIdOpt).getOrElse(resName)
+        issues += MissingResourceSubElement(controlName, subElem)
       }
     }
 
@@ -1294,20 +1868,287 @@ object FormDefinitionValidator {
       toDatatype == "string"   ||
       (fromDatatype == "integer" && WideningNumericTypes(toDatatype))
 
-  // --- Structural Validation for Edit Source (#816) ---
+  // --- Structural Validation (canonical deannotated form definition) ---
 
-  def validateFormStructure(formDefinitionRootElem: NodeInfo): List[StructuralValidationError] = {
+  private val AllowedHtmlChildNames: Set[(String, String)] = Set(
+    XH -> "head",
+    XH -> "body"
+  )
+
+  private val AllowedHeadChildNames: Set[(String, String)] = Set(
+    XH  -> "title",
+    XH  -> "style",
+    XH  -> "link",
+    XH  -> "meta",
+    XH  -> "script",
+    XF  -> "model",
+    XBL -> "xbl"
+  )
+
+  private val AllowedDialogNames: Set[(String, String)] = Set(
+    XXF -> "dialog",
+    FR  -> "alert-dialog"
+  )
+
+  private val AllowedXhtmlBodyChildNames: Set[(String, String)] = Set(
+    FR  -> "view",
+    XH  -> "script",
+    XH  -> "style"
+  ) ++ AllowedDialogNames
+
+  private val AllowedFrViewChildNames: Set[(String, String)] = Set(
+    FR  -> "body",
+    FR  -> "buttons",
+    FR  -> "inner-buttons",
+    XF  -> "label"
+  ) ++ AllowedDialogNames
+
+  private val AllowedModelChildNames: Set[(String, String)] = Set(
+    XF  -> "instance",
+    XF  -> "bind",
+    XF  -> "submission",
+    XF  -> "action",
+    XF  -> "var",
+    XF  -> "variable",
+    XXF -> "var",
+    XXF -> "variable",
+    XS  -> "schema",
+    FR  -> "listener",
+    FR  -> "action",
+    FR  -> "synchronize-repeated-content"
+  )
+
+  private val DiscouragedModelActionChildNames: Set[(String, String)] = Set(
+    XF  -> "dispatch",
+    XF  -> "setvalue",
+    XF  -> "send",
+    XF  -> "insert",
+    XF  -> "delete",
+    XF  -> "rebuild",
+    XF  -> "recalculate",
+    XF  -> "revalidate",
+    XF  -> "refresh",
+    XF  -> "reset",
+    XF  -> "message",
+    XF  -> "load",
+    XF  -> "toggle",
+    XF  -> "setfocus",
+    XF  -> "setindex",
+    XXF -> "show",
+    XXF -> "hide",
+    XXF -> "setvisited",
+    XXF -> "log",
+    XXF -> "script"
+  )
+
+  private val AllowedBindChildNames: Set[(String, String)] = Set(
+    XF  -> "bind",
+    XF  -> "constraint",
+    XF  -> "type",
+    XF  -> "required",
+    XF  -> "relevant",
+    XF  -> "readonly",
+    XF  -> "calculate",
+    XXF -> "default",
+    XF  -> "var",
+    XF  -> "variable",
+    XXF -> "var",
+    XXF -> "variable"
+  )
+
+  private val AllowedSectionLabelChildNames: Set[(String, String)] = Set(
+    XF -> "label",
+    XF -> "help",
+    XF -> "hint",
+    FR -> "short-label",
+    FR -> "iteration-label",
+    FR -> "add-iteration-label",
+    FR -> "remove-iteration-label",
+    FR -> "buttons"
+  )
+
+  private val AllowedGridLabelChildNames: Set[(String, String)] = Set(
+    XF -> "label",
+    FR -> "iteration-label",
+    FR -> "add-iteration-label",
+    FR -> "remove-iteration-label"
+  )
+
+  private val CoreXFormsControlNames: Set[(String, String)] = Set(
+    XF  -> "input",
+    XF  -> "textarea",
+    XF  -> "secret",
+    XF  -> "select",
+    XF  -> "select1",
+    XF  -> "output",
+    XF  -> "trigger",
+    XF  -> "submit",
+    XF  -> "upload",
+    XF  -> "range",
+    XF  -> "group",
+    XF  -> "switch",
+    XF  -> "repeat",
+    XXF -> "text"
+  )
+
+  private val SeparateLhhaLocalNames: Set[String] = Set("label", "hint", "help", "alert")
+
+  private val DisallowedCellContainerNames: Set[(String, String)] = Set(
+    FR -> "section",
+    FR -> "grid",
+    FR -> "view",
+    FR -> "body",
+    FR -> "c",
+    FR -> "buttons",
+    FR -> "inner-buttons"
+  )
+
+  private val CheckedControlChildNamespaces: Set[String] = Set(XF, FR, XXF)
+
+  private val AllowedControlChildNames: Set[(String, String)] = Set(
+    XF  -> "label",
+    XF  -> "hint",
+    XF  -> "help",
+    XF  -> "alert",
+    XF  -> "itemset",
+    XF  -> "item",
+    XF  -> "choices",
+    XF  -> "value",
+    XF  -> "copy",
+    XF  -> "filename",
+    XF  -> "mediatype",
+    XF  -> "action",
+    XF  -> "var",
+    XF  -> "variable",
+    XF  -> "setvalue",
+    XF  -> "dispatch",
+    XF  -> "send",
+    XF  -> "insert",
+    XF  -> "delete",
+    XF  -> "toggle",
+    XF  -> "setfocus",
+    XF  -> "setindex",
+    XF  -> "load",
+    XF  -> "message",
+    XF  -> "rebuild",
+    XF  -> "recalculate",
+    XF  -> "revalidate",
+    XF  -> "refresh",
+    XF  -> "reset",
+    XXF -> "size",
+    XXF -> "var",
+    XXF -> "variable",
+    XXF -> "show",
+    XXF -> "hide",
+    XXF -> "setvisited",
+    XXF -> "log",
+    XXF -> "script",
+    FR  -> "text",
+    FR  -> "index",
+    FR  -> "param",
+    FR  -> "short-label",
+    FR  -> "filter",
+    FR  -> "encrypt",
+    FR  -> "label",
+    FR  -> "hint",
+    FR  -> "help",
+    FR  -> "alert",
+    FR  -> "value"
+  )
+
+  private val ValidRepeatAttributeValues: Set[String] = Set("content", "true")
+
+  private val AllowedPersistedFbAttributes: Set[String] = Set("initial-iterations")
+
+  private val StrictCheckedNamespaces: Set[String] = Set(XH, XF, FR, FB, XXF)
+
+  def validateFormStructure(
+    formDefinitionRootElem: NodeInfo,
+    bindingIndexOpt       : Option[BindingIndex[BindingDescriptor]] = None
+  ): List[StructuralValidationError] = {
 
     val errors  = scala.collection.mutable.ListBuffer[StructuralValidationError]()
     val root    = formDefinitionRootElem.rootElement
     val ctx     = new SafeFormDocContext(root)
 
-    // 1. Root <xh:html>, <xh:head>, <xh:body>
+    // Lazy XBL component resolution (inline <xbl:xbl>, Form Builder BindingIndex, and BindingLoader)
+    lazy val inlineXblIndex: BindingIndex[BindingDescriptor] = {
+      val inlineBindings = (root / XHHeadTest / XBLXBLTest / XBLBindingTest).toList
+      if (inlineBindings.isEmpty)
+        BindingIndex[BindingDescriptor](Nil, Nil, Nil)
+      else
+        BindingDescriptor.buildIndexFromBindingDescriptors(
+          BindingDescriptor.getAllRelevantDescriptors(inlineBindings)
+        )
+    }
+
+    var loaderStateOpt: Option[(BindingIndex[org.orbeon.oxf.xforms.xbl.IndexableBinding], Set[String])] = None
+    var loaderInitialized = false
+
+    def toSaxAttributes(elem: NodeInfo): AttributesImpl = {
+      val atts = new AttributesImpl
+      for (att <- elem /@ @*) {
+        atts.addAttribute(att.namespaceURI, att.localname, att.name, "CDATA", att.stringValue)
+      }
+      atts
+    }
+
+    def matchesDescriptorIndex(elem: NodeInfo, index: BindingIndex[BindingDescriptor]): Boolean = {
+      val qName = elem.qName
+      val atts  = BindingDescriptor.getAtts(elem)
+      BindingDescriptor
+        .findMostSpecificBinding(qName, BindingIndex.DatatypeMatch.Exclude, atts)(index)
+        .isDefined ||
+        index.iterateDescriptors.exists { d =>
+          d.elementName.exists(n => n.namespace.uri == elem.namespaceURI && n.localName == elem.localname)
+        }
+    }
+
+    def isKnownXblComponent(elem: NodeInfo): Boolean =
+      matchesDescriptorIndex(elem, inlineXblIndex) ||
+        bindingIndexOpt.exists(matchesDescriptorIndex(elem, _)) || {
+          if (! loaderInitialized) {
+            loaderInitialized = true
+            loaderStateOpt =
+              Try {
+                val (idx, checkedPaths, _) =
+                  BindingLoader.getUpToDateLibraryAndBaseline(GlobalBindingIndex.currentIndex, checkUpToDate = false)
+                (idx, checkedPaths)
+              }.toOption
+          }
+          loaderStateOpt match {
+            case Some((idx, checkedPaths)) =>
+              Try {
+                val (newIdx, newCheckedPaths, bindingOpt) =
+                  BindingLoader.findMostSpecificBinding(
+                    checkedPaths = Some(checkedPaths),
+                    uri          = elem.namespaceURI,
+                    localname    = elem.localname,
+                    atts         = toSaxAttributes(elem)
+                  )(idx, Logger)
+                loaderStateOpt = Some((newIdx, newCheckedPaths))
+                bindingOpt.isDefined
+              }.getOrElse(false)
+            case None =>
+              false
+          }
+        }
+
+    // 1. Root <xh:html>, <xh:head>, <xh:body> and top-level skeleton
     if (root.localname != "html" || root.namespaceURI != XH)
       errors += StructuralValidationError(
         message = "Root element must be <xh:html> in namespace \"http://www.w3.org/1999/xhtml\".",
         code    = "missing-html-root"
       )
+    else {
+      for (child <- root / *) {
+        if (! AllowedHtmlChildNames.contains(child.namespaceURI -> child.localname))
+          errors += StructuralValidationError(
+            message = s"Unexpected element <${child.name}> under <xh:html>.",
+            code    = "unexpected-element"
+          )
+      }
+    }
 
     val headElemOpt = (root / (XH -> "head")).headOption
     if (headElemOpt.isEmpty)
@@ -1315,6 +2156,19 @@ object FormDefinitionValidator {
         message = "Missing <xh:head> element under <xh:html>.",
         code    = "missing-head"
       )
+    else {
+      for {
+        headElem <- headElemOpt.toList
+        child    <- headElem / *
+        if StrictCheckedNamespaces.contains(child.namespaceURI) || child.namespaceURI.isEmpty
+        if ! AllowedHeadChildNames.contains(child.namespaceURI -> child.localname)
+      } locally {
+        errors += StructuralValidationError(
+          message = s"Unexpected element <${child.name}> inside <xh:head>.",
+          code    = "unexpected-element"
+        )
+      }
+    }
 
     val xhtmlBodyElemOpt = (root / (XH -> "body")).headOption
     if (xhtmlBodyElemOpt.isEmpty)
@@ -1323,14 +2177,34 @@ object FormDefinitionValidator {
         code    = "missing-body"
       )
 
-    // 2. <xf:model id="fr-form-model"> and required instances & binds
+    // 2. <xf:model id="fr-form-model">, model grammar, and required instances & binds
     ctx.modelElemOpt match {
       case None =>
         errors += StructuralValidationError(
           message = "Missing <xf:model id=\"fr-form-model\"> element in <xh:head>.",
           code    = "missing-model"
         )
-      case Some(_) =>
+      case Some(modelElem) =>
+        for {
+          child <- modelElem / *
+          if StrictCheckedNamespaces.contains(child.namespaceURI) || child.namespaceURI.isEmpty
+          pair = child.namespaceURI -> child.localname
+          if ! AllowedModelChildNames.contains(pair)
+        } locally {
+          if (DiscouragedModelActionChildNames.contains(pair))
+            errors += StructuralValidationError(
+              message  = s"Custom XForms action <${child.name}> directly inside <xf:model id=\"fr-form-model\"> is discouraged; prefer Form Builder actions (<fr:listener>/<fr:action>) when possible.",
+              code     = "custom-model-action",
+              severity = ValidationSeverity.Info,
+              blocking = false
+            )
+          else
+            errors += StructuralValidationError(
+              message = s"Unexpected element <${child.name}> inside <xf:model id=\"fr-form-model\">.",
+              code    = "unexpected-element"
+            )
+        }
+
         ctx.formInstanceElemOpt match {
           case None =>
             errors += StructuralValidationError(
@@ -1364,40 +2238,108 @@ object FormDefinitionValidator {
                 message = "<xf:instance id=\"fr-form-resources\"> must contain at least one <resource xml:lang=\"...\"> element.",
                 code    = "missing-resource-elements"
               )
-            } else if (resourceElems.size > 1) {
-              val firstLangHolderNames = (resourceElems.head / *).map(_.localname).toSet
-              for {
-                resElem <- resourceElems.tail
-                lang    = resElem.attValueOpt(XMLLangQName).getOrElse("")
-                names   = (resElem / *).map(_.localname).toSet
-                missing = firstLangHolderNames -- names
-                extra   = names -- firstLangHolderNames
-                diff    <- (missing ++ extra).toList.sorted
-              } locally {
-                errors += StructuralValidationError(
-                  message     = s"Resource holder <$diff> is inconsistent across languages (in language \"$lang\").",
-                  code        = "inconsistent-resources",
-                  controlName = Some(diff)
-                )
+            } else {
+              val seenLangs = scala.collection.mutable.Set[String]()
+              for (resElem <- resourceElems) {
+                resElem.attValueOpt(XMLLangQName).flatMap(_.trimAllToOpt) match {
+                  case None =>
+                    errors += StructuralValidationError(
+                      message = "<resource> element in <fr-form-resources> is missing an xml:lang attribute.",
+                      code    = "missing-resource-lang"
+                    )
+                  case Some(lang) =>
+                    if (! seenLangs.add(lang))
+                      errors += StructuralValidationError(
+                        message = s"Duplicate language \"$lang\" in <fr-form-resources>.",
+                        code    = "duplicate-resource-lang"
+                      )
+                }
+              }
+
+              if (resourceElems.size > 1) {
+                val firstLangHolderNames = (resourceElems.head / *).map(_.localname).toSet
+                for {
+                  resElem <- resourceElems.tail
+                  lang    = resElem.attValueOpt(XMLLangQName).getOrElse("")
+                  names   = (resElem / *).map(_.localname).toSet
+                  missing = firstLangHolderNames -- names
+                  extra   = names -- firstLangHolderNames
+                  diff    <- (missing ++ extra).toList.sorted
+                } locally {
+                  errors += StructuralValidationError(
+                    message     = s"Resource holder <$diff> is inconsistent across languages (in language \"$lang\").",
+                    code        = "inconsistent-resources",
+                    controlName = Some(diff)
+                  )
+                }
               }
             }
         }
 
-        if (ctx.topLevelBindElemOpt.isEmpty)
-          errors += StructuralValidationError(
-            message = "Missing <xf:bind id=\"fr-form-binds\"> in model.",
-            code    = "missing-form-binds"
-          )
+        ctx.topLevelBindElemOpt match {
+          case None =>
+            errors += StructuralValidationError(
+              message = "Missing <xf:bind id=\"fr-form-binds\"> in model.",
+              code    = "missing-form-binds"
+            )
+          case Some(topLevelBind) =>
+            for {
+              bindElem <- topLevelBind descendantOrSelf XFBindTest
+              child    <- bindElem / *
+              if ! AllowedBindChildNames.contains(child.namespaceURI -> child.localname)
+            } locally {
+              val bindNameOpt = bindElem.attValueOpt("name").flatMap(_.trimAllToOpt).orElse(frc.controlNameFromIdOpt(bindElem.id))
+              errors += StructuralValidationError(
+                message     = s"Unexpected element <${child.name}> inside <xf:bind${bindElem.idOpt.map(id => s" id=\"$id\"").getOrElse("")}>.",
+                code        = "unexpected-element",
+                controlName = bindNameOpt
+              )
+            }
+        }
     }
 
-    // 3. <fr:view> and <fr:body>
-    if (ctx.viewContainerElemOpt.isEmpty)
-      errors += StructuralValidationError(
-        message = "Missing <fr:body> element inside <xh:body>/<fr:view>.",
-        code    = "missing-fr-body"
-      )
+    // 3. <xh:body>/<fr:view>/<fr:body> strict hierarchy
+    val frViewElemOpt: Option[NodeInfo] =
+      xhtmlBodyElemOpt.flatMap(b => (b / (FR -> "view")).headOption)
 
-    // 4. Check for unprefixed (no-namespace) elements inside <xh:body> (outside any <xf:instance>)
+    for (xhtmlBody <- xhtmlBodyElemOpt) {
+      if (frViewElemOpt.isEmpty)
+        errors += StructuralValidationError(
+          message = "Missing <fr:view> element under <xh:body>.",
+          code    = "missing-fr-view"
+        )
+      for {
+        child <- xhtmlBody / *
+        if ! AllowedXhtmlBodyChildNames.contains(child.namespaceURI -> child.localname)
+      } locally {
+        errors += StructuralValidationError(
+          message = s"Unexpected element <${child.name}> inside <xh:body>.",
+          code    = "unexpected-element"
+        )
+      }
+    }
+
+    val strictFrBodyElemOpt: Option[NodeInfo] =
+      frViewElemOpt.flatMap(v => (v / (FR -> "body")).headOption)
+
+    for (frView <- frViewElemOpt) {
+      if (strictFrBodyElemOpt.isEmpty)
+        errors += StructuralValidationError(
+          message = "Missing <fr:body> element inside <xh:body>/<fr:view>.",
+          code    = "missing-fr-body"
+        )
+      for {
+        child <- frView / *
+        if ! AllowedFrViewChildNames.contains(child.namespaceURI -> child.localname)
+      } locally {
+        errors += StructuralValidationError(
+          message = s"Unexpected element <${child.name}> inside <fr:view>.",
+          code    = "unexpected-element"
+        )
+      }
+    }
+
+    // 4. Unprefixed (no-namespace) elements inside <xh:body> & leaked fb:* design-time annotations
     for {
       xhtmlBody <- xhtmlBodyElemOpt.toList
       elem      <- xhtmlBody descendant *
@@ -1409,105 +2351,489 @@ object FormDefinitionValidator {
       )
     }
 
-    // 5. Check grids and cells (<fr:c> / <xh:td>)
+    val fbCheckRoots = ctx.modelElemOpt.toList ++ xhtmlBodyElemOpt.toList
     for {
-      viewBody <- ctx.viewContainerElemOpt.toList
-      gridElem <- viewBody descendant FRGridTest
+      checkRoot <- fbCheckRoots
+      elem      <- checkRoot descendantOrSelf *
+      if elem.ancestor(XFORMS_INSTANCE_QNAME).isEmpty && elem.ancestor(XSSchemaTest).isEmpty
     } locally {
+      if (elem.namespaceURI == FB) {
+        errors += StructuralValidationError(
+          message = s"Unexpected Form Builder annotation element <${elem.name}> in form definition.",
+          code    = "unexpected-fb-annotation"
+        )
+      }
+      for {
+        att <- elem /@ @*
+        if att.namespaceURI == FB && ! AllowedPersistedFbAttributes.contains(att.localname)
+      } locally {
+        errors += StructuralValidationError(
+          message = s"Unexpected Form Builder annotation attribute ${att.name} on <${elem.name}>.",
+          code    = "unexpected-fb-annotation"
+        )
+      }
+    }
+
+    // 5. Strict view element grammar & generic component resolution inside <fr:body>
+    def validateControlChildren(controlElem: NodeInfo, controlNameOpt: Option[String]): Unit =
+      for {
+        child <- controlElem / *
+        if CheckedControlChildNamespaces.contains(child.namespaceURI)
+        if ! AllowedControlChildNames.contains(child.namespaceURI -> child.localname)
+      } locally {
+        errors += StructuralValidationError(
+          message     = s"Unexpected element <${child.name}> inside <${controlElem.name}>.",
+          code        = "unexpected-element",
+          controlName = controlNameOpt
+        )
+      }
+
+    def validateCellContent(cellElem: NodeInfo, gridNameOpt: Option[String]): Unit = {
+      val childControls = (cellElem / *).toList
+      if (childControls.size > 1)
+        errors += StructuralValidationError(
+          message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} contains ${childControls.size} controls (at most 1 is allowed).",
+          code        = "multiple-controls-in-cell",
+          controlName = gridNameOpt
+        )
+
+      for (ctrl <- childControls) {
+        if (ctrl.namespaceURI.nonEmpty) {
+          val ctrlNameOpt = ctrl.idOpt.flatMap(frc.controlNameFromIdOpt)
+          val pair        = ctrl.namespaceURI -> ctrl.localname
+          val isSeparateLhha =
+            ctrl.namespaceURI == XF && SeparateLhhaLocalNames.contains(ctrl.localname) && ctrl.hasAtt("for")
+
+          if (DisallowedCellContainerNames.contains(pair)) {
+            errors += StructuralValidationError(
+              message     = s"Element <${ctrl.name}> is not allowed inside a grid cell.",
+              code        = "unexpected-element",
+              controlName = ctrlNameOpt.orElse(gridNameOpt)
+            )
+          } else if (CoreXFormsControlNames.contains(pair) || isSeparateLhha || isKnownXblComponent(ctrl)) {
+            validateControlChildren(ctrl, ctrlNameOpt)
+          } else if (! StrictCheckedNamespaces.contains(ctrl.namespaceURI)) {
+            errors += StructuralValidationError(
+              message     = s"Unknown external component <${ctrl.name}> (namespace \"${ctrl.namespaceURI}\") inside grid cell.",
+              code        = "unknown-external-component",
+              controlName = ctrlNameOpt.orElse(gridNameOpt),
+              severity    = ValidationSeverity.Warning,
+              blocking    = false
+            )
+          } else {
+            errors += StructuralValidationError(
+              message     = s"Unknown component or element <${ctrl.name}> inside grid cell.",
+              code        = "unknown-component",
+              controlName = ctrlNameOpt.orElse(gridNameOpt)
+            )
+          }
+        }
+      }
+    }
+
+    def validateGrid(gridElem: NodeInfo): Unit = {
       val gridNameOpt = gridElem.idOpt.flatMap(frc.controlNameFromIdOpt)
       val maxColumns  = NodeInfoCell.NodeInfoCellOps.maxGridWidth(gridElem)
+      val directKids  = (gridElem / *).toList
+      val cCells      = directKids.filter(c => c.namespaceURI == FR && c.localname == "c")
+      val trRows      = directKids.filter(c => c.namespaceURI == XH && c.localname == "tr")
 
-      for (cell <- gridElem / (FR -> "c")) {
-        val childControls = (cell / *).toList
-        if (childControls.size > 1)
+      if (cCells.nonEmpty && trRows.nonEmpty)
+        errors += StructuralValidationError(
+          message     = s"Grid ${gridNameOpt.map(n => s"\"$n\"").getOrElse("")} mixes <fr:c> cells and legacy <xh:tr> rows.",
+          code        = "mixed-grid-markup",
+          controlName = gridNameOpt
+        )
+
+      for (child <- directKids) {
+        val pair = child.namespaceURI -> child.localname
+        if (pair != (FR -> "c") && pair != (XH -> "tr") && ! AllowedGridLabelChildNames.contains(pair)) {
           errors += StructuralValidationError(
-            message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} contains ${childControls.size} controls (at most 1 is allowed).",
-            code        = "multiple-controls-in-cell",
+            message     = s"Unexpected element <${child.name}> inside <fr:grid>.",
+            code        = "unexpected-element",
             controlName = gridNameOpt
           )
+        }
+      }
 
-        val xOpt = cell.attValueOpt("x").flatMap(_.toIntOption)
-        val yOpt = cell.attValueOpt("y").flatMap(_.toIntOption)
-        val wOpt = cell.attValueOpt("w").flatMap(_.toIntOption).orElse(Some(1))
+      // 12/24-column <fr:c> cells: coordinates, bounds, overlap, and content
+      val occupiedSlots = scala.collection.mutable.Set[(Int, Int)]()
+      for (cell <- cCells) {
+        validateCellContent(cell, gridNameOpt)
 
-        (xOpt, yOpt, wOpt) match {
-          case (Some(x), Some(y), Some(w)) if x >= 1 && y >= 1 && w >= 1 && (x + w - 1) <= maxColumns =>
+        val xOpt = cell.attValueOpt("x").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
+        val yOpt = cell.attValueOpt("y").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
+        val wOpt = cell.attValueOpt("w").flatMap(_.trimAllToOpt) match {
+          case None    => Some(1)
+          case Some(s) => s.toIntOption
+        }
+        val hOpt = cell.attValueOpt("h").flatMap(_.trimAllToOpt) match {
+          case None    => Some(1)
+          case Some(s) => s.toIntOption
+        }
+
+        (xOpt, yOpt, wOpt, hOpt) match {
+          case (Some(x), Some(y), Some(w), Some(h))
+            if x >= 1 && y >= 1 && w >= 1 && h >= 1 && (x + w - 1) <= maxColumns =>
+            var overlapped = false
+            for {
+              iy <- y until (y + h)
+              ix <- x until (x + w)
+            } locally {
+              if (! occupiedSlots.add((ix, iy)))
+                overlapped = true
+            }
+            if (overlapped)
+              errors += StructuralValidationError(
+                message     = s"Grid cell (x=\"$x\", y=\"$y\", w=\"$w\", h=\"$h\") overlaps another cell in ${gridNameOpt.map(n => s"grid \"$n\"").getOrElse("grid")}.",
+                code        = "overlapping-grid-cells",
+                controlName = gridNameOpt
+              )
           case _ =>
             errors += StructuralValidationError(
-              message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} has invalid coordinates (x=\"${cell.attValue("x")}\", y=\"${cell.attValue("y")}\", w=\"${cell.attValue("w")}\").",
+              message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} has invalid coordinates (x=\"${cell.attValue("x")}\", y=\"${cell.attValue("y")}\", w=\"${cell.attValue("w")}\"${cell.attValueOpt("h").map(h => s", h=\"$h\"").getOrElse("")}).",
               code        = "invalid-cell-coordinates",
               controlName = gridNameOpt
             )
         }
       }
 
+      // Legacy <xh:tr>/<xh:td> rows
+      for (tr <- trRows) {
+        for (trChild <- tr / *) {
+          if (trChild.namespaceURI == XH && trChild.localname == "td") {
+            validateCellContent(trChild, gridNameOpt)
+          } else {
+            errors += StructuralValidationError(
+              message     = s"Unexpected element <${trChild.name}> inside <xh:tr> in grid.",
+              code        = "unexpected-element",
+              controlName = gridNameOpt
+            )
+          }
+        }
+      }
+    }
+
+    def validateSection(sectionElem: NodeInfo): Unit = {
+      val sectionNameOpt    = sectionElem.idOpt.flatMap(frc.controlNameFromIdOpt)
+      val directKids        = (sectionElem / *).toList
+      val hasTemplateChild  = directKids.exists(FormRunner.isSectionTemplateContent)
+      val hasGridOrSection  = directKids.exists(c => (c.namespaceURI == FR) && (c.localname == "grid" || c.localname == "section"))
+
+      if (hasTemplateChild && hasGridOrSection)
+        errors += StructuralValidationError(
+          message     = s"Section ${sectionNameOpt.map(n => s"\"$n\"").getOrElse("")} cannot mix section template content with grids or nested sections.",
+          code        = "mixed-section-template-content",
+          controlName = sectionNameOpt
+        )
+
+      for (child <- directKids) {
+        val pair = child.namespaceURI -> child.localname
+        if (pair == (FR -> "grid")) {
+          validateGrid(child)
+        } else if (pair == (FR -> "section")) {
+          validateSection(child)
+        } else if (AllowedSectionLabelChildNames.contains(pair) || AllowedDialogNames.contains(pair)) {
+          // Valid section label/help/hint/buttons or dialog
+        } else if (FormRunner.isSectionTemplateContent(child)) {
+          // Valid section template content element
+        } else if (! StrictCheckedNamespaces.contains(child.namespaceURI) && child.namespaceURI.nonEmpty) {
+          if (! isKnownXblComponent(child))
+            errors += StructuralValidationError(
+              message     = s"Unknown external component <${child.name}> (namespace \"${child.namespaceURI}\") inside <fr:section>.",
+              code        = "unknown-external-component",
+              controlName = sectionNameOpt,
+              severity    = ValidationSeverity.Warning,
+              blocking    = false
+            )
+        } else {
+          errors += StructuralValidationError(
+            message     = s"Unexpected element <${child.name}> inside <fr:section>.",
+            code        = "unexpected-element",
+            controlName = sectionNameOpt
+          )
+        }
+      }
+    }
+
+    for (viewBody <- strictFrBodyElemOpt) {
+      for (child <- viewBody / *) {
+        val pair = child.namespaceURI -> child.localname
+        if (pair == (FR -> "section")) {
+          validateSection(child)
+        } else if (AllowedDialogNames.contains(pair)) {
+          // Valid dialog inside <fr:body>
+        } else {
+          errors += StructuralValidationError(
+            message = s"Unexpected element <${child.name}> inside <fr:body> (expected <fr:section>).",
+            code    = "unexpected-element"
+          )
+        }
+      }
+    }
+
+    // 6. Duplicate IDs, duplicate control/bind names, and invalid NCNames
+    val seenIds = scala.collection.mutable.Set[String]()
+    for {
+      idRoot <- ctx.modelElemOpt.toList ++ xhtmlBodyElemOpt.toList
+      elem   <- idRoot descendantOrSelf *
+      if elem.ancestor(XFORMS_INSTANCE_QNAME).isEmpty && elem.ancestor(XSSchemaTest).isEmpty && elem.ancestor(XBLXBLTest).isEmpty
+      idVal  <- elem.idOpt.flatMap(_.trimAllToOpt)
+    } locally {
+      if (! seenIds.add(idVal))
+        errors += StructuralValidationError(
+          message     = s"Duplicate id \"$idVal\" in form definition.",
+          code        = "duplicate-id",
+          controlName = frc.controlNameFromIdOpt(idVal)
+        )
+    }
+
+    val seenControlNames = scala.collection.mutable.Set[String]()
+    for {
+      viewBody    <- strictFrBodyElemOpt.toList
+      elem        <- viewBody descendant *
+      if ! FormRunner.isSectionTemplateContent(elem)
+      controlName <- elem.idOpt.flatMap(frc.controlNameFromIdOpt)
+    } locally {
+      if (! SaxonUtils.isValidNCName(controlName))
+        errors += StructuralValidationError(
+          message     = s"Control name \"$controlName\" is not a valid XML NCName.",
+          code        = "invalid-control-name",
+          controlName = Some(controlName)
+        )
+      else if (controlName.endsWith(frc.DefaultIterationSuffix))
+        errors += StructuralValidationError(
+          message     = s"Control name \"$controlName\" must not end with \"${frc.DefaultIterationSuffix}\".",
+          code        = "invalid-control-name",
+          controlName = Some(controlName)
+        )
+      else if (! seenControlNames.add(controlName))
+        errors += StructuralValidationError(
+          message     = s"Duplicate control name \"$controlName\" in form body.",
+          code        = "duplicate-control-name",
+          controlName = Some(controlName)
+        )
+    }
+
+    val seenBindNames = scala.collection.mutable.Set[String]()
+    for {
+      topLevelBind <- ctx.topLevelBindElemOpt.toList
+      bindElem     <- topLevelBind descendant XFBindTest
+    } locally {
+      val bindIdNameOpt   = bindElem.idOpt.flatMap(frc.controlNameFromIdOpt)
+      val bindNameAttrOpt = bindElem.attValueOpt("name").flatMap(_.trimAllToOpt)
+      val bindRefAttrOpt  = bindElem.attValueOpt("ref").orElse(bindElem.attValueOpt("nodeset")).flatMap(_.trimAllToOpt)
+      val effectiveNameOpt = bindNameAttrOpt.orElse(bindIdNameOpt)
+
+      for (bName <- effectiveNameOpt) {
+        if (! SaxonUtils.isValidNCName(bName))
+          errors += StructuralValidationError(
+            message     = s"Bind name \"$bName\" is not a valid XML NCName.",
+            code        = "invalid-control-name",
+            controlName = Some(bName)
+          )
+        else if (! seenBindNames.add(bName))
+          errors += StructuralValidationError(
+            message     = s"Duplicate bind name \"$bName\" in <fr-form-binds>.",
+            code        = "duplicate-bind-name",
+            controlName = Some(bName)
+          )
+      }
+
+      // Check consistency among @id, @name, and simple-NCName @ref on the same <xf:bind>
       for {
-        tr   <- gridElem / (XH -> "tr")
-        td   <- tr / (XH -> "td")
-        if (td / *).size > 1
+        idName   <- bindIdNameOpt
+        nameAttr <- bindNameAttrOpt
+        if idName != nameAttr
       } locally {
         errors += StructuralValidationError(
-          message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} contains multiple controls (at most 1 is allowed).",
-          code        = "multiple-controls-in-cell",
-          controlName = gridNameOpt
+          message     = s"Bind id \"${bindElem.id}\" does not match @name=\"$nameAttr\".",
+          code        = "mismatched-bind-attributes",
+          controlName = Some(nameAttr)
+        )
+      }
+
+      for {
+        nameAttr <- bindNameAttrOpt
+        refAttr  <- bindRefAttrOpt
+        if SaxonUtils.isValidNCName(refAttr) && refAttr != nameAttr
+      } locally {
+        errors += StructuralValidationError(
+          message     = s"Bind @name=\"$nameAttr\" does not match @ref=\"$refAttr\".",
+          code        = "mismatched-bind-attributes",
+          controlName = Some(nameAttr)
         )
       }
     }
 
-    // 6. Check that every @bind in <fr:body> resolves to an <xf:bind> in <fr-form-binds>, and every repeated container has a template instance
+    // 7. @bind resolution, repeat consistency, and View <-> Bind consistency
     val allBindsById: Map[String, NodeInfo] =
       ctx.topLevelBindElemOpt.toList
-        .descendantOrSelf(XFBindTest || FBBindTest)
+        .descendantOrSelf(XFBindTest)
         .flatMap(b => b.idOpt.map(_ -> b))
         .toMap
 
-    val templateInstanceIds: Set[String] =
+    val templateInstancesById: Map[String, NodeInfo] =
       (ctx.modelElemOpt.toList / XFORMS_INSTANCE_QNAME)
-        .flatMap(_.idOpt)
-        .filter(FormRunner.isTemplateId)
-        .toSet
+        .flatMap(i => i.idOpt.filter(FormRunner.isTemplateId).map(_ -> i))
+        .toMap
 
-    for {
-      viewBody <- ctx.viewContainerElemOpt.toList
-      elem     <- viewBody descendant *
-    } locally {
-      val controlNameOpt = elem.idOpt.flatMap(frc.controlNameFromIdOpt)
-
-      if (! FormRunner.isSectionTemplateContent(elem))
-        for (bindId <- elem.attValueOpt("bind").flatMap(_.trimAllToOpt)) {
-          if (! allBindsById.contains(bindId))
-            errors += StructuralValidationError(
-              message     = s"Control ${controlNameOpt.map(n => s"\"$n\"").getOrElse(elem.localname)} references non-existent bind \"$bindId\".",
-              code        = "missing-bind-reference",
-              controlName = controlNameOpt
-            )
-        }
-
-      if (FormRunner.IsContainer(elem) && FormRunner.isRepeat(elem)) {
-        for (containerName <- controlNameOpt) {
-          val expectedTemplateId = frc.templateId(containerName)
-          if (! templateInstanceIds.contains(expectedTemplateId))
-            errors += StructuralValidationError(
-              message     = s"Repeated container \"$containerName\" is missing template instance \"$expectedTemplateId\".",
-              code        = "missing-repeat-template",
-              controlName = Some(containerName)
-            )
-        }
-      }
-    }
-
-    // 7. Check that every <xf:bind> under <fr-form-binds> has a corresponding data holder in <fr-form-instance> or its repeat template instance
     val templateIterationRootByName: Map[String, NodeInfo] =
       (
         for {
-          modelElem        <- ctx.modelElemOpt.toList
-          instance         <- modelElem / XFORMS_INSTANCE_QNAME
-          if FormRunner.isTemplateId(instance.id)
+          (_, instance)    <- templateInstancesById
           instanceRootElem <- instance.firstChildOpt(*)
         } yield
           instanceRootElem.localname -> instanceRootElem
       ).toMap
 
+    def isIterationBindElem(bind: NodeInfo): Boolean = {
+      val bNameOpt = bind.attValueOpt("name").flatMap(_.trimAllToOpt).orElse(frc.controlNameFromIdOpt(bind.id))
+      bNameOpt.exists(n => templateIterationRootByName.contains(n) || n.endsWith(frc.DefaultIterationSuffix))
+    }
+
+    def isDialogElem(elem: NodeInfo): Boolean =
+      AllowedDialogNames.contains(elem.namespaceURI -> elem.localname)
+
+    def isInsideDialog(elem: NodeInfo): Boolean =
+      elem.ancestor(*).exists(isDialogElem)
+
+    def isDirectGridCellChild(elem: NodeInfo): Boolean =
+      elem.parentOption.exists { p =>
+        (p.namespaceURI == FR && p.localname == "c") ||
+        (p.namespaceURI == XH && p.localname == "td")
+      }
+
+    for {
+      viewBody <- strictFrBodyElemOpt.toList
+      elem     <- viewBody descendant *
+    } locally {
+      val controlNameOpt    = elem.idOpt.flatMap(frc.controlNameFromIdOpt)
+      val isContainer       = FormRunner.IsSection(elem) || FormRunner.IsGrid(elem)
+      val isManagedBindElem = ! isInsideDialog(elem) && (isContainer || isDirectGridCellChild(elem))
+
+      if (isManagedBindElem && ! FormRunner.isSectionTemplateContent(elem)) {
+        for (bindId <- elem.attValueOpt("bind").flatMap(_.trimAllToOpt)) {
+          allBindsById.get(bindId) match {
+            case None =>
+              errors += StructuralValidationError(
+                message     = s"Control ${controlNameOpt.map(n => s"\"$n\"").getOrElse(elem.localname)} references non-existent bind \"$bindId\".",
+                code        = "missing-bind-reference",
+                controlName = controlNameOpt
+              )
+            case Some(targetBind) =>
+              // Control @id name and @bind name must match
+              for {
+                cName <- controlNameOpt
+                bName <- frc.controlNameFromIdOpt(bindId)
+                if cName != bName
+              } locally {
+                errors += StructuralValidationError(
+                  message     = s"Control \"$cName\" references mismatched bind \"$bindId\" (expected \"${frc.bindId(cName)}\").",
+                  code        = "mismatched-bind-name",
+                  controlName = Some(cName)
+                )
+              }
+
+              // View container ancestry vs. bind ancestry
+              val expectedAncestorBindIds: List[String] =
+                elem.ancestor(*)
+                  .filter(a => FormRunner.IsSection(a) || FormRunner.IsGrid(a))
+                  .flatMap(_.attValueOpt("bind").flatMap(_.trimAllToOpt))
+                  .toList
+                  .reverse
+
+              val actualAncestorBindIds: List[String] =
+                targetBind.ancestor(XFBindTest)
+                  .filterNot(_.idOpt.contains(Names.FormBinds))
+                  .filterNot(isIterationBindElem)
+                  .flatMap(_.idOpt)
+                  .toList
+                  .reverse
+
+              if (expectedAncestorBindIds != actualAncestorBindIds)
+                errors += StructuralValidationError(
+                  message     = s"Bind \"$bindId\" nesting in <fr-form-binds> does not match container hierarchy of ${controlNameOpt.map(n => s"\"$n\"").getOrElse(elem.localname)} in <fr:body>.",
+                  code        = "mismatched-bind-hierarchy",
+                  controlName = controlNameOpt
+                )
+          }
+        }
+      }
+
+      // Validate @repeat attribute values and repeat structure on sections & grids
+      if (! isInsideDialog(elem) && (FormRunner.IsSection(elem) || FormRunner.IsGrid(elem))) {
+        for (rawRepeat <- elem.attValueOpt("repeat").flatMap(_.trimAllToOpt)) {
+          if (! ValidRepeatAttributeValues.contains(rawRepeat))
+            errors += StructuralValidationError(
+              message     = s"Invalid repeat=\"$rawRepeat\" attribute on <${elem.name}> (expected \"content\").",
+              code        = "invalid-repeat-attribute",
+              controlName = controlNameOpt
+            )
+        }
+
+        if (FormRunner.isRepeat(elem)) {
+          val repeatBindIdOpt = elem.attValueOpt("bind").flatMap(_.trimAllToOpt)
+          if (repeatBindIdOpt.isEmpty)
+            errors += StructuralValidationError(
+              message     = s"Repeated container ${controlNameOpt.map(n => s"\"$n\"").getOrElse(elem.localname)} is missing a @bind attribute.",
+              code        = "missing-repeat-bind",
+              controlName = controlNameOpt
+            )
+
+          val iterBindOpt: Option[NodeInfo] =
+            repeatBindIdOpt.flatMap(allBindsById.get).flatMap { containerBind =>
+              val childBinds = (containerBind / XFBindTest).toList
+              if (childBinds.size != 1) {
+                errors += StructuralValidationError(
+                  message     = s"Repeated container ${controlNameOpt.map(n => s"\"$n\"").getOrElse(elem.localname)} must have exactly one iteration <xf:bind> inside \"${containerBind.id}\".",
+                  code        = "missing-repeat-iteration-bind",
+                  controlName = controlNameOpt
+                )
+                None
+              } else {
+                Some(childBinds.head)
+              }
+            }
+
+          for (containerName <- controlNameOpt) {
+            val expectedTemplateId = frc.templateId(containerName)
+            templateInstancesById.get(expectedTemplateId) match {
+              case None =>
+                errors += StructuralValidationError(
+                  message     = s"Repeated container \"$containerName\" is missing template instance \"$expectedTemplateId\".",
+                  code        = "missing-repeat-template",
+                  controlName = Some(containerName)
+                )
+              case Some(templateInst) =>
+                val tmplRootOpt = templateInst.firstChildOpt(*)
+                if (tmplRootOpt.isEmpty) {
+                  errors += StructuralValidationError(
+                    message     = s"Repeat template instance \"$expectedTemplateId\" is empty.",
+                    code        = "mismatched-repeat-template",
+                    controlName = Some(containerName)
+                  )
+                } else {
+                  for {
+                    tmplRoot     <- tmplRootOpt
+                    iterBind     <- iterBindOpt
+                    iterRefName  <- iterBind.attValueOpt("ref").orElse(iterBind.attValueOpt("name")).flatMap(_.trimAllToOpt)
+                    if SaxonUtils.isValidNCName(iterRefName) && tmplRoot.localname != iterRefName
+                  } locally {
+                    errors += StructuralValidationError(
+                      message     = s"Repeat template \"$expectedTemplateId\" root element <${tmplRoot.localname}> does not match iteration bind \"$iterRefName\".",
+                      code        = "mismatched-repeat-template",
+                      controlName = Some(containerName)
+                    )
+                  }
+                }
+            }
+          }
+        }
+      }
+    }
+
+    // 8. Check that every <xf:bind> under <fr-form-binds> has a corresponding data holder in <fr-form-instance> or its repeat template instance
     def checkBindDataHolders(binds: List[NodeInfo], parentHolders: List[NodeInfo]): Unit =
       for (bind <- binds) {
         val bindRefOpt =
@@ -1518,7 +2844,7 @@ object FormDefinitionValidator {
             .orElse(frc.controlNameFromIdOpt(bind.id))
 
         for (bindRef <- bindRefOpt if SaxonUtils.isValidNCName(bindRef)) {
-          val childBinds = (bind / (XFBindTest || FBBindTest)).toList
+          val childBinds = (bind / XFBindTest).toList
           templateIterationRootByName.get(bindRef) match {
             case Some(templateRoot) =>
               checkBindDataHolders(childBinds, List(templateRoot))
@@ -1541,10 +2867,10 @@ object FormDefinitionValidator {
       topLevelBind <- ctx.topLevelBindElemOpt
       dataRoot     <- ctx.formInstanceElemOpt.flatMap(_.firstChildOpt(*))
     } locally {
-      checkBindDataHolders((topLevelBind / (XFBindTest || FBBindTest)).toList, List(dataRoot))
+      checkBindDataHolders((topLevelBind / XFBindTest).toList, List(dataRoot))
     }
 
-    // 8. Check that controls referencing $form-resources/<name> have a <name> matching the control name
+    // 9. Check that controls referencing $form-resources/<name> have a <name> matching the control name
     //    and a <name> holder in <fr-form-resources>
     errors ++= checkResourcePointerControlNames(ctx)
 
@@ -1556,7 +2882,7 @@ object FormDefinitionValidator {
 
     if (resourceHolderNamesFirstLang.nonEmpty) {
       for {
-        viewBody <- ctx.viewContainerElemOpt.toList
+        viewBody <- strictFrBodyElemOpt.toList
         elem     <- viewBody descendant *
         lhha     <- elem / ResourcePointerElemTest
         refValue <- lhha.attValueOpt("ref")
@@ -1699,7 +3025,7 @@ object FormDefinitionValidator {
           details
         )
 
-      case StructuralValidationError(message, _, _) =>
+      case StructuralValidationError(message, _, _, _, _) =>
         message
 
       case InvalidProcess(processName, details) =>
@@ -1717,19 +3043,126 @@ object FormDefinitionValidator {
           controlNameValue,
           schemaType
         )
+
+      case UnresolvedValidationReference(controlNameOpt, validationId) =>
+        formatWith(
+          "unresolved-validation",
+          "Alert on {0} references unknown validation \"{1}\"",
+          controlNameOpt.getOrElse("-"),
+          validationId
+        )
+
+      case UnresolvedSeparateLabelTarget(controlNameOpt, targetId) =>
+        formatWith(
+          "unresolved-separate-label",
+          "Separate label on {0} references unknown control id \"{1}\"",
+          controlNameOpt.getOrElse("-"),
+          targetId
+        )
+
+      case DuplicateControlLabel(controlNameValue) =>
+        formatWith(
+          "duplicate-control-label",
+          "Control \"{0}\" has both an inline label and a separate label",
+          controlNameValue
+        )
+
+      case UnresolvedActionReference(listenerDesc, actionName) =>
+        formatWith(
+          "unresolved-action",
+          "Listener ({0}) references unknown action \"{1}\"",
+          listenerDesc,
+          actionName
+        )
+
+      case UnresolvedServiceReference(actionName, serviceName) =>
+        formatWith(
+          "unresolved-service",
+          "Action \"{0}\" references unknown service \"{1}\"",
+          actionName,
+          serviceName
+        )
+
+      case InvalidXmlSchema(details) =>
+        formatWith(
+          "invalid-xml-schema",
+          "Invalid inline XML Schema: {0}",
+          details
+        )
+
+      case InvalidPermissions(details) =>
+        formatWith(
+          "invalid-permissions",
+          "Invalid permissions configuration: {0}",
+          details
+        )
+
+      case UnknownDetailButton(barName, buttonName) =>
+        formatWith(
+          "unknown-detail-button",
+          "Button bar \"{0}\" references unknown button \"{1}\"",
+          barName,
+          buttonName
+        )
+
+      case UnresolvedTemplateParam(location, paramName) =>
+        formatWith(
+          "unresolved-template-param",
+          "Template ({0}) references undeclared parameter \"${1}\"",
+          location,
+          paramName
+        )
+
+      case InvalidMetadataValue(elementName, value) =>
+        formatWith(
+          "invalid-metadata-value",
+          "Invalid value \"{1}\" for metadata setting \"{0}\"",
+          elementName,
+          value
+        )
+
+      case OrphanBind(bindName) =>
+        formatWith(
+          "orphan-bind",
+          "Unused bind \"{0}\" is not referenced by any control or container",
+          bindName
+        )
+
+      case OrphanDataHolder(holderName) =>
+        formatWith(
+          "orphan-data-holder",
+          "Unused data element \"{0}\" in form data has no matching bind",
+          holderName
+        )
+
+      case OrphanResourceHolder(holderName) =>
+        formatWith(
+          "orphan-resource-holder",
+          "Unused resource entry \"{0}\" in form resources is not referenced by any control",
+          holderName
+        )
+
+      case MissingResourceSubElement(controlNameValue, subElementName) =>
+        formatWith(
+          "missing-resource-subelement",
+          "Control \"{0}\" references missing \"{1}\" resource",
+          controlNameValue,
+          subElementName
+        )
     }
   }
 
   def validateFormAsXml(
     formDefinitionRootElem        : NodeInfo,
-    publishedFormDefinitionRootOpt: Option[NodeInfo] = None,
-    resourcesElemOpt              : Option[NodeInfo] = None,
-    includeStructureCheck         : Boolean          = true
+    publishedFormDefinitionRootOpt: Option[NodeInfo]                       = None,
+    resourcesElemOpt              : Option[NodeInfo]                       = None,
+    includeStructureCheck         : Boolean                                = true,
+    bindingIndexOpt               : Option[BindingIndex[BindingDescriptor]] = None
   ): NodeInfo = {
 
     val structureIssues =
       if (includeStructureCheck)
-        validateFormStructure(formDefinitionRootElem)
+        validateFormStructure(formDefinitionRootElem, bindingIndexOpt)
       else
         Nil
 
@@ -1749,10 +3182,7 @@ object FormDefinitionValidator {
     val errorCount   = allIssues.count(_.severity == ValidationSeverity.Error)
     val warningCount = allIssues.count(_.severity == ValidationSeverity.Warning)
     val infoCount    = allIssues.count(_.severity == ValidationSeverity.Info)
-    val blocking     = allIssues.exists {
-      case _: CircularDependency => true
-      case _                     => false
-    }
+    val blocking     = allIssues.exists(_.blocking)
 
     elemToNodeInfo(
       <validation
@@ -1777,26 +3207,56 @@ object FormDefinitionValidator {
 
   def validateFormStructureAsXml(
     formDefinitionRootElem: NodeInfo,
-    resourcesElemOpt      : Option[NodeInfo] = None
+    resourcesElemOpt      : Option[NodeInfo]                       = None,
+    bindingIndexOpt       : Option[BindingIndex[BindingDescriptor]] = None
   ): NodeInfo = {
-    val structureIssues = validateFormStructure(formDefinitionRootElem)
+    val structureIssues = validateFormStructure(formDefinitionRootElem, bindingIndexOpt)
+    val (blockingStructureIssues, nonBlockingStructureIssues) = structureIssues.partition(_.blocking)
+    val (infoStructureIssues, warningStructureIssues) =
+      nonBlockingStructureIssues.partition(_.severity == ValidationSeverity.Info)
     val circularIssues  = checkCircularDependencies(formDefinitionRootElem)
-    val allIssues       = structureIssues ++ circularIssues
-    val errorCount      = allIssues.size
+    val blockingIssues  = (blockingStructureIssues ++ circularIssues).distinct
+
+    // Non-blocking structural warnings + semantic issues are surfaced as warnings in Edit Source
+    val semanticWarnings =
+      (
+        warningStructureIssues ++
+        validateFormDefinition(formDefinitionRootElem)
+          .filterNot(i => i.isInstanceOf[CircularDependency] || i.isInstanceOf[StructuralValidationError])
+      ).distinct
+
+    val infoIssues   = infoStructureIssues.distinct
+    val errorCount   = blockingIssues.size
+    val warningCount = semanticWarnings.size
+    val infoCount    = infoIssues.size
 
     elemToNodeInfo(
       <validation
-        valid={(errorCount == 0).toString}
+        valid={(errorCount == 0 && warningCount == 0).toString}
         blocking={(errorCount > 0).toString}
         error-count={errorCount.toString}
-        warning-count="0"
-        info-count="0"
+        warning-count={warningCount.toString}
+        info-count={infoCount.toString}
         data-compatibility="">
         {
-          allIssues.map { issue =>
+          blockingIssues.map { issue =>
             <issue
-              severity={issue.severity.entryName}
-              blocking={issue.blocking.toString}
+              severity="error"
+              blocking="true"
+              code={issue.code}
+              control-name={issue.controlName.getOrElse("")}>{formatIssueMessage(issue, resourcesElemOpt)}</issue>
+          } ++
+          semanticWarnings.map { issue =>
+            <issue
+              severity="warning"
+              blocking="false"
+              code={issue.code}
+              control-name={issue.controlName.getOrElse("")}>{formatIssueMessage(issue, resourcesElemOpt)}</issue>
+          } ++
+          infoIssues.map { issue =>
+            <issue
+              severity="info"
+              blocking="false"
               code={issue.code}
               control-name={issue.controlName.getOrElse("")}>{formatIssueMessage(issue, resourcesElemOpt)}</issue>
           }

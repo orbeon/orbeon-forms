@@ -2233,8 +2233,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Los de blokkerende fouten op voordat u publiceert.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Er zijn waarschuwingen gevonden in de formulierbroncode. Bekijk ze hieronder of klik nogmaals op Toepassen om toch op te slaan:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2255,6 +2256,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Melding op {0} verwijst naar onbekende validatie "{1}"</unresolved-validation>
+            <unresolved-separate-label>Afzonderlijk label op {0} verwijst naar onbekende besturingselement-ID "{1}"</unresolved-separate-label>
+            <duplicate-control-label>Besturingselement "{0}" heeft zowel een inline label als een afzonderlijk label</duplicate-control-label>
+            <unresolved-action>Listener ({0}) verwijst naar onbekende actie "{1}"</unresolved-action>
+            <unresolved-service>Actie "{0}" verwijst naar onbekende service "{1}"</unresolved-service>
+            <invalid-xml-schema>Ongeldig ingesloten XML-schema: {0}</invalid-xml-schema>
+            <invalid-permissions>Ongeldige machtigingsconfiguratie: {0}</invalid-permissions>
+            <unknown-detail-button>Knoppenbalk "{0}" verwijst naar onbekende knop "{1}"</unknown-detail-button>
+            <unresolved-template-param>Sjabloon ({0}) verwijst naar niet-gedeclareerde parameter "${1}"</unresolved-template-param>
+            <invalid-metadata-value>Ongeldige waarde "{1}" voor metagegevensinstelling "{0}"</invalid-metadata-value>
+            <orphan-bind>Ongebruikte binding "{0}" wordt door geen enkel besturingselement of container gebruikt</orphan-bind>
+            <orphan-data-holder>Ongebruikt gegevenselement \"{0}\" in formuliergegevens heeft geen bijbehorende binding</orphan-data-holder>
+            <orphan-resource-holder>Ongebruikte bronvermelding "{0}" in formulierbronnen wordt door geen enkel besturingselement gebruikt</orphan-resource-holder>
+            <missing-resource-subelement>Besturingselement "{0}" verwijst naar ontbrekende bron \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

@@ -2232,8 +2232,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Corrija os erros bloqueantes antes de publicar.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Foram encontrados avisos no código-fonte do formulário. Revise-os abaixo ou clique em Aplicar novamente para salvar mesmo assim:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2254,6 +2255,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>O alerta em {0} referencia uma validação desconhecida "{1}"</unresolved-validation>
+            <unresolved-separate-label>O rótulo separado em {0} referencia um ID de controle desconhecido "{1}"</unresolved-separate-label>
+            <duplicate-control-label>O controle "{0}" possui tanto um rótulo interno quanto um rótulo separado</duplicate-control-label>
+            <unresolved-action>O ouvinte ({0}) referencia uma ação desconhecida "{1}"</unresolved-action>
+            <unresolved-service>A ação "{0}" referencia um serviço desconhecido "{1}"</unresolved-service>
+            <invalid-xml-schema>Esquema XML incorporado inválido: {0}</invalid-xml-schema>
+            <invalid-permissions>Configuração de permissões inválida: {0}</invalid-permissions>
+            <unknown-detail-button>A barra de botões "{0}" referencia um botão desconhecido "{1}"</unknown-detail-button>
+            <unresolved-template-param>O modelo ({0}) referencia um parâmetro não declarado "${1}"</unresolved-template-param>
+            <invalid-metadata-value>Valor inválido "{1}" para a configuração de metadados "{0}"</invalid-metadata-value>
+            <orphan-bind>O vínculo não utilizado "{0}" não é referenciado por nenhum controle ou contêiner</orphan-bind>
+            <orphan-data-holder>O elemento de dados não utilizado \"{0}\" nos dados do formulário não tem vínculo correspondente</orphan-data-holder>
+            <orphan-resource-holder>A entrada de recurso não utilizada "{0}" nos recursos do formulário não é referenciada por nenhum controle</orphan-resource-holder>
+            <missing-resource-subelement>O controle "{0}" referencia o recurso ausente \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

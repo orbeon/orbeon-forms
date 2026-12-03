@@ -2280,8 +2280,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Åtgärda de blockerande felen innan du publicerar.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Varningar hittades i formulärets källkod. Granska dem nedan eller klicka på Verkställ igen för att spara ändå:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2302,6 +2303,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Felmeddelande på {0} refererar till okänd validering "{1}"</unresolved-validation>
+            <unresolved-separate-label>Separat etikett på {0} refererar till okänt kontroll-ID "{1}"</unresolved-separate-label>
+            <duplicate-control-label>Kontrollen "{0}" har både en inbäddad etikett och en separat etikett</duplicate-control-label>
+            <unresolved-action>Lyssnare ({0}) refererar till okänd åtgärd "{1}"</unresolved-action>
+            <unresolved-service>Åtgärden "{0}" refererar till okänd tjänst "{1}"</unresolved-service>
+            <invalid-xml-schema>Ogiltigt inbäddat XML-schema: {0}</invalid-xml-schema>
+            <invalid-permissions>Ogiltig behörighetskonfiguration: {0}</invalid-permissions>
+            <unknown-detail-button>Knappraden "{0}" refererar till okänd knapp "{1}"</unknown-detail-button>
+            <unresolved-template-param>Mallen ({0}) refererar till odeklarerad parameter "${1}"</unresolved-template-param>
+            <invalid-metadata-value>Ogiltigt värde "{1}" för metadatainställningen "{0}"</invalid-metadata-value>
+            <orphan-bind>Oanvänd bindning "{0}" refereras inte av någon kontroll eller behållare</orphan-bind>
+            <orphan-data-holder>Oanvänt dataelement \"{0}\" i formulärdata saknar motsvarande bindning</orphan-data-holder>
+            <orphan-resource-holder>Oanvänd resurspost "{0}" i formulärresurser refereras inte av någon kontroll</orphan-resource-holder>
+            <missing-resource-subelement>Kontrollen "{0}" refererar till saknad resurs \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

@@ -2232,8 +2232,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Исправьте блокирующие ошибки перед публикацией.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>В исходном коде формы найдены предупреждения. Проверьте их ниже или нажмите «Применить» ещё раз, чтобы сохранить несмотря на них:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2254,6 +2255,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Предупреждение для {0} ссылается на неизвестную проверку «{1}»</unresolved-validation>
+            <unresolved-separate-label>Отдельная подпись для {0} ссылается на неизвестный идентификатор элемента «{1}»</unresolved-separate-label>
+            <duplicate-control-label>Элемент управления «{0}» имеет одновременно встроенную и отдельную подпись</duplicate-control-label>
+            <unresolved-action>Обработчик ({0}) ссылается на неизвестное действие «{1}»</unresolved-action>
+            <unresolved-service>Действие «{0}» ссылается на неизвестную службу «{1}»</unresolved-service>
+            <invalid-xml-schema>Недопустимая встроенная XML-схема: {0}</invalid-xml-schema>
+            <invalid-permissions>Недопустимая конфигурация прав доступа: {0}</invalid-permissions>
+            <unknown-detail-button>Панель кнопок «{0}» ссылается на неизвестную кнопку «{1}»</unknown-detail-button>
+            <unresolved-template-param>Шаблон ({0}) ссылается на необъявленный параметр «${1}»</unresolved-template-param>
+            <invalid-metadata-value>Недопустимое значение «{1}» для параметра метаданных «{0}»</invalid-metadata-value>
+            <orphan-bind>Неиспользуемая привязка «{0}» не используется ни одним элементом управления или контейнером</orphan-bind>
+            <orphan-data-holder>Неиспользуемый элемент данных \"{0}\" в данных формы не имеет соответствующей привязки</orphan-data-holder>
+            <orphan-resource-holder>Неиспользуемая запись ресурсов «{0}» не используется ни одним элементом управления</orphan-resource-holder>
+            <missing-resource-subelement>Элемент управления «{0}» ссылается на отсутствующий ресурс \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

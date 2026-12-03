@@ -2271,8 +2271,9 @@
     <dialog-check-form>
         <label>Vérifier le formulaire</label>
         <no-issues>Aucun problème n'a été détecté dans cette définition de formulaire.</no-issues>
-        <blocking-errors>Veuillez corriger les erreurs de dépendance circulaire avant de publier.</blocking-errors>
+        <blocking-errors>Veuillez corriger les erreurs bloquantes avant de publier.</blocking-errors>
         <structural-errors>Veuillez corriger les erreurs structurelles suivantes dans le code source du formulaire :</structural-errors>
+        <source-warnings>Des avertissements ont été détectés dans le code source du formulaire. Vérifiez-les ci-dessous ou cliquez à nouveau sur Appliquer pour enregistrer quand même :</source-warnings>
         <errors>Erreurs</errors>
         <warnings>Avertissements</warnings>
         <compatibility>
@@ -2293,6 +2294,20 @@
             <data-migration-required>Modifications de la structure des données par rapport à la version publiée ({0})</data-migration-required>
             <invalid-process>Processus invalide « {0} » : {1}</invalid-process>
             <unresolved-schema-type>Le contrôle « {0} » utilise un type de schéma XML inconnu « {1} »</unresolved-schema-type>
+            <unresolved-validation>L''alerte sur {0} référence une validation inconnue « {1} »</unresolved-validation>
+            <unresolved-separate-label>L''étiquette séparée sur {0} référence un identifiant de contrôle inconnu « {1} »</unresolved-separate-label>
+            <duplicate-control-label>Le contrôle « {0} » possède à la fois une étiquette intégrée et une étiquette séparée</duplicate-control-label>
+            <unresolved-action>L''écouteur ({0}) référence une action inconnue « {1} »</unresolved-action>
+            <unresolved-service>L''action « {0} » référence un service inconnu « {1} »</unresolved-service>
+            <invalid-xml-schema>Schéma XML intégré invalide : {0}</invalid-xml-schema>
+            <invalid-permissions>Configuration des permissions invalide : {0}</invalid-permissions>
+            <unknown-detail-button>La barre de boutons « {0} » référence un bouton inconnu « {1} »</unknown-detail-button>
+            <unresolved-template-param>Le modèle ({0}) référence un paramètre non déclaré « ${1} »</unresolved-template-param>
+            <invalid-metadata-value>Valeur invalide « {1} » pour le paramètre de métadonnées « {0} »</invalid-metadata-value>
+            <orphan-bind>La liaison inutilisée « {0} » n''est référencée par aucun contrôle ou conteneur</orphan-bind>
+            <orphan-data-holder>L''élément de données inutilisé \"{0}\" dans les données du formulaire n''a aucune liaison correspondante</orphan-data-holder>
+            <orphan-resource-holder>L''entrée de ressource inutilisée « {0} » n''est référencée par aucun contrôle</orphan-resource-holder>
+            <missing-resource-subelement>Le contrôle « {0} » référence une ressource \"{1}\" manquante</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

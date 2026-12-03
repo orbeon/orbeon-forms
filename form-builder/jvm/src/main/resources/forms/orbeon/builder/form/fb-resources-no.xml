@@ -2233,8 +2233,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Rett de blokkerende feilene før publisering.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Det ble funnet advarsler i skjemakildekoden. Se gjennom dem nedenfor eller klikk på Bruk igjen for å lagre likevel:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2255,6 +2256,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Varsel på {0} refererer til ukjent validering «{1}»</unresolved-validation>
+            <unresolved-separate-label>Separat etikett på {0} refererer til ukjent kontroll-ID «{1}»</unresolved-separate-label>
+            <duplicate-control-label>Kontrollen «{0}» har både en innebygd etikett og en separat etikett</duplicate-control-label>
+            <unresolved-action>Lytter ({0}) refererer til ukjent handling «{1}»</unresolved-action>
+            <unresolved-service>Handlingen «{0}» refererer til ukjent tjeneste «{1}»</unresolved-service>
+            <invalid-xml-schema>Ugyldig innebygd XML-skjema: {0}</invalid-xml-schema>
+            <invalid-permissions>Ugyldig tilgangskonfigurasjon: {0}</invalid-permissions>
+            <unknown-detail-button>Knapperaden «{0}» refererer til ukjent knapp «{1}»</unknown-detail-button>
+            <unresolved-template-param>Malen ({0}) refererer til udeklarert parameter «${1}»</unresolved-template-param>
+            <invalid-metadata-value>Ugyldig verdi «{1}» for metadatainnstillingen «{0}»</invalid-metadata-value>
+            <orphan-bind>Ubrukt binding «{0}» refereres ikke av noen kontroll eller beholder</orphan-bind>
+            <orphan-data-holder>Ubrukt dataelement \"{0}\" i skjemadata mangler tilsvarende binding</orphan-data-holder>
+            <orphan-resource-holder>Ubrukt ressursoppføring «{0}» i skjemaressurser refereres ikke av noen kontroll</orphan-resource-holder>
+            <missing-resource-subelement>Kontrollen «{0}» refererer til manglende ressurs \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

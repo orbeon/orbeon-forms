@@ -2246,8 +2246,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Korjaa julkaisun estävät virheet ennen julkaisemista.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Lomakkeen lähdekoodista löytyi varoituksia. Tarkista ne alta tai tallenna silti napsauttamalla Käytä uudelleen:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2268,6 +2269,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Virheilmoitus kohteessa {0} viittaa tuntemattomaan tarkistukseen "{1}"</unresolved-validation>
+            <unresolved-separate-label>Erillinen otsikko kohteessa {0} viittaa tuntemattomaan kentän tunnisteeseen "{1}"</unresolved-separate-label>
+            <duplicate-control-label>Kentällä "{0}" on sekä sisäinen että erillinen otsikko</duplicate-control-label>
+            <unresolved-action>Kuuntelija ({0}) viittaa tuntemattomaan toimintoon "{1}"</unresolved-action>
+            <unresolved-service>Toiminto "{0}" viittaa tuntemattomaan palveluun "{1}"</unresolved-service>
+            <invalid-xml-schema>Virheellinen sisäinen XML-skeema: {0}</invalid-xml-schema>
+            <invalid-permissions>Virheellinen käyttöoikeusmääritys: {0}</invalid-permissions>
+            <unknown-detail-button>Painikerivi "{0}" viittaa tuntemattomaan painikkeeseen "{1}"</unknown-detail-button>
+            <unresolved-template-param>Malli ({0}) viittaa määrittelemättömään parametriin "${1}"</unresolved-template-param>
+            <invalid-metadata-value>Virheellinen arvo "{1}" metatietoasetukselle "{0}"</invalid-metadata-value>
+            <orphan-bind>Käyttämättömään sidontaan "{0}" ei viittaa yksikään kenttä tai säiliö</orphan-bind>
+            <orphan-data-holder>Käyttämättömällä tietoelementillä \"{0}\" lomaketiedoissa ei ole vastaavaa sidontaa</orphan-data-holder>
+            <orphan-resource-holder>Käyttämättömään resurssiin "{0}" lomakkeen resursseissa ei viittaa yksikään kenttä</orphan-resource-holder>
+            <missing-resource-subelement>Kenttä "{0}" viittaa puuttuvaan resurssiin \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

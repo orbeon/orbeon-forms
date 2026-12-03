@@ -2270,8 +2270,9 @@
     <dialog-check-form>
         <label>Check Form</label>
         <no-issues>No issues were found in this form definition.</no-issues>
-        <blocking-errors>Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Please fix the blocking errors before publishing.</blocking-errors>
         <structural-errors>Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Warnings were found in the form source. Review them below or click Apply again to save anyway:</source-warnings>
         <errors>Errors</errors>
         <warnings>Warnings</warnings>
         <compatibility>
@@ -2292,6 +2293,20 @@
             <data-migration-required>Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process>Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type>Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Alert on {0} references unknown validation "{1}"</unresolved-validation>
+            <unresolved-separate-label>Separate label on {0} references unknown control id "{1}"</unresolved-separate-label>
+            <duplicate-control-label>Control "{0}" has both an inline label and a separate label</duplicate-control-label>
+            <unresolved-action>Listener ({0}) references unknown action "{1}"</unresolved-action>
+            <unresolved-service>Action "{0}" references unknown service "{1}"</unresolved-service>
+            <invalid-xml-schema>Invalid inline XML Schema: {0}</invalid-xml-schema>
+            <invalid-permissions>Invalid permissions configuration: {0}</invalid-permissions>
+            <unknown-detail-button>Button bar "{0}" references unknown button "{1}"</unknown-detail-button>
+            <unresolved-template-param>Template ({0}) references undeclared parameter "${1}"</unresolved-template-param>
+            <invalid-metadata-value>Invalid value "{1}" for metadata setting "{0}"</invalid-metadata-value>
+            <orphan-bind>Unused bind "{0}" is not referenced by any control or container</orphan-bind>
+            <orphan-data-holder>Unused data element \"{0}\" in form data has no matching bind</orphan-data-holder>
+            <orphan-resource-holder>Unused resource entry "{0}" in form resources is not referenced by any control</orphan-resource-holder>
+            <missing-resource-subelement>Control "{0}" references missing \"{1}\" resource</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

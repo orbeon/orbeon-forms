@@ -2249,8 +2249,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Napraw błędy blokujące przed publikacją.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>W źródle formularza znaleziono ostrzeżenia. Przejrzyj je poniżej lub kliknij Zastosuj ponownie, aby mimo to zapisać:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2271,6 +2272,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Komunikat w {0} odwołuje się do nieznanej walidacji „{1}”</unresolved-validation>
+            <unresolved-separate-label>Oddzielna etykieta w {0} odwołuje się do nieznanego identyfikatora kontrolki „{1}”</unresolved-separate-label>
+            <duplicate-control-label>Kontrolka „{0}” ma zarówno etykietę wbudowaną, jak i oddzielną</duplicate-control-label>
+            <unresolved-action>Nasłuchiwacz ({0}) odwołuje się do nieznanej akcji „{1}”</unresolved-action>
+            <unresolved-service>Akcja „{0}” odwołuje się do nieznanej usługi „{1}”</unresolved-service>
+            <invalid-xml-schema>Nieprawidłowy osadzony schemat XML: {0}</invalid-xml-schema>
+            <invalid-permissions>Nieprawidłowa konfiguracja uprawnień: {0}</invalid-permissions>
+            <unknown-detail-button>Pasek przycisków „{0}” odwołuje się do nieznanego przycisku „{1}”</unknown-detail-button>
+            <unresolved-template-param>Szablon ({0}) odwołuje się do niezadeklarowanego parametru „${1}”</unresolved-template-param>
+            <invalid-metadata-value>Nieprawidłowa wartość „{1}” dla ustawienia metadanych „{0}”</invalid-metadata-value>
+            <orphan-bind>Nieużywane powiązanie „{0}” nie jest używane przez żadną kontrolkę ani kontener</orphan-bind>
+            <orphan-data-holder>Nieużywany element danych \"{0}\" w danych formularza nie ma odpowiadającego powiązania</orphan-data-holder>
+            <orphan-resource-holder>Nieużywany wpis zasobu „{0}” w zasobach formularza nie jest używany przez żadną kontrolkę</orphan-resource-holder>
+            <missing-resource-subelement>Kontrolka „{0}” odwołuje się do brakującego zasobu \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

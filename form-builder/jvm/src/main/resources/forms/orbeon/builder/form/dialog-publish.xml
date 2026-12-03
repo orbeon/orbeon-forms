@@ -44,10 +44,20 @@
         <xf:setvalue ref="instance()/selected-version"/><!-- https://github.com/orbeon/orbeon-forms/issues/5001 -->
         <xf:setvalue ref="instance()/selected-comment"/>
 
+        <xf:insert
+            ref="instance('fb-publish-deannotated-form-instance')"
+            origin="
+                xxf:call-xpl(
+                    'oxf:/forms/orbeon/builder/form/deannotate.xpl',
+                    'data',
+                    xxf:instance('fb-form-instance'),
+                    'data'
+                )"/>
+
         <xf:delete ref="instance()/validation"/>
         <xf:insert
             context="instance()"
-            origin="fbf:validateForm(xxf:instance('fb-form-instance'), (), $form-resources)"/>
+            origin="fbf:validateForm(instance('fb-publish-deannotated-form-instance'), (), $form-resources)"/>
 
         <xf:dispatch name="fr-read-versions" targetid="fr-versioning-model">
             <xf:property name="app"                        value="event('app')"/>
@@ -148,7 +158,7 @@
                                             <xf:delete ref="instance()/validation"/>
                                             <xf:insert
                                                 context="instance()"
-                                                origin="fbf:validateForm(xxf:instance('fb-form-instance'), (), $form-resources)"/>
+                                                origin="fbf:validateForm(instance('fb-publish-deannotated-form-instance'), (), $form-resources)"/>
                                         </xf:action>
                                     </xf:action>
 
@@ -158,7 +168,7 @@
                                         <xf:delete ref="instance()/validation"/>
                                         <xf:insert
                                             context="instance()"
-                                            origin="fbf:validateForm(xxf:instance('fb-form-instance'), (), $form-resources)"/>
+                                            origin="fbf:validateForm(instance('fb-publish-deannotated-form-instance'), (), $form-resources)"/>
                                     </xf:action>
 
                                 </xf:select1>
@@ -481,7 +491,12 @@
         <xf:action event="xxforms-dialog-close" observer="fb-publish-dialog">
             <xf:setvalue
                 ref="xxf:instance('fr-create-update-submission-response')"/>
+            <xf:insert
+                ref="instance('fb-publish-deannotated-form-instance')"
+                origin="xf:element('_')"/>
         </xf:action>
+
+        <xf:instance id="fb-publish-deannotated-form-instance"><_/></xf:instance>
 
         <xf:instance id="fb-publish-instance" xxf:expose-xpath-types="true">
             <publish>
@@ -565,7 +580,7 @@
                 <xf:delete ref="instance()/validation"/>
                 <xf:insert
                     context="instance()"
-                    origin="fbf:validateForm(xxf:instance('fb-form-instance'), event('response-body'), xxf:get-variable('fr-form-model', 'form-resources'))"/>
+                    origin="fbf:validateForm(instance('fb-publish-deannotated-form-instance'), event('response-body'), xxf:get-variable('fr-form-model', 'form-resources'))"/>
             </xf:action>
 
             <xf:action event="xforms-submit-error" if="event('response-status-code') = (404, 410)">

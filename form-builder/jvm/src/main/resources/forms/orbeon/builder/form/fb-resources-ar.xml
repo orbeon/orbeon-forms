@@ -2252,8 +2252,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>يرجى إصلاح الأخطاء المانعة قبل النشر.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>تم العثور على تحذيرات في مصدر النموذج. راجعها أدناه أو انقر على تطبيق مرة أخرى للحفظ على أي حال:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2274,6 +2275,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>يشير التنبيه في {0} إلى قاعدة تحقق غير معروفة "{1}"</unresolved-validation>
+            <unresolved-separate-label>تشير التسمية المنفصلة في {0} إلى معرف عنصر تحكم غير معروف "{1}"</unresolved-separate-label>
+            <duplicate-control-label>يحتوي عنصر التحكم "{0}" على تسمية مضمنة وتسمية منفصلة معاً</duplicate-control-label>
+            <unresolved-action>يشير المستمع ({0}) إلى إجراء غير معروف "{1}"</unresolved-action>
+            <unresolved-service>يشير الإجراء "{0}" إلى خدمة غير معروفة "{1}"</unresolved-service>
+            <invalid-xml-schema>مخطط XML المضمن غير صالح: {0}</invalid-xml-schema>
+            <invalid-permissions>إعدادات الأذونات غير صالحة: {0}</invalid-permissions>
+            <unknown-detail-button>يشير شريط الأزرار "{0}" إلى زر غير معروف "{1}"</unknown-detail-button>
+            <unresolved-template-param>يشير القالب ({0}) إلى معامل غير معرف "${1}"</unresolved-template-param>
+            <invalid-metadata-value>قيمة غير صالحة "{1}" لإعداد البيانات الوصفية "{0}"</invalid-metadata-value>
+            <orphan-bind>الربط غير المستخدم "{0}" غير مشار إليه بواسطة أي عنصر تحكم أو حاوية</orphan-bind>
+            <orphan-data-holder>عنصر البيانات غير المستخدم \"{0}\" في بيانات النموذج لا يحتوي على ربط مطابق</orphan-data-holder>
+            <orphan-resource-holder>إدخال المورد غير المستخدم "{0}" في موارد النموذج غير مشار إليه بواسطة أي عنصر تحكم</orphan-resource-holder>
+            <missing-resource-subelement>يشير عنصر التحكم "{0}" إلى مورد مفقود \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

@@ -32,6 +32,8 @@
 
                 <xf:delete ref="instance()/validation/*"/>
                 <xf:setvalue ref="instance()/validation/@valid" value="'true'"/>
+                <xf:setvalue ref="instance()/validation/@blocking" value="'false'"/>
+                <xf:setvalue ref="instance()/confirmed-source"/>
 
                 <xf:setvalue
                     ref="source"
@@ -56,11 +58,23 @@
                     context="instance()"
                     origin="fbf:validateFormStructure($parsed, xxf:get-variable('fr-form-model', 'form-resources'))"/>
 
-                <xf:action if="instance()/validation/@valid = 'true'">
+                <xf:var name="has-blocking" value="instance()/validation/@blocking = 'true'"/>
+                <xf:var name="has-warnings" value="exists(instance()/validation/issue[@severity = 'warning'])"/>
+
+                <xf:action if="$has-blocking">
+                    <xf:setvalue ref="instance()/confirmed-source"/>
+                </xf:action>
+
+                <xf:action if="not($has-blocking) and $has-warnings and instance()/confirmed-source != instance()/source">
+                    <xf:setvalue ref="instance()/confirmed-source" value="instance()/source"/>
+                </xf:action>
+
+                <xf:action if="not($has-blocking) and (not($has-warnings) or instance()/confirmed-source = instance()/source)">
                     <xf:dispatch targetid="fb-dialog-edit-source" name="fr-save">
                         <xf:property name="value" value="$parsed/root()"/>
                     </xf:dispatch>
                     <xf:setvalue ref="source"/>
+                    <xf:setvalue ref="instance()/confirmed-source"/>
                     <xxf:hide dialog="dialog"/>
                 </xf:action>
             </xbl:handler>
@@ -68,7 +82,9 @@
             <xbl:handler event="DOMActivate" observer="cancel-trigger">
                 <xf:delete ref="instance()/validation/*"/>
                 <xf:setvalue ref="instance()/validation/@valid" value="'true'"/>
+                <xf:setvalue ref="instance()/validation/@blocking" value="'false'"/>
                 <xf:setvalue ref="source"/>
+                <xf:setvalue ref="instance()/confirmed-source"/>
                 <xxf:hide dialog="dialog"/>
             </xbl:handler>
 
@@ -79,6 +95,7 @@
                 <xf:instance id="i">
                     <source-editor>
                         <source/>
+                        <confirmed-source/>
                         <apply-trigger/>
                         <validation valid="true" blocking="false" error-count="0" warning-count="0" info-count="0" data-compatibility=""/>
                     </source-editor>
@@ -109,7 +126,7 @@
 
                 <xf:label ref="$resources/dialog-edit-source/label"/>
 
-                <xf:group ref=".[exists(instance()/validation/issue)]">
+                <xf:group ref=".[exists(instance()/validation/issue[@severity = 'error'])]">
                     <xh:div class="fb-edit-source-validation-banner fb-validation-callout fb-validation-error" role="alert">
                         <xh:i class="fa fa-circle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
                         <xh:div class="fb-validation-callout-content">
@@ -117,7 +134,40 @@
                                 <xf:output value="$resources/dialog-check-form/structural-errors"/>
                             </xh:div>
                             <xh:ul role="list" class="fb-validation-callout-list">
-                                <xf:repeat ref="instance()/validation/issue">
+                                <xf:repeat ref="instance()/validation/issue[@severity = 'error']">
+                                    <xh:li><xf:output value="."/></xh:li>
+                                </xf:repeat>
+                            </xh:ul>
+                        </xh:div>
+                    </xh:div>
+                </xf:group>
+
+                <xf:group ref=".[exists(instance()/validation/issue[@severity = 'warning'])]">
+                    <xh:div class="fb-edit-source-validation-banner fb-validation-callout fb-validation-warning" role="status">
+                        <xh:i class="fa fa-triangle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                        <xh:div class="fb-validation-callout-content">
+                            <xh:div class="fb-validation-callout-title">
+                                <xf:output value="$resources/dialog-check-form/source-warnings"/>
+                            </xh:div>
+                            <xh:ul role="list" class="fb-validation-callout-list">
+                                <xf:repeat ref="instance()/validation/issue[@severity = 'warning']">
+                                    <xh:li><xf:output value="."/></xh:li>
+                                </xf:repeat>
+                            </xh:ul>
+                        </xh:div>
+                    </xh:div>
+                </xf:group>
+
+                <xf:group ref=".[exists(instance()/validation/issue[@severity = 'info'])]">
+                    <xf:var name="source-infos" value="instance()/validation/issue[@severity = 'info']"/>
+                    <xh:div class="fb-edit-source-validation-banner fb-validation-callout fb-validation-info" role="status">
+                        <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                        <xh:div class="fb-validation-callout-content">
+                            <xh:div class="fb-validation-callout-title">
+                                <xf:output value="xxf:format-message($resources/error-summary/label, (2, count($source-infos)))"/>
+                            </xh:div>
+                            <xh:ul role="list" class="fb-validation-callout-list">
+                                <xf:repeat ref="$source-infos">
                                     <xh:li><xf:output value="."/></xh:li>
                                 </xf:repeat>
                             </xh:ul>

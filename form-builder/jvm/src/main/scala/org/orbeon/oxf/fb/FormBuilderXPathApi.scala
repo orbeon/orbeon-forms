@@ -1712,7 +1712,8 @@ object FormBuilderXPathApi {
       formDefinitionRootElem         = formDefinitionRootElem,
       publishedFormDefinitionRootOpt = Option(publishedFormDefinitionRootElemOrNull),
       resourcesElemOpt               = Option(resourcesElemOrNull),
-      includeStructureCheck          = true
+      includeStructureCheck          = true,
+      bindingIndexOpt                = Try(FormBuilderDocContext().bindingIndex).toOption
     )
 
   //@XPathFunction
@@ -1722,7 +1723,8 @@ object FormBuilderXPathApi {
   ): NodeInfo =
     FormDefinitionValidator.validateFormStructureAsXml(
       formDefinitionRootElem = formDefinitionRootElem,
-      resourcesElemOpt       = Option(resourcesElemOrNull)
+      resourcesElemOpt       = Option(resourcesElemOrNull),
+      bindingIndexOpt        = Try(FormBuilderDocContext().bindingIndex).toOption
     )
 
   // Simple suggestion logic from a text label to a control name

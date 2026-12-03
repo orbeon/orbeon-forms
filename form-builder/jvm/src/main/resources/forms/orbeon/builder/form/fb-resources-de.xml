@@ -2203,8 +2203,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>Bitte beheben Sie die blockierenden Fehler vor dem Veröffentlichen.</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>Im Formularquelltext wurden Warnungen gefunden. Prüfen Sie diese unten oder klicken Sie erneut auf Übernehmen, um trotzdem zu speichern:</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2225,6 +2226,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>Warnmeldung bei {0} verweist auf unbekannte Validierung „{1}“</unresolved-validation>
+            <unresolved-separate-label>Separate Beschriftung bei {0} verweist auf unbekannte Steuerelement-ID „{1}“</unresolved-separate-label>
+            <duplicate-control-label>Steuerelement „{0}“ hat sowohl eine Inline- als auch eine separate Beschriftung</duplicate-control-label>
+            <unresolved-action>Listener ({0}) verweist auf unbekannte Aktion „{1}“</unresolved-action>
+            <unresolved-service>Aktion „{0}“ verweist auf unbekannten Dienst „{1}“</unresolved-service>
+            <invalid-xml-schema>Ungültiges eingebettetes XML-Schema: {0}</invalid-xml-schema>
+            <invalid-permissions>Ungültige Berechtigungskonfiguration: {0}</invalid-permissions>
+            <unknown-detail-button>Schaltflächenleiste „{0}“ verweist auf unbekannte Schaltfläche „{1}“</unknown-detail-button>
+            <unresolved-template-param>Vorlage ({0}) verweist auf nicht deklarierten Parameter „${1}“</unresolved-template-param>
+            <invalid-metadata-value>Ungültiger Wert „{1}“ für Metadaten-Einstellung „{0}“</invalid-metadata-value>
+            <orphan-bind>Unbenutzte Bindung „{0}“ wird von keinem Steuerelement oder Container referenziert</orphan-bind>
+            <orphan-data-holder>Unbenutztes Datenelement \"{0}\" in den Formulardaten hat keine passende Bindung</orphan-data-holder>
+            <orphan-resource-holder>Unbenutzter Ressourceneintrag „{0}“ in den Formularressourcen wird von keinem Steuerelement referenziert</orphan-resource-holder>
+            <missing-resource-subelement>Steuerelement „{0}“ verweist auf fehlende Ressource \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

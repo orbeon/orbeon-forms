@@ -1343,6 +1343,59 @@ class FormDefinitionValidatorTest
 
       assert(problems.isEmpty, problems.mkString("\n", "\n\n", "\n"))
     }
+
+    it("must validate all published demo forms under data/orbeon/fr and Form Builder templates") {
+      val frDataDir =
+        List(
+          new File("data/orbeon/fr"),
+          new File("../data/orbeon/fr")
+        ).find(_.isDirectory).getOrElse(fail("Could not find `data/orbeon/fr` directory"))
+
+      val publishedFormFiles =
+        for {
+          appDir   <- Option(frDataDir.listFiles).toList.flatten.filter(_.isDirectory).sortBy(_.getName)
+          formDir  <- Option(appDir.listFiles).toList.flatten.filter(_.isDirectory).sortBy(_.getName)
+          formFile =  new File(new File(formDir, "form"), "form.xhtml")
+          if formFile.isFile
+        } yield
+          formFile
+
+      val templateDir =
+        List(
+          new File("form-builder/jvm/src/main/resources/forms/orbeon/builder/form"),
+          new File("jvm/src/main/resources/forms/orbeon/builder/form")
+        ).find(_.isDirectory).getOrElse(fail("Could not find Form Builder templates directory"))
+
+      val templateFiles =
+        Option(templateDir.listFiles)
+          .toList
+          .flatten
+          .filter(f => f.isFile && f.getName.startsWith("template-") && f.getName.endsWith(".xml"))
+          .sortBy(_.getName)
+
+      val allFiles = publishedFormFiles ++ templateFiles
+      assert(publishedFormFiles.nonEmpty)
+      assert(templateFiles.nonEmpty)
+
+      val problems =
+        for {
+          file     <- allFiles
+          doc      = useAndClose(new FileInputStream(file)) { is =>
+            TransformerUtils.readTinyTree(XPath.GlobalConfiguration, is, file.toURI.toString, false, false)
+          }
+          rootElem = doc.rootElement
+          issues   = (validateFormStructure(rootElem) ++ validateFormDefinition(rootElem)).distinct.filterNot {
+            // `template-blank.xml` intentionally starts with empty `xml:lang=""` until Form Builder initializes the language
+            case i if file.getName == "template-blank.xml" && i.code == "missing-resource-lang" => true
+            case _ => false
+          }
+          if issues.nonEmpty
+        } yield
+          s"${file.getPath}:\n" +
+            issues.map(i => s"  - [${i.severity.entryName}/${i.code}] ${formatIssueMessage(i)}").mkString("\n")
+
+      assert(problems.isEmpty, problems.mkString("\n", "\n\n", "\n"))
+    }
   }
 
   describe("Process definition validation (#7871)") {
@@ -1789,6 +1842,599 @@ class FormDefinitionValidatorTest
         case InvalidXPathExpression(None, "pdf-header-footer:all/header/right/@visible", _) => true
         case _                                                                              => false
       })
+    }
+  }
+
+  describe("Stronger structural grammar and generic component validation") {
+
+    it("must reject unknown/misplaced elements such as fr:foo in place of fr:section or inside grid cells") {
+      val badForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <fr:bogus-model-child/>
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <a/>
+                    <b/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="a-bind" name="a" ref="a" fb:calculate="'leaked'"/>
+                  <xf:bind id="b-bind" name="b" ref="b">
+                    <fr:bogus-bind-child/>
+                  </xf:bind>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <a><label>A</label></a>
+                    <b><label>B</label></b>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:foo id="section-1-section" bind="section-1-bind"/>
+                <fr:section id="section-2-section" bind="section-1-bind">
+                  <fr:c x="1" y="1" w="12"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <fr:foo id="a-control" bind="a-bind">
+                        <xf:label ref="$form-resources/a/label"/>
+                      </fr:foo>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:input id="b-control" bind="b-bind">
+                        <fr:bogus-ctrl-child/>
+                        <xf:label ref="$form-resources/b/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val issues = validateFormStructure(badForm)
+      val codes  = issues.map(_.code).toSet
+      assert(codes.contains("unexpected-element"))
+      assert(codes.contains("unknown-component"))
+      assert(codes.contains("unexpected-fb-annotation"))
+      assert(issues.exists(_.message.contains("<fr:foo> inside <fr:body>")))
+      assert(issues.exists(_.message.contains("<fr:foo> inside grid cell")))
+
+      // Structural errors must also block validateFormAsXml (used by Publish)
+      val pubXml = validateFormAsXml(badForm)
+      assert(pubXml.attValue("blocking") == "true")
+    }
+
+    it("must accept auto-loaded XBL components, inline XBL components, and fb:initial-iterations") {
+      val validCustomForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:acme="http://example.org/acme">
+          <xh:head>
+            <xbl:xbl>
+              <xbl:binding id="acme-widget" element="acme|widget"/>
+            </xbl:xbl>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <grid-1>
+                      <grid-1-iteration>
+                        <plate/>
+                        <widget/>
+                      </grid-1-iteration>
+                    </grid-1>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                    <xf:bind id="grid-1-iteration-bind" name="grid-1-iteration" ref="grid-1-iteration">
+                      <xf:bind id="plate-bind" name="plate" ref="plate"/>
+                      <xf:bind id="widget-bind" name="widget" ref="widget"/>
+                    </xf:bind>
+                  </xf:bind>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="grid-1-template">
+                <grid-1-iteration>
+                  <plate/>
+                  <widget/>
+                </grid-1-iteration>
+              </xf:instance>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <plate><label>Plate</label></plate>
+                    <widget><label>Widget</label></widget>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid" bind="grid-1-bind" repeat="content" fb:initial-iterations="first">
+                    <fr:c x="1" y="1" w="6">
+                      <fr:california-plate id="plate-control" bind="plate-bind">
+                        <xf:label ref="$form-resources/plate/label"/>
+                      </fr:california-plate>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <acme:widget id="widget-control" bind="widget-bind">
+                        <xf:label ref="$form-resources/widget/label"/>
+                      </acme:widget>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      assert((validateFormStructure(validCustomForm) ++ validateFormDefinition(validCustomForm)).isEmpty)
+    }
+
+    it("must detect duplicate IDs/names, overlapping grid cells, bad repeat templates, view/bind hierarchy mismatch, and duplicate resource langs") {
+      val badIntegrityForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <a/>
+                    <b/>
+                  </section-1>
+                  <section-2>
+                    <rep-grid>
+                      <rep-grid-iteration>
+                        <c/>
+                      </rep-grid-iteration>
+                    </rep-grid>
+                  </section-2>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="a-bind" name="a" ref="a"/>
+                  <xf:bind id="b-bind" name="b" ref="b"/>
+                </xf:bind>
+                <xf:bind id="section-2-bind" name="section-2" ref="section-2">
+                  <xf:bind id="rep-grid-bind" name="rep-grid" ref="rep-grid">
+                    <xf:bind id="rep-grid-iteration-bind" name="rep-grid-iteration" ref="rep-grid-iteration">
+                      <xf:bind id="c-bind" name="c" ref="c"/>
+                    </xf:bind>
+                  </xf:bind>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="rep-grid-template">
+                <wrong-root>
+                  <c/>
+                </wrong-root>
+              </xf:instance>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>S1</label></section-1>
+                    <section-2><label>S2</label></section-2>
+                    <a><label>A</label></a>
+                    <b><label>B</label></b>
+                    <c><label>C</label></c>
+                  </resource>
+                  <resource xml:lang="en">
+                    <section-1><label>S1 dup</label></section-1>
+                    <section-2><label>S2 dup</label></section-2>
+                    <a><label>A</label></a>
+                    <b><label>B</label></b>
+                    <c><label>C</label></c>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="8" h="2">
+                      <xf:input id="a-control" bind="a-bind">
+                        <xf:label ref="$form-resources/a/label"/>
+                      </xf:input>
+                    </fr:c>
+                    <fr:c x="5" y="1" w="6" h="abc">
+                      <xf:input id="a-control" bind="b-bind">
+                        <xf:label ref="$form-resources/a/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+                <fr:section id="section-2-section" bind="section-2-bind">
+                  <xf:label ref="$form-resources/section-2/label"/>
+                  <fr:grid id="rep-grid-grid" bind="rep-grid-bind" repeat="content">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:input id="c-control" bind="c-bind">
+                        <xf:label ref="$form-resources/c/label"/>
+                      </xf:input>
+                    </fr:c>
+                    <fr:c x="4" y="1" w="6">
+                      <xf:input id="b-control" bind="b-bind">
+                        <xf:label ref="$form-resources/b/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val codes = validateFormStructure(badIntegrityForm).map(_.code).toSet
+      assert(codes.contains("duplicate-id"))
+      assert(codes.contains("duplicate-control-name"))
+      assert(codes.contains("duplicate-resource-lang"))
+      assert(codes.contains("invalid-cell-coordinates"))
+      assert(codes.contains("overlapping-grid-cells"))
+      assert(codes.contains("mismatched-bind-name"))
+      assert(codes.contains("mismatched-bind-hierarchy"))
+      assert(codes.contains("mismatched-repeat-template"))
+    }
+  }
+
+  describe("Phase 2 semantic cross-references, schema compilation, metadata, orphans, and Edit Source warnings") {
+
+    it("must detect dangling @validation, separate label issues, listener/service refs, sync refs, bad XSD/permissions, metadata/template issues, and orphans") {
+      val form = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xs="http://www.w3.org/2001/XMLSchema"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xs:schema>
+                <xs:simpleType name="bad">
+                  <xs:restriction base="xs:nonExistentBaseType"/>
+                </xs:simpleType>
+              </xs:schema>
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <a/>
+                    <unused-bind-ctrl/>
+                    <orphan-data/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="a-bind" name="a" ref="a">
+                    <xf:relevant value="$missing-nested-var"/>
+                  </xf:bind>
+                  <xf:bind id="unused-bind-ctrl-bind" name="unused-bind-ctrl" ref="unused-bind-ctrl"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata>
+                  <wizard>maybe</wizard>
+                  <available-from dateTime="not-a-date"/>
+                  <permissions>
+                    <permission operations="bogus-op">
+                      <anyone/>
+                    </permission>
+                  </permissions>
+                  <detail-buttons>
+                    <bar name="edit">save-final nonexistent-btn</bar>
+                  </detail-buttons>
+                  <email>
+                    <templates>
+                      <template name="default">
+                        <subject>Hello {{$undeclared-email-param}}</subject>
+                      </template>
+                    </templates>
+                  </email>
+                  <pdf-header-footer>
+                    <pages>
+                      <all>
+                        <header>
+                          <left>
+                            <value>{{$undeclared-pdf-param}}</value>
+                          </left>
+                        </header>
+                      </all>
+                    </pages>
+                  </pdf-header-footer>
+                </metadata>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <a><label>Control A</label></a>
+                    <orphan-res><label>Orphan</label></orphan-res>
+                  </resource>
+                </resources>
+              </xf:instance>
+              <fr:listener version="2018.2" events="value-changed" controls="a" actions="missing-action"/>
+              <fr:action name="my-action" version="2018.2">
+                <fr:service-call service="missing-svc"/>
+              </fr:action>
+              <fr:synchronize-repeated-content left="missing-left" right="missing-right" version="2018.2">
+                <fr:map left="missing-map-l" right="missing-map-r"/>
+              </fr:synchronize-repeated-content>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind" class="{if ($bad-class-var) then 'x' else 'y'}">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="4">
+                      <xf:label id="a-label" for="a-control" ref="$form-resources/a/label"/>
+                    </fr:c>
+                    <fr:c x="5" y="1" w="4">
+                      <xf:label id="ghost-label" for="ghost-control" ref="$form-resources/a/label"/>
+                    </fr:c>
+                    <fr:c x="9" y="1" w="4">
+                      <xf:input id="a-control" bind="a-bind">
+                        <xf:label ref="$form-resources/a/label"/>
+                        <xf:hint ref="$form-resources/a/hint"/>
+                        <xf:alert validation="missing-val-id"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val issues = validateFormDefinition(form)
+      val codes  = issues.map(_.code).toSet
+
+      assert(codes.contains("invalid-xml-schema"))
+      assert(codes.contains("invalid-permissions"))
+      assert(codes.contains("unresolved-validation"))
+      assert(codes.contains("unresolved-separate-label"))
+      assert(codes.contains("duplicate-control-label"))
+      assert(codes.contains("unresolved-action"))
+      assert(codes.contains("unresolved-service"))
+      assert(codes.contains("unknown-detail-button"))
+      assert(codes.contains("unresolved-template-param"))
+      assert(codes.contains("invalid-metadata-value"))
+      assert(codes.contains("orphan-bind"))
+      assert(codes.contains("orphan-data-holder"))
+      assert(codes.contains("orphan-resource-holder"))
+      assert(codes.contains("missing-resource-subelement"))
+      assert(issues.contains(UnresolvedVariableReference(Some("a"), "relevant", "missing-nested-var")))
+      assert(issues.contains(UnresolvedVariableReference(Some("section-1"), "class", "bad-class-var")))
+      assert(issues.contains(UnresolvedControlReference(None, "synchronize-repeated-content/@left", "missing-left")))
+      assert(issues.contains(UnresolvedControlReference(None, "synchronize-repeated-content/map/@right", "missing-map-r")))
+
+      // Edit Source (`validateFormStructureAsXml`) must report these semantic issues as non-blocking warnings
+      val editSourceXml = validateFormStructureAsXml(form)
+      assert(editSourceXml.attValue("blocking") == "false")
+      assert(editSourceXml.attValue("error-count") == "0")
+      assert(editSourceXml.attValue("warning-count").toInt > 0)
+      assert((editSourceXml / "issue").forall(_.attValue("severity") == "warning"))
+    }
+
+    it("must accept fr:encrypt, model xxf actions, cross-section trigger actions, and dialogs, and warn on unregistered external components") {
+      val validEdgeCaseForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <secret-field/>
+                    <btn/>
+                  </section-1>
+                  <section-2>
+                    <target-field/>
+                  </section-2>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="secret-field-bind" name="secret-field" ref="secret-field"/>
+                  <xf:bind id="btn-bind" name="btn" ref="btn"/>
+                </xf:bind>
+                <xf:bind id="section-2-bind" name="section-2" ref="section-2">
+                  <xf:bind id="target-field-bind" name="target-field" ref="target-field"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <section-2><label>Section 2</label></section-2>
+                    <secret-field><label>Secret</label></secret-field>
+                    <btn><label>Update</label></btn>
+                    <target-field><label>Target</label></target-field>
+                  </resource>
+                </resources>
+              </xf:instance>
+              <xxf:show event="xforms-model-construct-done" dialog="my-dialog"/>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:input id="secret-field-control" bind="secret-field-bind">
+                        <xf:label ref="$form-resources/secret-field/label"/>
+                        <fr:encrypt/>
+                      </xf:input>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:trigger id="btn-control" bind="btn-bind">
+                        <xf:label ref="$form-resources/btn/label"/>
+                        <xf:setvalue event="DOMActivate" bind="target-field-bind">updated</xf:setvalue>
+                      </xf:trigger>
+                    </fr:c>
+                  </fr:grid>
+                  <fr:alert-dialog id="section-alert-dialog">
+                    <fr:label>Alert</fr:label>
+                    <fr:message>Confirm?</fr:message>
+                  </fr:alert-dialog>
+                </fr:section>
+                <fr:section id="section-2-section" bind="section-2-bind">
+                  <xf:label ref="$form-resources/section-2/label"/>
+                  <fr:grid id="grid-2-grid">
+                    <fr:c x="1" y="1" w="12">
+                      <xf:input id="target-field-control" bind="target-field-bind">
+                        <xf:label ref="$form-resources/target-field/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+                <xxf:dialog id="my-dialog">
+                  <xf:output ref="instance('fr-form-instance')/section-2/target-field"/>
+                </xxf:dialog>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val edgeStructureIssues = validateFormStructure(validEdgeCaseForm)
+      assert(edgeStructureIssues.size == 1)
+      assert(edgeStructureIssues.head.code == "custom-model-action")
+      assert(edgeStructureIssues.head.severity == ValidationSeverity.Info)
+      assert(! edgeStructureIssues.head.blocking)
+      assert(validateFormDefinition(validEdgeCaseForm).isEmpty)
+
+      val edgeEditSourceXml = validateFormStructureAsXml(validEdgeCaseForm)
+      assert(edgeEditSourceXml.attValue("valid") == "true")
+      assert(edgeEditSourceXml.attValue("blocking") == "false")
+      assert(edgeEditSourceXml.attValue("error-count") == "0")
+      assert(edgeEditSourceXml.attValue("warning-count") == "0")
+      assert(edgeEditSourceXml.attValue("info-count") == "1")
+
+      val externalComponentForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:ext="http://example.org/unregistered">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <custom-field/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="custom-field-bind" name="custom-field" ref="custom-field"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <custom-field><label>Custom</label></custom-field>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="12">
+                      <ext:custom-widget id="custom-field-control" bind="custom-field-bind">
+                        <xf:label ref="$form-resources/custom-field/label"/>
+                      </ext:custom-widget>
+                    </fr:c>
+                  </fr:grid>
+                  <ext:custom-block/>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val extIssues = validateFormStructure(externalComponentForm)
+      assert(extIssues.size == 2)
+      assert(extIssues.forall(_.code == "unknown-external-component"))
+      assert(extIssues.forall(_.severity == ValidationSeverity.Warning))
+      assert(extIssues.forall(! _.blocking))
+
+      val extEditSourceXml = validateFormStructureAsXml(externalComponentForm)
+      assert(extEditSourceXml.attValue("blocking") == "false")
+      assert(extEditSourceXml.attValue("error-count") == "0")
+      assert(extEditSourceXml.attValue("warning-count") == "2")
     }
   }
 }

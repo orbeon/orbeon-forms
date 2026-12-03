@@ -2244,8 +2244,9 @@
     <dialog-check-form>
         <label todo="true">Check Form</label>
         <no-issues todo="true">No issues were found in this form definition.</no-issues>
-        <blocking-errors todo="true">Please fix the circular dependency errors before publishing.</blocking-errors>
+        <blocking-errors>公開する前にブロッキングエラーを修正してください。</blocking-errors>
         <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <source-warnings>フォームソースに警告が見つかりました。以下を確認するか、もう一度「適用」をクリックしてそのまま保存してください：</source-warnings>
         <errors todo="true">Errors</errors>
         <warnings todo="true">Warnings</warnings>
         <compatibility>
@@ -2266,6 +2267,20 @@
             <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <unresolved-validation>{0} のアラートが不明な検証「{1}」を参照しています</unresolved-validation>
+            <unresolved-separate-label>{0} の個別ラベルが不明なコントロール ID「{1}」を参照しています</unresolved-separate-label>
+            <duplicate-control-label>コントロール「{0}」にインラインラベルと個別ラベルの両方があります</duplicate-control-label>
+            <unresolved-action>リスナー（{0}）が不明なアクション「{1}」を参照しています</unresolved-action>
+            <unresolved-service>アクション「{0}」が不明なサービス「{1}」を参照しています</unresolved-service>
+            <invalid-xml-schema>無効なインライン XML スキーマ：{0}</invalid-xml-schema>
+            <invalid-permissions>無効な権限設定：{0}</invalid-permissions>
+            <unknown-detail-button>ボタンバー「{0}」が不明なボタン「{1}」を参照しています</unknown-detail-button>
+            <unresolved-template-param>テンプレート（{0}）が未宣言のパラメータ「${1}」を参照しています</unresolved-template-param>
+            <invalid-metadata-value>メタデータ設定「{0}」の値「{1}」が無効です</invalid-metadata-value>
+            <orphan-bind>未使用のバインド「{0}」はどのコントロールまたはコンテナからも参照されていません</orphan-bind>
+            <orphan-data-holder>フォームデータ内の未使用のデータ要素 \"{0}\" に対応するバインドがありません</orphan-data-holder>
+            <orphan-resource-holder>フォームリソース内の未使用のリソース項目「{0}」はどのコントロールからも参照されていません</orphan-resource-holder>
+            <missing-resource-subelement>コントロール「{0}」が欠落している \"{1}\" リソースを参照しています</missing-resource-subelement>
         </issue>
     </dialog-check-form>
     <section-focus>

@@ -36,14 +36,15 @@
     }
 
     .xbl-fr-alert-dialog-buttons {
-        text-align: right;
-        padding-right: .5em;
-        padding-top: .5em;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.85em;
+        padding-inline-end: .5em;
+        padding-top: .75em;
         padding-bottom: .5em;
         margin-top: .5em;
         border-top: 2px solid var(--orbeon-base-border-color);
         clear: both;
-
-        .xforms-trigger button { margin-left: 4px }
     }
 }

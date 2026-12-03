@@ -255,6 +255,7 @@
                         <xf:label ref="$fr-resources/home/buttons/navigate-summary"/>
                         <xf:load event="DOMActivate" resource="/fr/{{fr:app-name()}}/{{fr:form-name()}}/summary"/>
                     </xf:trigger>
+                    <xsl:text> </xsl:text>
 
                     <!-- 'Try to acquire lease' button -->
                     <xf:trigger class="xforms-trigger-appearance-modal">

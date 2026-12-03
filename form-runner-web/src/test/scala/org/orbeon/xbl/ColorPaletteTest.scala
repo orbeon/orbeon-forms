@@ -211,9 +211,70 @@ class ColorPaletteTest extends AnyFunSpecLike {
         assert(handle.popoverEl.querySelectorOpt("input.fr-color-palette-hex").isEmpty)
         assert(handle.popoverEl.querySelectorOpt("label.fr-color-palette-custom-label").isDefined)
         assert(handle.popoverEl.querySelectorOpt("input.fr-color-palette-native").isDefined)
+        assert(
+          handle.popoverEl
+            .querySelectorOpt("span.fr-color-palette-custom-swatch")
+            .exists(_.getAttribute("data-custom-active") == "false")
+        )
 
         handle.close(restoreFocus = false)
         assert(host.querySelectorOpt(".fr-color-palette-popover").isEmpty)
+      } finally {
+        dom.document.body.removeChild(host)
+      }
+    }
+
+    it("highlights the custom swatch with contrasting checkmark only when a non-palette color is active") {
+      val host = dom.document.createDivElement
+      val trigger = dom.document.createButtonElement
+      trigger.`type` = "button"
+      host.appendChild(trigger)
+      dom.document.body.appendChild(host)
+
+      try {
+        val handle = ColorPalette.openPopover(
+          hostElem            = host,
+          triggerBtn          = trigger,
+          colors              = ColorPalette.DefaultColors,
+          currentColorOpt     = Some("#123456"),
+          fallbackNativeColor = "#000000",
+          clearLabelOpt       = None,
+          customColorLabel    = "Custom color",
+          showHexInput        = true,
+          onPreview           = _ => (),
+          onSelect            = _ => ()
+        )
+
+        val swatches     = handle.popoverEl.querySelectorAllT("button.fr-color-palette-swatch")
+        val customSwatch = handle.popoverEl.querySelectorT("span.fr-color-palette-custom-swatch")
+        val customVisual = handle.popoverEl.querySelectorT("span.fr-color-palette-custom-visual")
+        val nativeInput  = handle.popoverEl.querySelectorT("input.fr-color-palette-native").asInstanceOf[dom.html.Input]
+        val hexInput     = handle.popoverEl.querySelectorT("input.fr-color-palette-hex").asInstanceOf[dom.html.Input]
+
+        // Off-palette dark color: no palette swatch active, custom swatch highlighted with white checkmark and focused
+        assert(swatches.forall(_.getAttribute("aria-pressed") == "false"))
+        assert(customSwatch.getAttribute("data-custom-active") == "true")
+        assert(customVisual.style.backgroundColor.nonEmpty)
+        assert(customVisual.style.color == "rgb(255, 255, 255)" || customVisual.style.color == "#ffffff")
+        assert(nativeInput.title == "Custom color (#123456)")
+        assert(dom.document.activeElement eq nativeInput)
+
+        // Typing a light off-palette color switches checkmark contrast to black
+        hexInput.value = "#f0f8ff"
+        hexInput.dispatchEvent(new dom.Event(DomEventNames.Input))
+        assert(customSwatch.getAttribute("data-custom-active") == "true")
+        assert(customVisual.style.color == "rgb(0, 0, 0)" || customVisual.style.color == "#000000")
+        assert(nativeInput.title == "Custom color (#f0f8ff)")
+
+        // Typing a palette color clears the custom swatch highlight and activates the palette swatch
+        hexInput.value = "#ef4444"
+        hexInput.dispatchEvent(new dom.Event(DomEventNames.Input))
+        assert(customSwatch.getAttribute("data-custom-active") == "false")
+        assert(customVisual.style.backgroundColor.isEmpty)
+        assert(nativeInput.title == "Custom color")
+        assert(swatches.count(_.getAttribute("aria-pressed") == "true") == 1)
+
+        handle.close(restoreFocus = false)
       } finally {
         dom.document.body.removeChild(host)
       }

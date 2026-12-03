@@ -189,7 +189,7 @@ object ColorPalette {
       popoverEl.setAttribute("popover", "auto")
 
     var isClosed = false
-    var selectedOpt: Option[String] = currentColorOpt
+    var selectedOpt: Option[String] = currentColorOpt.map(_.toLowerCase)
     var clearBtnOpt: Option[html.Button] = None
     val swatchBtns = mutable.ArrayBuffer.empty[(String, html.Button)]
 
@@ -225,7 +225,19 @@ object ColorPalette {
     nativeInput.`type`    = "color"
     nativeInput.className = "fr-color-palette-native"
     nativeInput.setAttribute("aria-label", customColorLabel)
-    nativeInput.value = currentColorOpt.getOrElse(fallbackNativeColor)
+    nativeInput.title     = customColorLabel
+    nativeInput.value     = selectedOpt.getOrElse(fallbackNativeColor)
+
+    val customSwatch = dom.document.createElementT("span")
+    customSwatch.className = "fr-color-palette-custom-swatch"
+
+    val customVisual = dom.document.createElementT("span")
+    customVisual.className = "fr-color-palette-custom-visual"
+    customVisual.setAttribute("aria-hidden", "true")
+    customVisual.innerHTML = CheckmarkSvg
+
+    customSwatch.appendChild(nativeInput)
+    customSwatch.appendChild(customVisual)
 
     val hexInputOpt: Option[html.Input] =
       if (showHexInput) {
@@ -235,16 +247,31 @@ object ColorPalette {
         hexInput.maxLength   = 7
         hexInput.placeholder = "#000000"
         hexInput.setAttribute("aria-label", customColorLabel)
-        hexInput.value = currentColorOpt.getOrElse("")
+        hexInput.value = selectedOpt.getOrElse("")
         Some(hexInput)
       } else {
         None
       }
 
+    def activeCustomColorOpt: Option[String] =
+      selectedOpt.filter(sel => ! colors.exists(_.hex.equalsIgnoreCase(sel)))
+
     def refreshPressedStates(): Unit = {
       clearBtnOpt.foreach(_.setAttribute("aria-pressed", selectedOpt.isEmpty.toString))
       swatchBtns.foreach { case (hex, b) =>
         b.setAttribute("aria-pressed", selectedOpt.exists(_.equalsIgnoreCase(hex)).toString)
+      }
+      activeCustomColorOpt match {
+        case Some(customHex) =>
+          customSwatch.setAttribute("data-custom-active", "true")
+          customVisual.style.backgroundColor = customHex
+          customVisual.style.color           = if (isLightColor(customHex)) "#000000" else "#ffffff"
+          nativeInput.title                  = s"$customColorLabel ($customHex)"
+        case None =>
+          customSwatch.setAttribute("data-custom-active", "false")
+          customVisual.style.backgroundColor = ""
+          customVisual.style.color           = ""
+          nativeInput.title                  = customColorLabel
       }
       selectedOpt.foreach { hex =>
         nativeInput.value = hex
@@ -410,7 +437,7 @@ object ColorPalette {
             }
         )
 
-        customRow.appendChild(nativeInput)
+        customRow.appendChild(customSwatch)
         customRow.appendChild(hexInput)
 
       case None =>
@@ -419,7 +446,7 @@ object ColorPalette {
         val customText = dom.document.createElementT("span")
         customText.className   = "fr-color-palette-custom-text"
         customText.textContent = customColorLabel
-        customLabel.appendChild(nativeInput)
+        customLabel.appendChild(customSwatch)
         customLabel.appendChild(customText)
         customRow.appendChild(customLabel)
     }
@@ -487,6 +514,7 @@ object ColorPalette {
     positionPopover(triggerBtn, popoverEl)
     popoverEl
       .querySelectorOpt("button[aria-pressed='true']")
+      .orElse(if (activeCustomColorOpt.isDefined) Some(nativeInput) else None)
       .orElse(popoverEl.querySelectorOpt("button, input"))
       .foreach(_.focus())
 

@@ -945,48 +945,106 @@
             .fr-color-palette-custom-row {
                 display: flex;
                 align-items: center;
-                gap: 6px;
+                gap: 8px;
                 margin-block-start: 8px;
                 padding-block-start: 8px;
                 border-block-start: 1px solid var(--orbeon-dropdown-menu-divider-color);
 
-                input[type="color"].fr-color-palette-native {
+                .fr-color-palette-custom-swatch {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
                     flex: none;
-                    width: 26px !important; // override grid.less `width: 100%` on inputs
-                    min-width: 26px;
-                    height: 26px !important;
-                    min-height: 0 !important;
-                    margin: 0;
-                    padding: 0 !important;
-                    border: 0 !important;
-                    border-radius: 4px;
-                    background: transparent;
-                    box-shadow: none !important;
+                    inline-size: 26px;
+                    block-size: 26px;
+                    border-radius: 50%;
+                    box-sizing: border-box;
                     cursor: pointer;
-                    forced-color-adjust: none;
 
-                    &::-webkit-color-swatch-wrapper {
-                        padding: 0;
+                    @media (pointer: coarse) {
+                        inline-size: 32px;
+                        block-size: 32px;
                     }
 
-                    &::-webkit-color-swatch {
-                        border: 1px solid var(--orbeon-control-border-color);
-                        border-radius: 4px;
+                    input[type="color"].fr-color-palette-native {
+                        position: absolute;
+                        inset: 0;
+                        z-index: 1;
+                        width: 100% !important; // override grid.less `width: 100%` on inputs
+                        min-width: 0;
+                        height: 100% !important;
+                        min-height: 0 !important;
+                        margin: 0;
+                        padding: 0 !important;
+                        border: 0 !important;
+                        opacity: 0;
+                        cursor: pointer;
+
+                        &:focus-visible + .fr-color-palette-custom-visual {
+                            outline: 2px solid var(--orbeon-focus-border-color);
+                            outline-offset: 2px;
+                        }
                     }
 
-                    &::-moz-color-swatch {
+                    .fr-color-palette-custom-visual {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        inline-size: 100%;
+                        block-size: 100%;
+                        border-radius: 50%;
                         border: 1px solid var(--orbeon-control-border-color);
-                        border-radius: 4px;
+                        box-sizing: border-box;
+                        pointer-events: none;
+                        forced-color-adjust: none;
+                        transition: transform 0.1s ease;
+                        background-image:
+                            radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 62%),
+                            conic-gradient(
+                                from 0deg,
+                                #ef4444,
+                                #f97316,
+                                #eab308,
+                                #22c55e,
+                                #3b82f6,
+                                #a855f7,
+                                #ef4444
+                            );
+
+                        .fr-color-palette-check {
+                            display: none;
+                            inline-size: 14px;
+                            block-size: 14px;
+                            pointer-events: none;
+                            forced-color-adjust: none;
+                        }
+                    }
+
+                    @media (hover: hover) {
+                        &:hover .fr-color-palette-custom-visual {
+                            transform: scale(1.1);
+                        }
+                    }
+
+                    &[data-custom-active="true"] .fr-color-palette-custom-visual {
+                        background-image: none;
+                        outline: 2px solid var(--orbeon-focus-border-color);
+                        outline-offset: 2px;
+
+                        .fr-color-palette-check {
+                            display: block;
+                        }
                     }
                 }
 
                 .fr-color-palette-custom-label {
                     display: flex !important;
                     align-items: center;
-                    gap: 8px;
+                    gap: 10px;
                     flex: 1 1 auto;
-                    margin: 0 !important;
-                    padding: 2px 4px;
+                    margin: -4px !important;
+                    padding: 4px;
                     border-radius: var(--orbeon-body-decorations-border-radius);
                     cursor: pointer;
                     font-size: 0.92em;

@@ -366,6 +366,7 @@ private object FormRunnerFunctions {
     "is-browser-environment"      -> (() => CoreCrossPlatformSupport.isJsEnv),
     "is-pe"                       -> (() => Version.isPE),
     "is-service-path"             -> (() => FormRunner.isServicePath(XFormsFunction.context)),
+    "is-keep-form-session"        -> (() => FormRunner.isKeepFormSession(XFormsFunction.context)),
     "is-background"               -> (() => FormRunner.isBackground(XFormsFunction.context, FormRunnerParams())),
     "is-noscript"                 -> (() => false),
     "is-form-data-valid"          -> (() => countValidationsByLevel(ErrorLevel) == 0),

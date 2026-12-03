@@ -15,7 +15,7 @@ package org.orbeon.oxf.servlet
 
 import org.apache.logging.log4j.ThreadContext
 import org.orbeon.oxf.externalcontext.CredentialsSupport
-import org.orbeon.oxf.fr.FormRunnerAuth
+import org.orbeon.oxf.fr.{FormRunner, FormRunnerAuth}
 import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.properties.{PropertyLoader, PropertySet}
 import org.orbeon.oxf.util.*
@@ -80,7 +80,7 @@ object FormRunnerAuthFilterImpl {
 
   private val logger = LoggerFactory.getLogger("org.orbeon.filter.form-runner-auth")
 
-  val KeepFormSessionParam = "fr-keep-form-session"
+  val KeepFormSessionParam = FormRunner.KeepFormSessionParam
 
   def isService(servletRequest: HttpServletRequest): Boolean =
     servletRequest.getRequestPathInfo.startsWith("/fr/service/")

@@ -102,10 +102,21 @@ object TestHttpClient {
 
           val webAppContext  = new TestWebAppContext(Logger, ServerState.serverAttributes)
 
+          val effectiveHeaders =
+            if (headers.keys.exists(_.equalsIgnoreCase(OrbeonToken)))
+              headers
+            else
+              headers + (OrbeonToken -> List(ServerState.OrbeonTokenValue))
+
+          val hasValidToken =
+            effectiveHeaders.collectFirst {
+              case (k, v) if k.equalsIgnoreCase(OrbeonToken) => v
+            }.exists(_.contains(ServerState.OrbeonTokenValue))
+
           val isStatelessService =
             providedSession.isEmpty &&
             PathUtils.splitQuery(url)._1.startsWith("/fr/service/") &&
-            ! PathUtils.splitQueryDecodeParams(url)._2.contains("fr-keep-form-session" -> "true")
+            ! (PathUtils.splitQueryDecodeParams(url)._2.contains("fr-keep-form-session" -> "true") && hasValidToken)
 
           val request = LocalRequest(
             safeRequestCtx     =
@@ -115,7 +126,7 @@ object TestHttpClient {
               ),
             pathQuery               = url,
             method                  = method,
-            headersMaybeCapitalized = headers + (OrbeonToken -> List(ServerState.OrbeonTokenValue)),
+            headersMaybeCapitalized = effectiveHeaders,
             content                 = content
           )
 

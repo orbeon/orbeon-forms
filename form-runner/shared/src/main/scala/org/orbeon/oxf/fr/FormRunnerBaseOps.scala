@@ -185,6 +185,8 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
 
   val UsePdfTemplateParam = "fr-use-pdf-template"
 
+  val KeepFormSessionParam = "fr-keep-form-session"
+
   //@XPathFunction
   val InternalStateParam      = "fr-internal-state"
 
@@ -894,6 +896,10 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
 
   def isServicePath(implicit xfc: XFormsFunction.Context): Boolean =
     isServicePath(xfc.containingDocument.getRequestPath)
+
+  def isKeepFormSession(implicit xfc: XFormsFunction.Context): Boolean =
+    xfc.containingDocument.getRequestParameters.get(KeepFormSessionParam).exists(_.contains("true")) &&
+      isKeepFormSessionAuthorized(xfc)
 
   private val BackgroundModes: Set[String] = Set("new", "edit", "view")
 

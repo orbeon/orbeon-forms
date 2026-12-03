@@ -2,6 +2,7 @@ package org.orbeon.oxf.fr
 
 import org.log4s
 import org.orbeon.dom.QName
+import org.orbeon.oxf.controller.Authorizer
 import org.orbeon.oxf.fr.permission.Operations
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
 import org.orbeon.oxf.fr.process.{FormRunnerActionsCommon, FormRunnerExternalMode, FormRunnerRenderedFormat}
@@ -12,6 +13,7 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, DateUtils, IndentedLogger, SecureUtils}
 import org.orbeon.oxf.xforms.NodeInfoFactory.attributeInfo
 import org.orbeon.oxf.xforms.action.XFormsAPI
+import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.saxon.om
 import org.orbeon.scaxon.SimplePath.*
 
@@ -95,6 +97,14 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
     encryptedPrivateModeMetadataOpt
       .flatMap(FormRunnerExternalMode.decryptPrivateModeMetadata(_).toOption)
       .flatMap(_.authorizedOperations)
+
+  protected def isKeepFormSessionAuthorized(xfc: XFormsFunction.Context): Boolean =
+    Option(CoreCrossPlatformSupport.externalContext).exists { ec =>
+      Authorizer.authorizedWithToken(
+        header    = name => xfc.containingDocument.getRequestHeaders.collectFirst { case (k, v) if k.equalsIgnoreCase(name) => v.toArray },
+        attribute = name => Option(ec.getWebAppContext).flatMap(_.attributes.get(name))
+      )
+    }
 
   private lazy val controlNameCompletionsProviderOpt: Option[ControlNameCompletionsProvider] = {
     import scala.jdk.CollectionConverters.*

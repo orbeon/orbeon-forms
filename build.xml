@@ -190,6 +190,16 @@
             -dontwarn com.google.errorprone.**
             -dontwarn org.jspecify.annotations.**
             -dontwarn scala.runtime.Statics
+            <!--
+                FIXME: ProGuard complains about this since the upgrade of fs2-core, fs2-io to 3.12.0:
+                 `Warning: cats.effect.IOFiberConstants: can't find referenced method 'boolean invokeExact(java.lang.Thread)' in library class java.lang.invoke.MethodHandle`
+             -->
+            -dontwarn java.lang.invoke.MethodHandle
+
+            <!-- FIXME: We get this warning with Java 17:
+                 'org.orbeon.oxf.http.EmptyInputStream: can't find referenced method 'void skipNBytes(long)' in program class org.orbeon.oxf.http.EmptyInputStream$'
+            -->
+            -dontwarn org.orbeon.oxf.http.EmptyInputStream
 
             -libraryjars ${java.home}/jmods(java/**.class,javax/**.class,org/w3c/**.class,org/xml/**.class)
 
@@ -306,6 +316,16 @@
             -dontwarn com.google.errorprone.**
             -dontwarn org.jspecify.annotations.**
             -dontwarn scala.runtime.Statics
+            <!--
+                FIXME: ProGuard complains about this since the upgrade of fs2-core, fs2-io to 3.12.0:
+                 `Warning: cats.effect.IOFiberConstants: can't find referenced method 'boolean invokeExact(java.lang.Thread)' in library class java.lang.invoke.MethodHandle`
+             -->
+            -dontwarn java.lang.invoke.MethodHandle
+
+            <!-- FIXME: We get this warning with Java 17:
+                 'org.orbeon.oxf.http.EmptyInputStream: can't find referenced method 'void skipNBytes(long)' in program class org.orbeon.oxf.http.EmptyInputStream$'
+            -->
+            -dontwarn org.orbeon.oxf.http.EmptyInputStream
 
             -libraryjars ${java.home}/jmods(java/**.class,javax/**.class,org/w3c/**.class,org/xml/**.class)
 

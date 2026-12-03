@@ -269,11 +269,11 @@
                 background-color: var(--orbeon-control-background-color);
                 border: 1px solid var(--orbeon-base-border-color);
             }
-            .orbeon .fr-config-add-scope-btn button.btn:hover,
+            .orbeon .fr-config-add-scope-btn button.btn:not(.disabled):not([disabled]):hover,
+            .orbeon .fr-config-add-scope-btn button.btn:not(.disabled):not([disabled]):focus-visible,
             .orbeon .fr-config-add-scope-btn a:hover {
-                background-color: var(--orbeon-toc-hover-background-color);
-                border-color: var(--orbeon-accent-color);
-                color: var(--orbeon-accent-color);
+                background-color: var(--orbeon-base-muted-background-color);
+                border-color: var(--orbeon-control-border-color);
             }
             .orbeon .fr-config-scope-tree {
                 display: flex;

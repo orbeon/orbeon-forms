@@ -60,7 +60,7 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
 
   private val VariableUse         = """var\(\s*(--orbeon-[a-z0-9-]+)\s*(,)?""".r
   private val VariableDeclaration = """(?m)^\s*(--orbeon-[a-z0-9-]+)\s*:""".r
-  private val DerivedColor        = """(?m)^\s*(--orbeon-[a-z0-9-]+-color)\s*:\s*var\(\s*--orbeon-[a-z0-9-]+\s*\)\s*;""".r
+  private val DerivedColor        = """(?m)^\s*(--orbeon-[a-z0-9-]+-color)\s*:[^;{}]*var\(\s*--orbeon-[a-z0-9-]+\s*\)[^;{}]*;""".r
   private val LightLayer          = """@layer\s+orbeon-theme\s*\{""".r
   private val DarkColorScheme     = """\.dark-color-scheme\(\)\s*\{""".r
 
@@ -152,8 +152,9 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
       }
 
     // An `oxf.fr.style.variable.*` property without the `dark` variant sets a light value, in a layer that comes before
-    // the dark color scheme of the theme. A color that the theme derives with `var()` is declared again in the dark
-    // color scheme, so that such a light value of the color doesn't show in the dark color scheme.
+    // the dark color scheme of the theme. A color that the theme derives from other variables, with `var()` alone or in
+    // a function such as `color-mix()`, is declared again in the dark color scheme, so that such a light value of the
+    // color doesn't show in the dark color scheme.
     for (theme <- BuiltInThemes)
       it(s"must declare again in the dark color scheme the colors that the $theme theme derives with var()") {
         val text    = read(new File(repoRoot, s"$ThemesDir/$theme/theme.less"))

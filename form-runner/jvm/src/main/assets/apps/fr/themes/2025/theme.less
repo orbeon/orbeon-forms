@@ -103,7 +103,7 @@
     --orbeon-control-font-family               : var(--orbeon-base-font-family);
     --orbeon-control-font-weight               : var(--orbeon-base-font-weight);
     --orbeon-control-color                     : var(--orbeon-base-strong-color); /* Make text inside the fields stand out, as this is the most important information */
-    --orbeon-control-placeholder-color         : #999;    /* Bootstrap 2 default (the browser default is darker) */
+    --orbeon-control-placeholder-color         : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-control-background-color));
     --orbeon-control-background-color          : white;
     --orbeon-control-read-only-background-color: #f2f2f2; /* darken(@inputBackground, 5%); */
     --orbeon-control-border-color              : #ccc;    /* Slightly darker than base border color */
@@ -195,7 +195,7 @@
     --orbeon-button-disabled-background-color         : var(--orbeon-button-background-color);
     --orbeon-button-primary-color                     : var(--orbeon-accent-contrast-color);
     --orbeon-button-primary-background-color          : var(--orbeon-accent-color);
-    --orbeon-button-primary-highlight-background-color: @btnPrimaryBackgroundHighlight;
+    --orbeon-button-primary-highlight-background-color: color-mix(in oklab, var(--orbeon-accent-color) 88%, black);
     --orbeon-button-primary-disabled-color            : var(--orbeon-button-primary-color);
     --orbeon-button-primary-disabled-background-color : var(--orbeon-button-primary-background-color);
     --orbeon-button-warning-color                     : white;
@@ -259,7 +259,7 @@
     --orbeon-dropdown-menu-hover-background-color   : var(--orbeon-accent-color);
     --orbeon-dropdown-menu-selected-color           : var(--orbeon-accent-contrast-color);
     --orbeon-dropdown-menu-selected-background-color: var(--orbeon-accent-color);
-    --orbeon-dropdown-menu-disabled-color           : #999;
+    --orbeon-dropdown-menu-disabled-color           : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-floating-background-color));
     --orbeon-dropdown-menu-border-color             : rgba(0, 0, 0, 0.15);
     --orbeon-dropdown-menu-border-width             : 1px;
     --orbeon-dropdown-menu-divider-color            : #e5e5e5;
@@ -323,7 +323,7 @@
     --orbeon-toc-color                          : var(--orbeon-accent-color);
     --orbeon-toc-subsection-color               : var(--orbeon-accent-color);
     --orbeon-toc-hover-color                    : var(--orbeon-accent-color);
-    --orbeon-toc-disabled-color                 : #999;
+    --orbeon-toc-disabled-color                 : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-form-background-color));
     --orbeon-toc-background-color               : white;
     --orbeon-toc-hover-background-color         : #eee; /* @grayLighter; */
     --orbeon-toc-active-parent-color            : var(--orbeon-accent-color);
@@ -701,6 +701,7 @@
       --orbeon-help-close-color                                : white;
       --orbeon-help-close-text-shadow-color                    : transparent;
       --orbeon-control-color                                   : var(--orbeon-base-strong-color);
+      --orbeon-control-placeholder-color                       : #999;
       --orbeon-control-background-color                        : @base-bg;
       --orbeon-control-read-only-background-color              : @gray-20;
       --orbeon-control-border-color                            : @gray-27;
@@ -771,7 +772,7 @@
       --orbeon-dropdown-menu-hover-background-color            : var(--orbeon-accent-color);
       --orbeon-dropdown-menu-selected-color                    : var(--orbeon-accent-contrast-color);
       --orbeon-dropdown-menu-selected-background-color         : var(--orbeon-accent-color);
-      --orbeon-dropdown-menu-disabled-color                    : @gray-46;
+      --orbeon-dropdown-menu-disabled-color                    : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-floating-background-color));
       --orbeon-dropdown-menu-border-color                      : fade(@gray-27, 75%);
       --orbeon-dropdown-menu-divider-color                     : @gray-27;
       --orbeon-section-title-color                             : @gray-80;
@@ -785,7 +786,7 @@
       --orbeon-toc-color                                       : var(--orbeon-accent-color);
       --orbeon-toc-subsection-color                            : var(--orbeon-accent-color);
       --orbeon-toc-hover-color                                 : var(--orbeon-accent-color);
-      --orbeon-toc-disabled-color                              : @gray-46;
+      --orbeon-toc-disabled-color                              : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-form-background-color));
       --orbeon-toc-background-color                            : @base-bg;
       --orbeon-toc-hover-background-color                      : @gray-20;
       --orbeon-toc-active-parent-color                         : var(--orbeon-accent-color);

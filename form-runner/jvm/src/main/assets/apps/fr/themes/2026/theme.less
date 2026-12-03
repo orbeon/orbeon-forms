@@ -28,19 +28,9 @@
 @gray-30: #2b2e32; // oklch(30% 0.0090 260)
 @gray-15: #090b0f; // oklch(15% 0.0090 260)
 
-// Accents/tints: defined as hex as long as openhtmltopdf doesn't support more CSS functions. These values are
-// defined using color-mix in a single @media screen block below, which makes it possible to override a single CSS
-// var to change the main accent/tint color.
-@accent           : #1043a8; // oklch(42% 0.17 262)
-@accent-hover     : #0c378d; // 88% accent + black
-@accent-text      : #0a3282; // 83% accent + black
-@accent-text-hover: #041f56; // 62% accent + black
-@tint-band        : #e7ecf5; //  5% on gray 97
-@tint-hover       : #dee3eb; //  5% on gray 94
-@tint-edit-hover  : #d1d6e0; //  5% on gray 90
-@tint-button      : #d2dae8; // 10% on gray 94
-@tint-button-hover: #c7cfde; // 10% on gray 90
-@tint-muted       : #6a707a; //  5% on gray 55
+// Accent: defined as hex, as openhtmltopdf doesn't support oklch(). The other accent colors derive from
+// --orbeon-accent-color with color-mix().
+@accent: #1043a8; // oklch(42% 0.17 262)
 
 // Radii
 @radius-box     : 6px;    // default/main value, plus: section titles, alerts, status labels, tooltips, landing cards
@@ -88,8 +78,8 @@
     /* Accent and links */
     --orbeon-accent-color         : @accent;
     --orbeon-accent-contrast-color: white;
-    --orbeon-link-color           : @accent-text;
-    --orbeon-link-hover-color     : @accent-text-hover;
+    --orbeon-link-color           : color-mix(in oklab, var(--orbeon-accent-color) 83%, black);
+    --orbeon-link-hover-color     : color-mix(in oklab, var(--orbeon-accent-color) 62%, black);
 
     /* Labels */
     --orbeon-label-font-size      : @text-base;
@@ -138,7 +128,7 @@
     --orbeon-help-title-font-size             : @text-lg;
     --orbeon-help-title-font-weight           : var(--orbeon-base-font-weight);
     --orbeon-help-title-color                 : var(--orbeon-base-color);
-    --orbeon-help-title-background-color      : @tint-band;
+    --orbeon-help-title-background-color      : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-help-title-border-color          : var(--orbeon-base-border-color);
     --orbeon-help-close-color                 : var(--orbeon-base-color);
     --orbeon-help-close-text-shadow-color     : transparent;
@@ -148,7 +138,7 @@
     --orbeon-control-font-family               : var(--orbeon-base-font-family);
     --orbeon-control-font-weight               : var(--orbeon-base-font-weight);
     --orbeon-control-color                     : var(--orbeon-base-strong-color);
-    --orbeon-control-placeholder-color         : @gray-68;
+    --orbeon-control-placeholder-color         : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-control-background-color));
     --orbeon-control-background-color          : white;
     --orbeon-control-read-only-background-color: @gray-96;
     --orbeon-control-border-color              : @gray-82;
@@ -162,25 +152,25 @@
 
     /* Specific controls */
     --orbeon-add-on-color                                    : var(--orbeon-base-color);
-    --orbeon-add-on-background-color                         : @tint-hover;
+    --orbeon-add-on-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
     --orbeon-add-on-text-shadow-color                        : transparent;
     --orbeon-add-on-border-radius                            : var(--orbeon-control-border-radius);
     --orbeon-add-on-gap                                      : -1px; /* fused with the field */
     --orbeon-add-on-inner-border-radius                      : 0;
     --orbeon-attachment-drop-color                           : var(--orbeon-base-muted-color);
-    --orbeon-attachment-drop-hover-background-color          : @tint-band;
+    --orbeon-attachment-drop-hover-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-attachment-drop-border-style                    : dashed;
     --orbeon-attachment-empty-border-style                   : solid;
     --orbeon-attachment-dragover-color                       : var(--orbeon-accent-contrast-color);
-    --orbeon-attachment-dragover-background-color            : @accent;
+    --orbeon-attachment-dragover-background-color            : var(--orbeon-accent-color);
     --orbeon-dropdown-caret-color                            : var(--orbeon-button-color);
     --orbeon-dropdown-search-caret-color                     : var(--orbeon-base-muted-color);
-    --orbeon-dropdown-selected-background-color              : @tint-hover;
+    --orbeon-dropdown-selected-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
     --orbeon-handwritten-signature-background-color          : var(--orbeon-control-background-color);
     --orbeon-handwritten-signature-read-only-background-color: var(--orbeon-control-read-only-background-color);
     --orbeon-image-attachment-background-color               : var(--orbeon-base-muted-background-color);
-    --orbeon-wpaint-toolbar-background-color                 : @tint-band;
-    --orbeon-wpaint-tool-hover-background-color              : @tint-hover;
+    --orbeon-wpaint-toolbar-background-color                 : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
+    --orbeon-wpaint-tool-hover-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
     --orbeon-wpaint-tool-active-background-color             : var(--orbeon-button-primary-background-color);
     --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
     --orbeon-textarea-resize                                 : vertical;
@@ -196,8 +186,8 @@
     }
 
     /* Focus */
-    --orbeon-focus-border-color        : @accent;
-    --orbeon-focus-highlight-color     : fade(@accent, 25%);
+    --orbeon-focus-border-color        : var(--orbeon-accent-color);
+    --orbeon-focus-highlight-color     : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
     --orbeon-focus-outline             : 2px solid var(--orbeon-focus-border-color);
     --orbeon-focus-outline-offset      : 2px;
     --orbeon-focus-field-outline-offset: -1px;
@@ -234,13 +224,13 @@
     --orbeon-button-font-family                       : var(--orbeon-base-font-family);
     --orbeon-button-font-weight                       : normal;
     --orbeon-button-color                             : var(--orbeon-base-color);
-    --orbeon-button-background-color                  : @tint-button;
-    --orbeon-button-highlight-background-color        : @tint-button-hover;
+    --orbeon-button-background-color                  : color-mix(in oklab, var(--orbeon-accent-color) 10%, var(--orbeon-base-strong-background-color));
+    --orbeon-button-highlight-background-color        : color-mix(in oklab, var(--orbeon-button-background-color) 96%, black);
     --orbeon-button-disabled-color                    : var(--orbeon-button-color);
     --orbeon-button-disabled-background-color         : var(--orbeon-button-background-color);
     --orbeon-button-primary-color                     : var(--orbeon-accent-contrast-color);
-    --orbeon-button-primary-background-color          : @accent;
-    --orbeon-button-primary-highlight-background-color: @accent-hover;
+    --orbeon-button-primary-background-color          : var(--orbeon-accent-color);
+    --orbeon-button-primary-highlight-background-color: color-mix(in oklab, var(--orbeon-accent-color) 88%, black);
     --orbeon-button-primary-disabled-color            : var(--orbeon-button-primary-color);
     --orbeon-button-primary-disabled-background-color : var(--orbeon-button-primary-background-color);
     --orbeon-button-warning-color                     : white;
@@ -276,7 +266,7 @@
     /* Status labels (.label), e.g. character counters, draft labels: white text on a solid color */
     --orbeon-status-color                   : white;
     --orbeon-status-text-shadow-color       : transparent;
-    --orbeon-status-background-color        : @tint-muted;
+    --orbeon-status-background-color        : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-color));
     --orbeon-status-success-background-color: var(--orbeon-success-color);
     --orbeon-status-info-background-color   : #3a75bf;
     --orbeon-status-warning-background-color: #f09c17;
@@ -301,10 +291,10 @@
     --orbeon-dropdown-menu-color                    : var(--orbeon-base-color);
     --orbeon-dropdown-menu-background-color         : var(--orbeon-floating-background-color);
     --orbeon-dropdown-menu-hover-color              : var(--orbeon-accent-contrast-color);
-    --orbeon-dropdown-menu-hover-background-color   : @accent;
+    --orbeon-dropdown-menu-hover-background-color   : var(--orbeon-accent-color);
     --orbeon-dropdown-menu-selected-color           : var(--orbeon-accent-contrast-color);
-    --orbeon-dropdown-menu-selected-background-color: @accent;
-    --orbeon-dropdown-menu-disabled-color           : @gray-68;
+    --orbeon-dropdown-menu-selected-background-color: var(--orbeon-accent-color);
+    --orbeon-dropdown-menu-disabled-color           : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-floating-background-color));
     --orbeon-dropdown-menu-border-color             : var(--orbeon-base-border-color);
     --orbeon-dropdown-menu-border-width             : 1px;
     --orbeon-dropdown-menu-divider-color            : var(--orbeon-base-border-color);
@@ -324,7 +314,7 @@
     --orbeon-section-title-font-family            : var(--orbeon-base-font-family);
     --orbeon-section-title-font-weight            : 500;
     --orbeon-section-title-color                  : var(--orbeon-base-color);
-    --orbeon-section-title-background-color       : @tint-band;
+    --orbeon-section-title-background-color       : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-section-title-border-radius          : var(--orbeon-body-decorations-border-radius);
     --orbeon-section-gap                          : 20px;
     --orbeon-section-untitled-gap                 : var(--orbeon-section-gap); /* top-level sections are cards, even without a title */
@@ -360,17 +350,17 @@
     --orbeon-repetition-number-font-family       : var(--orbeon-base-font-family);
     --orbeon-repetition-number-font-weight       : bold;
     --orbeon-repetition-number-color             : white;
-    --orbeon-repetition-number-background-color  : @tint-muted;
+    --orbeon-repetition-number-background-color  : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-color));
     --orbeon-repetition-number-text-shadow-color : transparent;
-    --orbeon-repetition-selected-background-color: @tint-band;
+    --orbeon-repetition-selected-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
 
     /* Regular and wizard table of contents (TOC) */
     --orbeon-toc-color                          : var(--orbeon-base-color);
     --orbeon-toc-subsection-color               : var(--orbeon-base-muted-color);
     --orbeon-toc-hover-color                    : var(--orbeon-base-strong-color);
-    --orbeon-toc-disabled-color                 : @gray-68;
+    --orbeon-toc-disabled-color                 : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-form-background-color));
     --orbeon-toc-background-color               : var(--orbeon-form-background-color);
-    --orbeon-toc-hover-background-color         : @gray-97;
+    --orbeon-toc-hover-background-color         : color-mix(in oklab, var(--orbeon-base-color) 5%, transparent);
     --orbeon-toc-active-parent-color            : var(--orbeon-section-title-color);
     --orbeon-toc-active-parent-background-color : transparent;
     --orbeon-toc-selected-color                 : var(--orbeon-section-title-color);
@@ -379,21 +369,21 @@
     --orbeon-toc-error-color                    : var(--orbeon-error-color);
     --orbeon-toc-error-background-color         : transparent;
     --orbeon-toc-selected-error-color           : var(--orbeon-error-color);
-    --orbeon-toc-selected-error-background-color: #f8e5e5;
-    --orbeon-toc-selected-error-border-color    : #e4b4b3;
+    --orbeon-toc-selected-error-background-color: color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
+    --orbeon-toc-selected-error-border-color    : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
     --orbeon-toc-guide-color                    : var(--orbeon-base-border-color);
 
     /* Navbar */
     --orbeon-navbar-color                                : var(--orbeon-base-color);
     --orbeon-navbar-title-color                          : var(--orbeon-navbar-color);
-    --orbeon-navbar-background-color                     : @tint-band;
+    --orbeon-navbar-background-color                     : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-navbar-border-bottom                        : @base-border;
     --orbeon-fb-navbar-background-color                  : var(--orbeon-form-background-color);
     --orbeon-navbar-heading-font-size                    : @text-2xl;
     --orbeon-navbar-heading-font-weight                  : 500;
     --orbeon-navbar-heading-color                        : var(--orbeon-navbar-color);
-    --orbeon-navbar-dropdown-open-toggle-background-color: @tint-hover;
-    --orbeon-navbar-hover-background-color               : #e2e7ef;
+    --orbeon-navbar-dropdown-open-toggle-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+    --orbeon-navbar-hover-background-color               : color-mix(in oklab, var(--orbeon-navbar-dropdown-open-toggle-background-color) 55%, transparent);
     --orbeon-navbar-language-dropdown-color              : var(--orbeon-navbar-color);
     --orbeon-navbar-language-dropdown-hover-color        : var(--orbeon-navbar-color);
     --orbeon-navbar-search-navigation-background-color   : var(--orbeon-control-background-color);
@@ -402,9 +392,9 @@
     /* Form Builder */
     --orbeon-fb-background-color                    : @gray-90;
     --orbeon-fb-form-area-background-color          : var(--orbeon-base-muted-background-color);
-    --orbeon-fb-hover-background-color              : @tint-hover;
-    --orbeon-fb-editable-hover-background-color     : @tint-edit-hover;
-    --orbeon-fb-selected-background-color           : fade(@accent, 6%);
+    --orbeon-fb-hover-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+    --orbeon-fb-editable-hover-background-color     : color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-90);
+    --orbeon-fb-selected-background-color           : color-mix(in oklab, var(--orbeon-accent-color) 6%, transparent);
     --orbeon-fb-selected-box-shadow                 : 0 0 0 3px var(--orbeon-focus-border-color);
     --orbeon-fb-selected-border-radius              : 2px;
     --orbeon-fb-placeholder-color                   : @gray-82;
@@ -445,11 +435,11 @@
     /* Tables */
     --orbeon-table-background-color          : var(--orbeon-form-background-color);
     --orbeon-table-striped-background-color  : var(--orbeon-base-muted-background-color);
-    --orbeon-table-hover-background-color    : @tint-hover;
+    --orbeon-table-hover-background-color    : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
     --orbeon-table-border-color              : var(--orbeon-base-border-color);
     --orbeon-table-frame-box-shadow          : 0 1px 3px rgba(0, 0, 0, 0.05);
-    --orbeon-table-action-background-color   : @tint-band;
-    --orbeon-table-header-background-color   : @tint-band;
+    --orbeon-table-action-background-color   : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
+    --orbeon-table-header-background-color   : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-table-header-border-color       : var(--orbeon-control-border-color);
     --orbeon-table-header-font-weight        : 600;
     --orbeon-table-header-sorted-color       : var(--orbeon-base-color);
@@ -474,7 +464,7 @@
 
     /* Revision history */
     --orbeon-revision-history-pane-title-font-size      : @text-lg;
-    --orbeon-revision-history-pane-head-background-color: @tint-band;
+    --orbeon-revision-history-pane-head-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-revision-history-entry-background-color    : var(--orbeon-base-strong-background-color);
     --orbeon-revision-history-entry-border-color        : var(--orbeon-base-border-color);
 
@@ -520,16 +510,16 @@
     --orbeon-active-alert-pointer-display  : none;
     --orbeon-active-alert-icon-display     : inline-block;
     --orbeon-invalid-alert-color           : var(--orbeon-error-color);
-    --orbeon-invalid-alert-background-color: #f8ecec;
-    --orbeon-invalid-alert-border-color    : #e5c1c0;
+    --orbeon-invalid-alert-background-color: color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
+    --orbeon-invalid-alert-border-color    : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
     --orbeon-invalid-alert-pointer-color   : transparent;
-    --orbeon-warning-alert-color           : #9a5b00;
-    --orbeon-warning-alert-background-color: #fdf5e6;
-    --orbeon-warning-alert-border-color    : #f0d8b0;
+    --orbeon-warning-alert-color           : color-mix(in oklab, var(--orbeon-warning-color) 62%, black);
+    --orbeon-warning-alert-background-color: color-mix(in oklab, var(--orbeon-warning-color) 12%, transparent);
+    --orbeon-warning-alert-border-color    : color-mix(in oklab, var(--orbeon-warning-color) 35%, transparent);
     --orbeon-warning-alert-pointer-color   : transparent;
     --orbeon-info-alert-color              : var(--orbeon-info-color);
-    --orbeon-info-alert-background-color   : #ebf3f7;
-    --orbeon-info-alert-border-color       : #bdd8e5;
+    --orbeon-info-alert-background-color   : color-mix(in oklab, var(--orbeon-info-color) 10%, transparent);
+    --orbeon-info-alert-border-color       : color-mix(in oklab, var(--orbeon-info-color) 30%, transparent);
     --orbeon-info-alert-pointer-color      : transparent;
     --orbeon-alert-color                   : var(--orbeon-base-color);
     --orbeon-alert-background-color        : var(--orbeon-page-background-color);
@@ -566,19 +556,19 @@
     --orbeon-error-summary-title-color                     : var(--orbeon-base-strong-color);
     --orbeon-error-summary-title-bottom-border-color       : var(--orbeon-base-border-color);
     --orbeon-error-summary-item-background-color           : var(--orbeon-form-background-color);
-    --orbeon-error-summary-item-hover-background-color     : @gray-97;
+    --orbeon-error-summary-item-hover-background-color     : color-mix(in oklab, var(--orbeon-base-color) 4%, transparent);
     --orbeon-error-summary-item-divider-color              : var(--orbeon-base-border-color);
     --orbeon-error-summary-alert-color                     : var(--orbeon-base-color);
     --orbeon-error-summary-number-color                    : var(--orbeon-hint-color);
-    --orbeon-error-summary-error-header-background-color   : #f8ecec;
-    --orbeon-error-summary-warning-header-background-color : #fdf5e6;
-    --orbeon-error-summary-info-header-background-color    : #ebf3f7;
+    --orbeon-error-summary-error-header-background-color   : color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
+    --orbeon-error-summary-warning-header-background-color : color-mix(in oklab, var(--orbeon-warning-color) 12%, transparent);
+    --orbeon-error-summary-info-header-background-color    : color-mix(in oklab, var(--orbeon-info-color) 10%, transparent);
     --orbeon-error-summary-error-icon-color                : var(--orbeon-error-color);
     --orbeon-error-summary-warning-icon-color              : var(--orbeon-warning-color);
     --orbeon-error-summary-info-icon-color                 : var(--orbeon-info-color);
-    --orbeon-error-summary-error-border-color              : #e5c1c0;
-    --orbeon-error-summary-warning-border-color            : #f0d8b0;
-    --orbeon-error-summary-info-border-color               : #bdd8e5;
+    --orbeon-error-summary-error-border-color              : color-mix(in oklab, var(--orbeon-error-color) 32%, transparent);
+    --orbeon-error-summary-warning-border-color            : color-mix(in oklab, var(--orbeon-warning-color) 35%, transparent);
+    --orbeon-error-summary-info-border-color               : color-mix(in oklab, var(--orbeon-info-color) 32%, transparent);
     --orbeon-error-summary-border-radius                   : var(--orbeon-body-decorations-border-radius);
     --orbeon-info-color                                    : @info;
     --orbeon-warning-color                                 : @warning;
@@ -598,7 +588,7 @@
     --orbeon-dialog-background-color      : var(--orbeon-floating-background-color);
     --orbeon-dialog-title-font-size       : @text-lg;
     --orbeon-dialog-title-color           : var(--orbeon-base-strong-color);
-    --orbeon-dialog-title-background-color: @tint-band;
+    --orbeon-dialog-title-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-dialog-border-radius         : var(--orbeon-floating-border-radius);
   --orbeon-dialog-backdrop-color        : rgba(0, 0, 0, 0.5);
 
@@ -639,20 +629,20 @@
     --orbeon-tooltip-border-radius   : var(--orbeon-body-decorations-border-radius);
 
     /* Progress bars (upload, import, reindex): track and filled bar */
-    --orbeon-progress-background-color    : @tint-hover;
-    --orbeon-progress-bar-background-color: @accent;
+    --orbeon-progress-background-color    : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+    --orbeon-progress-bar-background-color: var(--orbeon-accent-color);
 
     /* Landing page */
     --orbeon-landing-card-border-color           : var(--orbeon-base-border-color);
     --orbeon-landing-card-border-radius          : var(--orbeon-body-decorations-border-radius);
     --orbeon-landing-card-image-border           : var(--orbeon-base-border-color);
     --orbeon-landing-card-header-color           : var(--orbeon-base-strong-color);
-    --orbeon-landing-card-header-background-color: @tint-band;
+    --orbeon-landing-card-header-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-landing-card-footer-color           : var(--orbeon-base-muted-color);
-    --orbeon-landing-card-footer-background-color: @tint-band;
-    --orbeon-landing-card-hover-background-color : @tint-band;
-    --orbeon-landing-card-link-color             : @accent-text;
-    --orbeon-landing-card-link-hover-color       : @accent-text-hover;
+    --orbeon-landing-card-footer-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
+    --orbeon-landing-card-hover-background-color : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
+    --orbeon-landing-card-link-color             : var(--orbeon-link-color);
+    --orbeon-landing-card-link-hover-color       : var(--orbeon-link-hover-color);
     --orbeon-landing-tile-border-radius          : var(--orbeon-control-border-radius);
 
     /* Captcha */
@@ -666,78 +656,6 @@
     --orbeon-stripe-color-1: var(--orbeon-base-muted-background-color);
     --orbeon-stripe-color-2: var(--orbeon-form-background-color);
 
-    /* On screen, every color that uses the accent derives from --orbeon-accent-color, so a custom theme changes one color */
-    /* and the rest follows; openhtmltopdf uses the hex values above. */
-    @media screen {
-      /* @accent */
-      --orbeon-button-primary-background-color        : var(--orbeon-accent-color);
-      --orbeon-toc-selected-error-background-color           : color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
-      --orbeon-toc-selected-error-border-color               : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
-      --orbeon-error-summary-item-hover-background-color     : color-mix(in oklab, var(--orbeon-base-color) 4%, transparent);
-      --orbeon-error-summary-error-header-background-color   : color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
-      --orbeon-error-summary-warning-header-background-color : color-mix(in oklab, var(--orbeon-warning-color) 12%, transparent);
-      --orbeon-error-summary-info-header-background-color    : color-mix(in oklab, var(--orbeon-info-color) 10%, transparent);
-      --orbeon-error-summary-error-border-color              : color-mix(in oklab, var(--orbeon-error-color) 32%, transparent);
-      --orbeon-error-summary-warning-border-color            : color-mix(in oklab, var(--orbeon-warning-color) 35%, transparent);
-      --orbeon-error-summary-info-border-color               : color-mix(in oklab, var(--orbeon-info-color) 32%, transparent);
-      --orbeon-warning-alert-color                           : color-mix(in oklab, var(--orbeon-warning-color) 62%, black);
-      --orbeon-invalid-alert-background-color                : color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
-      --orbeon-invalid-alert-border-color                    : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
-      --orbeon-warning-alert-background-color                : color-mix(in oklab, var(--orbeon-warning-color) 12%, transparent);
-      --orbeon-warning-alert-border-color                    : color-mix(in oklab, var(--orbeon-warning-color) 35%, transparent);
-      --orbeon-info-alert-background-color                   : color-mix(in oklab, var(--orbeon-info-color) 10%, transparent);
-      --orbeon-info-alert-border-color                       : color-mix(in oklab, var(--orbeon-info-color) 30%, transparent);
-      --orbeon-dropdown-menu-hover-background-color   : var(--orbeon-accent-color);
-      --orbeon-dropdown-menu-selected-background-color: var(--orbeon-accent-color);
-      --orbeon-progress-bar-background-color          : var(--orbeon-accent-color);
-      --orbeon-attachment-dragover-background-color   : var(--orbeon-accent-color);
-      --orbeon-focus-border-color                     : var(--orbeon-accent-color);
-      --orbeon-focus-highlight-color                  : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
-      --orbeon-fb-selected-background-color           : color-mix(in oklab, var(--orbeon-accent-color) 6%, transparent);
-
-      /* @accent-hover, @accent-text, @accent-text-hover */
-      --orbeon-button-primary-highlight-background-color: color-mix(in oklab, var(--orbeon-accent-color) 88%, black);
-      --orbeon-link-color                               : color-mix(in oklab, var(--orbeon-accent-color) 83%, black);
-      --orbeon-link-hover-color                         : color-mix(in oklab, var(--orbeon-accent-color) 62%, black);
-      --orbeon-landing-card-link-color                  : var(--orbeon-link-color);
-      --orbeon-landing-card-link-hover-color            : var(--orbeon-link-hover-color);
-
-      /* @tint-band: 5% on gray 97 */
-      --orbeon-navbar-background-color                    : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-section-title-background-color             : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-help-title-background-color                : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-dialog-title-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-revision-history-pane-head-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-table-header-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-landing-card-header-background-color       : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-landing-card-footer-background-color       : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-landing-card-hover-background-color        : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-repetition-selected-background-color       : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-attachment-drop-hover-background-color     : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-      --orbeon-wpaint-toolbar-background-color            : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
-
-      /* @tint-hover: 5% on gray 94 */
-      --orbeon-add-on-background-color                     : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
-      --orbeon-wpaint-tool-hover-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
-      --orbeon-dropdown-selected-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
-      --orbeon-toc-hover-background-color                  : color-mix(in oklab, var(--orbeon-base-color) 5%, transparent);
-      --orbeon-table-hover-background-color                : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
-      --orbeon-navbar-dropdown-open-toggle-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-94);
-      --orbeon-navbar-hover-background-color               : color-mix(in oklab, var(--orbeon-navbar-dropdown-open-toggle-background-color) 55%, transparent);
-      --orbeon-progress-background-color                   : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
-      --orbeon-fb-hover-background-color                   : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
-
-      /* @tint-edit-hover: 5% on gray 90 */
-      --orbeon-fb-editable-hover-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, @gray-90);
-
-      /* @tint-button, @tint-button-hover: 10% on gray 94 and 90 */
-      --orbeon-button-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 10%, var(--orbeon-base-strong-background-color));
-      --orbeon-button-highlight-background-color: color-mix(in oklab, var(--orbeon-accent-color) 10%, @gray-90);
-
-      /* @tint-muted: 5% on gray 55 */
-      --orbeon-status-background-color           : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-color));
-      --orbeon-repetition-number-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-color));
-    }
     @media screen {
       color-scheme: light;
       .pill-colors();
@@ -803,7 +721,7 @@
       --orbeon-help-title-border-color                         : var(--orbeon-base-border-color);
       --orbeon-help-close-color                                : var(--orbeon-base-color);
       --orbeon-control-color                                   : var(--orbeon-base-strong-color);
-      --orbeon-control-placeholder-color                       : @dark-55;
+      --orbeon-control-placeholder-color                       : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-control-background-color));
       --orbeon-control-background-color                        : @dark-21;
       --orbeon-control-read-only-background-color              : @dark-32;
       --orbeon-control-border-color                            : @dark-38;
@@ -824,6 +742,7 @@
       --orbeon-wpaint-tool-active-background-color             : var(--orbeon-button-primary-background-color);
       --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
       --orbeon-focus-border-color                              : color-mix(in oklab, var(--orbeon-accent-color) 70%, white);
+      --orbeon-focus-highlight-color                           : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
       --orbeon-focus-outline                                   : 2px solid var(--orbeon-focus-border-color);
       --orbeon-link-focus-outline                              : var(--orbeon-focus-outline);
       --orbeon-checkable-background-color                      : var(--orbeon-control-background-color);
@@ -887,7 +806,7 @@
       --orbeon-dropdown-menu-hover-background-color            : var(--orbeon-accent-color);
       --orbeon-dropdown-menu-selected-color                    : var(--orbeon-accent-contrast-color);
       --orbeon-dropdown-menu-selected-background-color         : var(--orbeon-accent-color);
-      --orbeon-dropdown-menu-disabled-color                    : @dark-55;
+      --orbeon-dropdown-menu-disabled-color                    : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-floating-background-color));
       --orbeon-dropdown-menu-border-color                      : var(--orbeon-base-border-color);
       --orbeon-dropdown-menu-divider-color                     : var(--orbeon-base-border-color);
       --orbeon-section-hover-border-color                      : @dark-44;
@@ -903,7 +822,7 @@
       --orbeon-toc-color                                       : var(--orbeon-base-color);
       --orbeon-toc-subsection-color                            : @dark-70;
       --orbeon-toc-hover-color                                 : var(--orbeon-base-strong-color);
-      --orbeon-toc-disabled-color                              : @dark-55;
+      --orbeon-toc-disabled-color                              : color-mix(in oklab, var(--orbeon-base-color) 45%, var(--orbeon-form-background-color));
       --orbeon-toc-background-color                            : var(--orbeon-form-background-color);
       --orbeon-toc-hover-background-color                      : color-mix(in oklab, var(--orbeon-base-color) 6%, transparent);
       --orbeon-toc-active-parent-color                         : var(--orbeon-section-title-color);
@@ -921,6 +840,7 @@
       --orbeon-fb-navbar-background-color                      : color-mix(in oklab, var(--orbeon-accent-color) 3%, @dark-12);
       --orbeon-navbar-heading-color                            : var(--orbeon-navbar-color);
       --orbeon-navbar-dropdown-open-toggle-background-color    : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+      --orbeon-navbar-hover-background-color                   : color-mix(in oklab, var(--orbeon-navbar-dropdown-open-toggle-background-color) 55%, transparent);
       --orbeon-navbar-language-dropdown-color                  : var(--orbeon-navbar-color);
       --orbeon-navbar-language-dropdown-hover-color            : var(--orbeon-navbar-color);
       --orbeon-navbar-search-navigation-background-color       : var(--orbeon-control-background-color);

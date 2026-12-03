@@ -1445,8 +1445,17 @@
                                                         </xh:svg>
                                                     </xf:group>
                                                     <!-- Generic placeholder for custom templates without a thumbnail -->
-                                                    <xf:group ref=".[xxf:is-blank(thumbnail) and not($is-blank-template or $is-wizard-template)]" class="fb-template-placeholder" xxf:element="div">
-                                                        <xh:i class="fa fa-file-text-o" aria-hidden="true"/>
+                                                    <xf:group ref=".[xxf:is-blank(thumbnail) and not($is-blank-template or $is-wizard-template)]" class="fb-template-placeholder fb-template-wireframe" xxf:element="div">
+                                                        <xh:svg viewBox="0 0 180 112" aria-hidden="true">
+                                                            <xh:rect class="fb-wf-frame" x="14" y="6" width="152" height="100" rx="8"/>
+                                                            <xh:path class="fb-wf-surface" d="M15 14C15 10.134 18.134 7 22 7H158C161.866 7 165 10.134 165 14V26H15V14Z"/>
+                                                            <xh:line class="fb-wf-divider" x1="15" y1="26" x2="165" y2="26"/>
+                                                            <xh:rect class="fb-wf-strong-fill" x="26" y="13.5" width="48" height="6" rx="3"/>
+                                                            <xh:rect class="fb-wf-field" x="26" y="36" width="60" height="12" rx="3"/>
+                                                            <xh:rect class="fb-wf-field" x="94" y="36" width="60" height="12" rx="3"/>
+                                                            <xh:rect class="fb-wf-field" x="26" y="55" width="128" height="12" rx="3"/>
+                                                            <xh:rect class="fb-wf-strong-fill" x="122" y="81" width="32" height="13" rx="6.5"/>
+                                                        </xh:svg>
                                                     </xf:group>
                                                 </xh:div>
                                             </xf:repeat>

@@ -288,15 +288,13 @@
                                         <xsl:attribute name="ref">.[not($view-mode)]</xsl:attribute>
                                         <xsl:if test="$left-column">
                                             <xf:trigger
-                                                appearance="minimal"
-                                                ref="$repeat-context[$can-add]"
+                                                appearance="xxf:mini"
+                                                ref="if (empty($repeat-context)) then () else if ($can-add) then $repeat-context else ''"
                                                 id="fr-grid-add"
-                                                xxf:title="{{xxf:r('components.grid.add-another.hint', '|fr-fr-resources|')}}">
-                                                <xf:label><xh:i class="fa fa-fw fa-plus-circle fr-fixed-density"/></xf:label>
+                                                class="fr-grid-add">
+                                                <xf:label><xh:i class="fa fa-fw fa-plus fr-fixed-density" aria-hidden="true"/></xf:label>
+                                                <xf:hint value="xxf:r('components.grid.add-another.hint', '|fr-fr-resources|')"/>
                                             </xf:trigger>
-                                            <xf:group ref="$repeat-context[not($can-add)]">
-                                                <xh:i class="fa fa-fw fa-plus-circle fr-fixed-density disabled"/>
-                                            </xf:group>
                                         </xsl:if>
                                     </xsl:element>
                                 </xsl:if>
@@ -507,11 +505,12 @@
                                             </xsl:when>
                                             <xsl:when test="$right-column">
                                                 <xf:trigger
-                                                    appearance="minimal"
-                                                    ref="$repeat-context[$can-remove]"
+                                                    appearance="xxf:mini"
+                                                    ref="if (empty($repeat-context)) then () else if ($can-remove) then $repeat-context else ''"
                                                     id="fr-grid-remove"
-                                                    xxf:title="{{xxf:r('components.grid.remove.hint', '|fr-fr-resources|')}}">
-                                                    <xf:label><xh:i class="fa fa-fw fa-minus-circle fr-fixed-density"/></xf:label>
+                                                    class="fr-grid-remove">
+                                                    <xf:label><xh:i class="fa fa-fw fa-minus fr-fixed-density" aria-hidden="true"/></xf:label>
+                                                    <xf:hint value="xxf:r('components.grid.remove.hint', '|fr-fr-resources|')"/>
                                                     <xf:dispatch
                                                         event="DOMActivate"
                                                         name="fr-remove"
@@ -519,9 +518,6 @@
                                                         <xf:property name="row" value="$repeat-position"/>
                                                     </xf:dispatch>
                                                 </xf:trigger>
-                                                <xf:group ref="$repeat-context[not($can-remove)]">
-                                                    <xh:i class="fa fa-fw fa-minus-circle fr-fixed-density disabled"/>
-                                                </xf:group>
                                             </xsl:when>
                                         </xsl:choose>
                                    </xsl:element>

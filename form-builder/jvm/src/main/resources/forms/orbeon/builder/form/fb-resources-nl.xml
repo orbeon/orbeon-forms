@@ -1563,33 +1563,49 @@
         <control-event-type>
             <item>
                 <label>zijn waarde wijzigt</label>
-                <value>xforms-value-changed</value>
+                <value>value-changed</value>
             </item>
             <item>
                 <label>toont</label>
-                <value>xforms-enabled</value>
+                <value>enabled</value>
             </item>
             <item>
                 <label>verdwijnt</label>
-                <value>xforms-disabled</value>
+                <value>disabled</value>
             </item>
             <item>
                 <label>wordt geactiveerd</label>
-                <value>DOMActivate</value>
+                <value>activated</value>
+            </item>
+            <item>
+                <label>wordt zichtbaar</label>
+                <value>visible</value>
+            </item>
+            <item>
+                <label>wordt verborgen</label>
+                <value>hidden</value>
+            </item>
+            <item>
+                <label>item wordt geselecteerd</label>
+                <value>item-selected</value>
+            </item>
+            <item>
+                <label>item wordt gedeselecteerd</label>
+                <value>item-deselected</value>
             </item>
         </control-event-type>
         <form-event-type>
             <item>
                 <label>voordat de initiële control-waardes worden berekend</label>
-                <value>fr-run-form-load-action-before-data</value>
+                <value>form-load-before-data</value>
             </item>
             <item>
                 <label>Nadat de gegevens gereed zijn</label>
-                <value>fr-run-form-load-action-after-data</value>
+                <value>form-load-after-data</value>
             </item>
             <item>
                 <label>Nadat de controls gereed zijn</label>
-                <value>fr-run-form-load-action-after-controls</value>
+                <value>form-load-after-controls</value>
             </item>
         </form-event-type>
         <event-condition>
@@ -1742,6 +1758,28 @@
             <always>Always</always>
             <new-only>In the "new" mode only</new-only>
         </event-mode>
+        <trigger-modes>
+            <label>Modi</label>
+            <all-modes>Alle modi</all-modes>
+            <item>
+                <label>Nieuw</label>
+                <value>new</value>
+            </item>
+            <item>
+                <label>Bewerken</label>
+                <value>edit</value>
+            </item>
+            <item>
+                <label>Weergeven</label>
+                <value>view</value>
+            </item>
+            <item>
+                <label>PDF</label>
+                <value>pdf</value>
+            </item>
+        </trigger-modes>
+        <add-trigger>+ Trigger</add-trigger>
+        <shared-trigger-note>Triggert ook: {0}</shared-trigger-note>
         <steps>
             <label>Steps</label>
         </steps>
@@ -1778,6 +1816,7 @@
             <invalid-action-name>A valid and unique action name is required</invalid-action-name>
             <required>Value is required</required>
             <step-required>A step is required</step-required>
+            <triggers-required>Minstens één trigger is vereist</triggers-required>
             <steps-required>At least one step is required</steps-required>
             <container-empty>Container must contain at least one step</container-empty>
             <invalid-avt>Incorrect XPath value template</invalid-avt>

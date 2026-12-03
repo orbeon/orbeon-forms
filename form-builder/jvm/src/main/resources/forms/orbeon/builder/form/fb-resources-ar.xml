@@ -1582,33 +1582,49 @@
         <control-event-type>
             <item>
                 <label>يتغير قيمته</label>
-                <value>xforms-value-changed</value>
+                <value>value-changed</value>
             </item>
             <item>
                 <label>يظهر</label>
-                <value>xforms-enabled</value>
+                <value>enabled</value>
             </item>
             <item>
                 <label>يختفي</label>
-                <value>xforms-disabled</value>
+                <value>disabled</value>
             </item>
             <item>
                 <label>يتم تنشيطه</label>
-                <value>DOMActivate</value>
+                <value>activated</value>
+            </item>
+            <item>
+                <label>يصبح مرئياً</label>
+                <value>visible</value>
+            </item>
+            <item>
+                <label>يصبح مخفياً</label>
+                <value>hidden</value>
+            </item>
+            <item>
+                <label>تم تحديد عنصر</label>
+                <value>item-selected</value>
+            </item>
+            <item>
+                <label>تم إلغاء تحديد عنصر</label>
+                <value>item-deselected</value>
             </item>
         </control-event-type>
         <form-event-type>
             <item>
                 <label>قبل حساب القيم الأولية للبيانات</label>
-                <value>fr-run-form-load-action-before-data</value>
+                <value>form-load-before-data</value>
             </item>
             <item>
                 <label>بعد جاهزية البيانات</label>
-                <value>fr-run-form-load-action-after-data</value>
+                <value>form-load-after-data</value>
             </item>
             <item>
                 <label>بعد جاهزية عناصر التحكم</label>
-                <value>fr-run-form-load-action-after-controls</value>
+                <value>form-load-after-controls</value>
             </item>
         </form-event-type>
         <event-condition>
@@ -1761,6 +1777,28 @@
             <always>Always</always>
             <new-only>In the "new" mode only</new-only>
         </event-mode>
+        <trigger-modes>
+            <label>الأوضاع</label>
+            <all-modes>جميع الأوضاع</all-modes>
+            <item>
+                <label>جديد</label>
+                <value>new</value>
+            </item>
+            <item>
+                <label>تعديل</label>
+                <value>edit</value>
+            </item>
+            <item>
+                <label>عرض</label>
+                <value>view</value>
+            </item>
+            <item>
+                <label>PDF</label>
+                <value>pdf</value>
+            </item>
+        </trigger-modes>
+        <add-trigger>+ مشغّل</add-trigger>
+        <shared-trigger-note>يشغّل أيضاً: {0}</shared-trigger-note>
         <steps>
             <label>Steps</label>
         </steps>
@@ -1797,6 +1835,7 @@
             <invalid-action-name>A valid and unique action name is required</invalid-action-name>
             <required>Value is required</required>
             <step-required>A step is required</step-required>
+            <triggers-required>مطلوب مشغّل واحد على الأقل</triggers-required>
             <steps-required>At least one step is required</steps-required>
             <container-empty>Container must contain at least one step</container-empty>
             <invalid-avt>Incorrect XPath value template</invalid-avt>

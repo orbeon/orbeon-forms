@@ -2712,25 +2712,132 @@ body.orbeon {
             }
         }
 
-        .fb-action-phrase {
-            display: flex;
-            justify-content: flex-start;
-            align-items: start;
-        }
+        .fb-action-triggers-group {
+            display: block;
+            width: 100%;
 
-        .fb-action-observer, .fb-action-event, .fb-action-control {
-            margin-right: 5px;
-            select {
-                width: 100% ;
+            .fb-action-triggers-list {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+
+                .xforms-visited.xforms-invalid {
+                    > select,
+                    .select2-selection {
+                        border-color: var(--orbeon-error-color);
+                    }
+                }
             }
-        }
 
-        .fb-action-control {
-            flex: 0.5 1 auto;
-        }
+            .fb-action-trigger-item {
+                padding: 8px 10px;
+                border: 1px solid var(--orbeon-tab-border-color);
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                background-color: var(--orbeon-tab-background-color);
+            }
 
-        .xbl-fr-box-select .xforms-select-appearance-full .xforms-items {
-            height: auto;
+            .fb-action-trigger-main {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .fb-action-trigger-kind {
+                flex: 0 0 auto;
+
+                select {
+                    width: auto;
+                }
+            }
+
+            .fb-action-trigger-target {
+                flex: 1 1 0;
+                min-width: 0;
+
+                .fb-action-trigger-target-switch,
+                .fb-action-trigger-target-switch > .xforms-case-selected {
+                    display: block;
+                    width: 100%;
+                    min-width: 0;
+                }
+
+                select {
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+
+                .select2-container {
+                    display: block;
+                    width: 100% !important;
+                }
+            }
+
+            .fb-action-trigger-modes-col {
+                flex: 0 0 210px;
+                min-width: 0;
+
+                .select2-container {
+                    display: block;
+                    width: 100% !important;
+                }
+            }
+
+            .fb-action-trigger-buttons {
+                flex: 0 0 auto;
+                display: flex;
+                align-items: center;
+                min-height: var(--orbeon-control-height);
+            }
+
+            .fb-action-trigger-events {
+                display: block;
+                margin-top: 6px;
+                padding-top: 6px;
+                border-top: 1px solid color-mix(in oklab, var(--orbeon-tab-border-color) 65%, transparent);
+
+                .fb-action-trigger-control-events {
+                    display: block;
+                    font-size: 0.92em;
+
+                    .xforms-items {
+                        display: flex;
+                        flex-wrap: wrap;
+                        align-items: center;
+                        column-gap: 12px;
+                        row-gap: 4px;
+
+                        label.checkbox {
+                            margin: 0;
+                            padding: 0;
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 4px;
+                        }
+
+                        input[type="checkbox"] {
+                            margin: 0;
+                        }
+                    }
+
+                    &.xforms-visited.xforms-invalid .xforms-items {
+                        padding: 4px 6px;
+                        border: 1px solid var(--orbeon-error-color);
+                        border-radius: var(--orbeon-control-border-radius);
+                    }
+                }
+            }
+
+            .fb-action-trigger-shared-note {
+                display: block;
+                margin-top: 4px;
+                font-size: 0.85em;
+                color: var(--orbeon-hint-color);
+            }
+
+            .fb-action-triggers-footer {
+                display: block;
+                margin-top: 6px;
+            }
         }
 
         .fb-action-step-repeat,

@@ -1582,33 +1582,49 @@
         <control-event-type>
             <item>
                 <label>ändrar sitt värde</label>
-                <value>xforms-value-changed</value>
+                <value>value-changed</value>
             </item>
             <item>
                 <label>visas</label>
-                <value>xforms-enabled</value>
+                <value>enabled</value>
             </item>
             <item>
                 <label>döljs</label>
-                <value>xforms-disabled</value>
+                <value>disabled</value>
             </item>
             <item>
                 <label>aktiveras</label>
-                <value>DOMActivate</value>
+                <value>activated</value>
+            </item>
+            <item>
+                <label>blir synlig</label>
+                <value>visible</value>
+            </item>
+            <item>
+                <label>blir dold</label>
+                <value>hidden</value>
+            </item>
+            <item>
+                <label>alternativ väljs</label>
+                <value>item-selected</value>
+            </item>
+            <item>
+                <label>alternativ avmarkeras</label>
+                <value>item-deselected</value>
             </item>
         </control-event-type>
         <form-event-type>
             <item>
                 <label>innan datas startvärden beräknas</label>
-                <value>fr-run-form-load-action-before-data</value>
+                <value>form-load-before-data</value>
             </item>
             <item>
                 <label>efter att data är klar</label>
-                <value>fr-run-form-load-action-after-data</value>
+                <value>form-load-after-data</value>
             </item>
             <item>
                 <label>efter att kontrollerna är klara</label>
-                <value>fr-run-form-load-action-after-controls</value>
+                <value>form-load-after-controls</value>
             </item>
         </form-event-type>
         <!--<event-type>-->
@@ -1789,6 +1805,28 @@
             <always>Always</always>
             <new-only>In the "new" mode only</new-only>
         </event-mode>
+        <trigger-modes>
+            <label>Lägen</label>
+            <all-modes>Alla lägen</all-modes>
+            <item>
+                <label>Ny</label>
+                <value>new</value>
+            </item>
+            <item>
+                <label>Redigera</label>
+                <value>edit</value>
+            </item>
+            <item>
+                <label>Visa</label>
+                <value>view</value>
+            </item>
+            <item>
+                <label>PDF</label>
+                <value>pdf</value>
+            </item>
+        </trigger-modes>
+        <add-trigger>+ Utlösare</add-trigger>
+        <shared-trigger-note>Utlöser även: {0}</shared-trigger-note>
         <steps>
             <label>Steps</label>
         </steps>
@@ -1825,6 +1863,7 @@
             <invalid-action-name>A valid and unique action name is required</invalid-action-name>
             <required>Value is required</required>
             <step-required>A step is required</step-required>
+            <triggers-required>Minst en utlösare krävs</triggers-required>
             <steps-required>At least one step is required</steps-required>
             <container-empty>Container must contain at least one step</container-empty>
             <invalid-avt>Incorrect XPath value template</invalid-avt>

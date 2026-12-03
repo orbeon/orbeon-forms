@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import scala.annotation.tailrec
 import scala.jdk.CollectionConverters.*
+import scala.util.matching.Regex
 
 
 // Every `--orbeon-*` variable read by a stylesheet must be declared by each built-in theme, and never carry a fallback
@@ -59,6 +60,9 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
 
   private val VariableUse         = """var\(\s*(--orbeon-[a-z0-9-]+)\s*(,)?""".r
   private val VariableDeclaration = """(?m)^\s*(--orbeon-[a-z0-9-]+)\s*:""".r
+  private val DerivedColor        = """(?m)^\s*(--orbeon-[a-z0-9-]+-color)\s*:\s*var\(\s*--orbeon-[a-z0-9-]+\s*\)\s*;""".r
+  private val LightLayer          = """@layer\s+orbeon-theme\s*\{""".r
+  private val DarkColorScheme     = """\.dark-color-scheme\(\)\s*\{""".r
 
   @tailrec
   private def findRepoRoot(dir: File): Option[File] =
@@ -76,6 +80,19 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
 
   private def read(file: File): String =
     stripComments(new String(Files.readAllBytes(file.toPath), StandardCharsets.UTF_8))
+
+  // Content of the block that starts at the first match of `start`, which ends with its opening brace
+  private def blockContent(text: String, start: Regex): Option[String] =
+    start.findFirstMatchIn(text).flatMap { m =>
+      val depths =
+        text.iterator.drop(m.end).scanLeft(1) {
+          case (depth, '{') => depth + 1
+          case (depth, '}') => depth - 1
+          case (depth, _)   => depth
+        }
+      val length = depths.indexWhere(_ == 0)
+      Option.when(length > 0)(text.substring(m.end, m.end + length - 1))
+    }
 
   private def lessFiles(dir: File): List[File] =
     if (! dir.isDirectory)
@@ -132,6 +149,19 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
               s"${repoRoot.toPath.relativize(file.toPath)}: $name"
           }.distinct
         assert(undeclared.isEmpty, s"\nvariables read but not declared by the $theme theme:\n${undeclared.mkString("\n")}")
+      }
+
+    // An `oxf.fr.style.variable.*` property without the `dark` variant sets a light value, in a layer that comes before
+    // the dark color scheme of the theme. A color that the theme derives with `var()` is declared again in the dark
+    // color scheme, so that such a light value of the color doesn't show in the dark color scheme.
+    for (theme <- BuiltInThemes)
+      it(s"must declare again in the dark color scheme the colors that the $theme theme derives with var()") {
+        val text    = read(new File(repoRoot, s"$ThemesDir/$theme/theme.less"))
+        val light   = blockContent(text, LightLayer).getOrElse(fail(s"light layer not found in the $theme theme"))
+        val dark    = blockContent(text, DarkColorScheme).getOrElse(fail(s"dark color scheme not found in the $theme theme"))
+        val inDark  = VariableDeclaration.findAllMatchIn(dark).map(_.group(1)).toSet
+        val missing = DerivedColor.findAllMatchIn(light).map(_.group(1)).filterNot(inDark).toList.distinct
+        assert(missing.isEmpty, s"\ncolors derived with var() but not declared in the dark color scheme of the $theme theme:\n${missing.mkString("\n")}")
       }
   }
 }

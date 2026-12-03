@@ -915,6 +915,24 @@
                     align-items: center;
                     justify-content: center;
                 }
+
+                @media screen {
+                    .fr-grid-head {
+                        .fr-grid-th, .fr-repeat-column-left, .fr-repeat-column-right, .fr-repeat-column-number {
+                            vertical-align: middle;
+                        }
+                    }
+
+                    &.fr-grid-css .fr-grid-repeat-top-row {
+                        .fr-grid-head .fr-grid-th {
+                            align-self: center;
+                        }
+
+                        .fr-repeat-column-left, .fr-repeat-column-right, .fr-repeat-column-number {
+                            align-content: center;
+                        }
+                    }
+                }
             }
         }
     }

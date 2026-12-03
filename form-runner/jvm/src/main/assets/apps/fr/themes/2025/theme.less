@@ -48,10 +48,10 @@
 
     /* Labels */
     --orbeon-label-font-size      : 1.00em; /* label and .xforms-label */
-    --orbeon-label-font-family    : @frBaseFontFamily;
+    --orbeon-label-font-family    : var(--orbeon-base-font-family);
     --orbeon-label-font-weight    : 600; /* Help label stand out */
     --orbeon-label-color          : var(--orbeon-base-color);
-    --orbeon-label-read-only-color: @minGrayText;
+    --orbeon-label-read-only-color: var(--orbeon-base-muted-color);
     --orbeon-label-letter-spacing : normal;
     --orbeon-label-text-transform : none;
     --orbeon-label-margin         : 0;
@@ -60,9 +60,9 @@
 
     /* Hints */
     --orbeon-hint-font-size  : smaller;
-    --orbeon-hint-font-family: @frBaseFontFamily;
+    --orbeon-hint-font-family: var(--orbeon-base-font-family);
     --orbeon-hint-font-weight: var(--orbeon-base-font-weight);
-    --orbeon-hint-color      : @minGrayText;
+    --orbeon-hint-color      : var(--orbeon-base-muted-color);
 
     /* Help */
     --orbeon-help-icon-font-size              : 0.86em;
@@ -82,10 +82,10 @@
     --orbeon-label-grid-column                : 2;
     --orbeon-section-help-icon-margin-start   : 0;
     --orbeon-section-help-icon-margin-end     : var(--orbeon-section-help-icon-gap);
-    --orbeon-help-font-family                 : @frBaseFontFamily;
-    --orbeon-help-background-color            : white;
+    --orbeon-help-font-family                 : var(--orbeon-base-font-family);
+    --orbeon-help-background-color            : var(--orbeon-floating-background-color);
     --orbeon-help-border-color                : rgba(0, 0, 0, 0.2);
-    --orbeon-help-border-radius               : 6.5px;
+    --orbeon-help-border-radius               : var(--orbeon-floating-border-radius);
     --orbeon-help-box-shadow                  : 0 8px 24px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
     --orbeon-help-content-font-size           : 1.00em;
     --orbeon-help-content-font-weight         : var(--orbeon-base-font-weight);
@@ -93,16 +93,16 @@
     --orbeon-help-title-font-size             : 1.08em;
     --orbeon-help-title-font-weight           : var(--orbeon-base-font-weight);
     --orbeon-help-title-color                 : var(--orbeon-base-color);
-    --orbeon-help-title-background-color      : #f7f7f7;
+    --orbeon-help-title-background-color      : var(--orbeon-base-muted-background-color);
     --orbeon-help-title-border-color          : #ebebeb;
     --orbeon-help-close-color                 : black;
     --orbeon-help-close-text-shadow-color     : rgba(255,255,255,1);
 
     /* Controls */
     --orbeon-control-font-size                 : 1em;
-    --orbeon-control-font-family               : @frBaseFontFamily;
+    --orbeon-control-font-family               : var(--orbeon-base-font-family);
     --orbeon-control-font-weight               : var(--orbeon-base-font-weight);
-    --orbeon-control-color                     : black;   /* Make text inside the fields stand out, as this is the most important information */
+    --orbeon-control-color                     : var(--orbeon-base-strong-color); /* Make text inside the fields stand out, as this is the most important information */
     --orbeon-control-placeholder-color         : #999;    /* Bootstrap 2 default (the browser default is darker) */
     --orbeon-control-background-color          : white;
     --orbeon-control-read-only-background-color: #f2f2f2; /* darken(@inputBackground, 5%); */
@@ -117,25 +117,25 @@
 
     /* Specific controls */
     --orbeon-add-on-color                                    : var(--orbeon-base-color);
-    --orbeon-add-on-background-color                         : #eee;
+    --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
     --orbeon-add-on-text-shadow-color                        : white;
     --orbeon-add-on-border-radius                            : var(--orbeon-control-border-radius);
     --orbeon-add-on-gap                                      : -1px;  /* -1px = fused */
     --orbeon-add-on-inner-border-radius                      : 0;
-    --orbeon-attachment-drop-color                           : @minGrayText;
-    --orbeon-attachment-drop-hover-background-color          : #f9f9f9;
+    --orbeon-attachment-drop-color                           : var(--orbeon-base-muted-color);
+    --orbeon-attachment-drop-hover-background-color          : var(--orbeon-base-muted-background-color);
     --orbeon-attachment-drop-border-style                    : dashed;
     --orbeon-attachment-empty-border-style                   : solid;
-    --orbeon-attachment-dragover-color                       : white;
+    --orbeon-attachment-dragover-color                       : var(--orbeon-accent-contrast-color);
     --orbeon-attachment-dragover-background-color            : #ccc;
     --orbeon-dropdown-caret-color                            : var(--orbeon-button-color);
     --orbeon-dropdown-search-caret-color                     : #888;
     --orbeon-dropdown-selected-background-color              : #ddd;
-    --orbeon-handwritten-signature-background-color          : white;
-    --orbeon-handwritten-signature-read-only-background-color: #eee;
-    --orbeon-image-attachment-background-color               : #eee;
-    --orbeon-wpaint-toolbar-background-color                 : #f7f7f7;
-    --orbeon-wpaint-tool-hover-background-color              : #e8e8e8;
+    --orbeon-handwritten-signature-background-color          : var(--orbeon-control-background-color);
+    --orbeon-handwritten-signature-read-only-background-color: var(--orbeon-control-read-only-background-color);
+    --orbeon-image-attachment-background-color               : var(--orbeon-base-muted-background-color);
+    --orbeon-wpaint-toolbar-background-color                 : var(--orbeon-base-muted-background-color);
+    --orbeon-wpaint-tool-hover-background-color              : var(--orbeon-base-strong-background-color);
     --orbeon-wpaint-tool-active-background-color             : var(--orbeon-button-primary-background-color);
     --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
     --orbeon-textarea-resize                                 : vertical;
@@ -164,7 +164,7 @@
     --orbeon-transition-timing-function: ease-in-out;
 
     /* Checkable controls (checkbox, radio) */
-    --orbeon-checkable-background-color         : white;           /* resting state (unchecked, enabled) */
+    --orbeon-checkable-background-color         : var(--orbeon-control-background-color); /* resting state (unchecked, enabled) */
     --orbeon-checkable-border-color             : rgba(0,0,0,.25); /* resting state (unchecked, enabled) */
     --orbeon-checkable-checked-background-color : var(--orbeon-button-primary-background-color);
     --orbeon-checkable-checked-border-color     : var(--orbeon-button-primary-background-color);
@@ -186,15 +186,15 @@
     --orbeon-buttons-bar-margin-right                 : 0;
     --orbeon-buttons-bar-border-radius                : var(--orbeon-body-decorations-border-radius);
     --orbeon-buttons-bar-box-shadow                   : none;
-    --orbeon-button-font-family                       : @frBaseFontFamily;
+    --orbeon-button-font-family                       : var(--orbeon-base-font-family);
     --orbeon-button-font-weight                       : normal;
     --orbeon-button-color                             : var(--orbeon-base-color);
     --orbeon-button-background-color                  : #e8e8e8; /* darken(@wellBackground, 5%) */
     --orbeon-button-highlight-background-color        : #e6e6e6;
     --orbeon-button-disabled-color                    : var(--orbeon-button-color);
     --orbeon-button-disabled-background-color         : var(--orbeon-button-background-color);
-    --orbeon-button-primary-color                     : white;
-    --orbeon-button-primary-background-color          : @btnPrimaryBackground;
+    --orbeon-button-primary-color                     : var(--orbeon-accent-contrast-color);
+    --orbeon-button-primary-background-color          : var(--orbeon-accent-color);
     --orbeon-button-primary-highlight-background-color: @btnPrimaryBackgroundHighlight;
     --orbeon-button-primary-disabled-color            : var(--orbeon-button-primary-color);
     --orbeon-button-primary-disabled-background-color : var(--orbeon-button-primary-background-color);
@@ -232,11 +232,11 @@
     --orbeon-status-color                    : white;
     --orbeon-status-text-shadow-color        : rgba(0, 0, 0, 0.25);
     --orbeon-status-background-color         : #999;     /* default (e.g. unavailable) */
-    --orbeon-status-success-background-color : #468847;  /* e.g. available */
+    --orbeon-status-success-background-color : var(--orbeon-success-color); /* e.g. available */
     --orbeon-status-info-background-color    : #3a87ad;
     --orbeon-status-warning-background-color : #f89406;
-    --orbeon-status-error-background-color   : #b94a48;  /* Bootstrap 2 .label-important */
-    --orbeon-status-border-radius            : 3px;
+    --orbeon-status-error-background-color   : var(--orbeon-error-color);
+    --orbeon-status-border-radius            : var(--orbeon-body-decorations-border-radius);
 
     /* Pills (.fr-table-pill), e.g. table filters and statuses: lightness and maximum chroma of the colored pills */
     --orbeon-pill-background-lightness: 0.96;
@@ -253,18 +253,18 @@
 
     /* Dropdowns */
     --orbeon-dropdown-open-toggle-background-color  : var(--orbeon-button-highlight-background-color);
-    --orbeon-dropdown-menu-color                    : #333; /* @grayDark */
-    --orbeon-dropdown-menu-background-color         : white;
-    --orbeon-dropdown-menu-hover-color              : white;
-    --orbeon-dropdown-menu-hover-background-color   : @btnPrimaryBackground;
-    --orbeon-dropdown-menu-selected-color           : white;
-    --orbeon-dropdown-menu-selected-background-color: @btnPrimaryBackground;
+    --orbeon-dropdown-menu-color                    : var(--orbeon-base-color);
+    --orbeon-dropdown-menu-background-color         : var(--orbeon-floating-background-color);
+    --orbeon-dropdown-menu-hover-color              : var(--orbeon-accent-contrast-color);
+    --orbeon-dropdown-menu-hover-background-color   : var(--orbeon-accent-color);
+    --orbeon-dropdown-menu-selected-color           : var(--orbeon-accent-contrast-color);
+    --orbeon-dropdown-menu-selected-background-color: var(--orbeon-accent-color);
     --orbeon-dropdown-menu-disabled-color           : #999;
     --orbeon-dropdown-menu-border-color             : rgba(0, 0, 0, 0.15);
     --orbeon-dropdown-menu-border-width             : 1px;
     --orbeon-dropdown-menu-divider-color            : #e5e5e5;
     --orbeon-dropdown-menu-item-padding             : 3px 20px;
-    --orbeon-dropdown-menu-border-radius            : 4.875px;
+    --orbeon-dropdown-menu-border-radius            : var(--orbeon-floating-border-radius);
 
     /* Sections */
     --orbeon-section-border                       : none;              /* top-level sections all in the bordered view */
@@ -276,11 +276,11 @@
     --orbeon-section-repetition-label-font-size   : 0.89em;            /* 18px * 0.8 * 0.8 */
     --orbeon-subsection-title-font-size           : 1.11em;            /* 18px * 0.8 */
     --orbeon-subsection-repetition-label-font-size: 0.89em;            /* 18px * 0.8 * 0.8 */
-    --orbeon-section-title-font-family            : @frBaseFontFamily;
+    --orbeon-section-title-font-family            : var(--orbeon-base-font-family);
     --orbeon-section-title-font-weight            : normal;
     --orbeon-section-title-color                  : #555;
-    --orbeon-section-title-background-color       : #eee;              /* @grayLighter; */
-    --orbeon-section-title-border-radius          : @baseBorderRadius; /* used by sub-sections and iteration titles of repeated sections */
+    --orbeon-section-title-background-color       : var(--orbeon-base-muted-background-color);
+    --orbeon-section-title-border-radius          : var(--orbeon-body-decorations-border-radius); /* used by sub-sections and iteration titles of repeated sections */
     --orbeon-section-gap                          : 20px;              /* between consecutive sections */
     --orbeon-section-untitled-gap                 : 0;                 /* before a top-level section without a title (#6616) */
     --orbeon-section-content-padding              : 10px 16px;         /* 16px = @frSectionTitleLeftPadding - @frGridCellPadding (LESS computation not possible here) */
@@ -302,7 +302,7 @@
     --orbeon-repeater-iteration-border-radius     : 0;
     --orbeon-repeater-iteration-margin-top        : 0;
     --orbeon-repeater-content-padding             : 0 0 4px 5px;
-    --orbeon-repeat-menu-background-color         : #f5f5f5;           /* @wellBackground */
+    --orbeon-repeat-menu-background-color         : var(--orbeon-base-muted-background-color);
     --orbeon-repeat-menu-border-left              : 1px solid var(--orbeon-base-border-color);
     --orbeon-repeat-border-width                  : 1px;               /* full-appearance row/column dividers */
     --orbeon-repeat-border-style                  : solid;
@@ -317,19 +317,19 @@
     --orbeon-repetition-number-color             : white;
     --orbeon-repetition-number-background-color  : #999;
     --orbeon-repetition-number-text-shadow-color : rgba(0, 0, 0, 0.25);
-    --orbeon-repetition-selected-background-color: #eee; /* @grayLighter */
+    --orbeon-repetition-selected-background-color: var(--orbeon-base-muted-background-color);
 
     /* Regular and wizard table of contents (TOC) */
-    --orbeon-toc-color                          : #0d6efd;
-    --orbeon-toc-subsection-color               : #0d6efd;
-    --orbeon-toc-hover-color                    : #0d6efd;
+    --orbeon-toc-color                          : var(--orbeon-accent-color);
+    --orbeon-toc-subsection-color               : var(--orbeon-accent-color);
+    --orbeon-toc-hover-color                    : var(--orbeon-accent-color);
     --orbeon-toc-disabled-color                 : #999;
     --orbeon-toc-background-color               : white;
     --orbeon-toc-hover-background-color         : #eee; /* @grayLighter; */
-    --orbeon-toc-active-parent-color            : #0d6efd;
+    --orbeon-toc-active-parent-color            : var(--orbeon-accent-color);
     --orbeon-toc-active-parent-background-color : transparent;
     --orbeon-toc-selected-color                 : white;
-    --orbeon-toc-selected-background-color      : #0d6efd;
+    --orbeon-toc-selected-background-color      : var(--orbeon-accent-color);
     --orbeon-toc-selected-border-color          : transparent;
     --orbeon-toc-error-color                    : var(--orbeon-error-color);
     --orbeon-toc-error-background-color         : transparent;
@@ -344,7 +344,7 @@
     --orbeon-navbar-background-color                     : rgb(33, 37, 41);          /* temporary, copied from the default Bootstrap 5 theme */
     --orbeon-navbar-border-bottom                        : none;
     /* Form Builder top header bar (Bootstrap 2's light navbar background) */
-    --orbeon-fb-navbar-background-color                  : #fafafa;
+    --orbeon-fb-navbar-background-color                  : var(--orbeon-form-background-color);
     --orbeon-navbar-heading-font-size                    : 1.54em;                   /* 20px */
     --orbeon-navbar-heading-font-weight                  : 300;
     --orbeon-navbar-heading-color                        : #909395;
@@ -357,20 +357,20 @@
 
     /* Form Builder */
     --orbeon-fb-background-color                    : #999;
-    --orbeon-fb-form-area-background-color          : #f5f5f5;
-    --orbeon-fb-hover-background-color              : #eee;
+    --orbeon-fb-form-area-background-color          : var(--orbeon-base-muted-background-color);
+    --orbeon-fb-hover-background-color              : var(--orbeon-base-strong-background-color);
     --orbeon-fb-editable-hover-background-color     : #ddd;
     --orbeon-fb-selected-background-color           : transparent;
     --orbeon-fb-selected-box-shadow                 : 0 0 0 2px var(--orbeon-focus-border-color), 0 0 0 5px var(--orbeon-focus-highlight-color);
     --orbeon-fb-selected-border-radius              : var(--orbeon-body-decorations-border-radius);
     --orbeon-fb-placeholder-color                   : #bbb;
     --orbeon-fb-dnd-background-color                : #ccc;
-    --orbeon-fb-navbar-color                        : #777;
+    --orbeon-fb-navbar-color                        : var(--orbeon-base-muted-color);
     --orbeon-fb-navbar-hover-color                  : #333;
     --orbeon-fb-empty-message-color                 : #999;
-    --orbeon-fb-cell-message-color                  : #777;
+    --orbeon-fb-cell-message-color                  : var(--orbeon-base-muted-color);
     --orbeon-fb-muted-color                         : #999;
-    --orbeon-fb-dialog-language-dropdown-color      : #777;
+    --orbeon-fb-dialog-language-dropdown-color      : var(--orbeon-base-muted-color);
     --orbeon-fb-dialog-language-dropdown-hover-color: #333;
     --orbeon-fb-active-color                        : #0081c7;
     --orbeon-fb-active-text-color                   : white;
@@ -399,29 +399,29 @@
     --orbeon-syntax-punctuation-color           : #555555;
 
     /* Tables */
-    --orbeon-table-background-color          : white;
-    --orbeon-table-striped-background-color  : #f9f9f9;
-    --orbeon-table-hover-background-color    : #ededed;
+    --orbeon-table-background-color          : var(--orbeon-form-background-color);
+    --orbeon-table-striped-background-color  : var(--orbeon-base-muted-background-color);
+    --orbeon-table-hover-background-color    : var(--orbeon-base-strong-background-color);
     --orbeon-table-border-color              : #ddd;
     --orbeon-table-frame-box-shadow          : none;
-    --orbeon-table-action-background-color   : var(--orbeon-button-background-color);
-    --orbeon-table-header-background-color   : var(--orbeon-table-background-color);
+    --orbeon-table-action-background-color   : var(--orbeon-base-muted-background-color);
+    --orbeon-table-header-background-color   : var(--orbeon-base-muted-background-color);
     --orbeon-table-header-border-color       : var(--orbeon-table-border-color);
     --orbeon-table-header-font-weight        : 500;
     --orbeon-table-header-sorted-color       : var(--orbeon-base-color);
     --orbeon-table-header-sorted-border-color: transparent;
 
     /* Tabs */
-    --orbeon-tab-background-color     : white;
-    --orbeon-tab-bar-background-color : #eee;
-    --orbeon-tab-inactive-color       : #666;
+    --orbeon-tab-background-color     : var(--orbeon-form-background-color);
+    --orbeon-tab-bar-background-color : var(--orbeon-base-strong-background-color);
+    --orbeon-tab-inactive-color       : var(--orbeon-base-muted-color);
     --orbeon-tab-inactive-hover-color : #333;
-    --orbeon-tab-border-color         : #ddd;
+    --orbeon-tab-border-color         : var(--orbeon-base-border-color);
     --orbeon-tab-border-width         : 1px;
     --orbeon-tab-padding              : 10px;
 
     /* Search */
-    --orbeon-search-free-input-read-only-background-color: #e8e8e8; /* darken(@wellBackground, 5%); */
+    --orbeon-search-free-input-read-only-background-color: var(--orbeon-control-read-only-background-color);
     --orbeon-code-search-match-background-color          : rgba(255, 208, 0, 0.35);
     --orbeon-code-search-match-border-color              : rgba(217, 146, 0, 0.65);
     --orbeon-code-search-match-current-background-color  : #ff9632;
@@ -430,8 +430,8 @@
 
     /* Revision history */
     --orbeon-revision-history-pane-title-font-size      : 1.11em;
-    --orbeon-revision-history-pane-head-background-color: #fafafa;
-    --orbeon-revision-history-entry-background-color    : #eee;
+    --orbeon-revision-history-pane-head-background-color: var(--orbeon-base-muted-background-color);
+    --orbeon-revision-history-entry-background-color    : var(--orbeon-base-strong-background-color);
     --orbeon-revision-history-entry-border-color        : #ccc;
 
     /* HTML elements */
@@ -470,7 +470,7 @@
     --orbeon-active-alert-color            : white;
     --orbeon-active-alert-padding          : 2px 8px;
     --orbeon-active-alert-margin-top       : 10px;
-    --orbeon-active-alert-border-radius    : 5px;
+    --orbeon-active-alert-border-radius    : var(--orbeon-body-decorations-border-radius);
     --orbeon-active-alert-border-width     : 1px;
     --orbeon-active-alert-border-style     : solid;
     --orbeon-active-alert-pointer-display  : block;
@@ -489,9 +489,9 @@
     --orbeon-info-alert-pointer-color      : var(--orbeon-info-color);
     --orbeon-alert-color                   : #555;    /* @gray */
     --orbeon-alert-background-color        : white;
-    --orbeon-alert-border-color            : #e3e3e3; /* darken(@wellBackground, 7%); */
+    --orbeon-alert-border-color            : var(--orbeon-base-border-color);
     --orbeon-alert-text-shadow-color       : rgba(255,255,255,.5);
-    --orbeon-alert-border-radius           : 4px;
+    --orbeon-alert-border-radius           : var(--orbeon-body-decorations-border-radius);
     --orbeon-alert-padding                 : 8px 1em;
     --orbeon-alert-error-color             : #842029;
     --orbeon-alert-error-background-color  : #f8d7da;
@@ -519,10 +519,10 @@
     /* Errors and error summary */
     --orbeon-error-summary-display                         : block;
     --orbeon-error-summary-title-color                     : white;
-    --orbeon-error-summary-title-bottom-border-color       : #e5e5e5;
-    --orbeon-error-summary-item-background-color           : white;
+    --orbeon-error-summary-title-bottom-border-color       : var(--orbeon-base-border-color);
+    --orbeon-error-summary-item-background-color           : var(--orbeon-form-background-color);
     --orbeon-error-summary-item-hover-background-color     : #f7f7f7;
-    --orbeon-error-summary-item-divider-color              : #eeeeee;
+    --orbeon-error-summary-item-divider-color              : var(--orbeon-base-border-color);
     --orbeon-error-summary-alert-color                     : var(--orbeon-base-color);
     --orbeon-error-summary-number-color                    : var(--orbeon-hint-color);
     --orbeon-error-summary-error-header-background-color   : var(--orbeon-error-color);
@@ -534,7 +534,7 @@
     --orbeon-error-summary-error-border-color              : var(--orbeon-error-color);
     --orbeon-error-summary-warning-border-color            : var(--orbeon-warning-color);
     --orbeon-error-summary-info-border-color               : var(--orbeon-info-color);
-    --orbeon-error-summary-border-radius                   : @baseBorderRadius;
+    --orbeon-error-summary-border-radius                   : var(--orbeon-body-decorations-border-radius);
     --orbeon-info-color                                    : @info;
     --orbeon-warning-color                                 : @warning;
     --orbeon-error-color                                   : @error;
@@ -556,11 +556,11 @@
     */
 
     /* Dialogs */
-    --orbeon-dialog-background-color      : white;
+    --orbeon-dialog-background-color      : var(--orbeon-floating-background-color);
     --orbeon-dialog-title-font-size       : 1.11em; /* 2022-12-11: larger font size for dialog title looks better */
-    --orbeon-dialog-title-color           : black;
-    --orbeon-dialog-title-background-color: #fafafa;
-    --orbeon-dialog-border-radius         : 8px;
+    --orbeon-dialog-title-color           : var(--orbeon-base-strong-color);
+    --orbeon-dialog-title-background-color: var(--orbeon-base-muted-background-color);
+    --orbeon-dialog-border-radius         : var(--orbeon-floating-border-radius);
   --orbeon-dialog-backdrop-color        : rgba(0, 0, 0, 0.5);
 
     /* Image lightbox */
@@ -572,18 +572,18 @@
     --orbeon-lightbox-button-background-color      : rgba(255, 255, 255, 0.10);
     --orbeon-lightbox-button-hover-background-color: rgba(255, 255, 255, 0.20);
     --orbeon-lightbox-focus-outline-color          : rgba(255, 255, 255, 0.85);
-    --orbeon-lightbox-image-border-radius          : 8px;
+    --orbeon-lightbox-image-border-radius          : var(--orbeon-floating-border-radius);
     --orbeon-lightbox-image-box-shadow             : 0 20px 60px rgba(0, 0, 0, 0.55);
 
     /* Misc */
     --orbeon-header-footer-font-size: 1.10em;
     --orbeon-kbd-hint-display       : inline-block;
     --orbeon-kbd-hint-font-size     : 0.82em; /* 8pt */
-    --orbeon-kbd-background-color   : #eee;
-    --orbeon-kbd-border-color       : #ddd;
-    --orbeon-kbd-color              : #333;
+    --orbeon-kbd-background-color   : var(--orbeon-base-strong-background-color);
+    --orbeon-kbd-border-color       : var(--orbeon-base-border-color);
+    --orbeon-kbd-color              : var(--orbeon-base-color);
     --orbeon-kbd-muted-color        : #666;
-    --orbeon-version-color          : @minGrayText;
+    --orbeon-version-color          : var(--orbeon-base-muted-color);
 
     /* Headings */
     --orbeon-h1-font-size: 2.96em; /* 38px = 296% * 13px = 275% * 14px */
@@ -597,21 +597,21 @@
     --orbeon-tooltip-font-size       : 0.85em; /* 11px */
     --orbeon-tooltip-color           : #fff;   /* @tooltipColor; */
     --orbeon-tooltip-background-color: #000;   /* @tooltipBackground; */
-    --orbeon-tooltip-border-radius   : 4.875px;
+    --orbeon-tooltip-border-radius   : var(--orbeon-body-decorations-border-radius);
 
     /* Progress bars (upload, import, reindex): track and filled bar */
-    --orbeon-progress-background-color    : #f7f7f7;
+    --orbeon-progress-background-color    : var(--orbeon-base-strong-background-color);
     --orbeon-progress-bar-background-color: #149bdf; /* Bootstrap 2's blue */
 
     /* Landing page */
-    --orbeon-landing-card-border-color           : #ddd;
-    --orbeon-landing-card-border-radius          : 4.875px;
+    --orbeon-landing-card-border-color           : var(--orbeon-base-border-color);
+    --orbeon-landing-card-border-radius          : var(--orbeon-body-decorations-border-radius);
     --orbeon-landing-card-image-border           : #eee;            /* @grayLighter */
     --orbeon-landing-card-header-color           : #22251f;
-    --orbeon-landing-card-header-background-color: #f7f7f7;
-    --orbeon-landing-card-footer-color           : #6c757d;
+    --orbeon-landing-card-header-background-color: var(--orbeon-base-muted-background-color);
+    --orbeon-landing-card-footer-color           : var(--orbeon-base-muted-color);
     --orbeon-landing-card-footer-background-color: rgb(0 0 0 / 3%); /* Bootstrap 2 */
-    --orbeon-landing-card-hover-background-color : #f9f9f9;         /* @frRowHoverBackground */
+    --orbeon-landing-card-hover-background-color : var(--orbeon-base-muted-background-color);
     --orbeon-landing-card-link-color             : #08c;
     --orbeon-landing-card-link-hover-color       : darken(#08c, 15%);
     --orbeon-landing-tile-border-radius          : 10px;
@@ -624,8 +624,8 @@
     --orbeon-inspector-font-size: 13px;
 
     /* Diagonal stripes background */
-    --orbeon-stripe-color-1: #f5f5f5; /* @wellBackground */
-    --orbeon-stripe-color-2: white;   /* @inputBackground */
+    --orbeon-stripe-color-1: var(--orbeon-base-muted-background-color);
+    --orbeon-stripe-color-2: var(--orbeon-form-background-color);
 
     @media screen {
       color-scheme: light;
@@ -688,39 +688,40 @@
       --orbeon-accent-contrast-color                           : @text-light;
       --orbeon-link-hover-color                                : lighten(#08c, 15%);
       --orbeon-label-color                                     : var(--orbeon-base-color);
-      --orbeon-label-read-only-color                           : @gray-53;
-      --orbeon-hint-color                                      : @gray-53;
+      --orbeon-label-read-only-color                           : var(--orbeon-base-muted-color);
+      --orbeon-hint-color                                      : var(--orbeon-base-muted-color);
       --orbeon-help-icon-color                                 : @text-light;
       --orbeon-help-background-color                           : @base-bg;
       --orbeon-help-border-color                               : @gray-27;
       --orbeon-help-box-shadow                                 : 0 10px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
       --orbeon-help-content-color                              : var(--orbeon-base-color);
       --orbeon-help-title-color                                : var(--orbeon-base-color);
-      --orbeon-help-title-background-color                     : @gray-16;
+      --orbeon-help-title-background-color                     : var(--orbeon-base-muted-background-color);
       --orbeon-help-title-border-color                         : @gray-27;
       --orbeon-help-close-color                                : white;
       --orbeon-help-close-text-shadow-color                    : transparent;
-      --orbeon-control-color                                   : @text-light;
+      --orbeon-control-color                                   : var(--orbeon-base-strong-color);
       --orbeon-control-background-color                        : @base-bg;
       --orbeon-control-read-only-background-color              : @gray-20;
       --orbeon-control-border-color                            : @gray-27;
       --orbeon-add-on-color                                    : var(--orbeon-base-color);
-      --orbeon-add-on-background-color                         : @gray-20;
+      --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
       --orbeon-add-on-text-shadow-color                        : transparent;
       --orbeon-dropdown-caret-color                            : @text-light;
       --orbeon-dropdown-search-caret-color                     : @text-light;
       --orbeon-dropdown-selected-background-color              : @gray-27;
-      --orbeon-attachment-drop-color                           : @gray-53;
-      --orbeon-attachment-drop-hover-background-color          : @gray-20;
+      --orbeon-attachment-drop-color                           : var(--orbeon-base-muted-color);
+      --orbeon-attachment-drop-hover-background-color          : var(--orbeon-base-muted-background-color);
       --orbeon-attachment-dragover-color                       : @base-bg;
       --orbeon-attachment-dragover-background-color            : @gray-27;
       --orbeon-handwritten-signature-background-color          : @text-light;
       --orbeon-handwritten-signature-read-only-background-color: @gray-80;
-      --orbeon-image-attachment-background-color               : @gray-20;
-      --orbeon-wpaint-toolbar-background-color                 : @gray-16;
+      --orbeon-image-attachment-background-color               : var(--orbeon-base-muted-background-color);
+      --orbeon-wpaint-toolbar-background-color                 : var(--orbeon-base-muted-background-color);
       --orbeon-wpaint-tool-hover-background-color              : @gray-27;
       --orbeon-wpaint-tool-active-background-color             : var(--orbeon-button-primary-background-color);
       --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
+      --orbeon-checkable-background-color                      : white;
       --orbeon-checkable-checked-background-color              : var(--orbeon-button-primary-background-color);
       --orbeon-checkable-checked-border-color                  : var(--orbeon-button-primary-background-color);
       --orbeon-checkable-disabled-background-color             : var(--orbeon-checkable-background-color);
@@ -730,8 +731,8 @@
       --orbeon-button-highlight-background-color               : @gray-27;
       --orbeon-button-disabled-color                           : @gray-46;
       --orbeon-button-disabled-background-color                : hsl(@dark-hue, 22%, 15%);
-      --orbeon-button-primary-color                            : @text-light;
-      --orbeon-button-primary-background-color                 : hsl(@primary-hue, 98%, 63%);
+      --orbeon-button-primary-color                            : var(--orbeon-accent-contrast-color);
+      --orbeon-button-primary-background-color                 : var(--orbeon-accent-color);
       --orbeon-button-primary-highlight-background-color       : hsl(@primary-hue, 98%, 70%);
       --orbeon-button-primary-disabled-color                   : @gray-46;
       --orbeon-button-primary-disabled-background-color        : hsl(@primary-hue, 52%, 25%);
@@ -762,33 +763,34 @@
       --orbeon-button-inverse-disabled-background-color        : hsl(@inverse-hue, 0%, 29%);
       --orbeon-button-disabled-opacity                         : 1;
       --orbeon-button-disabled-icon-opacity                    : 1;
+      --orbeon-status-success-background-color                 : var(--orbeon-success-color);
       --orbeon-dropdown-open-toggle-background-color           : var(--orbeon-button-highlight-background-color);
-      --orbeon-dropdown-menu-color                             : @text-light;
-      --orbeon-dropdown-menu-background-color                  : @gray-16;
-      --orbeon-dropdown-menu-hover-color                       : @text-light;
-      --orbeon-dropdown-menu-hover-background-color            : var(--orbeon-button-primary-background-color);
-      --orbeon-dropdown-menu-selected-color                    : @text-light;
-      --orbeon-dropdown-menu-selected-background-color         : var(--orbeon-dropdown-menu-hover-background-color);
+      --orbeon-dropdown-menu-color                             : var(--orbeon-base-color);
+      --orbeon-dropdown-menu-background-color                  : var(--orbeon-floating-background-color);
+      --orbeon-dropdown-menu-hover-color                       : var(--orbeon-accent-contrast-color);
+      --orbeon-dropdown-menu-hover-background-color            : var(--orbeon-accent-color);
+      --orbeon-dropdown-menu-selected-color                    : var(--orbeon-accent-contrast-color);
+      --orbeon-dropdown-menu-selected-background-color         : var(--orbeon-accent-color);
       --orbeon-dropdown-menu-disabled-color                    : @gray-46;
       --orbeon-dropdown-menu-border-color                      : fade(@gray-27, 75%);
       --orbeon-dropdown-menu-divider-color                     : @gray-27;
       --orbeon-section-title-color                             : @gray-80;
-      --orbeon-section-title-background-color                  : @gray-20;
+      --orbeon-section-title-background-color                  : var(--orbeon-base-muted-background-color);
       --orbeon-repeater-add-button-color                       : @text-light;
-      --orbeon-repeat-menu-background-color                    : @gray-16;
+      --orbeon-repeat-menu-background-color                    : var(--orbeon-base-muted-background-color);
       --orbeon-repetition-number-color                         : @base-bg;
       --orbeon-repetition-number-background-color              : @gray-53;
       --orbeon-repetition-number-text-shadow-color             : transparent;
-      --orbeon-repetition-selected-background-color            : @gray-20;
-      --orbeon-toc-color                                       : hsl(@primary-hue, 98%, 63%);
-      --orbeon-toc-subsection-color                            : var(--orbeon-toc-color);
-      --orbeon-toc-hover-color                                 : var(--orbeon-toc-color);
+      --orbeon-repetition-selected-background-color            : var(--orbeon-base-muted-background-color);
+      --orbeon-toc-color                                       : var(--orbeon-accent-color);
+      --orbeon-toc-subsection-color                            : var(--orbeon-accent-color);
+      --orbeon-toc-hover-color                                 : var(--orbeon-accent-color);
       --orbeon-toc-disabled-color                              : @gray-46;
       --orbeon-toc-background-color                            : @base-bg;
       --orbeon-toc-hover-background-color                      : @gray-20;
-      --orbeon-toc-active-parent-color                         : var(--orbeon-toc-color);
+      --orbeon-toc-active-parent-color                         : var(--orbeon-accent-color);
       --orbeon-toc-selected-color                              : @base-bg;
-      --orbeon-toc-selected-background-color                   : var(--orbeon-toc-color);
+      --orbeon-toc-selected-background-color                   : var(--orbeon-accent-color);
       --orbeon-toc-error-color                                 : var(--orbeon-error-color);
       --orbeon-toc-selected-error-color                        : @base-bg;
       --orbeon-toc-selected-error-background-color             : var(--orbeon-error-color);
@@ -798,20 +800,20 @@
       --orbeon-navbar-language-dropdown-color                  : var(--orbeon-navbar-color);
       --orbeon-navbar-language-dropdown-hover-color            : var(--orbeon-navbar-color);
       --orbeon-fb-background-color                             : @base-bg;
-      --orbeon-fb-form-area-background-color                   : @gray-16;
-      --orbeon-fb-hover-background-color                       : @gray-20;
+      --orbeon-fb-form-area-background-color                   : var(--orbeon-base-muted-background-color);
+      --orbeon-fb-hover-background-color                       : var(--orbeon-base-strong-background-color);
       --orbeon-fb-editable-hover-background-color              : @gray-27;
       --orbeon-fb-placeholder-color                            : @gray-46;
       --orbeon-fb-dnd-background-color                         : @gray-46;
-      --orbeon-fb-navbar-color                                 : @gray-53;
+      --orbeon-fb-navbar-color                                 : var(--orbeon-base-muted-color);
       --orbeon-fb-navbar-hover-color                           : @text-light;
       --orbeon-fb-empty-message-color                          : @gray-46;
-      --orbeon-fb-cell-message-color                           : @gray-53;
+      --orbeon-fb-cell-message-color                           : var(--orbeon-base-muted-color);
       --orbeon-kbd-background-color                            : @gray-27;
       --orbeon-kbd-border-color                                : @gray-46;
-      --orbeon-kbd-color                                       : @text-light;
+      --orbeon-kbd-color                                       : var(--orbeon-base-color);
       --orbeon-kbd-muted-color                                 : @gray-80;
-      --orbeon-fb-dialog-language-dropdown-color               : @gray-53;
+      --orbeon-fb-dialog-language-dropdown-color               : var(--orbeon-base-muted-color);
       --orbeon-fb-dialog-language-dropdown-hover-color         : @text-light;
       --orbeon-fb-console-title-color                          : @base-bg;
       --orbeon-fb-xpath-keyword-color                          : #c586c0;
@@ -830,27 +832,27 @@
       --orbeon-syntax-parameter-color                          : #9cdcfe;
       --orbeon-syntax-string-color                             : #ce9178;
       --orbeon-syntax-punctuation-color                        : #a6adb5;
-      --orbeon-table-background-color                          : @base-bg;
-      --orbeon-table-striped-background-color                  : @gray-16;
-      --orbeon-table-hover-background-color                    : @gray-20;
+      --orbeon-table-background-color                          : var(--orbeon-form-background-color);
+      --orbeon-table-striped-background-color                  : var(--orbeon-base-muted-background-color);
+      --orbeon-table-hover-background-color                    : var(--orbeon-base-strong-background-color);
       --orbeon-table-border-color                              : @gray-27;
       --orbeon-table-action-background-color                   : var(--orbeon-button-background-color);
       --orbeon-table-header-background-color                   : var(--orbeon-table-background-color);
       --orbeon-table-header-border-color                       : var(--orbeon-table-border-color);
       --orbeon-table-header-sorted-color                       : var(--orbeon-base-color);
-      --orbeon-tab-background-color                            : @base-bg;
-      --orbeon-tab-bar-background-color                        : @gray-16;
-      --orbeon-tab-inactive-color                              : @gray-53;
+      --orbeon-tab-background-color                            : var(--orbeon-form-background-color);
+      --orbeon-tab-bar-background-color                        : var(--orbeon-base-strong-background-color);
+      --orbeon-tab-inactive-color                              : var(--orbeon-base-muted-color);
       --orbeon-tab-inactive-hover-color                        : @text-light;
-      --orbeon-tab-border-color                                : @gray-27;
-      --orbeon-search-free-input-read-only-background-color    : @gray-20;
+      --orbeon-tab-border-color                                : var(--orbeon-base-border-color);
+      --orbeon-search-free-input-read-only-background-color    : var(--orbeon-control-read-only-background-color);
       --orbeon-code-search-match-background-color              : rgba(255, 208, 0, 0.30);
       --orbeon-code-search-match-border-color                  : rgba(255, 208, 0, 0.65);
       --orbeon-code-search-match-current-background-color      : #f59e0b;
       --orbeon-code-search-match-current-color                 : #111;
       --orbeon-code-search-match-current-border-color          : #fbbf24;
-      --orbeon-revision-history-pane-head-background-color     : @gray-16;
-      --orbeon-revision-history-entry-background-color         : @gray-20;
+      --orbeon-revision-history-pane-head-background-color     : var(--orbeon-base-muted-background-color);
+      --orbeon-revision-history-entry-background-color         : var(--orbeon-base-strong-background-color);
       --orbeon-revision-history-entry-border-color             : @gray-27;
       --orbeon-blockquote-color                                : var(--orbeon-base-color);
       --orbeon-code-color                                      : var(--orbeon-base-color);
@@ -872,7 +874,7 @@
       --orbeon-info-alert-pointer-color                        : var(--orbeon-info-color);
       --orbeon-alert-color                                     : @gray-53;
       --orbeon-alert-background-color                          : @base-bg;
-      --orbeon-alert-border-color                              : @gray-27;
+      --orbeon-alert-border-color                              : var(--orbeon-base-border-color);
       --orbeon-alert-text-shadow-color                         : transparent;
       --orbeon-alert-error-color                               : hsl(@error-hue, 81%, 81%);
       --orbeon-alert-error-background-color                    : hsl(@error-hue, 26%, 20%);
@@ -888,9 +890,9 @@
       --orbeon-toast-close-filter                              : invert(1) grayscale(100%) brightness(200%);
       --orbeon-error-summary-title-color                       : @base-bg;
       --orbeon-error-summary-title-bottom-border-color         : transparent;
-      --orbeon-error-summary-item-background-color             : @base-bg;
+      --orbeon-error-summary-item-background-color             : var(--orbeon-form-background-color);
       --orbeon-error-summary-item-hover-background-color       : @gray-20;
-      --orbeon-error-summary-item-divider-color                : @gray-27;
+      --orbeon-error-summary-item-divider-color                : var(--orbeon-base-border-color);
       --orbeon-error-summary-alert-color                       : var(--orbeon-base-color);
       --orbeon-error-summary-number-color                      : var(--orbeon-hint-color);
       --orbeon-error-summary-error-header-background-color     : var(--orbeon-error-color);
@@ -908,6 +910,7 @@
       --orbeon-success-color                                   : #468847;
       --orbeon-invalid-label-color                             : var(--orbeon-label-color);
       --orbeon-invalid-control-border-color                    : var(--orbeon-error-color);
+      --orbeon-status-error-background-color                   : #b94a48;
       --orbeon-pill-background-lightness                       : 0.27;
       --orbeon-pill-background-chroma                          : 0.035;
       --orbeon-pill-border-lightness                           : 0.42;
@@ -915,20 +918,22 @@
       --orbeon-pill-color-lightness                            : 0.85;
       --orbeon-pill-color-chroma                               : 0.11;
       .pill-colors();
-      --orbeon-landing-card-border-color                       : @gray-27;
+      --orbeon-progress-background-color                       : #f7f7f7;
+      --orbeon-landing-card-border-color                       : var(--orbeon-base-border-color);
       --orbeon-landing-card-image-border                       : @gray-27;
       --orbeon-landing-card-header-color                       : @text-light;
-      --orbeon-landing-card-header-background-color            : @gray-20;
-      --orbeon-landing-card-hover-background-color             : @gray-20;
+      --orbeon-landing-card-header-background-color            : var(--orbeon-base-muted-background-color);
+      --orbeon-landing-card-footer-color                       : #6c757d;
+      --orbeon-landing-card-hover-background-color             : var(--orbeon-base-muted-background-color);
       --orbeon-landing-card-link-color                         : hsl(@base-blue, 93%, 62%);
       --orbeon-landing-card-link-hover-color                   : var(--orbeon-landing-card-link-color);
       --orbeon-dialog-background-color                         : @gray-20;
-      --orbeon-dialog-title-color                              : @text-light;
-      --orbeon-dialog-title-background-color                   : @gray-16;
-      --orbeon-version-color                                   : @gray-53;
+      --orbeon-dialog-title-color                              : var(--orbeon-base-strong-color);
+      --orbeon-dialog-title-background-color                   : var(--orbeon-base-muted-background-color);
+      --orbeon-version-color                                   : var(--orbeon-base-muted-color);
       --orbeon-on-premise-captcha-label-color                  : @gray-16;
-      --orbeon-stripe-color-1                                  : @gray-20;
-      --orbeon-stripe-color-2                                  : @base-bg;
+      --orbeon-stripe-color-1                                  : var(--orbeon-base-muted-background-color);
+      --orbeon-stripe-color-2                                  : var(--orbeon-form-background-color);
     }
   }
 
@@ -945,6 +950,13 @@
       --orbeon-form-background-color                           : white;
       --orbeon-base-border-color                               : #e3e3e3;
       --orbeon-base-font-family                                : @frPrintBaseFontFamily;
+      /* PDF files keep the screen font for these */
+      --orbeon-label-font-family                               : @frBaseFontFamily;
+      --orbeon-hint-font-family                                : @frBaseFontFamily;
+      --orbeon-control-font-family                             : @frBaseFontFamily;
+      --orbeon-button-font-family                              : @frBaseFontFamily;
+      --orbeon-help-font-family                                : @frBaseFontFamily;
+      --orbeon-section-title-font-family                       : @frBaseFontFamily;
       --orbeon-base-color                                      : black;
       --orbeon-control-read-only-background-color              : white;
       --orbeon-control-border-color                            : #ccc;
@@ -960,6 +972,7 @@
       --orbeon-navbar-heading-font-size                        : 1.85em;
       --orbeon-navbar-heading-color                            : black;
       --orbeon-navbar-title-color                              : black;
+      --orbeon-search-free-input-read-only-background-color    : #e8e8e8;
       --orbeon-alert-color                                     : black;
       --orbeon-alert-background-color                          : white;
       --orbeon-alert-border-color                              : #e3e3e3;

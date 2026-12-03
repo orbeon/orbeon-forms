@@ -155,8 +155,9 @@
             .orbeon .fr-config-filter-box .fr-config-filter-input &gt; input:focus,
             .orbeon .fr-config-filter-box .fr-config-filter-input &gt; input:focus-visible {
                 border-color: var(--orbeon-focus-border-color);
-                box-shadow: var(--orbeon-control-focus-ring);
-                outline: none;
+                outline: var(--orbeon-focus-outline);
+                outline-offset: var(--orbeon-focus-field-outline-offset);
+                box-shadow: var(--orbeon-focus-ring);
             }
             .orbeon .fr-config-filter-box .fr-config-filter-kbd {
                 position: absolute;
@@ -850,6 +851,10 @@
                 border-color: var(--orbeon-focus-border-color);
                 outline: none;
                 text-decoration: none;
+            }
+            .orbeon .fr-config-json-overlay &gt; .fr-config-json-buttons button:focus-visible {
+                outline: var(--orbeon-focus-outline);
+                outline-offset: 1px;
             }
             .orbeon .fr-config-json-overlay &gt; .fr-config-json-buttons button.fr-config-copy-success {
                 color: var(--orbeon-button-success-background-color);

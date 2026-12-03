@@ -133,8 +133,7 @@ body {
         color: var(--orbeon-control-color);
         &:focus {
             background-color: var(--orbeon-control-background-color);
-            border-color: var(--orbeon-focus-border-color);
-            box-shadow: var(--orbeon-control-focus-ring);
+            .focusFieldDecorations();
         }
     }
     .tox-listbox__select-chevron svg {
@@ -150,9 +149,7 @@ body {
             background-color: var(--orbeon-button-primary-highlight-background-color);
         }
         &::before {
-            box-shadow: var(--orbeon-button-focus-ring);
-            outline: var(--orbeon-button-focus-outline);
-            outline-offset: var(--orbeon-button-focus-outline-offset);
+            .focusDecorations();
         }
     }
     .tox-button--secondary {

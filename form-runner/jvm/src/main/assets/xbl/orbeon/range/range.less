@@ -114,7 +114,7 @@
             }
 
             input[type="range"].fr-range-input:focus-visible::-webkit-slider-thumb {
-                box-shadow: var(--orbeon-focus-ring);
+                .focusDecorations();
             }
 
             input[type="range"].fr-range-input:not(:disabled):active::-webkit-slider-thumb {
@@ -154,7 +154,7 @@
             }
 
             input[type="range"].fr-range-input:focus-visible::-moz-range-thumb {
-                box-shadow: var(--orbeon-focus-ring);
+                .focusDecorations();
             }
 
             input[type="range"].fr-range-input:not(:disabled):active::-moz-range-thumb {
@@ -243,8 +243,7 @@
                 }
 
                 &:focus-visible {
-                    outline   : 0;
-                    box-shadow: var(--orbeon-focus-ring);
+                    .focusDecorations();
                 }
 
                 &.xforms-hidden {

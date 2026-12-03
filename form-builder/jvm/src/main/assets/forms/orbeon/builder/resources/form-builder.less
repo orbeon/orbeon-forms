@@ -1576,7 +1576,10 @@ body.orbeon {
                         &:focus-visible {
                             background-color: var(--orbeon-fb-hover-background-color);
                             color: var(--orbeon-base-color);
-                            outline: none;
+                        }
+
+                        &:focus-visible {
+                            .focusOutline(1px);
                         }
                     }
 
@@ -1631,9 +1634,7 @@ body.orbeon {
                         }
 
                         &:focus {
-                            border-color: var(--orbeon-focus-border-color);
-                            box-shadow: var(--orbeon-focus-ring);
-                            outline: none;
+                            .focusFieldDecorations();
                         }
                     }
 
@@ -1656,7 +1657,10 @@ body.orbeon {
                         &:focus-visible {
                             background-color: var(--orbeon-fb-hover-background-color);
                             color: var(--orbeon-base-color);
-                            outline: none;
+                        }
+
+                        &:focus-visible {
+                            .focusOutline(1px);
                         }
                     }
                 }
@@ -2179,8 +2183,7 @@ body.orbeon {
                     }
 
                     &.xforms-repeat-selected-item-1 {
-                        border-color: var(--orbeon-focus-border-color);
-                        .focusDecorations();
+                        .focusFieldDecorations();
                     }
 
                     .fb-template-title {
@@ -2666,6 +2669,10 @@ body.orbeon {
                         border-color: var(--orbeon-focus-border-color);
                         outline: none;
                         text-decoration: none;
+                    }
+
+                    &:focus-visible {
+                        .focusOutline(1px);
                     }
 
                     &.fb-action-copy-success {
@@ -5146,8 +5153,7 @@ body.orbeon {
                     }
 
                     &:focus-visible {
-                        outline: none;
-                        box-shadow: var(--orbeon-focus-ring);
+                        .focusDecorations();
                     }
 
                     &[aria-pressed="true"] {
@@ -5192,8 +5198,7 @@ body.orbeon {
                     }
 
                     &:focus-visible {
-                        outline: none;
-                        box-shadow: var(--orbeon-focus-ring);
+                        .focusDecorations(var(--orbeon-focus-field-outline-offset));
                     }
                 }
 
@@ -5541,8 +5546,7 @@ body.orbeon {
                 transition: border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
                             box-shadow   var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
                 &:focus-within {
-                    border-color: var(--orbeon-focus-border-color);
-                    .focusDecorations();
+                    .focusFieldDecorations();
                 }
             }
         }
@@ -6481,7 +6485,10 @@ body.orbeon {
                 &:focus-visible {
                     background-color: var(--orbeon-dialog-background-color);
                     color: var(--orbeon-fb-active-color);
-                    outline: none;
+                }
+
+                &:focus-visible {
+                    .focusOutline(1px);
                 }
             }
 
@@ -6576,7 +6583,10 @@ body.orbeon {
             color: var(--orbeon-fb-active-color);
             background-color: var(--orbeon-fb-hover-background-color);
             transform: scale(1.06);
-            outline: none;
+        }
+
+        &:focus-visible {
+            .focusOutline();
         }
     }
 }

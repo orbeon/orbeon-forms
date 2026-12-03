@@ -42,6 +42,11 @@
     color: var(--orbeon-link-hover-color);
   }
 
+  a:focus-visible {
+    outline       : var(--orbeon-link-focus-outline);
+    outline-offset: var(--orbeon-focus-outline-offset);
+  }
+
   // ***** Navbar ******************************************************************************************************
 
   .navbar li a.btn-secondary.dropdown-toggle {
@@ -457,6 +462,7 @@
 
     .btn-link:hover,
     .btn-link:focus,
+    .btn-link:focus-visible,
     .dropdown-item:hover,
     .dropdown-item:focus-within,
     .dropdown-item:hover .btn-link,
@@ -465,6 +471,7 @@
       background-color: var(--orbeon-dropdown-menu-hover-background-color);
       text-decoration: none;
       outline: none;
+      box-shadow: none;
     }
 
     .dropdown-item.active, .dropdown-item:active {
@@ -538,10 +545,13 @@
       cursor: pointer;
     }
     .dropdown-menu > li > a:hover,
-    .dropdown-menu > li > a:focus {
+    .dropdown-menu > li > a:focus,
+    .dropdown-menu > li > a:focus-visible {
       color: var(--orbeon-dropdown-menu-hover-color);
       background-color: var(--orbeon-dropdown-menu-hover-background-color);
       text-decoration: none;
+      outline: none;
+      box-shadow: none;
     }
     .dropdown-menu > li.disabled > a,
     .dropdown-menu > li.disabled > a:hover,
@@ -689,10 +699,13 @@
     }
   }
 
-  // Focus on selects and file inputs (radio/checkbox handled inside the @media (prefers-contrast) block below, so
-  // high-contrast mode defers to the browser's native focus indicator)
-  select:focus,
+  // Focus on file inputs (select is handled by .focusHighlight() above; radio/checkbox handled inside the
+  // @media (prefers-contrast) block below, so high-contrast mode defers to the browser's native focus indicator)
   input[type="file"]:focus {
+    outline   : 0;
+    box-shadow: var(--orbeon-focus-ring);
+  }
+  input[type="file"]:focus-visible {
     .focusDecorations();
   }
 
@@ -935,11 +948,11 @@
         }
       }
       &:focus {
-        .focusDecorations();
+        outline   : 0;
+        box-shadow: var(--orbeon-focus-ring);
       }
       &:focus-visible {
-        outline   : 0;
-        box-shadow: var(--orbeon-checkable-focus-ring);
+        .focusDecorations();
       }
     }
 
@@ -994,13 +1007,12 @@
 
   // Orbeon's focus ring on all buttons, like Bootstrap 2
   .btn:focus {
-    box-shadow: var(--orbeon-button-focus-ring);
+    box-shadow: var(--orbeon-focus-ring);
   }
   .btn:focus-visible,
   .xforms-dialog .btn:focus,
   .xforms-message-dialog .btn:focus {
-    outline       : var(--orbeon-button-focus-outline);
-    outline-offset: var(--orbeon-button-focus-outline-offset);
+    .focusDecorations();
   }
 
   // Bootstrap 2's .btn-mini (row-menu carets); after .btn so it wins the same-specificity tie
@@ -1043,11 +1055,10 @@
   .btn-group > .dropdown-toggle {
     box-shadow: var(--orbeon-button-toggle-box-shadow);
     &:focus {
-      box-shadow: var(--orbeon-button-focus-ring); // the separator would otherwise mask the focus ring
+      box-shadow: var(--orbeon-focus-ring); // the separator would otherwise mask the focus ring
     }
     &:focus-visible {
-      outline       : var(--orbeon-button-focus-outline);
-      outline-offset: var(--orbeon-button-focus-outline-offset);
+      .focusDecorations();
     }
   }
   .btn-group:has(> .btn + .dropdown-toggle) {
@@ -1056,12 +1067,11 @@
       outline   : none;
     }
     &:has(> .btn:focus) {
-      box-shadow   : var(--orbeon-button-focus-ring);
+      box-shadow   : var(--orbeon-focus-ring);
       border-radius: var(--orbeon-button-border-radius);
     }
     &:has(> .btn:focus-visible) {
-      outline       : var(--orbeon-button-focus-outline);
-      outline-offset: var(--orbeon-button-focus-outline-offset);
+      .focusDecorations();
     }
   }
 

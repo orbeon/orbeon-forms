@@ -500,9 +500,7 @@
 
                     &:focus-visible,
                     &.fr-process-action-trigger-open {
-                        border-color: var(--orbeon-focus-border-color);
-                        outline: 2px solid color-mix(in oklab, var(--orbeon-focus-border-color) 35%, transparent);
-                        outline-offset: 0;
+                        .focusFieldDecorations();
                     }
                 }
 
@@ -871,6 +869,10 @@
                             border-color: var(--orbeon-focus-border-color);
                             outline: none;
                             text-decoration: none;
+                        }
+
+                        &:focus-visible {
+                            .focusOutline(1px);
                         }
 
                         &.fr-process-copy-success {

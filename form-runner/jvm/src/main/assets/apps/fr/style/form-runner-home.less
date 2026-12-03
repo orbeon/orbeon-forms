@@ -163,7 +163,7 @@
                     z-index: 4;
                     outline: 2px solid var(--orbeon-focus-border-color);
                     outline-offset: 1px;
-                    box-shadow: var(--orbeon-control-focus-ring);
+                    box-shadow: var(--orbeon-focus-ring);
                 }
             }
         }
@@ -788,7 +788,7 @@
                     }
 
                     &:focus-visible {
-                        box-shadow: var(--orbeon-focus-ring);
+                        .focusDecorations();
                     }
 
                     &.xforms-hidden {

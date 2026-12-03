@@ -47,8 +47,9 @@
                 }
 
                 &:focus-visible {
-                    outline: 0;
-                    box-shadow: var(--orbeon-focus-ring);
+                    position: relative;
+                    z-index: 2;
+                    .focusDecorations(1px);
                 }
 
                 &.fr-url-open-disabled {

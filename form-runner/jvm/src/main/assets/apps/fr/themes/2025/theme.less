@@ -67,8 +67,6 @@
     --orbeon-help-icon-hover-background-color : transparent;
     --orbeon-help-icon-active-background-color: transparent;
     --orbeon-help-icon-border-radius          : 50%;
-    --orbeon-help-icon-focus-outline          : 0;
-    --orbeon-help-icon-focus-ring             : var(--orbeon-focus-ring);
     --orbeon-help-icon-gap                    : 3px;
     --orbeon-section-help-icon-gap            : 5px;
     --orbeon-help-icon-order                  : 0;
@@ -146,10 +144,13 @@
     }
 
     /* Focus */
-    --orbeon-focus-border-color   : #3396ff; /* Blueish */
-    --orbeon-focus-highlight-color: rgba(0,123,255,.25);
-    --orbeon-focus-ring           : 0 0 0 3px var(--orbeon-focus-highlight-color); /* was 0.2rem (16px root), rounded */
-    --orbeon-control-focus-ring   : var(--orbeon-focus-ring);
+    --orbeon-focus-border-color        : #3396ff; /* Blueish */
+    --orbeon-focus-highlight-color     : rgba(0,123,255,.25);
+    --orbeon-focus-outline             : 0;
+    --orbeon-focus-outline-offset      : 0;
+    --orbeon-focus-field-outline-offset: 0;
+    --orbeon-focus-ring                : 0 0 0 3px var(--orbeon-focus-highlight-color); /* was 0.2rem (16px root), rounded */
+    --orbeon-link-focus-outline        : auto;
 
     /* Motion */
     --orbeon-transition-duration       : 0.15s;
@@ -162,7 +163,6 @@
     --orbeon-checkable-checked-border-color     : var(--orbeon-button-primary-background-color);
     --orbeon-checkable-disabled-background-color: var(--orbeon-checkable-background-color); /* unchecked and disabled */
     --orbeon-checkable-disabled-border-color    : var(--orbeon-checkable-border-color);     /* unchecked and disabled */
-    --orbeon-checkable-focus-ring               : var(--orbeon-focus-ring);
 
     /* Buttons */
     --orbeon-button-font-size                         : 1.00em; /* button and .btn */
@@ -179,9 +179,6 @@
     --orbeon-buttons-bar-margin-right                 : 0;
     --orbeon-buttons-bar-border-radius                : var(--orbeon-body-decorations-border-radius);
     --orbeon-buttons-bar-box-shadow                   : none;
-    --orbeon-button-focus-outline                     : 0;
-    --orbeon-button-focus-outline-offset              : 0;
-    --orbeon-button-focus-ring                        : var(--orbeon-focus-ring);
     --orbeon-button-font-family                       : @frBaseFontFamily;
     --orbeon-button-font-weight                       : normal;
     --orbeon-button-color                             : var(--orbeon-base-color);

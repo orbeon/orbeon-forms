@@ -172,8 +172,7 @@
         &:active { background-color: var(--orbeon-help-icon-active-background-color); }
 
         &:focus-visible {
-            outline: var(--orbeon-help-icon-focus-outline);
-            box-shadow: var(--orbeon-help-icon-focus-ring);
+            .focusDecorations();
         }
     }
 }
@@ -219,9 +218,19 @@
     box-shadow: none;
 }
 
-.focusDecorations() {
-    outline: 0;
-    box-shadow: var(--orbeon-control-focus-ring);
+.focusOutline(@offset: var(--orbeon-focus-outline-offset)) {
+    outline       : var(--orbeon-focus-outline);
+    outline-offset: @offset;
+}
+
+.focusDecorations(@offset: var(--orbeon-focus-outline-offset)) {
+    .focusOutline(@offset);
+    box-shadow: var(--orbeon-focus-ring);
+}
+
+.focusFieldDecorations() {
+    border-color: var(--orbeon-focus-border-color);
+    .focusDecorations(var(--orbeon-focus-field-outline-offset));
 }
 
 .checkableBox() {
@@ -276,8 +285,7 @@
                 box-shadow   var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
     &:focus {
-        border-color: var(--orbeon-focus-border-color);
-        .focusDecorations();
+        .focusFieldDecorations();
     }
 }
 
@@ -287,6 +295,11 @@
                 box-shadow   var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
     &:focus {
+        outline   : 0;
+        box-shadow: var(--orbeon-focus-ring);
+    }
+
+    &:focus-visible {
         .focusDecorations();
     }
 }
@@ -444,6 +457,11 @@
     &:focus-visible:not(:disabled) {
         color  : inherit;
         opacity: 1;
+    }
+
+    &:focus-visible:not(:disabled) {
+        border-radius: 3px;
+        .focusOutline(1px);
     }
 }
 
@@ -636,6 +654,10 @@
                 color: var(--orbeon-base-color);
                 background-color: color-mix(in oklab, var(--orbeon-base-color) 8%, transparent);
             }
+
+            &:focus-visible {
+                .focusOutline(1px);
+            }
         }
     }
 
@@ -666,6 +688,10 @@
             &:hover {
                 color: var(--orbeon-base-color);
                 border-color: var(--orbeon-focus-border-color);
+            }
+
+            &:focus-visible {
+                .focusOutline();
             }
 
             &.fr-process-picker-pill-active {

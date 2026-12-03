@@ -112,8 +112,6 @@
     --orbeon-help-icon-hover-background-color : transparent;
     --orbeon-help-icon-active-background-color: transparent;
     --orbeon-help-icon-border-radius          : 50%;
-    --orbeon-help-icon-focus-outline          : 0;
-    --orbeon-help-icon-focus-ring             : var(--orbeon-focus-ring);
     --orbeon-help-icon-gap                    : 3px;
     --orbeon-section-help-icon-gap            : 5px;
     --orbeon-help-icon-order                  : 1;
@@ -191,10 +189,13 @@
     }
 
     /* Focus */
-    --orbeon-focus-border-color   : @accent;
-    --orbeon-focus-highlight-color: fade(@accent, 25%);
-    --orbeon-focus-ring           : 0 0 0 3px var(--orbeon-focus-highlight-color);
-    --orbeon-control-focus-ring   : var(--orbeon-focus-ring);
+    --orbeon-focus-border-color        : @accent;
+    --orbeon-focus-highlight-color     : fade(@accent, 25%);
+    --orbeon-focus-outline             : 2px solid var(--orbeon-focus-border-color);
+    --orbeon-focus-outline-offset      : 2px;
+    --orbeon-focus-field-outline-offset: -1px;
+    --orbeon-focus-ring                : 0 0 0 0 transparent;
+    --orbeon-link-focus-outline        : var(--orbeon-focus-outline);
 
     /* Motion */
     --orbeon-transition-duration       : 0.15s;
@@ -207,7 +208,6 @@
     --orbeon-checkable-checked-border-color     : var(--orbeon-button-primary-background-color);
     --orbeon-checkable-disabled-background-color: var(--orbeon-checkable-background-color); /* unchecked and disabled */
     --orbeon-checkable-disabled-border-color    : var(--orbeon-checkable-border-color);     /* unchecked and disabled */
-    --orbeon-checkable-focus-ring               : var(--orbeon-focus-ring);
 
     /* Buttons */
     --orbeon-button-font-size                         : @text-base;
@@ -224,9 +224,6 @@
     --orbeon-buttons-bar-margin-right                 : calc(50% - 50vw);
     --orbeon-buttons-bar-border-radius                : 0;
     --orbeon-buttons-bar-box-shadow                   : 0 -4px 16px rgba(0, 0, 0, 0.12);
-    --orbeon-button-focus-outline                     : 2px solid var(--orbeon-focus-border-color);
-    --orbeon-button-focus-outline-offset              : 2px;
-    --orbeon-button-focus-ring                        : none;
     --orbeon-button-font-family                       : var(--orbeon-base-font-family);
     --orbeon-button-font-weight                       : normal;
     --orbeon-button-color                             : var(--orbeon-base-color);
@@ -799,7 +796,9 @@
       --orbeon-wpaint-tool-hover-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 8%, @dark-38);
       --orbeon-checkable-background-color                      : @dark-21;
       --orbeon-checkable-disabled-background-color             : @dark-32;
-      --orbeon-button-focus-outline                            : 2px solid color-mix(in oklab, var(--orbeon-accent-color) 70%, white);
+      --orbeon-focus-border-color                              : color-mix(in oklab, var(--orbeon-accent-color) 70%, white);
+      --orbeon-focus-outline                                   : 2px solid var(--orbeon-focus-border-color);
+      --orbeon-link-focus-outline                              : var(--orbeon-focus-outline);
       --orbeon-button-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 10%, @dark-38);
       --orbeon-button-highlight-background-color               : color-mix(in oklab, var(--orbeon-accent-color) 10%, @dark-44);
       --orbeon-buttons-bar-box-shadow                          : 0 -4px 16px rgba(0, 0, 0, 0.4);

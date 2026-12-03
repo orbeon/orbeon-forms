@@ -10,6 +10,8 @@
 //
 // The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
 .orbeon {
 
     .xbl-fr-remote-servers-editor {
@@ -418,6 +420,10 @@
                             border-color: var(--orbeon-focus-border-color);
                             outline: none;
                             text-decoration: none;
+                        }
+
+                        &:focus-visible {
+                            .focusOutline(1px);
                         }
 
                         &.fr-rse-copy-success {

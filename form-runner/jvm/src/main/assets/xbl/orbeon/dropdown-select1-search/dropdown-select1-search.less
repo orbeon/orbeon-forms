@@ -86,9 +86,7 @@
 
             &:focus-visible,
             &.fr-select1-picker-trigger-open {
-                border-color: var(--orbeon-focus-border-color);
-                .focusDecorations();
-                outline: none;
+                .focusFieldDecorations();
             }
 
             &:disabled {
@@ -236,7 +234,7 @@
             &.select2-container--open .select2-selection--multiple {
                 border       : var(--orbeon-control-border-width) var(--orbeon-control-border-style) var(--orbeon-focus-border-color);
                 border-radius: var(--orbeon-control-border-radius);
-                .focusDecorations();
+                .focusFieldDecorations();
             }
 
             &.select2-container--disabled .select2-selection--multiple {

@@ -10,6 +10,8 @@
 //
 // The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
 .orbeon {
 
     .xbl-fr-markdown {
@@ -91,8 +93,7 @@
             }
 
             &:focus-visible {
-                outline: none;
-                box-shadow: var(--orbeon-control-focus-ring);
+                .focusDecorations();
             }
         }
 

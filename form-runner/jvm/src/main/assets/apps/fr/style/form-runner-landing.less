@@ -215,8 +215,7 @@
 
             &:has(.fr-landing-filter-input:focus),
             &:has(.fr-landing-filter-input:focus-visible) {
-                border-color: var(--orbeon-focus-border-color);
-                box-shadow: var(--orbeon-control-focus-ring);
+                .focusFieldDecorations();
             }
 
             @media (forced-colors: active) {
@@ -416,8 +415,7 @@
                     &:focus-visible {
                         color: var(--orbeon-base-color);
                         border-color: var(--orbeon-focus-border-color);
-                        box-shadow: var(--orbeon-control-focus-ring);
-                        outline: none;
+                        .focusDecorations();
                     }
 
                     @media (forced-colors: active) {
@@ -471,9 +469,7 @@
 
                 &:focus-visible {
                     color: var(--orbeon-button-primary-color);
-                    box-shadow: var(--orbeon-button-focus-ring);
-                    outline: var(--orbeon-button-focus-outline);
-                    outline-offset: var(--orbeon-button-focus-outline-offset);
+                    .focusDecorations();
                 }
 
                 @media (forced-colors: active) {
@@ -1153,9 +1149,7 @@
 
                 &:focus-visible {
                     color: var(--orbeon-button-color);
-                    box-shadow: var(--orbeon-button-focus-ring);
-                    outline: var(--orbeon-button-focus-outline);
-                    outline-offset: var(--orbeon-button-focus-outline-offset);
+                    .focusDecorations();
                 }
 
                 @media (forced-colors: active) {

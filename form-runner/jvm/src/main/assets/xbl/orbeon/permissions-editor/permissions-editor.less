@@ -10,6 +10,8 @@
 //
 // The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
 .orbeon {
 
     .fr-permissions-editor {
@@ -242,6 +244,10 @@
                             border-color: var(--orbeon-focus-border-color);
                             outline: none;
                             text-decoration: none;
+                        }
+
+                        &:focus-visible {
+                            .focusOutline(1px);
                         }
 
                         &.fr-permissions-copy-success {

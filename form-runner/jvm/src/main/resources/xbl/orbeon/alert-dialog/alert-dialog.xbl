@@ -56,7 +56,7 @@
                     <xxf:show dialog="dialog"/>
                 </xf:action>
             </xbl:handler>
-            <xbl:handler event="fr-hide" phase="target">
+            <xbl:handler event="fr-hide xxforms-dialog-close" phase="target">
                 <xf:delete ref="instance()/dialogs/dialog[1]"/>
                 <xf:action if="not(exists(instance()/dialogs/dialog))">
                     <xxf:hide dialog="dialog"/>
@@ -71,6 +71,16 @@
                     </_>
                 </xf:instance>
                 <xf:bind ref="dialogs/dialog/message-is-html" type="xs:boolean"/>
+                <xf:action
+                    event="xxforms-dialog-close"
+                    observer="dialog"
+                    phase="target"
+                    if="exists(instance()/dialogs/dialog)">
+                    <xf:delete ref="instance()/dialogs/dialog[1]"/>
+                    <xf:action if="exists(instance()/dialogs/dialog)">
+                        <xxf:show dialog="dialog"/>
+                    </xf:action>
+                </xf:action>
             </xf:model>
         </xbl:implementation>
         <xbl:template xxbl:transform="oxf:unsafe-xslt">

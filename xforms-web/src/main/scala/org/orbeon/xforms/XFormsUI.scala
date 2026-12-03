@@ -1200,6 +1200,9 @@ object XFormsUI {
     // Users closed the dialog (Esc): the browser dispatches the `cancel` event, we inform the server
     // Declared as `val` to ensure function identity, for the `removeEventListener` to work
     val dialogCancelListener: js.Function1[dom.Event, Unit] = (event: dom.Event) => {
+      // Keep the dialog open until the server responds with `hideDialog` (or keeps it open if re-shown)
+      event.preventDefault()
+
       val dialogElem = event.target.asInstanceOf[html.Element]
 
       // So any `blur` on a control inside the dialog comes before the dialog close event

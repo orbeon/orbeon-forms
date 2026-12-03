@@ -266,6 +266,10 @@
                     color: var(--orbeon-hint-color);
                     text-decoration: none;
 
+                    .fa {
+                        color: inherit;
+                    }
+
                     &:hover,
                     &:focus-visible {
                         color: var(--orbeon-base-color);
@@ -299,33 +303,24 @@
 
             &:has(.fb-itemset-row-state[data-is-group="true"]) {
                 .fb-itemset-group-toggle {
-                    inset-inline-start: 7px;
+                    inset-inline-start: 10px;
                     inset-inline-end: auto;
                     opacity: 1;
-
-                    button,
-                    .btn-link {
-                        width: 26px;
-                        height: 26px;
-                        min-width: 26px;
-                        min-height: 26px;
-                        color: var(--orbeon-accent-color);
-                        background-color: color-mix(in oklab, var(--orbeon-accent-color) 14%, transparent);
-                    }
                 }
 
                 &:has(.fb-itemset-group-toggle:not(.xforms-disabled)) {
-                    .fb-itemset-label-input {
-                        margin-inline-start: 34px;
-
-                        input.xforms-input-input {
-                            padding-inline-end: 8px;
-                        }
+                    .fb-itemset-label-input input.xforms-input-input {
+                        padding-inline-start: 34px;
+                        padding-inline-end: 10px;
                     }
                 }
 
                 .fb-itemset-label-input input.xforms-input-input {
                     font-weight: 600;
+
+                    &::placeholder {
+                        font-weight: 400;
+                    }
                 }
             }
         }

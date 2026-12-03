@@ -237,12 +237,15 @@ private class Select1SearchCompanion(containerElem: html.Element) extends XBLCom
   private def isPhoneControl   : Boolean = containerElem.closestOpt(".xbl-fr-phone").isDefined
 
   private def findPlaceholderOptionId(select: html.Select): String =
-    Option(select.options)
-      .filter(_.length > 0)
-      .map(_(0))
-      .filter(_.text.isEmpty)
-      .map(_.value)
-      .getOrElse("0")
+    if (isMultiple)
+      ""
+    else
+      Option(select.options)
+        .filter(_.length > 0)
+        .map(_(0))
+        .filter(_.text.isEmpty)
+        .map(_.value)
+        .getOrElse("0")
 
   private def customMatcher(
     isCountry     : Boolean,
@@ -606,7 +609,7 @@ private class Select1SearchCompanion(containerElem: html.Element) extends XBLCom
 
   private def updatePlaceholder(): Unit = {
     val newPlaceholder = queryElementWithData.getAttribute(DataPlaceholder)
-    val placeholderId  = Option(querySelect).map(findPlaceholderOptionId).getOrElse("0")
+    val placeholderId  = if (isMultiple) "" else Option(querySelect).map(findPlaceholderOptionId).getOrElse("0")
 
     // Update the optionsWithoutTagsOpt with the new placeholder
     optionsOpt = optionsOpt.map { options =>

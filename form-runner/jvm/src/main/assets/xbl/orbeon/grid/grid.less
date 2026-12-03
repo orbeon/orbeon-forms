@@ -1074,6 +1074,12 @@
                 }
             }
 
+            // Hide the empty header row of repeated grids with multiple rows. Keep this rule after .grid-not-css() and its
+            // density variants, which show that row.
+            .xbl-fr-grid .fr-grid.fr-repeat-multiple-rows .fr-grid-head {
+                display: none;
+            }
+
             // Bootstrap adds `content: " (" attr(href) ")"` and `content: " (" attr(title) ")"`
             a[href]:after, abbr[title]:after {
                 // #7621: use "none" and not an empty string here in order not to trigger the bug in openhtmltopdf

@@ -2060,6 +2060,11 @@ object FormDefinitionValidator {
 
   private val AllowedPersistedFbAttributes: Set[String] = Set("initial-iterations")
 
+  private val AllowedSectionIdSuffixes: Set[String] = Set("section", "control")
+  private val AllowedGridIdSuffixes   : Set[String] = Set("grid", "repeat", "control")
+  private val AllowedControlIdSuffixes: Set[String] = Set("control")
+  private val AllowedBindIdSuffixes   : Set[String] = Set("bind")
+
   private val StrictCheckedNamespaces: Set[String] = Set(XH, XF, FR, FB, XXF)
 
   def validateFormStructure(
@@ -2572,7 +2577,24 @@ object FormDefinitionValidator {
       }
     }
 
-    // 6. Duplicate IDs, duplicate control/bind names, and invalid NCNames
+    // 6. Duplicate IDs, allowed ID suffixes, duplicate control/bind names, and invalid NCNames
+    def isDialogElem(elem: NodeInfo): Boolean =
+      AllowedDialogNames.contains(elem.namespaceURI -> elem.localname)
+
+    def isInsideDialog(elem: NodeInfo): Boolean =
+      elem.ancestor(*).exists(isDialogElem)
+
+    def isDirectGridCellChild(elem: NodeInfo): Boolean =
+      elem.parentOption.exists { p =>
+        (p.namespaceURI == FR && p.localname == "c") ||
+        (p.namespaceURI == XH && p.localname == "td")
+      }
+
+    def hasAllowedIdSuffix(id: String, allowedSuffixes: Set[String]): Boolean = {
+      val idx = id.lastIndexOf('-')
+      idx > 0 && allowedSuffixes.contains(id.substring(idx + 1))
+    }
+
     val seenIds = scala.collection.mutable.Set[String]()
     for {
       idRoot <- ctx.modelElemOpt.toList ++ xhtmlBodyElemOpt.toList
@@ -2590,29 +2612,70 @@ object FormDefinitionValidator {
 
     val seenControlNames = scala.collection.mutable.Set[String]()
     for {
-      viewBody    <- strictFrBodyElemOpt.toList
-      elem        <- viewBody descendant *
+      viewBody <- strictFrBodyElemOpt.toList
+      elem     <- viewBody descendant *
       if ! FormRunner.isSectionTemplateContent(elem)
-      controlName <- elem.idOpt.flatMap(frc.controlNameFromIdOpt)
     } locally {
-      if (! SaxonUtils.isValidNCName(controlName))
-        errors += StructuralValidationError(
-          message     = s"Control name \"$controlName\" is not a valid XML NCName.",
-          code        = "invalid-control-name",
-          controlName = Some(controlName)
-        )
-      else if (controlName.endsWith(frc.DefaultIterationSuffix))
-        errors += StructuralValidationError(
-          message     = s"Control name \"$controlName\" must not end with \"${frc.DefaultIterationSuffix}\".",
-          code        = "invalid-control-name",
-          controlName = Some(controlName)
-        )
-      else if (! seenControlNames.add(controlName))
-        errors += StructuralValidationError(
-          message     = s"Duplicate control name \"$controlName\" in form body.",
-          code        = "duplicate-control-name",
-          controlName = Some(controlName)
-        )
+      if (! isInsideDialog(elem)) {
+        if (FormRunner.IsSection(elem)) {
+          elem.idOpt.map(_.trimAllToEmpty) match {
+            case None | Some("") =>
+              errors += StructuralValidationError(
+                message = "Section <fr:section> is missing an id attribute.",
+                code    = "invalid-control-id"
+              )
+            case Some(idVal) if ! hasAllowedIdSuffix(idVal, AllowedSectionIdSuffixes) =>
+              errors += StructuralValidationError(
+                message = s"Section id \"$idVal\" must end with \"-section\" (or \"-control\").",
+                code    = "invalid-control-id"
+              )
+            case _ =>
+          }
+        } else if (FormRunner.IsGrid(elem)) {
+          for (idVal <- elem.idOpt.map(_.trimAllToEmpty) if ! hasAllowedIdSuffix(idVal, AllowedGridIdSuffixes))
+            errors += StructuralValidationError(
+              message = s"Grid id \"$idVal\" must end with \"-grid\" (or \"-repeat\", \"-control\").",
+              code    = "invalid-control-id"
+            )
+        } else if (isDirectGridCellChild(elem)) {
+          val isSeparateLhha =
+            elem.namespaceURI == XF && SeparateLhhaLocalNames.contains(elem.localname) && elem.hasAtt("for")
+          if (isSeparateLhha) {
+            for (idVal <- elem.idOpt.map(_.trimAllToEmpty) if ! hasAllowedIdSuffix(idVal, Set(elem.localname)))
+              errors += StructuralValidationError(
+                message = s"Separate ${elem.localname} id \"$idVal\" must end with \"-${elem.localname}\".",
+                code    = "invalid-control-id"
+              )
+          } else {
+            for (idVal <- elem.idOpt.map(_.trimAllToEmpty) if ! hasAllowedIdSuffix(idVal, AllowedControlIdSuffixes))
+              errors += StructuralValidationError(
+                message = s"Control id \"$idVal\" must end with \"-control\".",
+                code    = "invalid-control-id"
+              )
+          }
+        }
+      }
+
+      for (controlName <- elem.idOpt.flatMap(frc.controlNameFromIdOpt)) {
+        if (! SaxonUtils.isValidNCName(controlName))
+          errors += StructuralValidationError(
+            message     = s"Control name \"$controlName\" is not a valid XML NCName.",
+            code        = "invalid-control-name",
+            controlName = Some(controlName)
+          )
+        else if (controlName.endsWith(frc.DefaultIterationSuffix))
+          errors += StructuralValidationError(
+            message     = s"Control name \"$controlName\" must not end with \"${frc.DefaultIterationSuffix}\".",
+            code        = "invalid-control-name",
+            controlName = Some(controlName)
+          )
+        else if (! seenControlNames.add(controlName))
+          errors += StructuralValidationError(
+            message     = s"Duplicate control name \"$controlName\" in form body.",
+            code        = "duplicate-control-name",
+            controlName = Some(controlName)
+          )
+      }
     }
 
     val seenBindNames = scala.collection.mutable.Set[String]()
@@ -2620,6 +2683,12 @@ object FormDefinitionValidator {
       topLevelBind <- ctx.topLevelBindElemOpt.toList
       bindElem     <- topLevelBind descendant XFBindTest
     } locally {
+      for (idVal <- bindElem.idOpt.map(_.trimAllToEmpty) if ! hasAllowedIdSuffix(idVal, AllowedBindIdSuffixes))
+        errors += StructuralValidationError(
+          message = s"Bind id \"$idVal\" must end with \"-bind\".",
+          code    = "invalid-control-id"
+        )
+
       val bindIdNameOpt   = bindElem.idOpt.flatMap(frc.controlNameFromIdOpt)
       val bindNameAttrOpt = bindElem.attValueOpt("name").flatMap(_.trimAllToOpt)
       val bindRefAttrOpt  = bindElem.attValueOpt("ref").orElse(bindElem.attValueOpt("nodeset")).flatMap(_.trimAllToOpt)
@@ -2691,18 +2760,6 @@ object FormDefinitionValidator {
       val bNameOpt = bind.attValueOpt("name").flatMap(_.trimAllToOpt).orElse(frc.controlNameFromIdOpt(bind.id))
       bNameOpt.exists(n => templateIterationRootByName.contains(n) || n.endsWith(frc.DefaultIterationSuffix))
     }
-
-    def isDialogElem(elem: NodeInfo): Boolean =
-      AllowedDialogNames.contains(elem.namespaceURI -> elem.localname)
-
-    def isInsideDialog(elem: NodeInfo): Boolean =
-      elem.ancestor(*).exists(isDialogElem)
-
-    def isDirectGridCellChild(elem: NodeInfo): Boolean =
-      elem.parentOption.exists { p =>
-        (p.namespaceURI == FR && p.localname == "c") ||
-        (p.namespaceURI == XH && p.localname == "td")
-      }
 
     for {
       viewBody <- strictFrBodyElemOpt.toList

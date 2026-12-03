@@ -2436,5 +2436,129 @@ class FormDefinitionValidatorTest
       assert(extEditSourceXml.attValue("error-count") == "0")
       assert(extEditSourceXml.attValue("warning-count") == "2")
     }
+
+    it("must validate allowed ID suffixes on sections, grids, controls, separate labels, and binds") {
+      val badSuffixForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <contact-information>
+                    <a/>
+                  </contact-information>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="contact-information-bind" name="contact-information" ref="contact-information">
+                  <xf:bind id="a-bnd" name="a" ref="a"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <contact-information><label>Contact</label></contact-information>
+                    <a><label>A</label></a>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="contact-information-sectionx" bind="contact-information-bind">
+                  <xf:label ref="$form-resources/contact-information/label"/>
+                  <fr:grid id="grid-1-gridx">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:label id="a-lbl" for="a-ctrl" ref="$form-resources/a/label"/>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:input id="a-ctrl" bind="a-bnd"/>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+                <fr:section>
+                  <xf:label ref="$form-resources/contact-information/label"/>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val badIssues = validateFormStructure(badSuffixForm).filter(_.code == "invalid-control-id")
+      assert(badIssues.size == 6)
+      assert(badIssues.forall(_.blocking))
+      assert(badIssues.exists(_.message.contains("contact-information-sectionx")))
+      assert(badIssues.exists(_.message.contains("grid-1-gridx")))
+      assert(badIssues.exists(_.message.contains("a-lbl")))
+      assert(badIssues.exists(_.message.contains("a-ctrl")))
+      assert(badIssues.exists(_.message.contains("a-bnd")))
+      assert(badIssues.exists(_.message.contains("missing an id attribute")))
+
+      // Historical valid suffixes (-control on section/grid, -repeat on grid) must be accepted
+      val legacySuffixForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <contact-information>
+                    <a/>
+                  </contact-information>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="contact-information-bind" name="contact-information" ref="contact-information">
+                  <xf:bind id="a-bind" name="a" ref="a"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <contact-information><label>Contact</label></contact-information>
+                    <a><label>A</label></a>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="contact-information-control" bind="contact-information-bind">
+                  <xf:label ref="$form-resources/contact-information/label"/>
+                  <fr:grid id="grid-1-control">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:label id="a-label" for="a-control" ref="$form-resources/a/label"/>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:input id="a-control" bind="a-bind"/>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      assert((validateFormStructure(legacySuffixForm) ++ validateFormDefinition(legacySuffixForm)).isEmpty)
+    }
   }
 }

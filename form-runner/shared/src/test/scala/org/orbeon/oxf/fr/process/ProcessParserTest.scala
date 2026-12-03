@@ -3,6 +3,8 @@ package org.orbeon.oxf.fr.process
 import org.orbeon.oxf.fr.process.ProcessParser.*
 import org.scalatest.funspec.AnyFunSpec
 
+import scala.util.Try
+
 
 class ProcessParserTest extends AnyFunSpec {
 
@@ -67,5 +69,31 @@ class ProcessParserTest extends AnyFunSpec {
         val r = ProcessParser.parse(process)
         assert(expected == r)
       }
+
+    it("must reject reserved keywords as action names") {
+      for (invalid <- List("if", "then", "else", "recover", """if("true()")""", "save then then"))
+        assert(Try(ProcessParser.parse(invalid)).isFailure)
+    }
+
+    it("must allow action names starting with keywords and keyword parameter names") {
+      assert(
+        ProcessParser.parse("if-valid then then-save recover recover-data then elsewhere") ==
+          GroupNode(
+            ActionNode("if-valid", Map()),
+            List(
+              (Combinator.Then,    ActionNode("then-save",    Map())),
+              (Combinator.Recover, ActionNode("recover-data", Map())),
+              (Combinator.Then,    ActionNode("elsewhere",    Map()))
+            )
+          )
+      )
+      assert(
+        ProcessParser.parse("""xf:dispatch(name = "my-event", if = "true")""") ==
+          GroupNode(
+            ActionNode("xf:dispatch", Map(Some("name") -> "my-event", Some("if") -> "true")),
+            Nil
+          )
+      )
+    }
   }
 }

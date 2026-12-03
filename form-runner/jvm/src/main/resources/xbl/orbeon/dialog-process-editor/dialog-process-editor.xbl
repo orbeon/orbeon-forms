@@ -240,6 +240,7 @@
                             <alerts>
                                 <required>Value is required</required>
                                 <action-required>An action is required</action-required>
+                                <step-required>At least one step is required</step-required>
                                 <invalid-xpath>Incorrect XPath expression</invalid-xpath>
                                 <invalid-avt>Incorrect XPath value template</invalid-avt>
                                 <invalid-boolean>Must be "true", "false", or an AVT expression</invalid-boolean>
@@ -313,6 +314,7 @@
                             <alerts>
                                 <required>Une valeur est requise</required>
                                 <action-required>Une action est requise</action-required>
+                                <step-required>Au moins une étape est requise</step-required>
                                 <invalid-xpath>Expression XPath incorrecte</invalid-xpath>
                                 <invalid-avt>Modèle de valeur XPath incorrect</invalid-avt>
                                 <invalid-boolean>Doit être « true », « false » ou une expression AVT</invalid-boolean>
@@ -386,6 +388,7 @@
                             <alerts>
                                 <required>Wert ist erforderlich</required>
                                 <action-required>Eine Aktion ist erforderlich</action-required>
+                                <step-required>Mindestens ein Schritt ist erforderlich</step-required>
                                 <invalid-xpath>Ungültiger XPath-Ausdruck</invalid-xpath>
                                 <invalid-avt>Ungültige XPath-Wertvorlage</invalid-avt>
                                 <invalid-boolean>Muss „true“, „false“ oder ein AVT-Ausdruck sein</invalid-boolean>
@@ -459,6 +462,7 @@
                             <alerts>
                                 <required>El valor es obligatorio</required>
                                 <action-required>Se requiere una acción</action-required>
+                                <step-required>Se requiere al menos un paso</step-required>
                                 <invalid-xpath>Expresión XPath incorrecta</invalid-xpath>
                                 <invalid-avt>Plantilla de valor XPath incorrecta</invalid-avt>
                                 <invalid-boolean>Debe ser "true", "false" o una expresión AVT</invalid-boolean>
@@ -532,6 +536,7 @@
                             <alerts>
                                 <required>Valore obbligatorio</required>
                                 <action-required>È richiesta un'azione</action-required>
+                                <step-required>È richiesto almeno un passaggio</step-required>
                                 <invalid-xpath>Espressione XPath non corretta</invalid-xpath>
                                 <invalid-avt>Modello di valore XPath non corretto</invalid-avt>
                                 <invalid-boolean>Deve essere "true", "false" o un'espressione AVT</invalid-boolean>
@@ -605,6 +610,7 @@
                             <alerts>
                                 <required>O valor é obrigatório</required>
                                 <action-required>É necessária uma ação</action-required>
+                                <step-required>É necessária pelo menos uma etapa</step-required>
                                 <invalid-xpath>Expressão XPath incorreta</invalid-xpath>
                                 <invalid-avt>Modelo de valor XPath incorreto</invalid-avt>
                                 <invalid-boolean>Deve ser "true", "false" ou uma expressão AVT</invalid-boolean>
@@ -678,6 +684,7 @@
                             <alerts>
                                 <required>Värde krävs</required>
                                 <action-required>En åtgärd krävs</action-required>
+                                <step-required>Minst ett steg krävs</step-required>
                                 <invalid-xpath>Felaktigt XPath-uttryck</invalid-xpath>
                                 <invalid-avt>Felaktig XPath-värdemall</invalid-avt>
                                 <invalid-boolean>Måste vara "true", "false" eller ett AVT-uttryck</invalid-boolean>
@@ -751,6 +758,7 @@
                             <alerts>
                                 <required>Arvo vaaditaan</required>
                                 <action-required>Toiminto vaaditaan</action-required>
+                                <step-required>Vähintään yksi vaihe vaaditaan</step-required>
                                 <invalid-xpath>Virheellinen XPath-lauseke</invalid-xpath>
                                 <invalid-avt>Virheellinen XPath-arvomalli</invalid-avt>
                                 <invalid-boolean>On oltava "true", "false" tai AVT-lauseke</invalid-boolean>
@@ -824,6 +832,7 @@
                             <alerts>
                                 <required>Waarde is vereist</required>
                                 <action-required>Een actie is vereist</action-required>
+                                <step-required>Ten minste één stap is vereist</step-required>
                                 <invalid-xpath>Onjuiste XPath-expressie</invalid-xpath>
                                 <invalid-avt>Onjuiste XPath-waardesjabloon</invalid-avt>
                                 <invalid-boolean>Moet "true", "false" of een AVT-expressie zijn</invalid-boolean>
@@ -897,6 +906,7 @@
                             <alerts>
                                 <required>Verdi er påkrevd</required>
                                 <action-required>En handling er påkrevd</action-required>
+                                <step-required>Minst ett trinn er påkrevd</step-required>
                                 <invalid-xpath>Feil XPath-uttrykk</invalid-xpath>
                                 <invalid-avt>Feil XPath-verdimal</invalid-avt>
                                 <invalid-boolean>Må være "true", "false" eller et AVT-uttrykk</invalid-boolean>
@@ -970,6 +980,7 @@
                             <alerts>
                                 <required>Wartość jest wymagana</required>
                                 <action-required>Wymagana jest akcja</action-required>
+                                <step-required>Wymagany jest co najmniej jeden krok</step-required>
                                 <invalid-xpath>Nieprawidłowe wyrażenie XPath</invalid-xpath>
                                 <invalid-avt>Nieprawidłowy szablon wartości XPath</invalid-avt>
                                 <invalid-boolean>Musi być "true", "false" lub wyrażeniem AVT</invalid-boolean>
@@ -1043,6 +1054,7 @@
                             <alerts>
                                 <required>Значение обязательно</required>
                                 <action-required>Требуется указать действие</action-required>
+                                <step-required>Требуется хотя бы один шаг</step-required>
                                 <invalid-xpath>Некорректное выражение XPath</invalid-xpath>
                                 <invalid-avt>Некорректный шаблон значения XPath</invalid-avt>
                                 <invalid-boolean>Должно быть "true", "false" или выражением AVT</invalid-boolean>
@@ -1116,6 +1128,7 @@
                             <alerts>
                                 <required>値は必須です</required>
                                 <action-required>アクションは必須です</action-required>
+                                <step-required>少なくとも1つのステップが必要です</step-required>
                                 <invalid-xpath>XPath 式が正しくありません</invalid-xpath>
                                 <invalid-avt>XPath値テンプレートが正しくありません</invalid-avt>
                                 <invalid-boolean>"true"、"false"、または AVT 式である必要があります</invalid-boolean>
@@ -1189,6 +1202,7 @@
                             <alerts>
                                 <required>القيمة مطلوبة</required>
                                 <action-required>مطلوب تحديد إجراء</action-required>
+                                <step-required>مطلوب خطوة واحدة على الأقل</step-required>
                                 <invalid-xpath>تعبير XPath غير صحيح</invalid-xpath>
                                 <invalid-avt>قالب قيمة XPath غير صحيح</invalid-avt>
                                 <invalid-boolean>يجب أن يكون "true" أو "false" أو تعبير AVT</invalid-boolean>
@@ -1243,6 +1257,15 @@
                     <xf:bind
                         ref="step"
                         relevant="not(../@_view-mode = 'text')"/>
+                    <xf:bind
+                        ref=".//step[@type = 'group']"
+                        constraint="exists(step)"/>
+                    <xf:bind
+                        ref=".//step[@type = 'condition']/then"
+                        constraint="exists(step)"/>
+                    <xf:bind
+                        ref=".//step[@type = 'condition']/else"
+                        constraint="exists(step)"/>
                     <xf:bind
                         ref=".//step[@type = 'condition']/@condition"
                         type="xxf:XPath2"
@@ -1358,14 +1381,19 @@
                                         class="fr-process-mode-tab {'fr-process-mode-active'[$view-mode = 'text']}">
                                         <xf:label><xf:output value="$r/code-editor"/></xf:label>
                                         <xf:action event="DOMActivate" if="$view-mode != 'text'">
-                                            <xf:var name="proc" value="."/>
-                                            <xf:setvalue ref="_text" value="peu:xmlToIndentedProcessString($proc)"/>
-                                            <xf:setvalue ref="@_view-mode" value="'text'"/>
-                                            <xf:rebuild/>
-                                            <xf:recalculate/>
-                                            <xf:revalidate/>
-                                            <xf:refresh/>
-                                            <xxf:setvisited control="fr-process-text-textarea" visited="false"/>
+                                            <xf:action if="peu:canSwitchToCode(.)">
+                                                <xf:var name="proc" value="."/>
+                                                <xf:setvalue ref="_text" value="peu:xmlToIndentedProcessString($proc)"/>
+                                                <xf:setvalue ref="@_view-mode" value="'text'"/>
+                                                <xf:rebuild/>
+                                                <xf:recalculate/>
+                                                <xf:revalidate/>
+                                                <xf:refresh/>
+                                                <xxf:setvisited control="fr-process-text-textarea" visited="false"/>
+                                            </xf:action>
+                                            <xf:action if="not(peu:canSwitchToCode(.))">
+                                                <xxf:setvisited control="fr-process-steps-group" visited="true" recurse="true"/>
+                                            </xf:action>
                                         </xf:action>
                                     </xf:trigger>
                                 </xh:div>
@@ -1547,7 +1575,13 @@
 
                                                                     <!-- Group container -->
                                                                     <xf:case value="'group'">
-                                                                        <xh:span class="fr-process-keyword fr-process-keyword-group">group</xh:span>
+                                                                        <xh:div class="fr-process-keyword-row">
+                                                                            <xh:span class="fr-process-keyword fr-process-keyword-group">group</xh:span>
+                                                                            <xf:output ref="." value="''" class="fr-process-container-alert">
+                                                                                <xf:label value="$r/process-definition/label"/>
+                                                                                <xf:alert value="$r/alerts/step-required"/>
+                                                                            </xf:output>
+                                                                        </xh:div>
                                                                     </xf:case>
 
                                                                     <!-- Condition -->
@@ -1564,13 +1598,23 @@
                                                                                         else
                                                                                             $r/alerts/invalid-xpath"/>
                                                                                 </xf:input>
+                                                                                <xf:output ref="then" value="''" class="fr-process-container-alert">
+                                                                                    <xf:label value="$r/process-definition/label"/>
+                                                                                    <xf:alert value="$r/alerts/step-required"/>
+                                                                                </xf:output>
                                                                             </xh:div>
                                                                         </xh:div>
                                                                     </xf:case>
 
                                                                     <!-- Else branch -->
                                                                     <xf:case value="'else'">
-                                                                        <xh:span class="fr-process-keyword fr-process-keyword-else">else</xh:span>
+                                                                        <xh:div class="fr-process-keyword-row">
+                                                                            <xh:span class="fr-process-keyword fr-process-keyword-else">else</xh:span>
+                                                                            <xf:output ref="." value="''" class="fr-process-container-alert">
+                                                                                <xf:label value="$r/process-definition/label"/>
+                                                                                <xf:alert value="$r/alerts/step-required"/>
+                                                                            </xf:output>
+                                                                        </xh:div>
                                                                     </xf:case>
                                                                 </xf:switch>
 

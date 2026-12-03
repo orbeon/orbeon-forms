@@ -684,6 +684,52 @@ object ProcessEditorUI {
     processString.trimAllToOpt.exists(s => Try(ProcessParser.parse(s)).isSuccess)
 
   /*@XPathFunction*/
+  def isVisualEmpty(processElem: NodeInfo): Boolean = {
+    val topSteps = (processElem child "step").toList
+    topSteps match {
+      case Nil =>
+        true
+      case List(single) =>
+        val stepType = single.attValueOpt("type").getOrElse("action")
+        stepType == "action" &&
+          single.attValueOpt("name").forall(_.trimAllToOpt.isEmpty) &&
+          (single child "param").isEmpty
+      case _ =>
+        false
+    }
+  }
+
+  private def isStepStructurallyValid(step: NodeInfo): Boolean =
+    step.attValueOpt("type").getOrElse("action") match {
+      case "action" =>
+        step.attValueOpt("name").flatMap(_.trimAllToOpt).exists(! ProcessParser.Keywords.contains(_)) &&
+          (step child "param").forall { p =>
+            ! p.attValueOpt("custom").contains("true") || isCustomParamNameValid(p)
+          }
+      case "group" =>
+        val children = (step child "step").toList
+        children.nonEmpty && children.forall(isStepStructurallyValid)
+      case "condition" =>
+        val thenSteps = (step / "then" / "step").toList
+        val elseElems = (step child "else").toList
+        thenSteps.nonEmpty &&
+          thenSteps.forall(isStepStructurallyValid) &&
+          elseElems.forall { elseElem =>
+            val elseSteps = (elseElem child "step").toList
+            elseSteps.nonEmpty && elseSteps.forall(isStepStructurallyValid)
+          }
+      case _ =>
+        false
+    }
+
+  /*@XPathFunction*/
+  def canSwitchToCode(processElem: NodeInfo): Boolean =
+    isVisualEmpty(processElem) || {
+      val topSteps = (processElem child "step").toList
+      topSteps.nonEmpty && topSteps.forall(isStepStructurallyValid)
+    }
+
+  /*@XPathFunction*/
   def processSyntaxErrorMessage(processString: String, resourcesElem: NodeInfo): String =
     processString.trimAllToOpt match {
       case None =>

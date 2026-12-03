@@ -319,6 +319,25 @@
                     gap: 6px;
                 }
 
+                .fr-process-keyword-row {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 6px;
+                }
+
+                .fr-process-container-alert {
+                    display: none;
+
+                    &.xforms-visited.xforms-invalid {
+                        display: inline-block;
+                    }
+
+                    > .xforms-output-output {
+                        display: none;
+                    }
+                }
+
                 .fr-process-keyword-with-condition {
                     display: flex;
                     column-gap: 6px;

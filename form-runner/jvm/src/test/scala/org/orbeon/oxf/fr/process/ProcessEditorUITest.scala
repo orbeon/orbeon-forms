@@ -440,6 +440,68 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
         assert(html.contains("""<span class="fr-proc-tok-punct">(</span>"""))
         assert(html.contains("""<span class="fr-proc-tok-punct">=</span>"""))
       }
+
+      it("should guard Visual-to-Code switching against structurally invalid visual trees") {
+        def proc(innerXml: String) =
+          ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(s"""<process name="" _view-mode="visual"><_text/>$innerXml</process>""")
+
+        // Pristine empty states are allowed (0 steps or single blank action) and serialize to blank code
+        val noSteps = proc("")
+        assert(ProcessEditorUI.isVisualEmpty(noSteps))
+        assert(ProcessEditorUI.canSwitchToCode(noSteps))
+        assert(ProcessEditorUI.xmlToIndentedProcessString(noSteps) == "")
+
+        val singleBlank = proc("""<step type="action" combinator="then" name="" _add-param=""/>""")
+        assert(ProcessEditorUI.isVisualEmpty(singleBlank))
+        assert(ProcessEditorUI.canSwitchToCode(singleBlank))
+        assert(ProcessEditorUI.xmlToIndentedProcessString(singleBlank) == "")
+
+        // Two blank steps (the bug case) must be blocked
+        val twoBlanks = proc(
+          """<step type="action" combinator="then" name="" _add-param=""/>
+            |<step type="action" combinator="then" name="" _add-param=""/>""".stripMargin
+        )
+        assert(! ProcessEditorUI.isVisualEmpty(twoBlanks))
+        assert(! ProcessEditorUI.canSwitchToCode(twoBlanks))
+
+        // Valid step followed by blank step must be blocked
+        val validThenBlank = proc(
+          """<step type="action" combinator="then" name="save" _add-param=""/>
+            |<step type="action" combinator="then" name="" _add-param=""/>""".stripMargin
+        )
+        assert(! ProcessEditorUI.canSwitchToCode(validThenBlank))
+
+        // Empty group, empty `then`, and empty `else` must be blocked
+        assert(! ProcessEditorUI.canSwitchToCode(proc("""<step type="group" combinator="then"/>""")))
+        assert(! ProcessEditorUI.canSwitchToCode(proc("""<step type="condition" combinator="then" condition="true()"><then/></step>""")))
+        assert(! ProcessEditorUI.canSwitchToCode(
+          proc("""<step type="condition" combinator="then" condition="true()"><then><step type="action" combinator="then" name="save"/></then><else/></step>""")
+        ))
+
+        // Invalid custom parameter name must be blocked
+        assert(! ProcessEditorUI.canSwitchToCode(
+          proc("""<step type="action" combinator="then" name="xf:dispatch"><param name="name" avt-mode="false" custom="false">ev</param><param name="" avt-mode="false" custom="true">val</param></step>""")
+        ))
+
+        // Semantic/value errors (missing required param value, invalid XPath condition) are still allowed and round-trip cleanly
+        val invalidParamVal = proc(
+          """<step type="action" combinator="then" name="send"><param name="uri" avt-mode="false" custom="false"></param><param name="method" avt-mode="false" custom="false">POST</param></step>"""
+        )
+        assert(ProcessEditorUI.canSwitchToCode(invalidParamVal))
+        assert(ProcessEditorUI.isProcessSyntaxValid(ProcessEditorUI.xmlToIndentedProcessString(invalidParamVal)))
+
+        val invalidConditionXPath = proc(
+          """<step type="condition" combinator="then" condition="1 +"><then><step type="action" combinator="then" name="save"/></then></step>"""
+        )
+        assert(ProcessEditorUI.canSwitchToCode(invalidConditionXPath))
+        assert(ProcessEditorUI.isProcessSyntaxValid(ProcessEditorUI.xmlToIndentedProcessString(invalidConditionXPath)))
+
+        // Reserved keywords are rejected by syntax validation
+        assert(! ProcessEditorUI.isProcessSyntaxValid("then"))
+        assert(! ProcessEditorUI.isProcessSyntaxValid("recover"))
+        assert(! ProcessEditorUI.isProcessSyntaxValid("else"))
+        assert(! ProcessEditorUI.isProcessSyntaxValid("if"))
+      }
     }
   }
 }

@@ -32,8 +32,16 @@ class ProcessParser(val input: ParserInput) extends Parser {
   }
 
   def Action: Rule1[ActionNode] = rule {
-    Name ~ optional(OptWhiteSpace ~ "(" ~ OptWhiteSpace ~ zeroOrMore(Param).separatedBy(ParamSeparator) ~ OptWhiteSpace ~ ")") ~>
+    ActionName ~ optional(OptWhiteSpace ~ "(" ~ OptWhiteSpace ~ zeroOrMore(Param).separatedBy(ParamSeparator) ~ OptWhiteSpace ~ ")") ~>
       ((name: String, params: Option[Seq[(Option[String], String)]]) => ActionNode(name, params.getOrElse(Nil).toMap))
+  }
+
+  def ActionName: Rule1[String] = rule {
+    !(Keyword ~ !NameAfter) ~ Name
+  }
+
+  def Keyword: Rule0 = rule {
+    "if" | "then" | "else" | "recover"
   }
 
   def Condition: Rule1[ConditionNode] = rule {
@@ -90,6 +98,9 @@ object ProcessParser {
 
   val CombinatorsByName: Map[String, Combinator] =
     List(Combinator.Then, Combinator.Recover).map(c => c.name -> c).toMap
+
+  val Keywords: Set[String] =
+    Set("if", "then", "else", "recover")
 
   def quote(s: String): String =
     if (s.contains("\"") && ! s.contains("'"))

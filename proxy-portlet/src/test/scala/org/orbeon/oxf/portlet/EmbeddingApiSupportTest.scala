@@ -39,7 +39,7 @@ class EmbeddingApiSupportTest extends AnyFunSpec {
       s"/xforms-server/dynamic/d921062a9e04c30f098cce5659d3fcd769d161d7",
 
       s"/${optionalPath1}apps/fr/style/images/other/glyphicons-halflings.png",
-      s"/${optionalPath1}apps/fr/style/images/pixelmixer/bubble_64.png",
+      s"/${optionalPath1}apps/fr/style/images/other/checkbox-selected-256.png",
       s"/${optionalPath1}apps/fr/style/orbeon-navbar-logo.png",
       s"/${optionalPath1}ops/images/xforms/calendar.png",
       s"/${optionalPath1}ops/css-loader/css-loader.css",

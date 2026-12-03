@@ -97,6 +97,15 @@
                     <xsl:variable
                         name="icon"
                         select="if ($warning) then 'warning' else if ($has-multiple-choices) then 'question' else 'info'"/>
+                    <xsl:variable
+                        name="icon-class"
+                        select="
+                            if ($icon = 'warning') then
+                                'fa-triangle-exclamation'
+                            else if ($icon = 'question') then
+                                'fa-circle-question'
+                            else
+                                'fa-circle-info'"/>
 
                     <!-- Once AVTs are supported: close="{exists(fr:neutral-choice) and not ($has-multiple-choices)}"  -->
                     <xxf:dialog
@@ -110,19 +119,22 @@
 
                         <xf:label xxbl:scope="outer"><xsl:copy-of select="fr:label/(@* | node())"/></xf:label>
                         <xh:div class="xbl-fr-alert-dialog-message">
-                            <xsl:choose>
-                                <xsl:when test="fr:message">
-                                    <!-- Use static message -->
-                                    <xf:output xxbl:scope="outer">
-                                        <xsl:copy-of select="fr:message/(@* | node())"/>
-                                    </xf:output>
-                                </xsl:when>
-                                <xsl:otherwise>
-                                    <!-- use dynamic message -->
-                                    <xf:output ref="$local/dialogs/dialog[1]/message[$local/dialogs/dialog[1]/message-is-html = false()]"/>
-                                    <xf:output ref="$local/dialogs/dialog[1]/message[$local/dialogs/dialog[1]/message-is-html = true()]" mediatype="text/html"/>
-                                </xsl:otherwise>
-                            </xsl:choose>
+                            <xh:i class="fa-solid {$icon-class} xbl-fr-alert-dialog-icon" aria-hidden="true"/>
+                            <xh:div class="xbl-fr-alert-dialog-message-content">
+                                <xsl:choose>
+                                    <xsl:when test="fr:message">
+                                        <!-- Use static message -->
+                                        <xf:output xxbl:scope="outer">
+                                            <xsl:copy-of select="fr:message/(@* | node())"/>
+                                        </xf:output>
+                                    </xsl:when>
+                                    <xsl:otherwise>
+                                        <!-- use dynamic message -->
+                                        <xf:output ref="$local/dialogs/dialog[1]/message[$local/dialogs/dialog[1]/message-is-html = false()]"/>
+                                        <xf:output ref="$local/dialogs/dialog[1]/message[$local/dialogs/dialog[1]/message-is-html = true()]" mediatype="text/html"/>
+                                    </xsl:otherwise>
+                                </xsl:choose>
+                            </xh:div>
                         </xh:div>
                         <xh:div class="xbl-fr-alert-dialog-buttons">
                             <xf:group appearance="xxf:internal" xxbl:scope="outer">

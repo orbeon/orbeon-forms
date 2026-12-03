@@ -1515,10 +1515,13 @@
 <!--                            <fr:tab visible="$is-app-form or $is-form-settings">-->
                                 <fr:label ref="$resources/general-settings[$is-form-settings]/label"/>
 
-                                <xh:div class="alert alert-{{if ($is-new-form or $is-form-settings) then 'info' else 'error'}}">
-                                    <xf:output
-                                        value="if ($is-app-form) then $resources/messages/app-form-required else $resources/messages/app-form-optional"
-                                        mediatype="text/html"/>
+                                <xh:div class="fb-validation-callout fb-validation-{{if ($is-app-form) then 'error' else 'info'}}">
+                                    <xh:i class="fa fa-{{if ($is-app-form) then 'circle-exclamation' else 'circle-info'}} fb-validation-callout-icon" aria-hidden="true"/>
+                                    <xh:div class="fb-validation-callout-content">
+                                        <xf:output
+                                            value="if ($is-app-form) then $resources/messages/app-form-required else $resources/messages/app-form-optional"
+                                            mediatype="text/html"/>
+                                    </xh:div>
                                 </xh:div>
 
                                 <fr:grid id="fb-general-settings-grid">

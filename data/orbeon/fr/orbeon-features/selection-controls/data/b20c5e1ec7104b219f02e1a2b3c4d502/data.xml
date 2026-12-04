@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <overview>
+        <event-title>Enterprise Forms Architecture Day</event-title>
+        <event-format>in-person</event-format>
+        <tshirt-size>l</tshirt-size>
+        <pass-tier>vip</pass-tier>
+        <av-setup>projector lapel-mic livestream</av-setup>
+        <catering-needs>vegetarian gluten-free</catering-needs>
+    </overview>
+    <catalog>
+        <cost-center>6110</cost-center>
+        <series-tag>Architecture Day</series-tag>
+        <sponsorship-tier>gold</sponsorship-tier>
+    </catalog>
+    <speakers>
+        <confirmed-speakers>
+            <speaker-name>Katherine Johnson</speaker-name>
+            <speaker-role>Staff Researcher</speaker-role>
+            <speaker-topic>High-Precision Validation</speaker-topic>
+        </confirmed-speakers>
+        <confirmed-speakers>
+            <speaker-name>Barbara Liskov</speaker-name>
+            <speaker-role>Institute Professor</speaker-role>
+            <speaker-topic>Modular Data Abstractions</speaker-topic>
+        </confirmed-speakers>
+        <confirmed-speakers>
+            <speaker-name>Margaret Hamilton</speaker-name>
+            <speaker-role>Systems Engineering Lead</speaker-role>
+            <speaker-topic>Fault-Tolerant Workflows</speaker-topic>
+        </confirmed-speakers>
+        <keynote-speaker>Katherine Johnson</keynote-speaker>
+        <closing-panelists>Katherine+Johnson Barbara+Liskov</closing-panelists>
+    </speakers>
+    <venue>
+        <venue-country itemset-empty="false" label="United States">United States</venue-country>
+        <allow-unlisted-venue>false</allow-unlisted-venue>
+        <livestream-countries>ca fr gm sz uk us</livestream-countries>
+        <primary-us-hub>CA</primary-us-hub>
+        <watch-party-states>MA NY WA</watch-party-states>
+    </venue>
+    <schedule>
+        <start-date>2026-07-21</start-date>
+        <duration-days>3</duration-days>
+        <workshop-day>2026-07-22</workshop-day>
+        <breakout-rooms>Ada Hall, Hopper Lab, Turing Studio</breakout-rooms>
+        <recorded-rooms>ada-hall hopper-lab</recorded-rooms>
+    </schedule>
+</form>

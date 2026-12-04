@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <overview>
+        <event-title>Autumn Cloud Forms Workshop</event-title>
+        <event-format>virtual</event-format>
+        <tshirt-size>l</tshirt-size>
+        <pass-tier>conference</pass-tier>
+        <av-setup>projector lapel-mic livestream</av-setup>
+        <catering-needs>vegetarian gluten-free</catering-needs>
+    </overview>
+    <catalog>
+        <cost-center>6120</cost-center>
+        <series-tag>Cloud Workshop</series-tag>
+        <sponsorship-tier>gold</sponsorship-tier>
+    </catalog>
+    <speakers>
+        <confirmed-speakers>
+            <speaker-name>Grace Hopper</speaker-name>
+            <speaker-role>Distinguished Engineer</speaker-role>
+            <speaker-topic>Compiler Pipelines at Scale</speaker-topic>
+        </confirmed-speakers>
+        <confirmed-speakers>
+            <speaker-name>Radia Perlman</speaker-name>
+            <speaker-role>Fellow</speaker-role>
+            <speaker-topic>Resilient Distributed Topologies</speaker-topic>
+        </confirmed-speakers>
+        <confirmed-speakers>
+            <speaker-name>Donald Knuth</speaker-name>
+            <speaker-role>Professor Emeritus</speaker-role>
+            <speaker-topic>Literate Form Specifications</speaker-topic>
+        </confirmed-speakers>
+        <keynote-speaker>Grace Hopper</keynote-speaker>
+        <closing-panelists>Grace+Hopper Radia+Perlman</closing-panelists>
+    </speakers>
+    <venue>
+        <venue-country itemset-empty="false" label="Canada">Canada</venue-country>
+        <allow-unlisted-venue>false</allow-unlisted-venue>
+        <livestream-countries>ca fr gm sz uk us</livestream-countries>
+        <primary-us-hub>CA</primary-us-hub>
+        <watch-party-states>MA NY WA</watch-party-states>
+    </venue>
+    <schedule>
+        <start-date>2026-10-06</start-date>
+        <duration-days>3</duration-days>
+        <workshop-day>2026-10-07</workshop-day>
+        <breakout-rooms>Ada Hall, Hopper Lab, Turing Studio</breakout-rooms>
+        <recorded-rooms>ada-hall hopper-lab</recorded-rooms>
+    </schedule>
+</form>

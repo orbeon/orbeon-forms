@@ -1,0 +1,804 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: Selection Controls in Practice</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <overview>
+                        <grid-1>
+                            <overview-explanation/>
+                            <event-title>Orbeon Developer Conference 2026</event-title>
+                            <event-format>hybrid</event-format>
+                            <tshirt-size>l</tshirt-size>
+                            <pass-tier>all-access</pass-tier>
+                            <av-setup>projector lapel-mic</av-setup>
+                            <catering-needs>vegetarian gluten-free</catering-needs>
+                        </grid-1>
+                    </overview>
+                    <catalog>
+                        <grid-2>
+                            <catalog-explanation/>
+                            <cost-center>6410</cost-center>
+                            <series-tag>Developer Summit</series-tag>
+                            <sponsorship-tier>gold</sponsorship-tier>
+                        </grid-2>
+                    </catalog>
+                    <speakers>
+                        <grid-3>
+                            <speakers-explanation/>
+                        </grid-3>
+                        <confirmed-speakers>
+                            <confirmed-speakers-iteration>
+                                <speaker-name>Ada Lovelace</speaker-name>
+                                <speaker-role>Principal Architect</speaker-role>
+                                <speaker-topic>Declarative Form Engines</speaker-topic>
+                            </confirmed-speakers-iteration>
+                            <confirmed-speakers-iteration>
+                                <speaker-name>Grace Hopper</speaker-name>
+                                <speaker-role>Distinguished Engineer</speaker-role>
+                                <speaker-topic>Compiler Pipelines at Scale</speaker-topic>
+                            </confirmed-speakers-iteration>
+                            <confirmed-speakers-iteration>
+                                <speaker-name>Katherine Johnson</speaker-name>
+                                <speaker-role>Staff Researcher</speaker-role>
+                                <speaker-topic>High-Precision Validation</speaker-topic>
+                            </confirmed-speakers-iteration>
+                        </confirmed-speakers>
+                        <grid-4>
+                            <keynote-speaker>Ada Lovelace</keynote-speaker>
+                            <closing-panelists>Ada+Lovelace Grace+Hopper</closing-panelists>
+                        </grid-4>
+                    </speakers>
+                    <venue>
+                        <grid-5>
+                            <venue-explanation/>
+                            <venue-country itemset-empty="false" label="Switzerland">Switzerland</venue-country>
+                            <allow-unlisted-venue>false</allow-unlisted-venue>
+                            <livestream-countries>ca fr gm sz uk us</livestream-countries>
+                            <primary-us-hub>CA</primary-us-hub>
+                            <watch-party-states>MA NY WA</watch-party-states>
+                        </grid-5>
+                    </venue>
+                    <schedule>
+                        <grid-6>
+                            <schedule-explanation/>
+                            <start-date>2026-09-15</start-date>
+                            <duration-days>3</duration-days>
+                            <workshop-day>2026-09-16</workshop-day>
+                            <breakout-rooms>Ada Hall, Hopper Lab, Turing Studio, Shannon Room</breakout-rooms>
+                            <recorded-rooms>ada-hall hopper-lab</recorded-rooms>
+                        </grid-6>
+                    </schedule>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="overview-bind" name="overview" ref="overview">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="overview-explanation-bind" name="overview-explanation" ref="overview-explanation" fr:persist="false()"/>
+                        <xf:bind id="event-title-bind" name="event-title" ref="event-title" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="event-format-bind" name="event-format" ref="event-format" required="true()"/>
+                        <xf:bind id="tshirt-size-bind" name="tshirt-size" ref="tshirt-size"/>
+                        <xf:bind id="pass-tier-bind" name="pass-tier" ref="pass-tier" required="true()"/>
+                        <xf:bind id="av-setup-bind" name="av-setup" ref="av-setup"/>
+                        <xf:bind id="catering-needs-bind" name="catering-needs" ref="catering-needs"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="catalog-bind" name="catalog" ref="catalog">
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                        <xf:bind id="catalog-explanation-bind" name="catalog-explanation" ref="catalog-explanation" fr:persist="false()"/>
+                        <xf:bind id="cost-center-bind" name="cost-center" ref="cost-center"/>
+                        <xf:bind id="series-tag-bind" name="series-tag" ref="series-tag"/>
+                        <xf:bind id="sponsorship-tier-bind" name="sponsorship-tier" ref="sponsorship-tier"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="speakers-bind" name="speakers" ref="speakers">
+                    <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                        <xf:bind id="speakers-explanation-bind" name="speakers-explanation" ref="speakers-explanation" fr:persist="false()"/>
+                    </xf:bind>
+                    <xf:bind id="confirmed-speakers-bind" name="confirmed-speakers" ref="confirmed-speakers">
+                        <xf:bind id="confirmed-speakers-iteration-bind" name="confirmed-speakers-iteration" ref="confirmed-speakers-iteration">
+                            <xf:bind id="speaker-name-bind" name="speaker-name" ref="speaker-name" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="speaker-role-bind" name="speaker-role" ref="speaker-role" xxf:whitespace="trim"/>
+                            <xf:bind id="speaker-topic-bind" name="speaker-topic" ref="speaker-topic" xxf:whitespace="trim"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="grid-4-bind" name="grid-4" ref="grid-4">
+                        <xf:bind id="keynote-speaker-bind" name="keynote-speaker" ref="keynote-speaker"/>
+                        <xf:bind id="closing-panelists-bind" name="closing-panelists" ref="closing-panelists"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="venue-bind" name="venue" ref="venue">
+                    <xf:bind id="grid-5-bind" name="grid-5" ref="grid-5">
+                        <xf:bind id="venue-explanation-bind" name="venue-explanation" ref="venue-explanation" fr:persist="false()"/>
+                        <xf:bind id="venue-country-bind" name="venue-country" ref="venue-country"/>
+                        <xf:bind id="allow-unlisted-venue-bind" name="allow-unlisted-venue" ref="allow-unlisted-venue" type="xf:boolean"/>
+                        <xf:bind id="livestream-countries-bind" name="livestream-countries" ref="livestream-countries"/>
+                        <xf:bind id="primary-us-hub-bind" name="primary-us-hub" ref="primary-us-hub"/>
+                        <xf:bind id="watch-party-states-bind" name="watch-party-states" ref="watch-party-states"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="schedule-bind" name="schedule" ref="schedule">
+                    <xf:bind id="grid-6-bind" name="grid-6" ref="grid-6">
+                        <xf:bind id="schedule-explanation-bind" name="schedule-explanation" ref="schedule-explanation" fr:persist="false()"/>
+                        <xf:bind id="start-date-bind" name="start-date" ref="start-date" type="xf:date" required="true()"/>
+                        <xf:bind id="duration-days-bind" name="duration-days" ref="duration-days" type="xs:integer" required="true()"/>
+                        <xf:bind id="workshop-day-bind" name="workshop-day" ref="workshop-day"/>
+                        <xf:bind id="breakout-rooms-bind" name="breakout-rooms" ref="breakout-rooms" xxf:whitespace="trim"/>
+                        <xf:bind id="recorded-rooms-bind" name="recorded-rooms" ref="recorded-rooms"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>selection-controls</form-name>
+                    <title xml:lang="en">Orbeon Demo: Selection Controls in Practice</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;div&gt;Organizing a tech conference — an interactive guide showing when to choose each selection appearance, open-selection mode, and choices source (&lt;em&gt;Static List&lt;/em&gt;, &lt;em&gt;HTTP Service&lt;/em&gt;, &lt;em&gt;Dataset&lt;/em&gt;, &lt;em&gt;Repeated Grid / Section&lt;/em&gt;, and &lt;em&gt;XPath Expression&lt;/em&gt;).&lt;/div&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="selection-controls.webp" mediatype="image/webp" size="9610">/fr/service/persistence/crud/orbeon-features/selection-controls/form/608b854d84d39a83c650c3cfbdd8aa7d13f72114.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="4.8.0">[{"path":"speakers/confirmed-speakers","iteration-name":"confirmed-speakers-iteration"}]</migration>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"overview"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"overview-explanation"},{"value":"event-title"},{"value":"event-format"},{"value":"tshirt-size"},{"value":"pass-tier"},{"value":"av-setup"},{"value":"catering-needs"}],"topLevel":true},{"containerPath":[{"value":"catalog"}],"newGridElem":{"value":"grid-2"},"afterElem":null,"content":[{"value":"catalog-explanation"},{"value":"cost-center"},{"value":"series-tag"},{"value":"sponsorship-tier"}],"topLevel":true},{"containerPath":[{"value":"speakers"}],"newGridElem":{"value":"grid-3"},"afterElem":null,"content":[{"value":"speakers-explanation"}],"topLevel":true},{"containerPath":[{"value":"speakers"}],"newGridElem":{"value":"grid-4"},"afterElem":{"value":"confirmed-speakers"},"content":[{"value":"keynote-speaker"},{"value":"closing-panelists"}],"topLevel":true},{"containerPath":[{"value":"venue"}],"newGridElem":{"value":"grid-5"},"afterElem":null,"content":[{"value":"venue-explanation"},{"value":"venue-country"},{"value":"allow-unlisted-venue"},{"value":"livestream-countries"},{"value":"primary-us-hub"},{"value":"watch-party-states"}],"topLevel":true},{"containerPath":[{"value":"schedule"}],"newGridElem":{"value":"grid-6"},"afterElem":null,"content":[{"value":"schedule-explanation"},{"value":"start-date"},{"value":"duration-days"},{"value":"workshop-day"},{"value":"breakout-rooms"},{"value":"recorded-rooms"}],"topLevel":true}]}</migration>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <overview>
+                            <label>1. Event Overview — Matching Appearance to Choice Count</label>
+                        </overview>
+                        <overview-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Matching appearance to choice count and detail:&lt;/strong&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Event Format&lt;/strong&gt; (&lt;em&gt;Segmented Buttons&lt;/em&gt;): 2–4 short mutually exclusive choices visible at a glance in one click.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Attendee Pass Tier&lt;/strong&gt; (&lt;em&gt;Horizontal Choice Cards&lt;/em&gt;): 2–4 options where rich descriptions help users compare tiers.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Staff T-Shirt Size&lt;/strong&gt; (&lt;em&gt;Native Dropdown&lt;/em&gt;): compact, familiar menu for a short ordered list that doesn't need search.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Room AV Setup&lt;/strong&gt; (&lt;em&gt;Horizontal Checkboxes&lt;/em&gt;) vs. &lt;strong&gt;Dietary Accommodations&lt;/strong&gt; (&lt;em&gt;Searchable Multiselect + Open Selection&lt;/em&gt;): scannable checkboxes for a few fixed items, or searchable pill tags where users can also type a custom requirement (try typing &lt;code&gt;Sesame-free&lt;/code&gt;!).&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </overview-explanation>
+                        <event-title>
+                            <label>Conference Title</label>
+                            <hint/>
+                        </event-title>
+                        <event-format>
+                            <label>Event Format</label>
+                            <hint>Segmented buttons: 3 short options in one click</hint>
+                            <item>
+                                <label>In-Person</label>
+                                <value>in-person</value>
+                            </item>
+                            <item>
+                                <label>Hybrid</label>
+                                <value>hybrid</value>
+                            </item>
+                            <item>
+                                <label>Virtual</label>
+                                <value>virtual</value>
+                            </item>
+                        </event-format>
+                        <tshirt-size>
+                            <label>Staff T-Shirt</label>
+                            <hint>Compact native list</hint>
+                            <item><label>XS</label><hint/><value>xs</value></item>
+                            <item><label>S</label><hint/><value>s</value></item>
+                            <item><label>M</label><hint/><value>m</value></item>
+                            <item><label>L</label><hint/><value>l</value></item>
+                            <item><label>XL</label><hint/><value>xl</value></item>
+                            <item><label>2XL</label><hint/><value>2xl</value></item>
+                        </tshirt-size>
+                        <pass-tier>
+                            <label>Default Attendee Pass Tier</label>
+                            <hint>Choice cards highlight the scope of each tier</hint>
+                            <item>
+                                <label>Conference Pass</label>
+                                <hint>Keynotes, breakout talks, and expo hall</hint>
+                                <value>conference</value>
+                            </item>
+                            <item>
+                                <label>All-Access + Workshops</label>
+                                <hint>Includes hands-on labs, lunch, and recordings</hint>
+                                <value>all-access</value>
+                            </item>
+                            <item>
+                                <label>VIP &amp; Speaker Pass</label>
+                                <hint>Reserved front-row seating and speaker dinner</hint>
+                                <value>vip</value>
+                            </item>
+                        </pass-tier>
+                        <av-setup>
+                            <label>Standard Stage AV</label>
+                            <hint>Checkboxes keep 4 options scannable</hint>
+                            <item><label>4K Projector</label><value>projector</value></item>
+                            <item><label>Lapel Mic</label><value>lapel-mic</value></item>
+                            <item><label>Audience Q&amp;A Mic</label><value>qa-mic</value></item>
+                            <item><label>Livestream Capture</label><value>livestream</value></item>
+                        </av-setup>
+                        <catering-needs>
+                            <label>Catering &amp; Dietary Accommodations</label>
+                            <hint>Select multiple tags or type a custom dietary note</hint>
+                            <item><label>Vegetarian</label><hint/><value>vegetarian</value></item>
+                            <item><label>Vegan</label><hint/><value>vegan</value></item>
+                            <item><label>Gluten-Free</label><hint/><value>gluten-free</value></item>
+                            <item><label>Dairy-Free</label><hint/><value>dairy-free</value></item>
+                            <item><label>Halal</label><hint/><value>halal</value></item>
+                            <item><label>Kosher</label><hint/><value>kosher</value></item>
+                        </catering-needs>
+
+                        <catalog>
+                            <label>2. Budget &amp; Series — Grouped Codes &amp; Past Submissions</label>
+                        </catalog>
+                        <catalog-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Scaling static lists with categories, code badges, and past submissions:&lt;/strong&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Budget Cost Center&lt;/strong&gt; (&lt;em&gt;Searchable Dropdown&lt;/em&gt; with &lt;em&gt;Grouped Choices&lt;/em&gt; and &lt;code&gt;Show choice value as badge&lt;/code&gt;): finance users can filter by category pill or type an account code like &lt;code&gt;6410&lt;/code&gt; directly.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Event Series Tag&lt;/strong&gt; (&lt;em&gt;Searchable Dropdown&lt;/em&gt; + &lt;em&gt;Open Selection&lt;/em&gt; + &lt;code&gt;Suggest values from existing records&lt;/code&gt;): combines built-in tags with custom tags entered in earlier saved submissions (such as &lt;em&gt;Developer Summit&lt;/em&gt;, &lt;em&gt;Architecture Day&lt;/em&gt;, and &lt;em&gt;Cloud Workshop&lt;/em&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lead Sponsorship Tier&lt;/strong&gt; (&lt;em&gt;Dropdown with "Other"&lt;/em&gt;): keeps a native dropdown while revealing an inline text field when &lt;em&gt;Other…&lt;/em&gt; is chosen.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </catalog-explanation>
+                        <cost-center>
+                            <label>Budget Cost Center</label>
+                            <hint>Filter by category pill or search by code (e.g. 6410)</hint>
+                            <item>
+                                <label>Venue &amp; Production</label>
+                                <item>
+                                    <label>Main Hall &amp; Stage Rental</label>
+                                    <hint>Auditorium, breakout rooms, and security</hint>
+                                    <value>6110</value>
+                                </item>
+                                <item>
+                                    <label>AV &amp; Broadcast Production</label>
+                                    <hint>Cameras, lighting, and livestream encoding</hint>
+                                    <value>6120</value>
+                                </item>
+                                <item>
+                                    <label>Signage &amp; Expo Booths</label>
+                                    <hint>Wayfinding banners and sponsor backdrops</hint>
+                                    <value>6130</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Hospitality &amp; Travel</label>
+                                <item>
+                                    <label>Catering &amp; Coffee Breaks</label>
+                                    <hint>Breakfast, lunch, and reception refreshments</hint>
+                                    <value>6210</value>
+                                </item>
+                                <item>
+                                    <label>Speaker Flights &amp; Hotel</label>
+                                    <hint>Keynote and guest speaker travel lodging</hint>
+                                    <value>6220</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Workshops &amp; Materials</label>
+                                <item>
+                                    <label>Hands-On Workshop Labs</label>
+                                    <hint>Cloud sandboxes and training lab guides</hint>
+                                    <value>6410</value>
+                                </item>
+                                <item>
+                                    <label>Badges &amp; Attendee Swag</label>
+                                    <hint>Lanyards, printed schedules, and apparel</hint>
+                                    <value>6420</value>
+                                </item>
+                            </item>
+                        </cost-center>
+                        <series-tag>
+                            <label>Event Series Tag</label>
+                            <hint>Suggests tags from saved records + allows new tags</hint>
+                            <item><label>Annual Flagship</label><hint/><value>Annual Flagship</value></item>
+                            <item><label>Regional Meetup</label><hint/><value>Regional Meetup</value></item>
+                            <item><label>Customer Roundtable</label><hint/><value>Customer Roundtable</value></item>
+                        </series-tag>
+                        <sponsorship-tier>
+                            <label>Lead Sponsorship Package</label>
+                            <hint>Native dropdown with inline "Other" input</hint>
+                            <item><label>Platinum Partner</label><hint/><value>platinum</value></item>
+                            <item><label>Gold Sponsor</label><hint/><value>gold</value></item>
+                            <item><label>Silver Sponsor</label><hint/><value>silver</value></item>
+                            <item><label>Community Supporter</label><hint/><value>community</value></item>
+                        </sponsorship-tier>
+
+                        <speakers>
+                            <label>3. Speakers &amp; Panel — Live Choices from a Repeated Grid</label>
+                        </speakers>
+                        <speakers-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Choices Source — Repeated Grid / Section (zero XPath):&lt;/strong&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Opening Keynote Speaker&lt;/strong&gt; (single) and &lt;strong&gt;Closing Panelists&lt;/strong&gt; (multiple + open selection) pull their choices live from the repeated speaker grid right below.&lt;/li&gt;
+&lt;li&gt;Try editing a speaker's name, adding a new speaker row, or typing an external moderator name in &lt;strong&gt;Closing Panelists&lt;/strong&gt; — both dropdowns stay in sync automatically, including multi-word names and talk-topic hints.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </speakers-explanation>
+                        <speaker-name>
+                            <label>Speaker Name</label>
+                            <hint/>
+                        </speaker-name>
+                        <speaker-role>
+                            <label>Title / Role</label>
+                            <hint/>
+                        </speaker-role>
+                        <speaker-topic>
+                            <label>Session Topic (shown as choice hint)</label>
+                            <hint/>
+                        </speaker-topic>
+                        <keynote-speaker>
+                            <label>Opening Keynote Speaker</label>
+                            <hint>Live choices from the speaker grid above</hint>
+                        </keynote-speaker>
+                        <closing-panelists>
+                            <label>Closing Panelists</label>
+                            <hint>Pick speakers from the grid or type an external moderator</hint>
+                        </closing-panelists>
+
+                        <venue>
+                            <label>4. Venue &amp; Regional Hubs — HTTP Services &amp; Shared Datasets</label>
+                        </venue>
+                        <venue-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Choices Source — HTTP Service vs. Shared Dataset:&lt;/strong&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Host Country&lt;/strong&gt; (&lt;em&gt;HTTP Service&lt;/em&gt; with &lt;code&gt;Service performs search&lt;/code&gt; + dynamic &lt;em&gt;Open Selection&lt;/em&gt; formula): queries &lt;code&gt;/fr/service/custom/orbeon/controls/countries&lt;/code&gt; as you type; toggling &lt;em&gt;Allow unlisted / TBD venue&lt;/em&gt; dynamically unlocks free-text entry.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Livestream Partner Countries&lt;/strong&gt; (&lt;em&gt;HTTP Service&lt;/em&gt;, multiple selection): loads countries once and filters client-side with multi-pill selection.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Primary US Hub State&lt;/strong&gt; &amp;amp; &lt;strong&gt;Watch-Party States&lt;/strong&gt; (&lt;em&gt;Dataset&lt;/em&gt; &lt;code&gt;us-states&lt;/code&gt;): an Action calls &lt;code&gt;/fr/service/custom/orbeon/zip-states&lt;/code&gt; once on form load and stores the response in a shared dataset so both dropdowns reuse it without extra HTTP requests.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </venue-explanation>
+                        <venue-country>
+                            <label>Host Country</label>
+                            <hint>Server-searched HTTP service</hint>
+                        </venue-country>
+                        <allow-unlisted-venue>
+                            <label>Allow unlisted / TBD venue</label>
+                            <hint>Dynamically enables Open Selection on Host Country</hint>
+                        </allow-unlisted-venue>
+                        <livestream-countries>
+                            <label>Livestream Partner Countries</label>
+                            <hint>Client-searched HTTP service multiselect</hint>
+                        </livestream-countries>
+                        <primary-us-hub>
+                            <label>Primary US Broadcast Hub</label>
+                            <hint>Powered by shared "us-states" dataset</hint>
+                        </primary-us-hub>
+                        <watch-party-states>
+                            <label>Regional Watch-Party States</label>
+                            <hint>Reuses the same "us-states" dataset without a second HTTP call</hint>
+                        </watch-party-states>
+
+                        <schedule>
+                            <label>5. Workshop Schedule — Computed Choices via XPath</label>
+                        </schedule>
+                        <schedule-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Choices Source — XPath Expression (computed from live form values):&lt;/strong&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Hands-On Workshop Day&lt;/strong&gt; computes its calendar dates dynamically from &lt;code&gt;$start-date&lt;/code&gt; and &lt;code&gt;$duration-days&lt;/code&gt; — try changing the start date or switching from &lt;code&gt;3 days&lt;/code&gt; to &lt;code&gt;5 days&lt;/code&gt;!&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Recorded Breakout Rooms&lt;/strong&gt; splits the comma-separated &lt;code&gt;$breakout-rooms&lt;/code&gt; text field into selectable room pills on the fly.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </schedule-explanation>
+                        <start-date>
+                            <label>Conference Start Date</label>
+                            <hint/>
+                        </start-date>
+                        <duration-days>
+                            <label>Duration</label>
+                            <hint/>
+                            <item><label>1 day</label><value>1</value></item>
+                            <item><label>2 days</label><value>2</value></item>
+                            <item><label>3 days</label><value>3</value></item>
+                            <item><label>4 days</label><value>4</value></item>
+                            <item><label>5 days</label><value>5</value></item>
+                        </duration-days>
+                        <workshop-day>
+                            <label>Hands-On Workshop Day</label>
+                            <hint>Computed via XPath from Start Date and Duration</hint>
+                        </workshop-day>
+                        <breakout-rooms>
+                            <label>Available Breakout Rooms (comma-separated)</label>
+                            <hint>Edit room names to update Recorded Breakout Rooms live</hint>
+                        </breakout-rooms>
+                        <recorded-rooms>
+                            <label>Recorded Breakout Rooms</label>
+                            <hint>Computed via XPath from Available Breakout Rooms</hint>
+                        </recorded-rooms>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="confirmed-speakers-template">
+                <confirmed-speakers-iteration>
+                    <speaker-name/>
+                    <speaker-role/>
+                    <speaker-topic/>
+                </confirmed-speakers-iteration>
+            </xf:instance>
+
+            <xf:instance id="load-us-states-instance" class="fr-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;params/&gt;</body>
+            </xf:instance>
+            <xf:submission
+                id="load-us-states-submission"
+                class="fr-service"
+                resource="/fr/service/custom/orbeon/zip-states"
+                method="get"
+                serialization="none"
+                mediatype=""/>
+
+            <fr:listener version="2018.2" events="form-load-after-controls" actions="init-states-dataset"/>
+
+            <fr:action name="init-states-dataset" version="2018.2">
+                <fr:service-call service="load-us-states"/>
+                <fr:dataset-write name="us-states"/>
+            </fr:action>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="overview-section" bind="overview-bind">
+                    <xf:label ref="$form-resources/overview/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="overview-explanation-control" bind="overview-explanation-bind">
+                                <fr:text ref="$form-resources/overview-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:input id="event-title-control" bind="event-title-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/event-title/label"/>
+                                <xf:hint ref="$form-resources/event-title/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="5">
+                            <xf:select1 id="event-format-control" bind="event-format-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/event-format/label"/>
+                                <xf:hint ref="$form-resources/event-format/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/event-format/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="11" y="2" w="2">
+                            <fr:dropdown-select1 id="tshirt-size-control" bind="tshirt-size-bind">
+                                <xf:label ref="$form-resources/tshirt-size/label"/>
+                                <xf:hint ref="$form-resources/tshirt-size/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/tshirt-size/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <xf:select1 id="pass-tier-control" bind="pass-tier-bind" appearance="cards xxf:horizontal">
+                                <xf:label ref="$form-resources/pass-tier/label"/>
+                                <xf:hint ref="$form-resources/pass-tier/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/pass-tier/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="6">
+                            <xf:select id="av-setup-control" bind="av-setup-bind" appearance="full xxf:horizontal">
+                                <xf:label ref="$form-resources/av-setup/label"/>
+                                <xf:hint ref="$form-resources/av-setup/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/av-setup/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                        <fr:c x="7" y="4" w="6">
+                            <xf:select id="catering-needs-control" bind="catering-needs-bind" appearance="search" selection="open">
+                                <xf:label ref="$form-resources/catering-needs/label"/>
+                                <xf:hint ref="$form-resources/catering-needs/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/catering-needs/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+
+                <fr:section id="catalog-section" bind="catalog-bind">
+                    <xf:label ref="$form-resources/catalog/label"/>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="catalog-explanation-control" bind="catalog-explanation-bind">
+                                <fr:text ref="$form-resources/catalog-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <xf:select1 id="cost-center-control" bind="cost-center-bind" appearance="search" show-value="true" class="fr-summary">
+                                <xf:label ref="$form-resources/cost-center/label"/>
+                                <xf:hint ref="$form-resources/cost-center/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/cost-center//item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <xf:select1 id="series-tag-control" bind="series-tag-bind" appearance="search" selection="open" suggest-existing="true" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/series-tag/label"/>
+                                <xf:hint ref="$form-resources/series-tag/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/series-tag/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:open-select1 id="sponsorship-tier-control" bind="sponsorship-tier-bind" appearance="minimal">
+                                <xf:label ref="$form-resources/sponsorship-tier/label"/>
+                                <xf:hint ref="$form-resources/sponsorship-tier/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/sponsorship-tier/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </fr:open-select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+
+                <fr:section id="speakers-section" bind="speakers-bind">
+                    <xf:label ref="$form-resources/speakers/label"/>
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="speakers-explanation-control" bind="speakers-explanation-bind">
+                                <fr:text ref="$form-resources/speakers-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid
+                        id="confirmed-speakers-grid"
+                        bind="confirmed-speakers-bind"
+                        repeat="content"
+                        min="1"
+                        template="instance('confirmed-speakers-template')"
+                        apply-defaults="true">
+                        <fr:c x="1" y="1" w="4">
+                            <xf:input id="speaker-name-control" bind="speaker-name-bind">
+                                <xf:label ref="$form-resources/speaker-name/label"/>
+                                <xf:hint ref="$form-resources/speaker-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <xf:input id="speaker-role-control" bind="speaker-role-bind">
+                                <xf:label ref="$form-resources/speaker-role/label"/>
+                                <xf:hint ref="$form-resources/speaker-role/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <xf:input id="speaker-topic-control" bind="speaker-topic-bind">
+                                <xf:label ref="$form-resources/speaker-topic/label"/>
+                                <xf:hint ref="$form-resources/speaker-topic/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="grid-4-grid" bind="grid-4-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:select1 id="keynote-speaker-control" bind="keynote-speaker-bind" appearance="search" class="fr-summary">
+                                <xf:label ref="$form-resources/keynote-speaker/label"/>
+                                <xf:hint ref="$form-resources/keynote-speaker/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset
+                                    fr:repeat="confirmed-speakers"
+                                    fr:label-control="speaker-name"
+                                    fr:value-control="speaker-name"
+                                    fr:hint-control="speaker-topic"/>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:select id="closing-panelists-control" bind="closing-panelists-bind" appearance="search" selection="open">
+                                <xf:label ref="$form-resources/closing-panelists/label"/>
+                                <xf:hint ref="$form-resources/closing-panelists/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset
+                                    fr:repeat="confirmed-speakers"
+                                    fr:label-control="speaker-name"
+                                    fr:value-control="speaker-name"
+                                    fr:hint-control="speaker-topic"/>
+                            </xf:select>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+
+                <fr:section id="venue-section" bind="venue-bind">
+                    <xf:label ref="$form-resources/venue/label"/>
+                    <fr:grid id="grid-5-grid" bind="grid-5-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="venue-explanation-control" bind="venue-explanation-bind">
+                                <fr:text ref="$form-resources/venue-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:databound-select1
+                                id="venue-country-control"
+                                bind="venue-country-bind"
+                                appearance="search"
+                                selection="{if (string(($allow-unlisted-venue)[1]) = 'true') then 'open' else ''}"
+                                resource="/fr/service/custom/orbeon/controls/countries?country-name={$fr-search-value}"
+                                service-performs-search="true"
+                                service-supports-paging="false"
+                                is-last-page=""
+                                class="fr-summary">
+                                <xf:label ref="$form-resources/venue-country/label"/>
+                                <xf:hint ref="$form-resources/venue-country/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="name"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="3">
+                            <fr:checkbox-input id="allow-unlisted-venue-control" bind="allow-unlisted-venue-bind">
+                                <xf:label ref="$form-resources/allow-unlisted-venue/label"/>
+                                <xf:hint ref="$form-resources/allow-unlisted-venue/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:checkbox-input>
+                        </fr:c>
+                        <fr:c x="8" y="2" w="5">
+                            <fr:databound-select
+                                id="livestream-countries-control"
+                                bind="livestream-countries-bind"
+                                appearance="search"
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/livestream-countries/label"/>
+                                <xf:hint ref="$form-resources/livestream-countries/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <xf:select1 id="primary-us-hub-control" bind="primary-us-hub-bind" appearance="search" show-value="true">
+                                <xf:label ref="$form-resources/primary-us-hub/label"/>
+                                <xf:hint ref="$form-resources/primary-us-hub/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/*/state" fr:dataset="us-states">
+                                    <xf:label value="@name"/>
+                                    <xf:value value="@abbreviation"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <xf:select id="watch-party-states-control" bind="watch-party-states-bind" appearance="search" show-value="true">
+                                <xf:label ref="$form-resources/watch-party-states/label"/>
+                                <xf:hint ref="$form-resources/watch-party-states/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/*/state" fr:dataset="us-states">
+                                    <xf:label value="@name"/>
+                                    <xf:value value="@abbreviation"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+
+                <fr:section id="schedule-section" bind="schedule-bind">
+                    <xf:label ref="$form-resources/schedule/label"/>
+                    <fr:grid id="grid-6-grid" bind="grid-6-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="schedule-explanation-control" bind="schedule-explanation-bind">
+                                <fr:text ref="$form-resources/schedule-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="3">
+                            <fr:date id="start-date-control" bind="start-date-bind">
+                                <xf:label ref="$form-resources/start-date/label"/>
+                                <xf:hint ref="$form-resources/start-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="4" y="2" w="5">
+                            <xf:select1 id="duration-days-control" bind="duration-days-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/duration-days/label"/>
+                                <xf:hint ref="$form-resources/duration-days/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/duration-days/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <xf:select1 id="workshop-day-control" bind="workshop-day-bind" appearance="search">
+                                <xf:label ref="$form-resources/workshop-day/label"/>
+                                <xf:hint ref="$form-resources/workshop-day/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="if ($start-date castable as xs:date and string($duration-days) castable as xs:integer) then (for $d in 0 to max((0, min((13, xs:integer($duration-days) - 1)))) return string(xs:date($start-date) + xs:dayTimeDuration(concat('P', $d, 'D')))) else ()">
+                                    <xf:label value="concat(format-date(xs:date(.), '[MNn] [D], [Y]', 'en', (), ()), ' (', format-date(xs:date(.), '[FNn]', 'en', (), ()), ')')"/>
+                                    <xf:value value="."/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <xf:input id="breakout-rooms-control" bind="breakout-rooms-bind">
+                                <xf:label ref="$form-resources/breakout-rooms/label"/>
+                                <xf:hint ref="$form-resources/breakout-rooms/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <xf:select id="recorded-rooms-control" bind="recorded-rooms-bind" appearance="search">
+                                <xf:label ref="$form-resources/recorded-rooms/label"/>
+                                <xf:hint ref="$form-resources/recorded-rooms/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="for $r in tokenize($breakout-rooms, ',')[normalize-space(.) != ''] return normalize-space($r)">
+                                    <xf:label value="."/>
+                                    <xf:value value="replace(lower-case(.), '\s+', '-')"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

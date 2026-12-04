@@ -653,6 +653,32 @@ class PdfProductionTest
         }
       }
     }
+
+    // #8053: on each page, the border of a box which spans many pages was drawn whole, then clipped, with coordinates
+    // above 32767, which PDF/A-1 doesn't allow (fixed in openhtmltopdf 1.1.117)
+    describe("#8053: long document") {
+      for (flavour <- List("1a", "1b")) {
+        it(s"must be a valid PDF/A-$flavour") {
+
+          assume(PdfAValidator.isAvailable, "the PDF/A validator classpath is only set when running tests with sbt")
+
+          val pdf =
+            runFormRunnerReturnContent(
+              "issue",
+              "8053",
+              "pdf",
+              attributes = propertiesOverride(pdfAProperty(flavour))
+            )._2.body
+
+          // The problem showed beyond about 46 pages
+          val pageCount = useAndClose(Loader.loadPDF(new RandomAccessReadBuffer(pdf)))(_.getNumberOfPages)
+          assert(pageCount > 50, s"page count: $pageCount")
+
+          val (compliant, report) = PdfAValidator.validate(pdf, flavour)
+          assert(compliant, s"veraPDF report:\n$report")
+        }
+      }
+    }
   }
 }
 

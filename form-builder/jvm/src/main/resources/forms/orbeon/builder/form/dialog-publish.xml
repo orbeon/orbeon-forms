@@ -496,8 +496,6 @@
                 origin="xf:element('_')"/>
         </xf:action>
 
-        <xf:instance id="fb-publish-deannotated-form-instance"><_/></xf:instance>
-
         <xf:instance id="fb-publish-instance" xxf:expose-xpath-types="true">
             <publish>
                 <app/>
@@ -522,6 +520,8 @@
                 <validation valid="true" blocking="false" error-count="0" warning-count="0" info-count="0" data-compatibility=""/>
             </publish>
         </xf:instance>
+
+        <xf:instance id="fb-publish-deannotated-form-instance"><_/></xf:instance>
 
         <xf:bind
             ref="published-attachments | published-version | existing-version | latest-version"

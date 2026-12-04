@@ -1565,5 +1565,136 @@ class SummaryDynamicTest
           .toList
       assert(bodyTds.map(_.attributeValue("class")) == List("fr-td fr-col-primary", "fr-td fr-align-right", "fr-td"))
     }
+
+    it("must neutralize Repeat, Dataset, and XPath itemsets on Summary columns without crashing XForms initialization") {
+      val dynamicSelectionForm =
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <main>
+                    <speakers>
+                      <speakers-iteration>
+                        <speaker-name/>
+                      </speakers-iteration>
+                    </speakers>
+                    <keynote/>
+                    <hub-state/>
+                    <session-day/>
+                  </main>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="main-bind" name="main" ref="main">
+                  <xf:bind id="speakers-bind" name="speakers" ref="speakers">
+                    <xf:bind id="speakers-iteration-bind" name="speakers-iteration" ref="speakers-iteration">
+                      <xf:bind id="speaker-name-bind" name="speaker-name" ref="speaker-name"/>
+                    </xf:bind>
+                  </xf:bind>
+                  <xf:bind id="keynote-bind" name="keynote" ref="keynote"/>
+                  <xf:bind id="hub-state-bind" name="hub-state" ref="hub-state"/>
+                  <xf:bind id="session-day-bind" name="session-day" ref="session-day"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata>
+                  <application-name>orbeon-features</application-name>
+                  <form-name>selection-controls</form-name>
+                  <title xml:lang="en">Selection Controls</title>
+                </metadata>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="true">
+                <resources>
+                  <resource xml:lang="en">
+                    <main><label>Main</label></main>
+                    <speakers><label>Speakers</label></speakers>
+                    <speaker-name><label>Speaker Name</label></speaker-name>
+                    <keynote><label>Keynote</label></keynote>
+                    <hub-state><label>Hub State</label></hub-state>
+                    <session-day><label>Session Day</label></session-day>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="main-section" bind="main-bind">
+                  <xf:label ref="$form-resources/main/label"/>
+                  <fr:grid id="speakers-grid" bind="speakers-bind" repeat="content" min="1">
+                    <fr:c x="1" y="1" w="12">
+                      <xf:input id="speaker-name-control" bind="speaker-name-bind">
+                        <xf:label ref="$form-resources/speaker-name/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                  <fr:grid id="fields-grid">
+                    <fr:c x="1" y="1" w="4">
+                      <xf:select1 id="keynote-control" bind="keynote-bind" appearance="search" class="fr-summary">
+                        <xf:label ref="$form-resources/keynote/label"/>
+                        <xf:itemset fr:repeat="speakers" fr:label-control="speaker-name" fr:value-control="speaker-name"/>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="5" y="1" w="4">
+                      <xf:select1 id="hub-state-control" bind="hub-state-bind" appearance="search" class="fr-summary">
+                        <xf:label ref="$form-resources/hub-state/label"/>
+                        <xf:itemset ref="/*/state" fr:dataset="us-states">
+                          <xf:label value="@name"/>
+                          <xf:value value="@abbreviation"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="9" y="1" w="4">
+                      <xf:select1 id="session-day-control" bind="session-day-bind" appearance="search" class="fr-summary">
+                        <xf:label ref="$form-resources/session-day/label"/>
+                        <xf:itemset ref="('2026-09-15', '2026-09-16')">
+                          <xf:label value="."/>
+                          <xf:value value="."/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+
+      val builtSummaryNode =
+        FormRunnerSummary.buildSummaryDynamicFormImpl(
+          formDoc                   = elemToDocumentInfo(dynamicSelectionForm),
+          templateNode              = summaryTemplateNode,
+          appForm                   = AppForm("orbeon-features", "selection-controls"),
+          databaseDataFormatVersion = DataFormatVersion.V20191,
+          resourcesRootElemOpt      = None,
+          functionLibrary           = FormRunnerFunctionLibrary,
+          cardMode                  = false
+        )
+
+      val summaryDom = StaticXPath.tinyTreeToOrbeonDom(builtSummaryNode)
+      val select1Elems =
+        summaryDom.getRootElement
+          .descendantElementIterator(includeSelf = true)
+          .filter(_.getName == "select1")
+          .toList
+
+      assert(select1Elems.size == 3)
+      assert(select1Elems.forall(_.attributeValueOpt("selection").contains("open")))
+      assert(select1Elems.forall { el =>
+        val isOpt = el.elements.find(_.getName == "itemset")
+        isOpt.exists(is => is.attributeValueOpt("ref").contains("()") && is.elements.exists(_.getName == "label"))
+      })
+
+      withTestExternalContext { _ =>
+        val doc = setupDocument(summaryDom)
+        assert(doc != null)
+      }
+    }
   }
 }

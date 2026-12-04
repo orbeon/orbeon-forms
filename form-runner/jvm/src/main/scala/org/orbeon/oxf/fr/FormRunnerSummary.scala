@@ -623,12 +623,17 @@ object FormRunnerSummary extends FormRunnerSummary {
   private val XfBindQName                = QName("bind",                XfNamespace)
   private val XfGroupQName               = QName("group",               XfNamespace)
   private val XfVarQName                 = QName("var",                 XfNamespace)
+  private val XfItemsetQName             = QName("itemset",             XfNamespace)
+  private val XfLabelQName               = QName("label",               XfNamespace)
+  private val XfValueQName               = QName("value",               XfNamespace)
   private val XhThQName                  = QName("th",                  XhNamespace)
   private val XhTdQName                  = QName("td",                  XhNamespace)
   private val XhAQName                   = QName("a",                   XhNamespace)
   private val FrSortableThQName          = QName("sortable-th",         FRNamespace)
   private val FrStaticReadonlyQName      = QName("static-readonly",     FRNamespace)
   private val FrSummaryQName             = QName("summary",             FRNamespace)
+  private val FrRepeatAttrQName          = QName("repeat",              FRNamespace)
+  private val FrDatasetAttrQName         = QName("dataset",             FRNamespace)
   private val XxfElementQName            = QName("element",             XxfNamespace)
   private val XxfUpdateQName             = QName("update",              XxfNamespace)
   private val XxfReadonlyAppearanceQName = QName("readonly-appearance", XxfNamespace)
@@ -840,6 +845,26 @@ object FormRunnerSummary extends FormRunnerSummary {
     elem.addAttribute(XxfReadonlyAppearanceQName, "static")
 
     childElements(elem).filter(c => SummaryStripChildQNames(c.getQName)).toList.foreach(elem.remove)
+
+    // Repeat-, Dataset-, and form-instance XPath-backed `<xf:itemset>` elements depend on Detail-page instances/binds
+    // that do not exist on the Summary page; replace them with an open empty itemset so static-readonly rendering
+    // displays the stored index value cleanly without failing XForms itemset validation.
+    val hasServiceResource = elem.attributeOpt("resource").isDefined
+    var neutralizedDynamicItemset = false
+    childElements(elem).filter(_.getQName == XfItemsetQName).toList.foreach { itemsetElem =>
+      val hasRepeatOrDataset  = itemsetElem.attributeOpt(FrRepeatAttrQName).isDefined || itemsetElem.attributeOpt(FrDatasetAttrQName).isDefined
+      val hasInstanceXPathRef = ! hasServiceResource && itemsetElem.attributeValueOpt("ref").exists(r => ! r.trim.startsWith("$form-resources/"))
+      if (hasRepeatOrDataset || hasInstanceXPathRef) {
+        neutralizedDynamicItemset = true
+        itemsetElem.attributes.toList.foreach(itemsetElem.remove)
+        itemsetElem.clearContent()
+        itemsetElem.addAttribute("ref", "()")
+        itemsetElem.addElement(XfLabelQName).addAttribute("ref", "label")
+        itemsetElem.addElement(XfValueQName).addAttribute("ref", "value")
+      }
+    }
+    if (neutralizedDynamicItemset)
+      elem.addAttribute("selection", "open")
 
     if (isRestricted) {
       descendantOrSelfElements(elem).foreach { e =>

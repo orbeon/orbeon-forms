@@ -91,8 +91,8 @@ private object XFormsTriggerFullHandler {
     atts
   }
 
-  // Map appearances to Bootstrap classes, e.g. xxf:primary -> btn-primary. btn-mini and btn-inverse have no Bootstrap 5
-  // equivalent and are styled by our own CSS
+  // Map appearances to Bootstrap classes, e.g. xxf:primary -> btn-primary. btn-mini, btn-inverse and btn-outline have no
+  // Bootstrap 5 equivalent and are styled by our own CSS
   val BootstrapAppearances: Map[QName, String] =
     Map(
       "primary" -> "btn-primary",
@@ -101,6 +101,7 @@ private object XFormsTriggerFullHandler {
       "warning" -> "btn-warning",
       "danger"  -> "btn-danger",
       "inverse" -> "btn-inverse",
+      "outline" -> "btn-outline",
       "mini"    -> "btn-mini",
       "small"   -> "btn-sm",
       "large"   -> "btn-lg",

@@ -42,7 +42,7 @@
 @base-border: 1px solid var(--orbeon-base-border-color); // section titles, navbar
 
 // Font sizes (pixel values in comments for 14px base)
-@text-xs  : 0.86em; // 12px: keyboard hints, tooltips, repetition labels
+@text-xs  : 0.86em; // 12px: keyboard hints, tooltips, repetition labels, small buttons
 @text-sm  : 0.93em; // 13px: code
 @text-base: 1em;    // 14px: labels, fields, buttons, help text
 @text-lg  : 1.14em; // 16px: subsection, help, dialog and revision pane titles, buttons bar, header and footer, captcha
@@ -218,6 +218,7 @@
     --orbeon-button-toggle-box-shadow                 : none;
     --orbeon-button-compact-padding                   : 0 6px;
     --orbeon-button-small-padding                     : 3px 10px;
+    --orbeon-button-small-font-size                   : @text-xs;
     --orbeon-button-large-padding                     : 10px 20px;
     --orbeon-buttons-bar-width                        : 100vw;
     --orbeon-buttons-bar-margin-left                  : calc(50% - 50vw);
@@ -261,6 +262,14 @@
     --orbeon-button-inverse-highlight-background-color: @btnInverseBackgroundHighlight;
     --orbeon-button-inverse-disabled-color            : var(--orbeon-button-inverse-color);
     --orbeon-button-inverse-disabled-background-color : var(--orbeon-button-inverse-background-color);
+    --orbeon-button-outline-color                     : var(--orbeon-button-color);
+    --orbeon-button-outline-background-color          : var(--orbeon-control-background-color);
+    --orbeon-button-outline-highlight-background-color: var(--orbeon-base-muted-background-color);
+    --orbeon-button-outline-border-color              : var(--orbeon-base-border-color);
+    --orbeon-button-outline-highlight-border-color    : var(--orbeon-control-border-color);
+    --orbeon-button-outline-font-weight               : 600;
+    --orbeon-button-outline-disabled-color            : var(--orbeon-button-outline-color);
+    --orbeon-button-outline-disabled-background-color : var(--orbeon-button-outline-background-color);
 
     /* Disabled buttons (in light mode, use same colors as enabled with reduced opacity) */
     --orbeon-button-disabled-opacity     : 0.65;
@@ -793,6 +802,13 @@
       --orbeon-button-inverse-highlight-background-color       : white;
       --orbeon-button-inverse-disabled-color                   : var(--orbeon-button-inverse-color);
       --orbeon-button-inverse-disabled-background-color        : @dark-38;
+      --orbeon-button-outline-color                            : var(--orbeon-button-color);
+      --orbeon-button-outline-background-color                 : var(--orbeon-control-background-color);
+      --orbeon-button-outline-highlight-background-color       : var(--orbeon-base-muted-background-color);
+      --orbeon-button-outline-border-color                     : var(--orbeon-base-border-color);
+      --orbeon-button-outline-highlight-border-color           : @dark-44;
+      --orbeon-button-outline-disabled-color                   : var(--orbeon-button-disabled-color);
+      --orbeon-button-outline-disabled-background-color        : var(--orbeon-button-outline-background-color);
       --orbeon-button-disabled-opacity                         : 1;
       --orbeon-button-disabled-icon-opacity                    : 1;
       --orbeon-status-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-color));

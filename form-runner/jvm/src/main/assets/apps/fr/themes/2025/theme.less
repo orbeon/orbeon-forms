@@ -183,6 +183,7 @@
     --orbeon-button-toggle-box-shadow                 : inset 1px 0 0 rgba(255, 255, 255, 0.125), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
     --orbeon-button-compact-padding                   : 0 6px;     /* for compact buttons (e.g. grid/repeater menu carets); Bootstrap 2 .btn-mini default */
     --orbeon-button-small-padding                     : 2px 10px;  /* Bootstrap 2 .btn-small default */
+    --orbeon-button-small-font-size                   : 0.85em;    /* Bootstrap 2 .btn-small default */
     --orbeon-button-large-padding                     : 11px 19px; /* Bootstrap 2 .btn-large default */
     --orbeon-buttons-bar-width                        : 100%;
     --orbeon-buttons-bar-margin-left                  : 0;
@@ -226,6 +227,14 @@
     --orbeon-button-inverse-highlight-background-color: @btnInverseBackgroundHighlight;
     --orbeon-button-inverse-disabled-color            : var(--orbeon-button-inverse-color);
     --orbeon-button-inverse-disabled-background-color : var(--orbeon-button-inverse-background-color);
+    --orbeon-button-outline-color                     : var(--orbeon-button-color);
+    --orbeon-button-outline-background-color          : var(--orbeon-control-background-color);
+    --orbeon-button-outline-highlight-background-color: var(--orbeon-base-muted-background-color);
+    --orbeon-button-outline-border-color              : var(--orbeon-base-border-color);
+    --orbeon-button-outline-highlight-border-color    : var(--orbeon-control-border-color);
+    --orbeon-button-outline-font-weight               : 600;
+    --orbeon-button-outline-disabled-color            : var(--orbeon-button-outline-color);
+    --orbeon-button-outline-disabled-background-color : var(--orbeon-button-outline-background-color);
 
     /* Disabled buttons (in light mode, use same colors as enabled with reduced opacity) */
     --orbeon-button-disabled-opacity     : 0.65;
@@ -768,6 +777,13 @@
       --orbeon-button-inverse-highlight-background-color       : hsl(@inverse-hue, 0%, 100%);
       --orbeon-button-inverse-disabled-color                   : @base-bg;
       --orbeon-button-inverse-disabled-background-color        : hsl(@inverse-hue, 0%, 29%);
+      --orbeon-button-outline-color                            : var(--orbeon-button-color);
+      --orbeon-button-outline-background-color                 : var(--orbeon-control-background-color);
+      --orbeon-button-outline-highlight-background-color       : var(--orbeon-base-muted-background-color);
+      --orbeon-button-outline-border-color                     : var(--orbeon-base-border-color);
+      --orbeon-button-outline-highlight-border-color           : var(--orbeon-control-border-color);
+      --orbeon-button-outline-disabled-color                   : var(--orbeon-button-disabled-color);
+      --orbeon-button-outline-disabled-background-color        : var(--orbeon-button-outline-background-color);
       --orbeon-button-disabled-opacity                         : 1;
       --orbeon-button-disabled-icon-opacity                    : 1;
       --orbeon-status-success-background-color                 : var(--orbeon-success-color);

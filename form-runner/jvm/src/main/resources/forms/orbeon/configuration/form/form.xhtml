@@ -255,25 +255,8 @@
                 letter-spacing: 0.04em;
                 color: var(--orbeon-hint-color);
             }
-            .orbeon .fr-config-add-scope-btn button.btn,
-            .orbeon .fr-config-add-scope-btn a {
-                display: inline-flex;
-                align-items: center;
+            .orbeon .fr-config-add-scope-btn button.btn {
                 gap: 4px;
-                font-size: 0.85em;
-                font-weight: 600;
-                padding: 3px 8px;
-                border-radius: var(--orbeon-control-border-radius);
-                text-decoration: none !important;
-                color: var(--orbeon-base-color);
-                background-color: var(--orbeon-control-background-color);
-                border: 1px solid var(--orbeon-base-border-color);
-            }
-            .orbeon .fr-config-add-scope-btn button.btn:not(.disabled):not([disabled]):hover,
-            .orbeon .fr-config-add-scope-btn button.btn:not(.disabled):not([disabled]):focus-visible,
-            .orbeon .fr-config-add-scope-btn a:hover {
-                background-color: var(--orbeon-base-muted-background-color);
-                border-color: var(--orbeon-control-border-color);
             }
             .orbeon .fr-config-scope-tree {
                 display: flex;
@@ -1964,7 +1947,7 @@
                                         <xh:span class="fr-config-scope-sidebar-title">
                                             <xf:output ref="$form-resources/scopes/header"/>
                                         </xh:span>
-                                        <xf:trigger id="add-override-button" class="fr-config-add-scope-btn">
+                                        <xf:trigger id="add-override-button" class="fr-config-add-scope-btn" appearance="xxf:outline xxf:small">
                                             <xf:label>
                                                 <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                                 <xh:span><xf:output ref="$form-resources/scopes/add-short"/></xh:span>

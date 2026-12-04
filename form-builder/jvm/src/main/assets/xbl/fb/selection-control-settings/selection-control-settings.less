@@ -102,10 +102,8 @@
                     cursor: pointer;
                     transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 
-                    &:hover:not(:disabled) {
-                        border-color: var(--orbeon-focus-border-color);
-                        background-color: var(--orbeon-base-muted-background-color);
-                        text-decoration: none;
+                    .fa {
+                        color: inherit;
                     }
 
                     &:focus-visible {
@@ -118,6 +116,12 @@
                         cursor: not-allowed;
                         text-decoration: none;
                     }
+                }
+
+                &:not(.is-selected) button.btn-link:hover:not(:disabled) {
+                    border-color: var(--orbeon-focus-border-color);
+                    background-color: var(--orbeon-base-muted-background-color);
+                    text-decoration: none;
                 }
 
                 &.is-selected button.btn-link {
@@ -245,9 +249,8 @@
                     column-gap: 0.35em;
                     cursor: pointer;
 
-                    &:hover:not(:disabled) {
-                        background-color: var(--orbeon-base-muted-background-color);
-                        text-decoration: none;
+                    .fa {
+                        color: inherit;
                     }
 
                     &:disabled {
@@ -255,6 +258,11 @@
                         cursor: not-allowed;
                         text-decoration: none;
                     }
+                }
+
+                &:not(.is-selected) button.btn-link:hover:not(:disabled) {
+                    background-color: var(--orbeon-base-muted-background-color);
+                    text-decoration: none;
                 }
 
                 &.is-selected button.btn-link {

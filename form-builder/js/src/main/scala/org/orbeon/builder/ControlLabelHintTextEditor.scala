@@ -38,6 +38,42 @@ import scala.util.chaining.scalaUtilChainingOps
 
 object ControlLabelHintTextEditor {
 
+  private[builder] final case class ClickOffset(x: Double, y: Double)
+
+  private[builder] def syncTargetHeightFromEditor(targetElem: html.Element, editorElem: html.Element): Unit =
+    if (editorElem.isVisible)
+      targetElem.setOuterHeight(editorElem.outerHeight)
+
+  private[builder] def placeCaretAtPoint(tinyMceObject: TinyMceEditor, clientX: Double, clientY: Double): Unit =
+    if (clientX.isFinite && clientY.isFinite) {
+      val body   = tinyMceObject.getBody()
+      val dynDoc = document.asInstanceOf[js.Dynamic]
+
+      val rangeOpt: Option[dom.Range] =
+        if (! js.isUndefined(dynDoc.caretPositionFromPoint)) {
+          Option(dynDoc.caretPositionFromPoint(clientX, clientY)).flatMap { pos =>
+            val offsetNode = pos.offsetNode.asInstanceOf[dom.Node]
+            Option.when(offsetNode != null && (offsetNode ne body) && body.contains(offsetNode)) {
+              val range = document.createRange()
+              range.setStart(offsetNode, pos.offset.asInstanceOf[Int])
+              range.collapse(toStart = true)
+              range
+            }
+          }
+        } else if (! js.isUndefined(dynDoc.caretRangeFromPoint)) {
+          Option(dynDoc.caretRangeFromPoint(clientX, clientY).asInstanceOf[dom.Range]).filter { range =>
+            (range.startContainer ne body) && body.contains(range.startContainer)
+          }
+        } else {
+          None
+        }
+
+      rangeOpt.foreach { range =>
+        tinyMceObject.selection.setRng(range)
+        tinyMceObject.nodeChanged()
+      }
+    }
+
   private sealed trait EditorType extends EnumEntry with Lowercase
   private object EditorType extends Enum[EditorType] {
     val values: IndexedSeq[EditorType] = findValues
@@ -87,6 +123,13 @@ object ControlLabelHintTextEditor {
           event.targetT.closestOpt(LabelHintSelector).foreach { labelHint =>
           val isViewMode = FormRunnerUtils.isViewMode(labelHint)
           if (! isViewMode) {
+            val clickOffsetOpt = event match {
+              case me: dom.MouseEvent if me.detail > 0 =>
+                val rect = labelHint.getBoundingClientRect()
+                Some(ClickOffset(me.clientX - rect.left, me.clientY - rect.top))
+              case _ =>
+                None
+            }
             // Close current editor, if there is one open
             resourceEditorEndEdit()
             resourceEditorCurrentLabelHintOpt = labelHint.some
@@ -104,7 +147,7 @@ object ControlLabelHintTextEditor {
                       .orElse(labelHint.closestOpt(ControlSelector))
               }
             resourceEditorCurrentLabelHintOpt
-              .foreach(resourceEditorStartEdit)
+              .foreach(resourceEditorStartEdit(_, clickOffsetOpt))
           }
         }
       })
@@ -125,38 +168,41 @@ object ControlLabelHintTextEditor {
                container.querySelectorOpt(cellEditableSelector)
             }
         resourceEditorCurrentLabelHintOpt
-          .foreach(resourceEditorStartEdit)
+          .foreach(resourceEditorStartEdit(_, None))
       })
     }
 
     // Show editor on click on label
-    def resourceEditorStartEdit(currentLabelHint: html.Element): Unit =
+    def resourceEditorStartEdit(currentLabelHint: html.Element, clickOffsetOpt: Option[ClickOffset]): Unit =
       AjaxClient.allEventsProcessedF("resourceEditorStartEdit") foreach { _ =>
-        // Ensure `.fb-control-editor-right` is not inside `<label>` when reading `innerHTML`/`innerText`
-        ControlEditor.detachRightEditorIfInside(currentLabelHint)
-        // Remove `for` so browser doesn't set the focus to the control on click
-        currentLabelHint.removeAttribute("for")
-        // Show, position, and populate editor
-        // Get position before showing editor, so showing doesn't move things in the page
-        Private.containerDivElem.style.width = s"${currentLabelHint.offsetWidth}px"
-        // Cannot just use `show()` because we have `display: none` originally, which would default to `display: block`.
-        // This is because we can't use an inline `style` attribute anymore, see https://github.com/orbeon/orbeon-forms/issues/3565
-        Private.containerDivElem.style.display = "flex"
-        Private.startEdit()
-        Private.containerDivElem.setOffset(currentLabelHint.getOffset)
-        Private.setValue(Private.labelHintValue(currentLabelHint))
-        Private.checkboxInputElem.checked = Private.isLabelHintHtml
-        // Set tooltip for checkbox and HTML5 placeholders (don't do this once for all, as the language can change)
-        Bootstrap.newTooltip(
-          Private.checkboxInputElem,
-          js.Dynamic.literal(title = dom.document.querySelectorT(".fb-message-lhha-checkbox").textContent)
-        )
-        val labelTextOrHint = Private.getEditorType.entryName // TODO: pass `resourceEditorCurrentLabelHint`
-        Private.textInputElem.placeholder = dom.document.querySelectorT(s".fb-message-type-$labelTextOrHint").innerText
-        // Hide setting visibility instead of .hide(), as we still want the label to take space, on which we show the input
-        currentLabelHint.style.visibility = "hidden"
-        // Add class telling if this is a label or hint editor
-        Private.annotateWithLhhaClass(true)
+        if (resourceEditorCurrentLabelHintOpt.contains(currentLabelHint)) {
+          // Ensure `.fb-control-editor-right` is not inside `<label>` when reading `innerHTML`/`innerText`
+          ControlEditor.detachRightEditorIfInside(currentLabelHint)
+          // Remove `for` so browser doesn't set the focus to the control on click
+          currentLabelHint.removeAttribute("for")
+          // Add class telling if this is a label, hint, or text editor before showing/measuring so CSS rules apply immediately
+          Private.annotateWithLhhaClass(true)
+          // Get value, position, and width before modifying `currentLabelHint` or showing the editor
+          val currentValue    = Private.labelHintValue(currentLabelHint)
+          val labelHintOffset = currentLabelHint.getOffset
+          val labelHintWidth  = currentLabelHint.offsetWidth
+          // Cannot just use `show()` because we have `display: none` originally, which would default to `display: block`.
+          // This is because we can't use an inline `style` attribute anymore, see https://github.com/orbeon/orbeon-forms/issues/3565
+          Private.containerDivElem.style.width   = s"${labelHintWidth}px"
+          Private.containerDivElem.style.display = "flex"
+          Private.containerDivElem.setOffset(labelHintOffset)
+          Private.checkboxInputElem.checked = Private.isLabelHintHtml
+          // Set tooltip for checkbox and HTML5 placeholders (don't do this once for all, as the language can change)
+          Bootstrap.newTooltip(
+            Private.checkboxInputElem,
+            js.Dynamic.literal(title = dom.document.querySelectorT(".fb-message-lhha-checkbox").textContent)
+          )
+          val labelTextOrHint = Private.getEditorType.entryName // TODO: pass `resourceEditorCurrentLabelHint`
+          Private.textInputElem.placeholder = dom.document.querySelectorT(s".fb-message-type-$labelTextOrHint").innerText
+          // Hide setting visibility instead of .hide(), as we still want the label to take space, on which we show the input
+          currentLabelHint.style.visibility = "hidden"
+          Private.startEdit(currentValue, clickOffsetOpt)
+        }
       }
 
     // Called when users press enter or tab out
@@ -227,18 +273,20 @@ object ControlLabelHintTextEditor {
           .tap(_.className = "xforms-hidden fb-label-editor")
           .tap(_.append(textInputElem, checkboxInputElem, tinyMceContainerDivElem))
 
+      lazy val fbMainOpt: Option[html.Element] = document.querySelectorOpt(".fb-main")
+
       // Add elements to the page
       locally {
 
-        val fbMain = document.querySelectorT(".fb-main")
+        fbMainOpt.foreach { fbMain =>
+          Page.findXFormsFormFromHtmlElemOrDefault(fbMain).foreach { form =>
+            // Add `name` to form fields for correctness
+            textInputElem    .name = form.namespaceIdIfNeeded("fb-label-editor-text"    )
+            checkboxInputElem.name = form.namespaceIdIfNeeded("fb-label-editor-checkbox")
+          }
 
-        Page.findXFormsFormFromHtmlElemOrDefault(fbMain).foreach { form =>
-          // Add `name` to form fields for correctness
-          textInputElem    .name = form.namespaceIdIfNeeded("fb-label-editor-text"    )
-          checkboxInputElem.name = form.namespaceIdIfNeeded("fb-label-editor-checkbox")
+          fbMain.append(containerDivElem)
         }
-
-        fbMain.append(containerDivElem)
 
         // Event handlers
 
@@ -279,14 +327,25 @@ object ControlLabelHintTextEditor {
           else
             ctrl.hasClass(htmlClass)
         }
-      def setLabelHintHtml(isHtml: Boolean): Unit =
+      def setLabelHintHtml(isHtml: Boolean): Unit = {
         resourceEditorCurrentControlOpt.foreach { ctrl =>
           if (ControlEditor.isSeparateLabelElem(ctrl))
             ctrl.toggleClass("xforms-mediatype-text-html", isHtml)
           else
             ctrl.toggleClass(htmlClass, isHtml)
         }
-      def annotateWithLhhaClass(add: Boolean): Unit = containerDivElem.toggleClass(s"fb-label-editor-for-${getEditorType.entryName}", add)
+        if (getEditorType == EditorType.Text)
+          resourceEditorCurrentLabelHintOpt
+            .flatMap(_.parentElementOpt)
+            .filter(_.hasClass("xforms-text"))
+            .foreach(_.toggleClass("xforms-mediatype-text-html", isHtml))
+      }
+      def annotateWithLhhaClass(add: Boolean): Unit = {
+        val currentEditorType = getEditorType
+        EditorType.values.foreach { editorType =>
+          containerDivElem.toggleClass(s"fb-label-editor-for-${editorType.entryName}", add && editorType == currentEditorType)
+        }
+      }
 
       def labelHintValue(labelHint: html.Element): String =
         if (isLabelHintHtml) labelHint.innerHTML
@@ -310,7 +369,7 @@ object ControlLabelHintTextEditor {
 
       // Not using tinymceObject.container, as it is not initialized onInit, while editorContainer is
       def makeSpaceForTinyMce(): Unit =
-        resourceEditorCurrentLabelHintOpt.foreach(_.setHeight(tinyMceContainerDivElem.contentHeightOrZero: Double))
+        resourceEditorCurrentLabelHintOpt.foreach(syncTargetHeightFromEditor(_, tinyMceContainerDivElem))
 
       // Function to initialize the TinyMCE, memoized so it runs at most once
       val initTinyMce: Eval[TinyMceEditor] = Eval.later {
@@ -372,24 +431,9 @@ object ControlLabelHintTextEditor {
             textInputElem.value
         }
 
-      def setValue(newValue: String): Unit =
-        getEditorType match {
-          case EditorType.Text =>
-            withInitializedTinyMce { tinyMceObject =>
-              tinyMceObject.setContent(newValue)
-              // Workaround for resize not happening with empty values, see
-              // https://twitter.com/avernet/status/580798585291177984
-              tinyMceObject.execCommand("mceAutoResize")
-              tinyMceObject.focus()
-            }
-          case EditorType.Label | EditorType.Hint =>
-            textInputElem.value = newValue
-            textInputElem.focus()
-        }
-
       def isHTML: Boolean = getEditorType == EditorType.Text || checkboxInputElem.checked
 
-      def startEdit(): Unit = {
+      def startEdit(newValue: String, clickOffsetOpt: Option[ClickOffset]): Unit = {
         textInputElem.hide()
         checkboxInputElem.hide()
         tinyMceObjectOpt.foreach(_.hide())
@@ -400,15 +444,35 @@ object ControlLabelHintTextEditor {
             initTinyMce.value
             tinyMceContainerDivElem.show()
             withInitializedTinyMce { tinyMceObject =>
+              val savedScrollTopOpt = fbMainOpt.map(_.scrollTop)
               // Without hiding first, the first time after render the TinyMCE can't get the focus
               tinyMceObject.hide()
-              makeSpaceForTinyMce()
               setTinyMceWidth()
               tinyMceObject.show()
+              tinyMceObject.setContent(newValue)
+              // Workaround for resize not happening with empty values, see
+              // https://twitter.com/avernet/status/580798585291177984
+              tinyMceObject.execCommand("mceAutoResize")
+              makeSpaceForTinyMce()
+              tinyMceObject.focus()
+              clickOffsetOpt.foreach { clickOffset =>
+                for {
+                  fbMain         <- fbMainOpt
+                  savedScrollTop <- savedScrollTopOpt
+                  if fbMain.scrollTop != savedScrollTop
+                } {
+                  fbMain.scrollTop = savedScrollTop
+                  tinyMceObject.fire("ScrollWindow")
+                }
+                val bodyRect = tinyMceObject.getBody().getBoundingClientRect()
+                placeCaretAtPoint(tinyMceObject, bodyRect.left + clickOffset.x, bodyRect.top + clickOffset.y)
+              }
             }
           case EditorType.Label | EditorType.Hint =>
             textInputElem.show()
             checkboxInputElem.show()
+            textInputElem.value = newValue
+            textInputElem.focus()
         }
       }
 

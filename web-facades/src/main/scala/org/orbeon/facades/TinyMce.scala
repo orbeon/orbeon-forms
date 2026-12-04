@@ -84,6 +84,11 @@ object TinyMce {
   }
 
   @js.native
+  trait TinyMceSelection extends js.Object {
+    def setRng(rng: dom.Range): Unit = js.native
+  }
+
+  @js.native
   @JSGlobal("hugerte.Editor")
   class TinyMceEditor(
     containerId   : String,
@@ -91,16 +96,19 @@ object TinyMce {
     editorManager : TinyMceEditorManager
   ) extends js.Object {
     def on(name: String, callback: js.Function1[TinyMceEditor, Unit]): Unit = js.native
+    def fire(name: String): Unit = js.native
     def render(): Unit = js.native
     def getWin(): dom.Window = js.native
     def getContent(): String = js.native
     def setContent(c: String): Unit = js.native
     def execCommand(c: String): Unit = js.native
+    def nodeChanged(): Unit = js.native
     def show(): Unit = js.native
     def hide(): Unit = js.native
     def focus(): Unit = js.native
     def getBody(): html.Element = js.native
     val mode: TinyMceEditorMode = js.native
+    val selection: TinyMceSelection = js.native
   }
 
   trait TinyMceConfig extends js.Object {

@@ -5844,12 +5844,19 @@ body.orbeon {
         }
         &.fb-label-editor-for-text {
             .mce-content-body {
+                min-height: 50px;
                 border: 1px solid transparent;
                 padding: 1px; // so that cursor does not touch border
 
-                border-radius: @baseBorderRadius;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                line-height: @frRelativeLineHeight;
+                overflow-wrap: break-word;
 
                 .richTextTypography();
+
+                li {
+                    line-height: @frRelativeLineHeight;
+                }
 
                 transition: border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
                             box-shadow   var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);

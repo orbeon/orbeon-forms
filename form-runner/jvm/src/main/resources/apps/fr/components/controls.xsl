@@ -468,13 +468,51 @@
                     ()"/>
     </xsl:function>
 
+    <!-- Names of all binds in `$binds-root` (empty outside `<fr:body>` / section templates, e.g. in dialog `<fr:grid>`s) -->
+    <xsl:function name="fr:bind-names-for-binds-root" as="xs:string*">
+        <xsl:param name="binds-root" as="element(xf:bind)?"/>
+        <xsl:sequence
+            select="
+                if (exists($binds-root)) then
+                    distinct-values((
+                        $binds-root//xf:bind/@name/string(),
+                        for $id in $binds-root//xf:bind/@id[ends-with(., '-bind')]/string()
+                        return substring($id, 1, string-length($id) - 5)
+                    ))[p:non-blank()]
+                else
+                    ()"/>
+    </xsl:function>
+
+    <xsl:function name="fr:norewrite-vars-for-xpath" as="xs:string*">
+        <xsl:param name="node"       as="node()"/>
+        <xsl:param name="expr"       as="xs:string"/>
+        <xsl:param name="bind-names" as="xs:string*"/>
+        <xsl:variable
+            name="referenced-vars"
+            as="xs:string*"
+            select="
+                for $chunk in subsequence(tokenize($expr, '\$'), 2)[matches(., '^[A-Za-z_][A-Za-z0-9_.-]*')]
+                return replace($chunk, '^([A-Za-z_][A-Za-z0-9_.-]*).*$', '$1', 's')"/>
+        <xsl:sequence
+            select="
+                distinct-values((
+                    $fr-form-model-vars,
+                    $node/ancestor::*/preceding-sibling::xf:var/@name/string(),
+                    $referenced-vars[not(. = $bind-names)]
+                ))"/>
+    </xsl:function>
+
     <!-- Dataset-backed choices source (`<xf:itemset fr:dataset="..." ref="...">`) -->
     <xsl:template
         match="xf:itemset[exists(@fr:dataset)]"
         mode="within-grid">
+        <xsl:param name="binds-root" as="element(xf:bind)?" tunnel="yes"/>
+        <xsl:variable name="bind-names" as="xs:string*" select="fr:bind-names-for-binds-root($binds-root)"/>
         <xf:choices context="fr:dataset('{replace(@fr:dataset, '''', '''''')}')">
-            <xf:itemset ref="{frf:replaceVarReferencesWithBindCallsFromString(@ref, @ref, false(), $fr-form-model-vars)}">
-                <xsl:apply-templates select="@* except (@fr:dataset, @ref) | node()" mode="within-xpath-itemset"/>
+            <xf:itemset ref="{frf:replaceVarReferencesWithBindCallsFromString(@ref, @ref, false(), fr:norewrite-vars-for-xpath(., @ref, $bind-names))}">
+                <xsl:apply-templates select="@* except (@fr:dataset, @ref) | node()" mode="within-xpath-itemset">
+                    <xsl:with-param name="bind-names" select="$bind-names" tunnel="yes"/>
+                </xsl:apply-templates>
             </xf:itemset>
         </xf:choices>
     </xsl:template>
@@ -561,15 +599,31 @@
                 empty(parent::fr:databound-select1 | parent::fr:databound-select1-search | parent::fr:databound-select | parent::fr:databound-select-search)
             ]"
         mode="within-grid">
-        <xf:itemset ref="{frf:replaceVarReferencesWithBindCallsFromString(@ref, @ref, false(), $fr-form-model-vars)}">
-            <xsl:apply-templates select="@* except @ref | node()" mode="within-xpath-itemset"/>
-        </xf:itemset>
+        <xsl:param name="binds-root" as="element(xf:bind)?" tunnel="yes"/>
+        <xsl:variable
+            name="binds-model-id"
+            as="xs:string"
+            select="($binds-root/parent::xf:model/@id/string(), 'fr-form-model')[1]"/>
+        <xsl:choose>
+            <xsl:when test="exists($binds-root) and empty(ancestor-or-self::*[@model][1]/@model[. != $binds-model-id])">
+                <xsl:variable name="bind-names" as="xs:string*" select="fr:bind-names-for-binds-root($binds-root)"/>
+                <xf:itemset ref="{frf:replaceVarReferencesWithBindCallsFromString(@ref, @ref, false(), fr:norewrite-vars-for-xpath(., @ref, $bind-names))}">
+                    <xsl:apply-templates select="@* except @ref | node()" mode="within-xpath-itemset">
+                        <xsl:with-param name="bind-names" select="$bind-names" tunnel="yes"/>
+                    </xsl:apply-templates>
+                </xf:itemset>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:next-match/>
+            </xsl:otherwise>
+        </xsl:choose>
     </xsl:template>
 
     <xsl:template
         match="@ref | @value | @label | @hint"
         mode="within-xpath-itemset">
-        <xsl:attribute name="{name(.)}" select="frf:replaceVarReferencesWithBindCallsFromString(., ., false(), $fr-form-model-vars)"/>
+        <xsl:param name="bind-names" as="xs:string*" tunnel="yes"/>
+        <xsl:attribute name="{name(.)}" select="frf:replaceVarReferencesWithBindCallsFromString(., ., false(), fr:norewrite-vars-for-xpath(., string(.), $bind-names))"/>
     </xsl:template>
 
     <xsl:template
@@ -591,7 +645,22 @@
     <xsl:template
         match="@selection[contains(., '{')]"
         mode="within-grid">
-        <xsl:attribute name="selection" select="frf:replaceVarReferencesWithBindCallsFromString(., ., true(), $fr-form-model-vars)"/>
+        <xsl:param name="binds-root" as="element(xf:bind)?" tunnel="yes"/>
+        <xsl:variable
+            name="binds-model-id"
+            as="xs:string"
+            select="($binds-root/parent::xf:model/@id/string(), 'fr-form-model')[1]"/>
+        <xsl:choose>
+            <xsl:when test="exists($binds-root) and empty(ancestor::*[@model][1]/@model[. != $binds-model-id])">
+                <xsl:variable name="bind-names" as="xs:string*" select="fr:bind-names-for-binds-root($binds-root)"/>
+                <xsl:attribute
+                    name="selection"
+                    select="frf:replaceVarReferencesWithBindCallsFromString(., ., true(), fr:norewrite-vars-for-xpath(., string(.), $bind-names))"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:next-match/>
+            </xsl:otherwise>
+        </xsl:choose>
     </xsl:template>
 
     <!-- Process dynamic LHHA with parameters -->

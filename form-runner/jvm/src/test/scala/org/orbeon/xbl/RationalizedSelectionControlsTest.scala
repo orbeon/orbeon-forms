@@ -140,6 +140,18 @@ class RationalizedSelectionControlsTest
           sendOpenMultiChange("hermes Royal+Quiet C%2B%2B")
           assert(openMulti.getValue(EventCollector.Throw) == "hermes Royal+Quiet C%2B%2B")
           assert(openMulti.isValid)
+
+          // 6. `<fr:grid>` inside a dialog outside `<fr:body>` (`<xf:itemset ref="$versions">` in its own model, like `dialog-publish.xml`)
+          // must NOT rewrite `$versions` to `xxf:bind('versions-bind')`
+          doc.withOutermostActionHandler {
+            withActionAndDoc(doc) {
+              org.orbeon.oxf.xforms.action.XFormsAPI.show("test-versions-dialog")
+            }
+          }
+          assert(itemsetPairs("dialog-selected-version", "select1") == List(
+            "Create new version 2" -> "next",
+            "Overwrite version 1"  -> "1"
+          ))
         }
       }
     }

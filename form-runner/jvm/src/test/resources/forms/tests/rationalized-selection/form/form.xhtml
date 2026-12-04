@@ -314,6 +314,39 @@
                     </fr:grid>
                 </fr:section>
             </fr:body>
+            <fr:dialogs>
+                <xxf:dialog id="test-versions-dialog" model="test-dialog-model">
+                    <xf:label>Publish Form</xf:label>
+                    <fr:grid>
+                        <xh:tr>
+                            <xh:td>
+                                <xf:select1 ref="instance()/selected-version" appearance="dropdown" id="dialog-selected-version">
+                                    <xf:label>Version</xf:label>
+                                    <xf:item>
+                                        <xf:label>Create new version 2</xf:label>
+                                        <xf:value>next</xf:value>
+                                    </xf:item>
+                                    <xf:itemset ref="$versions">
+                                        <xf:label value="concat('Overwrite version ', .)"/>
+                                        <xf:value value="."/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </xh:td>
+                        </xh:tr>
+                    </fr:grid>
+                    <xf:model id="test-dialog-model">
+                        <xf:instance id="test-dialog-instance">
+                            <publish>
+                                <selected-version/>
+                                <versions>
+                                    <version>1</version>
+                                </versions>
+                            </publish>
+                        </xf:instance>
+                        <xf:var name="versions" value="instance()/versions/version"/>
+                    </xf:model>
+                </xxf:dialog>
+            </fr:dialogs>
         </fr:view>
     </xh:body>
 </xh:html>

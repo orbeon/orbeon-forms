@@ -2198,6 +2198,7 @@ class FormDefinitionValidatorTest
                   <resource xml:lang="en">
                     <section-1><label>Section 1</label></section-1>
                     <a><label>Control A</label></a>
+                    <ghost><label>Ghost</label></ghost>
                     <orphan-res><label>Orphan</label></orphan-res>
                   </resource>
                 </resources>
@@ -2221,7 +2222,7 @@ class FormDefinitionValidatorTest
                       <xf:label id="a-label" for="a-control" ref="$form-resources/a/label"/>
                     </fr:c>
                     <fr:c x="5" y="1" w="4">
-                      <xf:label id="ghost-label" for="ghost-control" ref="$form-resources/a/label"/>
+                      <xf:label id="ghost-label" for="ghost-control" ref="$form-resources/ghost/label"/>
                     </fr:c>
                     <fr:c x="9" y="1" w="4">
                       <xf:input id="a-control" bind="a-bind">
@@ -2559,6 +2560,95 @@ class FormDefinitionValidatorTest
       )
 
       assert((validateFormStructure(legacySuffixForm) ++ validateFormDefinition(legacySuffixForm)).isEmpty)
+    }
+
+    it("must validate LHHA @ref values and alert index bounds") {
+      val badLhhaForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <a/>
+                    <b/>
+                    <expl/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="a-bind" name="a" ref="a"/>
+                  <xf:bind id="b-bind" name="b" ref="b"/>
+                  <xf:bind id="expl-bind" name="expl" ref="expl"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <a><label>A</label><hint>Hint</hint><alert>Alert 1</alert></a>
+                    <b><label>B</label><alert>Alert 1</alert></b>
+                    <expl><text>Explanation</text></expl>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="4">
+                      <xf:input id="a-control" bind="a-bind">
+                        <xf:label ref="$form-resources/a/labelx"/>
+                        <xf:hint ref="$form-resources/a/label"/>
+                        <xf:alert ref="$fr-resources/detail/labels/alertx"/>
+                        <xf:alert ref="$form-resources/a/alert[0]"/>
+                      </xf:input>
+                    </fr:c>
+                    <fr:c x="5" y="1" w="4">
+                      <xf:label id="b-label" for="b-control" ref="$form-resources/b/labelx"/>
+                    </fr:c>
+                    <fr:c x="9" y="1" w="4">
+                      <xf:input id="b-control" bind="b-bind">
+                        <xf:alert ref="$form-resources/b/alert[2]"/>
+                      </xf:input>
+                    </fr:c>
+                    <fr:c x="1" y="2" w="12">
+                      <fr:explanation id="expl-control" bind="expl-bind">
+                        <fr:text ref="$form-resources/expl"/>
+                      </fr:explanation>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val structIssues = validateFormStructure(badLhhaForm).filter(_.code == "invalid-lhha-ref")
+      assert(structIssues.size == 6)
+      assert(structIssues.forall(_.blocking))
+      assert(structIssues.exists(_.message.contains("$fr-resources/detail/labels/alertx")))
+      assert(structIssues.exists(_.message.contains("$form-resources/a/labelx")))
+      assert(structIssues.exists(_.message.contains("$form-resources/a/label")))
+      assert(structIssues.exists(_.message.contains("$form-resources/a/alert[0]")))
+      assert(structIssues.exists(_.message.contains("$form-resources/b/labelx")))
+      assert(structIssues.exists(_.message.contains("$form-resources/expl")))
+
+      val defIssues = validateFormDefinition(badLhhaForm)
+      assert(defIssues.contains(MissingResourceSubElement("b", "alert[2]")))
     }
   }
 }

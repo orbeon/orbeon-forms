@@ -406,7 +406,7 @@ object FormDefinitionValidator {
   private val ModelVarTest: Test =
     (XF -> "var") || (XF -> "variable") || (XXF -> "var") || (XXF -> "variable")
 
-  private val ResourcePointerElemTest: Test =
+  private val LhhaResourceElemTest: Test =
     XFLabelTest                 ||
     XFHintTest                  ||
     XFHelpTest                  ||
@@ -415,11 +415,17 @@ object FormDefinitionValidator {
     FRShortLabelQName           ||
     FRIterationLabelQName       ||
     FRAddIterationLabelQName    ||
-    FRRemoveIterationLabelQName ||
+    FRRemoveIterationLabelQName
+
+  private val ResourcePointerElemTest: Test =
+    LhhaResourceElemTest ||
     XFItemsetTest
 
-  private val FormResourceRefRegex           = """\$form-resources/([A-Za-z0-9_\-.]+)/""".r
-  private val FormResourceSubElemRefRegex    = """\$form-resources/([A-Za-z0-9_\-.]+)/([A-Za-z0-9_\-.]+)""".r
+  private val StandardAlertRef               = "$fr-resources/detail/labels/alert"
+  private val LhhaFormResourceRefRegex       = """^\$form-resources/([^/]+)/([a-z-]+)$""".r
+  private val AlertFormResourceRefRegex      = """^\$form-resources/([^/]+)/alert(?:\[(\d+)\])?$""".r
+  private val FormResourceRefRegex           = """\$form-resources/([^/\s'"]+)/""".r
+  private val FormResourceSubElemRefRegex    = """\$form-resources/([^/\s'"]+)/([A-Za-z0-9_\-.]+)(?:\[(\d+)\])?""".r
   private val TemplateParamPlaceholderRegex  = """\{\$([A-Za-z_][A-Za-z0-9_\-.]*)\}""".r
   private val BuiltInPdfHeaderFooterParams   = Set("fr-form-title", "fr-page-number", "fr-page-count")
   private val StandardDetailButtonNames      = ButtonsEditorUI.StandardDetailButtons.map(_.name).toSet
@@ -1614,9 +1620,9 @@ object FormDefinitionValidator {
           .flatMap(s => FormResourceRefRegex.findAllMatchIn(s).map(_.group(1)))
           .toSet
 
-      val holdersByName: Map[String, Set[String]] =
+      val holdersByName: Map[String, Map[String, Int]] =
         (firstLangRes / *).map { holder =>
-          holder.localname -> (holder / *).map(_.localname).toSet
+          holder.localname -> (holder / *).groupBy(_.localname).view.mapValues(_.size).toMap
         }.toMap
 
       for (holderName <- holdersByName.keys.toList.sorted) {
@@ -1624,7 +1630,7 @@ object FormDefinitionValidator {
           issues += OrphanResourceHolder(holderName)
       }
 
-      // Missing resource sub-elements referenced by `$form-resources/<name>/<subelem>`
+      // Missing resource sub-elements referenced by `$form-resources/<name>/<subelem>` (or `alert[N]`)
       for {
         viewBody <- viewBodyOpt.toList
         elem     <- viewBody descendant *
@@ -1633,12 +1639,19 @@ object FormDefinitionValidator {
         m        <- FormResourceSubElemRefRegex.findFirstMatchIn(refValue)
         resName  = m.group(1)
         subElem  = m.group(2)
+        idxOpt   = Option(m.group(3)).flatMap(_.toIntOption)
         if CheckedResourceSubElements.contains(subElem)
-        subElems <- holdersByName.get(resName)
-        if ! subElems.contains(subElem)
+        subElemCounts <- holdersByName.get(resName)
       } locally {
         val controlName = elem.idOpt.flatMap(frc.controlNameFromIdOpt).getOrElse(resName)
-        issues += MissingResourceSubElement(controlName, subElem)
+        val count       = subElemCounts.getOrElse(subElem, 0)
+        idxOpt match {
+          case Some(idx) if idx >= 1 && count < idx =>
+            issues += MissingResourceSubElement(controlName, s"$subElem[$idx]")
+          case None if count == 0 =>
+            issues += MissingResourceSubElement(controlName, subElem)
+          case _ =>
+        }
       }
     }
 
@@ -2927,9 +2940,84 @@ object FormDefinitionValidator {
       checkBindDataHolders((topLevelBind / XFBindTest).toList, List(dataRoot))
     }
 
-    // 9. Check that controls referencing $form-resources/<name> have a <name> matching the control name
-    //    and a <name> holder in <fr-form-resources>
+    // 9. Validate LHHA @ref values and check that controls referencing $form-resources/<name>
+    //    have a <name> matching the control name and a <name> holder in <fr-form-resources>
+    val managedLhhaWithOwner: List[(NodeInfo, Option[String])] =
+      for {
+        viewBody <- strictFrBodyElemOpt.toList
+        elem     <- viewBody descendant *
+        if ! isInsideDialog(elem) && ! FormRunner.isSectionTemplateContent(elem)
+        pair     <- {
+          val isContainer   = FormRunner.IsSection(elem) || FormRunner.IsGrid(elem)
+          val isCellChild   = isDirectGridCellChild(elem)
+          val isSepLhha     = isCellChild && elem.namespaceURI == XF && SeparateLhhaLocalNames.contains(elem.localname) && elem.hasAtt("for")
+          if (isSepLhha) {
+            val ownerOpt =
+              elem.attValueOpt("for").flatMap(frc.controlNameFromIdOpt)
+                .orElse(elem.idOpt.flatMap(org.orbeon.oxf.fr.ControlOps.controlNameFromSeparateLabelIdOpt))
+            List(elem -> ownerOpt)
+          } else if (isContainer || isCellChild) {
+            val ownerOpt = elem.idOpt.flatMap(frc.controlNameFromIdOpt)
+            (elem / LhhaResourceElemTest).toList.map(_ -> ownerOpt)
+          } else {
+            Nil
+          }
+        }
+      } yield pair
+
+    for {
+      (lhha, ownerNameOpt) <- managedLhhaWithOwner
+      rawRef               <- lhha.attValueOpt("ref").map(_.trimAllToEmpty)
+    } locally {
+      val ownerDesc = ownerNameOpt.map(n => s"Control \"$n\"").getOrElse("Element")
+      if (lhha.namespaceURI == XF && lhha.localname == "alert") {
+        val valid =
+          rawRef == StandardAlertRef || (rawRef match {
+            case AlertFormResourceRefRegex(resName, idxOrNull) =>
+              SaxonUtils.isValidNCName(resName) && (idxOrNull == null || idxOrNull.toIntOption.exists(_ >= 1))
+            case _ =>
+              false
+          })
+        if (! valid)
+          errors += StructuralValidationError(
+            message     = s"$ownerDesc has invalid <${lhha.name}> ref=\"$rawRef\" (expected \"$StandardAlertRef\" or \"$$form-resources/<name>/alert\").",
+            code        = "invalid-lhha-ref",
+            controlName = ownerNameOpt
+          )
+      } else {
+        val valid =
+          rawRef match {
+            case LhhaFormResourceRefRegex(resName, subElem) =>
+              SaxonUtils.isValidNCName(resName) && subElem == lhha.localname
+            case _ =>
+              false
+          }
+        if (! valid)
+          errors += StructuralValidationError(
+            message     = s"$ownerDesc has invalid <${lhha.name}> ref=\"$rawRef\" (expected \"$$form-resources/<name>/${lhha.localname}\").",
+            code        = "invalid-lhha-ref",
+            controlName = ownerNameOpt
+          )
+      }
+    }
+
     errors ++= checkResourcePointerControlNames(ctx)
+
+    // Also check separate LHHA elements (direct children of <fr:c>/<xh:td> with @for) for mismatched resource name
+    for {
+      (lhha, Some(ownerName)) <- managedLhhaWithOwner
+      if lhha.namespaceURI == XF && SeparateLhhaLocalNames.contains(lhha.localname) && lhha.hasAtt("for")
+      refValue                <- lhha.attValueOpt("ref")
+      m                       <- FormResourceRefRegex.findFirstMatchIn(refValue)
+      resName                 = m.group(1)
+      if resName != ownerName
+    } locally {
+      errors += StructuralValidationError(
+        message     = s"Control \"$ownerName\" has <${lhha.name}> referencing resource \"$resName\" instead of \"$ownerName\" (ref=\"$refValue\").",
+        code        = "mismatched-resource-name",
+        controlName = Some(ownerName)
+      )
+    }
 
     val resourceHolderNamesFirstLang: Set[String] =
       ctx.resourcesInstanceElemOpt.toList
@@ -2938,16 +3026,24 @@ object FormDefinitionValidator {
         .toSet
 
     if (resourceHolderNamesFirstLang.nonEmpty) {
+      val allResourcePointers: List[(NodeInfo, Option[String])] =
+        (
+          for {
+            viewBody <- strictFrBodyElemOpt.toList
+            elem     <- viewBody descendant *
+            lhha     <- elem / ResourcePointerElemTest
+          } yield lhha -> elem.idOpt.flatMap(frc.controlNameFromIdOpt)
+        ) ++ managedLhhaWithOwner.filter { case (lhha, _) =>
+          lhha.namespaceURI == XF && SeparateLhhaLocalNames.contains(lhha.localname) && lhha.hasAtt("for")
+        }
+
       for {
-        viewBody <- strictFrBodyElemOpt.toList
-        elem     <- viewBody descendant *
-        lhha     <- elem / ResourcePointerElemTest
-        refValue <- lhha.attValueOpt("ref")
-        m        <- FormResourceRefRegex.findFirstMatchIn(refValue)
-        resName  = m.group(1)
+        (lhha, controlNameOpt) <- allResourcePointers
+        refValue               <- lhha.attValueOpt("ref")
+        m                      <- FormResourceRefRegex.findFirstMatchIn(refValue)
+        resName                = m.group(1)
         if ! resourceHolderNamesFirstLang.contains(resName)
       } locally {
-        val controlNameOpt = elem.idOpt.flatMap(frc.controlNameFromIdOpt)
         errors += StructuralValidationError(
           message     = s"Control \"${controlNameOpt.getOrElse(resName)}\" references $$form-resources/$resName, which is missing from <fr-form-resources>.",
           code        = "missing-resource-holder",

@@ -26,7 +26,8 @@ addons:
     - $(ls build/distrib/* | egrep -v '(embedding|proxy-portlet|xforms-filter|orbeon-auth)' | egrep -v '\-[CP]E\.(tgz|war)' | tr "\n" ":")
 cache:
   directories:
-  - "$HOME/.ivy2/cache"
+  - "$HOME/.cache/coursier"
+  - "$HOME/.cache/sbt"
   - "$HOME/.m2/repository"
   - "$HOME/.sbt/boot"
   - "$HOME/.sbt/launchers"
@@ -34,7 +35,6 @@ cache:
   - "$HOME/.cache/ms-playwright"
 before_cache:
 # Tricks to avoid unnecessary cache updates
-- find $HOME/.ivy2 -name "ivydata-*.properties" -delete
 - find $HOME/.sbt -name "*.lock" -delete
 before_install:
   - sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
@@ -71,6 +71,6 @@ script:
 - if [ "$TARGET" == "orbeon-dist"                            ]; then ant orbeon-dist ; fi
 # For running tests, lower sbt's heap from the 4G in `.sbtopts` to 2G, or the VM (7.5 GB, no swap) runs out of memory and
 # thrashes until Travis kills the job (#6236). Appending to `.sbtopts` is required, as on Travis `sbt -J-Xmx2G` puts that
-# option before those from `.sbtopts`, so it would lose.
-- if [ "$TARGET" == "test-unit"                              ]; then sbt Test/compile ; echo "-J-Xmx2G" >> .sbtopts ; sbt Test/test ; fi
-- if [ "$TARGET" == "test-db"                                ]; then export SBT_OPTS="$SBT_OPTS -Dorbeon.skip-offline -Dorbeon.prefer-fast-opt-js" ; sbt Test/compile ; sbt dbToS3AttachmentMigration/proguard ; sbt Db/test ; fi
+# option before those from `.sbtopts`, so it would lose. Pass `--server` so sbt 2 does not reuse the 4G `sbtn` server.
+- if [ "$TARGET" == "test-unit"                              ]; then sbt --server Test/compile ; echo "-J-Xmx2G" >> .sbtopts ; sbt --server Test/test ; fi
+- if [ "$TARGET" == "test-db"                                ]; then export SBT_OPTS="$SBT_OPTS -Dorbeon.prefer-fast-opt-js" ; sbt --server Test/compile ; sbt --server dbToS3AttachmentMigration/proguard ; sbt --server Db/test ; fi

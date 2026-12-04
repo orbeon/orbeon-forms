@@ -19,7 +19,7 @@ trait EmbeddingGenerator extends CachedGenerator {
       if (f.isDirectory) allFilesIn(f) else Set(f)
     }.toSet
 
-  override def generate(inputFiles: Set[File])(implicit generatorContext: GeneratorContext): Set[File] = {
+  override def generate(inputFiles: Set[File])(using generatorContext: GeneratorContext): Set[File] = {
 
     val scriptPath = generatorContext.sourceDirectory / framework / "build.sh"
     val outputPath = generatorContext.managedResourcesDirectory / "assets" / framework
@@ -33,7 +33,7 @@ trait EmbeddingGenerator extends CachedGenerator {
     }
 
     val filesToCopy = outputFilenames.map { filename =>
-      outputPath / filename -> generatorContext.targetDirectory / "webapp" / "assets" / framework / filename
+      outputPath / filename -> generatorContext.webappTargetDirectory / "assets" / framework / filename
     }
 
     // Copy JS files from managed resources to target directory

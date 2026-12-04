@@ -1,33 +1,33 @@
+import org.orbeon.sbt.OrbeonAssetsPlugin.autoImport.*
 import org.orbeon.sbt.OrbeonSupport.*
-import org.orbeon.sbt.{OrbeonSupport, OrbeonWebappPlugin, WebJarPatcher}
+import org.orbeon.sbt.{OrbeonAssetsPlugin, OrbeonSupport, OrbeonWebappPlugin, WebJarPatcher}
+import org.scalajs.jsenv.Input
 import org.scalajs.jsenv.jsdomnodejs.JSDOMNodeJSEnv
 import org.scalajs.linker.interface.ESVersion
-import sbtcrossproject.CrossPlugin.autoImport.{crossProject, CrossType}
+import sbt.Keys.*
+import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
+import xsbti.{FileConverter, HashedVirtualFileRef}
 
-import scala.jdk.CollectionConverters.asScalaIteratorConverter
+import scala.jdk.CollectionConverters.*
 import scala.util.Properties.isJavaAtLeast
 
-// For our GitHub packages
-resolvers += Resolver.githubPackages("orbeon")
-ThisBuild / githubOwner := "orbeon"
+// TODO (sbt 2 follow-ups):
+// - Evaluate migrating `sbt-scalajs-crossproject` (`crossProject`) to sbt 2 built-in `projectMatrix`
+// - Evaluate migrating `fastOptJS` / `fullOptJS` to `fastLinkJS` / `fullLinkJS`
 
-ThisBuild / evictionErrorLevel := Level.Info
+// For our GitHub packages
+resolvers += "GitHub Package Registry" at "https://maven.pkg.github.com/orbeon/_"
+credentials ++= sys.env.get("GITHUB_TOKEN").map { token =>
+  Credentials("GitHub Package Registry", "maven.pkg.github.com", "_", token)
+}.toSeq
+
+evictionErrorLevel := Level.Info
 
 
 lazy val scala213 = "2.13.18"
 lazy val scala3   = "3.7.4"
 lazy val mainScalaVersion       = scala213
 lazy val supportedScalaVersions = List(scala213)
-
-// For now, keep ad-hoc list for offline client
-val TimezonesToInclude = Set(
-  "America/Los_Angeles",
-  "Asia/Kolkata",
-  "Asia/Calcutta", // deprecated
-)
-
-val includeTimezone: String => Boolean = tz =>
-  TimezonesToInclude(tz) || tz.startsWith("Australia/")
 
 val DefaultOrbeonFormsVersion        = "2026.1-SNAPSHOT"
 val DefaultOrbeonEdition             = "CE"
@@ -44,9 +44,6 @@ val ScalaJsWeakReferencesVersion = "1.0.0"
 val ScalaJsSecureRandomVersion   = "1.0.0"
 val ScalaJsTimeVersion           = "2.7.0" // 2.8.0+ requires Scala 3.8+ (incompatible with `CrossVersion.for2_13Use3`)
 val ScalaJsLocalesVersion        = "1.5.4" // 1.6.0+ requires Scala 3.8+ (incompatible with `CrossVersion.for2_13Use3`)
-
-// Scala libraries for Scala JVM only
-val ScalaLoggingVersion              = "3.9.4"
 
 // Shared Scala libraries
 val CatsVersion                      = "2.13.0"
@@ -101,8 +98,8 @@ val SendGridVersion                  = "4.10.3"
 val JolVersion                       = "0.17"
 
 // Force patched version (PDFBOX-6220 backport)
-ThisBuild / dependencyOverrides += "org.apache.pdfbox" % "pdfbox"  % PdfBoxVersion
-ThisBuild / dependencyOverrides += "org.apache.pdfbox" % "fontbox" % PdfBoxVersion
+dependencyOverrides += "org.apache.pdfbox" % "pdfbox"  % PdfBoxVersion
+dependencyOverrides += "org.apache.pdfbox" % "fontbox" % PdfBoxVersion
 
 // "Provided" Java libraries
 val JavaxServletApiVersion           = "4.0.1"
@@ -115,7 +112,7 @@ val WildFlyElytronHttpOidcVersion    = "2.9.4.Final"
 
 val WebJarDependencies = Seq(
   "org.webjars.npm" % "bowser"           % "1.9.4",
-  "org.webjars.npm" % "chart.js"         % "4.6.2" intransitive(),
+  ("org.webjars.npm" % "chart.js"        % "4.6.2").intransitive(),
   "org.webjars"     % "clipboard.js"     % "2.0.11",
   "org.webjars.npm" % "codemirror"       % "5.65.20",
   "org.webjars.npm" % "dragula"          % "3.7.3",
@@ -206,10 +203,10 @@ val CoreLibraryDependencies = Seq(
   "jakarta.servlet"             % "jakarta.servlet-api"             % JakartaServletApiVersion % Provided,
   "javax.portlet"               % "portlet-api"                     % JavaxPortletApiVersion   % Provided,
   "com.liferay"                 % "javax.portlet"                   % JakartaPortletApiVersion % Provided
-) map
-  (_.exclude("commons-logging", "commons-logging")) map // because we have jcl-over-slf4j
-  (_.exclude("javax.servlet"  , "servlet-api")) map     // because `jcifs` depends on this and we want it provided
-  (_.exclude("jakarta.servlet", "jakarta.servlet-api"))
+)
+  .map(_.excludeAll(ExclusionRule("commons-logging", "commons-logging"))) // because we have jcl-over-slf4j
+  .map(_.excludeAll(ExclusionRule("javax.servlet"  , "servlet-api")))     // because `jcifs` depends on this and we want it provided
+  .map(_.excludeAll(ExclusionRule("jakarta.servlet", "jakarta.servlet-api")))
 
 val RedisLibraryDependencies = Seq(
   "org.redisson"                % "redisson-all"                    % "3.52.0",
@@ -230,85 +227,55 @@ val FormRunnerResourcesPathInWar  = "apps/fr/resources"
 val XFormsResourcesPathInWar      = "ops/javascript"
 
 val copyJarToExplodedWar           = taskKey[Option[File]]("Copy JAR file to local WEB-INF/lib for development.")
-val copyDependenciesToExplodedWar  = taskKey[Unit]("Copy managed library JAR files to WEB-INF/lib.")
 val fastOptJSToLocalResources      = taskKey[Unit]("Copy fast-optimized JavaScript files to local resources.")
 val fullOptJSToLocalResources      = taskKey[Unit]("Copy full-optimized JavaScript files to local resources.")
 val copyJarToLiferayWar            = taskKey[Option[File]]("Copy JAR file to Liferay WEB-INF/lib for development.")
 val deployProxyPortletWar          = taskKey[File]("Package and copy the Form Runner proxy portlet WAR to the local Liferay deploy directory.")
 val fullOptMinJS                   = taskKey[Attributed[File]]("Performs full Scala.js optimization and minifies the output with Terser.")
 val fastOrFullOptJS                = taskKey[Attributed[File]]("Performs either fast or full Scala.js optimization.")
-val terser                         = taskKey[com.typesafe.sbt.web.pipeline.Pipeline.Stage]("Minify JavaScript assets with Terser.")
 
 val orbeonVersionFromProperties    = settingKey[String]("Orbeon Forms version from system properties.")
 val orbeonEditionFromProperties    = settingKey[String]("Orbeon Forms edition from system properties.")
 val preferFastOptJS                = settingKey[Boolean]("Prefer fast Scala.js-specific optimizations (for development).")
-val skipUglify                     = settingKey[Boolean]("Skip JavaScript minification")
-val lintCss                        = taskKey[Unit]("Lint compiled CSS with stylelint")
-val skipLintCss                    = settingKey[Boolean]("Skip CSS linting with stylelint")
 val liferayDeployDir               = settingKey[File]("Local Liferay deploy directory for publishing the proxy portlet WAR.")
 val liferayFormRunnerUrl           = settingKey[String]("Local Form Runner URL configured in the proxy portlet WAR.")
 val liferayPackages                = settingKey[String]("Packages to use in the proxy portlet WAR ('javax' or 'jakarta').")
 
-// "ThisBuild is a Scope encompassing all projects"
-ThisBuild / scalaVersion                := mainScalaVersion
-ThisBuild / organization                := "org.orbeon"
-ThisBuild / version                     := orbeonVersionFromProperties.value
-ThisBuild / orbeonVersionFromProperties := sys.props.get("orbeon.version") getOrElse DefaultOrbeonFormsVersion
-ThisBuild / orbeonEditionFromProperties := sys.props.get("orbeon.edition") getOrElse DefaultOrbeonEdition
-ThisBuild / historyPath                 := Some((LocalRootProject / target).value / ".history")
-ThisBuild / preferFastOptJS             := sys.props.get("orbeon.prefer-fast-opt-js").isDefined
-ThisBuild / skipUglify                  := sys.props.get("orbeon.skip-uglify"       ).isDefined
-ThisBuild / skipLintCss                 := sys.props.get("orbeon.skip-lint-css"     ).isDefined
-ThisBuild / liferayDeployDir            := file(sys.props.getOrElse("orbeon.liferay.deploy-dir", DefaultLiferayDeployDir))
-ThisBuild / liferayFormRunnerUrl        := sys.props.getOrElse("orbeon.liferay.form-runner-url", DefaultLiferayFormRunnerUrl)
-ThisBuild / liferayPackages             := sys.props.getOrElse("orbeon.liferay.packages",        DefaultLiferayPackages)
+// In sbt 2, bare settings in `build.sbt` are common settings applied to all subprojects
+scalaVersion                := mainScalaVersion
+organization                := "org.orbeon"
+version                     := orbeonVersionFromProperties.value
+orbeonVersionFromProperties := sys.props.getOrElse("orbeon.version", DefaultOrbeonFormsVersion)
+orbeonEditionFromProperties := sys.props.getOrElse("orbeon.edition", DefaultOrbeonEdition)
+historyPath                 := Some((LocalRootProject / target).value / ".history")
+preferFastOptJS             := sys.props.contains("orbeon.prefer-fast-opt-js")
+skipUglify                  := sys.props.contains("orbeon.skip-uglify")
+skipLintCss                 := sys.props.contains("orbeon.skip-lint-css")
+liferayDeployDir            := file(sys.props.getOrElse("orbeon.liferay.deploy-dir", DefaultLiferayDeployDir))
+liferayFormRunnerUrl        := sys.props.getOrElse("orbeon.liferay.form-runner-url", DefaultLiferayFormRunnerUrl)
+liferayPackages             := sys.props.getOrElse("orbeon.liferay.packages",        DefaultLiferayPackages)
 
 // Restrict the number of concurrent linker processes so we don't run out of memory
 Global / concurrentRestrictions += Tags.limit(ScalaJSTags.Link, 1)
 Global / concurrentRestrictions += Tags.exclusive(ScalaJSTags.Link)
-Assets / concurrentRestrictions += Tags.exclusive(Tags.All)
-TestAssets / concurrentRestrictions += Tags.exclusive(Tags.All)
 Global / parallelExecution := false
-
-def minifyWithTerser(rootDir: File, cacheDir: File, inputFile: File, outputFile: File, log: Logger): File = {
-  val cachedMinify = FileFunction.cached(cacheDir, FilesInfo.lastModified, FilesInfo.exists) { _ =>
-    import scala.sys.process._
-    IO.createDirectory(outputFile.getParentFile)
-    val terserBin = (rootDir / "node_modules" / ".bin" / "terser").getAbsolutePath
-    log.info(s"Minifying ${inputFile.name} with Terser...")
-    val exitCode = Process(
-      Seq(terserBin, inputFile.getAbsolutePath, "--compress", "--mangle", "--ecma", "2018", "--output", outputFile.getAbsolutePath),
-      rootDir
-    ).!
-    if (exitCode != 0)
-      throw new MessageOnlyException(s"Terser failed on ${inputFile.name} with exit code $exitCode")
-    Set(outputFile)
-  }
-  cachedMinify(Set(inputFile))
-  outputFile
-}
-
-def copyFilesToExplodedWarLib(files: Seq[Attributed[File]]): Unit =
-  files map (_.data) foreach { file =>
-    copyJarFile(file, ExplodedWarLibPath, _ contains "scalajs-", matchRawJarName = false)
-  }
 
 def scalaJsFiles(sourceFile: File, pathPrefix: String): Seq[(File, String)] = {
 
-  val (prefix, optType) =
-    sourceFile.name match { case MatchScalaJSFileNameFormatRE(_, prefix, optType) => prefix -> optType }
+  val prefix =
+    sourceFile.name match { case MatchScalaJSFileNameFormatRE(_, p, _) => p }
 
-  val jsdepsName    = s"$prefix-jsdeps${if (optType == "opt") ".min" else ""}.js"
   val sourceMapName = s"${sourceFile.name}.map"
-
-  val targetPath = pathPrefix + '/' + "scalajs"
+  val targetPath    = pathPrefix + '/' + "scalajs"
 
   List(
     sourceFile                                 -> s"$prefix.js",
-    (sourceFile.getParentFile / jsdepsName)    -> jsdepsName,
     (sourceFile.getParentFile / sourceMapName) -> sourceMapName
-  ) map { case (f, p) => f -> (targetPath + '/' + p) }
+  ).collect { case (f, p) if f.exists() => f -> (targetPath + '/' + p) }
 }
+
+def scalaJsVirtualFiles(sourceFile: File, pathPrefix: String, conv: FileConverter): Seq[(HashedVirtualFileRef, String)] =
+  scalaJsFiles(sourceFile, pathPrefix).map { case (f, p) => conv.toVirtualFile(f.toPath) -> p }
 
 def copyScalaJSToExplodedWar(sourceFile: File, rootDirectory: File, pathPrefix: String): Unit = {
 
@@ -395,90 +362,104 @@ def jUnitTestOptions =
   List(
     libraryDependencies                += "com.github.sbt" % "junit-interface" % JUnitInterfaceVersion % Test,
 
-    Test / testOptions                 += Tests.Argument(TestFrameworks.JUnit, jUnitTestArguments((ThisBuild / baseDirectory).value)*),
+    Test / testOptions                 += Tests.Argument(TestFrameworks.JUnit, jUnitTestArguments((LocalRootProject / baseDirectory).value)*),
     Test / testOptions                 += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
     Test / testOptions                 += Tests.Filter(s => s.endsWith("Test")),
     Test / testOptions                 += Tests.Filter(s => s.endsWith("Test") && ! s.contains("ClientTest")),
     Test / parallelExecution           := false,
     Test / fork                        := true, // "By default, tests executed in a forked JVM are executed sequentially"
-    Test / javaOptions                 ++= testJavaOptions((ThisBuild / baseDirectory).value),
-    Test / javaOptions                 ++= (Test / managedClasspath).value
-      .find(_.get(moduleID.key).exists(m => m.organization == "net.bytebuddy" && m.name == "byte-buddy-agent"))
-      .map(entry => s"-javaagent:${entry.data.getAbsolutePath}")
-      .toList,
+    Test / javaOptions                 ++= testJavaOptions((LocalRootProject / baseDirectory).value),
+    Test / javaOptions                 ++= Def.uncached {
+      given conv: FileConverter = fileConverter.value
+      (Test / managedClasspath).value
+        .find(_.get(Keys.moduleIDStr).exists(s => s.contains("\"net.bytebuddy\"") && s.contains("\"byte-buddy-agent\"")))
+        .map(entry => s"-javaagent:${conv.toPath(entry.data).toAbsolutePath}")
+        .toList
+    },
     Test / baseDirectory               := Path.absolute(baseDirectory.value / "..")
   )
 
-lazy val DebugTest         = config("debug-test") extend Test
-lazy val DatabaseTest      = config("db")         extend Test
-lazy val DebugDatabaseTest = config("debug-db")   extend Test
-lazy val FipsTest          = config("fips")       extend Test
+lazy val DebugTest         = config("debug-test").extend(Test)
+lazy val DatabaseTest      = config("db").extend(Test)
+lazy val DebugDatabaseTest = config("debug-db").extend(Test)
+lazy val FipsTest          = config("fips").extend(Test)
 
 lazy val unmanagedJarsSettings = Seq(
 
-  unmanagedBase                     := (ThisBuild / baseDirectory).value / "lib",
+  unmanagedBase                     := (LocalRootProject / baseDirectory).value / "lib",
 
-  (Runtime / unmanagedJars)         := myFindUnmanagedJars(
-    Runtime,
-    unmanagedBase.value,
-    (unmanagedJars / includeFilter).value,
-    (unmanagedJars / excludeFilter).value
-  ),
+  (Runtime / unmanagedJars)         := Def.uncached {
+    given FileConverter = fileConverter.value
+    myFindUnmanagedJars(
+      Runtime,
+      unmanagedBase.value,
+      (unmanagedJars / includeFilter).value,
+      (unmanagedJars / excludeFilter).value
+    )
+  },
 
-  (Compile / unmanagedJars)         := (Runtime / unmanagedJars).value ++ myFindUnmanagedJars(
-    Compile,
-    unmanagedBase.value,
-    (unmanagedJars / includeFilter).value,
-    (unmanagedJars / excludeFilter).value
-  ) ++ myFindUnmanagedJars(
-    Provided,
-    unmanagedBase.value,
-    (unmanagedJars / includeFilter).value,
-    (unmanagedJars / excludeFilter).value
-  ),
+  (Compile / unmanagedJars)         := Def.uncached {
+    given FileConverter = fileConverter.value
+    (Runtime / unmanagedJars).value ++ myFindUnmanagedJars(
+      Compile,
+      unmanagedBase.value,
+      (unmanagedJars / includeFilter).value,
+      (unmanagedJars / excludeFilter).value
+    ) ++ myFindUnmanagedJars(
+      Provided,
+      unmanagedBase.value,
+      (unmanagedJars / includeFilter).value,
+      (unmanagedJars / excludeFilter).value
+    )
+  },
 
-  (Test / unmanagedJars)             := (Compile / unmanagedJars).value ++ myFindUnmanagedJars(
-    Test,
-    unmanagedBase.value,
-    (unmanagedJars / includeFilter).value,
-    (unmanagedJars / excludeFilter).value
-  )
+  (Test / unmanagedJars)            := Def.uncached {
+    given FileConverter = fileConverter.value
+    (Compile / unmanagedJars).value ++ myFindUnmanagedJars(
+      Test,
+      unmanagedBase.value,
+      (unmanagedJars / includeFilter).value,
+      (unmanagedJars / excludeFilter).value
+    )
+  }
 )
 
-lazy val baseCommonSettings = Seq(
+// Bare common settings applied across all subprojects in sbt 2
+// (`exportJars` also defaults to `true` in sbt 2, making JAR assets available to dependent subprojects)
+jsEnv := Def.uncached(new JSDOMNodeJSEnv(JSDOMNodeJSEnv.Config().withEnv(Map("TZ" -> "America/Los_Angeles")))) // env for Scala.js tests which depend on the timezone
 
-  jsEnv := new JSDOMNodeJSEnv(JSDOMNodeJSEnv.Config().withEnv(Map("TZ" -> "America/Los_Angeles"))), // env for Scala.js tests which depend on the timezone
-
-  javacOptions ++= Seq(
-    "-encoding", "utf8",
-    "--release", "17"
-  ),
-
-  scalacOptions ++= Seq(
-    "-encoding", "utf8",
-    "-feature",
-    "-language:postfixOps",
-    "-language:reflectiveCalls",
-    "-language:implicitConversions",
-    "-language:higherKinds",
-    "-language:existentials",
-    "-deprecation",
-  ),
-
-  libraryDependencies ++= Seq(
-    "org.scalactic"           %%% "scalactic"               % ScalaTestVersion    % Test,
-    "org.scalatest"           %%% "scalatest"               % ScalaTestVersion    % Test,
-  ),
-
-  // This is so that assets added to JAR files are made available to dependent projects.
-  // Without this, only classes and resources are made available.
-  exportJars := true,
-
-  copyJarToExplodedWar := copyJarFile((Compile / packageBin).value, ExplodedWarLibPath, JarFilesToExcludeFromWar.contains, matchRawJarName = true),
-  copyJarToLiferayWar  := copyJarFile((Compile / packageBin).value, LiferayWarLibPath,  JarFilesToExcludeFromLiferayWar.contains, matchRawJarName = true)
+javacOptions ++= Seq(
+  "-encoding", "utf8",
+  "--release", "17"
 )
 
-lazy val scala2CommonSettings = baseCommonSettings ++ Seq(
+scalacOptions ++= Seq(
+  "-encoding", "utf8",
+  "-feature",
+  "-language:postfixOps",
+  "-language:reflectiveCalls",
+  "-language:implicitConversions",
+  "-language:higherKinds",
+  "-language:existentials",
+  "-deprecation",
+)
+
+libraryDependencies ++= Seq(
+  "org.scalactic" %% "scalactic" % ScalaTestVersion % Test,
+  "org.scalatest" %% "scalatest" % ScalaTestVersion % Test,
+)
+
+copyJarToExplodedWar := Def.uncached {
+  val jar = fileConverter.value.toPath((Compile / packageBin).value).toFile
+  copyJarFile(jar, ExplodedWarLibPath, JarFilesToExcludeFromWar.contains, matchRawJarName = true)
+}
+
+copyJarToLiferayWar := Def.uncached {
+  val jar = fileConverter.value.toPath((Compile / packageBin).value).toFile
+  copyJarFile(jar, LiferayWarLibPath,  JarFilesToExcludeFromLiferayWar.contains, matchRawJarName = true)
+}
+
+lazy val scala2CommonSettings = Seq(
 
   scalacOptions ++= Seq(
     "-Xasync",             // for `scala-async` 1.0.0 or greater
@@ -487,51 +468,34 @@ lazy val scala2CommonSettings = baseCommonSettings ++ Seq(
     "-Xsource:3",          // for Scala 2.13 -> Scala 3 migration
     "-Wconf:cat=scala3-migration:w", // for Scala 2.13 -> Scala 3 migration
     "-Xsource-features:v2.13.14",
-//    "-Wnonunit-statement",
-    // Consider the following flags
-//    "-feature",
-//    "-unchecked",
-//    "-Xfatal-warnings",
-//    "-Xlint",
-//    "-Yno-adapted-args",
-//    "-Ywarn-dead-code",        // N.B. doesn't work well with the ??? hole
-//    "-Ywarn-numeric-widen",
-//    "-Ywarn-value-discard",
-//    "-Xfuture",
   ),
 )
 
-lazy val scala3CommonSettings = baseCommonSettings ++ Seq(
+lazy val scala3CommonSettings = Seq(
   scalaVersion := scala3,
-  scalacOptions ++= Seq(
-  ),
 )
 
 lazy val commonScalaJvmSettings = Seq(
   libraryDependencies ++= Seq(
-    "org.scalatestplus" %%% "junit-4-13"    % "3.2.20.0" % Test,
-    "org.scalatestplus" %%% "mockito-5-23"  % "3.2.20.0" % Test,
-    "org.scalatestplus" %%% "selenium-4-21" % "3.2.19.0" % Test,
+    "org.scalatestplus" %% "junit-4-13"    % "3.2.20.0" % Test,
+    "org.scalatestplus" %% "mockito-5-23"  % "3.2.20.0" % Test,
+    "org.scalatestplus" %% "selenium-4-21" % "3.2.19.0" % Test,
   )
 )
 
 lazy val commonScalaJsSettings = Seq(
 
-  libraryDependencies += "org.scala-js" %%% "scala-js-macrotask-executor" % ScalaJsMacrotaskExecutor,
-  libraryDependencies += ("org.scala-js" %%% "scalajs-java-securerandom" % ScalaJsSecureRandomVersion).cross(CrossVersion.for3Use2_13),
+  libraryDependencies += "org.scala-js" %% "scala-js-macrotask-executor" % ScalaJsMacrotaskExecutor,
+  libraryDependencies += ("org.scala-js" %% "scalajs-java-securerandom" % ScalaJsSecureRandomVersion).cross(CrossVersion.for3Use2_13),
 
-  packageJSDependencies / skip   := false,
-  scalaJSLinkerConfig            ~= (_.withSourceMap(false).withESFeatures(_.withESVersion(ESVersion.ES2018))),
-  scalaJSLinkerConfig            ~= (_.withBatchMode(sys.env.contains("CI"))),
-
-//  scalaJSLinkerConfig in (Compile, fastOrFullOptJS) ~= { _.withParallel(false) },
-//  scalaJSLinkerConfig ~= { _.withOptimizer(false) },
+  scalaJSLinkerConfig ~= (_.withSourceMap(false).withESFeatures(_.withESVersion(ESVersion.ES2018))),
+  scalaJSLinkerConfig ~= (_.withBatchMode(sys.env.contains("CI"))),
 
   Compile / scalaJSUseMainModuleInitializer := true,
   Test    / scalaJSUseMainModuleInitializer := false,
-  fullOptMinJS := {
+  fullOptMinJS := Def.uncached {
     val linkedFileAttr = (Compile / fullOptJS).value
-    val rootDir        = (ThisBuild / baseDirectory).value
+    val rootDir        = (LocalRootProject / baseDirectory).value
     val cacheDir       = streams.value.cacheDirectory / "scalajs-terser"
     val log            = streams.value.log
 
@@ -543,140 +507,81 @@ lazy val commonScalaJsSettings = Seq(
       linkedFileAttr.map(_ => minifiedFile)
     }
   },
-  fastOrFullOptJS := {
-    if (preferFastOptJS.value)
-      (Compile / fastOptJS).value
-    else
-      fullOptMinJS.value
+  fastOrFullOptJS := Def.uncached {
+    Def.taskDyn {
+      if (preferFastOptJS.value)
+        Def.task((Compile / fastOptJS).value)
+      else
+        Def.task(fullOptMinJS.value)
+    }.value
   }
 )
 
-lazy val assetsSettings = Seq(
+def scalaJsLocalResourcesSettings(pathInWar: String): Seq[Setting[?]] = Seq(
+  fastOptJSToLocalResources := Def.uncached(copyScalaJSToExplodedWar(
+    (Compile / fastOptJS).value.data,
+    (LocalRootProject / baseDirectory).value,
+    pathInWar
+  )),
+  fullOptJSToLocalResources := Def.uncached(copyScalaJSToExplodedWar(
+    (Compile / fullOptMinJS).value.data,
+    (LocalRootProject / baseDirectory).value,
+    pathInWar
+  ))
+)
 
-  // We require node anyway for Scala.js testing
-  JsEngineKeys.engineType               := JsEngineKeys.EngineType.Node,
-
-  // Less
-  Assets / LessKeys.less / includeFilter   := "*.less",
-  Assets / LessKeys.compress               := false,
-
-  // Terser
-  Assets / pipelineStages                  := { if (skipUglify.value) Seq() else Seq(terser) },
-
-  // Minify all JavaScript files which are not minified/debug and which don't already have a minified version
-  terser / includeFilter                   := "*.js" && FileHasNoMinifiedVersionFilter && -FileIsMinifiedVersionFilter,
-  // 2022-06-15: Tried to write the filter using `Glob`, etc. but can't seem to be able to convert that to a
-  // `FileFilter`. So doing this "by hand".
-  terser / excludeFilter                   := HiddenFileFilter || "*.min.js" || "*-debug.js" || new SimpleFileFilter(f =>
-    f.getPath.startsWith((Assets / WebKeys.webModuleDirectory).value.getPath)                        ||
-    // Found out that: 1. `endsWith` is not type-safe 2. `Path.iterator` returns `Path`s :(
-    f.toPath.iterator().asScala.map(_.toString).toList.endsWith("acme" :: "map" :: "map.js" :: Nil) ||
-    f.toPath.iterator().asScala.map(_.toString).toList.endsWith("ponyfill.es2018.js" :: Nil)        ||
-    f.toPath.iterator().asScala.map(_.toString).toList.endsWith("text-expander-element-bundle.js" :: Nil)
-  ),
-  terser := {
-    val include   = (terser / includeFilter).value
-    val exclude   = (terser / excludeFilter).value
-    val rootDir   = (ThisBuild / baseDirectory).value
-    val targetDir = (Assets / WebKeys.webTarget).value / "terser" / "main"
-    val cacheDir  = streams.value.cacheDirectory / "assets-terser"
-    val log       = streams.value.log
-
-    mappings =>
-      val minMappings =
-        for {
-          (file, relativePath) <- mappings
-          if ! file.isDirectory && include.accept(file) && ! exclude.accept(file)
-        } yield {
-          val minPath      = relativePath.substring(0, relativePath.length - ".js".length) + ".min.js"
-          val minifiedFile = minifyWithTerser(rootDir, cacheDir / relativePath, file, targetDir / minPath, log)
-          minifiedFile -> minPath
-        }
-
-      mappings ++ minMappings
-  },
-
-  // CSS linting (after LESS compilation)
-  lintCss := {
-    if (!skipLintCss.value) {
-      val log       = streams.value.log
-      val _         = (Assets / LessKeys.less).value
-      val rootDir   = (ThisBuild / baseDirectory).value
-      val targetDir = (Assets / WebKeys.webTarget).value / "less" / "main"
-
-      if (targetDir.exists()) {
-        import scala.sys.process._
-        val stylelint = (rootDir / "node_modules" / ".bin" / "stylelint").getAbsolutePath
-        val exitCode  = Process(
-          Seq(stylelint, s"${targetDir.getAbsolutePath}/**/*.css"),
-          rootDir
-        ).!
-        if (exitCode != 0)
-          throw new MessageOnlyException("stylelint found CSS errors in compiled LESS output")
-        log.info(s"CSS lint passed")
-      }
-    }
-  },
-
-  // By default sbt-web places resources under META-INF/resources/webjars. We don't support this yet so we fix it back.
-  // Also filter out a few things.
-  Assets / WebKeys.exportedMappings := {
-
-    lintCss.value
-
-    val FullWebJarPrefix = s"${org.webjars.WebJarAssetLocator.WEBJARS_PATH_PREFIX}/${moduleName.value}/${version.value}/"
-
-    def includePath(path: String) = {
-
-      val lastPath = path.split("/").last
-      val ext      = IO.split(lastPath)._2
-
-      ext != "" && ext != "less" && path.startsWith(FullWebJarPrefix)
-    }
-
-    (Assets / WebKeys.exportedMappings).value collect {
-      case (file, path) if includePath(path) => file -> path.substring(FullWebJarPrefix.length)
-    }
+lazy val scalaJsJQueryTestSettings = Seq(
+  Test / jsEnvInput := Def.uncached {
+    val rootDir      = (LocalRootProject / baseDirectory).value
+    val jqueryJs     = rootDir / "node_modules" / "jquery" / "dist" / "jquery.js"
+    val jqueryOrbeon = rootDir / "xforms-web" / "src" / "main" / "assets" / "ops" / "javascript" / "orbeon" / "util" / "jquery-orbeon.js"
+    Seq(
+      Input.Script(jqueryJs.toPath),
+      Input.Script(jqueryOrbeon.toPath)
+    ) ++ (Test / jsEnvInput).value
   }
 )
 
 // This project contains utilities with few dependencies. It is mostly cross-JS/JVM platforms, with
 // a few exceptions that are JS- or JVM-only. `common` is not a good name. On the other hand,
 // `utils` is also very general. Can we find something more telling?
-lazy val common = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("common"))
+lazy val common = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("common"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-common",
-    libraryDependencies += ("org.typelevel"          %%% "cats-kernel"       % CatsVersion).cross(CrossVersion.for3Use2_13),
-    libraryDependencies += ("org.typelevel"          %%% "cats-core"         % CatsVersion).cross(CrossVersion.for3Use2_13),
-    libraryDependencies +=  "co.fs2"                 %%% "fs2-core"          % CatsFs2Version,
-    libraryDependencies +=  "co.fs2"                 %%% "fs2-io"            % CatsFs2Version,
-    libraryDependencies +=  "com.github.cb372"       %%% "cats-retry"        % CatsRetryVersion,
-    libraryDependencies +=  "com.beachape"           %%% "enumeratum"        % EnumeratumVersion,
-    libraryDependencies +=  "com.beachape"           %%% "enumeratum-circe"  % EnumeratumCirceVersion,
-    libraryDependencies +=  "org.log4s"              %%% "log4s"             % Log4sVersion,
-    libraryDependencies +=  "org.parboiled"          %%% "parboiled"         % Parboiled2Version,
-    libraryDependencies +=  "com.lihaoyi"            %%% "pprint"            % PPrintVersion,
-    libraryDependencies += ("org.orbeon"             %%% "msv"               % MsvVersion).cross(CrossVersion.for2_13Use3),
+    libraryDependencies += ("org.typelevel"          %% "cats-kernel"       % CatsVersion).cross(CrossVersion.for3Use2_13),
+    libraryDependencies += ("org.typelevel"          %% "cats-core"         % CatsVersion).cross(CrossVersion.for3Use2_13),
+    libraryDependencies +=  "co.fs2"                 %% "fs2-core"          % CatsFs2Version,
+    libraryDependencies +=  "co.fs2"                 %% "fs2-io"            % CatsFs2Version,
+    libraryDependencies +=  "com.github.cb372"       %% "cats-retry"        % CatsRetryVersion,
+    libraryDependencies +=  "com.beachape"           %% "enumeratum"        % EnumeratumVersion,
+    libraryDependencies +=  "com.beachape"           %% "enumeratum-circe"  % EnumeratumCirceVersion,
+    libraryDependencies +=  "org.log4s"              %% "log4s"             % Log4sVersion,
+    libraryDependencies +=  "org.parboiled"          %% "parboiled"         % Parboiled2Version,
+    libraryDependencies +=  "com.lihaoyi"            %% "pprint"            % PPrintVersion,
+    libraryDependencies += ("org.orbeon"             %% "msv"               % MsvVersion).cross(CrossVersion.for2_13Use3),
     crossScalaVersions := supportedScalaVersions
   )
   .jvmSettings(commonScalaJvmSettings)
   .jvmSettings(
-    (Compile / unmanagedJars) := myFindUnmanagedJars(
-      Runtime,
-      unmanagedBase.value,
-      (unmanagedJars / includeFilter).value,
-      (unmanagedJars / excludeFilter).value
-    ),
+    (Compile / unmanagedJars) := Def.uncached {
+      given FileConverter = fileConverter.value
+      myFindUnmanagedJars(
+        Runtime,
+        unmanagedBase.value,
+        (unmanagedJars / includeFilter).value,
+        (unmanagedJars / excludeFilter).value
+      )
+    },
     libraryDependencies += "org.scala-js"                      %% "scalajs-stubs" % ScalaJsStubsVersion % Provided,
     libraryDependencies += "org.slf4j"                         %  "slf4j-api"     % Slf4jVersion,
     libraryDependencies += "org.apache.httpcomponents.client5" % "httpclient5"    % HttpComponents5Version,
   )
   .jsSettings(commonScalaJsSettings)
   .jsSettings(
-    libraryDependencies += "org.scala-lang.modules" %%% "scala-async"           % ScalaAsyncVersion,
-    libraryDependencies += ("io.github.cquiroz"      %%% "scala-java-time"       % ScalaJsTimeVersion % Test).cross(CrossVersion.for2_13Use3),
-    libraryDependencies += ("io.github.cquiroz"      %%% "scala-java-time-tzdb"  % ScalaJsTimeVersion % Test).cross(CrossVersion.for2_13Use3),
+    libraryDependencies += "org.scala-lang.modules" %% "scala-async"           % ScalaAsyncVersion,
+    libraryDependencies += ("io.github.cquiroz"      %% "scala-java-time"       % ScalaJsTimeVersion % Test).cross(CrossVersion.for2_13Use3),
+    libraryDependencies += ("io.github.cquiroz"      %% "scala-java-time-tzdb"  % ScalaJsTimeVersion % Test).cross(CrossVersion.for2_13Use3),
     Compile / unmanagedJars := Nil
   )
 
@@ -684,14 +589,14 @@ lazy val commonJVM = common.jvm
 lazy val commonJS  = common.js
 
 // Custom DOM implementation. This must be cross-platform and have no dependencies.
-lazy val dom = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure) in file("dom"))
+lazy val dom = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure).in(file("dom"))
   .settings(scala3CommonSettings*)
   .settings(
     name := "orbeon-dom",
     crossScalaVersions := scala3 :: supportedScalaVersions
   )
   .jsSettings(
-    libraryDependencies += ("org.scala-js" %%% "scalajs-weakreferences" % ScalaJsWeakReferencesVersion).cross(CrossVersion.for3Use2_13)
+    libraryDependencies += ("org.scala-js" %% "scalajs-weakreferences" % ScalaJsWeakReferencesVersion).cross(CrossVersion.for3Use2_13)
   )
 
 lazy val domJVM = dom.jvm.dependsOn(commonJVM)
@@ -702,7 +607,6 @@ lazy val webSupport = (project in file("web-support"))
   .settings(scala2CommonSettings*)
   .settings(commonScalaJsSettings)
   .enablePlugins(ScalaJSPlugin)
-  .enablePlugins(JSDependenciesPlugin)
   .settings(
     Compile / unmanagedJars      := Nil,
     Compile / unmanagedClasspath := Nil
@@ -711,7 +615,7 @@ lazy val webSupport = (project in file("web-support"))
     name := "orbeon-web-support",
 
     libraryDependencies ++= Seq(
-      "org.scala-js"           %%% "scalajs-dom"     % ScalaJsDomVersion,
+      "org.scala-js"           %% "scalajs-dom"     % ScalaJsDomVersion,
     ),
   )
 
@@ -745,7 +649,7 @@ lazy val embeddingWar = (project in file("embedding-war"))
       EmbeddingAngularGenerator.task.taskValue,
       EmbeddingReactGenerator.task.taskValue
     ),
-    clean := {
+    clean := Def.uncached {
       clean.value
 
       // Delete dist/node_modules directories (JS builds)
@@ -847,9 +751,12 @@ lazy val formRunnerProxyPortletWar = (project in file("proxy-portlet-war"))
     name := "orbeon-proxy-portlet-war",
 
     // Exclude log4j JAR files to avoid conflicts with Liferay's log4j
-    Runtime / fullClasspath := (Runtime / fullClasspath).value.filterNot(_.data.getName.contains("log4j")),
+    Runtime / fullClasspath := Def.uncached {
+      val conv = fileConverter.value
+      (Runtime / fullClasspath).value.filterNot(entry => conv.toPath(entry.data).getFileName.toString.contains("log4j"))
+    },
 
-    OrbeonWebappPlugin.autoImport.webappPostProcess := {
+    OrbeonWebappPlugin.autoImport.webappPostProcess := Def.uncached {
       val srcPortletXml = (OrbeonWebappPlugin.autoImport.webappPrepare / sourceDirectory).value / "WEB-INF" / "portlet.xml"
       val formRunnerUrl = liferayFormRunnerUrl.value
       val packages      = liferayPackages.value
@@ -895,9 +802,9 @@ lazy val formRunnerProxyPortletWar = (project in file("proxy-portlet-war"))
       }
     },
 
-    deployProxyPortletWar := {
+    deployProxyPortletWar := Def.uncached {
       val log       = streams.value.log
-      val warFile   = (Keys.`package`).value
+      val warFile   = fileConverter.value.toPath((Keys.`package`).value).toFile
       val deployDir = liferayDeployDir.value
 
       if (! deployDir.exists())
@@ -923,17 +830,17 @@ lazy val portletSupport = (project in file("portlet-support"))
     libraryDependencies += "com.liferay.portal"          % "com.liferay.portal.kernel"       % LiferayPortalKernelVersion  % Provided
   )
 
-lazy val formRunner = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("form-runner"))
+lazy val formRunner = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("form-runner"))
   .dependsOn(xpathFormatter)
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-form-runner",
-    libraryDependencies += "com.github.cornerman" %%% "sloth" % SlothVersion,
+    libraryDependencies += "com.github.cornerman" %% "sloth" % SlothVersion,
   )
 
 lazy val s3TestSettings = Seq(
   // If not on Travis and missing required environment variables, exclude S3 tests
-  Test / testOptions += {
+  Test / testOptions += Def.uncached {
     val project       = thisProject.value.id
     val travis        = sys.env.contains("TRAVIS")
     val s3TestEnvVars = Seq(
@@ -958,10 +865,8 @@ lazy val formRunnerJVM = formRunner.jvm
     formRunnerCommonJVM,
     formRunnerClientServerJVM
   )
-  .enablePlugins(SbtWeb)
-  .settings(assetsSettings*)
+  .settings(OrbeonAssetsPlugin.projectSettings*)
   .configs(DatabaseTest, DebugDatabaseTest, DebugTest, FipsTest)
-  .settings(scala2CommonSettings*)
   .settings(inConfig(DatabaseTest)(Defaults.testSettings)*)
   .settings(inConfig(DebugDatabaseTest)(Defaults.testSettings)*)
   .settings(inConfig(DebugTest)(Defaults.testSettings)*)
@@ -970,8 +875,11 @@ lazy val formRunnerJVM = formRunner.jvm
   .settings(jUnitTestOptions*)
   .settings(s3TestSettings)
   .settings(
-    Test / javaOptions += "-Dorbeon.test.pdfa-validator.classpath=" +
-      (pdfaValidator / Runtime / fullClasspath).value.files.map(_.getAbsolutePath).mkString(java.io.File.pathSeparator)
+    Test / javaOptions += {
+      given FileConverter = fileConverter.value
+      "-Dorbeon.test.pdfa-validator.classpath=" +
+        (pdfaValidator / Runtime / fullClasspath).value.files.map(_.toAbsolutePath.toString).mkString(java.io.File.pathSeparator)
+    }
   )
   .settings(
     DebugTest / sourceDirectory         := (Test / sourceDirectory).value,
@@ -981,9 +889,12 @@ lazy val formRunnerJVM = formRunner.jvm
     DebugDatabaseTest / javaOptions     += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005",
 
     FipsTest / javaOptions              += "-Dorg.bouncycastle.fips.approved_only=true",
-    FipsTest / dependencyClasspath      := (FipsTest / dependencyClasspath).value.filterNot { attributed =>
-      val name = attributed.data.getName
-      name.startsWith("bcprov-") || name.startsWith("bcpkix-jdk") || name.startsWith("bcutil-jdk")
+    FipsTest / dependencyClasspath      := Def.uncached {
+      val conv = fileConverter.value
+      (FipsTest / dependencyClasspath).value.filterNot { attributed =>
+        val name = conv.toPath(attributed.data).getFileName.toString
+        name.startsWith("bcprov-") || name.startsWith("bcpkix-jdk") || name.startsWith("bcutil-jdk")
+      }
     }
   ).settings(
     libraryDependencies ++= Seq(
@@ -1011,9 +922,9 @@ lazy val formRunnerJVM = formRunner.jvm
     libraryDependencies += "io.netty"               % "netty-transport-classes-epoll" % AwsNettyVersion,
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion),
 
     libraryDependencies ++= WebJarDependencies.map(_ % Test),
@@ -1021,8 +932,10 @@ lazy val formRunnerJVM = formRunner.jvm
   .settings(
     // Settings here as `.jvmSettings` above causes infinite recursion
     // Package Scala.js output into `orbeon-form-runner.jar`
-    // This stores the optimized version. For development we need something else.
-    (Compile / packageBin / mappings) ++= scalaJsFiles((formRunnerWeb / Compile / fastOrFullOptJS).value.data, FormRunnerResourcesPathInWar),
+    // This stores the optimized version. For development, we need something else.
+    (Compile / packageBin / mappings) ++= Def.uncached {
+      scalaJsVirtualFiles((formRunnerWeb / Compile / fastOrFullOptJS).value.data, FormRunnerResourcesPathInWar, fileConverter.value)
+    }
   )
 
 lazy val formRunnerJS = formRunner.js
@@ -1034,7 +947,7 @@ lazy val formRunnerJS = formRunner.js
     formRunnerWeb % "test->compile"
   )
   .settings(commonScalaJsSettings)
-  .enablePlugins(JSDependenciesPlugin)
+  .settings(scalaJsJQueryTestSettings)
   .settings(
     Compile / unmanagedJars      := Nil,
     Compile / unmanagedClasspath := Nil
@@ -1044,29 +957,16 @@ lazy val formRunnerJS = formRunner.js
     Compile / scalaJSUseMainModuleInitializer := false,
 
     libraryDependencies            ++= Seq(
-      "org.scala-js"           %%% "scalajs-dom"  % ScalaJsDomVersion,
-      "io.udash"               %%% "udash-jquery" % ScalaJsJQueryVersion,
-      "org.scala-lang.modules" %%% "scala-xml"    % ScalaXmlVersion
+      "org.scala-js"           %% "scalajs-dom"  % ScalaJsDomVersion,
+      "io.udash"               %% "udash-jquery" % ScalaJsJQueryVersion,
+      "org.scala-lang.modules" %% "scala-xml"    % ScalaXmlVersion
     ),
 
-    jsDependencies                      += "org.webjars" % "jquery" % "3.6.4" / "jquery.js",
-    Test / jsDependencies               += ProvidedJS / "ops/javascript/orbeon/util/jquery-orbeon.js" dependsOn "jquery.js",
     Test / unmanagedResourceDirectories += (xformsWeb / baseDirectory).value / "src" / "main" / "assets",
-
-    fastOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fastOptJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      FormRunnerResourcesPathInWar
-    ),
-
-    fullOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fullOptMinJS).value.data,
-      (ThisBuild/ baseDirectory).value,
-      FormRunnerResourcesPathInWar
-    )
   )
+  .settings(scalaJsLocalResourcesSettings(FormRunnerResourcesPathInWar)*)
 
-lazy val formRunnerCommon = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure) in file("form-runner-common"))
+lazy val formRunnerCommon = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure).in(file("form-runner-common"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-form-runner-common"
@@ -1091,25 +991,14 @@ lazy val formRunnerCommonJS = formRunnerCommon.js
   .settings(
 
     libraryDependencies            ++= Seq(
-      "org.scala-js"           %%% "scalajs-dom"   % ScalaJsDomVersion,
-      "io.udash"               %%% "udash-jquery"  % ScalaJsJQueryVersion,
-      "org.scala-lang.modules" %%% "scala-xml"     % ScalaXmlVersion
+      "org.scala-js"           %% "scalajs-dom"   % ScalaJsDomVersion,
+      "io.udash"               %% "udash-jquery"  % ScalaJsJQueryVersion,
+      "org.scala-lang.modules" %% "scala-xml"     % ScalaXmlVersion
     ),
-
-    fastOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fastOptJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      FormRunnerResourcesPathInWar
-    ),
-
-    fullOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fullOptMinJS).value.data,
-      (ThisBuild/ baseDirectory).value,
-      FormRunnerResourcesPathInWar
-    )
   )
+  .settings(scalaJsLocalResourcesSettings(FormRunnerResourcesPathInWar)*)
 
-lazy val formRunnerClientServer = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure) in file("form-runner-client-server"))
+lazy val formRunnerClientServer = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure).in(file("form-runner-client-server"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-form-runner-client-server",
@@ -1132,7 +1021,7 @@ lazy val formRunnerClientServerJS = formRunnerClientServer.js
     Compile / unmanagedClasspath := Nil
   )
 
-lazy val xpathFormatter = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure) in file("xpath-formatter"))
+lazy val xpathFormatter = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure).in(file("xpath-formatter"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xpath-formatter"
@@ -1143,12 +1032,13 @@ lazy val xpathFormatterJVM = xpathFormatter.jvm
 lazy val xpathFormatterJS = xpathFormatter.js
   .settings(commonScalaJsSettings)
   .settings(
-    Test / jsEnv                 := new org.scalajs.jsenv.nodejs.NodeJSEnv(),
+    Test / jsEnv                 := Def.uncached(new org.scalajs.jsenv.nodejs.NodeJSEnv()),
     Compile / unmanagedJars      := Nil,
     Compile / unmanagedClasspath := Nil
   )
 
 lazy val formRunnerWeb = (project in file("form-runner-web"))
+  .enablePlugins(ScalaJSPlugin)
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-form-runner-web"
@@ -1162,37 +1052,25 @@ lazy val formRunnerWeb = (project in file("form-runner-web"))
     xpathFormatterJS
   )
   .settings(commonScalaJsSettings)
-  .enablePlugins(JSDependenciesPlugin)
+  .settings(scalaJsJQueryTestSettings)
   .settings(
 
     libraryDependencies            ++= Seq(
-      "com.github.cornerman" %%% "sloth"           % SlothVersion,
-      "org.scala-js"         %%% "scalajs-dom"     % ScalaJsDomVersion,
-      "io.udash"             %%% "udash-jquery"    % ScalaJsJQueryVersion,
-      "org.scala-lang.modules" %%% "scala-xml"     % ScalaXmlVersion
+      "com.github.cornerman" %% "sloth"           % SlothVersion,
+      "org.scala-js"         %% "scalajs-dom"     % ScalaJsDomVersion,
+      "io.udash"             %% "udash-jquery"    % ScalaJsJQueryVersion,
+      "org.scala-lang.modules" %% "scala-xml"     % ScalaXmlVersion
     ),
-
-    fastOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fastOptJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      FormRunnerResourcesPathInWar
-    ),
-
-    fullOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fullOptMinJS).value.data,
-      (ThisBuild/ baseDirectory).value,
-      FormRunnerResourcesPathInWar
-    )
   )
+  .settings(scalaJsLocalResourcesSettings(FormRunnerResourcesPathInWar)*)
 
-lazy val formBuilder = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("form-builder"))
+lazy val formBuilder = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("form-builder"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-form-builder"
   )
 
 lazy val formBuilderJVM = formBuilder.jvm
-  .enablePlugins(SbtWeb)
   .dependsOn(
     commonJVM,
     formRunnerJVM % "test->test;compile->compile",
@@ -1200,12 +1078,15 @@ lazy val formBuilderJVM = formBuilder.jvm
   )
   .settings(commonScalaJvmSettings)
   .settings(jUnitTestOptions*)
-  .settings(assetsSettings*)
+  .settings(OrbeonAssetsPlugin.projectSettings*)
   .settings(
+    lessExtraInputDirectories += (formRunnerJVM / baseDirectory).value / "src" / "main" / "assets",
     // Settings here as `.jvmSettings` above causes infinite recursion
     // Package Scala.js output into `orbeon-form-builder.jar`
     // This stores the optimized version. For development, we need something else.
-    (Compile / packageBin / mappings) ++= scalaJsFiles((formBuilderJS / Compile / fastOrFullOptJS).value.data, FormBuilderResourcesPathInWar),
+    (Compile / packageBin / mappings) ++= Def.uncached {
+      scalaJsVirtualFiles((formBuilderJS / Compile / fastOrFullOptJS).value.data, FormBuilderResourcesPathInWar, fileConverter.value)
+    },
   )
 
 lazy val formBuilderJS = formBuilder.js
@@ -1216,36 +1097,25 @@ lazy val formBuilderJS = formBuilder.js
     coreCrossPlatformJS
   )
   .settings(commonScalaJsSettings)
-  .enablePlugins(JSDependenciesPlugin)
+  .settings(scalaJsJQueryTestSettings)
   .settings(
 
     libraryDependencies ++= Seq(
-      "com.github.cornerman" %%% "sloth"        % SlothVersion,
-      "org.scala-js"         %%% "scalajs-dom"  % ScalaJsDomVersion
+      "com.github.cornerman" %% "sloth"        % SlothVersion,
+      "org.scala-js"         %% "scalajs-dom"  % ScalaJsDomVersion
     ),
-
-    fastOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fastOptJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      FormBuilderResourcesPathInWar
-    ),
-
-    fullOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fullOptMinJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      FormBuilderResourcesPathInWar
-    )
   )
+  .settings(scalaJsLocalResourcesSettings(FormBuilderResourcesPathInWar)*)
 
-lazy val xforms = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("xforms"))
+lazy val xforms = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("xforms"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xforms",
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion)
   )
 
@@ -1257,8 +1127,7 @@ lazy val xformsJVM = xforms.jvm
     contentFilterJVM,
     core % "test->test;compile->compile"
   )
-  .enablePlugins(SbtWeb)
-  .settings(assetsSettings*)
+  .settings(OrbeonAssetsPlugin.projectSettings*)
   .settings(commonScalaJvmSettings)
   .settings(jUnitTestOptions*)
   .settings(
@@ -1267,11 +1136,13 @@ lazy val xformsJVM = xforms.jvm
     libraryDependencies += "jakarta.servlet" % "jakarta.servlet-api" % JakartaServletApiVersion % Provided,
 
     // Add the path to the assets from the `xformsWeb` project so that they get processed in this project instead
-    Assets / unmanagedSourceDirectories += (xformsWeb / baseDirectory).value / "src" / "main" / "assets",
+    assetsSourceDirectories += (xformsWeb / baseDirectory).value / "src" / "main" / "assets",
 
     // Package Scala.js output into `orbeon-xforms.jar`
     // This stores the optimized version. For development, we need something else.
-    (Compile / packageBin / mappings) ++= scalaJsFiles((xformsWeb     / Compile / fastOrFullOptJS).value.data, XFormsResourcesPathInWar),
+    (Compile / packageBin / mappings) ++= Def.uncached {
+      scalaJsVirtualFiles((xformsWeb / Compile / fastOrFullOptJS).value.data, XFormsResourcesPathInWar, fileConverter.value)
+    }
   )
 
 lazy val xformsJS = xforms.js
@@ -1283,34 +1154,23 @@ lazy val xformsJS = xforms.js
   .settings(
 
     libraryDependencies ++= Seq(
-      "org.scala-js"  %%% "scalajs-dom"      % ScalaJsDomVersion,
-      "io.udash"      %%% "udash-jquery"     % ScalaJsJQueryVersion,
-      "com.beachape"  %%% "enumeratum"       % EnumeratumVersion,
-      "com.beachape"  %%% "enumeratum-circe" % EnumeratumCirceVersion,
+      "org.scala-js"  %% "scalajs-dom"      % ScalaJsDomVersion,
+      "io.udash"      %% "udash-jquery"     % ScalaJsJQueryVersion,
+      "com.beachape"  %% "enumeratum"       % EnumeratumVersion,
+      "com.beachape"  %% "enumeratum-circe" % EnumeratumCirceVersion,
     ),
-
-    fastOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fastOptJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      XFormsResourcesPathInWar
-    ),
-
-    fullOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fullOptMinJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      XFormsResourcesPathInWar
-    )
   )
+  .settings(scalaJsLocalResourcesSettings(XFormsResourcesPathInWar)*)
 
-lazy val xformsClientServer = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure) in file("xforms-client-server"))
+lazy val xformsClientServer = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Pure).in(file("xforms-client-server"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xforms-client-server",
-    libraryDependencies += "com.lihaoyi" %%% "scalatags" % ScalatagsVersion,
+    libraryDependencies += "com.lihaoyi" %% "scalatags" % ScalatagsVersion,
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion)
   )
 
@@ -1331,7 +1191,7 @@ lazy val xformsClientServerJS = xformsClientServer.js
     Compile / unmanagedClasspath := Nil
   )
 
-lazy val xformsCommon = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("xforms-common"))
+lazy val xformsCommon = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("xforms-common"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xforms-common",
@@ -1365,15 +1225,15 @@ lazy val xformsCommonJS = xformsCommon.js
     Compile / unmanagedClasspath := Nil
   )
 
-lazy val xformsAnalysis = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("xforms-analysis"))
+lazy val xformsAnalysis = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("xforms-analysis"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xforms-analysis",
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion)
   )
 
@@ -1392,15 +1252,15 @@ lazy val xformsAnalysisJS = xformsAnalysis.js
     Compile / unmanagedClasspath := Nil
   )
 
-lazy val xformsCompiler = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("xforms-compiler"))
+lazy val xformsCompiler = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("xforms-compiler"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xforms-compiler",
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion)
   )
 
@@ -1410,7 +1270,6 @@ lazy val xformsCompilerJVM = xformsCompiler.jvm
     core % "test->test;compile->compile",
     coreCrossPlatformJVM // implied
   )
-  .settings(scala2CommonSettings*)
   .settings(jUnitTestOptions*)
 
 lazy val xformsCompilerJS = xformsCompiler.js
@@ -1420,18 +1279,18 @@ lazy val xformsCompilerJS = xformsCompiler.js
   )
   .settings(commonScalaJsSettings)
 
-lazy val xformsRuntime = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("xforms-runtime"))
+lazy val xformsRuntime = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("xforms-runtime"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-xforms-runtime",
 
-    libraryDependencies += "org.scala-lang.modules" %%% "scala-xml" % ScalaXmlVersion,
-    libraryDependencies += "org.parboiled"          %%% "parboiled" % Parboiled2Version,
+    libraryDependencies += "org.scala-lang.modules" %% "scala-xml" % ScalaXmlVersion,
+    libraryDependencies += "org.parboiled"          %% "parboiled" % Parboiled2Version,
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion)
   )
 
@@ -1463,8 +1322,8 @@ lazy val xformsRuntimeJS = xformsRuntime.js
 lazy val xformsWeb = (project in file("xforms-web"))
   .settings(scala2CommonSettings*)
   .settings(commonScalaJsSettings)
+  .settings(scalaJsJQueryTestSettings)
   .enablePlugins(ScalaJSPlugin)
-  .enablePlugins(JSDependenciesPlugin)
   .dependsOn(
     commonJS % "test->test;compile->compile",
     webSupport,
@@ -1479,38 +1338,25 @@ lazy val xformsWeb = (project in file("xforms-web"))
     name := "orbeon-xforms-web",
 
     libraryDependencies            ++= Seq(
-      "com.lihaoyi"            %%% "scalatags"        % ScalatagsVersion,
-      "org.scala-lang.modules" %%% "scala-xml"        % ScalaXmlVersion,
-      "org.log4s"              %%% "log4s"            % Log4sVersion,
-      "org.scala-js"           %%% "scalajs-dom"      % ScalaJsDomVersion    withSources(),
-      "io.udash"               %%% "udash-jquery"     % ScalaJsJQueryVersion withSources(),
-      "com.beachape"           %%% "enumeratum"       % EnumeratumVersion,
-      "com.beachape"           %%% "enumeratum-circe" % EnumeratumCirceVersion,
-      ("io.github.cquiroz"      %%% "scala-java-time"  % ScalaJsTimeVersion).cross(CrossVersion.for2_13Use3),
+      "com.lihaoyi"            %% "scalatags"        % ScalatagsVersion,
+      "org.scala-lang.modules" %% "scala-xml"        % ScalaXmlVersion,
+      "org.log4s"              %% "log4s"            % Log4sVersion,
+      ("org.scala-js"          %% "scalajs-dom"      % ScalaJsDomVersion).withSources(),
+      ("io.udash"              %% "udash-jquery"     % ScalaJsJQueryVersion).withSources(),
+      "com.beachape"           %% "enumeratum"       % EnumeratumVersion,
+      "com.beachape"           %% "enumeratum-circe" % EnumeratumCirceVersion,
+      ("io.github.cquiroz"      %% "scala-java-time"  % ScalaJsTimeVersion).cross(CrossVersion.for2_13Use3),
     ),
 
-    jsDependencies                      += "org.webjars" % "jquery" % "3.6.4" / "jquery.js",
-    Test / jsDependencies               += ProvidedJS / "ops/javascript/orbeon/util/jquery-orbeon.js" dependsOn "jquery.js",
     Test / unmanagedResourceDirectories += baseDirectory.value / "src" / "main" / "assets",
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion),
-
-    fastOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fastOptJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      XFormsResourcesPathInWar
-    ),
-
-    fullOptJSToLocalResources := copyScalaJSToExplodedWar(
-      (Compile / fullOptMinJS).value.data,
-      (ThisBuild / baseDirectory).value,
-      XFormsResourcesPathInWar
-    )
   )
+  .settings(scalaJsLocalResourcesSettings(XFormsResourcesPathInWar)*)
 
 lazy val pdfaValidator = (project in file("pdfa-validator"))
   .settings(scala2CommonSettings*)
@@ -1533,7 +1379,7 @@ lazy val fileScanExample2 = (project in file("file-scan-v2-example"))
     name := "file-scan-v2-example"
   )
 
-lazy val contentFilter = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("content-filter"))
+lazy val contentFilter = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("content-filter"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-content-filter"
@@ -1559,26 +1405,26 @@ lazy val webFacades = (project in file("web-facades"))
     name := "orbeon-web-facades",
 
     libraryDependencies ++= Seq(
-      "org.scala-js" %%% "scalajs-dom"  % ScalaJsDomVersion,
-      "io.udash"     %%% "udash-jquery" % ScalaJsJQueryVersion
+      "org.scala-js" %% "scalajs-dom"  % ScalaJsDomVersion,
+      "io.udash"     %% "udash-jquery" % ScalaJsJQueryVersion
     )
   )
 
-lazy val coreCrossPlatform = (crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full) in file("core-cross-platform"))
+lazy val coreCrossPlatform = crossProject(JVMPlatform, JSPlatform).crossType(CrossType.Full).in(file("core-cross-platform"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "orbeon-core-cross-platform"
   )
   .settings(
     libraryDependencies ++= Seq(
-      "org.parboiled"   %%% "parboiled"     % Parboiled2Version,
+      "org.parboiled"   %% "parboiled"     % Parboiled2Version,
       "org.scala-lang"  %   "scala-reflect" % mainScalaVersion,
     ),
 
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core",
-      "io.circe" %%% "circe-generic",
-      "io.circe" %%% "circe-parser"
+      "io.circe" %% "circe-core",
+      "io.circe" %% "circe-generic",
+      "io.circe" %% "circe-parser"
     ).map(_ % CirceVersion)
   )
 
@@ -1597,18 +1443,18 @@ lazy val coreCrossPlatformJS = coreCrossPlatform.js
   .settings(commonScalaJsSettings)
   .settings(
     libraryDependencies ++= Seq(
-      ("org.xml"     %%% "sax"         % SaxVersion).cross(CrossVersion.for2_13Use3),
-      ("org.orbeon"  %%% "saxon-xpath" % SaxonJsVersion).cross(CrossVersion.for2_13Use3),
-      ("org.orbeon"  %%% "xerces"      % XercesVersion).cross(CrossVersion.for2_13Use3),
-      "com.chuusai"  %%  "shapeless"   % ShapelessVersion,
-      "org.scala-js" %%% "scalajs-dom" % ScalaJsDomVersion,
+      ("org.xml"     %% "sax"         % SaxVersion).cross(CrossVersion.for2_13Use3),
+      ("org.orbeon"  %% "saxon-xpath" % SaxonJsVersion).cross(CrossVersion.for2_13Use3),
+      ("org.orbeon"  %% "xerces"      % XercesVersion).cross(CrossVersion.for2_13Use3),
+      "com.chuusai"  %% "shapeless"   % ShapelessVersion,
+      "org.scala-js" %% "scalajs-dom" % ScalaJsDomVersion,
     ),
     Compile / unmanagedJars      := Nil,
     Compile / unmanagedClasspath := Nil
   )
 
 lazy val core = (project in file("src"))
-  .enablePlugins(BuildInfoPlugin, SbtWeb)
+  .enablePlugins(BuildInfoPlugin)
   .dependsOn(
     coreCrossPlatformJVM,
     commonJVM,
@@ -1621,7 +1467,7 @@ lazy val core = (project in file("src"))
   .settings(unmanagedJarsSettings*)
   .settings(commonScalaJvmSettings)
   .settings(inConfig(DebugTest)(Defaults.testSettings)*)
-  .settings(assetsSettings*)
+  .settings(OrbeonAssetsPlugin.projectSettings*)
   .settings(
     name                               := "orbeon-core",
 
@@ -1641,7 +1487,7 @@ lazy val core = (project in file("src"))
     DebugTest / javaOptions            += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005",
     libraryDependencies                ++= CoreLibraryDependencies,
     libraryDependencies                 += "org.scala-lang.modules" %% "scala-parallel-collections" % ScalaParallelCollectionsVersion % Test,
-    libraryDependencies                 += "org.scala-lang"         %  "scala-library"              % scalaVersion.value withSources() // Scala library sources to be automatically downloaded by IntelliJ
+    libraryDependencies                 += ("org.scala-lang"        %  "scala-library"              % scalaVersion.value).withSources() // Scala library sources to be automatically downloaded by IntelliJ
   )
 
 // Common types for Javax and Jakarta servlets
@@ -1652,8 +1498,8 @@ lazy val servletSupport = (project in file("servlet-support"))
     name := "orbeon-servlet-support",
     libraryDependencies += "javax.servlet"    %   "javax.servlet-api"   % JavaxServletApiVersion      % Provided,
     libraryDependencies += "jakarta.servlet"  %   "jakarta.servlet-api" % JakartaServletApiVersion    % Provided,
-    libraryDependencies += ("org.typelevel"    %%% "cats-kernel"         % CatsVersion).cross(CrossVersion.for3Use2_13),
-    libraryDependencies += ("org.typelevel"    %%% "cats-core"           % CatsVersion).cross(CrossVersion.for3Use2_13),
+    libraryDependencies += ("org.typelevel"    %% "cats-kernel"         % CatsVersion).cross(CrossVersion.for3Use2_13),
+    libraryDependencies += ("org.typelevel"    %% "cats-core"           % CatsVersion).cross(CrossVersion.for3Use2_13),
   )
 
 // JAR file for dynamic servlet instantiation
@@ -1676,7 +1522,7 @@ lazy val demoSqliteDatabase = (project in file("demo-sqlite-database"))
   .settings(scala2CommonSettings*)
   .settings(
     name := "demo-sqlite-database",
-    javaOptions ++= resourceManagerProperties((ThisBuild / baseDirectory).value, DemoSqliteDatabaseResourceManagerPaths),
+    javaOptions ++= resourceManagerProperties((LocalRootProject / baseDirectory).value, DemoSqliteDatabaseResourceManagerPaths),
     // See #6104: to avoid reflection warnings, at the cost of a few resource leaks
     javaOptions ++= (if (isJavaAtLeast("17")) Seq() else Seq("--illegal-access=deny")),
     javaOptions ++= (if (isJavaAtLeast("17")) Seq("--enable-native-access=ALL-UNNAMED") else Seq()),
@@ -1710,15 +1556,17 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
     libraryDependencies += "com.microsoft.playwright" % "playwright" % PlaywrightVersion % Test,
 
     Test / sourceGenerators += Def.task {
-      val file = (Test / sourceManaged).value / "org" / "orbeon" / "fr" / "TestParametersFromSbt.scala"
-      IO.write(file, s"""package org.orbeon.fr\nobject TestParametersFromSbt { val baseDirectory: String = "${(ThisBuild / baseDirectory).value.getAbsolutePath}" }\n""")
-      Seq(file)
+      Def.uncached {
+        val file = (Test / sourceManaged).value / "org" / "orbeon" / "fr" / "TestParametersFromSbt.scala"
+        IO.write(file, s"""package org.orbeon.fr\nobject TestParametersFromSbt { val baseDirectory: String = "${(LocalRootProject / baseDirectory).value.getAbsolutePath}" }\n""")
+        Seq(file)
+      }
     }.taskValue,
 
     Test / parallelExecution := false,
     Test / testOptions       += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
-    Test / testOptions       += {
-      val packageFile = (Keys.`package`).value
+    Test / testOptions       += Def.uncached {
+      val packageFile = fileConverter.value.toPath((Keys.`package`).value).toFile
       Tests.Setup(() => OrbeonSupport.dummyDependency(packageFile))
     }
   )
@@ -1729,10 +1577,11 @@ lazy val orbeonRedisJars = (project in file("redis-jars-project"))
     scalaVersion := mainScalaVersion,
     libraryDependencies ++= RedisLibraryDependencies,
 
-    Compile / packageBin := {
-      val redisJarsZipFile = (ThisBuild / baseDirectory).value / "build" / "orbeon-redis-jars.zip"
+    Compile / packageBin := Def.uncached {
+      given conv: FileConverter = fileConverter.value
+      val redisJarsZipFile = (LocalRootProject / baseDirectory).value / "build" / "orbeon-redis-jars.zip"
       val classpath        = (Compile / externalDependencyClasspath).value
-      val allJars          = classpath.files.filter(_.getName.endsWith(".jar"))
+      val allJars          = classpath.files.map(_.toFile).filter(_.getName.endsWith(".jar"))
       val filteredJars     = allJars.filter { jar =>
         val jarName = jar.getName.toLowerCase
         jarName.startsWith("redisson-all-") ||
@@ -1753,7 +1602,7 @@ lazy val orbeonRedisJars = (project in file("redis-jars-project"))
         None
       )
 
-      redisJarsZipFile
+      conv.toVirtualFile(redisJarsZipFile.toPath)
     }
   )
 
@@ -1776,17 +1625,23 @@ lazy val dbToS3AttachmentMigration = (project in file("tools/db-to-s3-attachment
     libraryDependencies                 += "com.microsoft.sqlserver"  % "mssql-jdbc"           % "13.6.3.jre11"   % DatabaseTest,
     assembly / mainClass                := Some("org.orbeon.tools.s3migration.Main"),
     assembly / assemblyJarName          := s"db-to-s3-attachment-migration-${version.value}.jar",
+    // Option A: keep `tools/db-to-s3-attachment-migration/target/scala-2.13` stable for `Dockerfile` and `docker-build-push.sh`
+    assembly / assemblyOutputPath       := baseDirectory.value / "target" / "scala-2.13" / (assembly / assemblyJarName).value,
+    clean := Def.uncached {
+      clean.value
+      IO.delete(baseDirectory.value / "target")
+    },
     assembly / assemblyMergeStrategy    := {
       case PathList("META-INF", "services", xs*) => MergeStrategy.concat
       case PathList("META-INF", xs*)             => MergeStrategy.discard
       case PathList("module-info.class")         => MergeStrategy.discard
       case x                                     => MergeStrategy.first
     },
-    TaskKey[File]("proguard") := {
+    TaskKey[File]("proguard") := Def.uncached {
       val log         = streams.value.log
-      val fatJar      = assembly.value
+      val fatJar      = fileConverter.value.toPath(assembly.value).toFile
       val shrunkJar   = fatJar.getParentFile / fatJar.getName.replace(".jar", "-shrunk.jar")
-      val proguardJar = (ThisBuild / baseDirectory).value / "lib_ant" / "proguard-7.7.0.jar"
+      val proguardJar = (LocalRootProject / baseDirectory).value / "lib_ant" / "proguard-7.7.0.jar"
       val javaHome    = System.getProperty("java.home")
       val configFile  = baseDirectory.value / "proguard.conf"
 
@@ -1812,12 +1667,12 @@ lazy val dbToS3AttachmentMigration = (project in file("tools/db-to-s3-attachment
       log.info(s"ProGuard output: ${shrunkJar.getName} (${shrunkJar.length() / 1024 / 1024} MB, was ${fatJar.length() / 1024 / 1024} MB)")
       shrunkJar
     },
-    DatabaseTest / javaOptions          += {
+    DatabaseTest / javaOptions          += Def.uncached {
       val fatJar  = (assembly / assemblyOutputPath).value
       val jarPath = (fatJar.getParentFile / fatJar.getName.replace(".jar", "-shrunk.jar")).getAbsolutePath
       s"-Ddb.to.s3.migration.jar=$jarPath"
     },
-    DatabaseTest / testOptions          += {
+    DatabaseTest / testOptions          += Def.uncached {
       val fatJar    = (assembly / assemblyOutputPath).value
       val shrunkJar = fatJar.getParentFile / fatJar.getName.replace(".jar", "-shrunk.jar")
       if (shrunkJar.exists()) Tests.Argument(TestFrameworks.ScalaTest)
@@ -1826,9 +1681,6 @@ lazy val dbToS3AttachmentMigration = (project in file("tools/db-to-s3-attachment
     DebugDatabaseTest / sourceDirectory := (DatabaseTest / sourceDirectory).value,
     DebugDatabaseTest / javaOptions     += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005"
   )
-
-// dbToS3AttachmentMigration alias: build JAR and run test
-addCommandAlias("db-to-s3-attachment-migration-test", "; dbToS3AttachmentMigration / proguard; dbToS3AttachmentMigration / Db / test")
 
 lazy val root = (project in file("."))
   .aggregate(
@@ -1855,10 +1707,12 @@ lazy val root = (project in file("."))
     dbToS3AttachmentMigration
   )
   .settings(
+    // dbToS3AttachmentMigration alias: build JAR and run test
+    addCommandAlias("db-to-s3-attachment-migration-test", "; dbToS3AttachmentMigration / proguard; dbToS3AttachmentMigration / Db / test"),
     // TEMP: override so that root project doesn't search under src
     ThisProject / sourceDirectory := baseDirectory.value / "root", // until we have a more standard layout
-    publish                       := {},
-    publishLocal                  := {},
-    deployProxyPortletWar         := (formRunnerProxyPortletWar / deployProxyPortletWar).value,
+    publish                       := Def.uncached(()),
+    publishLocal                  := Def.uncached(()),
+    deployProxyPortletWar         := Def.uncached((formRunnerProxyPortletWar / deployProxyPortletWar).value),
     crossScalaVersions            := Nil // "crossScalaVersions must be set to Nil on the aggregating project"
   )

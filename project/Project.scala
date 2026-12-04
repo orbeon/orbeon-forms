@@ -2,17 +2,22 @@ package org.orbeon.sbt
 
 import sbt.FilesInfo.{exists, lastModified}
 import sbt.Keys.*
+import sbt.librarymanagement.LibraryManagementCodec.given
+import sbt.nio.Keys.{watchTriggers, *}
 import sbt.{Def, *}
+import sjsonnew.support.scalajson.unsafe.{Converter, Parser}
+import xsbti.{FileConverter, HashedVirtualFileRef}
+
+import scala.jdk.CollectionConverters.*
+import scala.sys.process.Process
+
 
 object Compat {
 
-  import sbt.*
-  import sbt.Keys.*
+  import sbt.util.CacheImplicits.{given, *}
   import sbt.util.CacheStoreFactory
-  import sbt.util.FileInfo.Style
   import sbt.util.FileFunction.UpdateFunction
-  import OrbeonWebappPlugin.autoImport.webappPrepare
-  import sbt.util.CacheImplicits.*
+  import sbt.util.FileInfo.Style
 
   def cached(storeFactory: CacheStoreFactory, inStyle: Style, outStyle: Style)(action: UpdateFunction): Set[File] => Set[File] =
     FileFunction.cached(
@@ -32,40 +37,54 @@ object OrbeonSupport {
   def dummyDependency(value: Any): Unit = ()
 
   // This is copied from the sbt source but doesn't seem to be exported publicly
-  def myFindUnmanagedJars(config: Configuration, base: File, filter: FileFilter, excl: FileFilter): Classpath = {
+  def myFindUnmanagedJars(config: Configuration, base: File, filter: FileFilter, excl: FileFilter)(using FileConverter): Classpath =
     (base * (filter -- excl) +++ (base / config.name).descendantsExcept(filter, excl)).classpath
-  }
 
   val FileIsMinifiedVersionFilter = new SimpleFileFilter(f => {
-      val path   = f.absolutePath
-      val prefix = path.substring(0, path.length - ".js".length)
+    val path   = f.absolutePath
+    val prefix = path.substring(0, path.length - ".js".length)
 
-      def endsWithMin  = Seq("-min.js", ".min.js") exists path.endsWith
-      def existsSource = new File(prefix + "_src.js").exists
+    def endsWithMin  = Seq("-min.js", ".min.js").exists(path.endsWith)
+    def existsSource = new File(prefix + "_src.js").exists
 
-      endsWithMin || existsSource
-    }
-  )
+    endsWithMin || existsSource
+  })
 
   val FileHasNoMinifiedVersionFilter = new SimpleFileFilter(f => {
-      val path   = f.absolutePath
-      val prefix = path.substring(0, path.length - ".js".length)
+    val path   = f.absolutePath
+    val prefix = path.substring(0, path.length - ".js".length)
 
-      def hasNoMin           = Seq("-min.js", ".min.js") forall (suffix => ! new File(prefix + suffix).exists)
-      def isNotSourceWithMin = ! (path.endsWith("_src.js") && new File(path.substring(0, path.length - "_src.js".length) + ".js").exists)
+    def hasNoMin           = Seq("-min.js", ".min.js").forall(suffix => ! new File(prefix + suffix).exists)
+    def isNotSourceWithMin = ! (path.endsWith("_src.js") && new File(path.substring(0, path.length - "_src.js".length) + ".js").exists)
 
-      hasNoMin && isNotSourceWithMin
+    hasNoMin && isNotSourceWithMin
+  })
+
+  def minifyWithTerser(rootDir: File, cacheDir: File, inputFile: File, outputFile: File, log: Logger): File = {
+    val cachedMinify = FileFunction.cached(cacheDir, FilesInfo.lastModified, FilesInfo.exists) { _ =>
+      IO.createDirectory(outputFile.getParentFile)
+      val terserBin = (rootDir / "node_modules" / ".bin" / "terser").getAbsolutePath
+      log.info(s"Minifying ${inputFile.name} with Terser...")
+      val exitCode = Process(
+        Seq(terserBin, inputFile.getAbsolutePath, "--compress", "--mangle", "--ecma", "2018", "--output", outputFile.getAbsolutePath),
+        rootDir
+      ).!
+      if (exitCode != 0)
+        throw new MessageOnlyException(s"Terser failed on ${inputFile.name} with exit code $exitCode")
+      Set(outputFile)
     }
-  )
+    cachedMinify(Set(inputFile))
+    outputFile
+  }
 
   def copyJarFile(sourceJarFile: File, destination: String, excludes: String => Boolean, matchRawJarName: Boolean): Option[File] = {
 
-    val sourceJarNameOpt = Some(sourceJarFile.name) collect {
+    val sourceJarNameOpt = Some(sourceJarFile.name).collect {
       case MatchRawJarNameRE(name) if matchRawJarName => name
       case MatchJarNameRE(name)                       => name
     }
 
-    sourceJarNameOpt flatMap { sourceJarName =>
+    sourceJarNameOpt.flatMap { sourceJarName =>
 
       val targetJarFile = new File(destination + '/' + sourceJarName + ".jar")
 
@@ -82,13 +101,223 @@ object OrbeonSupport {
   }
 }
 
-// Custom version of `xsbt-web-plugin`'s `WebappPlugin` by Earl Douglas under  BSD-3-Clause-license
+object OrbeonAssetsPlugin {
+
+  import OrbeonSupport.*
+
+  object autoImport {
+    lazy val assetsSourceDirectories   = settingKey[Seq[File]]("Directories containing web assets (LESS, JS, CSS, images)")
+    lazy val lessExtraInputDirectories = settingKey[Seq[File]]("Extra directories whose .less files may be @imported")
+    lazy val compileLess               = taskKey[Seq[File]]("Compile LESS stylesheets to CSS using the npm less package")
+    lazy val lintCss                   = taskKey[Unit]("Lint compiled CSS with stylelint")
+    lazy val skipLintCss               = settingKey[Boolean]("Skip CSS linting with stylelint")
+    lazy val skipUglify                = settingKey[Boolean]("Skip JavaScript minification")
+    lazy val terserAssets              = taskKey[Seq[File]]("Minify JavaScript assets with Terser")
+  }
+
+  import autoImport.*
+
+  // Compile all `.less` files in a single Node.js invocation using `node_modules/less`
+  private val LessBatchRunnerJs: String =
+    """const fs = require('fs');
+      |const path = require('path');
+      |const less = require('less');
+      |
+      |const pairs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+      |(async () => {
+      |  for (const [inFile, outFile] of pairs) {
+      |    const src = fs.readFileSync(inFile, 'utf8');
+      |    const out = await less.render(src, { filename: inFile, compress: false, rewriteUrls: 'off' });
+      |    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+      |    fs.writeFileSync(outFile, out.css, 'utf8');
+      |  }
+      |})().catch(err => {
+      |  console.error(err && err.message ? err.message : err);
+      |  process.exit(1);
+      |});
+      |""".stripMargin
+
+  def projectSettings: Seq[Setting[?]] = Seq(
+    assetsSourceDirectories   := Seq((Compile / sourceDirectory).value / "assets"),
+    lessExtraInputDirectories := Nil,
+
+    terserAssets / includeFilter := "*.js" && FileHasNoMinifiedVersionFilter && -FileIsMinifiedVersionFilter,
+    terserAssets / excludeFilter := HiddenFileFilter || "*.min.js" || "*-debug.js" || new SimpleFileFilter(f =>
+      f.toPath.iterator().asScala.map(_.toString).toList.endsWith("acme" :: "map" :: "map.js" :: Nil) ||
+      f.toPath.iterator().asScala.map(_.toString).toList.endsWith("ponyfill.es2018.js" :: Nil)        ||
+      f.toPath.iterator().asScala.map(_.toString).toList.endsWith("text-expander-element-bundle.js" :: Nil)
+    ),
+
+    compileLess := Def.uncached {
+      val log       = streams.value.log
+      val rootDir   = (LocalRootProject / baseDirectory).value
+      val srcDirs   = assetsSourceDirectories.value
+      val extraDirs = lessExtraInputDirectories.value
+      val lessOut   = (Compile / target).value / "less"
+      val cacheDir  = streams.value.cacheDirectory / "less"
+
+      val lessMappings: Seq[(File, String, File)] =
+        for {
+          srcDir   <- srcDirs if srcDir.isDirectory
+          lessFile <- (srcDir ** "*.less").get() if lessFile.isFile
+          relPath  <- IO.relativize(srcDir, lessFile)
+          cssRel    = relPath.stripSuffix(".less") + ".css"
+        } yield (lessFile, cssRel, lessOut / cssRel)
+
+      val extraLessInputs: Set[File] =
+        extraDirs.filter(_.isDirectory).flatMap(d => (d ** "*.less").get().filter(_.isFile)).toSet
+
+      val allInputs: Set[File] = lessMappings.map(_._1).toSet ++ extraLessInputs
+
+      if (lessMappings.isEmpty) {
+        IO.delete(lessOut)
+        Seq.empty[File]
+      } else {
+        val cachedCompile = FileFunction.cached(cacheDir, FilesInfo.lastModified, FilesInfo.exists) { _ =>
+          IO.delete(lessOut)
+          IO.createDirectory(lessOut)
+
+          val manifestFile = cacheDir / "less-pairs.json"
+          val scriptFile   = cacheDir / "run-less.cjs"
+          IO.createDirectory(cacheDir)
+
+          def escapeJson(s: String): String =
+            s.replace("\\", "\\\\").replace("\"", "\\\"")
+
+          val jsonPairs = lessMappings
+            .map { case (inF, _, outF) => s"""["${escapeJson(inF.getAbsolutePath)}","${escapeJson(outF.getAbsolutePath)}"]""" }
+            .mkString("[", ",", "]")
+
+          IO.write(manifestFile, jsonPairs)
+          IO.write(scriptFile, LessBatchRunnerJs)
+
+          log.info(s"Compiling ${lessMappings.size} LESS file(s)...")
+          val exitCode = Process(Seq("node", scriptFile.getAbsolutePath, manifestFile.getAbsolutePath), rootDir).!
+          if (exitCode != 0)
+            throw new MessageOnlyException(s"LESS compilation failed with exit code $exitCode")
+
+          lessMappings.map(_._3).toSet
+        }
+
+        cachedCompile(allInputs).toSeq.sorted
+      }
+    },
+
+    lintCss := Def.uncached {
+      val cssFiles = compileLess.value
+      if (! skipLintCss.value && cssFiles.nonEmpty) {
+        val log     = streams.value.log
+        val rootDir = (LocalRootProject / baseDirectory).value
+        val lessOut = (Compile / target).value / "less"
+
+        val stylelint = (rootDir / "node_modules" / ".bin" / "stylelint").getAbsolutePath
+        val exitCode  = Process(
+          Seq(stylelint, s"${lessOut.getAbsolutePath}/**/*.css"),
+          rootDir
+        ).!
+        if (exitCode != 0)
+          throw new MessageOnlyException("stylelint found CSS errors in compiled LESS output")
+        log.info("CSS lint passed")
+      }
+    },
+
+    terserAssets := Def.uncached {
+      if (skipUglify.value) {
+        Seq.empty[File]
+      } else {
+        val include   = (terserAssets / includeFilter).value
+        val exclude   = (terserAssets / excludeFilter).value
+        val rootDir   = (LocalRootProject / baseDirectory).value
+        val srcDirs   = assetsSourceDirectories.value
+        val terserOut = (Compile / target).value / "terser"
+        val cacheDir  = streams.value.cacheDirectory / "assets-terser"
+        val log       = streams.value.log
+
+        for {
+          srcDir  <- srcDirs if srcDir.isDirectory
+          jsFile  <- (srcDir ** "*.js").get()
+          if jsFile.isFile && include.accept(jsFile) && ! exclude.accept(jsFile)
+          relPath <- IO.relativize(srcDir, jsFile)
+          minRel   = relPath.stripSuffix(".js") + ".min.js"
+        } yield minifyWithTerser(rootDir, cacheDir / relPath, jsFile, terserOut / minRel, log)
+      }
+    },
+
+    Compile / resourceGenerators += Def.task(Def.uncached {
+      lintCss.value
+      val _             = compileLess.value
+      val _             = terserAssets.value
+      val srcDirs       = assetsSourceDirectories.value
+      val lessOut       = (Compile / target).value / "less"
+      val terserOut     = (Compile / target).value / "terser"
+      val managedOutDir = (Compile / resourceManaged).value
+
+      // 1. Non-LESS static assets from `assetsSourceDirectories`
+      val staticPairs: Seq[(File, String)] =
+        for {
+          srcDir  <- srcDirs if srcDir.isDirectory
+          file    <- (srcDir ** "*").get()
+          if file.isFile
+          relPath <- IO.relativize(srcDir, file)
+          ext      = IO.split(file.getName)._2
+          if ext != "" && ext != "less"
+        } yield file -> relPath
+
+      // 2. Compiled CSS files
+      val cssPairs: Seq[(File, String)] =
+        if (! lessOut.isDirectory) Nil
+        else
+          for {
+            file    <- (lessOut ** "*.css").get() if file.isFile
+            relPath <- IO.relativize(lessOut, file)
+          } yield file -> relPath
+
+      // 3. Minified JS files (when !skipUglify)
+      val minJsPairs: Seq[(File, String)] =
+        if (skipUglify.value || ! terserOut.isDirectory) Nil
+        else
+          for {
+            file    <- (terserOut ** "*.min.js").get() if file.isFile
+            relPath <- IO.relativize(terserOut, file)
+          } yield file -> relPath
+
+      val allMappings: Map[String, File] =
+        (staticPairs ++ cssPairs ++ minJsPairs).map { case (src, rel) => rel -> src }.toMap
+
+      val targetFiles: Seq[(File, File)] =
+        allMappings.toSeq.sortBy(_._1).map { case (rel, src) => src -> (managedOutDir / rel) }
+
+      // Remove any previously generated asset files that are no longer in `allMappings`
+      val expectedTargets = targetFiles.map(_._2).toSet
+      if (managedOutDir.isDirectory) {
+        for {
+          existing <- (managedOutDir ** "*").get()
+          if existing.isFile && ! expectedTargets.contains(existing)
+        } locally {
+          IO.delete(existing)
+        }
+      }
+
+      // Copy changed/missing files preserving timestamps
+      for {
+        (src, dst) <- targetFiles
+        if ! dst.exists() || src.lastModified() != dst.lastModified() || src.length() != dst.length()
+      } locally {
+        IO.copyFile(src, dst, preserveLastModified = true)
+      }
+
+      targetFiles.map(_._2)
+    }).taskValue
+  )
+}
+
+// Custom version of `xsbt-web-plugin`'s `WebappPlugin` by Earl Douglas under BSD-3-Clause-license
 object OrbeonWebappPlugin {
 
   import OrbeonSupport.*
 
   object autoImport {
-    lazy val webappPrepare       = taskKey[Seq[(File, String)]]("prepare webapp contents for packaging")
+    lazy val webappPrepare       = taskKey[Seq[(HashedVirtualFileRef, String)]]("prepare webapp contents for packaging")
     lazy val webappPostProcess   = taskKey[File => Unit]("additional task after preparing the webapp")
     lazy val webappWebInfClasses = settingKey[Boolean]("use WEB-INF/classes instead of WEB-INF/lib")
   }
@@ -97,19 +326,25 @@ object OrbeonWebappPlugin {
 
   def projectSettings: Seq[Setting[?]] =
     Seq(
-      webappPrepare / sourceDirectory  := (Compile / sourceDirectory).value / "webapp",
-      webappPrepare / target           := (Compile / target).value / "webapp",
-      webappPrepare                    := webappPrepareTask.value,
-      webappPostProcess                := { _ => () },
-      webappWebInfClasses              := false,
-      watchSources ++= ((webappPrepare / sourceDirectory).value ** "*").get
+      webappPrepare / sourceDirectory := (Compile / sourceDirectory).value / "webapp",
+      // Option A: keep `<subproject>/target/webapp` stable for Tomcat `server.xml`, `tools/orbeon-tomcat`, and `build.xml`
+      webappPrepare / target          := baseDirectory.value / "target" / "webapp",
+      webappPrepare                   := Def.uncached(webappPrepareTask.value),
+      webappPostProcess               := Def.uncached { _ => () },
+      webappWebInfClasses             := false,
+      watchTriggers                   += Glob((webappPrepare / sourceDirectory).value, RecursiveGlob),
+      clean := Def.uncached {
+        clean.value
+        IO.delete((webappPrepare / target).value)
+      }
     ) ++
       Defaults.packageTaskSettings(Keys.`package`, webappPrepare)
 
-  private def webappPrepareTask: Def.Initialize[Task[Seq[(File, String)]]] = Def.task {
+  private def webappPrepareTask: Def.Initialize[Task[Seq[(HashedVirtualFileRef, String)]]] = Def.task {
+    given conv: FileConverter = fileConverter.value
 
     def cacheify(name: String, dest: File => Option[File], in: Set[File]): Set[File] =
-      Compat.cached(streams.value.cacheStoreFactory /  "xsbt-orbeon-web-plugin" / name, lastModified, exists)({
+      Compat.cached(streams.value.cacheStoreFactory / "xsbt-orbeon-web-plugin" / name, lastModified, exists)({
         (inChanges, outChanges) =>
           // toss out removed files
           for {
@@ -123,7 +358,7 @@ object OrbeonWebappPlugin {
           for {
             in  <- inChanges.added ++ inChanges.modified -- inChanges.removed
             out <- dest(in)
-            _   = IO.copyFile(in, out)
+            _    = IO.copyFile(in, out)
           } yield
             out
       }).apply(in)
@@ -145,51 +380,51 @@ object OrbeonWebappPlugin {
         } yield
           IO.resolve(webappTarget, r)
       },
-      (webappSrcDir ** "*").get.toSet
+      (webappSrcDir ** "*").get().toSet
     )
 
     val thisArtifact = (Compile / packageBin / packagedArtifact).value._1
 
-    // The following is a lot by trial and error. We assume `exportJars := true` in projects. `fullClasspath` then contains
-    // only JAR files. From there, we collect those which are "artifacts". This includes our own artifacts, but also managed
-    // dependencies (but not unmanaged ones it seems). To discriminate, we find that our own artifacts contain the `Compile`
-    // configuration.
-
-    val onlyJars =
+    // We assume `exportJars := true` in projects. `fullClasspath` then contains JAR files. From there, we collect those
+    // whose `artifact` metadata contains the `Compile` configuration (our own subproject JARs) vs external/unmanaged JARs.
+    val onlyJars: List[(Attributed[HashedVirtualFileRef], File)] =
       for {
-        item         <- classpath.toList
-        if ! item.data.isDirectory
+        item <- classpath.toList
+        file  = conv.toPath(item.data).toFile
+        if ! file.isDirectory
       } yield
-        item
+        item -> file
 
-    val candidates =
+    val candidates: List[(File, Option[Artifact])] =
       for {
-        item         <- onlyJars
-        artifactOpt  = item.metadata.entries collectFirst {
-          case AttributeEntry(key, value: Artifact) if value.configurations.to[Set].contains(Compile) => value
-        }
+        (item, file) <- onlyJars
+        artifactOpt   = item
+          .get(Keys.artifactStr)
+          .flatMap(jsonStr => Converter.fromJson[Artifact](Parser.parseUnsafe(jsonStr)).toOption)
+          .filter(_.configurations.exists(_.name == Compile.name))
       } yield
-        item -> artifactOpt
+        file -> artifactOpt
 
     val (compiled, notCompiled) =
       candidates.partition(_._2.isDefined)
 
     for {
-      (item, artifactOpt) <- compiled
+      (file, artifactOpt) <- compiled
       artifact            <- artifactOpt
-      if artifact != thisArtifact
+      if artifact.name != thisArtifact.name
     } locally {
-      IO.copyFile(item.data, webappLibDir / (artifact.name + ".jar"))
+      IO.copyFile(file, webappLibDir / (artifact.name + ".jar"))
     }
 
     val providedClasspath =
-      myFindUnmanagedJars(Provided,
-        (ThisBuild / baseDirectory).value / "lib",
+      myFindUnmanagedJars(
+        Provided,
+        (LocalRootProject / baseDirectory).value / "lib",
         (unmanagedJars / includeFilter).value,
         (unmanagedJars / excludeFilter).value
       )
-    val providedJars    = providedClasspath.to[List].map(_.data).to[Set]
-    val notCompiledJars = notCompiled.map(_._1.data).to[Set]
+    val providedJars    = providedClasspath.files.map(_.toFile).toSet
+    val notCompiledJars = notCompiled.map(_._1).toSet
     val toInclude       = notCompiledJars -- providedJars
 
     cacheify(
@@ -200,7 +435,8 @@ object OrbeonWebappPlugin {
 
     webappPostProcess.value(webappTarget)
 
-    (webappTarget ** "*") pair (Path.relativeTo(webappTarget) | Path.flat)
+    ((webappTarget ** "*") pair (Path.relativeTo(webappTarget) | Path.flat)).map {
+      case (file, path) => conv.toVirtualFile(file.toPath) -> path
+    }
   }
-
 }

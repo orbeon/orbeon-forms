@@ -88,10 +88,11 @@
     <target name="sbt-clean" depends="init" description="Remove all sbt-generated files">
         <exec executable="sbt" failonerror="true">
             <!-- sbt options are in `.sbtopts` -->
+            <arg value="--server"/>
+            <arg value="--batch"/>
             <arg value="-Dorbeon.version=${release.number}"/>
             <arg value="-Dorbeon.edition=${edition}"/>
-            <arg value="project root"/>
-            <arg value="clean"/>
+            <arg value="project root ; clean"/>
         </exec>
     </target>
 
@@ -240,10 +241,11 @@
     <target name="war-common" depends="prepare">
         <exec executable="sbt" failonerror="true">
             <!-- sbt options are in `.sbtopts` -->
+            <arg value="--server"/>
+            <arg value="--batch"/>
             <arg value="-Dorbeon.version=${release.number}"/>
             <arg value="-Dorbeon.edition=${edition}"/>
-            <arg value="project root"/>
-            <arg value="package"/>
+            <arg value="project root ; package"/>
         </exec>
     </target>
 
@@ -438,11 +440,11 @@
     <target name="test-unit" depends="init">
         <exec executable="sbt" failonerror="true">
             <!-- sbt options are in `.sbtopts` -->
+            <arg value="--server"/>
+            <arg value="--batch"/>
             <arg value="-Dorbeon.version=${release.number}"/>
             <arg value="-Dorbeon.edition=${edition}"/>
-            <arg value="project root"/>
-            <arg value="test:test"/>
-            <arg value="db:test"/>
+            <arg value="project root ; Test/test ; Db/test"/>
         </exec>
     </target>
 
@@ -572,11 +574,11 @@
                 <!-- Run sbt tests -->
                 <exec executable="sbt" failonerror="true">
                     <!-- sbt options are in `.sbtopts` -->
+                    <arg value="--server"/>
+                    <arg value="--batch"/>
                     <arg value="-Dorbeon.version=${release.number}"/>
                     <arg value="-Dorbeon.edition=${edition}"/>
-                    <arg value="project root"/>
-                    <arg value="test:test"/>
-                    <arg value="db:test"/>
+                    <arg value="project root ; Test/test ; Db/test"/>
                 </exec>
 
                 <!-- Stop Tomcat -->

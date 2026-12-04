@@ -15,13 +15,13 @@ object DemoSqliteDatabaseGenerator extends CachedGenerator {
   override def inputFiles(generatorContext: GeneratorContext): Set[File] =
     allFilesIn(demoFilesToImport(generatorContext)).toSet
 
-  override def generate(inputFiles: Set[File])(implicit generatorContext: GeneratorContext): Set[File] = {
+  override def generate(inputFiles: Set[File])(using generatorContext: GeneratorContext): Set[File] = {
 
     // Running DemoSqliteDatabase here using (demoSqliteDatabase / Compile / runMain).toTask(...).value doesn't work
 
     val sqliteDatabaseFilename = "orbeon-demo.sqlite"
     val generatedFile          = generatorContext.managedResourcesDirectory / sqliteDatabaseFilename
-    val generatedFileInWebInf  = generatorContext.targetDirectory / "webapp" / "WEB-INF" / sqliteDatabaseFilename
+    val generatedFileInWebInf  = generatorContext.webappTargetDirectory / "WEB-INF" / sqliteDatabaseFilename
 
     generatorContext.log.info(s"Generating SQLite database at $generatedFile")
 

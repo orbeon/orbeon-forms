@@ -3,6 +3,7 @@ package org.orbeon.sbt
 import com.github.difflib.UnifiedDiffUtils
 import sbt.*
 import sbt.Keys.*
+import xsbti.FileConverter
 
 import java.io.{File, FileInputStream, FileOutputStream}
 import java.util.jar.{JarEntry, JarInputStream, JarOutputStream}
@@ -24,20 +25,23 @@ object WebJarPatcher {
     def matchesPathInJar(pathInJar: String): Boolean = pathInJar.matches(pathInJarPattern)
   }
 
-  val patchWebJars  = taskKey[Seq[File]]("Apply patches to WebJar files")
+  val patchWebJars = taskKey[Seq[File]]("Apply patches to WebJar files")
 
   // Patched JAR files are stored in a separate directory with a distinctive prefix
-  private def patchesDir     = Def.task((ThisBuild / baseDirectory).value / "webjars-patches")
-  private def patchedJarsDir = Def.task((ThisBuild / baseDirectory).value / "orbeon-war" / "jvm" / "target" / "patched-webjars")
+  private def patchesDir     = Def.task((LocalRootProject / baseDirectory).value / "webjars-patches")
+  private def patchedJarsDir = Def.task((Compile / target).value / "patched-webjars")
 
   private def patchedJarFile(originalJar: File, patchDir: File): File =
     patchDir / s"patched-${originalJar.getName}"
 
   def settings: Seq[Setting[?]] = Seq(
-    patchWebJars            := cachedPatchWebJarsTask.value,
-    Compile / compile       := (Compile / compile).dependsOn(patchWebJars).value,
+    patchWebJars      := Def.uncached(cachedPatchWebJarsTask.value),
+    Compile / compile := (Compile / compile).dependsOn(patchWebJars).value,
     // webappPrepareTask uses Runtime / fullClasspath
-    Runtime / fullClasspath := classpathWithPatchedJarFiles((Runtime / fullClasspath).value, patchedJarsDir.value)
+    Runtime / fullClasspath := Def.uncached {
+      given FileConverter = fileConverter.value
+      classpathWithPatchedJarFiles((Runtime / fullClasspath).value, patchedJarsDir.value)
+    }
   )
 
   // TODO: use a single .patch file per JAR file
@@ -53,10 +57,10 @@ object WebJarPatcher {
       val pathRelativeToRootPatchesDir = rootPatchesDir.toPath.relativize(patchFile.toPath)
       val jarFile                      = pathRelativeToRootPatchesDir.subpath(0, 1).toString
       val pathRelativeToJarDir         = pathRelativeToRootPatchesDir
-          .subpath(1, pathRelativeToRootPatchesDir.getNameCount) // Remove root JAR directory
-          .toString
-          .replace(File.separator, "/")                          // Make sure we always use / as a path separator
-          .stripSuffix(".patch")
+        .subpath(1, pathRelativeToRootPatchesDir.getNameCount) // Remove root JAR directory
+        .toString
+        .replace(File.separator, "/")                          // Make sure we always use / as a path separator
+        .stripSuffix(".patch")
 
       JarPatch(
         jarPathPattern   = s".+/${Pattern.quote(jarFile)}",
@@ -77,7 +81,7 @@ object WebJarPatcher {
 
     val jarFiles       = update.value.allFiles // All resolved dependencies
     val rootPatchesDir = patchesDir.value
-    val patchFiles     = (rootPatchesDir ** "*.patch").get
+    val patchFiles     = (rootPatchesDir ** "*.patch").get()
     val cacheDirectory = streams.value.cacheDirectory / "patched-webjars-cache"
     val destinationDir = patchedJarsDir.value
 
@@ -107,7 +111,7 @@ object WebJarPatcher {
 
     for {
       jarFile           <- jarFiles
-      patchesForJarFile = patches.filter(_.matchesJarPath(jarFile))
+      patchesForJarFile  = patches.filter(_.matchesJarPath(jarFile))
       if patchesForJarFile.nonEmpty
     } yield {
       // Apply all patches for this JAR file
@@ -174,13 +178,11 @@ object WebJarPatcher {
     patchedJar
   }
 
-  private def classpathWithPatchedJarFiles(classpath: Classpath, patchDir: File): Classpath = {
-
+  private def classpathWithPatchedJarFiles(classpath: Classpath, patchDir: File)(using conv: FileConverter): Classpath =
     // Patched JAR files are kept in a separate directory ⇒ remove matching original JAR files from classpath
-
-    classpath.map { originalFile =>
-      val patchedFile = patchedJarFile(originalFile.data, patchDir)
-      if (patchedFile.exists()) Attributed.blank(patchedFile) else originalFile
+    classpath.map { originalRef =>
+      val origFile    = conv.toPath(originalRef.data).toFile
+      val patchedFile = patchedJarFile(origFile, patchDir)
+      if (patchedFile.exists()) Attributed.blank(conv.toVirtualFile(patchedFile.toPath)) else originalRef
     }
-  }
 }

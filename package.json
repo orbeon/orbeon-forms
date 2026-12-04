@@ -11,11 +11,13 @@
     "nwsapi": "2.2.23"
   },
   "devDependencies": {
+    "jquery": "3.7.1",
+    "less": "4.9.1",
     "stylelint": "^16.26.1",
     "terser": "^5.51.2"
   },
   "scripts": {
-    "lint:css": "stylelint '**/target/web/less/**/*.css'"
+    "lint:css": "stylelint 'target/out/**/resource_managed/**/*.css'"
   },
   "license": "LGPL-2.1"
 }

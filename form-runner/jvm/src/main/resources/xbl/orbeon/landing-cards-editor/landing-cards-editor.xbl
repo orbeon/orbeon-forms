@@ -898,22 +898,14 @@
                                             </xf:select1>
 
                                             <xf:group ref=".[@app-mode = 'specific']" class="fr-lce-subfield">
-                                                <xf:group ref=".[exists($distinct-apps)]">
-                                                    <fr:open-select1 id="fr-lce-pf-app-select" ref="@app" appearance="minimal">
-                                                        <xf:label value="fr:r('app-label')"/>
-                                                        <xf:alert value="fr:r('alert-slug')"/>
-                                                        <xf:itemset ref="$distinct-apps">
-                                                            <xf:label ref="context()"/>
-                                                            <xf:value ref="context()"/>
-                                                        </xf:itemset>
-                                                    </fr:open-select1>
-                                                </xf:group>
-                                                <xf:group ref=".[empty($distinct-apps)]">
-                                                    <xf:input id="fr-lce-pf-app-input" ref="@app">
-                                                        <xf:label value="fr:r('app-label')"/>
-                                                        <xf:alert value="fr:r('alert-slug')"/>
-                                                    </xf:input>
-                                                </xf:group>
+                                                <fr:dropdown-select1-search id="fr-lce-pf-app-select" ref="@app" selection="open">
+                                                    <xf:label value="fr:r('app-label')"/>
+                                                    <xf:alert value="fr:r('alert-slug')"/>
+                                                    <xf:itemset ref="$distinct-apps">
+                                                        <xf:label ref="context()"/>
+                                                        <xf:value ref="context()"/>
+                                                    </xf:itemset>
+                                                </fr:dropdown-select1-search>
                                             </xf:group>
 
                                             <xf:group ref=".[@app-mode != 'specific']" class="fr-lce-subfield">
@@ -1043,52 +1035,49 @@
 
                                     <xh:div class="fr-lce-fields-grid fr-lce-cols-3">
                                         <xh:div class="fr-lce-field">
-                                            <xf:group ref=".[exists($distinct-apps)]">
-                                                <fr:open-select1 id="fr-lce-fd-app-select" ref="@app" appearance="minimal">
-                                                    <xf:label value="fr:r('app-label')"/>
-                                                    <xf:alert value="fr:r('alert-slug')"/>
-                                                    <xf:itemset ref="$distinct-apps">
-                                                        <xf:label ref="context()"/>
-                                                        <xf:value ref="context()"/>
-                                                    </xf:itemset>
-                                                </fr:open-select1>
-                                            </xf:group>
-                                            <xf:group ref=".[empty($distinct-apps)]">
-                                                <xf:input id="fr-lce-fd-app-input" ref="@app">
-                                                    <xf:label value="fr:r('app-label')"/>
-                                                    <xf:alert value="fr:r('alert-slug')"/>
-                                                </xf:input>
-                                            </xf:group>
+                                            <fr:dropdown-select1-search id="fr-lce-fd-app-select" ref="@app" selection="open">
+                                                <xf:label value="fr:r('app-label')"/>
+                                                <xf:alert value="fr:r('alert-slug')"/>
+                                                <xf:itemset ref="$distinct-apps">
+                                                    <xf:label ref="context()"/>
+                                                    <xf:value ref="context()"/>
+                                                </xf:itemset>
+                                                <xf:action
+                                                    event="xforms-value-changed"
+                                                    if="instance('state')/@initialized = 'true' and instance('state')/@syncing != 'true'">
+                                                    <xf:var name="new-app"  value="string($card/@app)"/>
+                                                    <xf:var name="cur-form" value="string($card/@form)"/>
+                                                    <xf:var
+                                                        name="new-app-forms"
+                                                        value="(if ($new-app = 'orbeon') then 'builder' else (), instance('forms-metadata')/form[application-name = $new-app]/form-name/string())[xxf:non-blank()]"/>
+                                                    <xf:setvalue
+                                                        if="xxf:non-blank($cur-form) and not($cur-form = $new-app-forms)"
+                                                        ref="$card/@form"
+                                                        value="''"/>
+                                                </xf:action>
+                                            </fr:dropdown-select1-search>
                                         </xh:div>
 
                                         <xh:div class="fr-lce-field">
-                                            <xf:group ref=".[exists($forms-for-app)]">
-                                                <fr:open-select1 id="fr-lce-fd-form-select" ref="@form" appearance="minimal">
-                                                    <xf:label value="fr:r('form-label')"/>
-                                                    <xf:alert value="fr:r('alert-slug')"/>
-                                                    <xf:itemset ref="$forms-for-app">
-                                                        <xf:label
-                                                            value="
-                                                                let $fname := context(),
-                                                                    $ftitle := (
-                                                                        if ($card/@app = 'orbeon' and $fname = 'builder') then
-                                                                            xxf:r('landing.titles.form-builder-forms', '|fr-fr-resources|')
-                                                                        else
-                                                                            instance('forms-metadata')/form[application-name = $card/@app and form-name = $fname]/
-                                                                                (title[@xml:lang = xxf:lang()], title)[xxf:non-blank()]
-                                                                    )[1]
-                                                                return
-                                                                    if (exists($ftitle)) then concat($ftitle, ' (', $fname, ')') else $fname"/>
-                                                        <xf:value ref="context()"/>
-                                                    </xf:itemset>
-                                                </fr:open-select1>
-                                            </xf:group>
-                                            <xf:group ref=".[empty($forms-for-app)]">
-                                                <xf:input id="fr-lce-fd-form-input" ref="@form">
-                                                    <xf:label value="fr:r('form-label')"/>
-                                                    <xf:alert value="fr:r('alert-slug')"/>
-                                                </xf:input>
-                                            </xf:group>
+                                            <fr:dropdown-select1-search id="fr-lce-fd-form-select" ref="@form" selection="open">
+                                                <xf:label value="fr:r('form-label')"/>
+                                                <xf:alert value="fr:r('alert-slug')"/>
+                                                <xf:itemset ref="$forms-for-app">
+                                                    <xf:label
+                                                        value="
+                                                            let $fname := context(),
+                                                                $ftitle := (
+                                                                    if ($card/@app = 'orbeon' and $fname = 'builder') then
+                                                                        xxf:r('landing.titles.form-builder-forms', '|fr-fr-resources|')
+                                                                    else
+                                                                        instance('forms-metadata')/form[application-name = $card/@app and form-name = $fname]/
+                                                                            (title[@xml:lang = xxf:lang()], title)[xxf:non-blank()]
+                                                                )[1]
+                                                            return
+                                                                if (exists($ftitle)) then concat($ftitle, ' (', $fname, ')') else $fname"/>
+                                                    <xf:value ref="context()"/>
+                                                </xf:itemset>
+                                            </fr:dropdown-select1-search>
                                         </xh:div>
 
                                         <xh:div class="fr-lce-field">

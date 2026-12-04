@@ -98,6 +98,15 @@ object PopoverSelectPicker {
       }
     }
 
+  def updateStaticItemsFor(triggerBtn: html.Element, items: List[Item], allowOpen: Boolean): Unit =
+    activeStateOpt.filter(_.config.triggerBtn == triggerBtn).foreach { state =>
+      if (state.staticItems != items || state.allowOpenSelection != allowOpen) {
+        state.staticItems        = items
+        state.allowOpenSelection = allowOpen
+        refreshStateView(state)
+      }
+    }
+
   def repositionIfOpenFor(triggerBtn: html.Element): Unit =
     activeStateOpt.filter(_.config.triggerBtn == triggerBtn).foreach { state =>
       dom.window.requestAnimationFrame(_ => {
@@ -156,6 +165,7 @@ object PopoverSelectPicker {
       var selectedCat        : String,
       var filteredItems      : List[Item],
       var activeIndex        : Int,
+      var staticItems        : List[Item]  = Nil,
       var asyncItems         : List[Item]  = Nil,
       var asyncFetchedOnce   : Boolean     = false,
       var isLoading          : Boolean     = false,
@@ -314,7 +324,8 @@ object PopoverSelectPicker {
         selectedValues     = config.selectedValues,
         selectedCat        = "",
         filteredItems      = initialItems,
-        activeIndex        = initialIndex
+        activeIndex        = initialIndex,
+        staticItems        = config.items
       )
 
       activeStateOpt = Some(state)
@@ -562,7 +573,7 @@ object PopoverSelectPicker {
         val sourceItems =
           state.config.asyncSourceOpt match {
             case Some(_) => state.asyncItems
-            case None    => state.config.items
+            case None    => state.staticItems
           }
 
         val serverAlreadyFiltered =
@@ -1427,7 +1438,23 @@ object PopoverSelectPicker {
       }
 
       private def onAttributesMutated(): Unit = {
-        domRefsOpt.foreach(r => PopoverSelectPicker.updateOpenSelectionFor(r.triggerElem, isOpenSelection))
+        domRefsOpt.foreach { r =>
+          if (PopoverSelectPicker.isOpenFor(r.triggerElem)) {
+            val (_, items, _) = readCategoriesAndItems()
+            val openSel       = isOpenSelection
+            val updatedItems  =
+              if (isMultiple && openSel) {
+                val knownVals = items.map(_.value).toSet
+                val extraOpen = queryNativeSelectOpt.toList.flatMap(currentMultiSelectedTokens).filterNot(knownVals.contains).map { tok =>
+                  Item(value = tok, label = OpenSelectSupport.decodeToken(tok))
+                }
+                items ++ extraOpen
+              } else {
+                items
+              }
+            PopoverSelectPicker.updateStaticItemsFor(r.triggerElem, updatedItems, openSel)
+          }
+        }
         syncTriggerDisplay()
       }
 
@@ -1751,6 +1778,7 @@ object PopoverSelectPicker {
             if (isPhoneFormat) 280.0
             else if (categories.size >= 3) 400.0
             else if (categories.size >= 2 || itemsWithOpenTokens.exists(i => i.hintOpt.nonEmpty || i.badgeOpt.nonEmpty)) 340.0
+            else if (openSel) 260.0
             else 240.0
 
           PopoverSelectPicker.open(

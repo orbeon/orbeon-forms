@@ -1116,12 +1116,90 @@ class ConfigurationPropertiesTest
             val afterMoveUpCards = LandingCardsJSON.parseString(landingCardsEditor.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw)).get.get._1
             assert(afterMoveUpCards.head == LandingCardsJSON.DemoFeaturesCard)
 
-            // Add a new Published Forms card via toolbar button ( requires setting title to be valid ), then remove it
+            def sendPickerFrChange(comp: org.orbeon.oxf.xforms.control.XFormsComponentControl, value: String): Unit =
+              doc.withOutermostActionHandler {
+                withActionAndDoc(doc) {
+                  dispatch(name = "fr-change", effectiveId = comp.effectiveId, properties = Map("fr-value" -> Some(value)))
+                }
+              }
+
+            // Add a new Published Forms card via toolbar button, configure specific app via searchable dropdown, then remove it
             val addPfBtn = ControlsIterator(landingCardsEditor, includeSelf = false)
               .find(_.effectiveId.contains("fr-lce-add-published-forms")).get
             activateControlWithEvent(addPfBtn.effectiveId)(ec)
             val countAfterAdd = afterMoveUpCards.size + 1
             assert(! landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
+
+            val pfAppModeSelect =
+              ControlsIterator(landingCardsEditor, includeSelf = false)
+                .collectFirst { case s: XFormsSelect1Control if s.effectiveId.contains(s"fr-lce-pf-app-mode⊙$countAfterAdd") => s }
+                .get
+            val pfSpecificItem = pfAppModeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("specific")).get._1
+            setControlValueWithEventSearchNested(pfAppModeSelect.effectiveId, pfSpecificItem.externalValue(pfAppModeSelect.mustEncodeValues))
+
+            val pfAppDropdown =
+              ControlsIterator(landingCardsEditor, includeSelf = false)
+                .collectFirst {
+                  case c: org.orbeon.oxf.xforms.control.XFormsComponentControl
+                    if c.effectiveId.contains(s"fr-lce-pf-app-select⊙$countAfterAdd") && c.isRelevant => c
+                }
+                .get
+            assert(pfAppDropdown.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
+            sendPickerFrChange(pfAppDropdown, "acme")
+            assert(pfAppDropdown.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw) == "acme")
+
+            activateControlWithEvent(findCardTrigger("fr-lce-remove-btn", countAfterAdd).effectiveId)(ec)
+            assert(landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
+
+            // Add a new Form Data card via toolbar button, verify both app and form controls use `fr-dropdown-select1-search`
+            val addFdBtn = ControlsIterator(landingCardsEditor, includeSelf = false)
+              .find(_.effectiveId.contains("fr-lce-add-form-data")).get
+            activateControlWithEvent(addFdBtn.effectiveId)(ec)
+            assert(! landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
+
+            def findCardComponent(subId: String, iterationIndex: Int): org.orbeon.oxf.xforms.control.XFormsComponentControl =
+              ControlsIterator(landingCardsEditor, includeSelf = false)
+                .collectFirst {
+                  case c: org.orbeon.oxf.xforms.control.XFormsComponentControl
+                    if c.effectiveId.contains(s"$subId⊙$iterationIndex") && c.isRelevant => c
+                }
+                .get
+
+            val fdAppDropdown  = findCardComponent("fr-lce-fd-app-select",  countAfterAdd)
+            val fdFormDropdown = findCardComponent("fr-lce-fd-form-select", countAfterAdd)
+            assert(fdAppDropdown.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
+            assert(fdFormDropdown.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
+
+            // Select known app `orbeon` and form `builder`
+            sendPickerFrChange(fdAppDropdown,  "orbeon")
+            sendPickerFrChange(fdFormDropdown, "builder")
+            assert(landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
+            val cardsWithBuilder = LandingCardsJSON.parseString(landingCardsEditor.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw)).get.get._1
+            assert(cardsWithBuilder.last == LandingCard.FormData(
+              title       = None,
+              description = None,
+              thumbnail   = None,
+              app         = "orbeon",
+              form        = "builder",
+              version     = Some(1)
+            ))
+
+            // Switching app to a custom open value `acme` clears the mismatched form until a new form is chosen
+            sendPickerFrChange(fdAppDropdown, "acme")
+            assert(fdFormDropdown.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw) == "")
+            assert(! landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
+            sendPickerFrChange(fdFormDropdown, "order")
+            assert(landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
+            val cardsWithCustom = LandingCardsJSON.parseString(landingCardsEditor.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw)).get.get._1
+            assert(cardsWithCustom.last == LandingCard.FormData(
+              title       = None,
+              description = None,
+              thumbnail   = None,
+              app         = "acme",
+              form        = "order",
+              version     = Some(1)
+            ))
+
             activateControlWithEvent(findCardTrigger("fr-lce-remove-btn", countAfterAdd).effectiveId)(ec)
             assert(landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
 

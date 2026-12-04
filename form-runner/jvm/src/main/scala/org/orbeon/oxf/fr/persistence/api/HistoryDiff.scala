@@ -19,7 +19,7 @@ import org.orbeon.oxf.fr.FormRunner.findControlByName
 import org.orbeon.oxf.fr.FormRunnerParams.AppFormVersion
 import org.orbeon.oxf.fr.SimpleDataMigration.{FormDiff, diffSimilarXmlData}
 import org.orbeon.oxf.fr.datamigration.MigrationSupport
-import org.orbeon.oxf.fr.importexport.FormDefinitionOps
+import org.orbeon.oxf.fr.importexport.FormDefinitionWithSectionTemplatesOps
 import org.orbeon.oxf.fr.persistence.relational.StageHeader
 import org.orbeon.oxf.http.{HttpStatusCode, StatusCode}
 import org.orbeon.oxf.util.CoreUtils.BooleanOps
@@ -43,7 +43,49 @@ object HistoryDiff {
   val LanguageParam       = "lang"
   val TruncationSizeParam = "truncation-size"
 
-  case class FormDefinition(formDefinition: NodeInfo, metadataRootElem: NodeInfo, resourceRootElem: NodeInfo)
+  case class FormDefinition(
+    formDefinition  : NodeInfo,
+    metadataRootElem: NodeInfo,
+    resourceRootElem: NodeInfo,
+    selectedLang    : String,
+    formOps         : FormDefinitionWithSectionTemplatesOps
+  ) {
+    private lazy val sectionResourceRootElemsByName: Map[String, NodeInfo] =
+      formOps.sectionScopesByName.flatMap { case (sectionName, scope) =>
+        scope.xblCtx.resourcesRootElemOpt
+          .flatMap { xblResourcesRootElem =>
+            XXFormsResourceSupport.findResourceElementForLang(xblResourcesRootElem, selectedLang)
+              .orElse((xblResourcesRootElem / "resource").headOption)
+          }
+          .map(sectionName -> _)
+      }
+
+    def labelOpt(target: DiffBindTarget): Option[String] = {
+      val effectiveResourceRootOpt =
+        target.sectionNameOpt match {
+          case Some(sectionName) => sectionResourceRootElemsByName.get(sectionName)
+          case None              => Some(resourceRootElem)
+        }
+      effectiveResourceRootOpt
+        .toList
+        .flatMap(_ / target.name / "label")
+        .headOption
+        .map(_.stringValue)
+    }
+
+    def isHTML(target: DiffBindTarget): Boolean = {
+      val effectiveCtxOpt =
+        target.sectionNameOpt match {
+          case Some(sectionName) => formOps.sectionScopesByName.get(sectionName).map(_.xblCtx)
+          case None              => Some(formOps.topLevelCtx)
+        }
+      effectiveCtxOpt.exists { implicit ctx =>
+        FormRunner.hasHTMLMediatype(
+          findControlByName(target.name).toList.flatMap(FormRunner.findControlOrSeparateLabelElem)
+        )
+      }
+    }
+  }
   case class MigratedDataWithStage(rootElem: NodeInfo, stageOpt: Option[String])
 
   case class HttpStatusCodeWithDescription(code: Int, error: String) extends HttpStatusCode
@@ -61,7 +103,8 @@ object HistoryDiff {
       version  = FormDefinitionVersion.Specific(appFormVersion._2)
     ).flatMap { case ((_, formDefinition), _) =>
 
-      val ctx               = new InDocFormRunnerDocContext(formDefinition)
+      val formOps           = new FormDefinitionWithSectionTemplatesOps(formDefinition)
+      val ctx               = formOps.topLevelCtx
       val metadataRootElem  = ctx.metadataRootElem
       val resourcesRootElem = ctx.resourcesRootElem
       val availableLangs    = (resourcesRootElem / "resource" /@ "lang").map(_.getStringValue).toList
@@ -75,7 +118,9 @@ object HistoryDiff {
                 FormDefinition(
                   formDefinition   = formDefinition,
                   metadataRootElem = metadataRootElem,
-                  resourceRootElem = resourceRootElem
+                  resourceRootElem = resourceRootElem,
+                  selectedLang     = selectedLang,
+                  formOps          = formOps
                 )
               )
 
@@ -145,7 +190,7 @@ object HistoryDiff {
 
     def computeDiffs(olderDataMigrated: MigratedDataWithStage, newerDataMigrated: MigratedDataWithStage): Option[Diffs] =
       if (isFormBuilder) formDefinitionDiffs(olderDataMigrated.rootElem, newerDataMigrated.rootElem)
-      else               formDataDiffs      (olderDataMigrated,            newerDataMigrated,            formDefinition.formDefinition)
+      else               formDataDiffs      (olderDataMigrated,            newerDataMigrated,            formDefinition.formOps)
 
     val sortedModifiedTimes = modifiedTimes.sorted
 
@@ -213,21 +258,25 @@ object HistoryDiff {
   }
 
   private def formDataDiffs(
-    olderData     : MigratedDataWithStage,
-    newerData     : MigratedDataWithStage,
-    formDefinition: NodeInfo
+    olderData: MigratedDataWithStage,
+    newerData: MigratedDataWithStage,
+    formOps  : FormDefinitionWithSectionTemplatesOps
   ): Option[Diffs] = {
-
-    val formDefinitionOps = new FormDefinitionOps(formDefinition)
 
     val formDiffs =
       diffSimilarXmlData(
         srcDocRootElem    = olderData.rootElem,
         dstDocRootElem    = newerData.rootElem,
         isElementReadonly = _ => false,
-        formOps           = formDefinitionOps
+        formOps           = formOps
       )(
-        mapBind           = formDefinitionOps.bindNameOpt
+        mapBind           = scopedBind =>
+          formOps.bindNameOpt(scopedBind).map { name =>
+            DiffBindTarget(
+              name           = name,
+              sectionNameOpt = scopedBind.sectionOpt.map(_.sectionName)
+            )
+          }
       )
 
     val stageDiffOpt =
@@ -241,11 +290,16 @@ object HistoryDiff {
   }
 }
 
+case class DiffBindTarget(
+  name          : String,
+  sectionNameOpt: Option[String] = None
+)
+
 case class StageDiff(from: String, to: String)
 
 sealed trait Diffs
 case class  FormDataDiffs(
-  formDiffs   : List[FormDiff[Option[String]]],
+  formDiffs   : List[FormDiff[Option[DiffBindTarget]]],
   stageDiffOpt: Option[StageDiff] = None
 ) extends Diffs
 case object OtherDiffs extends Diffs
@@ -286,7 +340,7 @@ object Diffs {
             }
           }
 
-          formDiffs.distinct map { formDiff =>
+          formDiffs.distinct.foreach { formDiff =>
             import FormDiff.*
 
             // Determine difference type, as well as specific attributes and sub-elements
@@ -299,18 +353,17 @@ object Diffs {
                 case ElementRemoved  (_)           => ("element-removed"  , Nil                            , Nil)
               }
 
-            implicit val ctx: InDocFormRunnerDocContext = new InDocFormRunnerDocContext(formDefinition.formDefinition.rootElement)
+            val targetAtts =
+              formDiff.bind.toList.flatMap { target =>
+                ("name" -> target.name) :: target.sectionNameOpt.map("section-name" -> _).toList
+              }
 
-            // TODO: support for section template
-            def labelOpt(name: String) = (formDefinition.resourceRootElem / name / "label").headOption.map(_.stringValue)
-            def isHTML(name: String)   = findControlByName(name).toList.flatMap(FormRunner.findControlOrSeparateLabelElem).flatMap(_ /@ "mediatype").headOption.exists(_.getStringValue == ContentTypes.HtmlContentType)
-
-            withElement("diff", atts = List("type" -> diffType) ::: formDiff.bind.toList.map("name" -> _) :::  atts) {
+            withElement("diff", atts = ("type" -> diffType) :: targetAtts ::: atts) {
               for {
-                name  <- formDiff.bind
-                label <- labelOpt(name)
+                target <- formDiff.bind
+                label  <- formDefinition.labelOpt(target)
               } {
-                element("label", text = label, atts = isHTML(name).list("mediatype" -> ContentTypes.HtmlContentType))
+                element("label", text = label, atts = formDefinition.isHTML(target).list("mediatype" -> ContentTypes.HtmlContentType))
               }
 
               subElems.foreach { case (localName, text) =>

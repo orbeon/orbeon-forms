@@ -109,6 +109,8 @@ object SimpleDataMigration {
 
     def findFormBindsRoot: Option[BindType]
     def templateIterationNamesToRootElems: Map[String, om.NodeInfo]
+    def isRepeatIterationBind(bind: BindType): Boolean =
+      bindNameOpt(bind).exists(templateIterationNamesToRootElems.contains)
     def bindChildren(bind: BindType): List[BindType]
     def bindNameOpt(bind: BindType): Option[String]
     def bindPersist(bind: BindType): Boolean
@@ -474,7 +476,6 @@ object SimpleDataMigration {
     (allValuesCount, setValuesCount)
   }
 
-  // TODO: section templates support
   // TODO: multiple attachments support
   def diffSimilarXmlData[T](
     srcDocRootElem   : om.NodeInfo,
@@ -484,8 +485,6 @@ object SimpleDataMigration {
   )(
     mapBind          : formOps.BindType => T
   ): List[FormDiff[T]] = {
-
-    val templateIterationNamesToRootElems = formOps.templateIterationNamesToRootElems
 
     val changes = ListBuffer.empty[FormDiff[T]]
 
@@ -516,50 +515,48 @@ object SimpleDataMigration {
 
             formOps.bindNameOpt(childBind) foreach { bindName =>
 
-              templateIterationNamesToRootElems.get(bindName) match {
-                case Some(_) =>
-                  // We are a repeated container element (that is, an iteration)
+              if (formOps.isRepeatIterationBind(childBind)) {
+                // We are a repeated container element (that is, an iteration)
 
-                  // Adjust iterations
-                  val leftSize  = (leftElem / bindName).size
-                  val rightSize = (rightElem / bindName).size
+                // Adjust iterations
+                val leftSize  = (leftElem / bindName).size
+                val rightSize = (rightElem / bindName).size
 
-                  if (rightSize > leftSize)
-                    changes += FormDiff.IterationAdded(mapBind(parentBind), rightSize - leftSize)
-                  else if (leftSize > rightSize)
-                    changes += FormDiff.IterationRemoved(mapBind(parentBind), leftSize - rightSize)
+                if (rightSize > leftSize)
+                  changes += FormDiff.IterationAdded(mapBind(parentBind), rightSize - leftSize)
+                else if (leftSize > rightSize)
+                  changes += FormDiff.IterationRemoved(mapBind(parentBind), leftSize - rightSize)
 
-                  // Recurse into shared iterations
-                  (leftElem / bindName).zip(rightElem / bindName) foreach { case (childLeft, childRight) =>
-                    processLevel(
-                      parentBind = childBind,
-                      leftElem   = childLeft,
-                      rightElem  = childRight
-                    )
-                  }
+                // Recurse into shared iterations
+                (leftElem / bindName).zip(rightElem / bindName) foreach { case (childLeft, childRight) =>
+                  processLevel(
+                    parentBind = childBind,
+                    leftElem   = childLeft,
+                    rightElem  = childRight
+                  )
+                }
+              } else {
+                // We are a non-repeated container element: just recurse
 
-                case None =>
-                  // We are a non-repeated container element: just recurse
-
-                  leftElem firstChildOpt bindName match {
-                    case Some(leftChildElem) =>
-                      rightElem firstChildOpt bindName match {
-                        case Some(rightChildElem) =>
-                          processLevel(
-                            parentBind = childBind,
-                            leftElem   = leftChildElem,
-                            rightElem  = rightChildElem
-                          )
-                        case None =>
-                          changes += FormDiff.ElementRemoved(mapBind(childBind))
-                      }
-                    case None =>
-                      rightElem firstChildOpt bindName match {
-                        case Some(_) =>
-                          changes += FormDiff.ElementAdded(mapBind(childBind))
-                        case None =>
-                      }
-                  }
+                leftElem firstChildOpt bindName match {
+                  case Some(leftChildElem) =>
+                    rightElem firstChildOpt bindName match {
+                      case Some(rightChildElem) =>
+                        processLevel(
+                          parentBind = childBind,
+                          leftElem   = leftChildElem,
+                          rightElem  = rightChildElem
+                        )
+                      case None =>
+                        changes += FormDiff.ElementRemoved(mapBind(childBind))
+                    }
+                  case None =>
+                    rightElem firstChildOpt bindName match {
+                      case Some(_) =>
+                        changes += FormDiff.ElementAdded(mapBind(childBind))
+                      case None =>
+                    }
+                }
               }
             }
           }

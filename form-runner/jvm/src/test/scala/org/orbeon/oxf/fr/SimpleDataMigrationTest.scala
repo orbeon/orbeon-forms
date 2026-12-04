@@ -18,7 +18,7 @@ import org.orbeon.connection.StreamedContent
 import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.SimpleDataMigration.{DataMigrationBehavior, FormDiff}
 import org.orbeon.oxf.fr.datamigration.MigrationSupport
-import org.orbeon.oxf.fr.importexport.FormDefinitionOps
+import org.orbeon.oxf.fr.importexport.{FormDefinitionOps, FormDefinitionWithSectionTemplatesOps}
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, XMLSupport}
 import org.orbeon.oxf.util.ContentTypes
 import org.orbeon.oxf.xforms.model.XFormsInstance
@@ -697,6 +697,239 @@ class SimpleDataMigrationTest
           formOps           = formOps
         )(
           mapBind           = formOps.bindNameOpt(_).getOrElse("[unknown]")
+        )
+
+      assert(Expected == diffs)
+    }
+
+    it("must list the correct diffs with section templates, repeated grids in section templates, and repeated section templates") {
+
+      val FormWithSectionTemplates: NodeInfo =
+        <xh:html
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+            xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xh:head>
+                <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+                    <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                        <form>
+                            <top-section>
+                                <grid-top>
+                                    <city/>
+                                </grid-top>
+                            </top-section>
+                            <billing-address/>
+                            <shipping-address/>
+                            <other-addresses>
+                                <other-addresses-iteration/>
+                            </other-addresses>
+                        </form>
+                    </xf:instance>
+                    <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                        <xf:bind id="top-section-bind" name="top-section" ref="top-section">
+                            <xf:bind id="grid-top-bind" name="grid-top" ref="grid-top">
+                                <xf:bind id="city-bind" name="city" ref="city"/>
+                            </xf:bind>
+                        </xf:bind>
+                        <xf:bind id="billing-address-bind" name="billing-address" ref="billing-address"/>
+                        <xf:bind id="shipping-address-bind" name="shipping-address" ref="shipping-address"/>
+                        <xf:bind id="other-addresses-bind" name="other-addresses" ref="other-addresses">
+                            <xf:bind id="other-addresses-iteration-bind" name="other-addresses-iteration" ref="other-addresses-iteration"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:instance id="other-addresses-template" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                        <other-addresses-iteration/>
+                    </xf:instance>
+                </xf:model>
+                <xbl:xbl>
+                    <xbl:binding id="acme-address-component" element="component|address" class="fr-section-component">
+                        <xbl:implementation>
+                            <xf:model id="address-model">
+                                <xf:instance id="fr-form-template">
+                                    <address>
+                                        <grid-1>
+                                            <street/>
+                                            <city/>
+                                        </grid-1>
+                                        <delivery-notes>
+                                            <delivery-notes-iteration>
+                                                <note/>
+                                            </delivery-notes-iteration>
+                                        </delivery-notes>
+                                    </address>
+                                </xf:instance>
+                                <xf:instance id="delivery-notes-template" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                                    <delivery-notes-iteration>
+                                        <note/>
+                                    </delivery-notes-iteration>
+                                </xf:instance>
+                                <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                                        <xf:bind id="street-bind" name="street" ref="street"/>
+                                        <xf:bind id="city-bind" name="city" ref="city"/>
+                                    </xf:bind>
+                                    <xf:bind id="delivery-notes-bind" name="delivery-notes" ref="delivery-notes">
+                                        <xf:bind id="delivery-notes-iteration-bind" name="delivery-notes-iteration" ref="delivery-notes-iteration">
+                                            <xf:bind id="note-bind" name="note" ref="note"/>
+                                        </xf:bind>
+                                    </xf:bind>
+                                </xf:bind>
+                            </xf:model>
+                        </xbl:implementation>
+                        <xbl:template>
+                            <xf:group appearance="xxf:internal" model="address-model" id="fr-section-template-view">
+                                <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                                    <fr:c x="1" y="1" w="6"><xf:input id="street-control" bind="street-bind"/></fr:c>
+                                    <fr:c x="7" y="1" w="6"><xf:input id="city-control" bind="city-bind"/></fr:c>
+                                </fr:grid>
+                                <fr:grid id="delivery-notes-grid" bind="delivery-notes-bind" repeat="content" template="instance('delivery-notes-template')">
+                                    <fr:c x="1" y="1" w="12"><xf:input id="note-control" bind="note-bind"/></fr:c>
+                                </fr:grid>
+                            </xf:group>
+                        </xbl:template>
+                    </xbl:binding>
+                </xbl:xbl>
+            </xh:head>
+            <xh:body>
+                <fr:view>
+                    <fr:body>
+                        <fr:section id="top-section-section" bind="top-section-bind">
+                            <fr:grid id="grid-top-grid" bind="grid-top-bind">
+                                <fr:c x="1" y="1" w="12"><xf:input id="city-control" bind="city-bind"/></fr:c>
+                            </fr:grid>
+                        </fr:section>
+                        <fr:section id="billing-address-section" bind="billing-address-bind">
+                            <component:address id="billing-address-content-control"/>
+                        </fr:section>
+                        <fr:section id="shipping-address-section" bind="shipping-address-bind">
+                            <component:address id="shipping-address-content-control"/>
+                        </fr:section>
+                        <fr:section id="other-addresses-section" bind="other-addresses-bind" repeat="content" template="instance('other-addresses-template')">
+                            <component:address id="other-addresses-content-control"/>
+                        </fr:section>
+                    </fr:body>
+                </fr:view>
+            </xh:body>
+        </xh:html>
+
+      val OldData: NodeInfo =
+        <form>
+            <top-section>
+                <grid-top>
+                    <city>Old Top City</city>
+                </grid-top>
+            </top-section>
+            <billing-address>
+                <grid-1>
+                    <street>100 Market St</street>
+                    <city>San Francisco</city>
+                </grid-1>
+                <delivery-notes>
+                    <delivery-notes-iteration>
+                        <note>Leave at door</note>
+                    </delivery-notes-iteration>
+                </delivery-notes>
+            </billing-address>
+            <shipping-address>
+                <grid-1>
+                    <street>200 Broadway</street>
+                    <city>San Francisco</city>
+                </grid-1>
+                <delivery-notes>
+                    <delivery-notes-iteration>
+                        <note>Side gate</note>
+                    </delivery-notes-iteration>
+                    <delivery-notes-iteration>
+                        <note>Fragile</note>
+                    </delivery-notes-iteration>
+                </delivery-notes>
+            </shipping-address>
+            <other-addresses>
+                <other-addresses-iteration>
+                    <grid-1>
+                        <street>1 Rue de Rivoli</street>
+                        <city>Paris</city>
+                    </grid-1>
+                    <delivery-notes/>
+                </other-addresses-iteration>
+            </other-addresses>
+        </form>
+
+      val NewData: NodeInfo =
+        <form>
+            <top-section>
+                <grid-top>
+                    <city>New Top City</city>
+                </grid-top>
+            </top-section>
+            <billing-address>
+                <grid-1>
+                    <street>100 Market St</street>
+                    <city>Oakland</city>
+                </grid-1>
+                <delivery-notes>
+                    <delivery-notes-iteration>
+                        <note>Leave at front desk</note>
+                    </delivery-notes-iteration>
+                    <delivery-notes-iteration>
+                        <note>Ring bell</note>
+                    </delivery-notes-iteration>
+                </delivery-notes>
+            </billing-address>
+            <shipping-address>
+                <grid-1>
+                    <street>200 Broadway</street>
+                    <city>Oakland</city>
+                </grid-1>
+                <delivery-notes>
+                    <delivery-notes-iteration>
+                        <note>Side gate</note>
+                    </delivery-notes-iteration>
+                </delivery-notes>
+            </shipping-address>
+            <other-addresses>
+                <other-addresses-iteration>
+                    <grid-1>
+                        <street>1 Rue de Rivoli</street>
+                        <city>Lyon</city>
+                    </grid-1>
+                    <delivery-notes/>
+                </other-addresses-iteration>
+                <other-addresses-iteration>
+                    <grid-1>
+                        <street>5 Bellecour</street>
+                        <city>Marseille</city>
+                    </grid-1>
+                    <delivery-notes/>
+                </other-addresses-iteration>
+            </other-addresses>
+        </form>
+
+      val Expected: List[FormDiff[(String, Option[String])]] =
+        List(
+          FormDiff.ValueChanged    (("city",           None),                     "Old Top City",  "New Top City"),
+          FormDiff.ValueChanged    (("city",           Some("billing-address")),  "San Francisco", "Oakland"),
+          FormDiff.IterationAdded  (("delivery-notes", Some("billing-address")),  1),
+          FormDiff.ValueChanged    (("note",           Some("billing-address")),  "Leave at door", "Leave at front desk"),
+          FormDiff.ValueChanged    (("city",           Some("shipping-address")), "San Francisco", "Oakland"),
+          FormDiff.IterationRemoved(("delivery-notes", Some("shipping-address")), 1),
+          FormDiff.IterationAdded  (("other-addresses", None),                    1),
+          FormDiff.ValueChanged    (("city",           Some("other-addresses")),  "Paris",         "Lyon"),
+        )
+
+      val formOps = new FormDefinitionWithSectionTemplatesOps(FormWithSectionTemplates)
+
+      val diffs =
+        SimpleDataMigration.diffSimilarXmlData(
+          srcDocRootElem    = OldData.rootElement,
+          dstDocRootElem    = NewData.rootElement,
+          isElementReadonly = _ => false,
+          formOps           = formOps
+        )(
+          mapBind           = b => (formOps.bindNameOpt(b).getOrElse("[unknown]"), b.sectionOpt.map(_.sectionName))
         )
 
       assert(Expected == diffs)

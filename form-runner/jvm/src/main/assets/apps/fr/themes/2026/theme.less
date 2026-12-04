@@ -168,6 +168,9 @@
     --orbeon-dropdown-selected-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
     --orbeon-handwritten-signature-background-color          : var(--orbeon-control-background-color);
     --orbeon-handwritten-signature-read-only-background-color: var(--orbeon-control-read-only-background-color);
+    --orbeon-typed-signature-color                           : #162742;
+    --orbeon-typed-signature-mark-color                      : var(--orbeon-base-muted-color);
+    --orbeon-typed-signature-border-color                    : var(--orbeon-control-border-color);
     --orbeon-image-attachment-background-color               : var(--orbeon-base-muted-background-color);
     --orbeon-wpaint-toolbar-background-color                 : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
     --orbeon-wpaint-tool-hover-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
@@ -382,7 +385,7 @@
     --orbeon-navbar-heading-font-size                    : @text-2xl;
     --orbeon-navbar-heading-font-weight                  : 500;
     --orbeon-navbar-heading-color                        : var(--orbeon-navbar-color);
-    --orbeon-navbar-dropdown-open-toggle-background-color: color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+    --orbeon-navbar-dropdown-open-toggle-background-color: var(--orbeon-button-highlight-background-color);
     --orbeon-navbar-hover-background-color               : color-mix(in oklab, var(--orbeon-navbar-dropdown-open-toggle-background-color) 55%, transparent);
     --orbeon-navbar-language-dropdown-color              : var(--orbeon-navbar-color);
     --orbeon-navbar-language-dropdown-hover-color        : var(--orbeon-navbar-color);
@@ -736,6 +739,9 @@
       --orbeon-dropdown-selected-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
       --orbeon-handwritten-signature-background-color          : @dark-96;
       --orbeon-handwritten-signature-read-only-background-color: @dark-84;
+      --orbeon-typed-signature-color                           : @dark-96;
+      --orbeon-typed-signature-mark-color                      : var(--orbeon-base-muted-color);
+      --orbeon-typed-signature-border-color                    : var(--orbeon-control-border-color);
       --orbeon-image-attachment-background-color               : var(--orbeon-base-muted-background-color);
       --orbeon-wpaint-toolbar-background-color                 : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
       --orbeon-wpaint-tool-hover-background-color              : color-mix(in oklab, var(--orbeon-accent-color) 8%, @dark-38);
@@ -983,6 +989,9 @@
       --orbeon-control-border-color                            : #ccc;
       --orbeon-control-padding                                 : 4px 6px; /* Same as 2025 */
       --orbeon-handwritten-signature-read-only-background-color: white;
+      --orbeon-typed-signature-color                           : black;
+      --orbeon-typed-signature-mark-color                      : #666;
+      --orbeon-typed-signature-border-color                    : #999;
       --orbeon-control-height                                  : 28px; /* Same as 2025 */
       --orbeon-section-title-color                             : black;
       --orbeon-section-title-background-color                  : white;

@@ -36,6 +36,68 @@ object OrbeonSupport {
 
   def dummyDependency(value: Any): Unit = ()
 
+  private def sharedCrossDirectoriesSettings: Seq[Setting[?]] = Seq(
+    sourceDirectory                        := baseDirectory.value / "src",
+    unmanagedBase                          := (LocalRootProject / baseDirectory).value / "lib",
+    Compile / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "main" / "scala",
+    Compile / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "main" / "java",
+    Test    / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "test" / "scala",
+    Test    / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "test" / "java",
+    Compile / unmanagedResourceDirectories += projectMatrixBaseDirectory.value / "shared" / "src" / "main" / "resources",
+    Test    / unmanagedResourceDirectories += projectMatrixBaseDirectory.value / "shared" / "src" / "test" / "resources"
+  )
+
+  extension (matrix: ProjectMatrix) {
+
+    def fullCrossJvm(
+      scalaVersions: Seq[String],
+      configure    : Project => Project = identity
+    ): ProjectMatrix =
+      matrix
+        .defaultAxes(scalaVersions.headOption.map(VirtualAxis.scalaABIVersion).toSeq*)
+        .jvmPlatform(
+          scalaVersions = scalaVersions,
+          axisValues    = Nil,
+          configure     = p => configure(p.in(matrix.base / "jvm").settings(sharedCrossDirectoriesSettings*))
+        )
+
+    def fullCrossJs(
+      scalaVersions: Seq[String],
+      configure    : Project => Project = identity
+    ): ProjectMatrix =
+      matrix
+        .defaultAxes(scalaVersions.headOption.map(VirtualAxis.scalaABIVersion).toSeq*)
+        .jsPlatform(
+          scalaVersions = scalaVersions,
+          axisValues    = Nil,
+          configure     = p => configure(p.in(matrix.base / "js").settings(sharedCrossDirectoriesSettings*))
+        )
+
+    def pureCrossJvm(
+      scalaVersions: Seq[String],
+      configure    : Project => Project = identity
+    ): ProjectMatrix =
+      matrix
+        .defaultAxes(scalaVersions.headOption.map(VirtualAxis.scalaABIVersion).toSeq*)
+        .jvmPlatform(
+          scalaVersions = scalaVersions,
+          axisValues    = Nil,
+          configure     = p => configure(p.settings(unmanagedBase := (LocalRootProject / baseDirectory).value / "lib"))
+        )
+
+    def pureCrossJs(
+      scalaVersions: Seq[String],
+      configure    : Project => Project = identity
+    ): ProjectMatrix =
+      matrix
+        .defaultAxes(scalaVersions.headOption.map(VirtualAxis.scalaABIVersion).toSeq*)
+        .jsPlatform(
+          scalaVersions = scalaVersions,
+          axisValues    = Nil,
+          configure     = p => configure(p.settings(unmanagedBase := (LocalRootProject / baseDirectory).value / "lib"))
+        )
+  }
+
   // This is copied from the sbt source but doesn't seem to be exported publicly
   def myFindUnmanagedJars(config: Configuration, base: File, filter: FileFilter, excl: FileFilter)(using FileConverter): Classpath =
     (base * (filter -- excl) +++ (base / config.name).descendantsExcept(filter, excl)).classpath

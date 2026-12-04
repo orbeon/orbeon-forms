@@ -20,6 +20,8 @@ build-local.properties
 .bloop
 .bsp
 .metals
+.sbt/
+.scala-build/
 metals.sbt
 .target/.history
 

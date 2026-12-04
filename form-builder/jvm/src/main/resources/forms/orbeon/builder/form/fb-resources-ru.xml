@@ -1062,17 +1062,31 @@
                 <multiple>Множественный выбор</multiple>
             </cardinality>
             <appearance>
-                <label>Внешний вид</label>
                 <dropdown>Раскрывающийся список</dropdown>
                 <radio>Переключатели</radio>
                 <checkboxes>Флажки</checkboxes>
                 <segmented>Сегментированные кнопки</segmented>
                 <cards>Карточки выбора</cards>
+                <dropdown-badge>5+ вариантов</dropdown-badge>
+                <dropdown-hint>Компактное меню; стандартное или с поиском</dropdown-hint>
+                <dropdown-multiple-hint>Меню множественного выбора с поиском</dropdown-multiple-hint>
+                <full-badge>2–6 вариантов</full-badge>
+                <full-hint>Все варианты видны одновременно</full-hint>
+                <segmented-badge>2–4 кратких</segmented-badge>
+                <segmented-hint>Компактная панель выбора в один клик</segmented-hint>
+                <cards-badge>С подсказками</cards-badge>
+                <cards-hint>Карточки с рамкой и описаниями</cards-hint>
+                <locked-service>HTTP-сервис требует раскрывающийся список</locked-service>
+                <locked-single-only>Только одиночный выбор</locked-single-only>
+                <locked-closed-only>Только закрытый список</locked-closed-only>
+                <locked-open-formula>Формула требует раскрывающийся список</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Стиль списка</label>
                 <native>Стандартный</native>
                 <search>С поиском</search>
+                <native-hint>Стандартное меню браузера</native-hint>
+                <search-hint>Всплывающее меню с поиском и фильтрацией</search-hint>
             </dropdown-style>
             <layout>
                 <label>Расположение</label>
@@ -1110,8 +1124,17 @@
                 <none>Нет</none>
                 <no-repeats>В этой форме нет повторяющихся сеток или секций.</no-repeats>
             </repeat>
-            <edit-choices>Изменить варианты…</edit-choices>
-            <service-appearance-hint>Внешний вид установлен как Выпадающий список, так как варианты загружаются из HTTP-сервиса.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Нет</no>
+                <yes>Да</yes>
+                <formula-choice>Формула</formula-choice>
+                <closed>Пользователи выбирают только из заданных вариантов.</closed>
+                <open-search>Пользователи могут ввести своё значение прямо в поле поиска.</open-search>
+                <open-other>Добавляет вариант «Другое…» с текстовым полем.</open-other>
+                <formula>Формула вычисляет да или нет во время выполнения (использует список с поиском).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 вариантов|1#1 вариант|1&lt;{0,number,integer} вариантов}</choices-count>
+            <apply-and-edit-choices>Применить и изменить варианты…</apply-and-edit-choices>
             <choices-from-dataset>Варианты из набора данных</choices-from-dataset>
             <choices-from-repeat>Варианты из повторения</choices-from-repeat>
             <choices-from-xpath>Варианты из XPath</choices-from-xpath>

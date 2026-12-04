@@ -1081,17 +1081,31 @@
                 <multiple>Wielokrotny wybór</multiple>
             </cardinality>
             <appearance>
-                <label>Wygląd</label>
                 <dropdown>Lista rozwijana</dropdown>
                 <radio>Przyciski opcji</radio>
                 <checkboxes>Pola wyboru</checkboxes>
                 <segmented>Przyciski segmentowe</segmented>
                 <cards>Karty wyboru</cards>
+                <dropdown-badge>5+ opcji</dropdown-badge>
+                <dropdown-hint>Zwarta lista; natywna lub z wyszukiwaniem</dropdown-hint>
+                <dropdown-multiple-hint>Lista wielokrotnego wyboru z wyszukiwaniem</dropdown-multiple-hint>
+                <full-badge>2–6 opcji</full-badge>
+                <full-hint>Wszystkie opcje widoczne jednocześnie</full-hint>
+                <segmented-badge>2–4 krótkie</segmented-badge>
+                <segmented-hint>Zwarty pasek wyboru jednym kliknięciem</segmented-hint>
+                <cards-badge>Z opisami</cards-badge>
+                <cards-hint>Karty z obramowaniem eksponujące podpowiedzi</cards-hint>
+                <locked-service>Usługa HTTP wymaga Listy rozwijanej</locked-service>
+                <locked-single-only>Tylko pojedynczy wybór</locked-single-only>
+                <locked-closed-only>Tylko zamknięta lista</locked-closed-only>
+                <locked-open-formula>Formuła wymaga Listy rozwijanej</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Styl listy rozwijanej</label>
                 <native>Natywny</native>
                 <search>Z wyszukiwaniem</search>
+                <native-hint>Natywna lista przeglądarki</native-hint>
+                <search-hint>Lista wyszukiwania z filtrowaniem</search-hint>
             </dropdown-style>
             <layout>
                 <label>Układ</label>
@@ -1129,8 +1143,17 @@
                 <none>Brak</none>
                 <no-repeats>W tym formularzu nie znaleziono powtarzanych siatek ani sekcji.</no-repeats>
             </repeat>
-            <edit-choices>Edytuj opcje…</edit-choices>
-            <service-appearance-hint>Wygląd jest ustawiony na Listę rozwijaną, ponieważ opcje pochodzą z usługi HTTP.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Nie</no>
+                <yes>Tak</yes>
+                <formula-choice>Formuła</formula-choice>
+                <closed>Użytkownicy wybierają wyłącznie spośród zdefiniowanych opcji.</closed>
+                <open-search>Użytkownicy mogą wpisać własną wartość bezpośrednio w polu wyszukiwania.</open-search>
+                <open-other>Dodaje opcję „Inne…” z polem tekstowym.</open-other>
+                <formula>Formuła zwraca prawdę lub fałsz w czasie działania (używa listy z wyszukiwaniem).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 opcji|1#1 opcja|1&lt;{0,number,integer} opcji}</choices-count>
+            <apply-and-edit-choices>Zastosuj i edytuj opcje…</apply-and-edit-choices>
             <choices-from-dataset>Opcje ze zbioru danych</choices-from-dataset>
             <choices-from-repeat>Opcje z powtórzenia</choices-from-repeat>
             <choices-from-xpath>Opcje z XPath</choices-from-xpath>

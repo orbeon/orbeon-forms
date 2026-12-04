@@ -1055,17 +1055,31 @@
                 <multiple>Selección múltiple</multiple>
             </cardinality>
             <appearance>
-                <label>Apariencia</label>
                 <dropdown>Menú desplegable</dropdown>
                 <radio>Botones de opción</radio>
                 <checkboxes>Casillas de verificación</checkboxes>
                 <segmented>Botones segmentados</segmented>
                 <cards>Tarjetas de elección</cards>
+                <dropdown-badge>5+ opciones</dropdown-badge>
+                <dropdown-hint>Menú compacto; nativo o con búsqueda</dropdown-hint>
+                <dropdown-multiple-hint>Menú multiselección con etiquetas y búsqueda</dropdown-multiple-hint>
+                <full-badge>2–6 opciones</full-badge>
+                <full-hint>Todas las opciones visibles a la vez</full-hint>
+                <segmented-badge>2–4 cortas</segmented-badge>
+                <segmented-hint>Barra compacta de un solo clic</segmented-hint>
+                <cards-badge>Con descripciones</cards-badge>
+                <cards-hint>Tarjetas con borde que destacan las ayudas</cards-hint>
+                <locked-service>El servicio HTTP usa Menú desplegable</locked-service>
+                <locked-single-only>Solo selección única</locked-single-only>
+                <locked-closed-only>Solo opciones cerradas</locked-closed-only>
+                <locked-open-formula>La fórmula abierta usa Menú desplegable</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Estilo del desplegable</label>
                 <native>Nativo</native>
                 <search>Con búsqueda</search>
+                <native-hint>Menú nativo del navegador</native-hint>
+                <search-hint>Menú emergente filtrable con búsqueda</search-hint>
             </dropdown-style>
             <layout>
                 <label>Disposición</label>
@@ -1103,8 +1117,17 @@
                 <none>Ninguno</none>
                 <no-repeats>No se encontraron cuadrículas ni secciones repetidas en este formulario.</no-repeats>
             </repeat>
-            <edit-choices>Editar opciones…</edit-choices>
-            <service-appearance-hint>La apariencia está fijada en Lista desplegable porque las opciones provienen de un servicio HTTP.</service-appearance-hint>
+            <open-selection-hints>
+                <no>No</no>
+                <yes>Sí</yes>
+                <formula-choice>Fórmula</formula-choice>
+                <closed>Los usuarios eligen únicamente entre las opciones predefinidas.</closed>
+                <open-search>Los usuarios pueden escribir un valor propio en el cuadro de búsqueda.</open-search>
+                <open-other>Añade una opción «Otro…» con un campo de texto.</open-other>
+                <formula>La fórmula evalúa verdadero o falso en tiempo de ejecución (usa menú con búsqueda).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 opciones|1#1 opción|1&lt;{0,number,integer} opciones}</choices-count>
+            <apply-and-edit-choices>Aplicar y editar opciones…</apply-and-edit-choices>
             <choices-from-dataset>Opciones del conjunto de datos</choices-from-dataset>
             <choices-from-repeat>Opciones de repetición</choices-from-repeat>
             <choices-from-xpath>Opciones de XPath</choices-from-xpath>

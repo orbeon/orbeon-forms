@@ -102,40 +102,27 @@
                             <xf:value value="string($binding[not($true-or-false)])"/>
                         </xf:item>
                     </xf:select1>
-                    <xsl:choose>
-                        <xsl:when test="$use-xpath-completion">
-                            <xf:textarea
-                                id="xpath-textarea"
-                                appearance="xpath-completion"
-                                xpath-completion-updates="{{fr:component-param-value('xpath-completion-updates')}}"
-                                ref="if ($true-or-false) then '' else $binding">
+                    <xf:textarea
+                        id="xpath-textarea"
+                        appearance="xpath-completion"
+                        ref="$binding[not($true-or-false)]">
+                        <xsl:choose>
+                            <xsl:when test="$use-xpath-completion">
+                                <xsl:attribute name="xpath-completion-updates">{fr:component-param-value('xpath-completion-updates')}</xsl:attribute>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:attribute name="completion">false</xsl:attribute>
+                            </xsl:otherwise>
+                        </xsl:choose>
 
-                                <xf:label value="$formula-label" appearance="minimal"/>
-                                <xf:alert value="$formula-alert"/>
+                        <xf:label value="$formula-label" appearance="minimal"/>
+                        <xf:alert value="$formula-alert"/>
 
-                                <xf:setfocus
-                                    event="xforms-readwrite"
-                                    if="xxf:is-blank()"
-                                    control="xpath-textarea"/>
-                            </xf:textarea>
-                        </xsl:when>
-                        <xsl:otherwise>
-                            <xf:textarea
-                                id="xpath-textarea"
-                                appearance="xpath-completion"
-                                completion="false"
-                                ref="$binding[not($true-or-false)]">
-
-                                <xf:label value="$formula-label" appearance="minimal"/>
-                                <xf:alert value="$formula-alert"/>
-
-                                <xf:setfocus
-                                    event="xforms-enabled"
-                                    if="xxf:is-blank()"
-                                    control="xpath-textarea"/>
-                            </xf:textarea>
-                        </xsl:otherwise>
-                    </xsl:choose>
+                        <xf:setfocus
+                            event="xforms-enabled"
+                            if="xxf:is-blank()"
+                            control="xpath-textarea"/>
+                    </xf:textarea>
                 </xh:div>
             </xf:group>
         </xbl:template>

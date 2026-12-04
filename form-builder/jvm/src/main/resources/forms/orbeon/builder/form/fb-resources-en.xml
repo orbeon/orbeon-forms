@@ -1100,17 +1100,31 @@
                 <multiple>Multiple choices</multiple>
             </cardinality>
             <appearance>
-                <label>Appearance</label>
                 <dropdown>Dropdown</dropdown>
                 <radio>Radio Buttons</radio>
                 <checkboxes>Checkboxes</checkboxes>
                 <segmented>Segmented Buttons</segmented>
                 <cards>Choice Cards</cards>
+                <dropdown-badge>5+ choices</dropdown-badge>
+                <dropdown-hint>Compact menu; native or searchable</dropdown-hint>
+                <dropdown-multiple-hint>Searchable pill multiselect menu</dropdown-multiple-hint>
+                <full-badge>2–6 choices</full-badge>
+                <full-hint>All options visible and scannable at once</full-hint>
+                <segmented-badge>2–4 short</segmented-badge>
+                <segmented-hint>Compact one-click pill bar</segmented-hint>
+                <cards-badge>Rich hints</cards-badge>
+                <cards-hint>Bordered cards highlighting descriptions</cards-hint>
+                <locked-service>HTTP Service uses Dropdown</locked-service>
+                <locked-single-only>Single choice only</locked-single-only>
+                <locked-closed-only>Closed choices only</locked-closed-only>
+                <locked-open-formula>Formula open uses Dropdown</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Dropdown Style</label>
                 <native>Native</native>
                 <search>Searchable</search>
+                <native-hint>Browser-native select menu</native-hint>
+                <search-hint>Searchable popover with filtering</search-hint>
             </dropdown-style>
             <layout>
                 <label>Layout</label>
@@ -1148,8 +1162,17 @@
                 <none>None</none>
                 <no-repeats>No repeated grids or sections found in this form.</no-repeats>
             </repeat>
-            <edit-choices>Edit Choices…</edit-choices>
-            <service-appearance-hint>Appearance is set to Dropdown because choices come from an HTTP Service.</service-appearance-hint>
+            <open-selection-hints>
+                <no>No</no>
+                <yes>Yes</yes>
+                <formula-choice>Formula</formula-choice>
+                <closed>Users pick strictly from the predefined choices.</closed>
+                <open-search>Users can type a custom value directly in the search box.</open-search>
+                <open-other>Adds an inline "Other…" option with a text input.</open-other>
+                <formula>Formula evaluates to true or false at runtime (uses Searchable Dropdown).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 choices|1#1 choice|1&lt;{0,number,integer} choices}</choices-count>
+            <apply-and-edit-choices>Apply &amp; Edit Choices…</apply-and-edit-choices>
             <choices-from-dataset>Choices from dataset</choices-from-dataset>
             <choices-from-repeat>Choices from repeat</choices-from-repeat>
             <choices-from-xpath>Choices from XPath</choices-from-xpath>

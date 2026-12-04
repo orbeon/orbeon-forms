@@ -1063,17 +1063,31 @@
                 <multiple>Flervalg</multiple>
             </cardinality>
             <appearance>
-                <label>Utseende</label>
                 <dropdown>Rullegardinmeny</dropdown>
                 <radio>Radioknapper</radio>
                 <checkboxes>Avkrysningsbokser</checkboxes>
                 <segmented>Segmenterte knapper</segmented>
                 <cards>Valgkort</cards>
+                <dropdown-badge>5+ valg</dropdown-badge>
+                <dropdown-hint>Kompakt meny; standard eller søkbar</dropdown-hint>
+                <dropdown-multiple-hint>Søkbar flervalgsmeny</dropdown-multiple-hint>
+                <full-badge>2–6 valg</full-badge>
+                <full-hint>Alle alternativer synlige samtidig</full-hint>
+                <segmented-badge>2–4 korte</segmented-badge>
+                <segmented-hint>Kompakt rad for ettklikksvalg</segmented-hint>
+                <cards-badge>Med hjelpetekst</cards-badge>
+                <cards-hint>Innrammede kort som fremhever beskrivelser</cards-hint>
+                <locked-service>HTTP-tjeneste bruker Rullegardinmeny</locked-service>
+                <locked-single-only>Kun enkeltvalg</locked-single-only>
+                <locked-closed-only>Kun faste valg</locked-closed-only>
+                <locked-open-formula>Formel bruker Rullegardinmeny</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Stil for rullegardinmeny</label>
                 <native>Standard</native>
                 <search>Søkbar</search>
+                <native-hint>Nettleserens standardmeny</native-hint>
+                <search-hint>Søkbar meny med filtrering</search-hint>
             </dropdown-style>
             <layout>
                 <label>Oppsett</label>
@@ -1111,8 +1125,17 @@
                 <none>Ingen</none>
                 <no-repeats>Ingen gjentatte rutenett eller seksjoner funnet i dette skjemaet.</no-repeats>
             </repeat>
-            <edit-choices>Rediger valg…</edit-choices>
-            <service-appearance-hint>Utseendet er satt til Rullegardinmeny fordi valgene hentes fra en HTTP-tjeneste.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Nei</no>
+                <yes>Ja</yes>
+                <formula-choice>Formel</formula-choice>
+                <closed>Brukere velger kun blant de forhåndsdefinerte alternativene.</closed>
+                <open-search>Brukere kan skrive inn en egen verdi direkte i søkefeltet.</open-search>
+                <open-other>Legger til et «Annet…»-alternativ med tekstfelt.</open-other>
+                <formula>Formelen evalueres til sann eller usann ved kjøring (bruker søkbar meny).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 valg|1#1 valg|1&lt;{0,number,integer} valg}</choices-count>
+            <apply-and-edit-choices>Bruk og rediger valg…</apply-and-edit-choices>
             <choices-from-dataset>Valg fra datasett</choices-from-dataset>
             <choices-from-repeat>Valg fra gjentakelse</choices-from-repeat>
             <choices-from-xpath>Valg fra XPath</choices-from-xpath>

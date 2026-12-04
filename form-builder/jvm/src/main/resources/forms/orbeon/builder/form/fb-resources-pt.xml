@@ -1063,17 +1063,31 @@
                 <multiple>Escolha múltipla</multiple>
             </cardinality>
             <appearance>
-                <label>Aparência</label>
                 <dropdown>Menu suspenso</dropdown>
                 <radio>Botões de opção</radio>
                 <checkboxes>Caixas de seleção</checkboxes>
                 <segmented>Botões segmentados</segmented>
                 <cards>Cartões de escolha</cards>
+                <dropdown-badge>5+ opções</dropdown-badge>
+                <dropdown-hint>Menu compacto; nativo ou pesquisável</dropdown-hint>
+                <dropdown-multiple-hint>Menu multisseleção pesquisável</dropdown-multiple-hint>
+                <full-badge>2–6 opções</full-badge>
+                <full-hint>Todas as opções visíveis de uma só vez</full-hint>
+                <segmented-badge>2–4 curtas</segmented-badge>
+                <segmented-hint>Barra compacta de seleção com um clique</segmented-hint>
+                <cards-badge>Com dicas</cards-badge>
+                <cards-hint>Cartões com borda destacando descrições</cards-hint>
+                <locked-service>Serviço HTTP usa Menu suspenso</locked-service>
+                <locked-single-only>Apenas escolha única</locked-single-only>
+                <locked-closed-only>Apenas escolhas fechadas</locked-closed-only>
+                <locked-open-formula>Fórmula aberta usa Menu suspenso</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Estilo do menu suspenso</label>
                 <native>Nativo</native>
                 <search>Com pesquisa</search>
+                <native-hint>Menu nativo do navegador</native-hint>
+                <search-hint>Menu pesquisável com filtragem</search-hint>
             </dropdown-style>
             <layout>
                 <label>Disposição</label>
@@ -1111,8 +1125,17 @@
                 <none>Nenhum</none>
                 <no-repeats>Nenhuma grelha ou secção repetida encontrada neste formulário.</no-repeats>
             </repeat>
-            <edit-choices>Editar opções…</edit-choices>
-            <service-appearance-hint>A aparência está definida como Lista de opções porque as escolhas vêm de um serviço HTTP.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Não</no>
+                <yes>Sim</yes>
+                <formula-choice>Fórmula</formula-choice>
+                <closed>Os utilizadores escolhem apenas entre as opções predefinidas.</closed>
+                <open-search>Os utilizadores podem digitar um valor personalizado na pesquisa.</open-search>
+                <open-other>Adiciona uma opção «Outro…» com um campo de texto.</open-other>
+                <formula>A fórmula avalia verdadeiro ou falso em execução (usa Menu pesquisável).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 opções|1#1 opção|1&lt;{0,number,integer} opções}</choices-count>
+            <apply-and-edit-choices>Aplicar e editar opções…</apply-and-edit-choices>
             <choices-from-dataset>Opções do conjunto de dados</choices-from-dataset>
             <choices-from-repeat>Opções de repetição</choices-from-repeat>
             <choices-from-xpath>Opções de XPath</choices-from-xpath>

@@ -1063,17 +1063,31 @@
                 <multiple>Meervoudige keuze</multiple>
             </cardinality>
             <appearance>
-                <label>Weergave</label>
                 <dropdown>Dropdown</dropdown>
                 <radio>Keuzerondjes</radio>
                 <checkboxes>Selectievakjes</checkboxes>
                 <segmented>Gesegmenteerde knoppen</segmented>
                 <cards>Keuzekaarten</cards>
+                <dropdown-badge>5+ keuzes</dropdown-badge>
+                <dropdown-hint>Compact menu; standaard of doorzoekbaar</dropdown-hint>
+                <dropdown-multiple-hint>Doorzoekbaar multiselect-menu</dropdown-multiple-hint>
+                <full-badge>2–6 keuzes</full-badge>
+                <full-hint>Alle opties direct zichtbaar</full-hint>
+                <segmented-badge>2–4 kort</segmented-badge>
+                <segmented-hint>Compacte balk voor selectie met één klik</segmented-hint>
+                <cards-badge>Met toelichting</cards-badge>
+                <cards-hint>Omlijnde kaarten met beschrijvingen</cards-hint>
+                <locked-service>HTTP-service gebruikt Dropdown</locked-service>
+                <locked-single-only>Alleen enkele keuze</locked-single-only>
+                <locked-closed-only>Alleen vaste keuzes</locked-closed-only>
+                <locked-open-formula>Formule gebruikt Dropdown</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Dropdownstijl</label>
                 <native>Standaard</native>
                 <search>Doorzoekbaar</search>
+                <native-hint>Standaard browsermenu</native-hint>
+                <search-hint>Doorzoekbaar menu met filter</search-hint>
             </dropdown-style>
             <layout>
                 <label>Indeling</label>
@@ -1111,8 +1125,17 @@
                 <none>Geen</none>
                 <no-repeats>Geen herhaalde rasters of secties gevonden in dit formulier.</no-repeats>
             </repeat>
-            <edit-choices>Keuzes bewerken…</edit-choices>
-            <service-appearance-hint>Weergave is ingesteld op Keuzelijst omdat de keuzes afkomstig zijn van een HTTP-service.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Nee</no>
+                <yes>Ja</yes>
+                <formula-choice>Formule</formula-choice>
+                <closed>Gebruikers kiezen uitsluitend uit de voorgedefinieerde opties.</closed>
+                <open-search>Gebruikers kunnen rechtstreeks in het zoekveld een eigen waarde typen.</open-search>
+                <open-other>Voegt een optie ‘Anders…’ met tekstveld toe.</open-other>
+                <formula>Formule bepaalt waar of onwaar tijdens uitvoering (gebruikt doorzoekbare dropdown).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 keuzes|1#1 keuze|1&lt;{0,number,integer} keuzes}</choices-count>
+            <apply-and-edit-choices>Toepassen en keuzes bewerken…</apply-and-edit-choices>
             <choices-from-dataset>Keuzes uit dataset</choices-from-dataset>
             <choices-from-repeat>Keuzes uit herhaling</choices-from-repeat>
             <choices-from-xpath>Keuzes uit XPath</choices-from-xpath>

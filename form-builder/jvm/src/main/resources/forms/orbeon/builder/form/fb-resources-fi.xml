@@ -1083,17 +1083,31 @@
                 <multiple>Monivalinta</multiple>
             </cardinality>
             <appearance>
-                <label>Ulkoasu</label>
                 <dropdown>Pudotusvalikko</dropdown>
                 <radio>Valintapainikkeet</radio>
                 <checkboxes>Valintaruudut</checkboxes>
                 <segmented>Segmentoidut painikkeet</segmented>
                 <cards>Valintakortit</cards>
+                <dropdown-badge>5+ vaihtoehtoa</dropdown-badge>
+                <dropdown-hint>Tiivis valikko; natiivi tai haettava</dropdown-hint>
+                <dropdown-multiple-hint>Haettava monivalintavalikko</dropdown-multiple-hint>
+                <full-badge>2–6 vaihtoehtoa</full-badge>
+                <full-hint>Kaikki vaihtoehdot näkyvissä kerralla</full-hint>
+                <segmented-badge>2–4 lyhyttä</segmented-badge>
+                <segmented-hint>Tiivis yhden napsautuksen painikerivi</segmented-hint>
+                <cards-badge>Kuvauksilla</cards-badge>
+                <cards-hint>Kehystetyt kortit kuvauksia varten</cards-hint>
+                <locked-service>HTTP-palvelu käyttää pudotusvalikkoa</locked-service>
+                <locked-single-only>Vain yhden valinta</locked-single-only>
+                <locked-closed-only>Vain suljetut vaihtoehdot</locked-closed-only>
+                <locked-open-formula>Kaava käyttää pudotusvalikkoa</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Pudotusvalikon tyyli</label>
                 <native>Natiivi</native>
                 <search>Haettava</search>
+                <native-hint>Selaimen oma valikko</native-hint>
+                <search-hint>Haettava ponnahdusvalikko suodatuksella</search-hint>
             </dropdown-style>
             <layout>
                 <label>Asettelu</label>
@@ -1131,8 +1145,17 @@
                 <none>Ei mitään</none>
                 <no-repeats>Tästä lomakkeesta ei löytynyt toistuvia ruudukoita tai osioita.</no-repeats>
             </repeat>
-            <edit-choices>Muokkaa vaihtoehtoja…</edit-choices>
-            <service-appearance-hint>Ulkoasuksi on asetettu Pudotusvalikko, koska vaihtoehdot haetaan HTTP-palvelusta.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Ei</no>
+                <yes>Kyllä</yes>
+                <formula-choice>Kaava</formula-choice>
+                <closed>Käyttäjät valitsevat vain ennalta määritetyistä vaihtoehdoista.</closed>
+                <open-search>Käyttäjät voivat kirjoittaa oman arvon suoraan hakukenttään.</open-search>
+                <open-other>Lisää ”Muu…”-vaihtoehdon ja tekstikentän.</open-other>
+                <formula>Kaava palauttaa tosi tai epätosi ajon aikana (käyttää haettavaa valikkoa).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 vaihtoehtoa|1#1 vaihtoehto|1&lt;{0,number,integer} vaihtoehtoa}</choices-count>
+            <apply-and-edit-choices>Käytä ja muokkaa vaihtoehtoja…</apply-and-edit-choices>
             <choices-from-dataset>Vaihtoehdot tietojoukosta</choices-from-dataset>
             <choices-from-repeat>Vaihtoehdot toistosta</choices-from-repeat>
             <choices-from-xpath>Vaihtoehdot XPath-lausekkeesta</choices-from-xpath>

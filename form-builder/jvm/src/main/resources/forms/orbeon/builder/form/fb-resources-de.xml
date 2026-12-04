@@ -1039,17 +1039,31 @@
                 <multiple>Mehrfachauswahl</multiple>
             </cardinality>
             <appearance>
-                <label>Darstellung</label>
                 <dropdown>Dropdown-Menü</dropdown>
                 <radio>Optionsfelder</radio>
                 <checkboxes>Kontrollkästchen</checkboxes>
                 <segmented>Segmentierte Schaltflächen</segmented>
                 <cards>Auswahlkarten</cards>
+                <dropdown-badge>5+ Optionen</dropdown-badge>
+                <dropdown-hint>Kompaktes Menü; nativ oder durchsuchbar</dropdown-hint>
+                <dropdown-multiple-hint>Durchsuchbares Mehrfachauswahl-Menü</dropdown-multiple-hint>
+                <full-badge>2–6 Optionen</full-badge>
+                <full-hint>Alle Optionen sofort sichtbar</full-hint>
+                <segmented-badge>2–4 kurz</segmented-badge>
+                <segmented-hint>Kompakte Leiste für Auswahl per Klick</segmented-hint>
+                <cards-badge>Mit Hinweisen</cards-badge>
+                <cards-hint>Karten mit Rahmen und Beschreibungstext</cards-hint>
+                <locked-service>HTTP-Dienst erfordert Dropdown-Menü</locked-service>
+                <locked-single-only>Nur für Einzelauswahl</locked-single-only>
+                <locked-closed-only>Nur ohne freie Eingabe</locked-closed-only>
+                <locked-open-formula>Formel erfordert Dropdown-Menü</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Dropdown-Stil</label>
                 <native>Nativ</native>
                 <search>Durchsuchbar</search>
+                <native-hint>Natives Browser-Auswahlmenü</native-hint>
+                <search-hint>Durchsuchbares Auswahl-Popover</search-hint>
             </dropdown-style>
             <layout>
                 <label>Anordnung</label>
@@ -1087,8 +1101,17 @@
                 <none>Keines</none>
                 <no-repeats>Keine wiederholten Raster oder Abschnitte in diesem Formular gefunden.</no-repeats>
             </repeat>
-            <edit-choices>Auswahlmöglichkeiten bearbeiten…</edit-choices>
-            <service-appearance-hint>Die Darstellung ist auf Dropdown-Liste festgelegt, da die Auswahlmöglichkeiten aus einem HTTP-Dienst stammen.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Nein</no>
+                <yes>Ja</yes>
+                <formula-choice>Formel</formula-choice>
+                <closed>Benutzer wählen ausschließlich aus den vorgegebenen Optionen.</closed>
+                <open-search>Benutzer können einen eigenen Wert direkt im Suchfeld eingeben.</open-search>
+                <open-other>Fügt eine Option „Sonstiges…“ mit Textfeld hinzu.</open-other>
+                <formula>Formel ergibt zur Laufzeit wahr oder falsch (nutzt durchsuchbares Dropdown).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 Optionen|1#1 Option|1&lt;{0,number,integer} Optionen}</choices-count>
+            <apply-and-edit-choices>Übernehmen &amp; Auswahl bearbeiten…</apply-and-edit-choices>
             <choices-from-dataset>Auswahl aus Datensatz</choices-from-dataset>
             <choices-from-repeat>Auswahl aus Wiederholung</choices-from-repeat>
             <choices-from-xpath>Auswahl aus XPath</choices-from-xpath>

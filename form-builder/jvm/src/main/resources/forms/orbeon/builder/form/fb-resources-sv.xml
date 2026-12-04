@@ -1082,17 +1082,31 @@
                 <multiple>Flerval</multiple>
             </cardinality>
             <appearance>
-                <label>Utseende</label>
                 <dropdown>Rullgardinsmeny</dropdown>
                 <radio>Radioknappar</radio>
                 <checkboxes>Kryssrutor</checkboxes>
                 <segmented>Segmenterade knappar</segmented>
                 <cards>Valkort</cards>
+                <dropdown-badge>5+ val</dropdown-badge>
+                <dropdown-hint>Kompakt meny; standard eller sökbar</dropdown-hint>
+                <dropdown-multiple-hint>Sökbar flervalsmeny</dropdown-multiple-hint>
+                <full-badge>2–6 val</full-badge>
+                <full-hint>Alla alternativ synliga samtidigt</full-hint>
+                <segmented-badge>2–4 korta</segmented-badge>
+                <segmented-hint>Kompakt rad för val med ett klick</segmented-hint>
+                <cards-badge>Med ledtexter</cards-badge>
+                <cards-hint>Inramade kort som lyfter fram beskrivningar</cards-hint>
+                <locked-service>HTTP-tjänst kräver Rullgardinsmeny</locked-service>
+                <locked-single-only>Endast enkelval</locked-single-only>
+                <locked-closed-only>Endast fasta val</locked-closed-only>
+                <locked-open-formula>Formel kräver Rullgardinsmeny</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Stil för rullgardinsmeny</label>
                 <native>Standard</native>
                 <search>Sökbar</search>
+                <native-hint>Webbläsarens standardmeny</native-hint>
+                <search-hint>Sökbar meny med filtrering</search-hint>
             </dropdown-style>
             <layout>
                 <label>Layout</label>
@@ -1130,8 +1144,17 @@
                 <none>Ingen</none>
                 <no-repeats>Inga upprepade tabeller eller sektioner hittades i detta formulär.</no-repeats>
             </repeat>
-            <edit-choices>Redigera val…</edit-choices>
-            <service-appearance-hint>Utseendet är inställt på Rullgardinsmeny eftersom valen hämtas från en HTTP-tjänst.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Nej</no>
+                <yes>Ja</yes>
+                <formula-choice>Formel</formula-choice>
+                <closed>Användare väljer enbart bland de fördefinierade alternativen.</closed>
+                <open-search>Användare kan skriva ett eget värde direkt i sökfältet.</open-search>
+                <open-other>Lägger till alternativet ”Annat…” med ett textfält.</open-other>
+                <formula>Formeln beräknar sant eller falskt vid körning (använder sökbar meny).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 val|1#1 val|1&lt;{0,number,integer} val}</choices-count>
+            <apply-and-edit-choices>Verkställ och redigera val…</apply-and-edit-choices>
             <choices-from-dataset>Val från dataset</choices-from-dataset>
             <choices-from-repeat>Val från upprepning</choices-from-repeat>
             <choices-from-xpath>Val från XPath</choices-from-xpath>

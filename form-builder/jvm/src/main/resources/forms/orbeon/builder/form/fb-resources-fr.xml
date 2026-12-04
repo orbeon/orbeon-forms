@@ -1100,17 +1100,31 @@
                 <multiple>Choix multiples</multiple>
             </cardinality>
             <appearance>
-                <label>Apparence</label>
                 <dropdown>Menu déroulant</dropdown>
                 <radio>Boutons radio</radio>
                 <checkboxes>Cases à cocher</checkboxes>
                 <segmented>Boutons segmentés</segmented>
                 <cards>Cartes de choix</cards>
+                <dropdown-badge>5+ choix</dropdown-badge>
+                <dropdown-hint>Menu compact, natif ou avec recherche</dropdown-hint>
+                <dropdown-multiple-hint>Menu multisélection avec pastilles et recherche</dropdown-multiple-hint>
+                <full-badge>2–6 choix</full-badge>
+                <full-hint>Toutes les options visibles d'un coup d'œil</full-hint>
+                <segmented-badge>2–4 courts</segmented-badge>
+                <segmented-hint>Barre compacte sélectionnable en un clic</segmented-hint>
+                <cards-badge>Aides riches</cards-badge>
+                <cards-hint>Cartes encadrées mettant en valeur les descriptions</cards-hint>
+                <locked-service>Un service HTTP utilise Menu déroulant</locked-service>
+                <locked-single-only>Choix unique uniquement</locked-single-only>
+                <locked-closed-only>Liste fermée uniquement</locked-closed-only>
+                <locked-open-formula>La formule ouverte utilise Menu déroulant</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Style du menu déroulant</label>
                 <native>Natif</native>
                 <search>Avec recherche</search>
+                <native-hint>Menu déroulant natif du navigateur</native-hint>
+                <search-hint>Menu contextuel filtrable avec recherche</search-hint>
             </dropdown-style>
             <layout>
                 <label>Disposition</label>
@@ -1148,8 +1162,17 @@
                 <none>Aucun</none>
                 <no-repeats>Aucune grille ou section répétée trouvée dans ce formulaire.</no-repeats>
             </repeat>
-            <edit-choices>Modifier les choix…</edit-choices>
-            <service-appearance-hint>L'apparence est définie sur Menu déroulant car les choix proviennent d'un service HTTP.</service-appearance-hint>
+            <open-selection-hints>
+                <no>Non</no>
+                <yes>Oui</yes>
+                <formula-choice>Formule</formula-choice>
+                <closed>L'utilisateur choisit uniquement parmi les options prédéfinies.</closed>
+                <open-search>L'utilisateur peut saisir une valeur libre directement dans la recherche.</open-search>
+                <open-other>Ajoute une option « Autre… » accompagnée d'un champ texte.</open-other>
+                <formula>La formule renvoie vrai ou faux à l'exécution (utilise le menu avec recherche).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 choix|1#1 choix|1&lt;{0,number,integer} choix}</choices-count>
+            <apply-and-edit-choices>Appliquer et modifier les choix…</apply-and-edit-choices>
             <choices-from-dataset>Choix depuis un jeu de données</choices-from-dataset>
             <choices-from-repeat>Choix depuis une répétition</choices-from-repeat>
             <choices-from-xpath>Choix depuis XPath</choices-from-xpath>

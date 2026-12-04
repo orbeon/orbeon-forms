@@ -1043,17 +1043,31 @@
                 <multiple>Scelta multipla</multiple>
             </cardinality>
             <appearance>
-                <label>Aspetto</label>
                 <dropdown>Menu a tendina</dropdown>
                 <radio>Pulsanti di opzione</radio>
                 <checkboxes>Caselle di controllo</checkboxes>
                 <segmented>Pulsanti segmentati</segmented>
                 <cards>Schede di scelta</cards>
+                <dropdown-badge>5+ scelte</dropdown-badge>
+                <dropdown-hint>Menu compatto; nativo o ricercabile</dropdown-hint>
+                <dropdown-multiple-hint>Menu multiselezione ricercabile a pillole</dropdown-multiple-hint>
+                <full-badge>2–6 scelte</full-badge>
+                <full-hint>Tutte le opzioni visibili contemporaneamente</full-hint>
+                <segmented-badge>2–4 brevi</segmented-badge>
+                <segmented-hint>Barra compatta selezionabile con un clic</segmented-hint>
+                <cards-badge>Con suggerimenti</cards-badge>
+                <cards-hint>Schede bordate che evidenziano le descrizioni</cards-hint>
+                <locked-service>Il servizio HTTP richiede Menu a tendina</locked-service>
+                <locked-single-only>Solo scelta singola</locked-single-only>
+                <locked-closed-only>Solo scelte chiuse</locked-closed-only>
+                <locked-open-formula>La formula aperta usa Menu a tendina</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>Stile menu a tendina</label>
                 <native>Nativo</native>
                 <search>Con ricerca</search>
+                <native-hint>Menu nativo del browser</native-hint>
+                <search-hint>Popover ricercabile con filtro</search-hint>
             </dropdown-style>
             <layout>
                 <label>Disposizione</label>
@@ -1091,8 +1105,17 @@
                 <none>Nessuno</none>
                 <no-repeats>Nessuna griglia o sezione ripetuta trovata in questo modulo.</no-repeats>
             </repeat>
-            <edit-choices>Modifica scelte…</edit-choices>
-            <service-appearance-hint>L'aspetto è impostato su Menu a tendina perché le scelte provengono da un servizio HTTP.</service-appearance-hint>
+            <open-selection-hints>
+                <no>No</no>
+                <yes>Sì</yes>
+                <formula-choice>Formula</formula-choice>
+                <closed>Gli utenti scelgono solo tra le opzioni predefinite.</closed>
+                <open-search>Gli utenti possono digitare un valore personalizzato nella ricerca.</open-search>
+                <open-other>Aggiunge un'opzione «Altro…» con un campo di testo.</open-other>
+                <formula>La formula restituisce vero o falso a runtime (usa Menu ricercabile).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 scelte|1#1 scelta|1&lt;{0,number,integer} scelte}</choices-count>
+            <apply-and-edit-choices>Applica e modifica scelte…</apply-and-edit-choices>
             <choices-from-dataset>Scelte da dataset</choices-from-dataset>
             <choices-from-repeat>Scelte da ripetizione</choices-from-repeat>
             <choices-from-xpath>Scelte da XPath</choices-from-xpath>

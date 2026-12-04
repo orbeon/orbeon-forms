@@ -841,8 +841,8 @@
             </xbl:handler>
             <!-- Save Control Settings and jump directly to Edit Choices -->
             <xbl:handler
-                event="fb-open-edit-choices"
-                observer="fb-selection-control-settings">
+                event="DOMActivate"
+                observer="apply-and-edit-choices-button">
                 <xf:action if="$i/@valid = 'true'">
                     <xxf:hide dialog="dialog">
                         <xf:property name="fb-save" value="true()"/>
@@ -1268,7 +1268,7 @@
                         ref="open-selection"
                         type="xxf:XPath2"
                         xxf:whitespace="trim"
-                        required="true()"/>
+                        required="not(. = ('true()', 'false()'))"/>
                 </xf:bind>
 
                 <xf:var
@@ -2852,6 +2852,12 @@
                                 <xf:label ref="xxf:r('buttons.next', '|fr-fr-resources|')"/>
                             </xf:trigger>
                         </xh:div>
+                        <xf:trigger
+                            id="apply-and-edit-choices-button"
+                            ref="$i/save-button[$i/selection-settings/@enabled = 'true']"
+                            class="fb-apply-and-edit-choices-button">
+                            <xf:label><xh:i class="fa fa-fw fa-th-list" aria-hidden="true"/> <xf:output value="$resources/dialog-control-settings/selection-settings/apply-and-edit-choices"/></xf:label>
+                        </xf:trigger>
                         <xf:trigger appearance="xxf:primary" id="save-button" ref="$i/save-button">
                             <xf:label ref="$resources/apply/label"/>
                         </xf:trigger>

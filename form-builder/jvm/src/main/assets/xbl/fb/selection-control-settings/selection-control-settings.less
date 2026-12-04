@@ -1,0 +1,360 @@
+// Copyright (C) 2026 Orbeon, Inc.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the
+// GNU Lesser General Public License as published by the Free Software Foundation; either version
+// 2.1 of the License, or (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU Lesser General Public License for more details.
+//
+// The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+
+@import (reference) "../../../../../../../form-runner/jvm/src/main/assets/apps/fr/style/form-runner-common";
+
+.orbeon {
+
+    .xbl-fb-selection-control-settings {
+        display: block;
+
+        .fb-selection-control-settings {
+            display: flex;
+            flex-direction: column;
+            row-gap: 0.85em;
+        }
+
+        .fb-sel-field-label {
+            font-weight: var(--orbeon-label-font-weight);
+            color: var(--orbeon-label-color);
+            margin: 0;
+
+            &::after {
+                content: none;
+            }
+        }
+
+        // Horizontal label + compact segmented control row (`Selection`, `Layout`)
+        .fb-sel-inline-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            column-gap: 0.75em;
+            row-gap: 0.4em;
+            flex-wrap: wrap;
+        }
+
+        // Keep segmented controls inside the dialog compact so they fit cleanly in the right column
+        .fb-sel-compact-segmented.xbl-fr-segmented-select1 {
+            display: inline-flex;
+
+            > .xforms-label {
+                display: none;
+            }
+
+            .xforms-select1-appearance-full .xforms-items {
+                padding: 2px;
+                gap: 2px;
+                min-height: 0;
+
+                .xforms-selected > label.radio,
+                .xforms-deselected > label.radio {
+                    min-block-size: 0;
+                    padding: 0.28em 0.65em;
+                    font-size: 0.93em;
+                    column-gap: 0.35em;
+                }
+            }
+        }
+
+        // 2x2 Guided Choice Cards (`Control Appearance`)
+        .fb-sel-appearance-section {
+            display: flex;
+            flex-direction: column;
+            row-gap: 0.4em;
+        }
+
+        .fb-sel-appearance-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5em;
+
+            .xforms-trigger {
+                display: flex;
+                margin: 0;
+
+                button.btn-link {
+                    box-sizing: border-box;
+                    width: 100%;
+                    margin: 0;
+                    padding: 0.55em 0.7em;
+                    text-align: start;
+                    text-decoration: none;
+                    white-space: normal;
+                    line-height: 1.3;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: stretch;
+                    row-gap: 0.2em;
+                    border: 1px solid var(--orbeon-control-border-color);
+                    border-radius: var(--orbeon-control-border-radius);
+                    background-color: var(--orbeon-control-background-color);
+                    color: var(--orbeon-control-color);
+                    cursor: pointer;
+                    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+                    &:hover:not(:disabled) {
+                        border-color: var(--orbeon-focus-border-color);
+                        background-color: var(--orbeon-base-muted-background-color);
+                        text-decoration: none;
+                    }
+
+                    &:focus-visible {
+                        outline: 2px solid var(--orbeon-focus-border-color);
+                        outline-offset: 1px;
+                    }
+
+                    &:disabled {
+                        opacity: 0.48;
+                        cursor: not-allowed;
+                        text-decoration: none;
+                    }
+                }
+
+                &.is-selected button.btn-link {
+                    border-color: var(--orbeon-focus-border-color);
+                    box-shadow: inset 0 0 0 1px var(--orbeon-focus-border-color);
+                    background-color: color-mix(in srgb, var(--orbeon-button-primary-background-color) 8%, var(--orbeon-control-background-color));
+                }
+            }
+
+            .fb-sel-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                column-gap: 0.4em;
+                width: 100%;
+            }
+
+            .fb-sel-card-title {
+                display: inline-flex;
+                align-items: center;
+                column-gap: 0.35em;
+                font-weight: 600;
+                color: var(--orbeon-control-color);
+                min-width: 0;
+            }
+
+            .fb-sel-card-badge {
+                font-size: 0.86em;
+                font-weight: normal;
+                color: var(--orbeon-hint-color);
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .fb-sel-card-desc {
+                display: block;
+                font-size: 0.88em;
+                font-weight: normal;
+                color: var(--orbeon-hint-color);
+                line-height: 1.3;
+            }
+        }
+
+        // Indented contextual sub-options panel (`Dropdown Style` / `Show value` / `Automatic PDF` / `Layout`)
+        .fb-sel-subpanel {
+            display: flex;
+            flex-direction: column;
+            row-gap: 0.55em;
+            padding: 0.6em 0.75em;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: var(--orbeon-body-decorations-border-radius);
+            background-color: var(--orbeon-base-muted-background-color);
+
+            .fb-sel-subpanel-divider {
+                padding-top: 0.5em;
+                border-top: 1px solid var(--orbeon-base-border-color);
+            }
+
+            .fb-sel-style-meta {
+                display: flex;
+                flex-direction: column;
+                row-gap: 0.1em;
+            }
+
+            .fb-sel-style-hint {
+                font-size: 0.88em;
+                color: var(--orbeon-hint-color);
+            }
+
+            .fb-sel-pdf-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                column-gap: 0.75em;
+
+                .fb-sel-pdf-label {
+                    font-size: 0.93em;
+                    color: var(--orbeon-hint-color);
+                    white-space: nowrap;
+                }
+
+                .xforms-select1 {
+                    margin: 0;
+
+                    > .xforms-label {
+                        display: none;
+                    }
+
+                    select {
+                        width: auto;
+                        max-width: 17em;
+                        margin: 0;
+                    }
+                }
+            }
+        }
+
+        // Custom 2-button pill bar for `Dropdown Style` so locked `Native` stays visible-but-disabled
+        .fb-sel-pill-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px;
+            border: 1px solid var(--orbeon-control-border-color);
+            border-radius: var(--orbeon-control-border-radius);
+            background-color: var(--orbeon-control-background-color);
+
+            .xforms-trigger {
+                display: inline-flex;
+                margin: 0;
+
+                button.btn-link {
+                    margin: 0;
+                    padding: 0.28em 0.65em;
+                    font-size: 0.93em;
+                    font-weight: 500;
+                    line-height: 1.25;
+                    text-decoration: none;
+                    border: 1px solid transparent;
+                    border-radius: calc(var(--orbeon-control-border-radius) - 2px);
+                    background-color: transparent;
+                    color: var(--orbeon-control-color);
+                    display: inline-flex;
+                    align-items: center;
+                    column-gap: 0.35em;
+                    cursor: pointer;
+
+                    &:hover:not(:disabled) {
+                        background-color: var(--orbeon-base-muted-background-color);
+                        text-decoration: none;
+                    }
+
+                    &:disabled {
+                        opacity: 0.42;
+                        cursor: not-allowed;
+                        text-decoration: none;
+                    }
+                }
+
+                &.is-selected button.btn-link {
+                    background-color: var(--orbeon-button-primary-background-color);
+                    border-color: var(--orbeon-button-primary-background-color);
+                    color: var(--orbeon-button-primary-color);
+                }
+            }
+        }
+
+        // Open Selection (`No | Yes | Formula` segmented row + dynamic hint + collapsible XPath editor)
+        .fb-sel-open-group {
+            display: flex;
+            flex-direction: column;
+            row-gap: 0.35em;
+
+            .xbl-fr-segmented-select1 {
+                display: grid;
+                grid-template-columns: auto 1fr auto;
+                align-items: center;
+                column-gap: 0.35em;
+                row-gap: 0.25em;
+
+                > .xforms-label {
+                    grid-column: 1;
+                    grid-row: 1;
+                    margin: 0;
+
+                    &::after {
+                        content: none;
+                    }
+                }
+
+                > .xforms-help {
+                    grid-column: 2;
+                    grid-row: 1;
+                    justify-self: start;
+                    margin: 0;
+                }
+
+                > .xforms-control.xforms-select1-appearance-full {
+                    grid-column: 3;
+                    grid-row: 1;
+                    justify-self: end;
+
+                    .xforms-items {
+                        padding: 2px;
+                        gap: 2px;
+                        min-height: 0;
+
+                        .xforms-selected > label.radio,
+                        .xforms-deselected > label.radio {
+                            min-block-size: 0;
+                            padding: 0.28em 0.65em;
+                            font-size: 0.93em;
+                        }
+                    }
+                }
+
+                > .xforms-hint {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                    margin: 0;
+                }
+            }
+        }
+
+        // Read-only `Choices Source` summary pill bar at the bottom (paired with `Apply & Edit Choices…` in footer)
+        .fb-sel-choices-summary-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            column-gap: 0.75em;
+            row-gap: 0.25em;
+            flex-wrap: wrap;
+            padding: 0.5em 0.75em;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: var(--orbeon-body-decorations-border-radius);
+            background-color: var(--orbeon-base-muted-background-color);
+            font-size: 0.93em;
+
+            .fb-sel-choices-source-left {
+                display: inline-flex;
+                align-items: center;
+                column-gap: 0.4em;
+                color: var(--orbeon-hint-color);
+
+                strong {
+                    font-weight: 600;
+                    color: var(--orbeon-control-color);
+                }
+            }
+
+            .fb-sel-choices-source-detail {
+                color: var(--orbeon-hint-color);
+                max-width: 18em;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+    }
+}

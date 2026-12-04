@@ -1082,17 +1082,31 @@
                 <multiple>خيارات متعددة</multiple>
             </cardinality>
             <appearance>
-                <label>المظهر</label>
                 <dropdown>قائمة منسدلة</dropdown>
                 <radio>أزرار اختيار</radio>
                 <checkboxes>مربعات اختيار</checkboxes>
                 <segmented>أزرار مقسمة</segmented>
                 <cards>بطاقات اختيار</cards>
+                <dropdown-badge>5+ خيارات</dropdown-badge>
+                <dropdown-hint>قائمة مدمجة؛ أصلية أو قابلة للبحث</dropdown-hint>
+                <dropdown-multiple-hint>قائمة متعددة الاختيارات قابلة للبحث</dropdown-multiple-hint>
+                <full-badge>2–6 خيارات</full-badge>
+                <full-hint>جميع الخيارات مرئية دفعة واحدة</full-hint>
+                <segmented-badge>2–4 قصيرة</segmented-badge>
+                <segmented-hint>شريط مدمج للاختيار بنقرة واحدة</segmented-hint>
+                <cards-badge>مع تلميحات</cards-badge>
+                <cards-hint>بطاقات مؤطرة تبرز الأوصاف</cards-hint>
+                <locked-service>خدمة HTTP تتطلب قائمة منسدلة</locked-service>
+                <locked-single-only>للاختيار الفردي فقط</locked-single-only>
+                <locked-closed-only>للخيارات المغلقة فقط</locked-closed-only>
+                <locked-open-formula>الصيغة المفتوحة تتطلب قائمة منسدلة</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>نمط القائمة المنسدلة</label>
                 <native>أصلي</native>
                 <search>قابل للبحث</search>
+                <native-hint>قائمة المتصفح الأصلية</native-hint>
+                <search-hint>قائمة منبثقة قابلة للبحث والتصفية</search-hint>
             </dropdown-style>
             <layout>
                 <label>التخطيط</label>
@@ -1130,8 +1144,17 @@
                 <none>لا شيء</none>
                 <no-repeats>لم يتم العثور على شبكات أو أقسام متكررة في هذا النموذج.</no-repeats>
             </repeat>
-            <edit-choices>تعديل الخيارات…</edit-choices>
-            <service-appearance-hint>تم تعيين المظهر إلى قائمة منسدلة لأن الخيارات تأتي من خدمة HTTP.</service-appearance-hint>
+            <open-selection-hints>
+                <no>لا</no>
+                <yes>نعم</yes>
+                <formula-choice>صيغة</formula-choice>
+                <closed>يختار المستخدمون حصراً من الخيارات المحددة مسبقاً.</closed>
+                <open-search>يمكن للمستخدمين كتابة قيمة مخصصة مباشرة في مربع البحث.</open-search>
+                <open-other>يضيف خيار «أخرى…» مع حقل نصي.</open-other>
+                <formula>تُقيَّم الصيغة إلى صح أو خطأ أثناء التشغيل (تستخدم قائمة قابلة للبحث).</formula>
+            </open-selection-hints>
+            <choices-count>{0,choice,0#0 خيارات|1#خيار واحد|1&lt;{0,number,integer} خيارات}</choices-count>
+            <apply-and-edit-choices>تطبيق وتعديل الخيارات…</apply-and-edit-choices>
             <choices-from-dataset>خيارات من مجموعة بيانات</choices-from-dataset>
             <choices-from-repeat>خيارات من تكرار</choices-from-repeat>
             <choices-from-xpath>خيارات من XPath</choices-from-xpath>

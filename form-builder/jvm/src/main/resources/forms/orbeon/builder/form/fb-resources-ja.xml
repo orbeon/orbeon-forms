@@ -1079,17 +1079,31 @@
                 <multiple>複数選択</multiple>
             </cardinality>
             <appearance>
-                <label>外観</label>
                 <dropdown>ドロップダウン</dropdown>
                 <radio>ラジオボタン</radio>
                 <checkboxes>チェックボックス</checkboxes>
                 <segmented>セグメントボタン</segmented>
                 <cards>選択カード</cards>
+                <dropdown-badge>5件以上</dropdown-badge>
+                <dropdown-hint>コンパクトなメニュー（標準または検索付き）</dropdown-hint>
+                <dropdown-multiple-hint>検索可能な複数選択ピルメニュー</dropdown-multiple-hint>
+                <full-badge>2〜6件</full-badge>
+                <full-hint>すべての選択肢を一覧表示</full-hint>
+                <segmented-badge>2〜4件・短文</segmented-badge>
+                <segmented-hint>ワンクリックで切り替えられるコンパクトバー</segmented-hint>
+                <cards-badge>説明付き</cards-badge>
+                <cards-hint>ヒントを強調する枠付きカード</cards-hint>
+                <locked-service>HTTPサービスではドロップダウンを使用</locked-service>
+                <locked-single-only>単一選択のみ</locked-single-only>
+                <locked-closed-only>固定選択肢のみ</locked-closed-only>
+                <locked-open-formula>計算式ではドロップダウンを使用</locked-open-formula>
             </appearance>
             <dropdown-style>
                 <label>ドロップダウンのスタイル</label>
                 <native>標準</native>
                 <search>検索可能</search>
+                <native-hint>ブラウザ標準の選択メニュー</native-hint>
+                <search-hint>絞り込み可能な検索ポップオーバー</search-hint>
             </dropdown-style>
             <layout>
                 <label>レイアウト</label>
@@ -1127,8 +1141,17 @@
                 <none>なし</none>
                 <no-repeats>このフォームには繰り返しグリッドまたはセクションがありません。</no-repeats>
             </repeat>
-            <edit-choices>選択肢を編集…</edit-choices>
-            <service-appearance-hint>選択肢が HTTP サービスから取得されるため、外観はドロップダウンに設定されています。</service-appearance-hint>
+            <open-selection-hints>
+                <no>いいえ</no>
+                <yes>はい</yes>
+                <formula-choice>計算式</formula-choice>
+                <closed>定義済みの選択肢からのみ選択できます。</closed>
+                <open-search>検索ボックスに任意の値を直接入力できます。</open-search>
+                <open-other>テキスト入力欄付きの「その他…」選択肢を追加します。</open-other>
+                <formula>実行時に計算式で有効・無効を切り替えます（検索付きドロップダウンを使用）。</formula>
+            </open-selection-hints>
+            <choices-count>{0,number,integer} 件の選択肢</choices-count>
+            <apply-and-edit-choices>適用して選択肢を編集…</apply-and-edit-choices>
             <choices-from-dataset>データセットからの選択肢</choices-from-dataset>
             <choices-from-repeat>繰り返しからの選択肢</choices-from-repeat>
             <choices-from-xpath>XPathからの選択肢</choices-from-xpath>

@@ -27,234 +27,455 @@
         element="fb|selection-control-settings"
         xxbl:mode="binding">
 
+        <xbl:resources>
+            <xbl:style src="/xbl/fb/selection-control-settings/selection-control-settings.css"/>
+        </xbl:resources>
+
+        <xbl:implementation>
+            <xf:model id="fb-selection-control-settings-model">
+                <xf:instance id="readonly-trigger" xxf:readonly="true">
+                    <_/>
+                </xf:instance>
+            </xf:model>
+        </xbl:implementation>
+
         <xbl:template>
+            <xf:var name="readonly-node" value="instance('readonly-trigger')"/>
+
             <xf:group ref="xxf:binding('fb-selection-control-settings')" class="fb-selection-control-settings">
 
                 <xf:var name="s"                        value="."/>
                 <xf:var name="xpath-completion-updates" value="fr:component-param-value('xpath-completion-updates')"/>
                 <xf:var name="is-multiple"              value="$s/cardinality = 'multiple'"/>
                 <xf:var name="is-open-bool"             value="$s/open-selection = 'true()'"/>
-                <xf:var name="is-open-formula"          value="not($s/open-selection = ('true()', 'false()')) and xxf:non-blank($s/open-selection)"/>
-                <xf:var name="is-any-open"              value="$is-open-bool or $is-open-formula"/>
+                <xf:var name="is-open-mode-formula"     value="not($s/open-selection = ('true()', 'false()'))"/>
+                <xf:var name="is-open-formula"          value="$is-open-mode-formula and xxf:non-blank($s/open-selection)"/>
+                <xf:var name="is-any-open"              value="$is-open-bool or $is-open-mode-formula"/>
                 <xf:var name="is-dropdown"              value="$s/appearance = 'dropdown'"/>
                 <xf:var name="is-search-dropdown"       value="$is-dropdown and $s/dropdown-style = 'search'"/>
+                <xf:var name="is-service"               value="$s/choices-source = 'service'"/>
+
+                <!-- Appearance lock conditions & reasons -->
+                <xf:var name="full-locked"      value="$is-service or $is-open-mode-formula"/>
+                <xf:var name="segmented-locked" value="$is-service or $is-multiple or $is-any-open"/>
+                <xf:var name="cards-locked"     value="$is-service or $is-open-mode-formula"/>
+                <xf:var name="native-locked"    value="$is-multiple or $is-open-mode-formula or ($is-service and $is-any-open)"/>
 
                 <xf:var
-                    name="choices-summary"
+                    name="open-selection-hint"
+                    value="
+                        if ($s/open-selection = 'false()') then
+                            xxf:r('dialog-control-settings.selection-settings.open-selection-hints.closed', '|fr-form-resources|')
+                        else if ($is-open-mode-formula) then
+                            xxf:r('dialog-control-settings.selection-settings.open-selection-hints.formula', '|fr-form-resources|')
+                        else if ($is-search-dropdown) then
+                            xxf:r('dialog-control-settings.selection-settings.open-selection-hints.open-search', '|fr-form-resources|')
+                        else
+                            xxf:r('dialog-control-settings.selection-settings.open-selection-hints.open-other', '|fr-form-resources|')
+                    "/>
+
+                <xf:var
+                    name="choices-source-icon"
+                    value="
+                        if ($s/choices-source = 'service') then 'fa-globe'
+                        else if ($s/choices-source = 'dataset') then 'fa-database'
+                        else if ($s/choices-source = 'repeat')  then 'fa-table'
+                        else if ($s/choices-source = 'xpath')   then 'fa-code'
+                        else 'fa-list-ul'
+                    "/>
+
+                <xf:var
+                    name="choices-source-name"
                     value="
                         if ($s/choices-source = 'service') then
                             xxf:r('dialog-control-settings.selection-settings.choices-source.service', '|fr-form-resources|')
                         else if ($s/choices-source = 'dataset') then
-                            if (xxf:non-blank($s/dataset-name)) then
-                                concat(xxf:r('dialog-control-settings.selection-settings.choices-source.dataset', '|fr-form-resources|'), ': ', $s/dataset-name)
-                            else
-                                xxf:r('dialog-control-settings.selection-settings.choices-source.dataset', '|fr-form-resources|')
+                            xxf:r('dialog-control-settings.selection-settings.choices-source.dataset', '|fr-form-resources|')
                         else if ($s/choices-source = 'repeat') then
-                            if (xxf:non-blank($s/repeat-name)) then
-                                concat(xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|'), ': ', $s/repeat-name)
-                            else
-                                xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|')
+                            xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|')
                         else if ($s/choices-source = 'xpath') then
                             xxf:r('dialog-control-settings.selection-settings.choices-source.xpath', '|fr-form-resources|')
-                        else if (xxf:non-blank($s/static-count)) then
-                            concat(xxf:r('dialog-control-settings.selection-settings.choices-source.static', '|fr-form-resources|'), ' (', $s/static-count, ')')
                         else
                             xxf:r('dialog-control-settings.selection-settings.choices-source.static', '|fr-form-resources|')
                     "/>
 
-                <fr:grid>
-                    <!-- 1. Cardinality: Single vs Multiple -->
-                    <xh:tr>
-                        <xh:td colspan="2">
-                            <xf:select1 ref="cardinality" appearance="full xxf:horizontal" id="fb-sel-cardinality">
-                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.cardinality.label', '|fr-form-resources|')"/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.cardinality.single', '|fr-form-resources|')"/>
-                                    <xf:value>single</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.cardinality.multiple', '|fr-form-resources|')"/>
-                                    <xf:value>multiple</xf:value>
-                                </xf:item>
-                                <xf:action event="xforms-value-changed">
-                                    <xf:setvalue if=". = 'multiple' and $s/appearance = 'segmented'" ref="$s/appearance">full</xf:setvalue>
-                                    <xf:setvalue if=". = 'multiple' and $s/appearance = 'dropdown'"  ref="$s/dropdown-style">search</xf:setvalue>
-                                    <xf:setvalue if=". = 'single'   and $s/layout = 'scroll'"        ref="$s/layout">vertical</xf:setvalue>
-                                </xf:action>
-                            </xf:select1>
-                        </xh:td>
-                    </xh:tr>
+                <xf:var
+                    name="choices-source-detail"
+                    value="
+                        if ($s/choices-source = 'service') then
+                            $s/service-resource/string()
+                        else if ($s/choices-source = 'dataset') then
+                            $s/dataset-name/string()
+                        else if ($s/choices-source = 'repeat') then
+                            $s/repeat-name/string()
+                        else if ($s/choices-source = 'xpath') then
+                            $s/xpath-items/string()
+                        else if ($s/static-count castable as xs:integer) then
+                            xxf:format-message(
+                                xxf:r('dialog-control-settings.selection-settings.choices-count', '|fr-form-resources|'),
+                                xs:integer($s/static-count)
+                            )
+                        else
+                            ''
+                    "/>
 
-                    <!-- 2. Appearance (Dropdown / Radio|Checkboxes / Segmented / Choice Cards) -->
-                    <xh:tr>
-                        <xh:td colspan="2">
-                            <xf:select1 ref="appearance" appearance="full" id="fb-sel-appearance">
-                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.appearance.label', '|fr-form-resources|')"/>
-                                <xf:hint
-                                    value="
-                                        if ($s/choices-source = 'service') then
-                                            xxf:r('dialog-control-settings.selection-settings.service-appearance-hint', '|fr-form-resources|')
-                                        else
-                                            ''"/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.appearance.dropdown', '|fr-form-resources|')"/>
-                                    <xf:value>dropdown</xf:value>
-                                </xf:item>
-                                <xf:itemset ref=".[not($s/choices-source = 'service') and not($is-open-formula)]">
-                                    <xf:label
-                                        ref="
+                <!-- 1. Cardinality: Single choice vs Multiple choices (Segmented) -->
+                <xh:div class="fb-sel-inline-row">
+                    <xh:span class="fb-sel-field-label">
+                        <xf:output value="xxf:r('dialog-control-settings.selection-settings.cardinality.label', '|fr-form-resources|')"/>
+                    </xh:span>
+                    <xf:select1 ref="cardinality" appearance="segmented" id="fb-sel-cardinality" class="fb-sel-compact-segmented">
+                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.cardinality.label', '|fr-form-resources|')"/>
+                        <xf:item>
+                            <xf:label
+                                mediatype="text/html"
+                                value="concat('&lt;i class=&quot;fa fa-fw fa-dot-circle-o&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(xxf:r('dialog-control-settings.selection-settings.cardinality.single', '|fr-form-resources|')))"/>
+                            <xf:value>single</xf:value>
+                        </xf:item>
+                        <xf:item>
+                            <xf:label
+                                mediatype="text/html"
+                                value="concat('&lt;i class=&quot;fa fa-fw fa-check-square-o&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(xxf:r('dialog-control-settings.selection-settings.cardinality.multiple', '|fr-form-resources|')))"/>
+                            <xf:value>multiple</xf:value>
+                        </xf:item>
+                        <xf:action event="xforms-value-changed">
+                            <xf:setvalue if=". = 'multiple' and $s/appearance = 'segmented'" ref="$s/appearance">full</xf:setvalue>
+                            <xf:setvalue if=". = 'multiple' and $s/appearance = 'dropdown'"  ref="$s/dropdown-style">search</xf:setvalue>
+                            <xf:setvalue if=". = 'single'   and $s/layout = 'scroll'"        ref="$s/layout">vertical</xf:setvalue>
+                        </xf:action>
+                    </xf:select1>
+                </xh:div>
+
+                <!-- 2. Control Appearance: 2x2 Guided Choice Cards with 1-line guidance & lock reasons -->
+                <xh:div class="fb-sel-appearance-section">
+                    <xh:div class="fb-sel-field-label">
+                        <xf:output value="xxf:r('dialog-control-settings.control-appearance.label', '|fr-form-resources|')"/>
+                    </xh:div>
+                    <xh:div id="fb-sel-appearance" class="fb-sel-appearance-cards" role="group">
+                        <!-- Card 1: Dropdown -->
+                        <xf:trigger
+                            id="fb-sel-card-dropdown"
+                            appearance="minimal"
+                            ref="."
+                            class="fb-sel-appearance-card {'is-selected'[$s/appearance = 'dropdown']}">
+                            <xf:label>
+                                <xh:span class="fb-sel-card-header">
+                                    <xh:span class="fb-sel-card-title">
+                                        <xh:i class="fa fa-fw fa-caret-square-o-down" aria-hidden="true"/>
+                                        <xf:output value="xxf:r('dialog-control-settings.selection-settings.appearance.dropdown', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                    <xh:span class="fb-sel-card-badge">
+                                        <xf:output value="xxf:r('dialog-control-settings.selection-settings.appearance.dropdown-badge', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                </xh:span>
+                                <xh:span class="fb-sel-card-desc">
+                                    <xf:output
+                                        value="
                                             if ($is-multiple) then
-                                                xxf:r('dialog-control-settings.selection-settings.appearance.checkboxes', '|fr-form-resources|')
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.dropdown-multiple-hint', '|fr-form-resources|')
                                             else
-                                                xxf:r('dialog-control-settings.selection-settings.appearance.radio', '|fr-form-resources|')"/>
-                                    <xf:value>full</xf:value>
-                                </xf:itemset>
-                                <xf:itemset ref=".[not($is-multiple) and not($s/choices-source = 'service') and not($is-any-open)]">
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.appearance.segmented', '|fr-form-resources|')"/>
-                                    <xf:value>segmented</xf:value>
-                                </xf:itemset>
-                                <xf:itemset ref=".[not($s/choices-source = 'service') and not($is-open-formula)]">
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.appearance.cards', '|fr-form-resources|')"/>
-                                    <xf:value>cards</xf:value>
-                                </xf:itemset>
-                                <xf:action event="xforms-value-changed">
-                                    <xf:setvalue if=". = 'dropdown' and $s/cardinality = 'multiple'" ref="$s/dropdown-style">search</xf:setvalue>
-                                    <xf:setvalue if=". != 'full' and $s/layout = 'scroll'"           ref="$s/layout">vertical</xf:setvalue>
-                                </xf:action>
-                            </xf:select1>
-                        </xh:td>
-                    </xh:tr>
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.dropdown-hint', '|fr-form-resources|')"/>
+                                </xh:span>
+                            </xf:label>
+                            <xf:action event="DOMActivate">
+                                <xf:setvalue ref="$s/appearance">dropdown</xf:setvalue>
+                                <xf:setvalue if="$s/cardinality = 'multiple'" ref="$s/dropdown-style">search</xf:setvalue>
+                                <xf:setvalue if="$s/layout = 'scroll'"        ref="$s/layout">vertical</xf:setvalue>
+                            </xf:action>
+                        </xf:trigger>
 
-                    <!-- 3a. Dropdown Style (Native vs Searchable) -->
-                    <xh:tr>
-                        <xh:td colspan="2">
-                            <xf:select1 ref="dropdown-style[$is-dropdown]" appearance="full xxf:horizontal" id="fb-sel-dropdown-style">
-                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.dropdown-style.label', '|fr-form-resources|')"/>
-                                <xf:itemset ref=".[not($is-multiple) and not($is-open-formula) and not($s/choices-source = 'service' and $is-any-open)]">
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.dropdown-style.native', '|fr-form-resources|')"/>
-                                    <xf:value>native</xf:value>
-                                </xf:itemset>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.dropdown-style.search', '|fr-form-resources|')"/>
-                                    <xf:value>search</xf:value>
-                                </xf:item>
-                                <xf:action event="xforms-value-changed" if=". = 'native'">
+                        <!-- Card 2: Radio Buttons / Checkboxes -->
+                        <xf:trigger
+                            id="fb-sel-card-full"
+                            appearance="minimal"
+                            ref="if ($full-locked) then $readonly-node else ."
+                            class="fb-sel-appearance-card {'is-selected'[$s/appearance = 'full']}">
+                            <xf:label>
+                                <xh:span class="fb-sel-card-header">
+                                    <xh:span class="fb-sel-card-title">
+                                        <xh:i class="fa fa-fw {if ($is-multiple) then 'fa-check-square-o' else 'fa-dot-circle-o'}" aria-hidden="true"/>
+                                        <xf:output
+                                            value="
+                                                if ($is-multiple) then
+                                                    xxf:r('dialog-control-settings.selection-settings.appearance.checkboxes', '|fr-form-resources|')
+                                                else
+                                                    xxf:r('dialog-control-settings.selection-settings.appearance.radio', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                    <xh:span class="fb-sel-card-badge">
+                                        <xh:i class="fa fa-lock {if ($full-locked) then '' else 'xforms-hidden'}" aria-hidden="true"/>
+                                        <xf:output
+                                            value="
+                                                if ($full-locked) then
+                                                    ''
+                                                else
+                                                    xxf:r('dialog-control-settings.selection-settings.appearance.full-badge', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                </xh:span>
+                                <xh:span class="fb-sel-card-desc">
+                                    <xf:output
+                                        value="
+                                            if ($is-service) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-service', '|fr-form-resources|')
+                                            else if ($is-open-mode-formula) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-open-formula', '|fr-form-resources|')
+                                            else
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.full-hint', '|fr-form-resources|')"/>
+                                </xh:span>
+                            </xf:label>
+                            <xf:action event="DOMActivate">
+                                <xf:setvalue ref="$s/appearance">full</xf:setvalue>
+                            </xf:action>
+                        </xf:trigger>
+
+                        <!-- Card 3: Segmented Buttons -->
+                        <xf:trigger
+                            id="fb-sel-card-segmented"
+                            appearance="minimal"
+                            ref="if ($segmented-locked) then $readonly-node else ."
+                            class="fb-sel-appearance-card {'is-selected'[$s/appearance = 'segmented']}">
+                            <xf:label>
+                                <xh:span class="fb-sel-card-header">
+                                    <xh:span class="fb-sel-card-title">
+                                        <xh:i class="fa fa-fw fa-columns" aria-hidden="true"/>
+                                        <xf:output value="xxf:r('dialog-control-settings.selection-settings.appearance.segmented', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                    <xh:span class="fb-sel-card-badge">
+                                        <xh:i class="fa fa-lock {if ($segmented-locked) then '' else 'xforms-hidden'}" aria-hidden="true"/>
+                                        <xf:output
+                                            value="
+                                                if ($segmented-locked) then
+                                                    ''
+                                                else
+                                                    xxf:r('dialog-control-settings.selection-settings.appearance.segmented-badge', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                </xh:span>
+                                <xh:span class="fb-sel-card-desc">
+                                    <xf:output
+                                        value="
+                                            if ($is-service) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-service', '|fr-form-resources|')
+                                            else if ($is-multiple) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-single-only', '|fr-form-resources|')
+                                            else if ($is-any-open) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-closed-only', '|fr-form-resources|')
+                                            else
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.segmented-hint', '|fr-form-resources|')"/>
+                                </xh:span>
+                            </xf:label>
+                            <xf:action event="DOMActivate">
+                                <xf:setvalue ref="$s/appearance">segmented</xf:setvalue>
+                                <xf:setvalue if="$s/layout = 'scroll'" ref="$s/layout">vertical</xf:setvalue>
+                            </xf:action>
+                        </xf:trigger>
+
+                        <!-- Card 4: Choice Cards -->
+                        <xf:trigger
+                            id="fb-sel-card-cards"
+                            appearance="minimal"
+                            ref="if ($cards-locked) then $readonly-node else ."
+                            class="fb-sel-appearance-card {'is-selected'[$s/appearance = 'cards']}">
+                            <xf:label>
+                                <xh:span class="fb-sel-card-header">
+                                    <xh:span class="fb-sel-card-title">
+                                        <xh:i class="fa fa-fw fa-th-large" aria-hidden="true"/>
+                                        <xf:output value="xxf:r('dialog-control-settings.selection-settings.appearance.cards', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                    <xh:span class="fb-sel-card-badge">
+                                        <xh:i class="fa fa-lock {if ($cards-locked) then '' else 'xforms-hidden'}" aria-hidden="true"/>
+                                        <xf:output
+                                            value="
+                                                if ($cards-locked) then
+                                                    ''
+                                                else
+                                                    xxf:r('dialog-control-settings.selection-settings.appearance.cards-badge', '|fr-form-resources|')"/>
+                                    </xh:span>
+                                </xh:span>
+                                <xh:span class="fb-sel-card-desc">
+                                    <xf:output
+                                        value="
+                                            if ($is-service) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-service', '|fr-form-resources|')
+                                            else if ($is-open-mode-formula) then
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.locked-open-formula', '|fr-form-resources|')
+                                            else
+                                                xxf:r('dialog-control-settings.selection-settings.appearance.cards-hint', '|fr-form-resources|')"/>
+                                </xh:span>
+                            </xf:label>
+                            <xf:action event="DOMActivate">
+                                <xf:setvalue ref="$s/appearance">cards</xf:setvalue>
+                                <xf:setvalue if="$s/layout = 'scroll'" ref="$s/layout">vertical</xf:setvalue>
+                            </xf:action>
+                        </xf:trigger>
+                    </xh:div>
+                </xh:div>
+
+                <!-- 3a. Dropdown Contextual Sub-Panel (Style + Show value badge + Automatic PDF) -->
+                <xf:group ref=".[$is-dropdown]" class="fb-sel-subpanel">
+                    <xh:div class="fb-sel-inline-row">
+                        <xh:div class="fb-sel-style-meta">
+                            <xh:span class="fb-sel-field-label">
+                                <xf:output value="xxf:r('dialog-control-settings.selection-settings.dropdown-style.label', '|fr-form-resources|')"/>
+                            </xh:span>
+                            <xh:span class="fb-sel-style-hint">
+                                <xf:output
+                                    value="
+                                        if ($s/dropdown-style = 'search') then
+                                            xxf:r('dialog-control-settings.selection-settings.dropdown-style.search-hint', '|fr-form-resources|')
+                                        else
+                                            xxf:r('dialog-control-settings.selection-settings.dropdown-style.native-hint', '|fr-form-resources|')"/>
+                            </xh:span>
+                        </xh:div>
+                        <xh:div id="fb-sel-dropdown-style" class="fb-sel-pill-bar" role="group">
+                            <xf:trigger
+                                id="fb-sel-style-native"
+                                appearance="minimal"
+                                ref="if ($native-locked) then $readonly-node else ."
+                                class="{'is-selected'[$s/dropdown-style = 'native']}">
+                                <xf:label>
+                                    <xh:i class="fa fa-lock {if ($native-locked) then '' else 'xforms-hidden'}" aria-hidden="true"/>
+                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.dropdown-style.native', '|fr-form-resources|')"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:setvalue ref="$s/dropdown-style">native</xf:setvalue>
                                     <xf:setvalue ref="$s/service-performs-search">false</xf:setvalue>
                                     <xf:setvalue ref="$s/service-supports-paging">false</xf:setvalue>
                                     <xf:setvalue ref="$s/auto-select-unique-choice">false</xf:setvalue>
                                     <xf:setvalue ref="$s/store-label">false</xf:setvalue>
                                 </xf:action>
-                            </xf:select1>
-
-                            <!-- 3b. Layout (Vertical / Horizontal / Scrollable box) -->
-                            <xf:select1 ref="layout[$s/appearance = ('full', 'cards')]" appearance="full xxf:horizontal" id="fb-sel-layout">
-                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.label', '|fr-form-resources|')"/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.vertical', '|fr-form-resources|')"/>
-                                    <xf:value>vertical</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.horizontal', '|fr-form-resources|')"/>
-                                    <xf:value>horizontal</xf:value>
-                                </xf:item>
-                                <xf:itemset ref=".[$s/appearance = 'full' and $is-multiple]">
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.scroll', '|fr-form-resources|')"/>
-                                    <xf:value>scroll</xf:value>
-                                </xf:itemset>
-                            </xf:select1>
-                        </xh:td>
-                    </xh:tr>
-
-                    <!-- 4. Open Selection (No / Yes / Formula) -->
-                    <xh:tr>
-                        <xh:td colspan="2">
-                            <fr:boolean-or-formula
-                                id="fb-sel-open-selection"
-                                ref="open-selection"
-                                xpath-completion-updates="{$xpath-completion-updates}">
-                                <xf:label ref="xxf:r('dialog-control-settings.open-selection.label', '|fr-form-resources|')"/>
-                                <xf:help  ref="xxf:r('dialog-control-settings.open-selection.help',  '|fr-form-resources|')"/>
-                                <xf:action event="xforms-value-changed">
-                                    <xf:action if="not(. = ('true()', 'false()'))">
-                                        <xf:setvalue ref="$s/appearance">dropdown</xf:setvalue>
-                                        <xf:setvalue ref="$s/dropdown-style">search</xf:setvalue>
-                                    </xf:action>
-                                    <xf:action if=". = 'true()'">
-                                        <xf:setvalue if="$s/appearance = 'segmented'"   ref="$s/appearance">full</xf:setvalue>
-                                        <xf:setvalue if="$s/choices-source = 'service'" ref="$s/dropdown-style">search</xf:setvalue>
-                                    </xf:action>
-                                    <xf:setvalue if=". != 'false()'" ref="$s/auto-select-unique-choice">false</xf:setvalue>
+                            </xf:trigger>
+                            <xf:trigger
+                                id="fb-sel-style-search"
+                                appearance="minimal"
+                                ref="."
+                                class="{'is-selected'[$s/dropdown-style = 'search']}">
+                                <xf:label>
+                                    <xh:i class="fa fa-fw fa-search" aria-hidden="true"/>
+                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.dropdown-style.search', '|fr-form-resources|')"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:setvalue ref="$s/dropdown-style">search</xf:setvalue>
                                 </xf:action>
-                            </fr:boolean-or-formula>
-                        </xh:td>
-                    </xh:tr>
+                            </xf:trigger>
+                        </xh:div>
+                    </xh:div>
 
-                    <!-- 5. Searchable Dropdown Display Option -->
-                    <xh:tr>
-                        <xh:td colspan="2">
-                            <xf:group ref=".[$is-search-dropdown]">
-                                <fr:checkbox-input ref="show-value" id="fb-sel-show-value">
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.show-value', '|fr-form-resources|')"/>
-                                </fr:checkbox-input>
-                            </xf:group>
-                        </xh:td>
-                    </xh:tr>
+                    <xf:group ref=".[$is-search-dropdown]" class="fb-sel-subpanel-divider">
+                        <fr:checkbox-input ref="show-value" id="fb-sel-show-value">
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.show-value', '|fr-form-resources|')"/>
+                        </fr:checkbox-input>
+                    </xf:group>
 
-                    <!-- 6. Choices Source Summary + Edit Choices… Shortcut -->
-                    <xh:tr>
-                        <xh:td colspan="2">
-                            <xf:group class="fb-sel-choices-summary-group">
-                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.label', '|fr-form-resources|')"/>
-                                <xh:div class="fb-sel-choices-summary-row">
-                                    <xh:span class="fb-sel-choices-summary-text">
-                                        <xf:output value="$choices-summary"/>
-                                    </xh:span>
-                                    <xf:trigger
-                                        id="fb-sel-edit-choices-trigger"
-                                        appearance="minimal"
-                                        class="fb-sel-edit-choices-btn">
-                                        <xf:label><xh:i class="fa fa-fw fa-th-list" aria-hidden="true"/> <xf:output value="xxf:r('dialog-control-settings.selection-settings.edit-choices', '|fr-form-resources|')"/></xf:label>
-                                        <xf:dispatch
-                                            event="DOMActivate"
-                                            name="fb-open-edit-choices"
-                                            targetid="fb-selection-control-settings"
-                                            bubbles="true"/>
-                                    </xf:trigger>
-                                </xh:div>
-                            </xf:group>
-                        </xh:td>
-                    </xh:tr>
-                </fr:grid>
-
-                <!-- 7. Automatic PDF (for non-service Dropdowns) -->
-                <xf:group ref=".[$is-dropdown and choices-source != 'service']">
-                    <fr:grid>
-                        <xh:tr>
-                            <xh:td colspan="2">
-                                <xf:select1 ref="pdf-appearance" appearance="full" id="fb-sel-pdf-appearance">
-                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.label', '|fr-form-resources|')"/>
-                                    <xf:item>
-                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.default', '|fr-form-resources|')"/>
-                                        <xf:value/>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.selected-only', '|fr-form-resources|')"/>
-                                        <xf:value>selected-only</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label
-                                            ref="
-                                                if ($is-multiple) then
-                                                    xxf:r('dialog-control-settings.selection-settings.automatic-pdf.show-all-checkboxes', '|fr-form-resources|')
-                                                else
-                                                    xxf:r('dialog-control-settings.selection-settings.automatic-pdf.show-all-radio', '|fr-form-resources|')"/>
-                                        <xf:value>full</xf:value>
-                                    </xf:item>
-                                </xf:select1>
-                            </xh:td>
-                        </xh:tr>
-                    </fr:grid>
+                    <xf:group ref=".[not($is-service)]" class="fb-sel-subpanel-divider fb-sel-pdf-row">
+                        <xh:span class="fb-sel-pdf-label">
+                            <xf:output value="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.label', '|fr-form-resources|')"/>
+                        </xh:span>
+                        <xf:select1 ref="pdf-appearance" appearance="minimal" id="fb-sel-pdf-appearance">
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.label', '|fr-form-resources|')"/>
+                            <xf:item>
+                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.default', '|fr-form-resources|')"/>
+                                <xf:value/>
+                            </xf:item>
+                            <xf:item>
+                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.automatic-pdf.selected-only', '|fr-form-resources|')"/>
+                                <xf:value>selected-only</xf:value>
+                            </xf:item>
+                            <xf:item>
+                                <xf:label
+                                    ref="
+                                        if ($is-multiple) then
+                                            xxf:r('dialog-control-settings.selection-settings.automatic-pdf.show-all-checkboxes', '|fr-form-resources|')
+                                        else
+                                            xxf:r('dialog-control-settings.selection-settings.automatic-pdf.show-all-radio', '|fr-form-resources|')"/>
+                                <xf:value>full</xf:value>
+                            </xf:item>
+                        </xf:select1>
+                    </xf:group>
                 </xf:group>
+
+                <!-- 3b. Layout Contextual Sub-Panel (`Vertical | Horizontal | Scrollable box`) -->
+                <xf:group ref=".[$s/appearance = ('full', 'cards')]" class="fb-sel-subpanel">
+                    <xh:div class="fb-sel-inline-row">
+                        <xh:span class="fb-sel-field-label">
+                            <xf:output value="xxf:r('dialog-control-settings.selection-settings.layout.label', '|fr-form-resources|')"/>
+                        </xh:span>
+                        <xf:select1 ref="layout" appearance="segmented" id="fb-sel-layout" class="fb-sel-compact-segmented">
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.label', '|fr-form-resources|')"/>
+                            <xf:item>
+                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.vertical', '|fr-form-resources|')"/>
+                                <xf:value>vertical</xf:value>
+                            </xf:item>
+                            <xf:item>
+                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.horizontal', '|fr-form-resources|')"/>
+                                <xf:value>horizontal</xf:value>
+                            </xf:item>
+                            <xf:itemset ref=".[$s/appearance = 'full' and $is-multiple]">
+                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.layout.scroll', '|fr-form-resources|')"/>
+                                <xf:value>scroll</xf:value>
+                            </xf:itemset>
+                        </xf:select1>
+                    </xh:div>
+                </xf:group>
+
+                <!-- 4. Open Selection (`No | Yes | Formula` Segmented + dynamic hint + collapsible XPath editor) -->
+                <xh:div class="fb-sel-open-group">
+                    <xf:select1 ref="open-selection" appearance="segmented" id="fb-sel-open-selection">
+                        <xf:label ref="xxf:r('dialog-control-settings.open-selection.label', '|fr-form-resources|')"/>
+                        <xf:help  ref="xxf:r('dialog-control-settings.open-selection.help',  '|fr-form-resources|')"/>
+                        <xf:hint  value="$open-selection-hint"/>
+                        <xf:item>
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.no', '|fr-form-resources|')"/>
+                            <xf:value>false()</xf:value>
+                        </xf:item>
+                        <xf:item>
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.yes', '|fr-form-resources|')"/>
+                            <xf:value>true()</xf:value>
+                        </xf:item>
+                        <xf:item>
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.formula-choice', '|fr-form-resources|')"/>
+                            <xf:value value="string($s/open-selection[$is-open-mode-formula])"/>
+                        </xf:item>
+                        <xf:action event="xforms-value-changed">
+                            <xf:action if="not(. = ('true()', 'false()'))">
+                                <xf:setvalue ref="$s/appearance">dropdown</xf:setvalue>
+                                <xf:setvalue ref="$s/dropdown-style">search</xf:setvalue>
+                            </xf:action>
+                            <xf:action if=". = 'true()'">
+                                <xf:setvalue if="$s/appearance = 'segmented'"   ref="$s/appearance">full</xf:setvalue>
+                                <xf:setvalue if="$s/choices-source = 'service'" ref="$s/dropdown-style">search</xf:setvalue>
+                            </xf:action>
+                            <xf:setvalue if=". != 'false()'" ref="$s/auto-select-unique-choice">false</xf:setvalue>
+                        </xf:action>
+                    </xf:select1>
+
+                    <xf:textarea
+                        id="fb-sel-open-selection-formula"
+                        appearance="xpath-completion"
+                        xpath-completion-updates="{$xpath-completion-updates}"
+                        ref="open-selection[$is-open-mode-formula]">
+                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.formula-choice', '|fr-form-resources|')" appearance="minimal"/>
+                        <xf:alert ref="xxf:r('dialog-control-settings.visibility.alert', '|fr-form-resources|')"/>
+                        <xf:setfocus
+                            event="xforms-enabled"
+                            if="xxf:is-blank()"
+                            control="fb-sel-open-selection-formula"/>
+                    </xf:textarea>
+                </xh:div>
+
+                <!-- 5. Read-Only Choices Source Summary Bar (paired with `Apply & Edit Choices…` in dialog footer) -->
+                <xh:div class="fb-sel-choices-summary-bar">
+                    <xh:span class="fb-sel-choices-source-left">
+                        <xh:i class="fa fa-fw {$choices-source-icon}" aria-hidden="true"/>
+                        <xh:span>
+                            <xf:output value="concat(xxf:r('dialog-control-settings.selection-settings.choices-source.label', '|fr-form-resources|'), ':')"/>
+                        </xh:span>
+                        <xh:strong>
+                            <xf:output value="$choices-source-name"/>
+                        </xh:strong>
+                    </xh:span>
+                    <xf:group ref=".[xxf:non-blank($choices-source-detail)]" class="fb-sel-choices-source-detail">
+                        <xf:output value="$choices-source-detail"/>
+                    </xf:group>
+                </xh:div>
 
             </xf:group>
         </xbl:template>

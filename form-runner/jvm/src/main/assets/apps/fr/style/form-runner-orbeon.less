@@ -398,6 +398,10 @@ body.orbeon { background-color: var(--orbeon-page-background-color); }
         border-left     : var(--orbeon-form-description-border-left);
         padding         : var(--orbeon-form-description-padding);
         font-weight     : var(--orbeon-form-description-font-weight);
+
+        .xforms-mediatype-text-html > .xforms-output-output {
+            .richTextTypography();
+        }
     }
 
     // Optional compact split header card with form thumbnail (Detail Option B & Summary Option A)
@@ -453,8 +457,9 @@ body.orbeon { background-color: var(--orbeon-page-background-color); }
             line-height: 1.35;
             color: var(--orbeon-hint-color);
 
-            p:last-child {
-                margin-bottom: 0;
+            &,
+            .xforms-mediatype-text-html > .xforms-output-output {
+                .richTextTypography();
             }
         }
 

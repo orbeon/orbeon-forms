@@ -36,6 +36,14 @@
         overflow-wrap: break-word;
         word-wrap: break-word;          // keep also `word-wrap`, even if it's deprecated in favor of `overflow-wrap`, for the PDF renderer
 
+        &, .orbeon & {
+            .richTextTypography();
+
+            & > .xforms-mediatype-text-html > .xforms-output-output {
+                .richTextTypography();
+            }
+        }
+
         .focusHighlight();
     }
 

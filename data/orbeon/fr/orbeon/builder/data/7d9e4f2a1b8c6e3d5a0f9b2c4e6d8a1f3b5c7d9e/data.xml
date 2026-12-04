@@ -162,7 +162,7 @@
                     <application-name>orbeon-features</application-name>
                     <form-name>selection-controls</form-name>
                     <title xml:lang="en">Orbeon Demo: Selection Controls in Practice</title>
-                    <description xml:lang="en" mediatype="text/html">&lt;div&gt;Organizing a tech conference — an interactive guide showing when to choose each selection appearance, open-selection mode, and choices source (&lt;em&gt;Static List&lt;/em&gt;, &lt;em&gt;HTTP Service&lt;/em&gt;, &lt;em&gt;Dataset&lt;/em&gt;, &lt;em&gt;Repeated Grid / Section&lt;/em&gt;, and &lt;em&gt;XPath Expression&lt;/em&gt;).&lt;/div&gt;</description>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Organizing a tech conference — an interactive guide showing when to choose each selection appearance, open-selection mode, and choices source (&lt;em&gt;Static List&lt;/em&gt;, &lt;em&gt;HTTP Service&lt;/em&gt;, &lt;em&gt;Dataset&lt;/em&gt;, &lt;em&gt;Repeated Grid / Section&lt;/em&gt;, and &lt;em&gt;XPath Expression&lt;/em&gt;).&lt;/p&gt;</description>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
                     <thumbnail filename="selection-controls.webp" mediatype="image/webp" size="9610">/fr/service/persistence/crud/orbeon/builder/data/7d9e4f2a1b8c6e3d5a0f9b2c4e6d8a1f3b5c7d9e/608b854d84d39a83c650c3cfbdd8aa7d13f72114.bin</thumbnail>
@@ -191,7 +191,7 @@
                             <label>1. Event Overview — Matching Appearance to Choice Count</label>
                         </overview>
                         <overview-explanation>
-                            <text>&lt;div&gt;&lt;strong&gt;Matching appearance to choice count and detail:&lt;/strong&gt;&lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;Matching appearance to choice count and detail:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Event Format&lt;/strong&gt; (&lt;em&gt;Segmented Buttons&lt;/em&gt;): 2–4 short mutually exclusive choices visible at a glance in one click.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Attendee Pass Tier&lt;/strong&gt; (&lt;em&gt;Horizontal Choice Cards&lt;/em&gt;): 2–4 options where rich descriptions help users compare tiers.&lt;/li&gt;
@@ -271,7 +271,7 @@
                             <label>2. Budget &amp; Series — Grouped Codes &amp; Past Submissions</label>
                         </catalog>
                         <catalog-explanation>
-                            <text>&lt;div&gt;&lt;strong&gt;Scaling static lists with categories, code badges, and past submissions:&lt;/strong&gt;&lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;Scaling static lists with categories, code badges, and past submissions:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Budget Cost Center&lt;/strong&gt; (&lt;em&gt;Searchable Dropdown&lt;/em&gt; with &lt;em&gt;Grouped Choices&lt;/em&gt; and &lt;code&gt;Show choice value as badge&lt;/code&gt;): finance users can filter by category pill or type an account code like &lt;code&gt;6410&lt;/code&gt; directly.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Event Series Tag&lt;/strong&gt; (&lt;em&gt;Searchable Dropdown&lt;/em&gt; + &lt;em&gt;Open Selection&lt;/em&gt; + &lt;code&gt;Suggest values from existing records&lt;/code&gt;): combines built-in tags with custom tags entered in earlier saved submissions (such as &lt;em&gt;Developer Summit&lt;/em&gt;, &lt;em&gt;Architecture Day&lt;/em&gt;, and &lt;em&gt;Cloud Workshop&lt;/em&gt;).&lt;/li&gt;
@@ -346,7 +346,7 @@
                             <label>3. Speakers &amp; Panel — Live Choices from a Repeated Grid</label>
                         </speakers>
                         <speakers-explanation>
-                            <text>&lt;div&gt;&lt;strong&gt;Choices Source — Repeated Grid / Section (zero XPath):&lt;/strong&gt;&lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;Choices Source — Repeated Grid / Section (zero XPath):&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Opening Keynote Speaker&lt;/strong&gt; (single) and &lt;strong&gt;Closing Panelists&lt;/strong&gt; (multiple + open selection) pull their choices live from the repeated speaker grid right below.&lt;/li&gt;
 &lt;li&gt;Try editing a speaker's name, adding a new speaker row, or typing an external moderator name in &lt;strong&gt;Closing Panelists&lt;/strong&gt; — both dropdowns stay in sync automatically, including multi-word names and talk-topic hints.&lt;/li&gt;
@@ -377,7 +377,7 @@
                             <label>4. Venue &amp; Regional Hubs — HTTP Services &amp; Shared Datasets</label>
                         </venue>
                         <venue-explanation>
-                            <text>&lt;div&gt;&lt;strong&gt;Choices Source — HTTP Service vs. Shared Dataset:&lt;/strong&gt;&lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;Choices Source — HTTP Service vs. Shared Dataset:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Host Country&lt;/strong&gt; (&lt;em&gt;HTTP Service&lt;/em&gt; with &lt;code&gt;Service performs search&lt;/code&gt; + dynamic &lt;em&gt;Open Selection&lt;/em&gt; formula): queries &lt;code&gt;/fr/service/custom/orbeon/controls/countries&lt;/code&gt; as you type; toggling &lt;em&gt;Allow unlisted / TBD venue&lt;/em&gt; dynamically unlocks free-text entry.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Livestream Partner Countries&lt;/strong&gt; (&lt;em&gt;HTTP Service&lt;/em&gt;, multiple selection): loads countries once and filters client-side with multi-pill selection.&lt;/li&gt;
@@ -409,7 +409,7 @@
                             <label>5. Workshop Schedule — Computed Choices via XPath</label>
                         </schedule>
                         <schedule-explanation>
-                            <text>&lt;div&gt;&lt;strong&gt;Choices Source — XPath Expression (computed from live form values):&lt;/strong&gt;&lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;Choices Source — XPath Expression (computed from live form values):&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Hands-On Workshop Day&lt;/strong&gt; computes its calendar dates dynamically from &lt;code&gt;$start-date&lt;/code&gt; and &lt;code&gt;$duration-days&lt;/code&gt; — try changing the start date or switching from &lt;code&gt;3 days&lt;/code&gt; to &lt;code&gt;5 days&lt;/code&gt;!&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Recorded Breakout Rooms&lt;/strong&gt; splits the comma-separated &lt;code&gt;$breakout-rooms&lt;/code&gt; text field into selectable room pills on the fly.&lt;/li&gt;

@@ -65,6 +65,39 @@
   }
 }
 
+.richTextTypography() {
+  p, ul, ol {
+    margin-top: 0;
+    margin-bottom: 0.75em;
+  }
+
+  // Legacy `div`-wrapped paragraphs (`forced_root_block: "div"`) before lists or paragraphs
+  div + p,
+  div + ul,
+  div + ol,
+  div + div > ul:first-child,
+  div + div > ol:first-child {
+    margin-top: 0.75em;
+  }
+
+  li > ul,
+  li > ol {
+    margin-top: 0.25em;
+    margin-bottom: 0;
+  }
+
+  li + li {
+    margin-top: 0.25em;
+  }
+
+  li > :last-child,
+  blockquote > :last-child,
+  & > div:last-child > :last-child,
+  & > :last-child {
+    margin-bottom: 0;
+  }
+}
+
 @frBaseFontFamily: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 // The trailing generic sans-serif keeps the PDF renderer, which has no "Helvetica Neue", from falling through to its
 // serif default

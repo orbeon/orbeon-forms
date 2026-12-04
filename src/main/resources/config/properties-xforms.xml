@@ -405,7 +405,7 @@
             "browser_spellcheck"   : true,
             "encoding"             : "xml",
             "entity_encoding"      : "raw",
-            "forced_root_block"    : "div",
+            "forced_root_block"    : "p",
             "visual_table_class"   : "fr-tinymce-table",
             "skin"                 : false,
             "convert_urls"         : false,

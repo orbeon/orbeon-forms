@@ -201,8 +201,6 @@ object ControlLabelHintTextEditor {
       // Also in `LiferayURL`!
       private val URLBaseMagic = "1b713b2e6d7fd45753f4b8a6270b776e"
 
-      private val TinyMceEmptyContent = "<div>\u00A0</div>"
-
       // State
       var tinyMceObjectOpt   : Option[TinyMceEditor] = None
       var tinyMceInitialized : Boolean               = false
@@ -367,11 +365,9 @@ object ControlLabelHintTextEditor {
       def getValue: String =
         getEditorType match {
           case EditorType.Text =>
-            tinyMceObjectOpt map (_.getContent()) match {
-              case Some(TinyMceEmptyContent) => "" // https://twitter.com/avernet/status/579031182605750272
-              case Some(content)             => content
-              case None                      => ""
-            }
+            tinyMceObjectOpt
+              .map(tinyMceObject => TinyMce.normalizeContent(tinyMceObject.getContent()))
+              .getOrElse("")
           case EditorType.Label | EditorType.Hint =>
             textInputElem.value
         }

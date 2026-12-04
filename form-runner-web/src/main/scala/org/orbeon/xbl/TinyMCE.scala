@@ -219,12 +219,8 @@ object TinyMCE {
     private def withCleanedContent[T](thunk: String => T): Unit =
       tinyMceObjectOpt foreach { tinyMceObject =>
         // https://github.com/orbeon/orbeon-forms/issues/5963
-        if (containerElem.closestOpt("form").isDefined) {
-          val rawContent = tinyMceObject.getContent()
-          // Workaround to TinyMCE issue, see https://twitter.com/avernet/status/579031182605750272
-          val cleanedContent = if (rawContent == "<div>\u00a0</div>") "" else rawContent
-          thunk(cleanedContent)
-        }
+        if (containerElem.closestOpt("form").isDefined)
+          thunk(normalizeContent(tinyMceObject.getContent()))
       }
 
     private def hasFocus(): Boolean = {
@@ -235,11 +231,9 @@ object TinyMCE {
     }
 
     override def xformsGetValue(): String =
-      tinyMceObjectOpt map { tinyMceObject =>
-        val rawContent = tinyMceObject.getContent()
-        // Workaround to TinyMCE issue, see https://twitter.com/avernet/status/579031182605750272
-        if (rawContent == "<div>\u00a0</div>") "" else rawContent
-      } getOrElse ""
+      tinyMceObjectOpt
+        .map(tinyMceObject => normalizeContent(tinyMceObject.getContent()))
+        .getOrElse("")
 
     override def xformsUpdateValue(newValue: String): UndefOr[js.Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]] = {
       val promise = Promise[Unit]()

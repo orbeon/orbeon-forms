@@ -58,6 +58,12 @@ object TinyMce {
         }
   }
 
+  // Workaround for empty editor content, see https://twitter.com/avernet/status/579031182605750272
+  val EmptyContent: Set[String] = Set("<div>\u00a0</div>", "<p>\u00a0</p>")
+
+  def normalizeContent(rawContent: String): String =
+    if (EmptyContent.contains(rawContent)) "" else rawContent
+
   def clonedConfig(config: TinyMceConfig): TinyMceConfig =
     js.JSON.parse(js.JSON.stringify(config)).asInstanceOf[TinyMceConfig]
 
@@ -136,7 +142,7 @@ object TinyMce {
     doctype               = "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">"
     encoding              = "xml"
     entity_encoding       = "raw"
-    forced_root_block     = "div"
+    forced_root_block     = "p"
     visual_table_class    = "fr-tinymce-table" // Override default TinyMCE class on tables, which adds borders
                                                // We can't leave this just empty, otherwise TinyMCE puts its own CSS class
     skin                  = false              // Disable skin (see https://github.com/orbeon/orbeon-forms/issues/3473)

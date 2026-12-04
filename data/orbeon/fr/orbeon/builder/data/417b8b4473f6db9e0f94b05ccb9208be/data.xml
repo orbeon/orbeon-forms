@@ -1163,20 +1163,18 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             </item>
                         </item></searchable-combobox><dropdown-multiple-closed><label>Dropdown with Multiple Selection</label><hint>Select multiple choices from the list</hint><item><label>Chocolate</label><hint/><value>chocolate</value></item><item><label>Vanilla</label><hint/><value>vanilla</value></item><item><label>Strawberry</label><hint/><value>strawberry</value></item><item><label>Pistachio</label><hint/><value>pistachio</value></item></dropdown-multiple-closed><dropdown-multiple-with-search><label>Dropdown with Multiple Selection and "Other"</label><hint>Select multiple choices or enter custom values</hint><item><label>Chocolate</label><hint/><value>chocolate</value></item><item><label>Vanilla</label><hint/><value>vanilla</value></item><item><label>Strawberry</label><hint/><value>strawberry</value></item><item><label>Pistachio</label><hint/><value>pistachio</value></item></dropdown-multiple-with-search>
                         <explanatory-text>
-                            <text>&lt;div&gt;&lt;strong&gt;This is an explanatory text:&lt;/strong&gt;&lt;/div&gt;
-&lt;div&gt; &lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;This is an explanatory text:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit.&lt;/li&gt;
 &lt;li&gt;Nam condimentum quam ut orci efficitur, sit amet elementum nunc lobortis.&lt;/li&gt;
 &lt;li&gt;Sed consequat viverra varius.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;div&gt;This can also be a template and get values from other controls:&lt;/div&gt;
-&lt;div&gt; &lt;/div&gt;
+&lt;p&gt;This can also be a template and get values from other controls:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;From the &lt;em&gt;Text Field&lt;/em&gt;: {$item1}&lt;/li&gt;
 &lt;li&gt;From the &lt;em&gt;Text Field with Character Counter&lt;/em&gt;: {$item2}&lt;/li&gt;
 &lt;/ul&gt;
-&lt;div&gt;Here is a &lt;a href="{$link}" target="_blank" rel="noopener"&gt;link to this form&lt;/a&gt;.&lt;/div&gt;</text>
+&lt;p&gt;Here is a &lt;a href="{$link}" target="_blank" rel="noopener"&gt;link to this form&lt;/a&gt;.&lt;/p&gt;</text>
 
 
                         </explanatory-text>
@@ -2362,22 +2360,18 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             </item>
                         </item></searchable-combobox><dropdown-multiple-closed><label>Menu déroulant à sélection multiple</label><hint>Sélectionnez plusieurs choix dans la liste</hint><item><label>Chocolat</label><hint/><value>chocolate</value></item><item><label>Vanille</label><hint/><value>vanilla</value></item><item><label>Fraise</label><hint/><value>strawberry</value></item><item><label>Pistache</label><hint/><value>pistachio</value></item></dropdown-multiple-closed><dropdown-multiple-with-search><label>Menu déroulant à sélection multiple et « Autre »</label><hint>Sélectionnez plusieurs choix ou saisissez de nouvelles valeurs</hint><item><label>Chocolat</label><hint/><value>chocolate</value></item><item><label>Vanille</label><hint/><value>vanilla</value></item><item><label>Fraise</label><hint/><value>strawberry</value></item><item><label>Pistache</label><hint/><value>pistachio</value></item></dropdown-multiple-with-search>
                         <explanatory-text>
-                            <text>&lt;div&gt;
-&lt;div&gt;&lt;strong&gt;Ceci est un texte explicatif :&lt;/strong&gt;&lt;/div&gt;
-&lt;div&gt; &lt;/div&gt;
+                            <text>&lt;p&gt;&lt;strong&gt;Ceci est un texte explicatif :&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit.&lt;/li&gt;
 &lt;li&gt;Nam condimentum quam ut orci efficitur, sit amet elementum nunc lobortis.&lt;/li&gt;
 &lt;li&gt;Sed consequat viverra varius.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;div&gt;Ceci peut aussi être un template et obtenir des valeurs d'autres champs :&lt;/div&gt;
-&lt;div&gt; &lt;/div&gt;
+&lt;p&gt;Ceci peut aussi être un template et obtenir des valeurs d'autres champs :&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Du &lt;em&gt;Champ de texte &lt;/em&gt;: {$item1}&lt;/li&gt;
 &lt;li&gt;Du &lt;em&gt;Champ de texte avec compteur de caractères &lt;/em&gt;: {$item2}&lt;/li&gt;
 &lt;/ul&gt;
-&lt;div&gt;Voici un &lt;a href="{$link}" target="_blank" rel="noopener"&gt;lien vers ce formulaire&lt;/a&gt;.&lt;/div&gt;
-&lt;/div&gt;</text>
+&lt;p&gt;Voici un &lt;a href="{$link}" target="_blank" rel="noopener"&gt;lien vers ce formulaire&lt;/a&gt;.&lt;/p&gt;</text>
 
 
                         </explanatory-text>

@@ -1131,6 +1131,9 @@
             </repeat>
             <edit-choices>Edytuj opcje…</edit-choices>
             <service-appearance-hint>Wygląd jest ustawiony na Listę rozwijaną, ponieważ opcje pochodzą z usługi HTTP.</service-appearance-hint>
+            <choices-from-dataset>Opcje ze zbioru danych</choices-from-dataset>
+            <choices-from-repeat>Opcje z powtórzenia</choices-from-repeat>
+            <choices-from-xpath>Opcje z XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

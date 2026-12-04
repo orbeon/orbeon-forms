@@ -224,6 +224,62 @@
         <xsl:attribute name="fb:selection" select="."/>
     </xsl:template>
 
+    <!-- Mark non-databound selection controls whose choices come from a Dataset, Repeat, or custom XPath expression
+         so Form Builder can display a muted source indicator inside empty inline choice containers -->
+    <xsl:template
+        match="
+            *[
+                empty(self::fr:databound-select1 | self::fr:databound-select1-search | self::fr:databound-select | self::fr:databound-select-search) and
+                exists(
+                    xf:itemset[
+                        exists(@fr:dataset | @fr:repeat) or (
+                            exists(@ref) and
+                            p:non-blank(@ref) and
+                            not(starts-with(@ref, '$form-resources/'))
+                        )
+                    ]
+                )
+            ]"
+        mode="within-body">
+        <xsl:variable
+            name="dyn-itemset"
+            as="element(xf:itemset)"
+            select="
+                xf:itemset[
+                    exists(@fr:dataset | @fr:repeat) or (
+                        exists(@ref) and
+                        p:non-blank(@ref) and
+                        not(starts-with(@ref, '$form-resources/'))
+                    )
+                ][1]"/>
+        <xsl:variable
+            name="choices-source"
+            as="xs:string"
+            select="
+                if (exists($dyn-itemset/@fr:dataset)) then
+                    'dataset'
+                else if (exists($dyn-itemset/@fr:repeat)) then
+                    'repeat'
+                else
+                    'xpath'"/>
+        <xsl:variable
+            name="raw-detail"
+            as="xs:string"
+            select="
+                if ($choices-source = 'dataset') then
+                    normalize-space($dyn-itemset/@fr:dataset)
+                else if ($choices-source = 'repeat') then
+                    normalize-space($dyn-itemset/@fr:repeat)
+                else
+                    normalize-space($dyn-itemset/@ref)"/>
+        <xsl:copy>
+            <xsl:apply-templates select="@* except (@data-fb-choices-source, @data-fb-choices-detail)" mode="#current"/>
+            <xsl:attribute name="data-fb-choices-source" select="$choices-source"/>
+            <xsl:attribute name="data-fb-choices-detail" select="replace(replace($raw-detail, '\{', '{{'), '\}', '}}')"/>
+            <xsl:apply-templates select="node()" mode="#current"/>
+        </xsl:copy>
+    </xsl:template>
+
     <!-- Stash Dataset, Repeat, and custom XPath `<xf:itemset>` attributes under `fb:*` at design time so the canvas
          does not evaluate runtime `$control` variables or `fr:dataset()` calls -->
     <xsl:template

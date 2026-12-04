@@ -1084,6 +1084,23 @@ trait ControlOps extends ResourcesOps {
         .filter(_.stringValue == oldName)
         .foreach(updateNode(newName))
 
+    // Keep design-time `@data-fb-choices-detail` in sync after renaming a repeat or `$var` in `fb:itemset-ref`
+    for {
+      ctrl   <- ctx.viewContainerElem descendant *
+      source <- ctrl.attValueOpt("data-fb-choices-source")
+      is     <- (ctrl / XFItemsetTest).headOption
+    } source match {
+      case "repeat" =>
+        is.attValueOpt(QName("repeat", FBNamespace)).foreach { v =>
+          setvalue(ctrl /@ "data-fb-choices-detail", v.replace("{", "{{").replace("}", "}}"))
+        }
+      case "xpath" =>
+        is.attValueOpt(QName("itemset-ref", FBNamespace)).foreach { v =>
+          setvalue(ctrl /@ "data-fb-choices-detail", v.replace("{", "{{").replace("}", "}}"))
+        }
+      case _ =>
+    }
+
     countOfUpdatedValues
   }
 

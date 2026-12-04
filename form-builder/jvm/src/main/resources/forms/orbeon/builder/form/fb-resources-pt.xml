@@ -1113,6 +1113,9 @@
             </repeat>
             <edit-choices>Editar opções…</edit-choices>
             <service-appearance-hint>A aparência está definida como Lista de opções porque as escolhas vêm de um serviço HTTP.</service-appearance-hint>
+            <choices-from-dataset>Opções do conjunto de dados</choices-from-dataset>
+            <choices-from-repeat>Opções de repetição</choices-from-repeat>
+            <choices-from-xpath>Opções de XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

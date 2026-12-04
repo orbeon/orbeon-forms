@@ -170,6 +170,9 @@
                     <xsl:attribute name="selection" select="."/>
                 </xsl:template>
 
+                <!-- Remove design-time dynamic choices source attributes -->
+                <xsl:template match="xh:body//@data-fb-choices-source | xh:body//@data-fb-choices-detail"/>
+
                 <!-- Restore Dataset, Repeat, and custom XPath `<xf:itemset>` elements -->
                 <xsl:template match="xh:body//xf:itemset[exists(@fb:dataset | @fb:repeat | @fb:itemset-ref)]">
                     <xsl:choose>

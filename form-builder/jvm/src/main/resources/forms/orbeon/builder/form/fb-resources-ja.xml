@@ -1129,6 +1129,9 @@
             </repeat>
             <edit-choices>選択肢を編集…</edit-choices>
             <service-appearance-hint>選択肢が HTTP サービスから取得されるため、外観はドロップダウンに設定されています。</service-appearance-hint>
+            <choices-from-dataset>データセットからの選択肢</choices-from-dataset>
+            <choices-from-repeat>繰り返しからの選択肢</choices-from-repeat>
+            <choices-from-xpath>XPathからの選択肢</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

@@ -1089,6 +1089,9 @@
             </repeat>
             <edit-choices>Auswahlmöglichkeiten bearbeiten…</edit-choices>
             <service-appearance-hint>Die Darstellung ist auf Dropdown-Liste festgelegt, da die Auswahlmöglichkeiten aus einem HTTP-Dienst stammen.</service-appearance-hint>
+            <choices-from-dataset>Auswahl aus Datensatz</choices-from-dataset>
+            <choices-from-repeat>Auswahl aus Wiederholung</choices-from-repeat>
+            <choices-from-xpath>Auswahl aus XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

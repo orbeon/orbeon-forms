@@ -1113,6 +1113,9 @@
             </repeat>
             <edit-choices>Rediger valg…</edit-choices>
             <service-appearance-hint>Utseendet er satt til Rullegardinmeny fordi valgene hentes fra en HTTP-tjeneste.</service-appearance-hint>
+            <choices-from-dataset>Valg fra datasett</choices-from-dataset>
+            <choices-from-repeat>Valg fra gjentakelse</choices-from-repeat>
+            <choices-from-xpath>Valg fra XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

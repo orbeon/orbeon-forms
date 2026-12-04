@@ -1113,6 +1113,9 @@
             </repeat>
             <edit-choices>Keuzes bewerken…</edit-choices>
             <service-appearance-hint>Weergave is ingesteld op Keuzelijst omdat de keuzes afkomstig zijn van een HTTP-service.</service-appearance-hint>
+            <choices-from-dataset>Keuzes uit dataset</choices-from-dataset>
+            <choices-from-repeat>Keuzes uit herhaling</choices-from-repeat>
+            <choices-from-xpath>Keuzes uit XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

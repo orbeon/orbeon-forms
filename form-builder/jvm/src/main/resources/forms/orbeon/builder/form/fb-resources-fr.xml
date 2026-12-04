@@ -1150,6 +1150,9 @@
             </repeat>
             <edit-choices>Modifier les choix…</edit-choices>
             <service-appearance-hint>L'apparence est définie sur Menu déroulant car les choix proviennent d'un service HTTP.</service-appearance-hint>
+            <choices-from-dataset>Choix depuis un jeu de données</choices-from-dataset>
+            <choices-from-repeat>Choix depuis une répétition</choices-from-repeat>
+            <choices-from-xpath>Choix depuis XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

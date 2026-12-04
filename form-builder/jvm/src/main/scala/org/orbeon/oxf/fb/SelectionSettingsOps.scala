@@ -290,6 +290,9 @@ object SelectionSettingsOps {
     val XFormsItemTest        : Test  = Namespaces.XF -> "item"
     val XFormsItemElemsTest   : Test  = XFormsItemsetTest || XFormsItemTest || (Namespaces.XF -> "choices")
 
+    val DataFBChoicesSourceQName: QName = QName("data-fb-choices-source")
+    val DataFBChoicesDetailQName: QName = QName("data-fb-choices-detail")
+
     val SelectionSpecificAttQNames: Set[QName] = Set(
       APPEARANCE_QNAME,
       QName("selection"),
@@ -302,7 +305,9 @@ object SelectionSettingsOps {
       QName("service-supports-paging"),
       QName("is-last-page"),
       QName("auto-select-unique-choice"),
-      QName("store-label")
+      QName("store-label"),
+      DataFBChoicesSourceQName,
+      DataFBChoicesDetailQName
     )
 
     val FormulaPrefix       = "{if (string(("
@@ -817,6 +822,22 @@ object SelectionSettingsOps {
           newAtts += attributeInfo(QName("auto-select-unique-choice"), "true")
         if (! model.isMultiple && model.dropdownStyle == "search" && model.storeLabel && ! model.servicePerformsSearch)
           newAtts += attributeInfo(QName("store-label"), "true")
+      } else {
+        def escapeAvtBraces(s: String): String =
+          s.replace("{", "{{").replace("}", "}}")
+
+        model.choicesSource match {
+          case "dataset" =>
+            newAtts += attributeInfo(DataFBChoicesSourceQName, "dataset")
+            newAtts += attributeInfo(DataFBChoicesDetailQName, escapeAvtBraces(model.datasetName.trimAllToEmpty))
+          case "repeat" =>
+            newAtts += attributeInfo(DataFBChoicesSourceQName, "repeat")
+            newAtts += attributeInfo(DataFBChoicesDetailQName, escapeAvtBraces(model.repeatName.trimAllToEmpty))
+          case "xpath" =>
+            newAtts += attributeInfo(DataFBChoicesSourceQName, "xpath")
+            newAtts += attributeInfo(DataFBChoicesDetailQName, escapeAvtBraces(model.xpathItems.trimAllToEmpty))
+          case _ =>
+        }
       }
 
       if (newAtts.nonEmpty)

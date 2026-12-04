@@ -6062,6 +6062,103 @@ body.orbeon {
                         }
                     }
 
+                    // Keep empty inline choice groups at standard control height and show muted source indicator
+                    // when choices come from Dataset, Repeat, or XPath
+                    .xforms-items {
+                        &:empty:not([data-fb-choices-label]) {
+                            min-height: var(--orbeon-control-height);
+                        }
+
+                        &[data-fb-choices-label] {
+                            &[role = group][tabindex = '0']:empty,
+                            &[role = radiogroup][tabindex = '0']:empty {
+                                padding: 0;
+                            }
+
+                            &::before {
+                                content         : attr(data-fb-choices-label);
+                                display         : block;
+                                box-sizing      : border-box;
+                                width           : 100%;
+                                min-width       : 0;
+                                max-width       : 100%;
+                                min-height      : var(--orbeon-control-height);
+                                padding         : 6px 10px;
+                                border          : 1px dashed var(--orbeon-control-border-color);
+                                border-radius   : var(--orbeon-control-border-radius);
+                                background-color: transparent;
+                                line-height     : 20px;
+                                overflow        : hidden;
+                                text-overflow   : ellipsis;
+                                white-space     : nowrap;
+                                font-style      : italic;
+                                color           : var(--orbeon-fb-placeholder-color);
+                            }
+
+                            &:not(:empty)::before {
+                                margin-bottom: 4px;
+                            }
+                        }
+                    }
+
+                    .xforms-select1-appearance-xxforms-horizontal,
+                    .xforms-select-appearance-xxforms-horizontal {
+                        .xforms-items[data-fb-choices-label] {
+                            &::before {
+                                flex         : 1 1 auto;
+                                width        : auto;
+                                margin-bottom: 0;
+                            }
+                        }
+                    }
+
+                    .xbl-fr-cards-select1,
+                    .xbl-fr-cards-select {
+                        .xforms-items[data-fb-choices-label]::before {
+                            width           : 100%;
+                            background-color: var(--orbeon-control-background-color);
+                            margin-bottom   : 0;
+                        }
+                    }
+
+                    .xbl-fr-segmented-select1 {
+                        .xforms-items[data-fb-choices-label] {
+                            align-items: center;
+
+                            &[role = radiogroup][tabindex = '0']:empty {
+                                padding: 3px;
+                            }
+
+                            &::before {
+                                flex            : 1 1 auto;
+                                width           : auto;
+                                min-height      : 0;
+                                padding         : 0 6px;
+                                border          : 0;
+                                border-radius   : 0;
+                                background-color: transparent;
+                                margin-bottom   : 0;
+                            }
+                        }
+                    }
+
+                    .xbl-fr-box-select {
+                        .xforms-items[data-fb-choices-label] {
+                            &[role = group][tabindex = '0']:empty {
+                                padding: 4px 6px;
+                            }
+
+                            &::before {
+                                min-height      : 0;
+                                padding         : 2px 4px;
+                                border          : 0;
+                                border-radius   : 0;
+                                background-color: transparent;
+                                margin-bottom   : 0;
+                            }
+                        }
+                    }
+
                     // Design-time cell badges (#3109)
                     & > .fb-control-cell-badges {
                         position: absolute;

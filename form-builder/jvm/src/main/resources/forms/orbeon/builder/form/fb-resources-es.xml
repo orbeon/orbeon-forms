@@ -1105,6 +1105,9 @@
             </repeat>
             <edit-choices>Editar opciones…</edit-choices>
             <service-appearance-hint>La apariencia está fijada en Lista desplegable porque las opciones provienen de un servicio HTTP.</service-appearance-hint>
+            <choices-from-dataset>Opciones del conjunto de datos</choices-from-dataset>
+            <choices-from-repeat>Opciones de repetición</choices-from-repeat>
+            <choices-from-xpath>Opciones de XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

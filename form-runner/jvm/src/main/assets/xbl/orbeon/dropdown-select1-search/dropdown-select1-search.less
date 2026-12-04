@@ -80,10 +80,6 @@
                 margin-left: 2px;
             }
 
-            &:hover:not(:disabled) {
-                border-color: var(--orbeon-focus-border-color);
-            }
-
             &:focus-visible,
             &.fr-select1-picker-trigger-open {
                 .focusFieldDecorations();
@@ -204,10 +200,6 @@
                     }
                 }
 
-                &:hover:not([aria-disabled="true"]) {
-                    border-color: var(--orbeon-focus-border-color);
-                }
-
                 &:focus-visible,
                 &.fr-select1-picker-trigger-open {
                     .focusFieldDecorations();
@@ -255,6 +247,7 @@
     .fr-databound-select-pills-container,
     .fr-select-static-pills-container {
         .fr-pill-container();
+        padding         : 3px 8px;
         background-color: var(--orbeon-control-read-only-background-color);
         cursor          : not-allowed;
 

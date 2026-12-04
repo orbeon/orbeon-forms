@@ -1133,6 +1133,9 @@
             </repeat>
             <edit-choices>Muokkaa vaihtoehtoja…</edit-choices>
             <service-appearance-hint>Ulkoasuksi on asetettu Pudotusvalikko, koska vaihtoehdot haetaan HTTP-palvelusta.</service-appearance-hint>
+            <choices-from-dataset>Vaihtoehdot tietojoukosta</choices-from-dataset>
+            <choices-from-repeat>Vaihtoehdot toistosta</choices-from-repeat>
+            <choices-from-xpath>Vaihtoehdot XPath-lausekkeesta</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

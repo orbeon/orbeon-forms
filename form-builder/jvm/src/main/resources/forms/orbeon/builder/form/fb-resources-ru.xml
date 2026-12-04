@@ -1112,6 +1112,9 @@
             </repeat>
             <edit-choices>Изменить варианты…</edit-choices>
             <service-appearance-hint>Внешний вид установлен как Выпадающий список, так как варианты загружаются из HTTP-сервиса.</service-appearance-hint>
+            <choices-from-dataset>Варианты из набора данных</choices-from-dataset>
+            <choices-from-repeat>Варианты из повторения</choices-from-repeat>
+            <choices-from-xpath>Варианты из XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

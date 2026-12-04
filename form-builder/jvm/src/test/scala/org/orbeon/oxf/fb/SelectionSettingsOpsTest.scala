@@ -514,6 +514,81 @@ class SelectionSettingsOpsTest
         assert((afterUpgrade / "dropdown-style").stringValue          == "search")
         assert((afterUpgrade / "service-performs-search").stringValue == "true")
         assert((afterUpgrade / "store-label").stringValue             == "true")
+        assert(upgradedServiceCtrl.attValueOpt("data-fb-choices-source").isEmpty)
+        assert(upgradedServiceCtrl.attValueOpt("data-fb-choices-detail").isEmpty)
+      }
+    }
+
+    it("must maintain design-time `data-fb-choices-source` and `data-fb-choices-detail` attributes across choices sources and renames") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        import ctx.bindingIndex
+
+        val initialSeg: scala.xml.Elem =
+          <xf:select1
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            id="control-1-control"
+            bind="control-1-bind"
+            appearance="segmented">
+            <xf:label ref="$form-resources/control-1/label"/>
+            <xf:hint ref="$form-resources/control-1/hint"/>
+            <xf:alert ref="$fr-resources/detail/labels/alert"/>
+            <xf:itemset ref="$form-resources/control-1/item">
+              <xf:label ref="label"/>
+              <xf:value ref="value"/>
+            </xf:itemset>
+          </xf:select1>
+
+        val existingCtrl = findControlByName(Control1).get
+        insert(after = existingCtrl, origin = elemToNodeInfo(initialSeg))
+        delete(existingCtrl)
+
+        // Switch Segmented Buttons to Dataset choices
+        FormBuilder.writeChoicesSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <choices-source>dataset</choices-source>
+              <dataset-name>us-states</dataset-name>
+              <dataset-items>/*/state</dataset-items>
+              <dataset-label>@name</dataset-label>
+              <dataset-value>@abbreviation</dataset-value>
+              <dataset-hint/>
+            </selection-settings>
+          )
+        )
+        val dsCtrl = findControlByName(Control1).get
+        assert(dsCtrl.attValueOpt("data-fb-choices-source").contains("dataset"))
+        assert(dsCtrl.attValueOpt("data-fb-choices-detail").contains("us-states"))
+
+        // Switch to XPath choices containing curly braces and verify AVT brace escaping
+        FormBuilder.writeChoicesSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <choices-source>xpath</choices-source>
+              <xpath-items>tokenize('a,b', ',\s{{0,1}}')</xpath-items>
+              <xpath-label>.</xpath-label>
+              <xpath-value>.</xpath-value>
+              <xpath-hint/>
+            </selection-settings>
+          )
+        )
+        val xpCtrl = findControlByName(Control1).get
+        assert(xpCtrl.attValueOpt("data-fb-choices-source").contains("xpath"))
+        assert(xpCtrl.attValueOpt("data-fb-choices-detail").contains("tokenize('a,b', ',\\s{{0,1}}')"))
+
+        // Switching back to Static List clears the design-time attributes
+        FormBuilder.writeChoicesSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <choices-source>static</choices-source>
+            </selection-settings>
+          )
+        )
+        val staticCtrl = findControlByName(Control1).get
+        assert(staticCtrl.attValueOpt("data-fb-choices-source").isEmpty)
+        assert(staticCtrl.attValueOpt("data-fb-choices-detail").isEmpty)
       }
     }
   }

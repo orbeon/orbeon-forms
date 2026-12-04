@@ -63,6 +63,7 @@ object FormBuilderApp extends App {
     SectionLabelEditor
     ControlEditor
     ControlLabelHintTextEditor
+    DynamicChoicesPlaceholder.init()
     GridWallDnD
     FormSettings
     DialogControlSettings

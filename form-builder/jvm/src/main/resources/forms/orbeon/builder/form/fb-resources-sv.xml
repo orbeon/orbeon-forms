@@ -1132,6 +1132,9 @@
             </repeat>
             <edit-choices>Redigera val…</edit-choices>
             <service-appearance-hint>Utseendet är inställt på Rullgardinsmeny eftersom valen hämtas från en HTTP-tjänst.</service-appearance-hint>
+            <choices-from-dataset>Val från dataset</choices-from-dataset>
+            <choices-from-repeat>Val från upprepning</choices-from-repeat>
+            <choices-from-xpath>Val från XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

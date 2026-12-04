@@ -1093,6 +1093,9 @@
             </repeat>
             <edit-choices>Modifica scelte…</edit-choices>
             <service-appearance-hint>L'aspetto è impostato su Menu a tendina perché le scelte provengono da un servizio HTTP.</service-appearance-hint>
+            <choices-from-dataset>Scelte da dataset</choices-from-dataset>
+            <choices-from-repeat>Scelte da ripetizione</choices-from-repeat>
+            <choices-from-xpath>Scelte da XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

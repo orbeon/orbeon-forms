@@ -1132,6 +1132,9 @@
             </repeat>
             <edit-choices>تعديل الخيارات…</edit-choices>
             <service-appearance-hint>تم تعيين المظهر إلى قائمة منسدلة لأن الخيارات تأتي من خدمة HTTP.</service-appearance-hint>
+            <choices-from-dataset>خيارات من مجموعة بيانات</choices-from-dataset>
+            <choices-from-repeat>خيارات من تكرار</choices-from-repeat>
+            <choices-from-xpath>خيارات من XPath</choices-from-xpath>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>

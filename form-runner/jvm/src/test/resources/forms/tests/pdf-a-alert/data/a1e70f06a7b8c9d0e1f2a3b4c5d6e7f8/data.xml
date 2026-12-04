@@ -1,0 +1,9 @@
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <section>
+        <grid>
+            <error>abc</error>
+            <warning>abc</warning>
+            <info>abc</info>
+        </grid>
+    </section>
+</form>

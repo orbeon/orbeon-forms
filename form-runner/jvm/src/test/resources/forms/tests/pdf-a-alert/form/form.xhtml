@@ -1,0 +1,104 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+  <xh:head>
+    <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+      <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+        <form>
+          <section>
+            <grid>
+              <error/>
+              <warning/>
+              <info/>
+            </grid>
+          </section>
+        </form>
+      </xf:instance>
+      <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+        <xf:bind id="section-bind" name="section" ref="section">
+          <xf:bind id="grid-bind" ref="grid" name="grid">
+            <xf:bind id="error-bind" ref="error" name="error">
+              <xf:constraint id="error-constraint" value="false()"/>
+            </xf:bind>
+            <xf:bind id="warning-bind" ref="warning" name="warning">
+              <xf:constraint id="warning-constraint" value="false()" level="warning"/>
+            </xf:bind>
+            <xf:bind id="info-bind" ref="info" name="info">
+              <xf:constraint id="info-constraint" value="false()" level="info"/>
+            </xf:bind>
+          </xf:bind>
+        </xf:bind>
+      </xf:bind>
+      <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+        <metadata>
+          <application-name>tests</application-name>
+          <form-name>pdf-a-alert</form-name>
+          <title xml:lang="en">Alerts in the PDF</title>
+          <description xml:lang="en"/>
+          <grid-tab-order>default</grid-tab-order>
+          <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+          <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+        </metadata>
+      </xf:instance>
+      <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+        <resources>
+          <resource xml:lang="en">
+            <section>
+              <label>Section</label>
+            </section>
+            <grid/>
+            <error>
+              <label>Error</label>
+              <hint/>
+              <alert>Error alert</alert>
+            </error>
+            <warning>
+              <label>Warning</label>
+              <hint/>
+              <alert>Warning alert</alert>
+            </warning>
+            <info>
+              <label>Info</label>
+              <hint/>
+              <alert>Info alert</alert>
+            </info>
+          </resource>
+        </resources>
+      </xf:instance>
+    </xf:model>
+  </xh:head>
+  <xh:body>
+    <fr:view>
+      <fr:body>
+        <fr:section id="section-section" bind="section-bind">
+          <xf:label ref="$form-resources/section/label"/>
+          <fr:grid id="grid-grid" bind="grid-bind">
+            <fr:c y="1" x="1" w="4">
+              <xf:input id="error-control" bind="error-bind">
+                <xf:label ref="$form-resources/error/label"/>
+                <xf:hint ref="$form-resources/error/hint"/>
+                <xf:alert ref="$form-resources/error/alert" validation="error-constraint"/>
+              </xf:input>
+            </fr:c>
+            <fr:c y="1" x="5" w="4">
+              <xf:input id="warning-control" bind="warning-bind">
+                <xf:label ref="$form-resources/warning/label"/>
+                <xf:hint ref="$form-resources/warning/hint"/>
+                <xf:alert ref="$form-resources/warning/alert" validation="warning-constraint"/>
+              </xf:input>
+            </fr:c>
+            <fr:c y="1" x="9" w="4">
+              <xf:input id="info-control" bind="info-bind">
+                <xf:label ref="$form-resources/info/label"/>
+                <xf:hint ref="$form-resources/info/hint"/>
+                <xf:alert ref="$form-resources/info/alert" validation="info-constraint"/>
+              </xf:input>
+            </fr:c>
+          </fr:grid>
+        </fr:section>
+      </fr:body>
+    </fr:view>
+  </xh:body>
+</xh:html>

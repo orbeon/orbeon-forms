@@ -43,8 +43,14 @@ class PdfProductionTest
   // which contains one too
   private val Issue8055DocumentId = "8055a1b2c3d4e5f60718293a4b5c6d7e"
 
+  // Data for the `tests/pdf-a-alert` form: three text fields, with an error, a warning and an info alert
+  private val PdfAAlertDocumentId = "a1e70f06a7b8c9d0e1f2a3b4c5d6e7f8"
+
   private val ShowRequiredProperty =
     PropertyParams(Map.empty, "oxf.fr.detail.static-readonly-required.*.*", XMLConstants.XS_BOOLEAN_QNAME, "true")
+
+  private val ShowAlertProperty =
+    PropertyParams(Map.empty, "oxf.fr.detail.static-readonly-alert.*.*", XMLConstants.XS_BOOLEAN_QNAME, "true")
 
   private def isRequiredStar(c: Char): Boolean =
     c == '\uF005' || c == '\u2B50'
@@ -544,6 +550,61 @@ class PdfProductionTest
 
           val expectedStar = if (Set("2a", "3a")(flavour)) "\u2B50" else "\uF005"
           assert(requiredStars(pdf) == expectedStar * 3)
+
+          val (compliant, report) = PdfAValidator.validate(pdf, flavour)
+          assert(compliant, s"veraPDF report:\n$report")
+        }
+      }
+    }
+
+    // The alert icons are Font Awesome glyphs too, which PDF/A-2a and 3a reject without an ActualText entry
+    describe("alert icon") {
+
+      def extractedText(flavour: Option[String]): (Array[Byte], String) = {
+        val pdf =
+          runFormRunnerReturnContent(
+            "tests",
+            "pdf-a-alert",
+            "pdf",
+            documentId = PdfAAlertDocumentId.some,
+            attributes = propertiesOverride(ShowAlertProperty :: flavour.map(pdfAProperty).toList: _*)
+          )._2.body
+        (pdf, useAndClose(Loader.loadPDF(new RandomAccessReadBuffer(pdf)))((new PDFTextStripper).getText))
+      }
+
+      // Icons of the error, warning and info alerts
+      def alertIcons(text: String): String =
+        text.filter(Set('', '', '')).sorted
+
+      val AllAlertIcons = ""
+      val AlertTexts    = List("Error alert", "Warning alert", "Info alert")
+
+      it("must show in a PDF which is not a PDF/A") {
+        val (_, text) = extractedText(None)
+        assert(alertIcons(text) == AllAlertIcons)
+      }
+
+      for (flavour <- List("1a", "1b", "2b", "2u", "3b", "3u")) {
+        it(s"must show in a PDF/A-$flavour, which must be valid") {
+
+          assume(PdfAValidator.isAvailable, "the PDF/A validator classpath is only set when running tests with sbt")
+
+          val (pdf, text) = extractedText(flavour.some)
+          assert(alertIcons(text) == AllAlertIcons)
+
+          val (compliant, report) = PdfAValidator.validate(pdf, flavour)
+          assert(compliant, s"veraPDF report:\n$report")
+        }
+      }
+
+      for (flavour <- List("2a", "3a")) {
+        it(s"must not show in a PDF/A-$flavour, which must be valid, with the alert text") {
+
+          assume(PdfAValidator.isAvailable, "the PDF/A validator classpath is only set when running tests with sbt")
+
+          val (pdf, text) = extractedText(flavour.some)
+          assert(alertIcons(text).isEmpty)
+          AlertTexts.foreach(alertText => assert(text.contains(alertText)))
 
           val (compliant, report) = PdfAValidator.validate(pdf, flavour)
           assert(compliant, s"veraPDF report:\n$report")

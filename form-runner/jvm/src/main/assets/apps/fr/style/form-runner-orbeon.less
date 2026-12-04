@@ -710,6 +710,11 @@ body.orbeon { background-color: var(--orbeon-page-background-color); }
         }
     }
 
+    // In PDF/A-2a and 3a, the alert text shows without its FontAwesome icon
+    .fr-pdf-no-private-use-glyphs.fr-mode-pdf .xforms-alert.xforms-active::before {
+        display: none;
+    }
+
     // Upload control information
     .xforms-upload-info { background-color: transparent }
 

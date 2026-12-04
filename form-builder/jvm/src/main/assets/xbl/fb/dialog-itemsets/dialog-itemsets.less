@@ -36,6 +36,11 @@
                 flex: 1 1 auto;
                 flex-direction: column;
 
+                // Hide the tab bar when the Advanced tab is hidden (non-static Choices Sources)
+                > .nav-tabs:has(> li.xforms-disabled) {
+                    display: none;
+                }
+
                 > .tab-content {
                     min-height: 0;
                     display: flex;
@@ -68,6 +73,56 @@
             flex-direction: column;
             min-height: 0;
             flex: 1 1 auto;
+        }
+
+        .fb-itemset-source-bar {
+            flex: 0 0 auto;
+            display: block;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--orbeon-base-border-color);
+
+            .xforms-select1 {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+
+                .xforms-label {
+                    margin: 0;
+                    white-space: nowrap;
+                }
+
+                select {
+                    width: auto;
+                    min-width: 14em;
+                }
+            }
+        }
+
+        .fb-itemset-static-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            flex: 1 1 auto;
+        }
+
+        .fb-itemset-suggest-existing {
+            flex: 0 0 auto;
+            margin-top: 8px;
+        }
+
+        .fb-itemset-source-panel {
+            display: block;
+            padding-top: 2px;
+
+            .fb-itemset-service-notice {
+                margin-bottom: 10px;
+            }
+
+            .xforms-input input {
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
 
         .fb-itemset-header {

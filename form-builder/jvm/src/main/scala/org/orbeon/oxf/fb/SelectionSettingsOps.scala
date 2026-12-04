@@ -42,7 +42,12 @@ trait SelectionSettingsOps {
   def readSelectionSettingsAsXML(controlName: String)(implicit ctx: FormBuilderDocContext): NodeInfo =
     FormRunner.findControlByName(controlName) match {
       case Some(controlElem) if isRationalizedSelectionControl(Some(controlElem)) =>
-        elemToNodeInfo(extractSettingsFromControl(controlElem).toXml)
+        val staticCount =
+          FormRunner.findResourceHoldersWithLang(controlName, ctx.resourcesRootElem)
+            .headOption
+            .map { case (_, holder) => (holder descendant "item").count(i => (i / "value").nonEmpty) }
+            .getOrElse(0)
+        elemToNodeInfo(extractSettingsFromControl(controlElem).copy(staticCount = staticCount).toXml)
       case _ =>
         elemToNodeInfo(SelectionSettingsModel.default.toXml)
     }
@@ -57,6 +62,97 @@ trait SelectionSettingsOps {
     FormRunner.findControlByName(controlName).map { controlElem =>
       applySettingsToControl(controlName, controlElem, parsed)
     }.getOrElse("")
+  }
+
+  def writeChoicesSettings(
+    controlName         : String,
+    choicesSettingsElem : NodeInfo
+  )(implicit
+    ctx                 : FormBuilderDocContext
+  ): String =
+    FormRunner.findControlByName(controlName).map { controlElem =>
+      val live     = extractSettingsFromControl(controlElem)
+      val incoming = SelectionSettingsModel.fromXml(choicesSettingsElem)
+      val merged   = live.copy(
+        choicesSource          = incoming.choicesSource,
+        suggestExisting        = incoming.suggestExisting,
+        serviceResource        = incoming.serviceResource,
+        serviceItems           = incoming.serviceItems,
+        serviceLabel           = incoming.serviceLabel,
+        serviceValue           = incoming.serviceValue,
+        serviceHint            = incoming.serviceHint,
+        servicePerformsSearch  = incoming.servicePerformsSearch,
+        serviceSupportsPaging  = incoming.serviceSupportsPaging,
+        serviceIsLastPage      = incoming.serviceIsLastPage,
+        autoSelectUniqueChoice = incoming.autoSelectUniqueChoice,
+        storeLabel             = incoming.storeLabel,
+        datasetName            = incoming.datasetName,
+        datasetItems           = incoming.datasetItems,
+        datasetLabel           = incoming.datasetLabel,
+        datasetValue           = incoming.datasetValue,
+        datasetHint            = incoming.datasetHint,
+        repeatName             = incoming.repeatName,
+        repeatLabelControl     = incoming.repeatLabelControl,
+        repeatValueControl     = incoming.repeatValueControl,
+        repeatHintControl      = incoming.repeatHintControl,
+        xpathItems             = incoming.xpathItems,
+        xpathLabel             = incoming.xpathLabel,
+        xpathValue             = incoming.xpathValue,
+        xpathHint              = incoming.xpathHint
+      ).normalized
+      applySettingsToControl(controlName, controlElem, merged)
+    }.getOrElse("")
+
+  def getOrTemplateControlItemsGroupedByValue(controlName: String)(implicit ctx: FormBuilderDocContext): collection.Seq[NodeInfo] = {
+    import ctx.bindingIndex
+    val holdersWithLang       = FormRunner.findResourceHoldersWithLang(controlName, ctx.resourcesRootElem)
+    val hasStoredResourceItem = holdersWithLang.exists { case (_, holder) => (holder / ("item" || "choices")).nonEmpty }
+    val isCurrentlyNonStatic  =
+      FormRunner.findControlByName(controlName)
+        .filter(c => isRationalizedSelectionControl(Some(c)))
+        .exists(c => extractSettingsFromControl(c).choicesSource != "static")
+
+    if (hasStoredResourceItem || ! isCurrentlyNonStatic) {
+      FormBuilder.getControlItemsGroupedByValue(controlName)
+    } else {
+      val langsFromHolders = holdersWithLang.map(_._1)
+      val allLangs         = if (langsFromHolders.nonEmpty) langsFromHolders else FormRunner.allLangs(ctx.resourcesRootElem)
+      val addHints         =
+        FormRunner.findControlByName(controlName)
+          .filter(c => isRationalizedSelectionControl(Some(c)))
+          .map(c => targetSupportsItemHint(extractSettingsFromControl(c)))
+          .getOrElse(FormBuilder.hasItemHintEditor(controlName))
+
+      val templateByLang: Map[String, Seq[NodeInfo]] =
+        allLangs.map { lang =>
+          lang -> (FormRunnerLang.formResourcesInLang(lang) / "template" / "items" / "item")
+        }.toMap
+
+      val distinctValues: Seq[String] =
+        allLangs.headOption
+          .toList
+          .flatMap(lang => templateByLang.getOrElse(lang, Nil))
+          .map(item => (item / "value").stringValue)
+          .filter(_.nonEmpty)
+          .distinct
+
+      distinctValues.map { v =>
+        def textFor(lang: String, childName: String): String =
+          templateByLang
+            .getOrElse(lang, Nil)
+            .find(i => (i / "value").stringValue == v)
+            .map(i => (i / childName).stringValue)
+            .getOrElse("")
+
+        elemToNodeInfo(
+          <item>{
+            for (lang <- allLangs) yield
+              <label lang={lang}>{textFor(lang, "label")}</label> ::
+              (if (addHints) List(<hint lang={lang}>{textFor(lang, "hint")}</hint>) else Nil)
+          }<value>{v}</value></item>
+        )
+      }
+    }
   }
 
   def findAllDatasetsAsXML(implicit ctx: FormBuilderDocContext): NodeInfo = {
@@ -253,7 +349,8 @@ object SelectionSettingsOps {
       xpathItems             : String,
       xpathLabel             : String,
       xpathValue             : String,
-      xpathHint              : String
+      xpathHint              : String,
+      staticCount            : Int = 0
     ) {
 
       def isMultiple    : Boolean = cardinality == "multiple"
@@ -272,8 +369,14 @@ object SelectionSettingsOps {
           else
             appearance
 
+        val requiresSearchForServiceOptions =
+          choicesSource == "service" && (
+            (! isMultiple && (servicePerformsSearch || storeLabel)) ||
+            (! servicePerformsSearch && ! isAnyOpen && autoSelectUniqueChoice)
+          )
+
         val normDropdownStyle =
-          if (normAppearance == "dropdown" && (isMultiple || isOpenFormula || (choicesSource == "service" && isAnyOpen)))
+          if (normAppearance == "dropdown" && (isMultiple || isOpenFormula || (choicesSource == "service" && isAnyOpen) || requiresSearchForServiceOptions))
             "search"
           else
             dropdownStyle
@@ -314,6 +417,8 @@ object SelectionSettingsOps {
           <show-value>{showValue.toString}</show-value>
           <suggest-existing>{suggestExisting.toString}</suggest-existing>
           <pdf-appearance>{pdfAppearance}</pdf-appearance>
+          <static-count>{staticCount.toString}</static-count>
+          <supports-item-hint>{targetSupportsItemHint(this).toString}</supports-item-hint>
           <service-resource>{serviceResource}</service-resource>
           <service-items>{serviceItems}</service-items>
           <service-label>{serviceLabel}</service-label>

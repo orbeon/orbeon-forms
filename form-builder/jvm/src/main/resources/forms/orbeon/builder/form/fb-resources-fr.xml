@@ -1148,6 +1148,8 @@
                 <none>Aucun</none>
                 <no-repeats>Aucune grille ou section répétée trouvée dans ce formulaire.</no-repeats>
             </repeat>
+            <edit-choices>Modifier les choix…</edit-choices>
+            <service-appearance-hint>L'apparence est définie sur Menu déroulant car les choix proviennent d'un service HTTP.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1530,6 +1532,7 @@
             <item id="1">Toujours</item>
             <item id="2">Jamais</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>Le service HTTP n'est pris en charge qu'avec l'apparence Menu déroulant. L'application basculera ce contrôle en Menu déroulant.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editeur de services HTTP</label>

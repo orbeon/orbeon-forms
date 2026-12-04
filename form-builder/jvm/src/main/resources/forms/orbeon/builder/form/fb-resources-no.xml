@@ -1111,6 +1111,8 @@
                 <none>Ingen</none>
                 <no-repeats>Ingen gjentatte rutenett eller seksjoner funnet i dette skjemaet.</no-repeats>
             </repeat>
+            <edit-choices>Rediger valg…</edit-choices>
+            <service-appearance-hint>Utseendet er satt til Rullegardinmeny fordi valgene hentes fra en HTTP-tjeneste.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1492,6 +1494,7 @@
             <item id="1">Alltid</item>
             <item id="2">Aldri</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>HTTP-tjeneste støttes kun med utseendet Rullegardinmeny. Bruk vil endre denne kontrollen til en Rullegardinmeny.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-tjenesteredigering</label>

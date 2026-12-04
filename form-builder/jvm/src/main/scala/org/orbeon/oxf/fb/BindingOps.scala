@@ -687,34 +687,37 @@ trait BindingOps {
     } yield
       binding
 
-  // Finds if a control uses a particular type of editor (say "static-itemset")
+  // Finds if a control uses a particular type of editor (say "static-itemset" or "choices")
   def controlElementHasEditor(
     controlElem: NodeInfo,
     editor     : String
   )(implicit
     index      : BindingIndex[BindingDescriptor]
-  ): Boolean = {
+  ): Boolean =
+    if (editor == "choices") {
+      FormBuilder.isRationalizedSelectionControl(Some(controlElem)) ||
+        controlElementHasEditor(controlElem, "static-itemset")
+    } else {
+      val editorAttributeValueOpt =
+        for {
+          binding         <- bindingForControlElement(controlElem)
+          editorAttribute <- (bindingMetadata(binding) / FBEditorsTest /@ editor).headOption
+        } yield
+          editorAttribute.stringValue
 
-    val editorAttributeValueOpt =
-      for {
-        binding         <- bindingForControlElement(controlElem)
-        editorAttribute <- (bindingMetadata(binding) / FBEditorsTest /@ editor).headOption
-      } yield
-        editorAttribute.stringValue
+      val hasNonStaticItemset =
+        editor == "static-itemset" &&
+          (controlElem / XFormsItemsetTest).exists { is =>
+            is.hasAtt(QName("dataset",     FRXMLNames.FRNamespace)) ||
+              is.hasAtt(QName("dataset",   FBNamespace))            ||
+              is.hasAtt(QName("repeat",    FRXMLNames.FRNamespace)) ||
+              is.hasAtt(QName("repeat",    FBNamespace))            ||
+              is.hasAtt(QName("itemset-ref", FBNamespace))          ||
+              is.attValueOpt("ref").exists(r => r.nonAllBlank && ! r.startsWith("$form-resources/"))
+          }
 
-    val hasNonStaticItemset =
-      editor == "static-itemset" &&
-        (controlElem / XFormsItemsetTest).exists { is =>
-          is.hasAtt(QName("dataset",     FRXMLNames.FRNamespace)) ||
-            is.hasAtt(QName("dataset",   FBNamespace))            ||
-            is.hasAtt(QName("repeat",    FRXMLNames.FRNamespace)) ||
-            is.hasAtt(QName("repeat",    FBNamespace))            ||
-            is.hasAtt(QName("itemset-ref", FBNamespace))          ||
-            is.attValueOpt("ref").exists(r => r.nonAllBlank && ! r.startsWith("$form-resources/"))
-        }
-
-    (editorAttributeValueOpt contains "true") && ! hasNonStaticItemset
-  }
+      (editorAttributeValueOpt contains "true") && ! hasNonStaticItemset
+    }
 
   def createConversionsMap(implicit index: BindingIndex[BindingDescriptor]): Map[QName, Set[QName]] = {
 

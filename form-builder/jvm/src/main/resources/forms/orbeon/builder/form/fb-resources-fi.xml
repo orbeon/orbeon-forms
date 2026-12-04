@@ -1131,6 +1131,8 @@
                 <none>Ei mitään</none>
                 <no-repeats>Tästä lomakkeesta ei löytynyt toistuvia ruudukoita tai osioita.</no-repeats>
             </repeat>
+            <edit-choices>Muokkaa vaihtoehtoja…</edit-choices>
+            <service-appearance-hint>Ulkoasuksi on asetettu Pudotusvalikko, koska vaihtoehdot haetaan HTTP-palvelusta.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1505,6 +1507,7 @@
             <item id="1">Aina</item>
             <item id="2">Ei koskaan</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>HTTP-palvelua tuetaan vain Pudotusvalikko-ulkoasun kanssa. Käyttöönotto vaihtaa tämän kentän Pudotusvalikoksi.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-palvelineditori</label>

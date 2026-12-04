@@ -1127,6 +1127,8 @@
                 <none>なし</none>
                 <no-repeats>このフォームには繰り返しグリッドまたはセクションがありません。</no-repeats>
             </repeat>
+            <edit-choices>選択肢を編集…</edit-choices>
+            <service-appearance-hint>選択肢が HTTP サービスから取得されるため、外観はドロップダウンに設定されています。</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1503,6 +1505,7 @@
             <item id="1">常に</item>
             <item id="2">使用しない</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>HTTP サービスはドロップダウンの外観でのみサポートされています。適用するとこのコントロールはドロップダウンに切り替わります。</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTPサービスエディター</label>

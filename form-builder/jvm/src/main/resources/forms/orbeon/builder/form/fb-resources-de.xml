@@ -1087,6 +1087,8 @@
                 <none>Keines</none>
                 <no-repeats>Keine wiederholten Raster oder Abschnitte in diesem Formular gefunden.</no-repeats>
             </repeat>
+            <edit-choices>Auswahlmöglichkeiten bearbeiten…</edit-choices>
+            <service-appearance-hint>Die Darstellung ist auf Dropdown-Liste festgelegt, da die Auswahlmöglichkeiten aus einem HTTP-Dienst stammen.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1461,6 +1463,7 @@
             <item id="1">Immer</item>
             <item id="2">Nie</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>Ein HTTP-Dienst wird nur mit der Darstellung Dropdown-Liste unterstützt. Beim Übernehmen wird dieses Steuerelement in eine Dropdown-Liste umgewandelt.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-Dienst Editor</label>

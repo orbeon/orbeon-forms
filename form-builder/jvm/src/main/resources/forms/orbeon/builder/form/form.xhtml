@@ -247,7 +247,7 @@
                 <xf:var name="calc-val"       value="if ($has-bind) then fbf:readDenormalizedCalculatedMip($control-name, 'calculate') else ''"/>
                 <xf:var name="def-val"        value="if ($has-bind) then fbf:readDenormalizedCalculatedMip($control-name, 'default') else ''"/>
                 <xf:var name="is-summary"     value="fbf:isControlSummaryShow($control-name)"/>
-                <xf:var name="has-choices"    value="fbf:hasEditor($current-control, 'static-itemset')"/>
+                <xf:var name="has-choices"    value="fbf:hasEditor($current-control, 'choices')"/>
 
                 <xf:var
                     name="constraint-count"
@@ -740,7 +740,7 @@
                                 event="keydown"
                                 xxf:text="enter"
                                 xxf:modifiers="option"
-                                if="$dialogs-closed and exists(fbf:getCurrentlySelectedCell()/*/@id) and fbf:hasEditor(fbf:getCurrentlySelectedCell()/*[1], 'static-itemset')">
+                                if="$dialogs-closed and exists(fbf:getCurrentlySelectedCell()/*/@id) and fbf:hasEditor(fbf:getCurrentlySelectedCell()/*[1], 'choices')">
 
                                 <xf:dispatch name="fb-show-dialog" targetid="dialog-itemsets">
                                     <xf:property name="control-element" value="fbf:getCurrentlySelectedCell()/*[1]"/>
@@ -1547,6 +1547,17 @@
                     targetid="open-form-settings-trigger">
                     <xf:property name="initial-tab" value="'summary'"/>
                 </xf:dispatch>
+                <xf:action
+                    xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
+                    event="fb-open-edit-choices"
+                    if="xxf:non-blank(event('control-name'))">
+                    <xf:var name="control-element"      value="fbf:findControlByNameOrEmpty(event('control-name'))"/>
+                    <xf:var name="control-effective-id" value="fbf:buildFormBuilderControlEffectiveIdOrEmpty($control-element/@id)"/>
+                    <xf:dispatch name="fb-show-dialog" targetid="dialog-itemsets">
+                        <xf:property name="control-element"      value="$control-element"/>
+                        <xf:property name="control-effective-id" value="$control-effective-id"/>
+                    </xf:dispatch>
+                </xf:action>
             </fb:dialog-control-settings>
 
             <fb:dialog-container-settings id="dialog-container-settings" ref="$form"      resources-ref="$form-resources"/>

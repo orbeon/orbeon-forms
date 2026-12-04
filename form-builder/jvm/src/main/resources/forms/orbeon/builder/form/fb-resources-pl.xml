@@ -1129,6 +1129,8 @@
                 <none>Brak</none>
                 <no-repeats>W tym formularzu nie znaleziono powtarzanych siatek ani sekcji.</no-repeats>
             </repeat>
+            <edit-choices>Edytuj opcje…</edit-choices>
+            <service-appearance-hint>Wygląd jest ustawiony na Listę rozwijaną, ponieważ opcje pochodzą z usługi HTTP.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1508,6 +1510,7 @@
             <item id="1">Zawsze</item>
             <item id="2">Nigdy</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>Usługa HTTP jest obsługiwana tylko dla wyglądu Lista rozwijana. Zastosowanie zmieni tę kontrolkę na Listę rozwijaną.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Edytor usług HTTP</label>

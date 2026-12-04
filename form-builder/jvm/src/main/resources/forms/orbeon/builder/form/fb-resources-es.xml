@@ -1103,6 +1103,8 @@
                 <none>Ninguno</none>
                 <no-repeats>No se encontraron cuadrículas ni secciones repetidas en este formulario.</no-repeats>
             </repeat>
+            <edit-choices>Editar opciones…</edit-choices>
+            <service-appearance-hint>La apariencia está fijada en Lista desplegable porque las opciones provienen de un servicio HTTP.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1477,6 +1479,7 @@
             <item id="1">Siempre</item>
             <item id="2">Nunca</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>El servicio HTTP solo es compatible con la apariencia Lista desplegable. Al aplicar, este control cambiará a Lista desplegable.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editor de Servicios HTTP</label>

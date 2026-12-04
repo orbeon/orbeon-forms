@@ -2294,6 +2294,14 @@ object FormBuilderXPathApi {
     FormBuilder.writeSelectionSettings(controlName, settingsElem)(FormBuilderDocContext())
 
   //@XPathFunction
+  def writeChoicesSettings(controlName: String, choicesSettingsElem: NodeInfo): String =
+    FormBuilder.writeChoicesSettings(controlName, choicesSettingsElem)(FormBuilderDocContext())
+
+  //@XPathFunction
+  def getOrTemplateControlItemsGroupedByValue(controlName: String): collection.Seq[NodeInfo] =
+    FormBuilder.getOrTemplateControlItemsGroupedByValue(controlName)(FormBuilderDocContext())
+
+  //@XPathFunction
   def findAllDatasetsAsXML(): NodeInfo =
     FormBuilder.findAllDatasetsAsXML(FormBuilderDocContext())
 

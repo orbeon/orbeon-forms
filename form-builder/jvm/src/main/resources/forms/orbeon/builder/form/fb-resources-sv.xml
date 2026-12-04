@@ -1130,6 +1130,8 @@
                 <none>Ingen</none>
                 <no-repeats>Inga upprepade tabeller eller sektioner hittades i detta formulär.</no-repeats>
             </repeat>
+            <edit-choices>Redigera val…</edit-choices>
+            <service-appearance-hint>Utseendet är inställt på Rullgardinsmeny eftersom valen hämtas från en HTTP-tjänst.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1511,6 +1513,7 @@
             <item id="1">Alltid</item>
             <item id="2">Aldrig</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>HTTP-tjänst stöds endast med utseendet Rullgardinsmeny. Vid verkställande ändras denna kontroll till en Rullgardinsmeny.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-tjänster</label>

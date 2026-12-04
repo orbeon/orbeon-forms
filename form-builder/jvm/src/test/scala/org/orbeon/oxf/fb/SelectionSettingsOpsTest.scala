@@ -334,5 +334,187 @@ class SelectionSettingsOpsTest
         assert(warnings.nonEmpty)
       }
     }
+
+    it("must decouple Edit Choices (`choices` editor & `writeChoicesSettings`) from Control Settings axes") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        import ctx.bindingIndex
+
+        // 1. Non-selection (`xf:input`) and pre-populated (`fr:country`) controls do NOT expose `choices`,
+        //    whereas `fr:link-select1` (custom static-itemset XBL) and all rationalized controls DO expose `choices`.
+        assert(! FormBuilder.controlElementHasEditor(findControlByName(Control1).get, "choices"))
+
+        val countryElem = elemToNodeInfo(
+          <fr:country
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            id="country-1-control"
+            bind="control-1-bind"/>
+        )
+        assert(! FormBuilder.controlElementHasEditor(countryElem, "choices"))
+        assert(! FormBuilder.controlElementHasEditor(countryElem, "static-itemset"))
+
+        val customStaticXblBinding = elemToNodeInfo(
+          <xbl:xbl
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+            <xbl:binding id="fr-link-select1-binding" element="fr|link-select1">
+              <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
+                <editors static-itemset="true"/>
+              </metadata>
+            </xbl:binding>
+          </xbl:xbl>
+        ) / (Namespaces.XBL -> "binding")
+        val indexWithCustomXbl =
+          org.orbeon.oxf.xforms.xbl.BindingDescriptor.buildIndexFromBindingDescriptors(
+            org.orbeon.oxf.xforms.xbl.BindingDescriptor.getAllRelevantDescriptors(ctx.componentBindings ++ customStaticXblBinding)
+          )
+
+        val linkSelectElem = elemToNodeInfo(
+          <fr:link-select1
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            id="link-1-control"
+            bind="control-1-bind">
+            <xf:itemset ref="$form-resources/control-1/item">
+              <xf:label ref="label"/>
+              <xf:value ref="value"/>
+            </xf:itemset>
+          </fr:link-select1>
+        )
+        assert(FormBuilder.controlElementHasEditor(linkSelectElem, "static-itemset")(indexWithCustomXbl))
+        assert(FormBuilder.controlElementHasEditor(linkSelectElem, "choices")(indexWithCustomXbl))
+
+        // 2. Configure `control-1` as Multiple + Searchable Dropdown + Open Selection + Show Value (`Static List` with 3 template items)
+        FormBuilder.writeSelectionSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <cardinality>multiple</cardinality>
+              <appearance>dropdown</appearance>
+              <dropdown-style>search</dropdown-style>
+              <layout>vertical</layout>
+              <open-selection>true()</open-selection>
+              <choices-source>static</choices-source>
+              <show-value>true</show-value>
+              <pdf-appearance>full</pdf-appearance>
+            </selection-settings>
+          )
+        )
+
+        val staticSummary = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((staticSummary / "static-count").stringValue       == "3")
+        assert((staticSummary / "supports-item-hint").stringValue == "true")
+        assert(FormBuilder.controlElementHasEditor(findControlByName(Control1).get, "static-itemset"))
+        assert(FormBuilder.controlElementHasEditor(findControlByName(Control1).get, "choices"))
+
+        // 3. Use `writeChoicesSettings` to switch ONLY the choices source to Dataset; Control Settings axes must stay intact!
+        FormBuilder.writeChoicesSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <choices-source>dataset</choices-source>
+              <dataset-name>speakers-ds</dataset-name>
+              <dataset-items>/speakers/speaker</dataset-items>
+              <dataset-label>name</dataset-label>
+              <dataset-value>id</dataset-value>
+              <dataset-hint>bio</dataset-hint>
+            </selection-settings>
+          )
+        )
+
+        val datasetCtrl = findControlByName(Control1).get
+        assert(! FormBuilder.controlElementHasEditor(datasetCtrl, "static-itemset"))
+        assert(FormBuilder.controlElementHasEditor(datasetCtrl, "choices"))
+        assert(FormBuilder.findResourceHolders(Control1).forall(h => (h / "item").isEmpty))
+
+        val afterDataset = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((afterDataset / "cardinality").stringValue    == "multiple")
+        assert((afterDataset / "appearance").stringValue     == "dropdown")
+        assert((afterDataset / "dropdown-style").stringValue == "search")
+        assert((afterDataset / "open-selection").stringValue == "true()")
+        assert((afterDataset / "show-value").stringValue     == "true")
+        assert((afterDataset / "pdf-appearance").stringValue == "full")
+        assert((afterDataset / "choices-source").stringValue == "dataset")
+        assert((afterDataset / "dataset-name").stringValue   == "speakers-ds")
+        assert((afterDataset / "static-count").stringValue   == "0")
+
+        // 4. `getOrTemplateControlItemsGroupedByValue` returns 3 localized template items in memory WITHOUT mutating `$form-resources`
+        val fallbackItems = FormBuilder.getOrTemplateControlItemsGroupedByValue(Control1)
+        assert(fallbackItems.size == 3)
+        assert(fallbackItems.forall(i => (i / "hint").nonEmpty))
+        assert(FormBuilder.findResourceHolders(Control1).forall(h => (h / "item").isEmpty))
+
+        // 5. Selecting `HTTP Service` in Edit Choices on a Radio Buttons control auto-switches Appearance to `Dropdown`
+        FormBuilder.writeSelectionSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <cardinality>single</cardinality>
+              <appearance>full</appearance>
+              <dropdown-style>native</dropdown-style>
+              <layout>vertical</layout>
+              <open-selection>false()</open-selection>
+              <choices-source>static</choices-source>
+            </selection-settings>
+          )
+        )
+        assert(findControlByName(Control1).get.name == "xf:select1")
+        assert(findControlByName(Control1).get.attValueOpt("appearance").contains("full"))
+
+        FormBuilder.writeChoicesSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <choices-source>service</choices-source>
+              <service-resource>/fr/service/custom/orbeon/controls/countries?all=true</service-resource>
+              <service-items>/countries/country</service-items>
+              <service-label>name</service-label>
+              <service-value>us-code</service-value>
+              <service-hint>''</service-hint>
+              <service-performs-search>false</service-performs-search>
+              <service-supports-paging>false</service-supports-paging>
+              <auto-select-unique-choice>false</auto-select-unique-choice>
+              <store-label>false</store-label>
+            </selection-settings>
+          )
+        )
+
+        val nativeServiceCtrl = findControlByName(Control1).get
+        assert(nativeServiceCtrl.name == "fr:databound-select1")
+        assert(nativeServiceCtrl.attValueOpt("appearance").contains("minimal"))
+        assert(FormBuilder.controlElementHasEditor(nativeServiceCtrl, "choices"))
+        assert(! FormBuilder.controlElementHasEditor(nativeServiceCtrl, "static-itemset"))
+
+        // 6. Enabling `service-performs-search` (or `store-label` / `auto-select-unique-choice`) on a Native Dynamic Dropdown
+        //    in Edit Choices automatically upgrades `dropdown-style` to `search` (`appearance="search"`)
+        FormBuilder.writeChoicesSettings(
+          Control1,
+          elemToNodeInfo(
+            <selection-settings enabled="true">
+              <choices-source>service</choices-source>
+              <service-resource>/fr/service/custom/orbeon/controls/countries</service-resource>
+              <service-items>/countries/country</service-items>
+              <service-label>name</service-label>
+              <service-value>us-code</service-value>
+              <service-hint>''</service-hint>
+              <service-performs-search>true</service-performs-search>
+              <service-supports-paging>false</service-supports-paging>
+              <auto-select-unique-choice>false</auto-select-unique-choice>
+              <store-label>true</store-label>
+            </selection-settings>
+          )
+        )
+
+        val upgradedServiceCtrl = findControlByName(Control1).get
+        assert(upgradedServiceCtrl.name == "fr:databound-select1")
+        assert(upgradedServiceCtrl.attValueOpt("appearance").contains("search"))
+        assert(upgradedServiceCtrl.attValueOpt("service-performs-search").contains("true"))
+
+        val afterUpgrade = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((afterUpgrade / "dropdown-style").stringValue          == "search")
+        assert((afterUpgrade / "service-performs-search").stringValue == "true")
+        assert((afterUpgrade / "store-label").stringValue             == "true")
+      }
+    }
   }
 }

@@ -839,6 +839,24 @@
                     recurse="true"/>
 
             </xbl:handler>
+            <!-- Save Control Settings and jump directly to Edit Choices -->
+            <xbl:handler
+                event="fb-open-edit-choices"
+                observer="fb-selection-control-settings">
+                <xf:action if="$i/@valid = 'true'">
+                    <xxf:hide dialog="dialog">
+                        <xf:property name="fb-save" value="true()"/>
+                    </xxf:hide>
+                    <xf:setvalue ref="$li/lang"/>
+                    <xf:dispatch name="fb-open-edit-choices" targetid="fb-dialog-control-settings">
+                        <xf:property name="control-name" value="$i/control-name/string()"/>
+                    </xf:dispatch>
+                </xf:action>
+                <xxf:setvisited
+                    if="not($i/@valid = 'true')"
+                    control="dialog"
+                    recurse="true"/>
+            </xbl:handler>
             <!-- Renaming of internal control references -->
             <xbl:handler
                 event="xforms-value-changed"
@@ -1251,61 +1269,6 @@
                         type="xxf:XPath2"
                         xxf:whitespace="trim"
                         required="true()"/>
-                    <xf:bind
-                        ref="service-resource"
-                        xxf:whitespace="trim"
-                        required="../choices-source = 'service'"/>
-                    <xf:bind
-                        ref="service-items | service-label | service-value"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"
-                        required="../choices-source = 'service'"/>
-                    <xf:bind
-                        ref="service-hint"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"/>
-                    <xf:bind
-                        ref="service-supports-paging"
-                        readonly="../service-performs-search = 'false'"/>
-                    <xf:bind
-                        ref="service-is-last-page"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"
-                        readonly="../service-supports-paging = 'false'"
-                        required="../choices-source = 'service' and ../dropdown-style = 'search' and ../cardinality = 'single' and ../service-supports-paging = 'true'"/>
-                    <xf:bind
-                        ref="auto-select-unique-choice"
-                        readonly="../service-performs-search = 'true' or ../open-selection != 'false()'"/>
-                    <xf:bind
-                        ref="store-label"
-                        readonly="../service-performs-search = 'true'"/>
-                    <xf:bind
-                        ref="dataset-name"
-                        xxf:whitespace="trim"
-                        required="../choices-source = 'dataset'"
-                        constraint="../choices-source != 'dataset' or xxf:is-blank() or . castable as xs:NCName"/>
-                    <xf:bind
-                        ref="dataset-items | dataset-label | dataset-value"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"
-                        required="../choices-source = 'dataset'"/>
-                    <xf:bind
-                        ref="dataset-hint"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"/>
-                    <xf:bind
-                        ref="repeat-name | repeat-label-control"
-                        xxf:whitespace="trim"
-                        required="../choices-source = 'repeat'"/>
-                    <xf:bind
-                        ref="xpath-items | xpath-label | xpath-value"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"
-                        required="../choices-source = 'xpath'"/>
-                    <xf:bind
-                        ref="xpath-hint"
-                        type="xxf:XPath2"
-                        xxf:whitespace="trim"/>
                 </xf:bind>
 
                 <xf:var

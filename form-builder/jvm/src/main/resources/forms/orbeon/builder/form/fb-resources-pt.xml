@@ -1111,6 +1111,8 @@
                 <none>Nenhum</none>
                 <no-repeats>Nenhuma grelha ou secção repetida encontrada neste formulário.</no-repeats>
             </repeat>
+            <edit-choices>Editar opções…</edit-choices>
+            <service-appearance-hint>A aparência está definida como Lista de opções porque as escolhas vêm de um serviço HTTP.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1491,6 +1493,7 @@
             <item id="1">Sempre</item>
             <item id="2">Nunca</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>O serviço HTTP só é suportado com a aparência Lista de opções. Aplicar irá alterar este controlo para Lista de opções.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editor do serviço HTTP</label>

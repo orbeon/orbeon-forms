@@ -29,32 +29,36 @@
         </xbl:resources>
         <xbl:handlers>
             <xbl:handler event="fb-show-dialog" phase="target" defaultAction="cancel">
-                <xf:setvalue iterate="*[not(*)]" ref="."/>          <!-- Clear local values -->
-                <xf:delete ref="(items, template)/item"/>           <!-- Clear local items and template -->
+                <xf:setvalue iterate="*[not(*) and local-name() != 'selection-settings']" ref="."/> <!-- Clear local values -->
+                <xf:delete ref="(items, template)/item"/>                                           <!-- Clear local items and template -->
+                <xf:delete ref="selection-settings"/>
 
                 <xf:var name="control-effective-id"     value="event('control-effective-id')"/>
                 <xf:var name="control-name"             value="frf:controlNameFromId($control-effective-id)"/>
+                <xf:var name="control-elem"             value="(event('control-element'), fbf:findControlByNameOrEmpty($control-name))[1]"/>
 
                 <xf:setvalue ref="control-effective-id" value="$control-effective-id"/>
                 <xf:setvalue ref="control-name"         value="$control-name"/>
-                <xf:setvalue ref="control-type"         value="event('control-element')/local-name()"/>
+                <xf:setvalue ref="control-type"         value="$control-elem/local-name()"/>
                 <xf:setvalue ref="control-value"        value="fbf:findControlBoundNodeByEffectiveId($control-effective-id)"/>
-                <xf:setvalue ref="appearance"           value="event('control-element')/@appearance"/>
+                <xf:setvalue ref="appearance"           value="$control-elem/@appearance"/>
                 <xf:setvalue ref="html"                 value="fbf:isItemsetHTMLMediatype($control-name)"/>
-                <xf:setvalue ref="filter"               value="event('control-element')/xf:itemset[1]/fr:filter/fr:expr"/>
-                <xf:setvalue ref="itemsetid-mode"       value="event('control-element')/@fr:itemsetid-mode"/>
+                <xf:setvalue ref="filter"               value="$control-elem/xf:itemset[1]/fr:filter/fr:expr"/>
+                <xf:setvalue ref="itemsetid-mode"       value="$control-elem/@fr:itemsetid-mode"/>
+                <xf:delete   ref="namespace::node()"/>
+                <xf:insert   context="."                origin="fbf:findBindByNameOrEmpty($control-name)/namespace::node()"/>
+                <xf:insert   context="."                origin="fbf:readSelectionSettingsAsXML($control-name)"/>
                 <xxf:show dialog="dialog"/>
             </xbl:handler>
 
-            <!-- Q: Why a separate handler? -->
             <xbl:handler event="xxforms-dialog-open" observer="dialog">
 
-                <!-- Get current language and items in the all languages -->
-                <xf:setvalue ref="$i/lang"            value="fbf:currentLang()"/>
-                <xf:insert   context="$i/items"       origin="fbf:getControlItemsGroupedByValue($i/control-name)"/>
+                <!-- Get current language and items (or template items when currently non-static) in all languages -->
+                <xf:setvalue ref="$i/lang"         value="fbf:currentLang()"/>
+                <xf:insert   context="$i/items"    origin="fbf:getOrTemplateControlItemsGroupedByValue($i/control-name)"/>
 
                 <!-- Create empty template with all placeholders (always a regular choice, never a group) -->
-                <xf:insert   context="$i/template"    origin="$i/items/item[1]"/>
+                <xf:insert   context="$i/template" origin="$i/items/item[1]"/>
                 <xf:delete   ref="$i/template/item/@group"/>
                 <xf:setvalue iterate="$i/template/item/*" ref="."/>
 
@@ -63,8 +67,13 @@
                     <xf:property name="tab-index" value="0"/>
                 </xf:dispatch>
 
-                <!-- Set focus on input rather than button -->
-                <xf:setfocus control="fb-itemset-label-input"/>
+                <!-- Set focus on first label input for static choices, or Choices Source dropdown otherwise -->
+                <xf:setfocus
+                    if="not($i/selection-settings/@enabled = 'true') or $i/selection-settings/choices-source = 'static'"
+                    control="fb-itemset-label-input"/>
+                <xf:setfocus
+                    if="$i/selection-settings/@enabled = 'true' and $i/selection-settings/choices-source != 'static'"
+                    control="fb-itemset-choices-source"/>
             </xbl:handler>
 
             <!-- Close dialog upon click on save/cancel -->
@@ -177,40 +186,55 @@
                 <xf:action type="xpath">
                     fbf:saveControlToUndoStack($i/control-name, $i/control-name)
                 </xf:action>
-                <!-- Set current value before `fbf:setControlItems()`, as the latter will normalize all repeated values
-                     based on the itemset. -->
-                <xf:setvalue
-                    ref="fbf:findControlBoundNodeByEffectiveId($i/control-effective-id)"
-                    value="$i/control-value"/>
-                <xf:action type="xpath">
-                    fbf:setControlItems($i/control-name, $i/items),
-                    fbf:setItemsetHTMLMediatype($i/control-name, $i/html)
+
+                <xf:var name="is-rationalized" value="$i/selection-settings/@enabled = 'true'"/>
+                <xf:var name="is-static"       value="not($is-rationalized) or $i/selection-settings/choices-source = 'static'"/>
+
+                <xf:action if="$is-rationalized" type="xpath">
+                    fbf:writeChoicesSettings($i/control-name, $i/selection-settings)
                 </xf:action>
-                <xf:var name="control" value="fbf:findControlByNameOrEmpty($i/control-name)"/>
-                <xf:delete
-                    ref="$control/xf:itemset[1]/fr:filter"/>
-                <xf:action if="xxf:non-blank($i/filter)">
-                    <xf:insert
-                        context="$control/xf:itemset[1]"
-                        origin="
-                            xf:element(
-                                'fr:filter',
+
+                <xf:action if="$is-static">
+                    <!-- Set current value before `fbf:setControlItems()`, as the latter will normalize all repeated values
+                         based on the itemset. -->
+                    <xf:setvalue
+                        ref="fbf:findControlBoundNodeByEffectiveId($i/control-effective-id)"
+                        value="$i/control-value"/>
+                    <xf:action type="xpath">
+                        fbf:setControlItems($i/control-name, $i/items),
+                        fbf:setItemsetHTMLMediatype($i/control-name, $i/html)
+                    </xf:action>
+                    <xf:var name="control" value="fbf:findControlByNameOrEmpty($i/control-name)"/>
+                    <xf:delete
+                        ref="$control/xf:itemset[1]/fr:filter"/>
+                    <xf:action if="xxf:non-blank($i/filter)">
+                        <xf:insert
+                            context="$control/xf:itemset[1]"
+                            origin="
                                 xf:element(
-                                    'fr:expr',
-                                    string($i/filter)
-                                )
+                                    'fr:filter',
+                                    xf:element(
+                                        'fr:expr',
+                                        string($i/filter)
+                                    )
+                                )"/>
+                    </xf:action>
+                    <xf:delete
+                        ref="$control/@fr:itemsetid-mode"/>
+                    <xf:insert
+                        if="xxf:non-blank($i/itemsetid-mode)"
+                        context="$control"
+                        origin="
+                            xf:attribute(
+                                'fr:itemsetid-mode',
+                                $i/itemsetid-mode/string()
                             )"/>
                 </xf:action>
-                <xf:delete
-                    ref="$control/@fr:itemsetid-mode"/>
-                <xf:insert
-                    if="xxf:non-blank($i/itemsetid-mode)"
-                    context="$control"
-                    origin="
-                        xf:attribute(
-                            'fr:itemsetid-mode',
-                            $i/itemsetid-mode/string()
-                        )"/>
+
+                <xf:action if="not($is-static)">
+                    <xf:var name="control" value="fbf:findControlByNameOrEmpty($i/control-name)"/>
+                    <xf:delete ref="$control/@fr:itemsetid-mode"/>
+                </xf:action>
             </xbl:handler>
 
             <!-- Add line when users press enter -->
@@ -224,7 +248,7 @@
                     <instance>
                         <control-effective-id/>
                         <control-name/>     <!-- So we can find back the control when saving if users change the name -->
-                        <control-type/>     <!-- Either 'select' or 'select1' -->
+                        <control-type/>     <!-- Control local-name -->
                         <control-value/>    <!-- Default value of control -->
                         <appearance/>
                         <html/>             <!-- Whether labels can contain HTML markup -->
@@ -237,10 +261,14 @@
                         </triggers>
                         <filter/>
                         <itemsetid-mode/>
+                        <selection-settings enabled="false"/>
                     </instance>
                 </xf:instance>
 
-                <xf:var name="i" value="instance('i')"/>
+                <xf:var name="i"                   value="instance('i')"/>
+                <xf:var name="is-rationalized"     value="$i/selection-settings/@enabled = 'true'"/>
+                <xf:var name="is-static-choices"   value="not($is-rationalized) or $i/selection-settings/choices-source = 'static'"/>
+                <xf:var name="is-single-selection" value="if ($is-rationalized) then $i/selection-settings/cardinality = 'single' else frf:isSingleSelectionControl($i/control-type)"/>
 
                 <xf:bind
                     ref="$i//*"
@@ -248,35 +276,102 @@
 
                 <xf:bind ref="control-type" name="control-type"/>
                 <xf:bind ref="html" type="xs:boolean"/>
-                <xf:bind ref="items/item">                                                                                      <!-- Constraints on items' value and label -->
-                    <xf:bind ref="label, value" xxf:whitespace="trim" readonly="false()"/>                                      <!-- Additional spaces are most likely there by error -->
+                <xf:bind ref="items/item">                                                                                      <!-- Constraints on items' value and label when using Static List -->
+                    <xf:bind ref="label, value" xxf:whitespace="trim" readonly="fr:is-readonly-mode()"/>
                     <xf:bind
                         ref="label[../@group = 'true']"
                         constraint="
-                            not(every $l in ../label satisfies $l = '') and
-                            (for $l in string(@lang) return
-                                . = '' or
-                                not(($i/items/item[@group = 'true']/label[@lang = $l] except .) = .))"/>
+                            not($is-static-choices) or (
+                                not(every $l in ../label satisfies $l = '') and
+                                (for $l in string(@lang) return
+                                    . = '' or
+                                    not(($i/items/item[@group = 'true']/label[@lang = $l] except .) = .))
+                            )"/>
                     <xf:bind
                         ref="label[not(../@group = 'true')]"
                         constraint="
-                            for $l in string(@lang) return
-                                . = '' or
-                                not(($i/items/item[not(@group = 'true')]/label[@lang = $l] except .) = .)"/>                   <!-- No duplicate label are allowed -->
+                            not($is-static-choices) or (
+                                for $l in string(@lang) return
+                                    . = '' or
+                                    not(($i/items/item[not(@group = 'true')]/label[@lang = $l] except .) = .)
+                            )"/>
                     <xf:bind ref="value[not(../@group = 'true')]">
-                        <xf:bind ref="." constraint=". != ''"/>                                                                 <!-- Empty values are not allowed -->
-                        <xf:bind ref="." constraint="not(($i/items/item[not(@group = 'true')]/value except .) = .)"/>           <!-- No duplicate values are allowed -->
-                        <xf:bind ref="." constraint="frf:isSingleSelectionControl($control-type) or not(contains(., ' '))"/>    <!-- No spaces in values are allowed for xf:select -->
+                        <xf:bind ref="." constraint="not($is-static-choices) or . != ''"/>
+                        <xf:bind ref="." constraint="not($is-static-choices) or not(($i/items/item[not(@group = 'true')]/value except .) = .)"/>
+                        <xf:bind ref="." constraint="not($is-static-choices) or $is-single-selection or not(contains(., ' '))"/>
                     </xf:bind>
                 </xf:bind>
                 <xf:bind ref="triggers/disabled" readonly="true()"/>
                 <xf:bind
                     ref="filter"
+                    relevant="$is-static-choices"
                     type="xxf:XPath2"
                     xxf:whitespace="trim"
                     required="false()"
                     constraint="not(fbf:hasUnresolvedVariableReferences(., false(), $i/control-name, $i/control-name))"
                 />
+
+                <!-- Validations for non-static Choices Sources -->
+                <xf:bind ref="selection-settings[@enabled = 'true']">
+                    <xf:bind
+                        ref="suggest-existing | service-performs-search | service-supports-paging | auto-select-unique-choice | store-label"
+                        type="xs:boolean"/>
+                    <xf:bind
+                        ref="service-resource"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'service'"/>
+                    <xf:bind
+                        ref="service-items | service-label | service-value"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'service'"/>
+                    <xf:bind
+                        ref="service-hint"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"/>
+                    <xf:bind
+                        ref="service-supports-paging"
+                        readonly="fr:is-readonly-mode() or string(../service-performs-search) = 'false'"/>
+                    <xf:bind
+                        ref="service-is-last-page"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        readonly="fr:is-readonly-mode() or string(../service-supports-paging) = 'false'"
+                        required="../choices-source = 'service' and ../cardinality = 'single' and string(../service-performs-search) = 'true' and string(../service-supports-paging) = 'true'"/>
+                    <xf:bind
+                        ref="auto-select-unique-choice"
+                        readonly="fr:is-readonly-mode() or string(../service-performs-search) = 'true' or ../open-selection != 'false()'"/>
+                    <xf:bind
+                        ref="store-label"
+                        readonly="fr:is-readonly-mode() or string(../service-performs-search) = 'true'"/>
+                    <xf:bind
+                        ref="dataset-name"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'dataset'"
+                        constraint="../choices-source != 'dataset' or xxf:is-blank() or . castable as xs:NCName"/>
+                    <xf:bind
+                        ref="dataset-items | dataset-label | dataset-value"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'dataset'"/>
+                    <xf:bind
+                        ref="dataset-hint"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"/>
+                    <xf:bind
+                        ref="repeat-name | repeat-label-control"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'repeat'"/>
+                    <xf:bind
+                        ref="xpath-items | xpath-label | xpath-value"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'xpath'"/>
+                    <xf:bind
+                        ref="xpath-hint"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"/>
+                </xf:bind>
 
             </xf:model>
         </xbl:implementation>
@@ -288,184 +383,497 @@
             <xxf:dialog id="dialog" class="fb-dialog-itemsets" appearance="full" model="model" level="modal">
                 <xf:label ref="$resources/dialog-itemsets/label"/>
                 <xh:div class="fb-dialog-body">
+                    <xf:var name="s"               value="$i/selection-settings"/>
+                    <xf:var name="is-rationalized" value="$s/@enabled = 'true'"/>
+                    <xf:var name="is-static"       value="not($is-rationalized) or $s/choices-source = 'static'"/>
+                    <xf:var name="is-multiple"     value="$s/cardinality = 'multiple'"/>
+                    <xf:var name="is-search-dd"    value="$s/appearance = 'dropdown' and $s/dropdown-style = 'search'"/>
+
                     <fr:tabbable id="fb-tabbable">
                         <fr:tab id="choices-tab" class="fb-itemset-choices-tab">
                             <fr:label ref="$resources/dialog-itemsets/tab-choices/label"/>
 
-                            <xh:div class="fb-itemset-header">
-                                <xh:div class="fb-itemset-header-start">
-                                    <fr:language-choice ref="$i/lang" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
+                            <!-- Choices Source selector (shown for all rationalized selection controls) -->
+                            <xf:group ref="$s[$is-rationalized]" class="fb-itemset-source-bar">
+                                <xf:select1 ref="choices-source" appearance="minimal" id="fb-itemset-choices-source">
+                                    <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.label', '|fr-form-resources|')"/>
+                                    <xf:item>
+                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.static', '|fr-form-resources|')"/>
+                                        <xf:value>static</xf:value>
+                                    </xf:item>
+                                    <xf:item>
+                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.service', '|fr-form-resources|')"/>
+                                        <xf:value>service</xf:value>
+                                    </xf:item>
+                                    <xf:item>
+                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.dataset', '|fr-form-resources|')"/>
+                                        <xf:value>dataset</xf:value>
+                                    </xf:item>
+                                    <xf:item>
+                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|')"/>
+                                        <xf:value>repeat</xf:value>
+                                    </xf:item>
+                                    <xf:item>
+                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.xpath', '|fr-form-resources|')"/>
+                                        <xf:value>xpath</xf:value>
+                                    </xf:item>
+                                    <xf:action event="xforms-value-changed" if=". = 'repeat'">
+                                        <xf:var name="avail-repeats" value="fbf:findAllRepeatsAsXML($i/lang)/repeat"/>
+                                        <xf:setvalue
+                                            if="exists($avail-repeats) and (xxf:is-blank($s/repeat-name) or not($s/repeat-name = $avail-repeats/@name))"
+                                            ref="$s/repeat-name"
+                                            value="$avail-repeats[1]/@name"/>
+                                        <xf:var name="avail-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
+                                        <xf:setvalue
+                                            if="exists($avail-controls) and (xxf:is-blank($s/repeat-label-control) or not($s/repeat-label-control = $avail-controls/@name))"
+                                            ref="$s/repeat-label-control"
+                                            value="$avail-controls[1]/@name"/>
+                                    </xf:action>
+                                </xf:select1>
+                            </xf:group>
 
-                                    <!-- Only allow HTML for full appearance -->
-                                    <fr:checkbox-input ref="$i/html[../appearance = 'full']" class="fb-html-checkbox fb-hide-alert">
-                                        <xf:label ref="$resources/messages/lhha-checkbox"/>
-                                    </fr:checkbox-input>
-                                </xh:div>
+                            <!-- A. Static List Editor -->
+                            <xf:group ref=".[$is-static]" class="fb-itemset-static-panel">
+                                <xh:div class="fb-itemset-header">
+                                    <xh:div class="fb-itemset-header-start">
+                                        <fr:language-choice ref="$i/lang" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
 
-                                <xh:div class="fb-itemset-header-actions">
-                                    <xf:trigger
-                                        id="add-group-trigger"
-                                        appearance="minimal"
-                                        class="fb-itemset-add-group"
-                                        ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                                        <xf:label><xh:i class="fa fa-fw fa-folder-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/add-group/label"/></xf:label>
-                                    </xf:trigger>
+                                        <!-- Only allow HTML for full appearance -->
+                                        <fr:checkbox-input ref="$i/html[../appearance = 'full' or ($is-rationalized and $s/appearance = 'full')]" class="fb-html-checkbox fb-hide-alert">
+                                            <xf:label ref="$resources/messages/lhha-checkbox"/>
+                                        </fr:checkbox-input>
+                                    </xh:div>
 
-                                    <xh:div class="dropdown fb-itemset-more-menu">
-                                        <xh:button
-                                            type="button"
-                                            class="btn btn-link fb-itemset-more-button"
-                                            data-orbeon-bs-toggle="dropdown"
-                                            data-orbeon-bs-auto-close="outside"
-                                            aria-expanded="false">
-                                            <xf:output value="$resources/dialog-itemsets/edit-menu/label"/>
-                                            <xh:i class="fa fa-caret-down" aria-hidden="true"/>
-                                        </xh:button>
-                                        <xh:ul class="dropdown-menu dropdown-menu-end" role="menu">
-                                            <xh:li role="presentation" class="{'disabled'[empty($i/items/item)]}">
-                                                <xf:trigger
-                                                    id="clipboard-copy-trigger"
-                                                    appearance="minimal"
-                                                    role="menuitem"
-                                                    ref="$i/triggers/(if (empty($i/items/item)) then disabled else enabled)">
-                                                    <xf:label><xh:i class="fa fa-fw fa-copy" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/copy/label"/></xf:label>
-                                                    <xf:help ref="xxf:r('dialog-itemsets.copy.help', '|fr-form-resources|')" mediatype="text/html"/>
-                                                </xf:trigger>
-                                            </xh:li>
-                                            <xh:li role="presentation" class="{'disabled'[fr:is-readonly-mode()]}">
-                                                <xf:trigger
-                                                    id="clipboard-paste-trigger"
-                                                    appearance="minimal"
-                                                    role="menuitem"
-                                                    ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                                                    <xf:label><xh:i class="fa fa-fw fa-paste" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/paste/label"/></xf:label>
-                                                    <xf:help ref="xxf:r('dialog-itemsets.paste.help', '|fr-form-resources|')" mediatype="text/html"/>
-                                                </xf:trigger>
-                                            </xh:li>
-                                            <xh:li role="presentation" class="{'disabled'[fr:is-readonly-mode() or xxf:is-blank($i/control-value)]}">
-                                                <xf:trigger
-                                                    id="clear-value-trigger"
-                                                    appearance="minimal"
-                                                    role="menuitem"
-                                                    ref="$i/triggers/(if (fr:is-readonly-mode() or xxf:is-blank($i/control-value)) then disabled else enabled)">
-                                                    <xf:label><xh:i class="fa fa-fw fa-times-circle-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/clear-default/label"/></xf:label>
-                                                </xf:trigger>
-                                            </xh:li>
-                                            <xh:li role="presentation" class="dropdown-divider"/>
-                                            <xh:li role="presentation" class="fb-itemset-remove-all-item {'disabled'[fr:is-readonly-mode() or empty($i/items/item)]}">
-                                                <xf:trigger
-                                                    id="remove-all-trigger"
-                                                    appearance="minimal"
-                                                    role="menuitem"
-                                                    class="fb-itemset-remove-all"
-                                                    ref="$i/triggers/(if (fr:is-readonly-mode() or empty($i/items/item)) then disabled else enabled)">
-                                                    <xf:label><xh:i class="fa fa-fw fa-trash-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/remove-all/label"/></xf:label>
-                                                </xf:trigger>
-                                            </xh:li>
-                                        </xh:ul>
+                                    <xh:div class="fb-itemset-header-actions">
+                                        <xf:trigger
+                                            id="add-group-trigger"
+                                            appearance="minimal"
+                                            class="fb-itemset-add-group"
+                                            ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
+                                            <xf:label><xh:i class="fa fa-fw fa-folder-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/add-group/label"/></xf:label>
+                                        </xf:trigger>
+
+                                        <xh:div class="dropdown fb-itemset-more-menu">
+                                            <xh:button
+                                                type="button"
+                                                class="btn btn-link fb-itemset-more-button"
+                                                data-orbeon-bs-toggle="dropdown"
+                                                data-orbeon-bs-auto-close="outside"
+                                                aria-expanded="false">
+                                                <xf:output value="$resources/dialog-itemsets/edit-menu/label"/>
+                                                <xh:i class="fa fa-caret-down" aria-hidden="true"/>
+                                            </xh:button>
+                                            <xh:ul class="dropdown-menu dropdown-menu-end" role="menu">
+                                                <xh:li role="presentation" class="{'disabled'[empty($i/items/item)]}">
+                                                    <xf:trigger
+                                                        id="clipboard-copy-trigger"
+                                                        appearance="minimal"
+                                                        role="menuitem"
+                                                        ref="$i/triggers/(if (empty($i/items/item)) then disabled else enabled)">
+                                                        <xf:label><xh:i class="fa fa-fw fa-copy" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/copy/label"/></xf:label>
+                                                        <xf:help ref="xxf:r('dialog-itemsets.copy.help', '|fr-form-resources|')" mediatype="text/html"/>
+                                                    </xf:trigger>
+                                                </xh:li>
+                                                <xh:li role="presentation" class="{'disabled'[fr:is-readonly-mode()]}">
+                                                    <xf:trigger
+                                                        id="clipboard-paste-trigger"
+                                                        appearance="minimal"
+                                                        role="menuitem"
+                                                        ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
+                                                        <xf:label><xh:i class="fa fa-fw fa-paste" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/paste/label"/></xf:label>
+                                                        <xf:help ref="xxf:r('dialog-itemsets.paste.help', '|fr-form-resources|')" mediatype="text/html"/>
+                                                    </xf:trigger>
+                                                </xh:li>
+                                                <xh:li role="presentation" class="{'disabled'[fr:is-readonly-mode() or xxf:is-blank($i/control-value)]}">
+                                                    <xf:trigger
+                                                        id="clear-value-trigger"
+                                                        appearance="minimal"
+                                                        role="menuitem"
+                                                        ref="$i/triggers/(if (fr:is-readonly-mode() or xxf:is-blank($i/control-value)) then disabled else enabled)">
+                                                        <xf:label><xh:i class="fa fa-fw fa-times-circle-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/clear-default/label"/></xf:label>
+                                                    </xf:trigger>
+                                                </xh:li>
+                                                <xh:li role="presentation" class="dropdown-divider"/>
+                                                <xh:li role="presentation" class="fb-itemset-remove-all-item {'disabled'[fr:is-readonly-mode() or empty($i/items/item)]}">
+                                                    <xf:trigger
+                                                        id="remove-all-trigger"
+                                                        appearance="minimal"
+                                                        role="menuitem"
+                                                        class="fb-itemset-remove-all"
+                                                        ref="$i/triggers/(if (fr:is-readonly-mode() or empty($i/items/item)) then disabled else enabled)">
+                                                        <xf:label><xh:i class="fa fa-fw fa-trash-o" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/remove-all/label"/></xf:label>
+                                                    </xf:trigger>
+                                                </xh:li>
+                                            </xh:ul>
+                                        </xh:div>
                                     </xh:div>
                                 </xh:div>
-                            </xh:div>
 
-                            <xh:div class="fb-itemset-grid-scroll">
-                                <fr:grid
-                                    id="fb-itemset-repeat"
-                                    repeat="content"
-                                    ref="$i/items"
-                                    iteration-name="item"
-                                    template="$i/template/item"
-                                    class="fb-hide-alert">
-                                    <xh:tr>
-                                        <xh:td class="fb-itemset-label-cell">
-                                            <xf:var name="current-item" value="."/>
-                                            <xh:span
-                                                class="fb-itemset-row-state xforms-hidden"
-                                                hidden="hidden"
-                                                data-is-group="{$current-item/@group = 'true'}"
-                                                data-in-group="{not($current-item/@group = 'true') and exists($current-item/preceding-sibling::item[@group = 'true'])}"/>
-                                            <xf:input ref="label[@lang = $i/lang]" id="fb-itemset-label-input" class="fb-itemset-label-input">
-                                                <xf:label ref="$resources/dialog-itemsets/label-header/label"/>
-                                                <xf:hint appearance="minimal" value="if (../@group = 'true') then $resources/dialog-itemsets/group-toggle/label else ''"/>
-                                            </xf:input>
-                                            <xf:trigger
-                                                appearance="minimal"
-                                                class="fb-itemset-group-toggle"
-                                                ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
-                                                <xf:label>
-                                                    <xh:i
-                                                        class="fa fa-fw fa-folder-o"
-                                                        title="{$resources/dialog-itemsets/group-toggle/label}"/>
-                                                </xf:label>
-                                                <xf:action event="DOMActivate">
-                                                    <xf:var name="was-group" value="$current-item/@group = 'true'"/>
-                                                    <xf:action if="$was-group">
-                                                        <xf:delete ref="$current-item/@group"/>
-                                                        <xf:action if="xxf:is-blank($current-item/value) and xxf:non-blank($current-item/label[@lang = $i/lang])">
-                                                            <xf:setvalue
-                                                                ref="$current-item/value"
-                                                                value="lower-case(replace(xxf:trim($current-item/label[@lang = $i/lang]), '\s+', '-'))"/>
+                                <xh:div class="fb-itemset-grid-scroll">
+                                    <fr:grid
+                                        id="fb-itemset-repeat"
+                                        repeat="content"
+                                        ref="$i/items"
+                                        iteration-name="item"
+                                        template="$i/template/item"
+                                        class="fb-hide-alert">
+                                        <xh:tr>
+                                            <xh:td class="fb-itemset-label-cell">
+                                                <xf:var name="current-item" value="."/>
+                                                <xh:span
+                                                    class="fb-itemset-row-state xforms-hidden"
+                                                    hidden="hidden"
+                                                    data-is-group="{$current-item/@group = 'true'}"
+                                                    data-in-group="{not($current-item/@group = 'true') and exists($current-item/preceding-sibling::item[@group = 'true'])}"/>
+                                                <xf:input ref="label[@lang = $i/lang]" id="fb-itemset-label-input" class="fb-itemset-label-input">
+                                                    <xf:label ref="$resources/dialog-itemsets/label-header/label"/>
+                                                    <xf:hint appearance="minimal" value="if (../@group = 'true') then $resources/dialog-itemsets/group-toggle/label else ''"/>
+                                                </xf:input>
+                                                <xf:trigger
+                                                    appearance="minimal"
+                                                    class="fb-itemset-group-toggle"
+                                                    ref="$i/triggers/(if (fr:is-readonly-mode()) then disabled else enabled)">
+                                                    <xf:label>
+                                                        <xh:i
+                                                            class="fa fa-fw fa-folder-o"
+                                                            title="{$resources/dialog-itemsets/group-toggle/label}"/>
+                                                    </xf:label>
+                                                    <xf:action event="DOMActivate">
+                                                        <xf:var name="was-group" value="$current-item/@group = 'true'"/>
+                                                        <xf:action if="$was-group">
+                                                            <xf:delete ref="$current-item/@group"/>
+                                                            <xf:action if="xxf:is-blank($current-item/value) and xxf:non-blank($current-item/label[@lang = $i/lang])">
+                                                                <xf:setvalue
+                                                                    ref="$current-item/value"
+                                                                    value="lower-case(replace(xxf:trim($current-item/label[@lang = $i/lang]), '\s+', '-'))"/>
+                                                            </xf:action>
+                                                        </xf:action>
+                                                        <xf:action if="not($was-group)">
+                                                            <xf:var name="old-val" value="string($current-item/value)"/>
+                                                            <xf:insert context="$current-item" origin="xf:attribute('group', 'true')"/>
+                                                            <xf:action if="xxf:non-blank($old-val)">
+                                                                <xf:setvalue
+                                                                    if="not($is-multiple) and (not($is-rationalized) and frf:isSingleSelectionControl($i/control-type) or $is-rationalized) and $i/control-value = $old-val"
+                                                                    ref="$i/control-value"/>
+                                                                <xf:setvalue
+                                                                    if="$is-multiple or (not($is-rationalized) and not(frf:isSingleSelectionControl($i/control-type)))"
+                                                                    ref="$i/control-value"
+                                                                    value="string-join(xxf:split($i/control-value)[. != $old-val], ' ')"/>
+                                                            </xf:action>
                                                         </xf:action>
                                                     </xf:action>
-                                                    <xf:action if="not($was-group)">
-                                                        <xf:var name="old-val" value="string($current-item/value)"/>
-                                                        <xf:insert context="$current-item" origin="xf:attribute('group', 'true')"/>
-                                                        <xf:action if="xxf:non-blank($old-val)">
-                                                            <xf:setvalue
-                                                                if="frf:isSingleSelectionControl($i/control-type) and $i/control-value = $old-val"
-                                                                ref="$i/control-value"/>
-                                                            <xf:setvalue
-                                                                if="not(frf:isSingleSelectionControl($i/control-type))"
-                                                                ref="$i/control-value"
-                                                                value="string-join(xxf:split($i/control-value)[. != $old-val], ' ')"/>
-                                                        </xf:action>
-                                                    </xf:action>
-                                                </xf:action>
-                                            </xf:trigger>
-                                        </xh:td>
-                                        <xh:td>
-                                            <xf:input ref="value[not(../@group = 'true')]" id="fb-itemset-value-input" class="fb-itemset-value-input">
-                                                <xf:label ref="$resources/dialog-itemsets/value-header/label"/>
-                                            </xf:input>
-                                        </xh:td>
-                                        <xh:td class="fb-itemset-hint-cell {if (not(exists($i/items/item/hint))) then 'xforms-hidden' else ()}">
-                                            <xf:input ref="hint[@lang = $i/lang and not(../@group = 'true')]" id="fb-itemset-hint-input" class="fb-itemset-hint-input">
-                                                <xf:label ref="$resources/dialog-itemsets/hint-header/label"/>
-                                            </xf:input>
-                                        </xh:td>
-                                        <xh:td class="fb-itemset-selected">
-                                            <xf:var name="item" value="."/>
-                                            <xf:group id="fb-itemset-selected-group">
-                                                <xf:label ref="$resources/dialog-itemsets/default-header/label"/>
-                                                <xf:group ref=".[not(@group = 'true')]">
-                                                    <xf:switch caseref="frf:isSingleSelectionControl($i/control-type)">
-                                                        <xf:case value="false()">
-                                                            <xf:select ref="$i/control-value"
-                                                                       appearance="full">
-                                                                <xf:item>
-                                                                    <xf:label ref="''"/>
-                                                                    <xf:value ref="$item/value"/>
-                                                                </xf:item>
-                                                            </xf:select>
-                                                        </xf:case>
-                                                        <xf:case value="true()">
-                                                            <xf:select1 ref="$i/control-value"
-                                                                        appearance="full">
-                                                                <xf:item>
-                                                                    <xf:label ref="''"/>
-                                                                    <xf:value ref="$item/value"/>
-                                                                </xf:item>
-                                                            </xf:select1>
-                                                        </xf:case>
-                                                    </xf:switch>
+                                                </xf:trigger>
+                                            </xh:td>
+                                            <xh:td>
+                                                <xf:input ref="value[not(../@group = 'true')]" id="fb-itemset-value-input" class="fb-itemset-value-input">
+                                                    <xf:label ref="$resources/dialog-itemsets/value-header/label"/>
+                                                </xf:input>
+                                            </xh:td>
+                                            <xh:td class="fb-itemset-hint-cell {if (not(exists($i/items/item/hint))) then 'xforms-hidden' else ()}">
+                                                <xf:input ref="hint[@lang = $i/lang and not(../@group = 'true')]" id="fb-itemset-hint-input" class="fb-itemset-hint-input">
+                                                    <xf:label ref="$resources/dialog-itemsets/hint-header/label"/>
+                                                </xf:input>
+                                            </xh:td>
+                                            <xh:td class="fb-itemset-selected">
+                                                <xf:var name="item" value="."/>
+                                                <xf:group id="fb-itemset-selected-group">
+                                                    <xf:label ref="$resources/dialog-itemsets/default-header/label"/>
+                                                    <xf:group ref=".[not(@group = 'true')]">
+                                                        <xf:switch caseref="if ($is-rationalized) then not($is-multiple) else frf:isSingleSelectionControl($i/control-type)">
+                                                            <xf:case value="false()">
+                                                                <xf:select ref="$i/control-value"
+                                                                           appearance="full">
+                                                                    <xf:item>
+                                                                        <xf:label ref="''"/>
+                                                                        <xf:value ref="$item/value"/>
+                                                                    </xf:item>
+                                                                </xf:select>
+                                                            </xf:case>
+                                                            <xf:case value="true()">
+                                                                <xf:select1 ref="$i/control-value"
+                                                                            appearance="full">
+                                                                    <xf:item>
+                                                                        <xf:label ref="''"/>
+                                                                        <xf:value ref="$item/value"/>
+                                                                    </xf:item>
+                                                                </xf:select1>
+                                                            </xf:case>
+                                                        </xf:switch>
+                                                    </xf:group>
                                                 </xf:group>
-                                            </xf:group>
-                                        </xh:td>
-                                    </xh:tr>
+                                            </xh:td>
+                                        </xh:tr>
+                                    </fr:grid>
+                                </xh:div>
+
+                                <xf:group ref="$s[$is-rationalized and $is-search-dd]" class="fb-itemset-suggest-existing">
+                                    <fr:checkbox-input ref="suggest-existing" id="fb-sel-suggest-existing">
+                                        <xf:label ref="xxf:r('dialog-control-settings.selection-settings.suggest-existing', '|fr-form-resources|')"/>
+                                    </fr:checkbox-input>
+                                </xf:group>
+                            </xf:group>
+
+                            <!-- B. HTTP Service Settings -->
+                            <xf:group ref="$s[$is-rationalized and choices-source = 'service']" class="fb-itemset-source-panel">
+                                <xf:group ref=".[appearance != 'dropdown']" class="alert alert-info fb-itemset-service-notice">
+                                    <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
+                                    <xf:output value="$resources/dialog-itemsets/service-switches-to-dropdown"/>
+                                </xf:group>
+
+                                <fr:grid markup="css-grid">
+                                    <fr:c x="1" y="1" w="12">
+                                        <xf:group>
+                                            <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
+                                            <xh:a
+                                                href="https://doc.orbeon.com/form-runner/component/static-dynamic-dropdown"
+                                                target="_blank"><xf:output value="xxf:r('xbl-control-settings.learn-settings-below', '|fr-form-resources|')"/></xh:a>
+                                        </xf:group>
+                                    </fr:c>
+                                    <fr:c x="1" y="2" w="12">
+                                        <xf:input
+                                            ref="service-resource"
+                                            appearance="xpath-completion"
+                                            avt="true"
+                                            xpath-completion-updates=""
+                                            id="fb-sel-service-resource">
+                                            <xf:label ref="xxf:r('dialog-http-services.resource.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-http-services.resource.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert ref="xxf:r('alerts.required',                     '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="3" w="6">
+                                        <xf:input ref="service-items" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-service-items">
+                                            <xf:label ref="xxf:r('dialog-actions.items.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.items.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="7" y="3" w="6">
+                                        <xf:input ref="service-label" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-service-label">
+                                            <xf:label ref="xxf:r('dialog-actions.item-label.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-label.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="4" w="6">
+                                        <xf:input ref="service-value" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-service-value">
+                                            <xf:label ref="xxf:r('dialog-actions.item-value.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-value.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="7" y="4" w="6">
+                                        <xf:input ref="service-hint" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-service-hint">
+                                            <xf:label ref="xxf:r('dialog-actions.item-hint.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-hint.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert ref="xxf:r('alerts.xpath',                   '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="5" w="6">
+                                        <fr:yesno-input ref="service-performs-search[not($is-multiple)]" id="fb-sel-performs-search">
+                                            <xf:label ref="xxf:r('dialog-http-services.service-performs-search.label', '|fr-form-resources|')"/>
+                                            <xf:action event="xforms-value-changed" if="string(.) = 'true'">
+                                                <xf:setvalue ref="$s/store-label">true</xf:setvalue>
+                                                <xf:setvalue ref="$s/auto-select-unique-choice">false</xf:setvalue>
+                                            </xf:action>
+                                            <xf:action event="xforms-value-changed" if="string(.) = 'false'">
+                                                <xf:setvalue ref="$s/service-supports-paging">false</xf:setvalue>
+                                            </xf:action>
+                                        </fr:yesno-input>
+                                    </fr:c>
+                                    <fr:c x="7" y="5" w="6">
+                                        <fr:yesno-input ref="service-supports-paging[not($is-multiple)]" id="fb-sel-supports-paging">
+                                            <xf:label ref="xxf:r('dialog-http-services.service-supports-paging.label', '|fr-form-resources|')"/>
+                                        </fr:yesno-input>
+                                    </fr:c>
+                                    <fr:c x="1" y="6" w="12">
+                                        <xf:input
+                                            ref="service-is-last-page[not($is-multiple) and string($s/service-performs-search) = 'true' and string($s/service-supports-paging) = 'true']"
+                                            appearance="xpath-completion"
+                                            xpath-completion-updates=""
+                                            id="fb-sel-is-last-page">
+                                            <xf:label ref="xxf:r('dialog-actions.is-last-page.label', '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="7" w="6">
+                                        <fr:yesno-input ref="auto-select-unique-choice" id="fb-sel-auto-select">
+                                            <xf:label ref="xxf:r('dialog-actions.auto-select-unique-choice.label', '|fr-form-resources|')"/>
+                                        </fr:yesno-input>
+                                    </fr:c>
+                                    <fr:c x="7" y="7" w="6">
+                                        <fr:yesno-input ref="store-label[not($is-multiple)]" id="fb-sel-store-label">
+                                            <xf:label ref="xxf:r('dialog-control-settings.store-label.label', '|fr-form-resources|')"/>
+                                        </fr:yesno-input>
+                                    </fr:c>
                                 </fr:grid>
-                            </xh:div>
+                            </xf:group>
+
+                            <!-- C. Dataset Settings -->
+                            <xf:group ref="$s[$is-rationalized and choices-source = 'dataset']" class="fb-itemset-source-panel">
+                                <xf:var name="datasets" value="fbf:findAllDatasetsAsXML()/dataset"/>
+                                <fr:grid markup="css-grid">
+                                    <fr:c x="1" y="1" w="12">
+                                        <xf:select1 ref="dataset-name" appearance="search" selection="open" id="fb-sel-dataset-name">
+                                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.dataset.name', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-control-settings.selection-settings.dataset.name-hint', '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('dialog-actions.alerts.invalid-ncname', '|fr-form-resources|')"/>
+                                            <xf:itemset ref="$datasets">
+                                                <xf:label ref="@name"/>
+                                                <xf:value ref="@name"/>
+                                            </xf:itemset>
+                                        </xf:select1>
+                                    </fr:c>
+                                    <fr:c x="1" y="2" w="6">
+                                        <xf:input ref="dataset-items" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-dataset-items">
+                                            <xf:label ref="xxf:r('dialog-actions.items.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.items.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="7" y="2" w="6">
+                                        <xf:input ref="dataset-label" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-dataset-label">
+                                            <xf:label ref="xxf:r('dialog-actions.item-label.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-label.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="3" w="6">
+                                        <xf:input ref="dataset-value" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-dataset-value">
+                                            <xf:label ref="xxf:r('dialog-actions.item-value.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-value.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="7" y="3" w="6">
+                                        <xf:input ref="dataset-hint" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-dataset-hint">
+                                            <xf:label ref="xxf:r('dialog-actions.item-hint.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-hint.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert ref="xxf:r('alerts.xpath',                   '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                </fr:grid>
+                            </xf:group>
+
+                            <!-- D. Repeated Grid / Section Settings -->
+                            <xf:group ref="$s[$is-rationalized and choices-source = 'repeat']" class="fb-itemset-source-panel">
+                                <xf:var name="repeats"         value="fbf:findAllRepeatsAsXML($i/lang)/repeat"/>
+                                <xf:var name="repeat-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
+                                <fr:grid markup="css-grid">
+                                    <fr:c x="1" y="1" w="12">
+                                        <xf:group ref=".[empty($repeats)]" class="alert alert-info fb-itemset-service-notice">
+                                            <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
+                                            <xf:output value="xxf:r('dialog-control-settings.selection-settings.repeat.no-repeats', '|fr-form-resources|')"/>
+                                        </xf:group>
+                                        <xf:select1 ref="repeat-name" appearance="minimal" id="fb-sel-repeat-name">
+                                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.name', '|fr-form-resources|')"/>
+                                            <xf:alert ref="xxf:r('alerts.required', '|fr-form-resources|')"/>
+                                            <xf:itemset ref=".[xxf:is-blank(.)]">
+                                                <xf:label/>
+                                                <xf:value/>
+                                            </xf:itemset>
+                                            <xf:itemset ref="$repeats">
+                                                <xf:label ref="@label"/>
+                                                <xf:value ref="@name"/>
+                                            </xf:itemset>
+                                            <xf:action event="xforms-value-changed">
+                                                <xf:var name="avail-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
+                                                <xf:setvalue
+                                                    if="exists($avail-controls) and (xxf:is-blank($s/repeat-label-control) or not($s/repeat-label-control = $avail-controls/@name))"
+                                                    ref="$s/repeat-label-control"
+                                                    value="$avail-controls[1]/@name"/>
+                                                <xf:setvalue
+                                                    if="xxf:non-blank($s/repeat-value-control) and not($s/repeat-value-control = $avail-controls/@name)"
+                                                    ref="$s/repeat-value-control"/>
+                                                <xf:setvalue
+                                                    if="xxf:non-blank($s/repeat-hint-control) and not($s/repeat-hint-control = $avail-controls/@name)"
+                                                    ref="$s/repeat-hint-control"/>
+                                            </xf:action>
+                                        </xf:select1>
+                                    </fr:c>
+                                    <fr:c x="1" y="2" w="6">
+                                        <xf:select1 ref="repeat-label-control" appearance="minimal" id="fb-sel-repeat-label-control">
+                                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.label-control', '|fr-form-resources|')"/>
+                                            <xf:alert ref="xxf:r('alerts.required', '|fr-form-resources|')"/>
+                                            <xf:itemset ref=".[xxf:is-blank(.)]">
+                                                <xf:label/>
+                                                <xf:value/>
+                                            </xf:itemset>
+                                            <xf:itemset ref="$repeat-controls">
+                                                <xf:label ref="@label"/>
+                                                <xf:value ref="@name"/>
+                                            </xf:itemset>
+                                        </xf:select1>
+                                    </fr:c>
+                                    <fr:c x="7" y="2" w="6">
+                                        <xf:select1 ref="repeat-value-control" appearance="minimal" id="fb-sel-repeat-value-control">
+                                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.value-control', '|fr-form-resources|')"/>
+                                            <xf:item>
+                                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.same-as-label', '|fr-form-resources|')"/>
+                                                <xf:value/>
+                                            </xf:item>
+                                            <xf:itemset ref="$repeat-controls">
+                                                <xf:label ref="@label"/>
+                                                <xf:value ref="@name"/>
+                                            </xf:itemset>
+                                        </xf:select1>
+                                    </fr:c>
+                                    <fr:c x="1" y="3" w="6">
+                                        <xf:select1 ref="repeat-hint-control" appearance="minimal" id="fb-sel-repeat-hint-control">
+                                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.hint-control', '|fr-form-resources|')"/>
+                                            <xf:item>
+                                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.none', '|fr-form-resources|')"/>
+                                                <xf:value/>
+                                            </xf:item>
+                                            <xf:itemset ref="$repeat-controls">
+                                                <xf:label ref="@label"/>
+                                                <xf:value ref="@name"/>
+                                            </xf:itemset>
+                                        </xf:select1>
+                                    </fr:c>
+                                </fr:grid>
+                            </xf:group>
+
+                            <!-- E. XPath Expression Settings -->
+                            <xf:group ref="$s[$is-rationalized and choices-source = 'xpath']" class="fb-itemset-source-panel">
+                                <fr:grid markup="css-grid">
+                                    <fr:c x="1" y="1" w="12">
+                                        <xf:input
+                                            ref="xpath-items"
+                                            appearance="xpath-completion"
+                                            xpath-completion-updates=""
+                                            id="fb-sel-xpath-items">
+                                            <xf:label ref="xxf:r('dialog-actions.items.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.items.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="2" w="6">
+                                        <xf:input ref="xpath-label" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-xpath-label">
+                                            <xf:label ref="xxf:r('dialog-actions.item-label.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-label.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="7" y="2" w="6">
+                                        <xf:input ref="xpath-value" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-xpath-value">
+                                            <xf:label ref="xxf:r('dialog-actions.item-value.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-value.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert value="if (xxf:is-blank()) then xxf:r('alerts.required', '|fr-form-resources|') else xxf:r('alerts.xpath', '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                    <fr:c x="1" y="3" w="6">
+                                        <xf:input ref="xpath-hint" appearance="xpath-completion" xpath-completion-updates="" id="fb-sel-xpath-hint">
+                                            <xf:label ref="xxf:r('dialog-actions.item-hint.label', '|fr-form-resources|')"/>
+                                            <xf:hint  ref="xxf:r('dialog-actions.item-hint.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert ref="xxf:r('alerts.xpath',                   '|fr-form-resources|')"/>
+                                        </xf:input>
+                                    </fr:c>
+                                </fr:grid>
+                            </xf:group>
                         </fr:tab>
 
-                        <fr:tab id="advanced-tab" class="fb-itemset-advanced-tab">
+                        <fr:tab id="advanced-tab" class="fb-itemset-advanced-tab" visible="$is-static">
                             <fr:label>
                                 <xf:output value="$resources/advanced/label"/>
                                 <xh:span

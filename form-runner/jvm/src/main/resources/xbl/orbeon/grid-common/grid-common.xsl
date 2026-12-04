@@ -154,7 +154,7 @@
         <xsl:variable
             use-when="function-available('fbf:hasEditor')"
             name="itemset-editor-class"
-            select="'fb-itemset'[$check-itemset and fbf:hasEditor($control, 'static-itemset')]"/>
+            select="'fb-itemset'[$check-itemset and fbf:hasEditor($control, 'choices')]"/>
 
         <xsl:variable
             use-when="not(function-available('fbf:hasEditor'))"

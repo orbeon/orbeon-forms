@@ -1130,6 +1130,8 @@
                 <none>لا شيء</none>
                 <no-repeats>لم يتم العثور على شبكات أو أقسام متكررة في هذا النموذج.</no-repeats>
             </repeat>
+            <edit-choices>تعديل الخيارات…</edit-choices>
+            <service-appearance-hint>تم تعيين المظهر إلى قائمة منسدلة لأن الخيارات تأتي من خدمة HTTP.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1511,6 +1513,7 @@
             <item id="1">دائمًا</item>
             <item id="2">أبدًا</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>خدمة HTTP مدعومة فقط مع مظهر القائمة المنسدلة. سيؤدي التطبيق إلى تحويل هذا العنصر إلى قائمة منسدلة.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>محرر خدمة HTTP</label>

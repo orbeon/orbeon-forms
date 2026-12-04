@@ -1148,6 +1148,8 @@
                 <none>None</none>
                 <no-repeats>No repeated grids or sections found in this form.</no-repeats>
             </repeat>
+            <edit-choices>Edit Choices…</edit-choices>
+            <service-appearance-hint>Appearance is set to Dropdown because choices come from an HTTP Service.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1529,6 +1531,7 @@
             <item id="1">Always</item>
             <item id="2">Never</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>HTTP Service is only supported with the Dropdown appearance. Applying will switch this control to a Dropdown.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP Service Editor</label>

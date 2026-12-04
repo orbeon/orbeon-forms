@@ -1110,6 +1110,8 @@
                 <none>Нет</none>
                 <no-repeats>В этой форме нет повторяющихся сеток или секций.</no-repeats>
             </repeat>
+            <edit-choices>Изменить варианты…</edit-choices>
+            <service-appearance-hint>Внешний вид установлен как Выпадающий список, так как варианты загружаются из HTTP-сервиса.</service-appearance-hint>
         </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
@@ -1491,6 +1493,7 @@
             <item id="1">Всегда</item>
             <item id="2">Никогда</item>
         </itemsetid-mode>
+        <service-switches-to-dropdown>HTTP-сервис поддерживается только для Выпадающего списка. Применение изменит этот элемент на Выпадающий список.</service-switches-to-dropdown>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Редактор HTTP-сервисов</label>

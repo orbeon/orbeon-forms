@@ -30,7 +30,12 @@ object Compat {
 
 object OrbeonSupport {
 
-  val MatchScalaJSFileNameFormatRE = """((.+)-(fastopt|opt))(?:\.min)?\.js""".r
+  final case class ScalaJsBundle(
+    moduleName   : String,
+    jsFile       : File,
+    sourceMapFile: Option[File]
+  )
+
   val MatchJarNameRE               = """(.+)\.jar""".r
   val MatchRawJarNameRE            = """([^_]+)(?:_.*)?\.jar""".r
 

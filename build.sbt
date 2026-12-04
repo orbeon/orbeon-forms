@@ -3,15 +3,12 @@ import org.orbeon.sbt.OrbeonSupport.*
 import org.orbeon.sbt.{OrbeonAssetsPlugin, OrbeonSupport, OrbeonWebappPlugin, WebJarPatcher}
 import org.scalajs.jsenv.Input
 import org.scalajs.jsenv.jsdomnodejs.JSDOMNodeJSEnv
-import org.scalajs.linker.interface.ESVersion
+import org.scalajs.linker.interface.{ESVersion, Report}
 import sbt.Keys.*
 import xsbti.{FileConverter, HashedVirtualFileRef}
 
 import scala.jdk.CollectionConverters.*
 import scala.util.Properties.isJavaAtLeast
-
-// TODO (sbt 2 follow-ups):
-// - Evaluate migrating `fastOptJS` / `fullOptJS` to `fastLinkJS` / `fullLinkJS`
 
 // For our GitHub packages
 resolvers += "GitHub Package Registry" at "https://maven.pkg.github.com/orbeon/_"
@@ -225,12 +222,13 @@ val FormRunnerResourcesPathInWar  = "apps/fr/resources"
 val XFormsResourcesPathInWar      = "ops/javascript"
 
 val copyJarToExplodedWar           = taskKey[Option[File]]("Copy JAR file to local WEB-INF/lib for development.")
-val fastOptJSToLocalResources      = taskKey[Unit]("Copy fast-optimized JavaScript files to local resources.")
-val fullOptJSToLocalResources      = taskKey[Unit]("Copy full-optimized JavaScript files to local resources.")
+val fastOptJSToLocalResources      = taskKey[Unit]("Copy fast-linked JavaScript files to local resources.")
+val fullOptJSToLocalResources      = taskKey[Unit]("Copy full-linked JavaScript files to local resources.")
 val copyJarToLiferayWar            = taskKey[Option[File]]("Copy JAR file to Liferay WEB-INF/lib for development.")
 val deployProxyPortletWar          = taskKey[File]("Package and copy the Form Runner proxy portlet WAR to the local Liferay deploy directory.")
-val fullOptMinJS                   = taskKey[Attributed[File]]("Performs full Scala.js optimization and minifies the output with Terser.")
-val fastOrFullOptJS                = taskKey[Attributed[File]]("Performs either fast or full Scala.js optimization.")
+val fastLinkBundle                 = taskKey[ScalaJsBundle]("Performs fast Scala.js linking and resolves the output bundle.")
+val fullLinkMinJS                  = taskKey[ScalaJsBundle]("Performs full Scala.js linking and minifies the output with Terser.")
+val fastOrFullLinkJS               = taskKey[ScalaJsBundle]("Performs either fast or full Scala.js linking.")
 
 val orbeonVersionFromProperties    = settingKey[String]("Orbeon Forms version from system properties.")
 val orbeonEditionFromProperties    = settingKey[String]("Orbeon Forms edition from system properties.")
@@ -258,24 +256,30 @@ Global / concurrentRestrictions += Tags.limit(ScalaJSTags.Link, 1)
 Global / concurrentRestrictions += Tags.exclusive(ScalaJSTags.Link)
 Global / parallelExecution := false
 
-def scalaJsFiles(sourceFile: File, pathPrefix: String): Seq[(File, String)] = {
-
-  val prefix =
-    sourceFile.name match { case MatchScalaJSFileNameFormatRE(_, p, _) => p }
-
-  val sourceMapName = s"${sourceFile.name}.map"
-  val targetPath    = pathPrefix + '/' + "scalajs"
-
-  List(
-    sourceFile                                 -> s"$prefix.js",
-    (sourceFile.getParentFile / sourceMapName) -> sourceMapName
-  ).collect { case (f, p) if f.exists() => f -> (targetPath + '/' + p) }
+def scalaJsBundleFromReport(modName: String, report: Report, outputDir: File): ScalaJsBundle = {
+  val publicModule =
+    report.publicModules.headOption.getOrElse(
+      throw new MessageOnlyException(s"Scala.js linker produced no public modules for `$modName`")
+    )
+  ScalaJsBundle(
+    moduleName    = modName,
+    jsFile        = outputDir / publicModule.jsFileName,
+    sourceMapFile = publicModule.sourceMapName.map(outputDir / _).filter(_.exists())
+  )
 }
 
-def scalaJsVirtualFiles(sourceFile: File, pathPrefix: String, conv: FileConverter): Seq[(HashedVirtualFileRef, String)] =
-  scalaJsFiles(sourceFile, pathPrefix).map { case (f, p) => conv.toVirtualFile(f.toPath) -> p }
+def scalaJsFiles(bundle: ScalaJsBundle, pathPrefix: String): Seq[(File, String)] = {
+  val targetPath = s"$pathPrefix/scalajs"
+  val jsEntry    = bundle.jsFile -> s"$targetPath/${bundle.moduleName}.js"
+  val mapEntries = bundle.sourceMapFile.toList.map(f => f -> s"$targetPath/${f.name}")
 
-def copyScalaJSToExplodedWar(sourceFile: File, rootDirectory: File, pathPrefix: String): Unit = {
+  (jsEntry :: mapEntries).filter(_._1.exists())
+}
+
+def scalaJsVirtualFiles(bundle: ScalaJsBundle, pathPrefix: String, conv: FileConverter): Seq[(HashedVirtualFileRef, String)] =
+  scalaJsFiles(bundle, pathPrefix).map { case (f, p) => conv.toVirtualFile(f.toPath) -> p }
+
+def copyScalaJSToExplodedWar(bundle: ScalaJsBundle, rootDirectory: File, pathPrefix: String): Unit = {
 
   val targetDir =
     rootDirectory / LocalResourcesPath
@@ -283,7 +287,7 @@ def copyScalaJSToExplodedWar(sourceFile: File, rootDirectory: File, pathPrefix: 
   IO.createDirectory(targetDir)
 
   for {
-    (sourceFile, newPath) <- scalaJsFiles(sourceFile, pathPrefix)
+    (sourceFile, newPath) <- scalaJsFiles(bundle, pathPrefix)
     if sourceFile.exists()
   } locally {
     val targetFile = targetDir / newPath
@@ -491,38 +495,51 @@ lazy val commonScalaJsSettings = Seq(
 
   Compile / scalaJSUseMainModuleInitializer := true,
   Test    / scalaJSUseMainModuleInitializer := false,
-  fullOptMinJS := Def.uncached {
-    val linkedFileAttr = (Compile / fullOptJS).value
-    val rootDir        = (LocalRootProject / baseDirectory).value
-    val cacheDir       = streams.value.cacheDirectory / "scalajs-terser"
-    val log            = streams.value.log
-
-    if (skipUglify.value) {
-      linkedFileAttr
-    } else {
-      val linkedFile   = linkedFileAttr.data
-      val minifiedFile = minifyWithTerser(rootDir, cacheDir, linkedFile, linkedFile.getParentFile / (linkedFile.base + ".min.js"), log)
-      linkedFileAttr.map(_ => minifiedFile)
-    }
+  fastLinkBundle := Def.uncached {
+    scalaJsBundleFromReport(
+      moduleName.value,
+      (Compile / fastLinkJS).value.data,
+      (Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value
+    )
   },
-  fastOrFullOptJS := Def.uncached {
+  fullLinkMinJS := Def.uncached {
+    val modName   = moduleName.value
+    val bundle    = scalaJsBundleFromReport(
+      modName,
+      (Compile / fullLinkJS).value.data,
+      (Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value
+    )
+    val rootDir   = (LocalRootProject / baseDirectory).value
+    val terserOut = (Compile / target).value / "scalajs-terser" / s"$modName.min.js"
+    val cacheDir  = streams.value.cacheDirectory / "scalajs-terser"
+    val log       = streams.value.log
+
+    if (skipUglify.value)
+      bundle
+    else
+      bundle.copy(
+        jsFile        = minifyWithTerser(rootDir, cacheDir, bundle.jsFile, terserOut, log),
+        sourceMapFile = None
+      )
+  },
+  fastOrFullLinkJS := Def.uncached {
     Def.taskDyn {
       if (preferFastOptJS.value)
-        Def.task((Compile / fastOptJS).value)
+        Def.task(fastLinkBundle.value)
       else
-        Def.task(fullOptMinJS.value)
+        Def.task(fullLinkMinJS.value)
     }.value
   }
 )
 
 def scalaJsLocalResourcesSettings(pathInWar: String): Seq[Setting[?]] = Seq(
   fastOptJSToLocalResources := Def.uncached(copyScalaJSToExplodedWar(
-    (Compile / fastOptJS).value.data,
+    fastLinkBundle.value,
     (LocalRootProject / baseDirectory).value,
     pathInWar
   )),
   fullOptJSToLocalResources := Def.uncached(copyScalaJSToExplodedWar(
-    (Compile / fullOptMinJS).value.data,
+    fullLinkMinJS.value,
     (LocalRootProject / baseDirectory).value,
     pathInWar
   ))
@@ -935,7 +952,7 @@ lazy val formRunner = (projectMatrix in file("form-runner"))
 
         // Package Scala.js output into `orbeon-form-runner.jar`
         (Compile / packageBin / mappings) ++= Def.uncached {
-          scalaJsVirtualFiles((formRunnerWeb / Compile / fastOrFullOptJS).value.data, FormRunnerResourcesPathInWar, fileConverter.value)
+          scalaJsVirtualFiles((formRunnerWeb / Compile / fastOrFullLinkJS).value, FormRunnerResourcesPathInWar, fileConverter.value)
         }
       )
   )
@@ -1078,7 +1095,7 @@ lazy val formBuilder = (projectMatrix in file("form-builder"))
         lessExtraInputDirectories += (formRunnerJVM / baseDirectory).value / "src" / "main" / "assets",
         // Package Scala.js output into `orbeon-form-builder.jar`
         (Compile / packageBin / mappings) ++= Def.uncached {
-          scalaJsVirtualFiles((formBuilderJS / Compile / fastOrFullOptJS).value.data, FormBuilderResourcesPathInWar, fileConverter.value)
+          scalaJsVirtualFiles((formBuilderJS / Compile / fastOrFullLinkJS).value, FormBuilderResourcesPathInWar, fileConverter.value)
         },
       )
   )
@@ -1135,7 +1152,7 @@ lazy val xforms = (projectMatrix in file("xforms"))
 
         // Package Scala.js output into `orbeon-xforms.jar`
         (Compile / packageBin / mappings) ++= Def.uncached {
-          scalaJsVirtualFiles((xformsWeb / Compile / fastOrFullOptJS).value.data, XFormsResourcesPathInWar, fileConverter.value)
+          scalaJsVirtualFiles((xformsWeb / Compile / fastOrFullLinkJS).value, XFormsResourcesPathInWar, fileConverter.value)
         }
       )
   )

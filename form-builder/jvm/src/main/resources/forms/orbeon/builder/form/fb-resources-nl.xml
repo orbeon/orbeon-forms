@@ -1056,6 +1056,62 @@
             <label>Waarde wissen indien verborgen</label>
             <hint>Wis onmiddellijk de waarde van dit veld wanneer het verborgen is</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Selectie</label>
+                <single>Enkele keuze</single>
+                <multiple>Meervoudige keuze</multiple>
+            </cardinality>
+            <appearance>
+                <label>Weergave</label>
+                <dropdown>Dropdown</dropdown>
+                <radio>Keuzerondjes</radio>
+                <checkboxes>Selectievakjes</checkboxes>
+                <segmented>Gesegmenteerde knoppen</segmented>
+                <cards>Keuzekaarten</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Dropdownstijl</label>
+                <native>Standaard</native>
+                <search>Doorzoekbaar</search>
+            </dropdown-style>
+            <layout>
+                <label>Indeling</label>
+                <vertical>Verticaal</vertical>
+                <horizontal>Horizontaal</horizontal>
+                <scroll>Schuifbaar vak</scroll>
+            </layout>
+            <choices-source>
+                <label>Bron van keuzes</label>
+                <static>Statische lijst</static>
+                <service>HTTP-service</service>
+                <dataset>Dataset</dataset>
+                <repeat>Herhaald raster / sectie</repeat>
+                <xpath>XPath-expressie</xpath>
+            </choices-source>
+            <show-value>Keuzewaarde als badge tonen (en opnemen in zoekopdracht)</show-value>
+            <suggest-existing>Waarden uit bestaande records voorstellen</suggest-existing>
+            <automatic-pdf>
+                <label>Automatische PDF</label>
+                <default>Standaard gebruiken</default>
+                <selected-only>Alleen geselecteerde waarde tonen</selected-only>
+                <show-all-radio>Alle waarden als keuzerondjes tonen</show-all-radio>
+                <show-all-checkboxes>Alle waarden als selectievakjes tonen</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Datasetnaam</name>
+                <name-hint>Selecteer of typ een datasetnaam</name-hint>
+            </dataset>
+            <repeat>
+                <name>Herhaald raster / sectie</name>
+                <label-control>Veld voor keuzelabel</label-control>
+                <value-control>Veld voor keuzewaarde</value-control>
+                <hint-control>Veld voor keuzehint</hint-control>
+                <same-as-label>Zelfde als label</same-as-label>
+                <none>Geen</none>
+                <no-repeats>Geen herhaalde rasters of secties gevonden in dit formulier.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Sectie instellingen: "{2}" / "{1}"|1#Grid instellingen: "{1}"}</label>

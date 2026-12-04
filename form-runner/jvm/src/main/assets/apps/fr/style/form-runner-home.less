@@ -244,26 +244,19 @@
 
             .xbl-fr-dropdown-select1-search,
             .xforms-select1,
-            .fr-select1-picker,
-            .select2-container {
+            .fr-select1-picker {
                 width: auto !important;
                 max-width: 215px;
                 margin: 0;
             }
 
-            .fr-select1-picker .fr-select1-picker-trigger {
-                border-top-left-radius: var(--orbeon-add-on-inner-border-radius);
-                border-bottom-left-radius: var(--orbeon-add-on-inner-border-radius);
-            }
-
-            .select2-container {
-                &.select2-container--focus,
-                &.select2-container--open {
+            .fr-select1-picker {
+                &:focus-within {
                     position: relative;
                     z-index: 3;
                 }
 
-                .select2-selection--single {
+                .fr-select1-picker-trigger {
                     border-top-left-radius: var(--orbeon-add-on-inner-border-radius);
                     border-bottom-left-radius: var(--orbeon-add-on-inner-border-radius);
                 }

@@ -26,7 +26,9 @@
             fr|open-select,
             fr|open-select[appearance ~= full],
             xf|select[selection = open],
-            xf|select[selection = open][appearance ~= full]"
+            xf|select[selection = open][appearance ~= full],
+            xf|select[selection = open][appearance ~= scroll],
+            xf|select[selection = open][appearance ~= cards]"
         xxbl:container="span"
         xxbl:mode="lhha binding value selection"
         xxbl:label-for="fr-open-select-elem">
@@ -46,6 +48,7 @@
             <display-name lang="ar">مربعات اختيار مع "آخر"</display-name>
             <display-name lang="pl">Pola wyboru z "Inne"</display-name>
             <display-name lang="ja">「その他」付きチェックボックス</display-name>
+            <toolbox show="false"/>
             <icon>
                 <icon-class>fa fa-fw fa-check-square-o</icon-class>
             </icon>
@@ -97,83 +100,94 @@
             </xf:model>
         </xbl:implementation>
 
-        <xbl:template>
-            <xf:group appearance="xxf:internal">
+        <xbl:template xxbl:transform="oxf:unsafe-xslt" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+            <xsl:transform version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+                <xsl:template match="/*">
+                    <xf:group appearance="xxf:internal">
 
-                <xf:var name="binding" value="xxf:binding('fr-open-select')"/>
+                        <xf:var name="binding" value="xxf:binding('fr-open-select')"/>
 
-                <xf:select id="hidden-select" ref="$binding" appearance="xxf:internal">
-                    <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
-                </xf:select>
+                        <xf:select id="hidden-select" ref="$binding" appearance="xxf:internal">
+                            <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
+                        </xf:select>
 
-                <xf:var name="items"              value="xxf:itemset('hidden-select', 'xml')//item"/>
-                <xf:var name="item-values-joined" value="string-join($items/value/string(), ' ')"/>
+                        <xf:var name="items"              value="xxf:itemset('hidden-select', 'xml')//item"/>
+                        <xf:var name="item-values-joined" value="string-join($items/value/string(), ' ')"/>
 
-                <!-- Sync external bound value & itemset changes into local instance -->
-                <xf:var
-                    name="bound-and-items"
-                    value="concat(string($binding), '|', $item-values-joined)">
-                    <xf:action event="xforms-enabled xforms-value-changed">
-                        <xf:var name="bound-str"  value="string($binding)"/>
-                        <xf:var name="closed-str" value="OpenSelectSupport:closedTokensJoined($bound-str, $item-values-joined)"/>
-                        <xf:var name="open-str"   value="OpenSelectSupport:openTokensJoined($bound-str, $item-values-joined)"/>
-                        <xf:setvalue
-                            ref="instance('i')/open-tokens"
-                            value="$open-str"/>
-                        <xf:setvalue
-                            ref="instance('i')/selected-items"
-                            value="$closed-str"/>
-                    </xf:action>
-                </xf:var>
+                        <!-- Sync external bound value & itemset changes into local instance -->
+                        <xf:var
+                            name="bound-and-items"
+                            value="concat(string($binding), '|', $item-values-joined)">
+                            <xf:action event="xforms-enabled xforms-value-changed">
+                                <xf:var name="bound-str"  value="string($binding)"/>
+                                <xf:var name="closed-str" value="OpenSelectSupport:closedTokensJoined($bound-str, $item-values-joined)"/>
+                                <xf:var name="open-str"   value="OpenSelectSupport:openTokensJoined($bound-str, $item-values-joined)"/>
+                                <xf:setvalue
+                                    ref="instance('i')/open-tokens"
+                                    value="$open-str"/>
+                                <xf:setvalue
+                                    ref="instance('i')/selected-items"
+                                    value="$closed-str"/>
+                            </xf:action>
+                        </xf:var>
 
-                <xh:div id="fr-open-select-elem" class="fr-component-group" xxf:control="true">
-                    <xf:select
-                        id="select"
-                        ref="instance('i')/selected-items"
-                        appearance="full"
-                        xbl:attr="xxf:encrypt-item-values"
-                        class="xxforms-events-mode-default">
+                        <xh:div id="fr-open-select-elem" class="fr-component-group" xxf:control="true">
+                            <xf:select
+                                id="select"
+                                ref="instance('i')/selected-items"
+                                appearance="{
+                                    let $tokens := tokenize(/*/@appearance, '\s+')
+                                    return
+                                        if ($tokens = ('cards', 'scroll')) then
+                                            string(/*/@appearance)
+                                        else
+                                            'full'
+                                }"
+                                xbl:attr="xxf:encrypt-item-values"
+                                class="xxforms-events-mode-default">
 
-                        <xf:itemset ref="$items">
-                            <xf:label ref="label"/>
-                            <xf:hint  ref="hint"/>
-                            <xf:value ref="value"/>
-                        </xf:itemset>
+                                <xf:itemset ref="$items">
+                                    <xf:label ref="label"/>
+                                    <xf:hint  ref="hint"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
 
-                        <xf:action event="xforms-value-changed">
-                            <xf:var
-                                name="closed-selected"
-                                value="OpenSelectSupport:closedTokensJoined(instance('i')/selected-items, $item-values-joined)"/>
-                            <xf:var
-                                name="new-bound"
-                                value="OpenSelectSupport:combineTokens($closed-selected, instance('i')/open-tokens)"/>
-                            <xf:setvalue
-                                if="string($binding) != $new-bound"
-                                ref="$binding"
-                                value="$new-bound"/>
-                        </xf:action>
-                    </xf:select>
+                                <xf:action event="xforms-value-changed">
+                                    <xf:var
+                                        name="closed-selected"
+                                        value="OpenSelectSupport:closedTokensJoined(instance('i')/selected-items, $item-values-joined)"/>
+                                    <xf:var
+                                        name="new-bound"
+                                        value="OpenSelectSupport:combineTokens($closed-selected, instance('i')/open-tokens)"/>
+                                    <xf:setvalue
+                                        if="string($binding) != $new-bound"
+                                        ref="$binding"
+                                        value="$new-bound"/>
+                                </xf:action>
+                            </xf:select>
 
-                    <fr:tags-input
-                        id="open-tokens-input"
-                        ref="instance('i')/open-tokens"
-                        collapsible="true">
-                        <xf:action event="xforms-value-changed">
-                            <xxf:setvisited control="fr-open-select"/>
-                            <xf:var
-                                name="closed-selected"
-                                value="OpenSelectSupport:closedTokensJoined(instance('i')/selected-items, $item-values-joined)"/>
-                            <xf:var
-                                name="new-bound"
-                                value="OpenSelectSupport:combineTokens($closed-selected, instance('i')/open-tokens)"/>
-                            <xf:setvalue
-                                if="string($binding) != $new-bound"
-                                ref="$binding"
-                                value="$new-bound"/>
-                        </xf:action>
-                    </fr:tags-input>
-                </xh:div>
-            </xf:group>
+                            <fr:tags-input
+                                id="open-tokens-input"
+                                ref="instance('i')/open-tokens"
+                                collapsible="true">
+                                <xf:action event="xforms-value-changed">
+                                    <xxf:setvisited control="fr-open-select"/>
+                                    <xf:var
+                                        name="closed-selected"
+                                        value="OpenSelectSupport:closedTokensJoined(instance('i')/selected-items, $item-values-joined)"/>
+                                    <xf:var
+                                        name="new-bound"
+                                        value="OpenSelectSupport:combineTokens($closed-selected, instance('i')/open-tokens)"/>
+                                    <xf:setvalue
+                                        if="string($binding) != $new-bound"
+                                        ref="$binding"
+                                        value="$new-bound"/>
+                                </xf:action>
+                            </fr:tags-input>
+                        </xh:div>
+                    </xf:group>
+                </xsl:template>
+            </xsl:transform>
         </xbl:template>
     </xbl:binding>
 </xbl:xbl>

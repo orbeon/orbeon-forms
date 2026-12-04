@@ -2934,7 +2934,8 @@ body.orbeon {
                 input.xforms-input-input,
                 textarea,
                 > select,
-                .select2-selection {
+                .fr-select1-picker .fr-select1-picker-trigger,
+                .fr-select-picker-multi .fr-select-picker-box {
                     border-color: var(--orbeon-error-color);
                 }
             }
@@ -2958,7 +2959,8 @@ body.orbeon {
 
                 .xforms-visited.xforms-invalid {
                     > select,
-                    .select2-selection {
+                    .fr-select1-picker .fr-select1-picker-trigger,
+                    .fr-select-picker-multi .fr-select-picker-box {
                         border-color: var(--orbeon-error-color);
                     }
                 }
@@ -3001,8 +3003,8 @@ body.orbeon {
                     box-sizing: border-box;
                 }
 
-                .select2-container {
-                    display: block;
+                .fr-select1-picker {
+                    display: flex;
                     width: 100% !important;
                 }
             }
@@ -3011,8 +3013,8 @@ body.orbeon {
                 flex: 0 0 210px;
                 min-width: 0;
 
-                .select2-container {
-                    display: block;
+                .fr-select1-picker {
+                    display: flex;
                     width: 100% !important;
                 }
             }
@@ -3103,8 +3105,7 @@ body.orbeon {
                 display: inline-block;
             }
 
-            .fr-select1-picker,
-            .select2-container {
+            .fr-select1-picker {
                 display: flex;
                 width: 100% !important;
             }

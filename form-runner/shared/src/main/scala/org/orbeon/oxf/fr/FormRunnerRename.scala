@@ -219,6 +219,31 @@ object FormRunnerRename {
     )
   }
 
+  def replaceVarReferencesWithBindCalls(
+    xpathString     : String,
+    namespaceMapping: NamespaceMapping,
+    library         : FunctionLibrary,
+    avt             : Boolean,
+    norewrite       : Set[String]
+  )(implicit
+    logger          : IndentedLogger
+  ): String = {
+    val combinedNorewrite: Set[String]      = DefaultNorewriteSet ++ norewrite
+    val nameMapping      : String => String = name =>
+      if (combinedNorewrite.contains(name))
+        s"$$$name"
+      else
+        s"xxf:bind('${FormRunner.bindId(name)}')"
+
+    replaceVarReferencesWithFunctionCallsFromString(
+      xpathString,
+      namespaceMapping,
+      library,
+      avt,
+      nameMapping
+    )
+  }
+
   val DefaultActionSourceExpr = "$current-action-id"
 
   // https://github.com/orbeon/orbeon-forms/issues/6837

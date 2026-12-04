@@ -96,23 +96,28 @@
             }
         }
 
-        &.has-clear .fr-select1-picker-trigger {
-            padding-right: 46px;
+        &:not(.fr-select-picker-multi) {
+            &.has-clear .fr-select1-picker-trigger {
+                padding-right: 46px;
 
-            .fr-select1-picker-caret {
+                .fr-select1-picker-caret {
+                    position: absolute;
+                    right: 9px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    margin-left: 0;
+                }
+            }
+
+            > .fr-select1-picker-clear {
                 position: absolute;
-                right: 9px;
+                right: 25px;
                 top: 50%;
                 transform: translateY(-50%);
-                margin-left: 0;
             }
         }
 
         .fr-select1-picker-clear {
-            position: absolute;
-            right: 25px;
-            top: 50%;
-            transform: translateY(-50%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -127,10 +132,91 @@
             font-size: 11px;
             cursor: pointer;
 
+            &.xforms-hidden {
+                display: none;
+            }
+
             &:hover,
             &:focus-visible {
                 color: var(--orbeon-base-color);
                 background-color: color-mix(in oklab, var(--orbeon-base-color) 8%, transparent);
+            }
+        }
+
+        &.fr-select-picker-multi {
+            .fr-select-picker-box {
+                .fr-pill-container();
+                flex-wrap: nowrap;
+                justify-content: space-between;
+                gap: 6px;
+                padding: 3px 8px;
+                cursor: pointer;
+
+                .fr-select-picker-pills {
+                    flex: 1 1 0%;
+                    min-width: 0;
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 4px;
+
+                    .fr-select-picker-placeholder {
+                        color: var(--orbeon-control-placeholder-color);
+                        font-size: var(--orbeon-control-font-size);
+                        line-height: 20px;
+                        padding: 0 2px;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+
+                    .fr-pill {
+                        .fr-pill();
+
+                        .fr-select1-picker-trigger-badge {
+                            flex: 0 0 auto;
+                            font-family: var(--orbeon-code-font-family);
+                            font-size: 11px;
+                            line-height: 16px;
+                            padding: 0 5px;
+                            border-radius: 4px;
+                            background-color: color-mix(in oklab, var(--orbeon-base-color) 7%, transparent);
+                            color: var(--orbeon-hint-color);
+                        }
+
+                        .fr-pill-remove {
+                            .fr-pill-remove();
+                        }
+                    }
+                }
+
+                .fr-select-picker-actions {
+                    flex: 0 0 auto;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    margin-left: auto;
+
+                    .fr-select1-picker-caret {
+                        flex: 0 0 auto;
+                        font-size: 11px;
+                        color: var(--orbeon-dropdown-search-caret-color);
+                    }
+                }
+
+                &:hover:not([aria-disabled="true"]) {
+                    border-color: var(--orbeon-focus-border-color);
+                }
+
+                &:focus-visible,
+                &.fr-select1-picker-trigger-open {
+                    .focusFieldDecorations();
+                }
+            }
+
+            &.is-readonly .fr-select-picker-box {
+                background-color: var(--orbeon-control-read-only-background-color);
+                cursor: not-allowed;
             }
         }
     }
@@ -139,180 +225,29 @@
         .fr-popover-select-picker();
     }
 
+    .fr-service-error .fr-select1-picker {
+        .fr-select1-picker-trigger,
+        .fr-select-picker-box {
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--orbeon-stripe-color-1),
+                var(--orbeon-stripe-color-1) 5px,
+                var(--orbeon-stripe-color-2) 5px,
+                var(--orbeon-stripe-color-2) 10px
+            );
+        }
+    }
+
     .xforms-invalid.xforms-visited {
-        .fr-select1-picker .fr-select1-picker-trigger:not(:focus-visible):not(.fr-select1-picker-trigger-open) {
+        .fr-select1-picker .fr-select1-picker-trigger:not(:focus-visible):not(.fr-select1-picker-trigger-open),
+        .fr-select1-picker .fr-select-picker-box:not(:focus-visible):not(.fr-select1-picker-trigger-open) {
             border-color: var(--orbeon-invalid-control-border-color);
             border-width: var(--orbeon-invalid-control-border-width);
         }
     }
 
-    .select2-results__options {
-        padding: 0; // Override Bootstrap 5 padding
-    }
-
-    .select2-container {
-        ul                 { margin: initial }
-        .select2-selection {
-            border-radius: var(--orbeon-control-border-radius);
-            .select2-selection__rendered {
-                .select2-selection__placeholder {
-                    color: var(--orbeon-control-placeholder-color);
-                }
-            }
-            .focusHighlight();
-        }
-
-        .select2-dropdown  {
-            border-radius: var(--orbeon-dropdown-menu-border-radius);
-            z-index: 9999999; // Dropdown to be always above everything else
-            background-color: var(--orbeon-control-background-color);
-            border: 1px solid var(--orbeon-control-border-color);
-        }
-
-        &.select2-container--default {
-            .select2-selection--single {
-                height: var(--orbeon-control-height); // Select2 hard-codes 28px
-                .select2-selection__rendered {
-                    color: var(--orbeon-control-color);
-                    line-height: calc(var(--orbeon-control-height) - 2px);
-                }
-                .select2-selection__arrow {
-                    height: calc(var(--orbeon-control-height) - 2px);
-                }
-                background-color: var(--orbeon-control-background-color);
-            }
-
-            &.select2-container--disabled .select2-selection--single {
-                background-color: var(--orbeon-control-read-only-background-color);
-            }
-
-            .select2-selection--multiple {
-                .fr-pill-container();
-
-                .select2-selection__rendered {
-                    display      : flex;
-                    flex-wrap    : wrap;
-                    align-items  : center;
-                    gap          : 4px;
-                    padding      : 0;
-                    margin       : 0;
-                    width        : 100%;
-                    line-height  : inherit;
-                    white-space  : normal;
-                    overflow     : visible;
-                    text-overflow: clip;
-
-                    .select2-selection__choice {
-                        .fr-pill();
-                        float: none;
-
-                        .select2-selection__choice__remove {
-                            .fr-pill-remove();
-                            order: 1;
-                        }
-                    }
-
-                    .select2-selection__clear {
-                        order      : 9999; // Select2 uses float: right, which flex ignores; push to last position
-                        margin-top : 0;
-                        margin-left: auto; // Push to the right end of the flex line
-                    }
-
-                    .select2-search--inline {
-                        float      : none;
-                        display    : inline-flex;
-                        align-items: center;
-                    }
-
-                    .select2-search__field {
-                        .fr-pill-input();
-                    }
-                }
-            }
-
-            &.select2-container--focus .select2-selection--multiple,
-            &.select2-container--open .select2-selection--multiple {
-                border       : var(--orbeon-control-border-width) var(--orbeon-control-border-style) var(--orbeon-focus-border-color);
-                border-radius: var(--orbeon-control-border-radius);
-                .focusFieldDecorations();
-            }
-
-            &.select2-container--disabled .select2-selection--multiple {
-                background-color: var(--orbeon-control-read-only-background-color);
-                cursor          : not-allowed;
-
-                .select2-selection__rendered {
-                    .select2-selection__clear,
-                    .select2-selection__choice .select2-selection__choice__remove {
-                        display: none;
-                    }
-                }
-            }
-
-            .select2-results__option[aria-selected=true] {
-                background-color: var(--orbeon-dropdown-selected-background-color);
-            }
-
-            .select2-results__option--highlighted[aria-selected] {
-                background-color: var(--orbeon-dropdown-menu-hover-background-color);
-                color: var(--orbeon-dropdown-menu-hover-color);
-            }
-        }
-
-        @media (pointer: coarse) {
-            .select2-search--dropdown .select2-search__field,
-            .select2-selection--multiple .select2-search__field {
-                font-size: 16px; // Prevent iOS Safari auto-zoom on focus
-            }
-
-            .select2-results__option {
-                min-height: 44px;
-                display: flex;
-                align-items: center;
-                padding: 10px 12px;
-                box-sizing: border-box;
-            }
-        }
-    }
-
-    // "x" button to clear the dropdown
-    .select2-selection__clear {
-        padding: 0 5px;                                   // Wider to be easier to activate
-        top: 3px;                                         // For the highlight not to go over or under the dropdown border
-        line-height: 20px;                                // Better alignment of the clear icon with the selection / arrow down icon
-        color: var(--orbeon-dropdown-search-caret-color); // Use the same shade of grey as the selection / arrow down icon
-        .focusHighlightGroup();
-    }
-    .select2-selection--single .select2-selection__clear {
-        top: calc((var(--orbeon-control-height) - 2px - 20px) / 2); // TODO: stop using fixed line heights
-    }
-
-    // Caret (arrow down/up)
-    .select2-container--default .select2-selection--single .select2-selection__arrow b {
-        border-color: var(--orbeon-dropdown-search-caret-color) transparent transparent transparent;
-    }
-    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
-        border-color: transparent transparent var(--orbeon-dropdown-search-caret-color) transparent;
-    }
-
-    .fr-service-error .select2-container .select2-selection {
-        background: repeating-linear-gradient(
-          -45deg,
-          var(--orbeon-stripe-color-1),
-          var(--orbeon-stripe-color-1) 5px,
-          var(--orbeon-stripe-color-2) 5px,
-          var(--orbeon-stripe-color-2) 10px
-        );
-    }
-
-    .xforms-invalid.xforms-visited {
-        .select2-container:not(.select2-container--focus):not(.select2-container--open) .select2-selection {
-            border-color: var(--orbeon-invalid-control-border-color);
-            border-width: var(--orbeon-invalid-control-border-width);
-        }
-    }
-
-    .fr-databound-select-pills-container {
+    .fr-databound-select-pills-container,
+    .fr-select-static-pills-container {
         .fr-pill-container();
         background-color: var(--orbeon-control-read-only-background-color);
         cursor          : not-allowed;
@@ -332,7 +267,8 @@
     }
 
     @media print {
-        .fr-databound-select-pills-container:not(.xforms-hidden) {
+        .fr-databound-select-pills-container:not(.xforms-hidden),
+        .fr-select-static-pills-container:not(.xforms-hidden) {
             display: block;
 
             .fr-databound-select-static-pills {

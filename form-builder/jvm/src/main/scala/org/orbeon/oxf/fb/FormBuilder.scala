@@ -25,3 +25,4 @@ object FormBuilder
     with ActionsOps
     with PdfOps
     with ControlOverviewOps
+    with SelectionSettingsOps

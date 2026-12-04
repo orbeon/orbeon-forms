@@ -1666,8 +1666,9 @@ object FormDefinitionValidator {
     (FRScaleQName                                                         , _ => true,           List("start", "end", "start-label", "end-label")                     , Nil),
     (FRHyperlinkQName                                                     , _ => true,           List("href")                                                         , Nil),
     (FRQrCodeQName || FRBarcodeQName                                      , _ => true,           List("content")                                                      , Nil),
-    (FRDataboundSelect1QName || FRDataboundSelect1SearchQName             , _ => true,           List("resource")                                                     , Nil),
-    (XFItemsetTest || XFItemTest || XFChoicesTest                         , _ => true,           Nil                                                                  , List("ref", "value", "label", "hint")),
+    (FRDataboundSelect1QName || FRDataboundSelect1SearchQName || QName("databound-select", FRNamespace) || QName("databound-select-search", FRNamespace), _ => true, List("resource"), Nil),
+    (*                                                                    , _ => true,           List("selection")                                                    , Nil),
+    (XFItemsetTest || XFItemTest || XFChoicesTest                         , _ => true,           Nil                                                                  , List("ref", "value", "label", "hint", "itemset-ref", "label-ref", "value-ref", "hint-ref")),
     (XFLabelTest || XFHelpTest || XFHintTest || XFAlertTest || XFValueTest, _ => true,           Nil                                                                  , List("ref", "value")),
   )
 

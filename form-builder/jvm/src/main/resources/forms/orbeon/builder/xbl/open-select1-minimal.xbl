@@ -7,7 +7,10 @@
         id="fr-open-select1-minimal"
         element="
             fr|open-select1[appearance ~= minimal],
-            xf|select1[selection = open][appearance ~= minimal]"
+            fr|open-select1[appearance ~= dropdown],
+            fr|dropdown-select1[selection = open],
+            xf|select1[selection = open][appearance ~= minimal],
+            xf|select1[selection = open][appearance ~= dropdown]"
         xxbl:container="span"
         xxbl:mode="lhha binding value">
 
@@ -26,6 +29,7 @@
         <display-name lang="ar">قائمة منسدلة مع "آخر"</display-name>
         <display-name lang="pl">Lista rozwijana z "Inne"</display-name>
         <display-name lang="ja">ドロップダウン（その他）</display-name>
+            <toolbox show="false"/>
             <icon>
                 <icon-class>fa fa-fw fa-caret-square-o-down</icon-class>
             </icon>

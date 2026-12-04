@@ -1056,6 +1056,62 @@
             <label>Limpar valor quando oculto</label>
             <hint>Limpar imediatamente o valor deste controlo quando oculto</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Seleção</label>
+                <single>Escolha única</single>
+                <multiple>Escolha múltipla</multiple>
+            </cardinality>
+            <appearance>
+                <label>Aparência</label>
+                <dropdown>Menu suspenso</dropdown>
+                <radio>Botões de opção</radio>
+                <checkboxes>Caixas de seleção</checkboxes>
+                <segmented>Botões segmentados</segmented>
+                <cards>Cartões de escolha</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Estilo do menu suspenso</label>
+                <native>Nativo</native>
+                <search>Com pesquisa</search>
+            </dropdown-style>
+            <layout>
+                <label>Disposição</label>
+                <vertical>Vertical</vertical>
+                <horizontal>Horizontal</horizontal>
+                <scroll>Caixa rolável</scroll>
+            </layout>
+            <choices-source>
+                <label>Origem das opções</label>
+                <static>Lista estática</static>
+                <service>Serviço HTTP</service>
+                <dataset>Conjunto de dados</dataset>
+                <repeat>Grelha / secção repetida</repeat>
+                <xpath>Expressão XPath</xpath>
+            </choices-source>
+            <show-value>Mostrar o valor da opção como emblema (e incluir na pesquisa)</show-value>
+            <suggest-existing>Sugerir valores de registros existentes</suggest-existing>
+            <automatic-pdf>
+                <label>PDF automático</label>
+                <default>Usar padrão</default>
+                <selected-only>Mostrar apenas o valor selecionado</selected-only>
+                <show-all-radio>Mostrar todos os valores como botões de opção</show-all-radio>
+                <show-all-checkboxes>Mostrar todos os valores como caixas de seleção</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Nome do conjunto de dados</name>
+                <name-hint>Selecione ou digite o nome de um conjunto de dados</name-hint>
+            </dataset>
+            <repeat>
+                <name>Grelha / secção repetida</name>
+                <label-control>Campo do rótulo</label-control>
+                <value-control>Campo do valor</value-control>
+                <hint-control>Campo da dica</hint-control>
+                <same-as-label>Igual ao rótulo</same-as-label>
+                <none>Nenhum</none>
+                <no-repeats>Nenhuma grelha ou secção repetida encontrada neste formulário.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Configurações da Secção: "{2}" / "{1}"|1#Configurações da Grelha: "{1}"}</label>

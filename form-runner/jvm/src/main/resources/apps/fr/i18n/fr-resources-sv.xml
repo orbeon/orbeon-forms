@@ -191,6 +191,16 @@
             <matches-count>{0} av {1}</matches-count>
             <invalid-regex>Ogiltigt reguljärt uttryck</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Sök…</search-placeholder>
+            <open-search-placeholder>Sök eller ange ett eget värde…</open-search-placeholder>
+            <no-results>Inga matchande val</no-results>
+            <all>Alla</all>
+            <loading>Söker…</loading>
+            <load-more>Ladda fler…</load-more>
+            <min-input-length>Ange minst {0} tecken</min-input-length>
+            <clear>Rensa</clear>
+        </select-picker>
     </components>
     <untitled-form>Formulär utan titel</untitled-form>
     <loading>Läser in</loading>

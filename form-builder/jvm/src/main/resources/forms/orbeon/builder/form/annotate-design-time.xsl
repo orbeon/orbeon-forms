@@ -208,12 +208,58 @@
     </xsl:template>
 
     <xsl:template
-        match="fr:databound-select1[@selection] | fr:databound-select1-search[@selection]"
+        match="
+            fr:databound-select1[@selection]        |
+            fr:databound-select1-search[@selection] |
+            fr:databound-select[@selection]         |
+            fr:databound-select-search[@selection]"
         mode="within-body">
         <xsl:copy>
             <xsl:attribute name="fb:selection" select="@selection"/>
             <xsl:apply-templates select="@* except (@selection) | node()" mode="#current"/>
         </xsl:copy>
+    </xsl:template>
+
+    <xsl:template match="@selection[xmlutils:maybeAVT(.)]" mode="within-body">
+        <xsl:attribute name="fb:selection" select="."/>
+    </xsl:template>
+
+    <!-- Stash Dataset, Repeat, and custom XPath `<xf:itemset>` attributes under `fb:*` at design time so the canvas
+         does not evaluate runtime `$control` variables or `fr:dataset()` calls -->
+    <xsl:template
+        match="
+            xf:itemset[
+                exists(@fr:dataset | @fr:repeat) or (
+                    exists(@ref) and
+                    p:non-blank(@ref) and
+                    not(starts-with(@ref, '$form-resources/')) and
+                    empty(parent::fr:databound-select1 | parent::fr:databound-select1-search | parent::fr:databound-select | parent::fr:databound-select-search)
+                )
+            ]"
+        mode="within-body">
+        <xf:itemset ref="()">
+            <xsl:if test="exists(@fr:dataset)">
+                <xsl:attribute name="fb:dataset" select="@fr:dataset"/>
+            </xsl:if>
+            <xsl:if test="exists(@fr:repeat)">
+                <xsl:attribute name="fb:repeat"        select="@fr:repeat"/>
+                <xsl:attribute name="fb:label-control" select="@fr:label-control"/>
+                <xsl:attribute name="fb:value-control" select="@fr:value-control"/>
+                <xsl:if test="exists(@fr:hint-control)">
+                    <xsl:attribute name="fb:hint-control" select="@fr:hint-control"/>
+                </xsl:if>
+            </xsl:if>
+            <xsl:if test="empty(@fr:repeat)">
+                <xsl:attribute name="fb:itemset-ref" select="@ref"/>
+                <xsl:attribute name="fb:label-ref"   select="(xf:label/@value, xf:label/@ref)[1]"/>
+                <xsl:attribute name="fb:value-ref"   select="(xf:value/@value, xf:value/@ref)[1]"/>
+                <xsl:if test="exists(xf:hint)">
+                    <xsl:attribute name="fb:hint-ref" select="(xf:hint/@value, xf:hint/@ref)[1]"/>
+                </xsl:if>
+            </xsl:if>
+            <xf:label ref="label"/>
+            <xf:value ref="value"/>
+        </xf:itemset>
     </xsl:template>
 
     <!-- https://github.com/orbeon/orbeon-forms/issues/7291 -->

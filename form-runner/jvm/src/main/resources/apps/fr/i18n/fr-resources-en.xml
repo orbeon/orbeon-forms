@@ -191,6 +191,16 @@
             <matches-count>{0} of {1}</matches-count>
             <invalid-regex>Invalid regular expression</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Search…</search-placeholder>
+            <open-search-placeholder>Search or type a custom value…</open-search-placeholder>
+            <no-results>No matching choices</no-results>
+            <all>All</all>
+            <loading>Searching…</loading>
+            <load-more>Load more…</load-more>
+            <min-input-length>Please enter {0} or more characters</min-input-length>
+            <clear>Clear</clear>
+        </select-picker>
     </components>
     <untitled-form>Untitled Form</untitled-form>
     <loading>Loading</loading>

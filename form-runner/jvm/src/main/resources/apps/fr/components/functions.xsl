@@ -14,11 +14,14 @@
 
     <xsl:function name="fr:direct-name-for-select1-element" as="xs:string">
         <xsl:param name="elem" as="element()"/>
+        <xsl:variable name="appearances" select="p:split($elem/@appearance)"/>
         <xsl:value-of select="
-            if (local-name($elem) = 'select1' and $elem/@appearance = 'dropdown') then
+            if (local-name($elem) = 'select1' and $appearances = 'dropdown') then
                 'dropdown-select1'
-            else if (local-name($elem) = 'select1' and $elem/@appearance = 'search') then
+            else if (local-name($elem) = 'select1' and $appearances = 'search') then
                 'dropdown-select1-search'
+            else if (local-name($elem) = 'select' and $appearances = 'search') then
+                'dropdown-select-search'
             else
                 local-name($elem)"/>
     </xsl:function>
@@ -55,7 +58,7 @@
             select="($model/xf:instance[@id = 'fr-form-resources']/*)[1]"/>
 
         <xsl:sequence
-            select="distinct-values($resources-root/*[1]/*[exists(item)]/local-name())"/>
+            select="distinct-values($resources-root/*[1]/*[exists(.//item)]/local-name())"/>
     </xsl:function>
 
     <xsl:function name="fr:find-single-selection-controls" as="element()*">
@@ -67,7 +70,7 @@
                 $controls-root//*[
                     exists(@id) and
                     frf:isSingleSelectionControl(local-name()) and
-                    ($include-open-selection or not(exists(self::fr:open-select1)))
+                    ($include-open-selection or (not(exists(self::fr:open-select1 | self::fr:open-select1-search)) and empty(@selection)))
                 ]"/>
     </xsl:function>
 
@@ -92,7 +95,7 @@
                 $controls-root//*[
                     exists(@id) and
                     frf:isMultipleSelectionControl(local-name()) and
-                    ($include-open-selection or not(exists(self::fr:open-select))) (: doesn't exist yet but just in case we cover it :)
+                    ($include-open-selection or (not(exists(self::fr:open-select)) and empty(@selection)))
                 ]"/>
     </xsl:function>
 
@@ -116,7 +119,8 @@
                     )
                 )[
                     if ($for-static-selection) then
-                        frf:controlNameFromId(@id) = fr:find-static-selection-control-names($model)
+                        frf:controlNameFromId(@id) = fr:find-static-selection-control-names($model) and
+                        (empty(xf:itemset) or exists(xf:itemset[starts-with(@ref, '$form-resources/')]))
                     else
                         frf:controlNameFromId(@id) = fr:find-itemset-actions-control-names($model)
                 ]"/>

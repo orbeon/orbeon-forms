@@ -197,6 +197,16 @@
             <matches-count>{0} de {1}</matches-count>
             <invalid-regex>Expresión regular no válida</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Buscar…</search-placeholder>
+            <open-search-placeholder>Buscar o escribir un valor…</open-search-placeholder>
+            <no-results>No hay opciones coincidentes</no-results>
+            <all>Todas</all>
+            <loading>Buscando…</loading>
+            <load-more>Cargar más…</load-more>
+            <min-input-length>Introduzca {0} o más caracteres</min-input-length>
+            <clear>Borrar</clear>
+        </select-picker>
     </components>
     <untitled-form>Formulario sin Título</untitled-form>
     <loading>Cargando</loading>

@@ -191,6 +191,16 @@
             <matches-count>{0} / {1}</matches-count>
             <invalid-regex>Virheellinen säännöllinen lauseke</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Hae…</search-placeholder>
+            <open-search-placeholder>Hae tai kirjoita oma arvo…</open-search-placeholder>
+            <no-results>Ei vastaavia vaihtoehtoja</no-results>
+            <all>Kaikki</all>
+            <loading>Haetaan…</loading>
+            <load-more>Lataa lisää…</load-more>
+            <min-input-length>Kirjoita vähintään {0} merkkiä</min-input-length>
+            <clear>Tyhjennä</clear>
+        </select-picker>
     </components>
     <untitled-form>Nimetön lomake</untitled-form>
     <loading>Ladataan</loading>

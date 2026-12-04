@@ -44,7 +44,12 @@ trait FormDefinition {
   private val ClassesPredicate = Set(FRIndex, FRSummaryShow, FRSummarySearch)
 
   private val databoundControlLocalNames =
-    Set[QName](FRDataboundSelect1QName, FRDataboundSelect1SearchQName).map(_.localName)
+    Set(
+      FRDataboundSelect1QName.localName,
+      FRDataboundSelect1SearchQName.localName,
+      "databound-select",
+      "databound-select-search"
+    )
 
   private def isDataboundControl(control: NodeInfo): Boolean =
     databoundControlLocalNames.contains(control.localname)
@@ -52,6 +57,18 @@ trait FormDefinition {
   private[fr] def isOpenSelectionSingleControl(control: NodeInfo): Boolean =
     FormRunner.isSingleSelectionControl(control.localname) &&
       (control.attValueOpt("selection").contains("open") || control.attValueOpt("suggest-existing").contains("true"))
+
+  private def effectiveIndexedControlName(control: NodeInfo): String =
+    if (control.attValueOpt("selection").exists(_.nonEmpty)) {
+      if (FormRunner.isSingleSelectionControl(control.localname))
+        "open-select1"
+      else if (FormRunner.isMultipleSelectionControl(control.localname))
+        "open-select"
+      else
+        control.localname
+    } else {
+      control.localname
+    }
 
   private          val logger                   = LoggerFactory.createLogger(classOf[FormDefinition])
 //  private implicit val indentedLogger           = new IndentedLogger(logger)
@@ -188,7 +205,7 @@ trait FormDefinition {
           name               = controlName,
           xpath              = controlPath,
           xsType             = (bind /@ "type" map (_.stringValue)).headOption getOrElse "xs:string",
-          control            = control.localname,
+          control            = effectiveIndexedControlName(control),
           summarySettings    = summarySettings(control),
           staticallyRequired = isBindRequired(bind),
           htmlLabel          = FormRunner.hasHTMLMediatype(FormRunner.findControlOrSeparateLabelElem(control)),

@@ -191,6 +191,16 @@
             <matches-count>{0} av {1}</matches-count>
             <invalid-regex>Ugyldig regulært uttrykk</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Søk…</search-placeholder>
+            <open-search-placeholder>Søk eller skriv inn en verdi…</open-search-placeholder>
+            <no-results>Ingen samsvarende valg</no-results>
+            <all>Alle</all>
+            <loading>Søker…</loading>
+            <load-more>Last inn mer…</load-more>
+            <min-input-length>Skriv inn minst {0} tegn</min-input-length>
+            <clear>Tøm</clear>
+        </select-picker>
     </components>
     <untitled-form>Skjema ikke navngitt</untitled-form>
     <loading>Laster</loading>

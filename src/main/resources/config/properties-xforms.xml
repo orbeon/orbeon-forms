@@ -196,8 +196,10 @@
     <property as="xs:string"  name="oxf.xforms.sanitize"                                         value=""/>
 
     <property as="xs:integer" name="oxf.xforms.xbl.fr.dropdown-select1-search.min-input-length"  value="0"/>
+    <property as="xs:integer" name="oxf.xforms.xbl.fr.dropdown-select-search.min-input-length"   value="0"/>
     <property as="xs:integer" name="oxf.xforms.xbl.fr.open-select1-search.min-input-length"      value="0"/>
     <property as="xs:integer" name="oxf.xforms.xbl.fr.databound-select1-search.min-input-length" value="0"/>
+    <property as="xs:integer" name="oxf.xforms.xbl.fr.databound-select-search.min-input-length"  value="0"/>
 
     <property as="xs:string"  name="oxf.xforms.xbl.fr.currency.prefix"                           value="$"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.currency.suffix"                           value=""/>
@@ -344,6 +346,7 @@
         fr:markdown
         fr:dropdown-select1
         fr:open-select1
+        fr:open-select
         fr:dropdown-date
         fr:dropdown-year
         fr:dropdown-month-year
@@ -363,7 +366,6 @@
         fr:tree-select1
         fr:dropdown-select1-search
         fr:databound-select1-search
-        fr:databound-select-search
         fr:autosize-textarea
         fr:xpath-completion
         fr:hyperlink

@@ -1055,6 +1055,62 @@
             <label>Очищать значение при скрытии</label>
             <hint>Немедленно очищать значение этого элемента управления, когда он скрыт</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Выбор</label>
+                <single>Одиночный выбор</single>
+                <multiple>Множественный выбор</multiple>
+            </cardinality>
+            <appearance>
+                <label>Внешний вид</label>
+                <dropdown>Раскрывающийся список</dropdown>
+                <radio>Переключатели</radio>
+                <checkboxes>Флажки</checkboxes>
+                <segmented>Сегментированные кнопки</segmented>
+                <cards>Карточки выбора</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Стиль списка</label>
+                <native>Стандартный</native>
+                <search>С поиском</search>
+            </dropdown-style>
+            <layout>
+                <label>Расположение</label>
+                <vertical>Вертикальное</vertical>
+                <horizontal>Горизонтальное</horizontal>
+                <scroll>Прокручиваемое поле</scroll>
+            </layout>
+            <choices-source>
+                <label>Источник вариантов</label>
+                <static>Статический список</static>
+                <service>HTTP-сервис</service>
+                <dataset>Набор данных</dataset>
+                <repeat>Повторяющаяся сетка / секция</repeat>
+                <xpath>Выражение XPath</xpath>
+            </choices-source>
+            <show-value>Показывать значение варианта как значок (и включать в поиск)</show-value>
+            <suggest-existing>Предлагать значения из существующих записей</suggest-existing>
+            <automatic-pdf>
+                <label>Автоматический PDF</label>
+                <default>По умолчанию</default>
+                <selected-only>Показывать только выбранное значение</selected-only>
+                <show-all-radio>Показать все значения как переключатели</show-all-radio>
+                <show-all-checkboxes>Показать все значения как флажки</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Имя набора данных</name>
+                <name-hint>Выберите или введите имя набора данных</name-hint>
+            </dataset>
+            <repeat>
+                <name>Повторяющаяся сетка / секция</name>
+                <label-control>Поле метки</label-control>
+                <value-control>Поле значения</value-control>
+                <hint-control>Поле подсказки</hint-control>
+                <same-as-label>Как у метки</same-as-label>
+                <none>Нет</none>
+                <no-repeats>В этой форме нет повторяющихся сеток или секций.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>Настройки раздела: {0,choice,0#"{2}" / "{1}"|1#"{1}"}</label>

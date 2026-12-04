@@ -71,7 +71,6 @@ object FormRunnerApp extends App {
     xbl.WPaint
     xbl.HrefButton
     xbl.LaddaButton
-    xbl.Select1Search
     xbl.PopoverSelectPicker.init()
     xbl.TinyMCE
     xbl.Markdown

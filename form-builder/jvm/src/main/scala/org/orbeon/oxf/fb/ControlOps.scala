@@ -1078,6 +1078,12 @@ trait ControlOps extends ResourcesOps {
     // In body (controls)
     renameInNode(ctx.viewContainerElem, BodyRenameMappings)
 
+    // Update Repeat choices source `@repeat`, `@label-control`, `@value-control`, `@hint-control` references on `xf:itemset`
+    for (attName <- List("repeat", "label-control", "value-control", "hint-control"))
+      (ctx.viewContainerElem descendant XFItemsetTest att attName)
+        .filter(_.stringValue == oldName)
+        .foreach(updateNode(newName))
+
     countOfUpdatedValues
   }
 
@@ -1096,10 +1102,11 @@ trait ControlOps extends ResourcesOps {
     (FRScaleQName                                                         , _ => true, List("start", "end", "start-label", "end-label")                     , Nil),
     (FRHyperlinkQName                                                     , _ => true, List("href")                                                         , Nil),
     (FRQrCodeQName || FRBarcodeQName                                      , _ => true, List("content")                                                      , Nil),
-    (FRDataboundSelect1QName || FRDataboundSelect1SearchQName             , _ => true, List("resource")                                                     , Nil),
+    (FRDataboundSelect1QName || FRDataboundSelect1SearchQName || QName("databound-select", FRNamespace) || QName("databound-select-search", FRNamespace), _ => true, List("resource"), Nil),
+    (*                                                                    , _ => true, List("selection")                                                    , Nil),
     // These are a little different from `controls.xsl` as in the XSLT we use a mode, `within-databound-itemset`, and
     // then match on the attributes. So instead we have a different setup below, mostly not not 100% equivalent.
-    (XFItemsetTest || XFItemTest || XFChoicesTest                         , _ => true, Nil                                                                  , List("ref", "value", "label", "hint")),
+    (XFItemsetTest || XFItemTest || XFChoicesTest                         , _ => true, Nil                                                                  , List("ref", "value", "label", "hint", "itemset-ref", "label-ref", "value-ref", "hint-ref")),
     (XFLabelTest || XFHelpTest || XFHintTest || XFAlertTest || XFValueTest, _ => true, Nil                                                                  , List("ref", "value")),
   )
 }

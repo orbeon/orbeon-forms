@@ -1072,6 +1072,62 @@
             <label>非表示時に値をクリア</label>
             <hint>非表示になったときにこのコントロールの値を即座にクリアします</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>選択方式</label>
+                <single>単一選択</single>
+                <multiple>複数選択</multiple>
+            </cardinality>
+            <appearance>
+                <label>外観</label>
+                <dropdown>ドロップダウン</dropdown>
+                <radio>ラジオボタン</radio>
+                <checkboxes>チェックボックス</checkboxes>
+                <segmented>セグメントボタン</segmented>
+                <cards>選択カード</cards>
+            </appearance>
+            <dropdown-style>
+                <label>ドロップダウンのスタイル</label>
+                <native>標準</native>
+                <search>検索可能</search>
+            </dropdown-style>
+            <layout>
+                <label>レイアウト</label>
+                <vertical>縦並び</vertical>
+                <horizontal>横並び</horizontal>
+                <scroll>スクロールボックス</scroll>
+            </layout>
+            <choices-source>
+                <label>選択肢のソース</label>
+                <static>静的リスト</static>
+                <service>HTTPサービス</service>
+                <dataset>データセット</dataset>
+                <repeat>繰り返しグリッド／セクション</repeat>
+                <xpath>XPath式</xpath>
+            </choices-source>
+            <show-value>選択肢の値をバッジとして表示（検索対象にも含める）</show-value>
+            <suggest-existing>既存のレコードから値を提案する</suggest-existing>
+            <automatic-pdf>
+                <label>自動PDF</label>
+                <default>デフォルトを使用</default>
+                <selected-only>選択値だけ表示</selected-only>
+                <show-all-radio>すべての値をラジオボタンで表示</show-all-radio>
+                <show-all-checkboxes>すべての値をチェックボックスで表示</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>データセット名</name>
+                <name-hint>データセット名を選択または入力</name-hint>
+            </dataset>
+            <repeat>
+                <name>繰り返しグリッド／セクション</name>
+                <label-control>ラベルの項目</label-control>
+                <value-control>値の項目</value-control>
+                <hint-control>ヒントの項目</hint-control>
+                <same-as-label>ラベルと同じ</same-as-label>
+                <none>なし</none>
+                <no-repeats>このフォームには繰り返しグリッドまたはセクションがありません。</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#セクション設定: "{2}" / "{1}"|1#グリッド設定: "{1}"}</label>

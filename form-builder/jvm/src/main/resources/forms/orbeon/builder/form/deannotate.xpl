@@ -166,12 +166,36 @@
                 </xsl:template>
 
                 <!-- Restore selection -->
-                <xsl:template
-                    match="fr:databound-select1[@fb:selection] | fr:databound-select1-search[@fb:selection]">
-                    <xsl:copy>
-                        <xsl:attribute name="selection" select="@fb:selection"/>
-                        <xsl:apply-templates select="@* except (@fb:selection) | node()"/>
-                    </xsl:copy>
+                <xsl:template match="xh:body//@fb:selection">
+                    <xsl:attribute name="selection" select="."/>
+                </xsl:template>
+
+                <!-- Restore Dataset, Repeat, and custom XPath `<xf:itemset>` elements -->
+                <xsl:template match="xh:body//xf:itemset[exists(@fb:dataset | @fb:repeat | @fb:itemset-ref)]">
+                    <xsl:choose>
+                        <xsl:when test="exists(@fb:repeat)">
+                            <xf:itemset
+                                fr:repeat="{@fb:repeat}"
+                                fr:label-control="{@fb:label-control}"
+                                fr:value-control="{@fb:value-control}">
+                                <xsl:if test="normalize-space(@fb:hint-control) != ''">
+                                    <xsl:attribute name="fr:hint-control" select="@fb:hint-control"/>
+                                </xsl:if>
+                            </xf:itemset>
+                        </xsl:when>
+                        <xsl:otherwise>
+                            <xf:itemset ref="{@fb:itemset-ref}">
+                                <xsl:if test="normalize-space(@fb:dataset) != ''">
+                                    <xsl:attribute name="fr:dataset" select="@fb:dataset"/>
+                                </xsl:if>
+                                <xf:label value="{@fb:label-ref}"/>
+                                <xf:value value="{@fb:value-ref}"/>
+                                <xsl:if test="normalize-space(@fb:hint-ref) != ''">
+                                    <xf:hint value="{@fb:hint-ref}"/>
+                                </xsl:if>
+                            </xf:itemset>
+                        </xsl:otherwise>
+                    </xsl:choose>
                 </xsl:template>
 
                 <!-- Remove xxf:functions and xxf:allowed-functions -->

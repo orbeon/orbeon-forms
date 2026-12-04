@@ -1076,6 +1076,62 @@
             <label>Tyhjennä arvo piilotettaessa</label>
             <hint>Tyhjennä tämän kentän arvo välittömästi, kun se on piilotettu</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Valinta</label>
+                <single>Yksi valinta</single>
+                <multiple>Monivalinta</multiple>
+            </cardinality>
+            <appearance>
+                <label>Ulkoasu</label>
+                <dropdown>Pudotusvalikko</dropdown>
+                <radio>Valintapainikkeet</radio>
+                <checkboxes>Valintaruudut</checkboxes>
+                <segmented>Segmentoidut painikkeet</segmented>
+                <cards>Valintakortit</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Pudotusvalikon tyyli</label>
+                <native>Natiivi</native>
+                <search>Haettava</search>
+            </dropdown-style>
+            <layout>
+                <label>Asettelu</label>
+                <vertical>Pystysuuntainen</vertical>
+                <horizontal>Vaakasuuntainen</horizontal>
+                <scroll>Vieritettävä laatikko</scroll>
+            </layout>
+            <choices-source>
+                <label>Vaihtoehtojen lähde</label>
+                <static>Staattinen lista</static>
+                <service>HTTP-palvelu</service>
+                <dataset>Tietojoukko</dataset>
+                <repeat>Toistuva ruudukko / osio</repeat>
+                <xpath>XPath-lauseke</xpath>
+            </choices-source>
+            <show-value>Näytä vaihtoehdon arvo merkkinä (ja sisällytä hakuun)</show-value>
+            <suggest-existing>Ehdota arvoja olemassa olevista tietueista</suggest-existing>
+            <automatic-pdf>
+                <label>Automaattinen PDF</label>
+                <default>Käytä oletusta</default>
+                <selected-only>Näytä vain valittu arvo</selected-only>
+                <show-all-radio>Näytä kaikki arvot radiopainikkeina</show-all-radio>
+                <show-all-checkboxes>Näytä kaikki arvot valintaruutuina</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Tietojoukon nimi</name>
+                <name-hint>Valitse tai kirjoita tietojoukon nimi</name-hint>
+            </dataset>
+            <repeat>
+                <name>Toistuva ruudukko / osio</name>
+                <label-control>Valinnan nimikekenttä</label-control>
+                <value-control>Valinnan arvokenttä</value-control>
+                <hint-control>Valinnan vihjekenttä</hint-control>
+                <same-as-label>Sama kuin nimike</same-as-label>
+                <none>Ei mitään</none>
+                <no-repeats>Tästä lomakkeesta ei löytynyt toistuvia ruudukoita tai osioita.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>Lohkon yksityiskohdat: {0,choice,0#"{2}" / "{1}"|1#"{1}"}</label>

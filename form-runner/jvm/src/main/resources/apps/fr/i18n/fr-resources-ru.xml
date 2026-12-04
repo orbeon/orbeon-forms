@@ -191,6 +191,16 @@
             <matches-count>{0} из {1}</matches-count>
             <invalid-regex>Недопустимое регулярное выражение</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Поиск…</search-placeholder>
+            <open-search-placeholder>Поиск или ввод своего значения…</open-search-placeholder>
+            <no-results>Совпадений не найдено</no-results>
+            <all>Все</all>
+            <loading>Поиск…</loading>
+            <load-more>Загрузить ещё…</load-more>
+            <min-input-length>Введите не менее {0} символов</min-input-length>
+            <clear>Очистить</clear>
+        </select-picker>
     </components>
     <untitled-form>Форма без названия</untitled-form>
     <loading>Загрузка</loading>

@@ -191,6 +191,16 @@
             <matches-count>{0} van {1}</matches-count>
             <invalid-regex>Ongeldige reguliere expressie</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Zoeken…</search-placeholder>
+            <open-search-placeholder>Zoek of typ een eigen waarde…</open-search-placeholder>
+            <no-results>Geen overeenkomende keuzes</no-results>
+            <all>Alle</all>
+            <loading>Bezig met zoeken…</loading>
+            <load-more>Meer laden…</load-more>
+            <min-input-length>Voer minimaal {0} tekens in</min-input-length>
+            <clear>Wissen</clear>
+        </select-picker>
     </components>
     <untitled-form>Naamloos form</untitled-form>
     <loading>Laden</loading>

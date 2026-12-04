@@ -1048,6 +1048,62 @@
             <label>Borrar valor al ocultar</label>
             <hint>Borrar inmediatamente el valor de este control cuando esté oculto</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Selección</label>
+                <single>Selección única</single>
+                <multiple>Selección múltiple</multiple>
+            </cardinality>
+            <appearance>
+                <label>Apariencia</label>
+                <dropdown>Menú desplegable</dropdown>
+                <radio>Botones de opción</radio>
+                <checkboxes>Casillas de verificación</checkboxes>
+                <segmented>Botones segmentados</segmented>
+                <cards>Tarjetas de elección</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Estilo del desplegable</label>
+                <native>Nativo</native>
+                <search>Con búsqueda</search>
+            </dropdown-style>
+            <layout>
+                <label>Disposición</label>
+                <vertical>Vertical</vertical>
+                <horizontal>Horizontal</horizontal>
+                <scroll>Cuadro desplazable</scroll>
+            </layout>
+            <choices-source>
+                <label>Origen de las opciones</label>
+                <static>Lista estática</static>
+                <service>Servicio HTTP</service>
+                <dataset>Conjunto de datos</dataset>
+                <repeat>Cuadrícula / sección repetida</repeat>
+                <xpath>Expresión XPath</xpath>
+            </choices-source>
+            <show-value>Mostrar el valor de la opción como insignia (e incluir en la búsqueda)</show-value>
+            <suggest-existing>Sugerir valores de registros existentes</suggest-existing>
+            <automatic-pdf>
+                <label>PDF automático</label>
+                <default>Usar predeterminado</default>
+                <selected-only>Mostrar solo el valor seleccionado</selected-only>
+                <show-all-radio>Mostrar todos los valores como botones de opción</show-all-radio>
+                <show-all-checkboxes>Mostrar todos los valores como casillas de verificación</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Nombre del conjunto de datos</name>
+                <name-hint>Seleccione o escriba un nombre de conjunto de datos</name-hint>
+            </dataset>
+            <repeat>
+                <name>Cuadrícula / sección repetida</name>
+                <label-control>Campo de etiqueta</label-control>
+                <value-control>Campo de valor</value-control>
+                <hint-control>Campo de sugerencia</hint-control>
+                <same-as-label>Igual que la etiqueta</same-as-label>
+                <none>Ninguno</none>
+                <no-repeats>No se encontraron cuadrículas ni secciones repetidas en este formulario.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Detalles de Sección: "{2}" / "{1}"|1#Detalles de Grilla: "{1}"}</label>

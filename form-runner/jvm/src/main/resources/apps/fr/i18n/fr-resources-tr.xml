@@ -191,6 +191,16 @@
             <matches-count>{0} / {1}</matches-count>
             <invalid-regex>Geçersiz düzenli ifade</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Ara…</search-placeholder>
+            <open-search-placeholder>Ara veya özel bir değer girin…</open-search-placeholder>
+            <no-results>Eşleşen seçenek yok</no-results>
+            <all>Tümü</all>
+            <loading>Aranıyor…</loading>
+            <load-more>Daha fazla yükle…</load-more>
+            <min-input-length>Lütfen en az {0} karakter girin</min-input-length>
+            <clear>Temizle</clear>
+        </select-picker>
     </components>
     <untitled-form>Başlıksız Form</untitled-form>
     <loading>Yükleniyor</loading>

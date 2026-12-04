@@ -231,11 +231,11 @@ trait FormRunnerControlOps extends FormRunnerBaseOps {
 
   //@XPathFunction
   def isSingleSelectionControl(localName: String): Boolean =
-    localName == "select1" || localName.endsWith("-select1")
+    localName == "select1" || localName.endsWith("-select1") || localName.endsWith("-select1-search")
 
   //@XPathFunction
   def isMultipleSelectionControl(localName: String): Boolean =
-    localName == "select" || localName.endsWith("-select")
+    localName == "select" || localName.endsWith("-select") || localName.endsWith("-select-search")
 
   //@XPathFunction
   def isMaybeSelectionControl(controlElem: NodeInfo): Boolean =

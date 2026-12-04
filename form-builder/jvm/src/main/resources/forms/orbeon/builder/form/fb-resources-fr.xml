@@ -1093,6 +1093,62 @@
             <label>Effacer la valeur lorsque masqué</label>
             <hint>Effacer immédiatement la valeur de ce contrôle lorsqu'il est masqué</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Sélection</label>
+                <single>Choix unique</single>
+                <multiple>Choix multiples</multiple>
+            </cardinality>
+            <appearance>
+                <label>Apparence</label>
+                <dropdown>Menu déroulant</dropdown>
+                <radio>Boutons radio</radio>
+                <checkboxes>Cases à cocher</checkboxes>
+                <segmented>Boutons segmentés</segmented>
+                <cards>Cartes de choix</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Style du menu déroulant</label>
+                <native>Natif</native>
+                <search>Avec recherche</search>
+            </dropdown-style>
+            <layout>
+                <label>Disposition</label>
+                <vertical>Verticale</vertical>
+                <horizontal>Horizontale</horizontal>
+                <scroll>Boîte défilante</scroll>
+            </layout>
+            <choices-source>
+                <label>Source des choix</label>
+                <static>Liste statique</static>
+                <service>Service HTTP</service>
+                <dataset>Jeu de données</dataset>
+                <repeat>Grille / section répétée</repeat>
+                <xpath>Expression XPath</xpath>
+            </choices-source>
+            <show-value>Afficher la valeur du choix comme badge (et inclure dans la recherche)</show-value>
+            <suggest-existing>Suggérer les valeurs des enregistrements existants</suggest-existing>
+            <automatic-pdf>
+                <label>PDF automatique</label>
+                <default>Valeur par défaut</default>
+                <selected-only>Montrer la valeur sélectionnée seulement</selected-only>
+                <show-all-radio>Montrer toutes les valeurs comme boutons radio</show-all-radio>
+                <show-all-checkboxes>Montrer toutes les valeurs comme cases à cocher</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Nom du jeu de données</name>
+                <name-hint>Sélectionner ou saisir un nom de jeu de données</name-hint>
+            </dataset>
+            <repeat>
+                <name>Grille / section répétée</name>
+                <label-control>Champ du libellé</label-control>
+                <value-control>Champ de la valeur</value-control>
+                <hint-control>Champ de l’indice</hint-control>
+                <same-as-label>Identique au libellé</same-as-label>
+                <none>Aucun</none>
+                <no-repeats>Aucune grille ou section répétée trouvée dans ce formulaire.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>Paramètres de la {0,choice,0#section: "{2}" / "{1}"|1#grille: "{1}"}</label>

@@ -1,0 +1,338 @@
+/**
+  * Copyright (C) 2026 Orbeon, Inc.
+  *
+  * This program is free software; you can redistribute it and/or modify it under the terms of the
+  * GNU Lesser General Public License as published by the Free Software Foundation; either version
+  *  2.1 of the License, or (at your option) any later version.
+  *
+  * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  * See the GNU Lesser General Public License for more details.
+  *
+  * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+  */
+package org.orbeon.oxf.fb
+
+import org.orbeon.dom.QName
+import org.orbeon.oxf.fb.XMLNames.FBNamespace
+import org.orbeon.oxf.fr.FormRunner.findControlByName
+import org.orbeon.oxf.fr.XMLNames.FRNamespace
+import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.xforms.action.XFormsAPI.*
+import org.orbeon.scaxon.Implicits.*
+import org.orbeon.scaxon.NodeConversions.*
+import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xforms.Namespaces
+import org.scalatest.funspec.AnyFunSpecLike
+
+
+class SelectionSettingsOpsTest
+  extends DocumentTestBase
+     with ResourceManagerSupport
+     with AnyFunSpecLike
+     with FormBuilderSupport {
+
+  private val Control1 = "control-1"
+
+  describe("SelectionSettingsOps axis round-trips and legacy element preservation") {
+
+    it("must convert across Cardinality, Appearance, Open Selection, and Static/Service choices sources") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        import ctx.bindingIndex
+
+        // Start from a native static dropdown (`fr:dropdown-select1`)
+        val initialDropdown: scala.xml.Elem =
+          <fr:dropdown-select1
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            id="control-1-control"
+            bind="control-1-bind">
+            <xf:label ref="$form-resources/control-1/label"/>
+            <xf:hint ref="$form-resources/control-1/hint"/>
+            <xf:alert ref="$fr-resources/detail/labels/alert"/>
+            <xf:itemset ref="$form-resources/control-1/item">
+              <xf:label ref="label"/>
+              <xf:value ref="value"/>
+            </xf:itemset>
+          </fr:dropdown-select1>
+
+        val existingCtrl = findControlByName(Control1).get
+        insert(after = existingCtrl, origin = elemToNodeInfo(initialDropdown))
+        delete(existingCtrl)
+
+        // 1. Read legacy `fr:dropdown-select1` and verify lossless preservation when saving unchanged axes
+        val read1 = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((read1 / "cardinality").stringValue    == "single")
+        assert((read1 / "appearance").stringValue     == "dropdown")
+        assert((read1 / "dropdown-style").stringValue == "native")
+        assert((read1 / "open-selection").stringValue == "false()")
+        assert((read1 / "choices-source").stringValue == "static")
+        assert(FormBuilder.controlElementHasEditor(findControlByName(Control1).get, "static-itemset"))
+
+        FormBuilder.writeSelectionSettings(Control1, read1)
+        assert(findControlByName(Control1).get.name == "fr:dropdown-select1")
+
+        // 2. Switch to Searchable + Multiple + Open Selection (`xf:select[@appearance='search'][@selection='open']`)
+        val settingsMultiOpen = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>multiple</cardinality>
+            <appearance>dropdown</appearance>
+            <dropdown-style>search</dropdown-style>
+            <layout>vertical</layout>
+            <open-selection>true()</open-selection>
+            <choices-source>static</choices-source>
+            <show-value>true</show-value>
+            <suggest-existing>true</suggest-existing>
+            <pdf-appearance>selected-only</pdf-appearance>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, settingsMultiOpen)
+
+        val multiCtrl = findControlByName(Control1).get
+        assert(multiCtrl.name == "xf:select")
+        assert(multiCtrl.attValueOpt("appearance").contains("search"))
+        assert(multiCtrl.attValueOpt("selection").contains("open"))
+        assert(multiCtrl.attValueOpt("show-value").contains("true"))
+        assert(multiCtrl.attValueOpt("suggest-existing").contains("true"))
+        assert(multiCtrl.attValueOpt(QName("pdf-appearance", FRNamespace)).contains("search"))
+
+        val read2 = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((read2 / "cardinality").stringValue      == "multiple")
+        assert((read2 / "dropdown-style").stringValue   == "search")
+        assert((read2 / "open-selection").stringValue   == "true()")
+        assert((read2 / "show-value").stringValue       == "true")
+        assert((read2 / "suggest-existing").stringValue == "true")
+        assert((read2 / "pdf-appearance").stringValue   == "selected-only")
+
+        // 3. Switch to HTTP Service + Single + Dynamic Open Formula (`fr:databound-select1[@appearance='search'][@fb:selection=...]`)
+        val settingsServiceFormula = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>single</cardinality>
+            <appearance>dropdown</appearance>
+            <dropdown-style>search</dropdown-style>
+            <layout>vertical</layout>
+            <open-selection>$other-control = 'yes'</open-selection>
+            <choices-source>service</choices-source>
+            <show-value>false</show-value>
+            <suggest-existing>false</suggest-existing>
+            <service-resource>/fr/service/custom/orbeon/controls/countries?all=true</service-resource>
+            <service-items>/countries/country</service-items>
+            <service-label>name</service-label>
+            <service-value>us-code</service-value>
+            <service-hint>''</service-hint>
+            <service-performs-search>true</service-performs-search>
+            <service-supports-paging>false</service-supports-paging>
+            <store-label>true</store-label>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, settingsServiceFormula)
+
+        val serviceCtrl = findControlByName(Control1).get
+        assert(serviceCtrl.name == "fr:databound-select1")
+        assert(serviceCtrl.attValueOpt("appearance").contains("search"))
+        assert(serviceCtrl.attValueOpt(QName("selection", FBNamespace)).contains("{if (string(($other-control = 'yes')[1]) = 'true') then 'open' else ''}"))
+        assert(serviceCtrl.attValueOpt("service-performs-search").contains("true"))
+        assert(serviceCtrl.attValueOpt("store-label").isEmpty)
+        assert(! FormBuilder.controlElementHasEditor(serviceCtrl, "static-itemset"))
+        assert(FormBuilder.findResourceHolders(Control1).forall(h => (h / "item").isEmpty))
+
+        val read3 = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((read3 / "choices-source").stringValue          == "service")
+        assert((read3 / "open-selection").stringValue          == "$other-control = 'yes'")
+        assert((read3 / "service-performs-search").stringValue == "true")
+        assert((read3 / "store-label").stringValue             == "true")
+
+        // 4. Switch back to Static Choice Cards Horizontal (`xf:select1[@appearance='cards xxf:horizontal']`)
+        val settingsCards = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>single</cardinality>
+            <appearance>cards</appearance>
+            <dropdown-style>native</dropdown-style>
+            <layout>horizontal</layout>
+            <open-selection>false()</open-selection>
+            <choices-source>static</choices-source>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, settingsCards)
+
+        val cardsCtrl = findControlByName(Control1).get
+        assert(cardsCtrl.name == "xf:select1")
+        assert(cardsCtrl.attValueOpt("appearance").contains("cards xxf:horizontal"))
+        assert(FormBuilder.controlElementHasEditor(cardsCtrl, "static-itemset"))
+        assert(FormBuilder.findResourceHolders(Control1).forall(h => (h / "item").nonEmpty))
+      }
+    }
+
+    it("must support Dataset, Repeated Grid / Section, and XPath Expression sources, rename references, and validate formulas") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        import ctx.bindingIndex
+
+        // Add a repeated grid `attendees-grid` containing `person-name` and `person-id`
+        val sectionElem = (ctx.bodyElem / (FRNamespace.uri -> "section")).head
+        val repeatGridElem = elemToNodeInfo(
+          <fr:grid
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            id="attendees-grid"
+            bind="attendees-bind"
+            repeat="content"
+            min="1">
+            <fr:c x="1" y="1" w="6">
+              <xf:input id="person-name-control" bind="person-name-bind">
+                <xf:label ref="$form-resources/person-name/label"/>
+              </xf:input>
+            </fr:c>
+            <fr:c x="7" y="1" w="6">
+              <xf:input id="person-id-control" bind="person-id-bind">
+                <xf:label ref="$form-resources/person-id/label"/>
+              </xf:input>
+            </fr:c>
+          </fr:grid>
+        )
+        insert(into = sectionElem, after = sectionElem / *, origin = repeatGridElem)
+
+        val sectionBind = (ctx.topLevelBindElemOpt.get / (Namespaces.XF -> "bind")).head
+        val repeatBindElem = elemToNodeInfo(
+          <xf:bind xmlns:xf="http://www.w3.org/2002/xforms" id="attendees-bind" name="attendees" ref="attendees">
+            <xf:bind id="attendees-iteration-bind" name="attendees-iteration" ref="attendees-iteration">
+              <xf:bind id="person-name-bind" name="person-name" ref="person-name"/>
+              <xf:bind id="person-id-bind" name="person-id" ref="person-id"/>
+            </xf:bind>
+          </xf:bind>
+        )
+        insert(into = sectionBind, after = sectionBind / *, origin = repeatBindElem)
+
+        val sectionData = (ctx.dataRootElem / *).head
+        val repeatDataElem = elemToNodeInfo(
+          <attendees>
+            <attendees-iteration>
+              <person-name/>
+              <person-id/>
+            </attendees-iteration>
+          </attendees>
+        )
+        insert(into = sectionData, after = sectionData / *, origin = repeatDataElem)
+
+        val resElem = (ctx.resourcesRootElem / "resource").head
+        insert(
+          into   = resElem,
+          after  = resElem / *,
+          origin = List(
+            elemToNodeInfo(<attendees><label>Attendees</label></attendees>),
+            elemToNodeInfo(<person-name><label>Person Name</label></person-name>),
+            elemToNodeInfo(<person-id><label>Person ID</label></person-id>)
+          )
+        )
+
+        // Discover repeats and repeat item controls
+        val repeatsXml = FormBuilder.findAllRepeatsAsXML("en")
+        assert((repeatsXml / "repeat" /@ "name").map(_.stringValue) == List("attendees"))
+        assert((repeatsXml / "repeat" /@ "label").map(_.stringValue) == List("Attendees (attendees)"))
+
+        val itemCtrlsXml = FormBuilder.findRepeatItemControlsAsXML("attendees", "en")
+        assert((itemCtrlsXml / "control" /@ "name").map(_.stringValue) == List("person-name", "person-id"))
+        assert((itemCtrlsXml / "control" /@ "label").map(_.stringValue) == List("Person Name (person-name)", "Person ID (person-id)"))
+
+        // 1. Configure `control-1` as a Repeated Grid dropdown with Same-as-Label value
+        val repeatSettings = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>single</cardinality>
+            <appearance>dropdown</appearance>
+            <dropdown-style>search</dropdown-style>
+            <layout>vertical</layout>
+            <open-selection>false()</open-selection>
+            <choices-source>repeat</choices-source>
+            <repeat-name>attendees</repeat-name>
+            <repeat-label-control>person-name</repeat-label-control>
+            <repeat-value-control/>
+            <repeat-hint-control>person-id</repeat-hint-control>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, repeatSettings)
+
+        val ctrlAfterRepeat = findControlByName(Control1).get
+        val repeatItemset   = (ctrlAfterRepeat / (Namespaces.XF -> "itemset")).head
+        assert(repeatItemset.attValueOpt(QName("repeat",        FBNamespace)).contains("attendees"))
+        assert(repeatItemset.attValueOpt(QName("label-control", FBNamespace)).contains("person-name"))
+        assert(repeatItemset.attValueOpt(QName("value-control", FBNamespace)).contains("person-name"))
+        assert(repeatItemset.attValueOpt(QName("hint-control",  FBNamespace)).contains("person-id"))
+        assert(! FormBuilder.controlElementHasEditor(ctrlAfterRepeat, "static-itemset"))
+
+        // Reading back maps `value-control == label-control` to `""` ("Same as Label")
+        val readRepeat = FormBuilder.readSelectionSettingsAsXML(Control1)
+        assert((readRepeat / "choices-source").stringValue       == "repeat")
+        assert((readRepeat / "repeat-name").stringValue          == "attendees")
+        assert((readRepeat / "repeat-label-control").stringValue == "person-name")
+        assert((readRepeat / "repeat-value-control").stringValue == "")
+        assert((readRepeat / "repeat-hint-control").stringValue  == "person-id")
+
+        // Renaming `person-name` -> `full-name` updates both `fb:label-control` and `fb:value-control`!
+        FormBuilder.renameControlIfNeeded("person-name", "full-name")
+        val itemsetAfterFieldRename = (findControlByName(Control1).get / (Namespaces.XF -> "itemset")).head
+        assert(itemsetAfterFieldRename.attValueOpt(QName("label-control", FBNamespace)).contains("full-name"))
+        assert(itemsetAfterFieldRename.attValueOpt(QName("value-control", FBNamespace)).contains("full-name"))
+
+        // 2. Configure `control-1` as Dataset source and verify `findAllDatasetsAsXML` discovers it
+        val datasetSettings = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>multiple</cardinality>
+            <appearance>dropdown</appearance>
+            <dropdown-style>search</dropdown-style>
+            <layout>vertical</layout>
+            <open-selection>false()</open-selection>
+            <choices-source>dataset</choices-source>
+            <dataset-name>countries-ds</dataset-name>
+            <dataset-items>/countries/country</dataset-items>
+            <dataset-label>name</dataset-label>
+            <dataset-value>code</dataset-value>
+            <dataset-hint/>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, datasetSettings)
+        assert((FormBuilder.findAllDatasetsAsXML / "dataset" /@ "name").map(_.stringValue).contains("countries-ds"))
+
+        // 3. Configure `control-1` as XPath Expression source referencing `$full-name`
+        val xpathSettings = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>single</cardinality>
+            <appearance>dropdown</appearance>
+            <dropdown-style>search</dropdown-style>
+            <layout>vertical</layout>
+            <open-selection>false()</open-selection>
+            <choices-source>xpath</choices-source>
+            <xpath-items>xxf:split($full-name, ',')</xpath-items>
+            <xpath-label>.</xpath-label>
+            <xpath-value>.</xpath-value>
+            <xpath-hint/>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, xpathSettings)
+
+        // Validating `$full-name` succeeds; renaming `full-name` -> `member-name` rewrites `$full-name` in `fb:itemset-ref`
+        assert(FormDefinitionValidator.validateFormDefinition(ctx.formDefinitionRootElem).isEmpty)
+        FormBuilder.renameControlIfNeeded("full-name", "member-name")
+        val itemsetAfterVarRename = (findControlByName(Control1).get / (Namespaces.XF -> "itemset")).head
+        assert(itemsetAfterVarRename.attValueOpt(QName("itemset-ref", FBNamespace)).contains("xxf:split($member-name, ',')"))
+
+        // Referencing an unknown variable `$does-not-exist` in `xpath-items` is caught by `FormDefinitionValidator`
+        val badXPathSettings = elemToNodeInfo(
+          <selection-settings enabled="true">
+            <cardinality>single</cardinality>
+            <appearance>dropdown</appearance>
+            <dropdown-style>search</dropdown-style>
+            <layout>vertical</layout>
+            <open-selection>false()</open-selection>
+            <choices-source>xpath</choices-source>
+            <xpath-items>$does-not-exist/item</xpath-items>
+            <xpath-label>label</xpath-label>
+            <xpath-value>value</xpath-value>
+            <xpath-hint/>
+          </selection-settings>
+        )
+        FormBuilder.writeSelectionSettings(Control1, badXPathSettings)
+        val warnings = FormDefinitionValidator.validateFormDefinition(ctx.formDefinitionRootElem)
+        assert(warnings.nonEmpty)
+      }
+    }
+  }
+}

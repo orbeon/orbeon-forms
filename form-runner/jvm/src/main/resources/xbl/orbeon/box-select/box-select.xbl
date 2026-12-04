@@ -74,14 +74,14 @@
 
         <xbl:handlers>
             <!-- As done for XForms selection controls, consider the control visited on selection -->
-            <xbl:handler event="xforms-select xforms-deselect" observer="select">
+            <xbl:handler event="xforms-select xforms-deselect" observer="select-elem">
                 <xxf:setvisited control="fr-box-select-binding"/>
             </xbl:handler>
         </xbl:handlers>
 
         <xbl:template>
             <xf:select id="select-elem" appearance="full" ref="xxf:binding('fr-box-select-binding')" xbl:attr="xxf:encrypt-item-values">
-                <xbl:content include=":root > xf|itemset, :root > xf|item, :root > xf|choice"/>
+                <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
             </xf:select>
         </xbl:template>
     </xbl:binding>

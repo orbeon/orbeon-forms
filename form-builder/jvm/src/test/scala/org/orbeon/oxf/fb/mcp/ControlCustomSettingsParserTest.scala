@@ -326,7 +326,7 @@ class ControlCustomSettingsParserTest
       assert(quantitySpec.findSetting("unitPreset").exists(_.allowedValues.exists(_.contains("mass"))))
     }
 
-    it("must parse `<fr:dropdown-select1-search>` and `<fr:open-select1-search>` custom settings") {
+    it("must parse `<fr:dropdown-select1-search>`, `<fr:dropdown-select-search>`, and `<fr:databound-select1-search>` custom settings") {
       import org.orbeon.scaxon.SimplePath.*
 
       val dropdownSearchDoc = new org.orbeon.dom.saxon.DocumentWrapper(
@@ -334,22 +334,31 @@ class ControlCustomSettingsParserTest
         null,
         org.orbeon.oxf.util.XPath.GlobalConfiguration
       )
-      val dropdownSearchSpec = ControlCustomSettingsParser.fromBinding((dropdownSearchDoc.rootElement / "*:binding").head).get
+      val dropdownBindings   = (dropdownSearchDoc.rootElement / "*:binding").toList
+      val dropdownSearchSpec = ControlCustomSettingsParser.fromBinding(dropdownBindings.head).get
       assert(dropdownSearchSpec.localName == "dropdown-select1-search")
       assert(dropdownSearchSpec.settings.map(_.name) == List("pdfAppearance", "selection", "suggestExisting", "showValue"))
       assert(dropdownSearchSpec.findSetting("selection").exists(_.allowedValues.contains(Set("closed", "open"))))
       assert(dropdownSearchSpec.findSetting("suggestExisting").exists(_.settingType == BooleanType))
       assert(dropdownSearchSpec.findSetting("showValue").exists(_.settingType == BooleanType))
 
-      val openSearchDoc = new org.orbeon.dom.saxon.DocumentWrapper(
-        org.orbeon.oxf.resources.ResourceManagerWrapper.instance.getContentAsOrbeonDom("/forms/orbeon/builder/xbl/open-select1-search.xbl"),
+      val dropdownMultiSpec = ControlCustomSettingsParser.fromBinding(dropdownBindings(1)).get
+      assert(dropdownMultiSpec.localName == "dropdown-select-search")
+      assert(dropdownMultiSpec.settings.map(_.name) == List("pdfAppearance", "selection", "suggestExisting", "showValue"))
+      assert(dropdownMultiSpec.findSetting("showValue").exists(_.settingType == BooleanType))
+
+      val databoundDoc = new org.orbeon.dom.saxon.DocumentWrapper(
+        org.orbeon.oxf.resources.ResourceManagerWrapper.instance.getContentAsOrbeonDom("/xbl/orbeon/databound-select1-search/databound-select1-search.xbl"),
         null,
         org.orbeon.oxf.util.XPath.GlobalConfiguration
       )
-      val openSearchSpec = ControlCustomSettingsParser.fromBinding((openSearchDoc.rootElement / "*:binding").head).get
-      assert(openSearchSpec.localName == "open-select1-search")
-      assert(openSearchSpec.settings.map(_.name) == List("pdfAppearance", "selection", "suggestExisting", "showValue"))
-      assert(openSearchSpec.findSetting("showValue").exists(_.settingType == BooleanType))
+      val databoundBindings = (databoundDoc.rootElement / "*:binding").toList
+      val databoundSingle   = ControlCustomSettingsParser.fromBinding(databoundBindings.head).get
+      assert(databoundSingle.localName == "databound-select1-search")
+      assert(databoundSingle.findSetting("showValue").exists(_.settingType == BooleanType))
+      val databoundMulti    = ControlCustomSettingsParser.fromBinding(databoundBindings(1)).get
+      assert(databoundMulti.localName == "databound-select-search")
+      assert(databoundMulti.findSetting("showValue").exists(_.settingType == BooleanType))
     }
 
     it("must parse `<fr:image>` and `<fr:image-attachment>` custom settings") {

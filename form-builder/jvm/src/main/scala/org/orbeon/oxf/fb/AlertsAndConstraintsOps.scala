@@ -56,13 +56,14 @@ trait AlertsAndConstraintsOps extends ControlOps {
     (v => elemToNodeInfo(v.toXML))
 
   def writeAlertsAndValidationsAsXML(
-    controlName       : String,
-    newAppearance     : String,
-    defaultAlertElem  : NodeInfo,
-    validationElems   : List[NodeInfo],
-    controlElemUpdated: Boolean = false
+    controlName           : String,
+    newAppearance         : String,
+    defaultAlertElem      : NodeInfo,
+    validationElems       : List[NodeInfo],
+    controlElemUpdated    : Boolean = false,
+    skipControlElemRename : Boolean = false
   )(implicit
-    ctx               : FormBuilderDocContext
+    ctx                   : FormBuilderDocContext
   ): Unit = {
 
     // Current resolutions, which could be lifted in the future:
@@ -98,7 +99,8 @@ trait AlertsAndConstraintsOps extends ControlOps {
       case v: DatatypeValidation => v
     } foreach { v =>
 
-      v.renameControlIfNeeded(controlName, newAppearance.trimAllToOpt, useNewDatatypeAsCurrent = controlElemUpdated)
+      if (! skipControlElemRename)
+        v.renameControlIfNeeded(controlName, newAppearance.trimAllToOpt, useNewDatatypeAsCurrent = controlElemUpdated)
 
       writeValidations(
         controlName,

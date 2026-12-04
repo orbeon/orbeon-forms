@@ -122,6 +122,22 @@ trait FormRunnerComponentsCompileTime {
       norewrite        = norewrite.toSet
     )(newIndentedLogger)
 
+  // Called from XSLT only — rewrites `$name` to `xxf:bind('name-bind')` so XForms `PathMap` tracks dependencies
+  //@XPathFunction
+  def replaceVarReferencesWithBindCallsFromString(
+    elemOrAtt   : NodeInfo,
+    xpathString : String,
+    avt         : Boolean,
+    norewrite   : Array[String]
+  ): String =
+    FormRunnerRename.replaceVarReferencesWithBindCalls(
+      xpathString      = xpathString,
+      namespaceMapping = namespaceMappingForNode(elemOrAtt),
+      library          = componentsFunctionLibrary,
+      avt              = avt,
+      norewrite        = norewrite.toSet
+    )(newIndentedLogger)
+
   // Called from XSLT only
   // https://github.com/orbeon/orbeon-forms/issues/6837
   //@XPathFunction

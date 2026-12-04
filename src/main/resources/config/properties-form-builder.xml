@@ -64,10 +64,8 @@
         oxf:/xbl/orbeon/dropdown-select1/dropdown-select1.xbl
         oxf:/forms/orbeon/builder/xbl/open-select1-minimal.xbl
         oxf:/xbl/orbeon/dropdown-select1-search/dropdown-select1-search.xbl
-        oxf:/forms/orbeon/builder/xbl/open-select1-search.xbl
         oxf:/xbl/orbeon/databound-select1/databound-select1.xbl
         oxf:/xbl/orbeon/databound-select1-search/databound-select1-search.xbl
-        oxf:/xbl/orbeon/databound-select-search/databound-select-search.xbl
         oxf:/forms/orbeon/builder/xbl/selection-select1-full.xbl
         oxf:/xbl/orbeon/segmented-select1/segmented-select1.xbl
         oxf:/forms/orbeon/builder/xbl/cards-select1-horizontal.xbl

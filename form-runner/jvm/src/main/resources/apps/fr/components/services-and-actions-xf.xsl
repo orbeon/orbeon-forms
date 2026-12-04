@@ -144,12 +144,18 @@
             <!-- NOTE: We guess whether the control is a select or select1 based on the element name. -->
             <xf:action>
                 <xf:var
+                    name="control-elem"
+                    value="xxf:control-element(concat($control-name, '-control'))"/>
+                <xf:var
                     name="element-name"
-                    value="local-name(xxf:control-element(concat($control-name, '-control')))"/>
+                    value="local-name($control-elem)"/>
+                <xf:var
+                    name="is-open"
+                    value="$control-elem/@selection = 'open' or $element-name = ('open-select', 'open-select1', 'open-select1-search')"/>
                 <xf:var
                     name="possible-values"
                     value="$new-itemset-holder/choices[1]/item/value/string()"/>
-                <xf:action if="not($element-name = 'open-select') and frf:isMultipleSelectionControl($element-name)">
+                <xf:action if="not($is-open) and frf:isMultipleSelectionControl($element-name)">
                     <xf:action iterate="$resolved-data-holders">
                         <xf:var name="bind" value="."/>
                         <xf:setvalue
@@ -157,7 +163,7 @@
                             value="string-join(xxf:split($bind)[. = $possible-values], ' ')"/>
                     </xf:action>
                 </xf:action>
-                <xf:action if="not($element-name = 'open-select1') and frf:isSingleSelectionControl($element-name)">
+                <xf:action if="not($is-open) and frf:isSingleSelectionControl($element-name)">
                     <xf:action iterate="$resolved-data-holders">
                         <xf:var name="bind" value="."/>
                         <xf:setvalue
@@ -178,8 +184,16 @@
             select="$model/fr:action-bindings-2018.2(.)"/>
 
         <xsl:variable
+            name="view-for-model"
+            select="fr:find-view-for-model($model, root($model)/xh:html/xh:body)"/>
+
+        <xsl:variable
             name="dataset-names-20182"
-            select="$actions-20182//(fr:dataset-write | fr:dataset-clear)/@name/string()"/>
+            select="
+                (
+                    $actions-20182//(fr:dataset-write | fr:dataset-clear)/@name/string(),
+                    $view-for-model//xf:itemset/@fr:dataset/string()
+                )[p:non-blank()]"/>
 
         <xsl:variable
             name="existing-dataset-instances"

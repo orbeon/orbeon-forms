@@ -191,6 +191,16 @@
             <matches-count>{0} af {1}</matches-count>
             <invalid-regex>Ugyldigt regulært udtryk</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Søg…</search-placeholder>
+            <open-search-placeholder>Søg eller indtast en værdi…</open-search-placeholder>
+            <no-results>Ingen matchende valg</no-results>
+            <all>Alle</all>
+            <loading>Søger…</loading>
+            <load-more>Indlæs flere…</load-more>
+            <min-input-length>Indtast mindst {0} tegn</min-input-length>
+            <clear>Ryd</clear>
+        </select-picker>
     </components>
     <untitled-form>Blanket uden navn</untitled-form>
     <loading>Indlæser</loading>

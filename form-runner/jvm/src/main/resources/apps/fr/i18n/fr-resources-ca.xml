@@ -196,6 +196,16 @@
             <matches-count>{0} de {1}</matches-count>
             <invalid-regex>Expressió regular no vàlida</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Cerca…</search-placeholder>
+            <open-search-placeholder>Cerca o escriu un valor personalitzat…</open-search-placeholder>
+            <no-results>Cap opció coincident</no-results>
+            <all>Totes</all>
+            <loading>Cercant…</loading>
+            <load-more>Carrega més…</load-more>
+            <min-input-length>Introduïu {0} caràcters o més</min-input-length>
+            <clear>Esborra</clear>
+        </select-picker>
     </components>
     <untitled-form>Formulari sense Títol</untitled-form>
     <loading>S'està carregant</loading>

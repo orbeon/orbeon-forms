@@ -81,8 +81,8 @@ class OpenSelect1SearchControlTest
               }
             }
 
-          // Bound to fr-open-select1-search
-          assert(brandCtrl.staticControl.commonBinding.bindingElemId.contains("fr-open-select1-search"))
+          // Bound to fr-dropdown-select1-search (unified static searchable dropdown binding)
+          assert(brandCtrl.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
 
           // Initially blank and valid
           assert(brandCtrl.getValue(EventCollector.Throw) == "")

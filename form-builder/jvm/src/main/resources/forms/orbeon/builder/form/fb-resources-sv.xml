@@ -1075,6 +1075,62 @@
             <label>Rensa värde när dold</label>
             <hint>Rensa omedelbart värdet för denna kontroll när den är dold</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Val</label>
+                <single>Enkelval</single>
+                <multiple>Flerval</multiple>
+            </cardinality>
+            <appearance>
+                <label>Utseende</label>
+                <dropdown>Rullgardinsmeny</dropdown>
+                <radio>Radioknappar</radio>
+                <checkboxes>Kryssrutor</checkboxes>
+                <segmented>Segmenterade knappar</segmented>
+                <cards>Valkort</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Stil för rullgardinsmeny</label>
+                <native>Standard</native>
+                <search>Sökbar</search>
+            </dropdown-style>
+            <layout>
+                <label>Layout</label>
+                <vertical>Vertikal</vertical>
+                <horizontal>Horisontell</horizontal>
+                <scroll>Rullningsbar ruta</scroll>
+            </layout>
+            <choices-source>
+                <label>Valkälla</label>
+                <static>Statisk lista</static>
+                <service>HTTP-tjänst</service>
+                <dataset>Dataset</dataset>
+                <repeat>Upprepad tabell / sektion</repeat>
+                <xpath>XPath-uttryck</xpath>
+            </choices-source>
+            <show-value>Visa valvärde som bricka (och inkludera i sökning)</show-value>
+            <suggest-existing>Föreslå värden från befintliga poster</suggest-existing>
+            <automatic-pdf>
+                <label>Automatisk PDF</label>
+                <default>Använd standard</default>
+                <selected-only>Visa bara valt värde</selected-only>
+                <show-all-radio>Visa alla värden som radioknappar</show-all-radio>
+                <show-all-checkboxes>Visa alla värden som kryssrutor</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Datasetnamn</name>
+                <name-hint>Välj eller ange ett datasetnamn</name-hint>
+            </dataset>
+            <repeat>
+                <name>Upprepad tabell / sektion</name>
+                <label-control>Fält för etikett</label-control>
+                <value-control>Fält för värde</value-control>
+                <hint-control>Fält för ledtext</hint-control>
+                <same-as-label>Samma som etikett</same-as-label>
+                <none>Ingen</none>
+                <no-repeats>Inga upprepade tabeller eller sektioner hittades i detta formulär.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Sektionsinställningar: "{2}" / "{1}"|1#Rutnätsinställningar: "{1}"}</label>

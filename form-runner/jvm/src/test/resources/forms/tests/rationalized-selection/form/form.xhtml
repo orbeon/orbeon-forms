@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+    <xh:head>
+        <xh:title>Rationalized Selection Controls Runtime Test</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <source-section>
+                        <csv-tags>alpha, beta, gamma</csv-tags>
+                        <allow-open>false</allow-open>
+                        <attendees>
+                            <attendees-iteration>
+                                <full-name>Alice Smith</full-name>
+                                <badge-id>A1</badge-id>
+                                <role>Speaker</role>
+                            </attendees-iteration>
+                            <attendees-iteration>
+                                <full-name>Bob Jones</full-name>
+                                <badge-id>B2</badge-id>
+                                <role>Organizer</role>
+                            </attendees-iteration>
+                            <attendees-iteration>
+                                <full-name/>
+                                <badge-id/>
+                                <role/>
+                            </attendees-iteration>
+                        </attendees>
+                        <departments>
+                            <departments-iteration>
+                                <dept-grid>
+                                    <dept-name>Engineering</dept-name>
+                                    <dept-code>ENG</dept-code>
+                                </dept-grid>
+                            </departments-iteration>
+                            <departments-iteration>
+                                <dept-grid>
+                                    <dept-name>Design</dept-name>
+                                    <dept-code>DSN</dept-code>
+                                </dept-grid>
+                            </departments-iteration>
+                        </departments>
+                    </source-section>
+                    <selection-section>
+                        <primary-attendee>A1</primary-attendee>
+                        <assigned-depts>ENG DSN</assigned-depts>
+                        <dataset-product/>
+                        <xpath-tags>alpha gamma</xpath-tags>
+                        <open-multi>hermes</open-multi>
+                        <closed-static>hermes</closed-static>
+                    </selection-section>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="source-section-bind" name="source-section" ref="source-section">
+                    <xf:bind id="csv-tags-bind" ref="csv-tags" name="csv-tags"/>
+                    <xf:bind id="allow-open-bind" ref="allow-open" name="allow-open" type="xf:boolean"/>
+                    <xf:bind id="attendees-bind" ref="attendees" name="attendees">
+                        <xf:bind id="attendees-iteration-bind" ref="attendees-iteration" name="attendees-iteration">
+                            <xf:bind id="full-name-bind" ref="full-name" name="full-name"/>
+                            <xf:bind id="badge-id-bind" ref="badge-id" name="badge-id"/>
+                            <xf:bind id="role-bind" ref="role" name="role"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="departments-bind" ref="departments" name="departments">
+                        <xf:bind id="departments-iteration-bind" ref="departments-iteration" name="departments-iteration">
+                            <xf:bind id="dept-grid-bind" ref="dept-grid" name="dept-grid">
+                                <xf:bind id="dept-name-bind" ref="dept-name" name="dept-name"/>
+                                <xf:bind id="dept-code-bind" ref="dept-code" name="dept-code"/>
+                            </xf:bind>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="selection-section-bind" name="selection-section" ref="selection-section">
+                    <xf:bind id="primary-attendee-bind" ref="primary-attendee" name="primary-attendee"/>
+                    <xf:bind id="assigned-depts-bind" ref="assigned-depts" name="assigned-depts"/>
+                    <xf:bind id="dataset-product-bind" ref="dataset-product" name="dataset-product"/>
+                    <xf:bind id="xpath-tags-bind" ref="xpath-tags" name="xpath-tags"/>
+                    <xf:bind id="open-multi-bind" ref="open-multi" name="open-multi"/>
+                    <xf:bind id="closed-static-bind" ref="closed-static" name="closed-static"/>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>tests</application-name>
+                    <form-name>rationalized-selection</form-name>
+                    <title xml:lang="en">Rationalized Selection Controls Runtime Test</title>
+                    <description xml:lang="en"/>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments>
+                    <css mediatype="text/css" filename="" size=""/>
+                    <pdf mediatype="application/pdf" filename="" size=""/>
+                </attachments>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <source-section><label>Sources</label></source-section>
+                        <csv-tags><label>CSV Tags</label><hint/></csv-tags>
+                        <allow-open><label>Allow Open</label><hint/></allow-open>
+                        <attendees><label>Attendees</label></attendees>
+                        <full-name><label>Full Name</label><hint/></full-name>
+                        <badge-id><label>Badge ID</label><hint/></badge-id>
+                        <role><label>Role</label><hint/></role>
+                        <departments><label>Departments</label></departments>
+                        <dept-name><label>Department Name</label><hint/></dept-name>
+                        <dept-code><label>Department Code</label><hint/></dept-code>
+                        <selection-section><label>Selections</label></selection-section>
+                        <primary-attendee><label>Primary Attendee</label><hint/></primary-attendee>
+                        <assigned-depts><label>Assigned Departments</label><hint/></assigned-depts>
+                        <dataset-product><label>Dataset Product</label><hint/></dataset-product>
+                        <xpath-tags><label>XPath Tags</label><hint/></xpath-tags>
+                        <open-multi>
+                            <label>Open Multiselect</label>
+                            <hint/>
+                            <item><label>Hermes</label><value>hermes</value><hint/></item>
+                            <item><label>Olivetti</label><value>olivetti</value><hint/></item>
+                        </open-multi>
+                        <closed-static>
+                            <label>Closed Static</label>
+                            <hint/>
+                            <item><label>Hermes</label><value>hermes</value><hint/></item>
+                            <item><label>Olivetti</label><value>olivetti</value><hint/></item>
+                        </closed-static>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="attendees-template" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <attendees-iteration>
+                    <full-name/>
+                    <badge-id/>
+                    <role/>
+                </attendees-iteration>
+            </xf:instance>
+
+            <xf:instance id="departments-template" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <departments-iteration>
+                    <dept-grid>
+                        <dept-name/>
+                        <dept-code/>
+                    </dept-grid>
+                </departments-iteration>
+            </xf:instance>
+
+            <!-- Populate the synthesized `fr-dataset-catalog-dataset` instance on model construct done -->
+            <xf:action event="xforms-model-construct-done">
+                <xf:insert
+                    ref="instance('fr-dataset-catalog-dataset')"
+                    origin="
+                        xf:element(
+                            'catalog',
+                            (
+                                xf:element('product', (xf:element('title', 'Mechanical Keyboard'), xf:element('sku', 'KB-01'), xf:element('category', 'Hardware'))),
+                                xf:element('product', (xf:element('title', 'Studio Monitor'),      xf:element('sku', 'MN-02'), xf:element('category', 'Display')))
+                            )
+                        )"/>
+            </xf:action>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="source-section-section" bind="source-section-bind">
+                    <xf:label ref="$form-resources/source-section/label"/>
+                    <fr:grid id="top-grid">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:input id="csv-tags-control" bind="csv-tags-bind">
+                                <xf:label ref="$form-resources/csv-tags/label"/>
+                                <xf:hint ref="$form-resources/csv-tags/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <fr:checkbox-input id="allow-open-control" bind="allow-open-bind">
+                                <xf:label ref="$form-resources/allow-open/label"/>
+                                <xf:hint ref="$form-resources/allow-open/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:checkbox-input>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="attendees-grid" bind="attendees-bind" repeat="content" min="1" template="instance('attendees-template')">
+                        <fr:c x="1" y="1" w="4">
+                            <xf:input id="full-name-control" bind="full-name-bind">
+                                <xf:label ref="$form-resources/full-name/label"/>
+                                <xf:hint ref="$form-resources/full-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <xf:input id="badge-id-control" bind="badge-id-bind">
+                                <xf:label ref="$form-resources/badge-id/label"/>
+                                <xf:hint ref="$form-resources/badge-id/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <xf:input id="role-control" bind="role-bind">
+                                <xf:label ref="$form-resources/role/label"/>
+                                <xf:hint ref="$form-resources/role/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:section id="departments-section" bind="departments-bind" repeat="content" min="1" template="instance('departments-template')">
+                        <xf:label ref="$form-resources/departments/label"/>
+                        <fr:grid id="dept-grid" bind="dept-grid-bind">
+                            <fr:c x="1" y="1" w="6">
+                                <xf:input id="dept-name-control" bind="dept-name-bind">
+                                    <xf:label ref="$form-resources/dept-name/label"/>
+                                    <xf:hint ref="$form-resources/dept-name/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                            <fr:c x="7" y="1" w="6">
+                                <xf:input id="dept-code-control" bind="dept-code-bind">
+                                    <xf:label ref="$form-resources/dept-code/label"/>
+                                    <xf:hint ref="$form-resources/dept-code/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                    </fr:section>
+                </fr:section>
+
+                <fr:section id="selection-section-section" bind="selection-section-bind">
+                    <xf:label ref="$form-resources/selection-section/label"/>
+                    <fr:grid id="selection-grid">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:select1 id="primary-attendee-control" bind="primary-attendee-bind" appearance="search">
+                                <xf:label ref="$form-resources/primary-attendee/label"/>
+                                <xf:hint ref="$form-resources/primary-attendee/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset
+                                    fr:repeat="attendees"
+                                    fr:label-control="full-name"
+                                    fr:value-control="badge-id"
+                                    fr:hint-control="role"/>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:select id="assigned-depts-control" bind="assigned-depts-bind" appearance="search">
+                                <xf:label ref="$form-resources/assigned-depts/label"/>
+                                <xf:hint ref="$form-resources/assigned-depts/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset
+                                    fr:repeat="departments"
+                                    fr:label-control="dept-name"
+                                    fr:value-control="dept-code"/>
+                            </xf:select>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:select1 id="dataset-product-control" bind="dataset-product-bind" appearance="search">
+                                <xf:label ref="$form-resources/dataset-product/label"/>
+                                <xf:hint ref="$form-resources/dataset-product/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset fr:dataset="catalog-dataset" ref="/*/product">
+                                    <xf:label value="title"/>
+                                    <xf:value value="sku"/>
+                                    <xf:hint value="category"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <xf:select id="xpath-tags-control" bind="xpath-tags-bind" appearance="search">
+                                <xf:label ref="$form-resources/xpath-tags/label"/>
+                                <xf:hint ref="$form-resources/xpath-tags/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="xxf:split($csv-tags, ',')[xxf:non-blank()]">
+                                    <xf:label value="upper-case(normalize-space(.))"/>
+                                    <xf:value value="normalize-space(.)"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <xf:select
+                                id="open-multi-control"
+                                bind="open-multi-bind"
+                                appearance="search"
+                                selection="{if (string(($allow-open)[1]) = 'true') then 'open' else ''}">
+                                <xf:label ref="$form-resources/open-multi/label"/>
+                                <xf:hint ref="$form-resources/open-multi/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/open-multi/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <xf:select1 id="closed-static-control" bind="closed-static-bind" appearance="search">
+                                <xf:label ref="$form-resources/closed-static/label"/>
+                                <xf:hint ref="$form-resources/closed-static/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/closed-static/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

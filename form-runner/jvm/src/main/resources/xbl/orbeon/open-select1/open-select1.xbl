@@ -42,7 +42,9 @@
             fr|open-select1,
             fr|open-select1[appearance ~= full],
             xf|select1[selection = open],
-            xf|select1[selection = open][appearance ~= full]"
+            xf|select1[selection = open][appearance ~= full],
+            xf|select1[selection = open][appearance ~= segmented],
+            xf|select1[selection = open][appearance ~= cards]"
         xxbl:container="span"
         xxbl:mode="lhha binding value selection"
         xxbl:label-for="fr-open-select1-elem">
@@ -62,6 +64,7 @@
         <display-name lang="ar">أزرار اختيار مع "آخر"</display-name>
         <display-name lang="pl">Przyciski opcji z "Inne"</display-name>
         <display-name lang="ja">「その他」付きラジオボタン</display-name>
+            <toolbox show="false"/>
             <icon>
                 <icon-class>fa fa-fw fa-dot-circle-o</icon-class>
             </icon>
@@ -121,7 +124,14 @@
                             <xf:select1
                                 id         = "select1"
                                 ref        = "$binding[not($view and property('xxf:readonly-appearance.static.select1') = 'minimal' and not($closed-value))]"
-                                appearance = "{string-join(distinct-values(('full', tokenize(/*/@appearance, '\s+'))), ' ')}"
+                                appearance = "{
+                                    let $tokens := tokenize(/*/@appearance, '\s+')
+                                    return
+                                        if ($tokens = ('cards', 'segmented')) then
+                                            string(/*/@appearance)
+                                        else
+                                            string-join(distinct-values(('full', $tokens)), ' ')
+                                }"
                                 xbl:attr   = "xxf:encrypt-item-values"
                                 class      = "xxforms-events-mode-default">
 
@@ -180,7 +190,10 @@
         id="fr-open-select1-minimal"
         element="
             fr|open-select1[appearance ~= minimal],
-            xf|select1[selection = open][appearance ~= minimal]"
+            fr|open-select1[appearance ~= dropdown],
+            fr|dropdown-select1[selection = open],
+            xf|select1[selection = open][appearance ~= minimal],
+            xf|select1[selection = open][appearance ~= dropdown]"
         xxbl:container="span"
         xxbl:mode="lhha binding value selection allow-minimal-label-hint"
         xxbl:label-for="fr-open-select1-elem">
@@ -280,7 +293,7 @@
                             <xf:select1
                                 id         = "select1"
                                 ref        = "instance('i')/selection[not($view and property('xxf:readonly-appearance.static.select1') = 'minimal' and $is-other)]"
-                                appearance = "{string(/*/@appearance)}"
+                                appearance = "{string-join(distinct-values(('minimal', tokenize(/*/@appearance, '\s+')[. != 'dropdown'])), ' ')}"
                                 xbl:attr   = "xxf:encrypt-item-values xxf:readonly-appearance"
                                 class      = "xxforms-events-mode-default">
 

@@ -1056,6 +1056,62 @@
             <label>Tøm verdi når skjult</label>
             <hint>Tøm umiddelbart verdien til denne kontrollen når den er skjult</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Valg</label>
+                <single>Enkeltvalg</single>
+                <multiple>Flervalg</multiple>
+            </cardinality>
+            <appearance>
+                <label>Utseende</label>
+                <dropdown>Rullegardinmeny</dropdown>
+                <radio>Radioknapper</radio>
+                <checkboxes>Avkrysningsbokser</checkboxes>
+                <segmented>Segmenterte knapper</segmented>
+                <cards>Valgkort</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Stil for rullegardinmeny</label>
+                <native>Standard</native>
+                <search>Søkbar</search>
+            </dropdown-style>
+            <layout>
+                <label>Oppsett</label>
+                <vertical>Vertikal</vertical>
+                <horizontal>Horisontal</horizontal>
+                <scroll>Rullbar boks</scroll>
+            </layout>
+            <choices-source>
+                <label>Valgkilde</label>
+                <static>Statisk liste</static>
+                <service>HTTP-tjeneste</service>
+                <dataset>Datasett</dataset>
+                <repeat>Gjentatt rutenett / seksjon</repeat>
+                <xpath>XPath-uttrykk</xpath>
+            </choices-source>
+            <show-value>Vis valgverdi som merke (og inkluder i søk)</show-value>
+            <suggest-existing>Foreslå verdier fra eksisterende oppføringer</suggest-existing>
+            <automatic-pdf>
+                <label>Automatisk PDF</label>
+                <default>Bruk standard</default>
+                <selected-only>Vis bare valgt verdi</selected-only>
+                <show-all-radio>Vis alle verdier som radioknapper</show-all-radio>
+                <show-all-checkboxes>Vis alle verdier som avkrysningsbokser</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Datasettnavn</name>
+                <name-hint>Velg eller skriv inn et datasettnavn</name-hint>
+            </dataset>
+            <repeat>
+                <name>Gjentatt rutenett / seksjon</name>
+                <label-control>Felt for etikett</label-control>
+                <value-control>Felt for verdi</value-control>
+                <hint-control>Felt for tips</hint-control>
+                <same-as-label>Samme som etikett</same-as-label>
+                <none>Ingen</none>
+                <no-repeats>Ingen gjentatte rutenett eller seksjoner funnet i dette skjemaet.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>Rediger {0,choice,0#seksjonsdetaljer: "{2}" / "{1}"|1#rutenettinnstillinger: "{1}"}</label>

@@ -187,6 +187,16 @@
             <matches-count>{0} / {1}</matches-count>
             <invalid-regex>无效的正则表达式</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>搜索…</search-placeholder>
+            <open-search-placeholder>搜索或输入自定义值…</open-search-placeholder>
+            <no-results>没有匹配的选项</no-results>
+            <all>全部</all>
+            <loading>正在搜索…</loading>
+            <load-more>加载更多…</load-more>
+            <min-input-length>请输入至少 {0} 个字符</min-input-length>
+            <clear>清除</clear>
+        </select-picker>
     </components>
     <untitled-form>无标题表单</untitled-form>
     <loading>加载中</loading>

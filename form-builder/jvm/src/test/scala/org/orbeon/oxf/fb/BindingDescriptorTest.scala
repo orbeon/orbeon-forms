@@ -1218,11 +1218,16 @@ class BindingDescriptorTest
         assert(compatibleValues.contains(XFORMS_TEXTAREA_QNAME))
         assert(! compatibleValues.contains(QName("open-select1", "fr", FR)))
 
-        // Universal tier includes appearance-specific toolbox controls directly by display name
-        assert(universalLabels.contains("Searchable Combobox"))
-        assert(universalLabels.contains("Dropdown with \"Other\""))
+        // Universal tier includes streamlined toolbox selection archetypes and excludes hidden/removed variants
+        assert(universalLabels.contains("Dropdown"))
+        assert(universalLabels.contains("Dynamic Dropdown"))
         assert(universalLabels.contains("Radio Buttons"))
         assert(universalLabels.contains("Checkboxes"))
+        assert(! universalLabels.contains("Searchable Combobox"))
+        assert(! universalLabels.contains("Dropdown with \"Other\""))
+        assert(! universalLabels.contains("Radio Buttons with \"Other\""))
+        assert(! universalLabels.contains("Checkboxes with \"Other\""))
+        assert(! universalLabels.contains("Dynamic Multiselect"))
         assert(universalLabels.contains("Partial Date"))
         assert(universalValues.contains(QName("partial-date", "fr", FR)))
         assert(universalValues.contains(QName("dropdown-select1", "fr", FR)))

@@ -1075,6 +1075,62 @@
             <label>مسح القيمة عند الإخفاء</label>
             <hint>مسح قيمة عنصر التحكم هذا فور إخفائه</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>التحديد</label>
+                <single>خيار واحد</single>
+                <multiple>خيارات متعددة</multiple>
+            </cardinality>
+            <appearance>
+                <label>المظهر</label>
+                <dropdown>قائمة منسدلة</dropdown>
+                <radio>أزرار اختيار</radio>
+                <checkboxes>مربعات اختيار</checkboxes>
+                <segmented>أزرار مقسمة</segmented>
+                <cards>بطاقات اختيار</cards>
+            </appearance>
+            <dropdown-style>
+                <label>نمط القائمة المنسدلة</label>
+                <native>أصلي</native>
+                <search>قابل للبحث</search>
+            </dropdown-style>
+            <layout>
+                <label>التخطيط</label>
+                <vertical>عمودي</vertical>
+                <horizontal>أفقي</horizontal>
+                <scroll>صندوق قابل للتمرير</scroll>
+            </layout>
+            <choices-source>
+                <label>مصدر الخيارات</label>
+                <static>قائمة ثابتة</static>
+                <service>خدمة HTTP</service>
+                <dataset>مجموعة بيانات</dataset>
+                <repeat>شبكة / قسم متكرر</repeat>
+                <xpath>تعبير XPath</xpath>
+            </choices-source>
+            <show-value>إظهار قيمة الخيار كشارة (وتضمينها في البحث)</show-value>
+            <suggest-existing>اقتراح قيم من السجلات الموجودة</suggest-existing>
+            <automatic-pdf>
+                <label>PDF تلقائي</label>
+                <default>استخدام الافتراضي</default>
+                <selected-only>إظهار القيمة المحددة فقط</selected-only>
+                <show-all-radio>إظهار جميع القيم كأزرار اختيار</show-all-radio>
+                <show-all-checkboxes>إظهار جميع القيم كمربعات اختيار</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>اسم مجموعة البيانات</name>
+                <name-hint>اختر أو اكتب اسم مجموعة بيانات</name-hint>
+            </dataset>
+            <repeat>
+                <name>شبكة / قسم متكرر</name>
+                <label-control>حقل تسمية الخيار</label-control>
+                <value-control>حقل قيمة الخيار</value-control>
+                <hint-control>حقل تلميح الخيار</hint-control>
+                <same-as-label>مطابق للتسمية</same-as-label>
+                <none>لا شيء</none>
+                <no-repeats>لم يتم العثور على شبكات أو أقسام متكررة في هذا النموذج.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#إعدادات القسم: "{2}" / "{1}"|1#إعدادات الشبكة: "{1}"}</label>

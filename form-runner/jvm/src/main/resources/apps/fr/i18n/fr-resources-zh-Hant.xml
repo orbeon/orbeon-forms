@@ -191,6 +191,16 @@
             <matches-count>{0} / {1}</matches-count>
             <invalid-regex>無效的規則運算式</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>搜尋…</search-placeholder>
+            <open-search-placeholder>搜尋或輸入自訂值…</open-search-placeholder>
+            <no-results>沒有符合的選項</no-results>
+            <all>全部</all>
+            <loading>搜尋中…</loading>
+            <load-more>載入更多…</load-more>
+            <min-input-length>請輸入至少 {0} 個字元</min-input-length>
+            <clear>清除</clear>
+        </select-picker>
     </components>
     <untitled-form>未命名表單</untitled-form>
     <loading>載入中</loading>

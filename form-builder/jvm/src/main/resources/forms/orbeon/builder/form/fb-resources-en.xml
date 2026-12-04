@@ -1093,6 +1093,62 @@
             <label>Clear Value When Hidden</label>
             <hint>Immediately clear this control's value when hidden</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Selection</label>
+                <single>Single choice</single>
+                <multiple>Multiple choices</multiple>
+            </cardinality>
+            <appearance>
+                <label>Appearance</label>
+                <dropdown>Dropdown</dropdown>
+                <radio>Radio Buttons</radio>
+                <checkboxes>Checkboxes</checkboxes>
+                <segmented>Segmented Buttons</segmented>
+                <cards>Choice Cards</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Dropdown Style</label>
+                <native>Native</native>
+                <search>Searchable</search>
+            </dropdown-style>
+            <layout>
+                <label>Layout</label>
+                <vertical>Vertical</vertical>
+                <horizontal>Horizontal</horizontal>
+                <scroll>Scrollable box</scroll>
+            </layout>
+            <choices-source>
+                <label>Choices Source</label>
+                <static>Static List</static>
+                <service>HTTP Service</service>
+                <dataset>Dataset</dataset>
+                <repeat>Repeated Grid / Section</repeat>
+                <xpath>XPath Expression</xpath>
+            </choices-source>
+            <show-value>Show choice value as badge (and include in search)</show-value>
+            <suggest-existing>Suggest values from existing records</suggest-existing>
+            <automatic-pdf>
+                <label>Automatic PDF</label>
+                <default>Use default</default>
+                <selected-only>Show the selected value only</selected-only>
+                <show-all-radio>Show all values as radio buttons</show-all-radio>
+                <show-all-checkboxes>Show all values as checkboxes</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Dataset Name</name>
+                <name-hint>Select or type a dataset name</name-hint>
+            </dataset>
+            <repeat>
+                <name>Repeated Grid / Section</name>
+                <label-control>Choice Label Field</label-control>
+                <value-control>Choice Value Field</value-control>
+                <hint-control>Choice Hint Field</hint-control>
+                <same-as-label>Same as Label</same-as-label>
+                <none>None</none>
+                <no-repeats>No repeated grids or sections found in this form.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Section Settings: "{2}" / "{1}"|1#Grid Settings: "{1}"}</label>

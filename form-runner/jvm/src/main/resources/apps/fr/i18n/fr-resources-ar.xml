@@ -191,6 +191,16 @@
             <matches-count>{0} من {1}</matches-count>
             <invalid-regex>تعبير نمطي غير صالح</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>بحث…</search-placeholder>
+            <open-search-placeholder>ابحث أو أدخل قيمة مخصصة…</open-search-placeholder>
+            <no-results>لا توجد خيارات مطابقة</no-results>
+            <all>الكل</all>
+            <loading>جارٍ البحث…</loading>
+            <load-more>تحميل المزيد…</load-more>
+            <min-input-length>يرجى إدخال {0} أحرف أو أكثر</min-input-length>
+            <clear>مسح</clear>
+        </select-picker>
     </components>
     <untitled-form>نموذج بدون عنوان</untitled-form>
     <loading>جارٍ التحميل</loading>

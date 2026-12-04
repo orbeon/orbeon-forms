@@ -1032,6 +1032,62 @@
             <label>Wert beim Ausblenden löschen</label>
             <hint>Den Wert dieses Steuerelements sofort löschen, wenn es ausgeblendet ist</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Auswahl</label>
+                <single>Einzelauswahl</single>
+                <multiple>Mehrfachauswahl</multiple>
+            </cardinality>
+            <appearance>
+                <label>Darstellung</label>
+                <dropdown>Dropdown-Menü</dropdown>
+                <radio>Optionsfelder</radio>
+                <checkboxes>Kontrollkästchen</checkboxes>
+                <segmented>Segmentierte Schaltflächen</segmented>
+                <cards>Auswahlkarten</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Dropdown-Stil</label>
+                <native>Nativ</native>
+                <search>Durchsuchbar</search>
+            </dropdown-style>
+            <layout>
+                <label>Anordnung</label>
+                <vertical>Vertikal</vertical>
+                <horizontal>Horizontal</horizontal>
+                <scroll>Scrollbares Feld</scroll>
+            </layout>
+            <choices-source>
+                <label>Auswahlquelle</label>
+                <static>Statische Liste</static>
+                <service>HTTP-Dienst</service>
+                <dataset>Datensatz</dataset>
+                <repeat>Wiederholtes Raster / Abschnitt</repeat>
+                <xpath>XPath-Ausdruck</xpath>
+            </choices-source>
+            <show-value>Auswahlwert als Abzeichen anzeigen (und in die Suche einbeziehen)</show-value>
+            <suggest-existing>Werte aus vorhandenen Einträgen vorschlagen</suggest-existing>
+            <automatic-pdf>
+                <label>Automatisches PDF</label>
+                <default>Standard verwenden</default>
+                <selected-only>Nur ausgewählten Wert anzeigen</selected-only>
+                <show-all-radio>Alle Werte als Optionsfelder anzeigen</show-all-radio>
+                <show-all-checkboxes>Alle Werte als Kontrollkästchen anzeigen</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Datensatzname</name>
+                <name-hint>Datensatznamen auswählen oder eingeben</name-hint>
+            </dataset>
+            <repeat>
+                <name>Wiederholtes Raster / Abschnitt</name>
+                <label-control>Feld für Bezeichnung</label-control>
+                <value-control>Feld für Wert</value-control>
+                <hint-control>Feld für Hinweis</hint-control>
+                <same-as-label>Wie Bezeichnung</same-as-label>
+                <none>Keines</none>
+                <no-repeats>Keine wiederholten Raster oder Abschnitte in diesem Formular gefunden.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Abschnitteigenschaften: "{2}" / "{1}"|1#Tabelleneigenschaften: "{1}"}</label>

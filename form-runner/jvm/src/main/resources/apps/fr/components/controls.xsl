@@ -33,18 +33,22 @@
         select="$controls-roots-for-pdf-appearance//(
             fr:dropdown-select1         | (: output as `fr:dropdown-select1` or `xf:select1[appearance ~= dropdown]` :)
             fr:dropdown-select1-search  | (: output as `xf:select1[appearance ~= search]`                            :)
+            fr:dropdown-select-search   | (: output as `xf:select[appearance ~= search]`                             :)
             xf:select1[
-                @appearance = ('dropdown', 'search')
-            ][
-                exists(@fr:pdf-appearance) or
-                exists(
-                    map:get(
-                        $select1-pdf-appearances,
-                        fr:direct-name-for-select1-element(.)
-                    )
-                )
+                p:split(@appearance) = ('dropdown', 'search')
+            ] |
+            xf:select[
+                p:split(@appearance) = 'search'
             ]
-        )"/>
+        )[
+            exists(@fr:pdf-appearance) or
+            exists(
+                map:get(
+                    $select1-pdf-appearances,
+                    fr:direct-name-for-select1-element(.)
+                )
+            )
+        ]"/>
 
     <xsl:variable
         name="controls-to-check-for-pdf-appearance-ids"
@@ -121,10 +125,10 @@
     <xsl:template
         match="
             fr:*      [generate-id() = $controls-to-check-for-pdf-appearance-ids] |
-            xf:select1[generate-id() = $controls-to-check-for-pdf-appearance-ids]"
+            xf:select1[generate-id() = $controls-to-check-for-pdf-appearance-ids] |
+            xf:select [generate-id() = $controls-to-check-for-pdf-appearance-ids]"
         mode="within-grid">
-        <!-- For now this only applies to controls that have an `xf:select1` binding -->
-        <xsl:element name="xf:select1">
+        <xsl:element name="{if (frf:isMultipleSelectionControl(local-name(.))) then 'xf:select' else 'xf:select1'}">
             <xsl:choose>
                 <xsl:when test="$is-static-readonly">
                     <xsl:attribute name="fr:static-readonly">true</xsl:attribute>
@@ -436,11 +440,158 @@
         <xsl:attribute name="{name(.)}" select="frf:replaceVarReferencesWithFunctionCallsFromString(., ., false(), $library-name, ())"/>
     </xsl:template>
 
+    <!-- Resolve relative XPath from a repeat's iteration bind down to a descendant control's bind -->
+    <xsl:function name="fr:relative-bind-path-under-iteration" as="xs:string?">
+        <xsl:param name="iteration-bind" as="element(xf:bind)?"/>
+        <xsl:param name="field-name"     as="xs:string?"/>
+        <xsl:variable
+            name="trimmed-name"
+            as="xs:string?"
+            select="p:trim($field-name)[p:non-blank()]"/>
+        <xsl:variable
+            name="target-bind"
+            as="element(xf:bind)?"
+            select="
+                if (exists($iteration-bind) and exists($trimmed-name)) then
+                    $iteration-bind//xf:bind[@id = concat($trimmed-name, '-bind') or @name = $trimmed-name][1]
+                else
+                    ()"/>
+        <xsl:sequence
+            select="
+                if (exists($target-bind)) then
+                    string-join(
+                        for $b in ($target-bind/ancestor-or-self::xf:bind intersect $iteration-bind//xf:bind)
+                        return ($b/@ref, $b/@nodeset)[1]/string(),
+                        '/'
+                    )
+                else
+                    ()"/>
+    </xsl:function>
+
+    <!-- Dataset-backed choices source (`<xf:itemset fr:dataset="..." ref="...">`) -->
+    <xsl:template
+        match="xf:itemset[exists(@fr:dataset)]"
+        mode="within-grid">
+        <xf:choices context="fr:dataset('{replace(@fr:dataset, '''', '''''')}')">
+            <xf:itemset ref="{frf:replaceVarReferencesWithBindCallsFromString(@ref, @ref, false(), $fr-form-model-vars)}">
+                <xsl:apply-templates select="@* except (@fr:dataset, @ref) | node()" mode="within-xpath-itemset"/>
+            </xf:itemset>
+        </xf:choices>
+    </xsl:template>
+
+    <!-- Repeated Grid / Section choices source (`<xf:itemset fr:repeat="..." fr:label-control="..." .../>`) -->
+    <xsl:template
+        match="xf:itemset[exists(@fr:repeat)]"
+        mode="within-grid">
+        <xsl:param name="binds-root" as="element(xf:bind)?" tunnel="yes"/>
+        <xsl:variable
+            name="repeat-name"
+            as="xs:string?"
+            select="p:trim(@fr:repeat)[p:non-blank()]"/>
+        <xsl:variable
+            name="repeat-bind"
+            as="element(xf:bind)?"
+            select="
+                if (exists($binds-root) and exists($repeat-name)) then
+                    $binds-root//xf:bind[@id = concat($repeat-name, '-bind') or @name = $repeat-name][1]
+                else
+                    ()"/>
+        <xsl:variable
+            name="iteration-bind"
+            as="element(xf:bind)?"
+            select="$repeat-bind/xf:bind[1]"/>
+        <xsl:variable
+            name="label-path"
+            as="xs:string?"
+            select="fr:relative-bind-path-under-iteration($iteration-bind, @fr:label-control)"/>
+        <xsl:variable
+            name="value-ctrl"
+            as="xs:string?"
+            select="(p:trim(@fr:value-control)[p:non-blank()], p:trim(@fr:label-control)[p:non-blank()])[1]"/>
+        <xsl:variable
+            name="value-path"
+            as="xs:string?"
+            select="fr:relative-bind-path-under-iteration($iteration-bind, $value-ctrl)"/>
+        <xsl:variable
+            name="hint-path"
+            as="xs:string?"
+            select="fr:relative-bind-path-under-iteration($iteration-bind, @fr:hint-control)"/>
+        <xsl:variable
+            name="is-multiple-control"
+            as="xs:boolean"
+            select="exists(..[frf:isMultipleSelectionControl(local-name(.))])"/>
+        <xsl:choose>
+            <xsl:when test="exists($repeat-bind/@id) and exists($label-path) and exists($value-path)">
+                <xf:itemset
+                    ref="xxf:bind('{replace($repeat-bind/@id, '''', '''''')}')/*[xxf:non-blank({$label-path}) and xxf:non-blank({$value-path})]">
+                    <xf:label value="{$label-path}"/>
+                    <xf:value
+                        value="{
+                            if ($is-multiple-control) then
+                                concat(
+                                    'replace(replace(replace(normalize-space(string(',
+                                    $value-path,
+                                    ')), ''%'', ''%25''), ''\+'', ''%2B''), '' '', ''+'')'
+                                )
+                            else
+                                $value-path
+                        }"/>
+                    <xsl:if test="exists($hint-path)">
+                        <xf:hint value="{$hint-path}"/>
+                    </xsl:if>
+                </xf:itemset>
+            </xsl:when>
+            <xsl:otherwise>
+                <xf:itemset ref="()">
+                    <xf:label value="''"/>
+                    <xf:value value="''"/>
+                </xf:itemset>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Custom XPath choices source (`<xf:itemset ref="$items/...">`) -->
+    <xsl:template
+        match="
+            xf:itemset[
+                empty(@fr:dataset) and
+                empty(@fr:repeat) and
+                exists(@ref) and
+                not(starts-with(@ref, '$form-resources/')) and
+                empty(parent::fr:databound-select1 | parent::fr:databound-select1-search | parent::fr:databound-select | parent::fr:databound-select-search)
+            ]"
+        mode="within-grid">
+        <xf:itemset ref="{frf:replaceVarReferencesWithBindCallsFromString(@ref, @ref, false(), $fr-form-model-vars)}">
+            <xsl:apply-templates select="@* except @ref | node()" mode="within-xpath-itemset"/>
+        </xf:itemset>
+    </xsl:template>
+
+    <xsl:template
+        match="@ref | @value | @label | @hint"
+        mode="within-xpath-itemset">
+        <xsl:attribute name="{name(.)}" select="frf:replaceVarReferencesWithBindCallsFromString(., ., false(), $fr-form-model-vars)"/>
+    </xsl:template>
+
+    <xsl:template
+        match="node() | @*"
+        mode="within-xpath-itemset"
+        priority="-10">
+        <xsl:copy>
+            <xsl:apply-templates select="@* | node()" mode="#current"/>
+        </xsl:copy>
+    </xsl:template>
+
     <xsl:template
         match="@class"
         mode="within-grid">
         <xsl:param name="library-name" as="xs:string?" tunnel="yes"/>
         <xsl:attribute name="class" select="frf:replaceVarReferencesWithFunctionCallsFromString(., ., true(), $library-name, ())"/>
+    </xsl:template>
+
+    <xsl:template
+        match="@selection[contains(., '{')]"
+        mode="within-grid">
+        <xsl:attribute name="selection" select="frf:replaceVarReferencesWithBindCallsFromString(., ., true(), $fr-form-model-vars)"/>
     </xsl:template>
 
     <!-- Process dynamic LHHA with parameters -->

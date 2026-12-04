@@ -462,6 +462,24 @@ object FormBuilderXPathApi {
     )(FormBuilderDocContext())
 
   //@XPathFunction
+  def writeAlertsAndValidationsAsXML(
+    controlName           : String,
+    newAppearance         : String,
+    defaultAlertElem      : NodeInfo,
+    validationElems       : Array[NodeInfo],
+    controlElemUpdated    : Boolean,
+    skipControlElemRename : Boolean
+  ): Unit =
+    FormBuilder.writeAlertsAndValidationsAsXML(
+      controlName,
+      newAppearance,
+      defaultAlertElem,
+      validationElems.to(List),
+      controlElemUpdated,
+      skipControlElemRename
+    )(FormBuilderDocContext())
+
+  //@XPathFunction
   def setControlLHHAMediatype(controlName: String, lhha: String, isHTML: Boolean): Unit =
     FormBuilder.setControlLhhatMediatype(controlName, lhha, isHTML)(FormBuilderDocContext())
 
@@ -2262,4 +2280,28 @@ object FormBuilderXPathApi {
     setvalue(toolbarElem /@ "outline-visible",  prefs.outlineVisible.toString)
     setvalue(toolbarElem /@ "toolbox-tab",      prefs.toolboxTab.entryName)
   }
+
+  //@XPathFunction
+  def isRationalizedSelectionControl(controlElemOpt: Option[NodeInfo]): Boolean =
+    FormBuilder.isRationalizedSelectionControl(controlElemOpt)
+
+  //@XPathFunction
+  def readSelectionSettingsAsXML(controlName: String): NodeInfo =
+    FormBuilder.readSelectionSettingsAsXML(controlName)(FormBuilderDocContext())
+
+  //@XPathFunction
+  def writeSelectionSettings(controlName: String, settingsElem: NodeInfo): String =
+    FormBuilder.writeSelectionSettings(controlName, settingsElem)(FormBuilderDocContext())
+
+  //@XPathFunction
+  def findAllDatasetsAsXML(): NodeInfo =
+    FormBuilder.findAllDatasetsAsXML(FormBuilderDocContext())
+
+  //@XPathFunction
+  def findAllRepeatsAsXML(lang: String): NodeInfo =
+    FormBuilder.findAllRepeatsAsXML(lang)(FormBuilderDocContext())
+
+  //@XPathFunction
+  def findRepeatItemControlsAsXML(repeatName: String, lang: String): NodeInfo =
+    FormBuilder.findRepeatItemControlsAsXML(repeatName, lang)(FormBuilderDocContext())
 }

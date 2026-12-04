@@ -1074,6 +1074,62 @@
             <label>Wyczyść wartość po ukryciu</label>
             <hint>Natychmiast wyczyść wartość tej kontrolki, gdy jest ukryta</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Wybór</label>
+                <single>Pojedynczy wybór</single>
+                <multiple>Wielokrotny wybór</multiple>
+            </cardinality>
+            <appearance>
+                <label>Wygląd</label>
+                <dropdown>Lista rozwijana</dropdown>
+                <radio>Przyciski opcji</radio>
+                <checkboxes>Pola wyboru</checkboxes>
+                <segmented>Przyciski segmentowe</segmented>
+                <cards>Karty wyboru</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Styl listy rozwijanej</label>
+                <native>Natywny</native>
+                <search>Z wyszukiwaniem</search>
+            </dropdown-style>
+            <layout>
+                <label>Układ</label>
+                <vertical>Pionowy</vertical>
+                <horizontal>Poziomy</horizontal>
+                <scroll>Pole przewijane</scroll>
+            </layout>
+            <choices-source>
+                <label>Źródło opcji</label>
+                <static>Lista statyczna</static>
+                <service>Usługa HTTP</service>
+                <dataset>Zbiór danych</dataset>
+                <repeat>Powtarzana siatka / sekcja</repeat>
+                <xpath>Wyrażenie XPath</xpath>
+            </choices-source>
+            <show-value>Pokazuj wartość opcji jako plakietkę (i uwzględniaj w wyszukiwaniu)</show-value>
+            <suggest-existing>Podpowiadaj wartości z istniejących rekordów</suggest-existing>
+            <automatic-pdf>
+                <label>Automatyczny PDF</label>
+                <default>Użyj domyślnego</default>
+                <selected-only>Pokazuj tylko wybraną wartość</selected-only>
+                <show-all-radio>Pokaż wszystkie wartości jako przyciski opcji</show-all-radio>
+                <show-all-checkboxes>Pokaż wszystkie wartości jako pola wyboru</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Nazwa zbioru danych</name>
+                <name-hint>Wybierz lub wpisz nazwę zbioru danych</name-hint>
+            </dataset>
+            <repeat>
+                <name>Powtarzana siatka / sekcja</name>
+                <label-control>Pole etykiety opcji</label-control>
+                <value-control>Pole wartości opcji</value-control>
+                <hint-control>Pole podpowiedzi opcji</hint-control>
+                <same-as-label>Takie samo jak etykieta</same-as-label>
+                <none>Brak</none>
+                <no-repeats>W tym formularzu nie znaleziono powtarzanych siatek ani sekcji.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Ustawienia sekcji: "{2}" / "{1}"|1#Ustawienia siatki: "{1}"}</label>

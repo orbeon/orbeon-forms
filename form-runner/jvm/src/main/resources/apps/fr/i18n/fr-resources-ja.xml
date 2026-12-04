@@ -191,6 +191,16 @@
             <matches-count>{0} / {1}</matches-count>
             <invalid-regex>無効な正規表現</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>検索…</search-placeholder>
+            <open-search-placeholder>検索または自由入力…</open-search-placeholder>
+            <no-results>一致する選択肢がありません</no-results>
+            <all>すべて</all>
+            <loading>検索中…</loading>
+            <load-more>さらに読み込む…</load-more>
+            <min-input-length>{0}文字以上入力してください</min-input-length>
+            <clear>クリア</clear>
+        </select-picker>
     </components>
     <untitled-form>無題のフォーム</untitled-form>
     <loading>読み込み中</loading>

@@ -11,41 +11,47 @@
 
   The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
   -->
-<xbl:xbl xmlns:xh="http://www.w3.org/1999/xhtml"
-         xmlns:xf="http://www.w3.org/2002/xforms"
-         xmlns:xs="http://www.w3.org/2001/XMLSchema"
-         xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
-         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
-         xmlns:xbl="http://www.w3.org/ns/xbl"
-         xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
-         xmlns:OpenSelect1SearchSupport="java:org.orbeon.xbl.OpenSelect1SearchSupportJava">
+<xbl:xbl
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
+    xmlns:xbl="http://www.w3.org/ns/xbl"
+    xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+    xmlns:oxf="http://www.orbeon.com/oxf/processors">
 
-    <xbl:script src="/webjars/select2/4.0.13/dist/js/select2.full.js"/>
     <xbl:binding
         id="fr-dropdown-select1-search"
         element="
             fr|dropdown-select1-search,
-            xf|select1[appearance ~= search]"
+            fr|open-select1-search,
+            xf|select1[appearance ~= search],
+            fr|dropdown-select1-search[selection = open],
+            xf|select1[appearance ~= search][selection = open],
+            fr|open-select1[appearance ~= search]"
         xxbl:container="span"
         xxbl:label-for="select1"
-        xxbl:mode="lhha binding value focus selection javascript-lifecycle allow-minimal-label-hint">
+        xxbl:mode="lhha binding value focus selection javascript-lifecycle allow-minimal-label-hint"
+        xxf:external-events="fr-change">
 
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
-                            <display-name lang="en">Dropdown with Search</display-name>
-        <display-name lang="fr">Menu déroulant avec recherche</display-name>
-        <display-name lang="no">Rullegardinmeny med søk</display-name>
-        <display-name lang="ru">Раскрывающийся список с поиском</display-name>
-        <display-name lang="it">Menu a tendina con ricerca</display-name>
-        <display-name lang="de">Dropdown-Menü mit Suche</display-name>
-        <display-name lang="fi">Pudotusvalikko haulla</display-name>
-        <display-name lang="es">Menú desplegable con búsqueda</display-name>
-        <display-name lang="nl">Dropdown met zoeken</display-name>
-        <display-name lang="pt">Menu suspenso com pesquisa</display-name>
-        <display-name lang="sv">Rullgardinsmeny med sökning</display-name>
-        <display-name lang="ar">قائمة منسدلة مع بحث</display-name>
-        <display-name lang="pl">Lista rozwijana z wyszukiwaniem</display-name>
-        <display-name lang="ja">検索付きドロップダウン</display-name>
+            <display-name lang="en">Dropdown with Search</display-name>
+            <display-name lang="fr">Menu déroulant avec recherche</display-name>
+            <display-name lang="no">Rullegardinmeny med søk</display-name>
+            <display-name lang="ru">Раскрывающийся список с поиском</display-name>
+            <display-name lang="it">Menu a tendina con ricerca</display-name>
+            <display-name lang="de">Dropdown-Menü mit Suche</display-name>
+            <display-name lang="fi">Pudotusvalikko haulla</display-name>
+            <display-name lang="es">Menú desplegable con búsqueda</display-name>
+            <display-name lang="nl">Dropdown met zoeken</display-name>
+            <display-name lang="pt">Menu suspenso com pesquisa</display-name>
+            <display-name lang="sv">Rullgardinsmeny med sökning</display-name>
+            <display-name lang="ar">قائمة منسدلة مع بحث</display-name>
+            <display-name lang="pl">Lista rozwijana z wyszukiwaniem</display-name>
+            <display-name lang="ja">検索付きドロップダウン</display-name>
 
             <appearance-display-name lang="en">With Search</appearance-display-name>
             <appearance-display-name lang="es">Con búsqueda</appearance-display-name>
@@ -84,7 +90,7 @@
             </templates>
             <custom-settings>
                 <setting name="fr:pdf-appearance" type="xs:string" values="search full"/>
-                <setting name="selection"         type="xs:string" values="closed open"/>
+                <setting name="fb:selection"      type="xs:string" values="closed open"/>
                 <setting name="suggest-existing"  type="xs:boolean"/>
                 <setting name="show-value"        type="xs:boolean"/>
             </custom-settings>
@@ -93,7 +99,6 @@
 
                     <xf:action event="xforms-model-construct-done">
                         <xf:setvalue ref="instance('local')/pdf-appearance"   value="instance()/@fr:pdf-appearance"/>
-                        <xf:setvalue ref="instance('local')/open-selection"   value="instance()/@selection = 'open'"/>
                         <xf:setvalue ref="instance('local')/suggest-existing" value="instance()/@suggest-existing = 'true'"/>
                         <xf:setvalue ref="instance('local')/show-value"       value="instance()/@show-value = 'true'"/>
                     </xf:action>
@@ -101,16 +106,16 @@
                     <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                         <_>
                             <pdf-appearance/>
-                            <open-selection/>
                             <suggest-existing/>
                             <show-value/>
                         </_>
                     </xf:instance>
 
+                    <!-- Per-control `show-value` and `suggest-existing` live on `<fb:selection-control-settings>`;
+                         keep them relevant here when `not(exists(instance()/@id))` for Form Settings defaults. -->
                     <xf:bind ref="instance('local')">
-                        <xf:bind ref="open-selection"   type="xs:boolean" relevant="exists(instance()/@id)"/>
-                        <xf:bind ref="suggest-existing" type="xs:boolean" relevant="not(exists(instance()/@id)) or ../open-selection = 'true'"/>
-                        <xf:bind ref="show-value"       type="xs:boolean"/>
+                        <xf:bind ref="suggest-existing" type="xs:boolean" relevant="not(exists(instance()/@id))"/>
+                        <xf:bind ref="show-value"       type="xs:boolean" relevant="not(exists(instance()/@id))"/>
                     </xf:bind>
 
                     <xf:instance id="fr-form-resources" xxf:readonly="true">
@@ -245,14 +250,6 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="6">
-                            <fr:checkbox-input ref="instance('local')/open-selection" id="open-selection-control">
-                                <xf:label ref="xxf:r('dialog-control-settings.open-selection.label', '|fr-form-resources|')"/>
-                                <xf:help  ref="xxf:r('dialog-control-settings.open-selection.help',  '|fr-form-resources|')"/>
-                            </fr:checkbox-input>
-                        </xh:td>
-                    </xh:tr>
-                    <xh:tr>
-                        <xh:td colspan="6">
                             <fr:checkbox-input ref="instance('local')/suggest-existing" id="suggest-existing-control">
                                 <xf:label ref="xxf:r('suggest-existing')"/>
                             </fr:checkbox-input>
@@ -289,23 +286,6 @@
                         ref="instance()/@show-value"/>
                 </xf:action>
                 <xf:action
-                    id="fb-editor-open-selection-action"
-                    event="xforms-value-changed"
-                    observer="open-selection-control">
-
-                    <xf:var name="is-open" value="string(event('xxf:binding')) = 'true'"/>
-                    <xf:insert
-                        context="instance()"
-                        if="$is-open"
-                        origin="xf:attribute('selection', 'open')"/>
-                    <xf:delete
-                        if="not($is-open)"
-                        ref="instance()/@selection"/>
-                    <xf:delete
-                        if="not($is-open)"
-                        ref="instance()/@suggest-existing"/>
-                </xf:action>
-                <xf:action
                     id="fb-editor-suggest-existing-action"
                     event="xforms-value-changed"
                     observer="suggest-existing-control">
@@ -326,91 +306,18 @@
             <xbl:style src="/xbl/orbeon/dropdown-select1-search/dropdown-select1-search.css"/>
         </xbl:resources>
 
-        <xbl:implementation>
-            <xf:model id="dropdown-select1-search-model">
-                <xf:instance id="orbeon-resources" xxf:readonly="true">
-                    <_>
-                        <resource xml:lang="en"><search-placeholder>Search…</search-placeholder><no-results>No matching choices</no-results><all>All</all></resource>
-                        <resource xml:lang="fr"><search-placeholder>Rechercher…</search-placeholder><no-results>Aucun choix correspondant</no-results><all>Toutes</all></resource>
-                        <resource xml:lang="no"><search-placeholder>Søk…</search-placeholder><no-results>Ingen samsvarende valg</no-results><all>Alle</all></resource>
-                        <resource xml:lang="ru"><search-placeholder>Поиск…</search-placeholder><no-results>Совпадений не найдено</no-results><all>Все</all></resource>
-                        <resource xml:lang="it"><search-placeholder>Cerca…</search-placeholder><no-results>Nessuna opzione corrispondente</no-results><all>Tutte</all></resource>
-                        <resource xml:lang="de"><search-placeholder>Suchen…</search-placeholder><no-results>Keine passenden Optionen</no-results><all>Alle</all></resource>
-                        <resource xml:lang="fi"><search-placeholder>Hae…</search-placeholder><no-results>Ei vastaavia vaihtoehtoja</no-results><all>Kaikki</all></resource>
-                        <resource xml:lang="es"><search-placeholder>Buscar…</search-placeholder><no-results>No hay opciones coincidentes</no-results><all>Todas</all></resource>
-                        <resource xml:lang="nl"><search-placeholder>Zoeken…</search-placeholder><no-results>Geen overeenkomende keuzes</no-results><all>Alle</all></resource>
-                        <resource xml:lang="pt"><search-placeholder>Pesquisar…</search-placeholder><no-results>Nenhuma opção correspondente</no-results><all>Todas</all></resource>
-                        <resource xml:lang="sv"><search-placeholder>Sök…</search-placeholder><no-results>Inga matchande val</no-results><all>Alla</all></resource>
-                        <resource xml:lang="ar"><search-placeholder>بحث…</search-placeholder><no-results>لا توجد خيارات مطابقة</no-results><all>الكل</all></resource>
-                        <resource xml:lang="pl"><search-placeholder>Szukaj…</search-placeholder><no-results>Brak pasujących opcji</no-results><all>Wszystkie</all></resource>
-                        <resource xml:lang="ja"><search-placeholder>検索…</search-placeholder><no-results>一致する選択肢がありません</no-results><all>すべて</all></resource>
-                        <resource xml:lang="ca"><search-placeholder>Cerca…</search-placeholder><no-results>Cap opció coincident</no-results><all>Totes</all></resource>
-                        <resource xml:lang="da"><search-placeholder>Søg…</search-placeholder><no-results>Ingen matchende valg</no-results><all>Alle</all></resource>
-                        <resource xml:lang="hu"><search-placeholder>Keresés…</search-placeholder><no-results>Nincs egyező lehetőség</no-results><all>Összes</all></resource>
-                        <resource xml:lang="tr"><search-placeholder>Ara…</search-placeholder><no-results>Eşleşen seçenek yok</no-results><all>Tümü</all></resource>
-                        <resource xml:lang="zh-Hans"><search-placeholder>搜索…</search-placeholder><no-results>没有匹配的选项</no-results><all>全部</all></resource>
-                        <resource xml:lang="zh-Hant"><search-placeholder>搜尋…</search-placeholder><no-results>沒有符合的選項</no-results><all>全部</all></resource>
-                    </_>
-                </xf:instance>
-            </xf:model>
-        </xbl:implementation>
+        <xbl:handlers>
+            <xbl:handler event="fr-change">
+                <xf:dispatch name="fr-apply-change" targetid="root-group">
+                    <xf:property name="fr-value" value="event('fr-value')"/>
+                </xf:dispatch>
+            </xbl:handler>
+        </xbl:handlers>
 
-        <xbl:template>
-            <xf:var name="binding"             value="xxf:binding('fr-dropdown-select1-search')"/>
-            <xf:var name="disable-placeholder" value="fr:component-param-value('disable-placeholder') = 'true'"/>
-            <xf:var name="min-input-length"    value="fr:component-param-value('min-input-length')"/>
-            <xf:var name="show-value"          value="fr:component-param-value('show-value') = 'true'"/>
-            <xf:var name="is-view-mode"        value="xxf:is-control-static-readonly('fr-dropdown-select1-search')"/>
-            <xf:var
-                name="r"
-                value="(instance('orbeon-resources')/resource[@xml:lang = xxf:lang()], instance('orbeon-resources')/resource[@xml:lang = 'en'])[1]"/>
-
-            <xf:select1
-                appearance="minimal"
-                ref="$binding"
-                id="select1"
-                xbl:attr="xxf:encrypt-item-values autocomplete xxf:readonly-appearance"
-                data-placeholder="{
-                    if ($disable-placeholder) then
-                        ''
-                    else if (xxf:label-appearance('select1') = 'minimal') then
-                        xxf:label('select1')
-                    else
-                        xxf:r('components.labels.please-select', '|fr-fr-resources|')
-                }"
-                data-min-input-length="{$min-input-length}"
-                data-show-value="{$show-value}"
-            >
-                <xf:itemset ref="''[not($disable-placeholder)]">
-                    <xf:label/>
-                    <xf:value/>
-                </xf:itemset>
-                <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
-            </xf:select1>
-
-            <xf:group ref="$binding[not($is-view-mode)]" appearance="xxf:internal">
-                <xh:span
-                    class="fr-select1-picker-data xforms-hidden"
-                    hidden="hidden"
-                    data-itemset="{xxf:itemset('select1', 'json', false())}"
-                    data-raw-values="{
-                        if ($show-value) then
-                            concat(
-                                '[',
-                                string-join(
-                                    for $v in xxf:itemset('select1', 'xml', false())//item[exists(value)]/value/string()
-                                    return concat('&quot;', replace(replace($v, '\\', '\\\\'), '&quot;', '\\&quot;'), '&quot;'),
-                                    ','
-                                ),
-                                ']'
-                            )
-                        else
-                            ''
-                    }"
-                    data-search-placeholder="{$r/search-placeholder}"
-                    data-no-results="{$r/no-results}"
-                    data-all-label="{$r/all}"/>
-            </xf:group>
+        <xbl:template xxbl:transform="oxf:unsafe-xslt">
+            <xsl:transform version="2.0">
+                <xsl:import href="dropdown-select1-search.xsl"/>
+            </xsl:transform>
         </xbl:template>
     </xbl:binding>
 
@@ -418,189 +325,91 @@
         id="fr-dropdown-select-search"
         element="
             fr|dropdown-select-search,
-            xf|select[appearance ~= search]"
+            xf|select[appearance ~= search],
+            fr|dropdown-select-search[selection = open],
+            xf|select[appearance ~= search][selection = open],
+            fr|open-select[appearance ~= search]"
         xxbl:container="span"
         xxbl:label-for="select"
-        xxbl:mode="lhha binding value focus selection javascript-lifecycle allow-minimal-label-hint">
-
-        <xbl:resources>
-            <xbl:style src="/xbl/orbeon/dropdown-select1-search/dropdown-select1-search.css"/>
-            <xbl:style src="/webjars/select2/4.0.13/dist/css/select2.css"/>
-        </xbl:resources>
-
-        <xbl:template>
-            <xf:var name="disable-placeholder" value="fr:component-param-value('disable-placeholder') = 'true'"/>
-            <xf:var name="min-input-length"    value="fr:component-param-value('min-input-length')"/>
-
-            <xf:select
-                appearance="minimal"
-                ref="xxf:binding('fr-dropdown-select-search')"
-                id="select"
-                xbl:attr="xxf:encrypt-item-values autocomplete xxf:readonly-appearance"
-                data-placeholder="{
-                    if ($disable-placeholder) then
-                        ''
-                    else if (xxf:label-appearance('select') = 'minimal') then
-                        xxf:label('select')
-                    else
-                        xxf:r('components.labels.please-select', '|fr-fr-resources|')
-                }"
-                data-is-multiple="true"
-                data-min-input-length="{$min-input-length}"
-            >
-                <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
-            </xf:select>
-        </xbl:template>
-    </xbl:binding>
-
-    <xbl:binding
-        id="fr-open-select1-search"
-        element="
-            fr|open-select1-search,
-            fr|dropdown-select1-search[selection = open],
-            xf|select1[appearance ~= search][selection = open],
-            fr|open-select1[appearance ~= search]"
-        xxbl:container="span"
-        xxbl:label-for="select1"
         xxbl:mode="lhha binding value focus selection javascript-lifecycle allow-minimal-label-hint"
         xxf:external-events="fr-change">
 
+        <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
+            <display-name lang="en">Multiselect Dropdown</display-name>
+            <display-name lang="fr">Menu déroulant à sélection multiple</display-name>
+            <display-name lang="no">Rullegardinmeny med flervalg</display-name>
+            <display-name lang="ru">Раскрывающийся список с множественным выбором</display-name>
+            <display-name lang="it">Menu a tendina a selezione multipla</display-name>
+            <display-name lang="de">Dropdown-Menü mit Mehrfachauswahl</display-name>
+            <display-name lang="fi">Monivalintapudotusvalikko</display-name>
+            <display-name lang="es">Menú desplegable de selección múltiple</display-name>
+            <display-name lang="nl">Dropdown met meervoudige selectie</display-name>
+            <display-name lang="pt">Menu suspenso de seleção múltipla</display-name>
+            <display-name lang="sv">Rullgardinsmeny med flerval</display-name>
+            <display-name lang="ar">قائمة منسدلة متعددة الاختيارات</display-name>
+            <display-name lang="pl">Lista rozwijana wielokrotnego wyboru</display-name>
+            <display-name lang="ja">複数選択ドロップダウン</display-name>
+
+            <appearance-display-name lang="en">Dropdown</appearance-display-name>
+            <appearance-display-name lang="fr">Menu déroulant</appearance-display-name>
+            <appearance-display-name lang="no">Rullegardinmeny</appearance-display-name>
+            <appearance-display-name lang="ru">Раскрывающийся список</appearance-display-name>
+            <appearance-display-name lang="it">Menu a tendina</appearance-display-name>
+            <appearance-display-name lang="de">Dropdown-Menü</appearance-display-name>
+            <appearance-display-name lang="fi">Pudotusvalikko</appearance-display-name>
+            <appearance-display-name lang="es">Menú desplegable</appearance-display-name>
+            <appearance-display-name lang="nl">Dropdown</appearance-display-name>
+            <appearance-display-name lang="pt">Menu suspenso</appearance-display-name>
+            <appearance-display-name lang="sv">Rullgardinsmeny</appearance-display-name>
+            <appearance-display-name lang="ar">قائمة منسدلة</appearance-display-name>
+            <appearance-display-name lang="pl">Lista rozwijana</appearance-display-name>
+            <appearance-display-name lang="ja">ドロップダウン</appearance-display-name>
+            <toolbox show="false"/>
+            <form-settings show="false"/>
+            <icon>
+                <icon-class>fa fa-fw fa-caret-square-o-down</icon-class>
+            </icon>
+            <editors static-itemset="true" item-hint="true"/>
+            <templates>
+                <view>
+                    <xf:select id="" ref="" appearance="search" xmlns="">
+                        <xf:label ref=""/>
+                        <xf:hint ref=""/>
+                        <xf:help ref=""/>
+                        <xf:alert ref=""/>
+                        <xf:itemset ref="item">
+                            <xf:label ref="label"/>
+                            <xf:value ref="value"/>
+                            <xf:hint ref="hint"/>
+                        </xf:itemset>
+                    </xf:select>
+                </view>
+            </templates>
+            <custom-settings>
+                <setting name="fr:pdf-appearance" type="xs:string" values="search full"/>
+                <setting name="fb:selection"      type="xs:string" values="closed open"/>
+                <setting name="suggest-existing"  type="xs:boolean"/>
+                <setting name="show-value"        type="xs:boolean"/>
+            </custom-settings>
+        </metadata>
+
         <xbl:resources>
             <xbl:style src="/xbl/orbeon/dropdown-select1-search/dropdown-select1-search.css"/>
         </xbl:resources>
 
-        <xbl:implementation>
-            <xf:model id="open-select1-search-model">
-                <xf:instance id="existing-values" xxf:exclude-result-prefixes="#all">
-                    <_/>
-                </xf:instance>
-                <xf:instance id="orbeon-resources" xxf:readonly="true">
-                    <_>
-                        <resource xml:lang="en"><search-placeholder>Search or type a custom value…</search-placeholder><no-results>No matching choices</no-results><all>All</all></resource>
-                        <resource xml:lang="fr"><search-placeholder>Rechercher ou saisir une valeur…</search-placeholder><no-results>Aucun choix correspondant</no-results><all>Toutes</all></resource>
-                        <resource xml:lang="no"><search-placeholder>Søk eller skriv inn en verdi…</search-placeholder><no-results>Ingen samsvarende valg</no-results><all>Alle</all></resource>
-                        <resource xml:lang="ru"><search-placeholder>Поиск или ввод своего значения…</search-placeholder><no-results>Совпадений не найдено</no-results><all>Все</all></resource>
-                        <resource xml:lang="it"><search-placeholder>Cerca o inserisci un valore…</search-placeholder><no-results>Nessuna opzione corrispondente</no-results><all>Tutte</all></resource>
-                        <resource xml:lang="de"><search-placeholder>Suchen oder eigenen Wert eingeben…</search-placeholder><no-results>Keine passenden Optionen</no-results><all>Alle</all></resource>
-                        <resource xml:lang="fi"><search-placeholder>Hae tai kirjoita oma arvo…</search-placeholder><no-results>Ei vastaavia vaihtoehtoja</no-results><all>Kaikki</all></resource>
-                        <resource xml:lang="es"><search-placeholder>Buscar o escribir un valor…</search-placeholder><no-results>No hay opciones coincidentes</no-results><all>Todas</all></resource>
-                        <resource xml:lang="nl"><search-placeholder>Zoek of typ een eigen waarde…</search-placeholder><no-results>Geen overeenkomende keuzes</no-results><all>Alle</all></resource>
-                        <resource xml:lang="pt"><search-placeholder>Pesquisar ou digitar um valor…</search-placeholder><no-results>Nenhuma opção correspondente</no-results><all>Todas</all></resource>
-                        <resource xml:lang="sv"><search-placeholder>Sök eller ange ett eget värde…</search-placeholder><no-results>Inga matchande val</no-results><all>Alla</all></resource>
-                        <resource xml:lang="ar"><search-placeholder>ابحث أو أدخل قيمة مخصصة…</search-placeholder><no-results>لا توجد خيارات مطابقة</no-results><all>الكل</all></resource>
-                        <resource xml:lang="pl"><search-placeholder>Szukaj lub wpisz własną wartość…</search-placeholder><no-results>Brak pasujących opcji</no-results><all>Wszystkie</all></resource>
-                        <resource xml:lang="ja"><search-placeholder>検索または自由入力…</search-placeholder><no-results>一致する選択肢がありません</no-results><all>すべて</all></resource>
-                    </_>
-                </xf:instance>
-            </xf:model>
-        </xbl:implementation>
-
         <xbl:handlers>
             <xbl:handler event="fr-change">
-                <xf:var name="binding"><xxf:value value="." xxbl:scope="outer"/></xf:var>
-                <xf:setvalue ref="$binding" value="event('fr-value')"/>
-            </xbl:handler>
-            <xbl:handler event="xforms-enabled" phase="target">
-                <xf:var name="suggest-existing" value="fr:component-param-value('suggest-existing') = 'true'"/>
-                <xf:action if="$suggest-existing and empty(instance('existing-values')/value)">
-                    <xf:var name="binding"><xxf:value value="." xxbl:scope="outer"/></xf:var>
-                    <xf:var name="path-edge" value="string-join($binding/ancestor-or-self::*[ancestor::form]/local-name(), '/')"/>
-                    <xf:var
-                        name="distinct-vals"
-                        value="
-                            OpenSelect1SearchSupport:distinctValuesForControl(
-                                fr:app-name(),
-                                fr:form-name(),
-                                string(fr:form-version()),
-                                $path-edge
-                            )"/>
-                    <xf:insert
-                        context="instance('existing-values')"
-                        origin="for $v in $distinct-vals return xf:element('value', $v)"/>
-                </xf:action>
+                <xf:dispatch name="fr-apply-change" targetid="root-group">
+                    <xf:property name="fr-value" value="event('fr-value')"/>
+                </xf:dispatch>
             </xbl:handler>
         </xbl:handlers>
 
-        <xbl:template>
-            <xf:var name="binding"             value="xxf:binding('fr-open-select1-search')"/>
-            <xf:var name="disable-placeholder" value="fr:component-param-value('disable-placeholder') = 'true'"/>
-            <xf:var name="min-input-length"    value="fr:component-param-value('min-input-length')"/>
-            <xf:var name="show-value"          value="fr:component-param-value('show-value') = 'true'"/>
-            <xf:var name="is-view-mode"        value="xxf:is-control-static-readonly('fr-open-select1-search')"/>
-            <xf:var
-                name="r"
-                value="(instance('orbeon-resources')/resource[@xml:lang = xxf:lang()], instance('orbeon-resources')/resource[@xml:lang = 'en'])[1]"/>
-
-            <!-- Internal select1 so xxf:itemset() returns the static itemset -->
-            <xf:select1 id="internal-select1" ref="$binding" appearance="xxf:internal">
-                <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
-            </xf:select1>
-
-            <xf:var name="static-items"        value="xxf:itemset('internal-select1', 'xml')//item[exists(value)]"/>
-            <xf:var name="static-values-lower" value="$static-items/value/lower-case(string(.))"/>
-            <xf:var name="static-labels-lower" value="$static-items/label/lower-case(string(.))"/>
-            <xf:var
-                name="existing-items"
-                value="instance('existing-values')/value[not(lower-case(string(.)) = ($static-values-lower, $static-labels-lower))]"/>
-            <xf:var
-                name="all-known-values"
-                value="($static-items/value/string(.), $existing-items/string(.))"/>
-
-            <xf:select1
-                appearance="minimal"
-                ref="$binding"
-                id="select1"
-                xbl:attr="xxf:encrypt-item-values autocomplete xxf:readonly-appearance"
-                data-placeholder="{
-                    if ($disable-placeholder) then
-                        ''
-                    else if (xxf:label-appearance('select1') = 'minimal') then
-                        xxf:label('select1')
-                    else
-                        xxf:r('components.labels.please-select', '|fr-fr-resources|')
-                }"
-                data-is-open-selection="true"
-                data-min-input-length="{$min-input-length}"
-                data-show-value="{$show-value}"
-            >
-                <xf:itemset ref="''[not($disable-placeholder)]">
-                    <xf:label/>
-                    <xf:value/>
-                </xf:itemset>
-                <xbl:content includes=":root > xf|itemset, :root > xf|item, :root > xf|choices"/>
-                <xf:itemset ref="$existing-items">
-                    <xf:label ref="."/>
-                    <xf:value ref="."/>
-                </xf:itemset>
-                <xf:itemset ref="$binding[xxf:non-blank() and not(string(.) = $all-known-values)]">
-                    <xf:label ref="."/>
-                    <xf:value ref="."/>
-                </xf:itemset>
-            </xf:select1>
-
-            <xf:group ref="$binding[not($is-view-mode)]" appearance="xxf:internal">
-                <xh:span
-                    class="fr-select1-picker-data xforms-hidden"
-                    hidden="hidden"
-                    data-itemset="{xxf:itemset('select1', 'json', false())}"
-                    data-raw-values="{
-                        if ($show-value) then
-                            concat(
-                                '[',
-                                string-join(
-                                    for $v in xxf:itemset('select1', 'xml', false())//item[exists(value)]/value/string()
-                                    return concat('&quot;', replace(replace($v, '\\', '\\\\'), '&quot;', '\\&quot;'), '&quot;'),
-                                    ','
-                                ),
-                                ']'
-                            )
-                        else
-                            ''
-                    }"
-                    data-search-placeholder="{$r/search-placeholder}"
-                    data-no-results="{$r/no-results}"
-                    data-all-label="{$r/all}"/>
-            </xf:group>
+        <xbl:template xxbl:transform="oxf:unsafe-xslt">
+            <xsl:transform version="2.0">
+                <xsl:import href="dropdown-select1-search.xsl"/>
+            </xsl:transform>
         </xbl:template>
     </xbl:binding>
+
 </xbl:xbl>

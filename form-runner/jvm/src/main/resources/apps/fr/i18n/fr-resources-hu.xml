@@ -191,6 +191,16 @@
             <matches-count>{0} / {1}</matches-count>
             <invalid-regex>Érvénytelen reguláris kifejezés</invalid-regex>
         </code-mirror>
+        <select-picker>
+            <search-placeholder>Keresés…</search-placeholder>
+            <open-search-placeholder>Keresés vagy egyéni érték megadása…</open-search-placeholder>
+            <no-results>Nincs egyező lehetőség</no-results>
+            <all>Összes</all>
+            <loading>Keresés…</loading>
+            <load-more>Továbbiak betöltése…</load-more>
+            <min-input-length>Legalább {0} karaktert adjon meg</min-input-length>
+            <clear>Törlés</clear>
+        </select-picker>
     </components>
     <untitled-form>Cím nélküli űrlap</untitled-form>
     <loading>Betöltés</loading>

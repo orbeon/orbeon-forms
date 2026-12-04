@@ -324,7 +324,20 @@
                 <xf:delete ref="$i/namespace::node()"/>
                 <xf:insert context="$i" origin="fbf:findBindByNameOrEmpty($i/control-name)/namespace::node()"/>
 
+                <!-- Load unified selection settings when editing an itemset selection control -->
+                <xf:delete ref="$i/selection-settings"/>
+                <xf:insert
+                    context="$i"
+                    ref="appearances"
+                    position="before"
+                    origin="fbf:readSelectionSettingsAsXML($i/control-name)"/>
+
+                <xf:delete
+                    if="$i/selection-settings/@enabled = 'true'"
+                    ref="instance('dynamic')/*"/>
+
                 <xf:dispatch
+                    if="not($i/selection-settings/@enabled = 'true')"
                     name="fb-process-xbl-fb-control-details"
                     targetid="fb-dialog-control-settings">
                     <xf:property name="is-initial-load" value="true()"/>
@@ -603,10 +616,14 @@
                     </xf:action>
 
                     <xf:var
+                        name="is-rationalized-selection"
+                        value="$i/selection-settings/@enabled = 'true'"/>
+
+                    <xf:var
                         name="current-control-has-custom-editor"
                         value="exists(instance('dynamic')//xf:instance[1]/*)"/>
 
-                    <xf:action if="instance('modified')/@dynamic = true()">
+                    <xf:action if="not($is-rationalized-selection) and instance('modified')/@dynamic = true()">
 
                         <xf:var
                             name="control-before-dynamic"
@@ -638,8 +655,14 @@
 
                     <xf:action if="instance('modified')/@i = true()">
 
+                        <xf:action if="$is-rationalized-selection">
+                            <xf:setvalue
+                                ref="$i/appearances/@selection"
+                                value="fbf:writeSelectionSettings($old-name, $i/selection-settings)"/>
+                        </xf:action>
+
                         <!-- Update control element and non-common attributes (preserving custom editor attributes if just written above) -->
-                        <xf:action type="xpath">
+                        <xf:action if="not($is-rationalized-selection)" type="xpath">
                             fbf:saveControlElemAtts(
                                 $old-name,
                                 $i/control-elem-atts/*,
@@ -750,7 +773,8 @@
                                 $i/appearances/@selection,
                                 $i/default-alert/alert,
                                 $i/validations/validation,
-                                true()
+                                true(),
+                                $is-rationalized-selection
                             ),
                             (: Write MIPs :)
                             (: `calculate` must come before `readonly` :)
@@ -830,6 +854,22 @@
                             readonly  |
                             calculate |
                             default   |
+                            selection-settings/(
+                                open-selection[not(. = ('true()', 'false()'))] |
+                                service-items                                  |
+                                service-label                                  |
+                                service-value                                  |
+                                service-hint                                   |
+                                service-is-last-page                           |
+                                dataset-items                                  |
+                                dataset-label                                  |
+                                dataset-value                                  |
+                                dataset-hint                                   |
+                                xpath-items                                    |
+                                xpath-label                                    |
+                                xpath-value                                    |
+                                xpath-hint
+                            ) |
                             validations/validation/(
                                 required |
                                 constraint/(
@@ -1090,6 +1130,7 @@
 
                         <control-elem-atts/>
                         <description/>
+                        <selection-settings enabled="false"/>
                         <appearances selection=""/>
                         <conversions selection=""/>
                         <validations/>
@@ -1198,11 +1239,74 @@
                     calculate="
                         $i/control-local-name = ('country', 'currency', 'input', 'number', 'percentage', 'phone', 'secret', 'time', 'url', 'us-phone', 'us-state', 'year', 'dropdown-year') or
                         ($i/control-local-name = ('date', 'dropdown-date', 'fields-date') and $i/appearances/@selection = '')         or
-                        ($i/control-local-name = 'databound-select1'                      and $i/appearances/@selection = '')         or
-                        ($i/control-local-name = 'select1'                                and $i/appearances/@selection = 'dropdown') or
+                        ($i/selection-settings/@enabled = 'true' and $i/selection-settings/appearance = 'dropdown' and $i/selection-settings/dropdown-style = 'native') or
                         ($i/control-local-name = 'textarea'                               and not($i/control-mediatype = 'text/html'))
                     "
                     type="xs:boolean"/>
+
+                <xf:bind ref="selection-settings[@enabled = 'true']">
+                    <xf:bind ref="show-value | suggest-existing | service-performs-search | service-supports-paging | auto-select-unique-choice | store-label" type="xs:boolean"/>
+                    <xf:bind
+                        ref="open-selection"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="true()"/>
+                    <xf:bind
+                        ref="service-resource"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'service'"/>
+                    <xf:bind
+                        ref="service-items | service-label | service-value"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'service'"/>
+                    <xf:bind
+                        ref="service-hint"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"/>
+                    <xf:bind
+                        ref="service-supports-paging"
+                        readonly="../service-performs-search = 'false'"/>
+                    <xf:bind
+                        ref="service-is-last-page"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        readonly="../service-supports-paging = 'false'"
+                        required="../choices-source = 'service' and ../dropdown-style = 'search' and ../cardinality = 'single' and ../service-supports-paging = 'true'"/>
+                    <xf:bind
+                        ref="auto-select-unique-choice"
+                        readonly="../service-performs-search = 'true' or ../open-selection != 'false()'"/>
+                    <xf:bind
+                        ref="store-label"
+                        readonly="../service-performs-search = 'true'"/>
+                    <xf:bind
+                        ref="dataset-name"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'dataset'"
+                        constraint="../choices-source != 'dataset' or xxf:is-blank() or . castable as xs:NCName"/>
+                    <xf:bind
+                        ref="dataset-items | dataset-label | dataset-value"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'dataset'"/>
+                    <xf:bind
+                        ref="dataset-hint"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"/>
+                    <xf:bind
+                        ref="repeat-name | repeat-label-control"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'repeat'"/>
+                    <xf:bind
+                        ref="xpath-items | xpath-label | xpath-value"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"
+                        required="../choices-source = 'xpath'"/>
+                    <xf:bind
+                        ref="xpath-hint"
+                        type="xxf:XPath2"
+                        xxf:whitespace="trim"/>
+                </xf:bind>
 
                 <xf:var
                     name="control-names"
@@ -1658,6 +1762,16 @@
                                 </xh:div>
                                 <xh:div class="fb-base-tab-right">
 
+                                    <xf:group ref=".[$i/selection-settings/@enabled = 'true']">
+                                        <fb:selection-control-settings
+                                            id="fb-selection-control-settings"
+                                            ref="$i/selection-settings"
+                                            lang="{{$li/lang}}"
+                                            xpath-completion-updates="{{$xpath-completion-updates}}"/>
+                                    </xf:group>
+
+                                    <xf:group ref=".[not($i/selection-settings/@enabled = 'true')]">
+
                                     <!-- Appearances -->
                                     <xf:var
                                         name="toggle"
@@ -1882,6 +1996,7 @@
                                     </fr:grid>
                                     <!-- Properties specific to this control defined in the XBL metadata -->
                                     <xxf:dynamic ref="instance('dynamic')[exists(//xf:instance/*)]" id="custom-properties"/>
+                                    </xf:group>
                                 </xh:div>
                             </xh:div>
                         </fr:tab>

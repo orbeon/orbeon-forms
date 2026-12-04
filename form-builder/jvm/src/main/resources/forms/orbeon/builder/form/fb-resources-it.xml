@@ -1036,6 +1036,62 @@
             <label>Cancella valore quando nascosto</label>
             <hint>Cancella immediatamente il valore di questo controllo quando è nascosto</hint>
         </nonrelevant>
+        <selection-settings>
+            <cardinality>
+                <label>Selezione</label>
+                <single>Scelta singola</single>
+                <multiple>Scelta multipla</multiple>
+            </cardinality>
+            <appearance>
+                <label>Aspetto</label>
+                <dropdown>Menu a tendina</dropdown>
+                <radio>Pulsanti di opzione</radio>
+                <checkboxes>Caselle di controllo</checkboxes>
+                <segmented>Pulsanti segmentati</segmented>
+                <cards>Schede di scelta</cards>
+            </appearance>
+            <dropdown-style>
+                <label>Stile menu a tendina</label>
+                <native>Nativo</native>
+                <search>Con ricerca</search>
+            </dropdown-style>
+            <layout>
+                <label>Disposizione</label>
+                <vertical>Verticale</vertical>
+                <horizontal>Orizzontale</horizontal>
+                <scroll>Riquadro scorrevole</scroll>
+            </layout>
+            <choices-source>
+                <label>Origine scelte</label>
+                <static>Elenco statico</static>
+                <service>Servizio HTTP</service>
+                <dataset>Dataset</dataset>
+                <repeat>Griglia / sezione ripetuta</repeat>
+                <xpath>Espressione XPath</xpath>
+            </choices-source>
+            <show-value>Mostra il valore della scelta come badge (e includi nella ricerca)</show-value>
+            <suggest-existing>Suggerisci valori dai record esistenti</suggest-existing>
+            <automatic-pdf>
+                <label>PDF automatico</label>
+                <default>Usa predefinito</default>
+                <selected-only>Mostra solo il valore selezionato</selected-only>
+                <show-all-radio>Mostra tutti i valori come pulsanti di scelta</show-all-radio>
+                <show-all-checkboxes>Mostra tutti i valori come caselle di controllo</show-all-checkboxes>
+            </automatic-pdf>
+            <dataset>
+                <name>Nome dataset</name>
+                <name-hint>Seleziona o inserisci il nome di un dataset</name-hint>
+            </dataset>
+            <repeat>
+                <name>Griglia / sezione ripetuta</name>
+                <label-control>Campo etichetta</label-control>
+                <value-control>Campo valore</value-control>
+                <hint-control>Campo suggerimento</hint-control>
+                <same-as-label>Uguale all'etichetta</same-as-label>
+                <none>Nessuno</none>
+                <no-repeats>Nessuna griglia o sezione ripetuta trovata in questo modulo.</no-repeats>
+            </repeat>
+        </selection-settings>
     </dialog-control-settings>
     <dialog-container-settings>
         <label>{0,choice,0#Impostazioni sezione: "{2}" / "{1}"|1#Impostazioni griglia: "{1}"}</label>

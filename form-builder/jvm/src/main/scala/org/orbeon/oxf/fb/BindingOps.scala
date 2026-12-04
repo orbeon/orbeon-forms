@@ -702,7 +702,18 @@ trait BindingOps {
       } yield
         editorAttribute.stringValue
 
-    editorAttributeValueOpt contains "true"
+    val hasNonStaticItemset =
+      editor == "static-itemset" &&
+        (controlElem / XFormsItemsetTest).exists { is =>
+          is.hasAtt(QName("dataset",     FRXMLNames.FRNamespace)) ||
+            is.hasAtt(QName("dataset",   FBNamespace))            ||
+            is.hasAtt(QName("repeat",    FRXMLNames.FRNamespace)) ||
+            is.hasAtt(QName("repeat",    FBNamespace))            ||
+            is.hasAtt(QName("itemset-ref", FBNamespace))          ||
+            is.attValueOpt("ref").exists(r => r.nonAllBlank && ! r.startsWith("$form-resources/"))
+        }
+
+    (editorAttributeValueOpt contains "true") && ! hasNonStaticItemset
   }
 
   def createConversionsMap(implicit index: BindingIndex[BindingDescriptor]): Map[QName, Set[QName]] = {

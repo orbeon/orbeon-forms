@@ -39,6 +39,34 @@ object OrbeonSupport {
   val MatchJarNameRE               = """(.+)\.jar""".r
   val MatchRawJarNameRE            = """([^_]+)(?:_.*)?\.jar""".r
 
+  // Matches the `sbt-prompt` (`PromptThemes.DefaultTheme`) prompt used in sbt 1.x:
+  // `[<branch>] <project>: ` with green (clean) or yellow (dirty) branch and gray project ID
+  def gitShellPrompt(state: State): String = {
+    val extracted = Project.extract(state)
+    val baseDir   = extracted.get(LocalRootProject / baseDirectory)
+    val projectId = extracted.currentRef.project
+
+    val gitPrefix =
+      try {
+        val lines = Process(Seq("git", "status", "--porcelain", "-b"), baseDir).lazyLines_!.toList
+        lines.headOption.collect { case h if h.startsWith("## ") =>
+          val rawBranch = h.drop(3).takeWhile(c => c != '.' && c != ' ')
+          val branch    =
+            if (rawBranch == "HEAD" || rawBranch.isEmpty)
+              Process(Seq("git", "rev-parse", "--short", "HEAD"), baseDir).!!.trim
+            else
+              rawBranch
+          val isDirty   = lines.tail.nonEmpty
+          val colorCode = if (isDirty) 11 else 10 // 11 = yellow, 10 = green
+          s"\u001b[38;5;${colorCode}m[$branch] \u001b[0m"
+        }.getOrElse("")
+      } catch {
+        case _: Throwable => ""
+      }
+
+    s"$gitPrefix\u001b[38;5;248m$projectId: \u001b[0m"
+  }
+
   private def sharedCrossDirectoriesSettings: Seq[Setting[?]] = Seq(
     sourceDirectory                        := baseDirectory.value / "src",
     unmanagedBase                          := (LocalRootProject / baseDirectory).value / "lib",

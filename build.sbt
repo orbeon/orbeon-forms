@@ -254,7 +254,8 @@ liferayPackages             := sys.props.getOrElse("orbeon.liferay.packages",   
 // Restrict the number of concurrent linker processes so we don't run out of memory
 Global / concurrentRestrictions += Tags.limit(ScalaJSTags.Link, 1)
 Global / concurrentRestrictions += Tags.exclusive(ScalaJSTags.Link)
-Global / parallelExecution := false
+Global / parallelExecution      := false
+Global / shellPrompt            := OrbeonSupport.gitShellPrompt
 
 def scalaJsBundleFromReport(modName: String, report: Report, outputDir: File): ScalaJsBundle = {
   val publicModule =

@@ -51,6 +51,5 @@ tools/test-db.sqlite
 lib/xerces-2.12-orbeon-jar/
 resources-local/
 # FormMetadataApiTest
-src/test/resources/properties-form-metadata-api-test.xml
 CLAUDE.local.md
 GEMINI.md

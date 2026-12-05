@@ -5,7 +5,7 @@ import org.orbeon.oxf.fr.persistence.db.Connect
 import org.orbeon.oxf.fr.persistence.http.{HttpAssert, HttpCall}
 import org.orbeon.oxf.http.{HttpRange, StatusCode}
 import org.orbeon.oxf.properties.Properties
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, ResourceManagerSupportInitializer, XFormsSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, XFormsSupport}
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, NetUtils}
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.scalatest.funspec.AnyFunSpecLike
@@ -24,6 +24,8 @@ class AttachmentReadFromPersistenceTest
   private implicit val Logger: IndentedLogger = new IndentedLogger(LoggerFactory.createLogger(classOf[AttachmentReadFromPersistenceTest]), true)
 
   private val FormName = "maybe-filesystem-attachments-form"
+  private val FilesystemAttachmentsOverride =
+    s"oxf.fr.persistence.provider.*.$FormName.*.attachments" -> ("string", "filesystem")
 
   describe("Attachment read from persistence") {
 
@@ -88,39 +90,38 @@ class AttachmentReadFromPersistenceTest
               Files.createDirectory(filesystemBasePath)
 
             // Switch to filesystem provider
-            Properties.initialize("oxf:/ops/unit-tests/properties-local-filesystem.xml")
+            DynamicTestPropertyProvider.withOverrides(FilesystemAttachmentsOverride) {
+              // Read the previously stored attachment (should still come from database)
+              HttpAssert.get(
+                attachment1URL,
+                Specific(1),
+                HttpAssert.ExpectedBody(attachment1Body, org.orbeon.oxf.fr.permission.AnyOperation, Some(1))
+              )
 
-            // Read the previously stored attachment (should still come from database)
-            HttpAssert.get(
-              attachment1URL,
-              Specific(1),
-              HttpAssert.ExpectedBody(attachment1Body, org.orbeon.oxf.fr.permission.AnyOperation, Some(1))
-            )
+              // Store second attachment with filesystem provider
+              HttpAssert.put(attachment2URL, Specific(1), attachment2Body, StatusCode.Created)
 
-            // Store second attachment with filesystem provider
-            HttpAssert.put(attachment2URL, Specific(1), attachment2Body, StatusCode.Created)
+              // Read second attachment and verify
+              HttpAssert.get(
+                attachment2URL,
+                Specific(1),
+                HttpAssert.ExpectedBody(attachment2Body, org.orbeon.oxf.fr.permission.AnyOperation, Some(1))
+              )
 
-            // Read second attachment and verify
-            HttpAssert.get(
-              attachment2URL,
-              Specific(1),
-              HttpAssert.ExpectedBody(attachment2Body, org.orbeon.oxf.fr.permission.AnyOperation, Some(1))
-            )
+              // Check that the second attachment file exists in the filesystem
+              val filesystemFiles = Files
+                .walk(filesystemBasePath)
+                .filter(Files.isRegularFile(_))
+                .toArray
+                .map(_.asInstanceOf[java.nio.file.Path])
 
-            // Check that the second attachment file exists in the filesystem
-            val filesystemFiles = Files
-              .walk(filesystemBasePath)
-              .filter(Files.isRegularFile(_))
-              .toArray
-              .map(_.asInstanceOf[java.nio.file.Path])
+              assert(filesystemFiles.length == 1, s"Expected 1 file in filesystem, found ${filesystemFiles.length}")
 
-            assert(filesystemFiles.length == 1, s"Expected 1 file in filesystem, found ${filesystemFiles.length}")
-
-            val fileSize = filesystemFiles.head.toFile.length()
-            assert(fileSize == 2048, s"Expected file size 2048, found $fileSize")
+              val fileSize = filesystemFiles.head.toFile.length()
+              assert(fileSize == 2048, s"Expected file size 2048, found $fileSize")
+            }
 
           } finally {
-            Properties.initialize(ResourceManagerSupportInitializer.propertiesUrl)
             // Cleanup filesystem directory if it exists
             if (Files.exists(filesystemBasePath)) {
               Files.walk(filesystemBasePath)                 // `.walk` is depth-first root → leaves
@@ -227,33 +228,32 @@ class AttachmentReadFromPersistenceTest
             if (!Files.exists(filesystemBasePath))
               Files.createDirectory(filesystemBasePath)
 
-            Properties.initialize("oxf:/ops/unit-tests/properties-local-filesystem.xml")
+            DynamicTestPropertyProvider.withOverrides(FilesystemAttachmentsOverride) {
+              HttpAssert.put(fsAttachmentURL, Specific(1), fsAttachmentBody, StatusCode.Created)
 
-            HttpAssert.put(fsAttachmentURL, Specific(1), fsAttachmentBody, StatusCode.Created)
+              HttpAssert.get(
+                fsAttachmentURL,
+                Specific(1),
+                HttpAssert.ExpectedBody(fsAttachmentBody, org.orbeon.oxf.fr.permission.AnyOperation, Some(1))
+              )
 
-            HttpAssert.get(
-              fsAttachmentURL,
-              Specific(1),
-              HttpAssert.ExpectedBody(fsAttachmentBody, org.orbeon.oxf.fr.permission.AnyOperation, Some(1))
-            )
+              val fsSliceRange = HttpRange(100000L, Some(199999L))
+              HttpAssert.get(
+                fsAttachmentURL,
+                Specific(1),
+                HttpAssert.ExpectedBody(
+                  body               = HttpCall.Binary(fsAttachmentData.slice(100000, 200000)),
+                  operations         = org.orbeon.oxf.fr.permission.AnyOperation,
+                  formVersion        = Some(1),
+                  contentRangeHeader = Some(s"bytes 100000-199999/${fsAttachmentData.length}"),
+                  statusCode         = StatusCode.PartialContent
+                ),
+                httpRange = Some(fsSliceRange)
+              )
 
-            val fsSliceRange = HttpRange(100000L, Some(199999L))
-            HttpAssert.get(
-              fsAttachmentURL,
-              Specific(1),
-              HttpAssert.ExpectedBody(
-                body               = HttpCall.Binary(fsAttachmentData.slice(100000, 200000)),
-                operations         = org.orbeon.oxf.fr.permission.AnyOperation,
-                formVersion        = Some(1),
-                contentRangeHeader = Some(s"bytes 100000-199999/${fsAttachmentData.length}"),
-                statusCode         = StatusCode.PartialContent
-              ),
-              httpRange = Some(fsSliceRange)
-            )
-
-            assert((listLocalResponseTempFiles() -- beforeTempFiles).isEmpty)
+              assert((listLocalResponseTempFiles() -- beforeTempFiles).isEmpty)
+            }
           } finally {
-            Properties.initialize(ResourceManagerSupportInitializer.propertiesUrl)
             if (Files.exists(filesystemBasePath)) {
               Files.walk(filesystemBasePath)
                 .sorted(java.util.Comparator.reverseOrder())

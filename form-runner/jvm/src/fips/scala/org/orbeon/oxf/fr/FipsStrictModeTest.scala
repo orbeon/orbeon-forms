@@ -23,8 +23,7 @@ import org.orbeon.oxf.pipeline.InitUtils.withNewPipelineContext
 import org.orbeon.oxf.processor.ProcessorImpl.{INPUT_CONFIG, INPUT_DATA, OUTPUT_DATA}
 import org.orbeon.oxf.processor.generator.{DOMGenerator, KeyPairGenerator}
 import org.orbeon.oxf.processor.{DOMSerializer, SignatureProcessor, SignatureVerifierProcessor}
-import org.orbeon.oxf.properties.Properties
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.PipelineUtils.connect
 import org.orbeon.oxf.util.{ByteEncoding, SecureUtils}
 import org.orbeon.oxf.xml.dom.Converter.*
@@ -71,13 +70,27 @@ class FipsStrictModeTest
     }
   }
 
-  private def withProperties[T](url: String)(body: => T): T = {
-    Properties.initialize(url)
-    try body
-    finally {
-      Properties.initialize("oxf:/ops/unit-tests/properties.xml")
-    }
-  }
+  private val Password1 = "ForTestsOnly-1!T42mMw*pgH9.EfTZx!4r"
+  private val Password2 = "ForTestsOnly-2!T42mMw*pgH9.EfTZx!4r"
+
+  private val EncryptionFipsLowIterProps = List(
+    "oxf.fr.field-encryption.password" -> ("string",  Password1),
+    "oxf.crypto.fips-mode"             -> ("boolean", "true"),
+    "oxf.crypto.kdf.iterations"        -> ("integer", "10000")
+  )
+  private val EncryptionFips2Props = List(
+    "oxf.fr.field-encryption.password"               -> ("string",  Password2),
+    "oxf.fr.field-encryption.password.read-fallback" -> ("string",  Password1),
+    "oxf.crypto.fips-mode"                           -> ("boolean", "true")
+  )
+  private val EncryptionFipsShortPasswordProps = List(
+    "oxf.crypto.fips-mode"               -> ("boolean", "true"),
+    "oxf.crypto.check-password-strength" -> ("boolean", "false"),
+    "oxf.fr.field-encryption.password"   -> ("string",  "too-short")
+  )
+
+  private def withProperties[T](props: List[(String, (String, String))])(body: => T): T =
+    DynamicTestPropertyProvider.withOverrides(props*)(body)
 
   describe("BC-FIPS Strict Security Mode (approved_only=true) runtime verification") {
 
@@ -103,7 +116,7 @@ class FipsStrictModeTest
     }
 
     it("must route all Orbeon JCA services to BCFIPS when oxf.crypto.fips-mode is enabled") {
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-low-iter.xml") {
+      withProperties(EncryptionFipsLowIterProps) {
         assert(SecureUtils.isFipsMode)
 
         val expectedBcFipsServices = List(
@@ -124,7 +137,7 @@ class FipsStrictModeTest
     }
 
     it("must sign and verify SHA256withRSA licenses via BCFIPS without touching DSA, while rejecting SHA1withDSA") {
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-low-iter.xml") {
+      withProperties(EncryptionFipsLowIterProps) {
         // 1. Generate 3072-bit RSA key pair via Orbeon's KeyPairGenerator processor
         val rsaKeyPairGen = new KeyPairGenerator
         val configDoc     = <config><algorithm>SHA256withRSA</algorithm></config>.toDocument
@@ -211,7 +224,7 @@ class FipsStrictModeTest
       val attachBytes  = Array.tabulate[Byte](2048)(i => (i * 13 + 5).toByte)
 
       val (v1EncryptedString, v1EncryptedAttach, v1WithAad) =
-        withProperties("oxf:/ops/unit-tests/properties-encryption-fips-low-iter.xml") {
+        withProperties(EncryptionFipsLowIterProps) {
           val cipherText = SecureUtils.AesGcm.encrypt("Approved BCFIPS AES-256-GCM", SecureUtils.KeyUsage.FieldEncryption)
           val rawBytes   = JBase64.getDecoder.decode(cipherText)
           assert(rawBytes.take(4) sameElements Array[Byte](0x4F, 0x46, 0x00, 0x01))
@@ -247,7 +260,7 @@ class FipsStrictModeTest
       // Switch to rotated password (`read-fallback` = password 1) in FIPS mode:
       // 1. Version 1 string & binary attachment decrypt via V1-first fallback without touching Version 0
       // 2. Pre-change Google Tink 1.20.0 Version 0 string & binary attachment vectors also decrypt cleanly via BCFIPS SHA-256 + AES-128-GCM!
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-2.xml") {
+      withProperties(EncryptionFips2Props) {
         assert(SecureUtils.AesGcm.decrypt(v1EncryptedString, SecureUtils.KeyUsage.FieldEncryption) == "Approved BCFIPS AES-256-GCM")
         assert(SecureUtils.AesGcm.decrypt(v1EncryptedAttach, SecureUtils.KeyUsage.FieldEncryption) sameElements attachBytes)
 
@@ -261,7 +274,7 @@ class FipsStrictModeTest
       }
 
       // Short password (< 15 bytes) fails fast with ConfigurationException
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-short-password.xml") {
+      withProperties(EncryptionFipsShortPasswordProps) {
         intercept[ConfigurationException] {
           SecureUtils.AesGcm.encrypt("blocked")
         }
@@ -269,7 +282,7 @@ class FipsStrictModeTest
     }
 
     it("must execute ephemeral encryption, HMAC, randomHexId, and all Form Runner tokens under BCFIPS approved_only") {
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-low-iter.xml") {
+      withProperties(EncryptionFipsLowIterProps) {
         val hexId = SecureUtils.randomHexId
         assert(hexId.length == SecureUtils.HexShortLength)
 

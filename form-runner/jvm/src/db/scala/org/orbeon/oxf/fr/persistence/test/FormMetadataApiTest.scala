@@ -27,7 +27,7 @@ import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion, Version}
 import org.orbeon.oxf.http.HttpMethod.POST
 import org.orbeon.oxf.http.StatusCode.isSuccessCode
 import org.orbeon.oxf.http.{BasicCredentials, StatusCode}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, WithResourceManagerSupport, XFormsSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, XFormsSupport}
 import org.orbeon.oxf.util.StaticXPath.orbeonDomToTinyTree
 import org.orbeon.oxf.util.{ContentTypes, IndentedLogger, LoggerFactory}
 import org.orbeon.oxf.xml.dom.Converter.*
@@ -36,7 +36,6 @@ import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.io.ByteArrayInputStream
-import java.nio.file.{Files, Paths}
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import scala.collection.immutable.ListMap
@@ -46,87 +45,15 @@ object FormMetadataApiTest {
   def withProvider(applicationCounts: Int)(test: Provider => ExternalContext => Unit)(implicit logger: IndentedLogger): Unit =
     XFormsSupport.withTestExternalContext { implicit externalContext =>
       Connect.withOrbeonTables("form definition") { (_, provider) =>
-
-        // TODO: We should find a way to have dynamic in-memory properties for tests. Here we write an actual XML file
-        //  which includes the default properties (oxf:/ops/unit-tests/properties.xml) and override them with new
-        //  properties. We had a bug (#7547) where we wrote different properties to the same file and then read the
-        //  properties in less than 50 ms, which led to the wrong properties being read, because of how ExpirationMap
-        //  and ObjectCache work. This approach works here because we usually only have one value for activeProvider
-        //  per JVM/sbt run. And up to this point, ResourceManagerSupportInitializer is "active", pointing to the
-        //  default oxf:/ops/unit-tests/properties.xml properties.
-        ActiveProviderResourceManagerSupport(activeProvider = provider, applicationCounts = applicationCounts)
-
-        test(provider)(externalContext)
+        val appProviderOverrides =
+          (1 to applicationCounts).map { index =>
+            s"oxf.fr.persistence.provider.${provider.entryName}-$index.*.*" -> ("string", provider.entryName)
+          }
+        DynamicTestPropertyProvider.withOverrides(appProviderOverrides*) {
+          test(provider)(externalContext)
+        }
       }
     }
-}
-
-// We're writing dynamic properties to a file, to have a single provider active at a time at the proxy level. We could
-// probably do this in-memory, but at the time it's easier to write to a file and reload the properties, especially
-// since we're including (`xi:include`) existing test properties defined in a file.
-case class ActiveProviderResourceManagerSupport(
-  activeProvider   : Provider,
-  applicationCounts: Int
-) extends WithResourceManagerSupport {
-
-  // TODO: before/after in ResourceManagerSupport don't seem to work as expected, don't delete generated properties file for now
-
-  override lazy val logger: Logger = LoggerFactory.createLogger(ActiveProviderResourceManagerSupport.getClass)
-
-  private lazy val (propertiesDirectory, propertiesFilename) = {
-    @annotation.tailrec
-    def propertiesDirectory(index: Int = 1): String = {
-      val systemProperty = s"oxf.resources.priority.$index.oxf.resources.filesystem.sandbox-directory"
-
-      Option(System.getProperty(systemProperty)) match {
-        case None       => throw new Exception("Couldn't find an existing resource directory")
-        case Some(path) => if (Files.exists(Paths.get(path))) path else propertiesDirectory(index + 1)
-      }
-    }
-
-    (propertiesDirectory(), "properties-form-metadata-api-test.xml")
-  }
-
-  override lazy val propertiesUrl: String = {
-    Files.write(Paths.get(s"$propertiesDirectory/$propertiesFilename"), propertiesAsString().getBytes)
-    s"oxf:/$propertiesFilename"
-  }
-
-  private def propertiesAsString(): String = {
-
-    // Application name to provider mapping
-    val providerSpecificApplicationsProperties =
-      applicationNames.map { applicationName =>
-        s"""<property as="xs:string" name="oxf.fr.persistence.provider.$applicationName.*.*" value="${activeProvider.entryName}"/>"""
-      }.mkString("\n")
-
-    // TODO: We should list all possible providers from property files here instead of hardcoding them, but this is
-    //       made complicated by the fact that the properties are global and we're currently initializing test
-    //       properties at this point. This is needed for CE as properties exist for providers that are not present
-    //       in the Provider enum.
-    val providersToMakeInactive =
-      Set("DB2", "MySQL", "Oracle", "PostgreSQL", "SQLite", "SQLServer").map(_.toLowerCase) ++
-      Provider.values.map(_.entryName)
-
-    // Active and inactive providers (we test one provider at a time)
-    val activeProvidersProperties = providersToMakeInactive.map { providerEntryName =>
-      val active = providerEntryName == activeProvider.entryName
-      s"""<property as="xs:boolean" name="oxf.fr.persistence.$providerEntryName.active" value="$active"/>"""
-    }.mkString("\n")
-
-    s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema"
-       |            xmlns:oxf="http://www.orbeon.com/oxf/processors"
-       |            xmlns:xi="http://www.w3.org/2001/XInclude">
-       |
-       |    <xi:include href="oxf:/ops/unit-tests/properties.xml"/>
-       |
-       |    $providerSpecificApplicationsProperties
-       |    $activeProvidersProperties
-       |</properties>""".stripMargin
-  }
-
-  def applicationNames: Seq[String] =
-    (1 to applicationCounts).map(index => s"${activeProvider.entryName}-$index")
 }
 
 /*

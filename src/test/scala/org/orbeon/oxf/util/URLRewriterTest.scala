@@ -16,16 +16,14 @@ package org.orbeon.oxf.util
 import org.orbeon.oxf.externalcontext.{ExternalContext, TestExternalContext, URLRewriterImpl, UrlRewriteMode}
 import org.orbeon.oxf.pipeline.api.PipelineContext
 import org.orbeon.oxf.processor.ProcessorUtils
-import org.orbeon.oxf.properties.Properties
-import org.orbeon.oxf.test.ResourceManagerSupport
-import org.scalatest.BeforeAndAfterAll
+import org.orbeon.oxf.test.{DynamicTestPropertyProvider, ResourceManagerSupport}
+import org.scalatest.Outcome
 import org.scalatest.funspec.AnyFunSpecLike
 
 
 class URLRewriterTest
   extends ResourceManagerSupport
-     with AnyFunSpecLike
-     with BeforeAndAfterAll {
+     with AnyFunSpecLike {
 
   private val ServiceBaseUri = "http://example.org/cool/service"
 
@@ -47,9 +45,14 @@ class URLRewriterTest
       ProcessorUtils.createDocumentFromURL("oxf:/org/orbeon/oxf/util/url-rewriter-test-request-filter.xml", null)
     ).getRequest
 
-  // For most tests of the suite, use `properties-versioned-all.xml`
-  override protected def beforeAll(): Unit =
-    Properties.initialize("oxf:/ops/unit-tests/properties-versioned-all.xml")
+  // For most tests of the suite, use versioned resources for both Orbeon resources and app
+  override protected def withFixture(test: NoArgTest): Outcome =
+    DynamicTestPropertyProvider.withOverrides(
+      "oxf.resources.versioned"      -> ("boolean", "true"),
+      "oxf.resources.version-number" -> ("string",  "42")
+    ) {
+      super.withFixture(test)
+    }
 
   describe("The `rewriteServiceUrl()` with a direct request") {
 
@@ -330,9 +333,9 @@ class URLRewriterTest
 
     val orbeonVersion = URLRewriterUtils.getOrbeonVersionForClient
 
-    val propertiesURLs = List(
-      "oxf:/ops/unit-tests/properties-versioned-all.xml",
-      "oxf:/ops/unit-tests/properties-versioned-orbeon.xml",
+    val versionConfigs = List(
+      "versioned all"    -> "42",
+      "versioned Orbeon" -> "",
     )
 
     val platformPaths = List(
@@ -344,32 +347,34 @@ class URLRewriterTest
       "/xforms-server",
     )
 
-    for (propertiesURL <- propertiesURLs) {
-
-      // Reinitialize properties
-      Properties.initialize(propertiesURL)
+    for ((configLabel, versionNumber) <- versionConfigs) {
 
       // Check platform paths
       for (path <- platformPaths) {
         val versionedPath = s"/$orbeonVersion$path"
-        it(s"must pass platform paths for $path (${if (propertiesURL == propertiesURLs.head) "versioned all" else "versioned Orbeon"})") {
-          // Make sure this is recognized as a platform path
-          assert(URLRewriterUtils.isPlatformPath(path))
-          // Just decoding
-          assert(path == URLRewriterUtils.decodeResourceURI(versionedPath, isVersioned = true))
-          // Encoding/decoding
-          assert(
-            path ==
-              URLRewriterUtils.decodeResourceURI(
-                URLRewriterUtils.rewriteResourceURL(
-                  request      = directRequest,
-                  urlString    = path,
-                  pathMatchers = URLRewriterUtils.MATCH_ALL_PATH_MATCHERS,
-                  rewriteMode  = UrlRewriteMode.AbsolutePathNoContext
-                ),
-                isVersioned = true
-              )
-          )
+        it(s"must pass platform paths for $path ($configLabel)") {
+          DynamicTestPropertyProvider.withOverrides(
+            "oxf.resources.versioned"      -> ("boolean", "true"),
+            "oxf.resources.version-number" -> ("string",  versionNumber)
+          ) {
+            // Make sure this is recognized as a platform path
+            assert(URLRewriterUtils.isPlatformPath(path))
+            // Just decoding
+            assert(path == URLRewriterUtils.decodeResourceURI(versionedPath, isVersioned = true))
+            // Encoding/decoding
+            assert(
+              path ==
+                URLRewriterUtils.decodeResourceURI(
+                  URLRewriterUtils.rewriteResourceURL(
+                    request      = directRequest,
+                    urlString    = path,
+                    pathMatchers = URLRewriterUtils.MATCH_ALL_PATH_MATCHERS,
+                    rewriteMode  = UrlRewriteMode.AbsolutePathNoContext
+                  ),
+                  isVersioned = true
+                )
+            )
+          }
         }
       }
 
@@ -384,45 +389,50 @@ class URLRewriterTest
       )
 
       for ((path, decodedCustomPath) <- customPaths) {
-        it(s"must pass non-platform paths for $path (${if (propertiesURL == propertiesURLs.head) "versioned all" else "versioned Orbeon"})") {
-          // Make sure this is recognized as a non-platform path
-          assert(! URLRewriterUtils.isPlatformPath(path))
-          URLRewriterUtils.getApplicationResourceVersion match {
-            case Some(appVersion) =>
-              // Case where there is an app version number
-              val versionedPath = s"/$appVersion$path"
-              // Just decoding
-              assert(decodedCustomPath == URLRewriterUtils.decodeResourceURI(versionedPath, isVersioned = true))
-              // Encoding/decoding
-              assert(
-                decodedCustomPath ==
-                  URLRewriterUtils.decodeResourceURI(
-                    URLRewriterUtils.rewriteResourceURL(
-                      request      = directRequest,
-                      urlString    = path,
-                      pathMatchers = URLRewriterUtils.MATCH_ALL_PATH_MATCHERS,
-                      rewriteMode  = UrlRewriteMode.AbsolutePathNoContext
-                    ),
-                    isVersioned = true
-                  )
-              )
-          case None =>
-            // Case where there is NO app version number
-            // Just decoding
-            assert(decodedCustomPath == URLRewriterUtils.decodeResourceURI(path, isVersioned = true))
-            // Encoding/decoding
-            assert(
-              decodedCustomPath ==
-              URLRewriterUtils.decodeResourceURI(
-                URLRewriterUtils.rewriteResourceURL(
-                  request      = directRequest,
-                  urlString    = path,
-                  pathMatchers = URLRewriterUtils.MATCH_ALL_PATH_MATCHERS,
-                  rewriteMode  = UrlRewriteMode.AbsolutePathNoContext
-                ),
-                isVersioned = true
-              )
-            )
+        it(s"must pass non-platform paths for $path ($configLabel)") {
+          DynamicTestPropertyProvider.withOverrides(
+            "oxf.resources.versioned"      -> ("boolean", "true"),
+            "oxf.resources.version-number" -> ("string",  versionNumber)
+          ) {
+            // Make sure this is recognized as a non-platform path
+            assert(! URLRewriterUtils.isPlatformPath(path))
+            URLRewriterUtils.getApplicationResourceVersion match {
+              case Some(appVersion) =>
+                // Case where there is an app version number
+                val versionedPath = s"/$appVersion$path"
+                // Just decoding
+                assert(decodedCustomPath == URLRewriterUtils.decodeResourceURI(versionedPath, isVersioned = true))
+                // Encoding/decoding
+                assert(
+                  decodedCustomPath ==
+                    URLRewriterUtils.decodeResourceURI(
+                      URLRewriterUtils.rewriteResourceURL(
+                        request      = directRequest,
+                        urlString    = path,
+                        pathMatchers = URLRewriterUtils.MATCH_ALL_PATH_MATCHERS,
+                        rewriteMode  = UrlRewriteMode.AbsolutePathNoContext
+                      ),
+                      isVersioned = true
+                    )
+                )
+              case None =>
+                // Case where there is NO app version number
+                // Just decoding
+                assert(decodedCustomPath == URLRewriterUtils.decodeResourceURI(path, isVersioned = true))
+                // Encoding/decoding
+                assert(
+                  decodedCustomPath ==
+                    URLRewriterUtils.decodeResourceURI(
+                      URLRewriterUtils.rewriteResourceURL(
+                        request      = directRequest,
+                        urlString    = path,
+                        pathMatchers = URLRewriterUtils.MATCH_ALL_PATH_MATCHERS,
+                        rewriteMode  = UrlRewriteMode.AbsolutePathNoContext
+                      ),
+                      isVersioned = true
+                    )
+                )
+            }
           }
         }
       }

@@ -13,7 +13,7 @@
  */
 package org.orbeon.oxf.util
 
-import org.orbeon.oxf.test.ResourceManagerSupport
+import org.orbeon.oxf.test.{DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.security.SecureRandom
@@ -148,15 +148,23 @@ class SecureUtilsTest
 
   describe("AES-GCM (Tink-compatible and FIPS PBKDF2-SHA256 field encryption)") {
 
-    val TestPassword = "ForTestsOnly-1!T42mMw*pgH9.EfTZx!4r"
+    val TestPassword  = "ForTestsOnly-1!T42mMw*pgH9.EfTZx!4r"
+    val TestPassword2 = "ForTestsOnly-2!T42mMw*pgH9.EfTZx!4r"
 
-    def withProperties[T](url: String)(body: => T): T = {
-      org.orbeon.oxf.properties.Properties.initialize(url)
-      try body
-      finally {
-        org.orbeon.oxf.properties.Properties.initialize("oxf:/ops/unit-tests/properties.xml")
-      }
-    }
+    val Encryption1Props = List(
+      "oxf.fr.field-encryption.password" -> ("string", TestPassword)
+    )
+    val EncryptionFips1Props = Encryption1Props :+ ("oxf.crypto.fips-mode" -> ("boolean", "true"))
+    val EncryptionFips2Props = List(
+      "oxf.fr.field-encryption.password"               -> ("string",  TestPassword2),
+      "oxf.fr.field-encryption.password.read-fallback" -> ("string",  TestPassword),
+      "oxf.crypto.fips-mode"                           -> ("boolean", "true")
+    )
+    val EncryptionFipsShortPasswordProps = List(
+      "oxf.crypto.fips-mode"               -> ("boolean", "true"),
+      "oxf.crypto.check-password-strength" -> ("boolean", "false"),
+      "oxf.fr.field-encryption.password"   -> ("string",  "too-short")
+    )
 
     it("must round-trip encrypt and decrypt Version 0 across sizes") {
       for (size <- Sizes) {
@@ -217,7 +225,7 @@ class SecureUtilsTest
     }
 
     it("must write Version 1 by default in non-FIPS mode and honor oxf.crypto.fips-mode for ephemeral crypto, provider lookup, and password length") {
-      withProperties("oxf:/ops/unit-tests/properties-encryption-1.xml") {
+      DynamicTestPropertyProvider.withOverrides(Encryption1Props*) {
         assert(! SecureUtils.isFipsMode)
         val nonFipsEncrypted = SecureUtils.AesGcm.encrypt("Default Version 1 secret")
         val nonFipsBytes     = java.util.Base64.getDecoder.decode(nonFipsEncrypted)
@@ -226,7 +234,7 @@ class SecureUtilsTest
       }
 
       val v1FromFirstPassword =
-        withProperties("oxf:/ops/unit-tests/properties-encryption-fips-1.xml") {
+        DynamicTestPropertyProvider.withOverrides(EncryptionFips1Props*) {
           assert(SecureUtils.isFipsMode)
 
           // In FIPS mode, legacy `SunJCE` default must not be forced
@@ -251,7 +259,7 @@ class SecureUtilsTest
         }
 
       // Rotated password in FIPS mode decrypts both Version 1 data (via V1-first fallback) and pre-change Tink data
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-2.xml") {
+      DynamicTestPropertyProvider.withOverrides(EncryptionFips2Props*) {
         assert(SecureUtils.isFipsMode)
         assert(SecureUtils.AesGcm.decrypt(v1FromFirstPassword) == "FIPS secret value")
         assert(SecureUtils.AesGcm.decrypt("4gcE0cY39H6A28IYyjzcaHwT4nCtlfVOISljZ6qD") == "43")
@@ -259,7 +267,7 @@ class SecureUtilsTest
       }
 
       // Short password (< 15 bytes) must fail fast in FIPS mode even when password strength check is disabled
-      withProperties("oxf:/ops/unit-tests/properties-encryption-fips-short-password.xml") {
+      DynamicTestPropertyProvider.withOverrides(EncryptionFipsShortPasswordProps*) {
         assert(SecureUtils.isFipsMode)
         intercept[org.orbeon.oxf.common.ConfigurationException] {
           SecureUtils.AesGcm.encrypt("hello")

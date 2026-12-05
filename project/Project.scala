@@ -80,7 +80,6 @@ object OrbeonSupport {
 
   private def sharedCrossDirectoriesSettings: Seq[Setting[?]] = Seq(
     sourceDirectory                        := baseDirectory.value / "src",
-    unmanagedBase                          := (LocalRootProject / baseDirectory).value / "lib",
     Compile / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "main" / "scala",
     Compile / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "main" / "java",
     Test    / unmanagedSourceDirectories   += projectMatrixBaseDirectory.value / "shared" / "src" / "test" / "scala",
@@ -124,7 +123,7 @@ object OrbeonSupport {
         .jvmPlatform(
           scalaVersions = scalaVersions,
           axisValues    = Nil,
-          configure     = p => configure(p.settings(unmanagedBase := (LocalRootProject / baseDirectory).value / "lib"))
+          configure     = configure
         )
 
     def pureCrossJs(
@@ -136,7 +135,7 @@ object OrbeonSupport {
         .jsPlatform(
           scalaVersions = scalaVersions,
           axisValues    = Nil,
-          configure     = p => configure(p.settings(unmanagedBase := (LocalRootProject / baseDirectory).value / "lib"))
+          configure     = configure
         )
   }
 

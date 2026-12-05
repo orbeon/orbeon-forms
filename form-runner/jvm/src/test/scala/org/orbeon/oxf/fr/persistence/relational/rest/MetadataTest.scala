@@ -13,19 +13,20 @@
  */
 package org.orbeon.oxf.fr.persistence.relational.rest
 
-import org.junit.Test
 import org.orbeon.oxf.fr.persistence.relational.Provider
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.resources.ResourceManagerWrapper
-import org.orbeon.oxf.test.{ResourceManagerTestBase, XMLSupport}
+import org.orbeon.oxf.test.{ResourceManagerSupport, XMLSupport}
 import org.orbeon.oxf.util.CoreCrossPlatformSupport
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.orbeon.oxf.xml.dom.IOSupport
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
-class MetadataTest extends ResourceManagerTestBase with AssertionsForJUnit with XMLSupport {
+class MetadataTest extends ResourceManagerSupport with XMLSupport with AnyFunSpecLike {
 
-  @Test def extractMetadata(): Unit = {
+  describe("RequestReader metadata extraction") {
+
+    it("must extract form metadata XML") {
 
     implicit val propertySet: PropertySet = CoreCrossPlatformSupport.properties
 
@@ -50,5 +51,6 @@ class MetadataTest extends ResourceManagerTestBase with AssertionsForJUnit with 
       </metadata>.toDocument
 
     assertXMLDocumentsIgnoreNamespacesInScope(expected, metadataOpt map IOSupport.readOrbeonDom get)
+  }
   }
 }

@@ -13,40 +13,42 @@
  */
 package org.orbeon.scaxon
 
-import org.junit.Test
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.xforms.NodeInfoFactory
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.SimplePath.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
-class XMLTest extends AssertionsForJUnit {
+class XMLTest extends ResourceManagerSupport with AnyFunSpecLike {
 
-  @Test def attributes(): Unit = {
-    val foo: NodeInfo = <foo a1="v1" a2="v2" my:a3="v3a" your:a3="v3b" xmlns:my="ns1" xmlns:your="ns2"/>
+  describe("Scaxon XML helpers") {
 
-    assert((foo /@ "a1" stringValue) === "v1")
-    assert((foo /@ "a2" stringValue) === "v2")
+    it("must select and filter attributes") {
+      val foo: NodeInfo = <foo a1="v1" a2="v2" my:a3="v3a" your:a3="v3b" xmlns:my="ns1" xmlns:your="ns2"/>
 
-    // NOTE: We sort values as Scala messes-up source attribute order
+      assert((foo /@ "a1" stringValue) === "v1")
+      assert((foo /@ "a2" stringValue) === "v2")
 
-    assert((foo /@ "a3" map (_.stringValue) sorted) === Seq("v3a", "v3b"))
-    assert((foo /@ "a3" size) === 2)
-    assert((foo /@ "*:a3" size) === 2)
+      // NOTE: We sort values as Scala messes-up source attribute order
 
-    assert((foo /@ @* map (_.stringValue) sorted) === Seq("v1", "v2", "v3a", "v3b"))
+      assert((foo /@ "a3" map (_.stringValue) sorted) === Seq("v3a", "v3b"))
+      assert((foo /@ "a3" size) === 2)
+      assert((foo /@ "*:a3" size) === 2)
 
-    assert((foo /@ ("a1" || "a2") map (_.stringValue) sorted) === Seq("v1", "v2"))
-  }
+      assert((foo /@ @* map (_.stringValue) sorted) === Seq("v1", "v2", "v3a", "v3b"))
 
-
-  @Test def implicitStringToQName(): Unit = { // NOTE: This was called stringToQName and started failing with 2.10 (https://issues.scala-lang.org/browse/SI-4270)
-    // stringToQName must not accept a qualified name
-    intercept[AssertionError] {
-      NodeInfoFactory.attributeInfo("foo:bar", "")
+      assert((foo /@ ("a1" || "a2") map (_.stringValue) sorted) === Seq("v1", "v2"))
     }
 
-    NodeInfoFactory.attributeInfo("bar", "")
+    it("must reject qualified names in implicit stringToQName") { // NOTE: This was called stringToQName and started failing with 2.10 (https://issues.scala-lang.org/browse/SI-4270)
+      // stringToQName must not accept a qualified name
+      intercept[AssertionError] {
+        NodeInfoFactory.attributeInfo("foo:bar", "")
+      }
+
+      NodeInfoFactory.attributeInfo("bar", "")
+    }
   }
 }

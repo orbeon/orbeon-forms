@@ -1,8 +1,7 @@
 package org.orbeon.saxon
 
 import org.orbeon.saxon.number.{AbstractNumberer, Numberer_sv}
-import org.junit.Test
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpec
 
 /**
  * Tests for numberer class for the Swedish language.
@@ -10,7 +9,7 @@ import org.scalatestplus.junit.AssertionsForJUnit
  * @see <a href="http://en.wikipedia.org/wiki/Swedish_grammar">http://en.wikipedia.org/wiki/Swedish_grammar</a>
  * @see <a href="http://www2.hhs.se/isa/swedish/chap4.htm">http://www2.hhs.se/isa/swedish/chap4.htm</a>
  */
-class Numberer_svTest extends AssertionsForJUnit {
+class Numberer_svTest extends AnyFunSpec {
 
   val N = new Numberer_sv
   val ONE_MILLION = 1000000L
@@ -21,7 +20,9 @@ class Numberer_svTest extends AssertionsForJUnit {
     assert(ordinalWords === N.toOrdinalWords("", number, AbstractNumberer.LOWER_CASE))
   }
 
-  @Test def testLowNumbers(): Unit = {
+  describe("Numberer_sv") {
+
+    it("must format low numbers") {
     check(0L, "noll", "nollte")
     check(1L, "ett", "första")
     check(2L, "två", "andra")
@@ -45,7 +46,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(20L, "tjugo", "tjugonde")
   }
 
-  @Test def testEvenTens(): Unit = {
+    it("must format even tens") {
     check(10L, "tio", "tionde")
     check(20L, "tjugo", "tjugonde")
     check(30L, "trettio", "trettionde")
@@ -58,7 +59,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(100L, "etthundra", "etthundrade")
   }
 
-  @Test def testEvenPowersOfTen(): Unit = {
+    it("must format even powers of ten") {
     check(1000L, "ettusen", "tusende")
     check(10000L, "tiotusen", "tiotusende")
     check(100000L, "etthundratusen", "etthundratusende")
@@ -70,7 +71,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(100 * ONE_BILLION, "etthundra miljarder", "etthundra miljardte")
   }
 
-  @Test def testPowersOfTenMultiples(): Unit = {
+    it("must format powers of ten multiples") {
     check(2000L, "tvåtusen", "tvåtusende")
     check(20000L, "tjugotusen", "tjugotusende")
     check(200000L, "tvåhundratusen", "tvåhundratusende")
@@ -100,7 +101,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(800 * ONE_BILLION, "åttahundra miljarder", "åttahundra miljardte")
   }
 
-  @Test def testSmallComposites(): Unit = {
+    it("must format small composites") {
     check(21L, "tjugoett", "tjugoförsta")
     check(32L, "trettiotvå", "trettioandra")
     check(43L, "fyrtiotre", "fyrtiotredje")
@@ -133,7 +134,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(731L, "sjuhundratrettioett", "sjuhundratrettioförsta")
   }
 
-  @Test def testMediumComposites(): Unit = {
+    it("must format medium composites") {
     check(1234L, "ettusen tvåhundratrettiofyra", "ettusen tvåhundratrettiofjärde")
     check(2345L, "tvåtusen trehundrafyrtiofem", "tvåtusen trehundrafyrtiofemte")
     check(3456L, "tretusen fyrahundrafemtiosex", "tretusen fyrahundrafemtiosjätte")
@@ -158,7 +159,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(9135L, "niotusen etthundratrettiofem", "niotusen etthundratrettiofemte")
   }
 
-  @Test def testLargeComposites(): Unit = {
+    it("must format large composites") {
     check(111111L, "etthundraelvatusen etthundraelva", "etthundraelvatusen etthundraelfte")
     check(1111111L, "en miljon etthundraelvatusen etthundraelva",
       "en miljon etthundraelvatusen etthundraelfte")
@@ -190,7 +191,7 @@ class Numberer_svTest extends AssertionsForJUnit {
       "tvåhundratjugotvå miljarder tvåhundratjugotvå miljoner tvåhundratjugotvåtusen tvåhundratjugoandra")
   }
 
-  @Test def testWithZeroes(): Unit = {
+    it("must format numbers with zeroes") {
     check(101L, "etthundraett", "etthundraförsta")
     check(202L, "tvåhundratvå", "tvåhundraandra")
     check(707L, "sjuhundrasju", "sjuhundrasjunde")
@@ -214,14 +215,14 @@ class Numberer_svTest extends AssertionsForJUnit {
     check(2000807002L, "två miljarder åttahundrasjutusen två", "två miljarder åttahundrasjutusen andra")
   }
 
-  @Test def testVarious(): Unit = {
+    it("must format various numbers") {
     // The largest int
     check(2147483647L,
       "två miljarder etthundrafyrtiosju miljoner fyrahundraåttiotretusen sexhundrafyrtiosju",
       "två miljarder etthundrafyrtiosju miljoner fyrahundraåttiotretusen sexhundrafyrtiosjunde")
   }
 
-  @Test def testDateRelated(): Unit = {
+    it("must format date-related names") {
     assert("jan" === N.monthName(1, 3, 3))
     assert("januari" === N.monthName(1, 3, 10))
     assert("dec" === N.monthName(12, 3, 3))
@@ -261,6 +262,7 @@ class Numberer_svTest extends AssertionsForJUnit {
     assert("sön" === N.dayName(7, 3, 3))
     assert("sönd" === N.dayName(7, 4, 4))
     assert("söndag" === N.dayName(7, 2, 10))
+  }
   }
 }
 

@@ -13,18 +13,16 @@
  */
 package org.orbeon.oxf.xforms.analysis
 
-import org.junit.Assert.{assertFalse, assertTrue}
-import org.junit.{Assume, Test}
 import org.mockito.{ArgumentMatchers, Mockito}
 import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.processor.ProcessorUtils
-import org.orbeon.oxf.test.ResourceManagerTestBase
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.xforms.*
 import org.orbeon.oxf.xforms.model.{XFormsInstance, XFormsModel}
 import org.orbeon.oxf.xforms.state.XFormsStateManager
 import org.orbeon.xforms.XFormsId
 import org.orbeon.xforms.XFormsId.buildEffectiveId
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 
 object XFormsStaticStateTest {
@@ -40,62 +38,11 @@ object XFormsStaticStateTest {
   }
 }
 
-class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJUnit {
+class XFormsStaticStateTest extends ResourceManagerSupport with AnyFunSpecLike {
 
   import XFormsStaticStateTest.*
 
-  @Test def lhhaAnalysis(): Unit = {
-    Assume.assumeTrue(Version.isPE)
-
-    // TODO
-    // val staticState = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/lhha.xhtml")
-  }
-
   private val EmptyNamespaces = Map("" -> "")
-
-  @Test def bindAnalysis(): Unit = {
-    Assume.assumeTrue(Version.isPE)
-
-    val partAnalysis = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/binds.xhtml").topLevelPart
-
-    // TODO: test computedBindExpressionsInstances and validationBindInstances
-    locally {
-      val model1 = partAnalysis.findModel("model1").getOrElse(throw new IllegalStateException)
-      assertTrue(model1.figuredAllBindRefAnalysis)
-      assertTrue(model1.bindInstances.contains("instance11"))
-      assertTrue(model1.bindInstances.contains("instance12"))
-      assertTrue(model1.bindInstances.contains("instance13"))
-    }
-
-    locally {
-      val model2 = partAnalysis.findModel("model2").getOrElse(throw new IllegalStateException)
-      assertTrue(model2.figuredAllBindRefAnalysis)
-      assertFalse(model2.bindInstances.contains("instance21"))
-    }
-
-    locally {
-      val model3 = partAnalysis.findModel("model3").getOrElse(throw new IllegalStateException)
-      assertTrue(model3.figuredAllBindRefAnalysis)
-      assertFalse(model3.bindInstances.contains("instance31"))
-      assertTrue(model3.bindInstances.contains("instance32"))
-    }
-
-    locally {
-      val model4 = partAnalysis.findModel("model4").getOrElse(throw new IllegalStateException)
-      assertTrue(model4.figuredAllBindRefAnalysis)
-      assertTrue(model4.bindInstances.contains("instance41"))
-      assertFalse(model4.bindInstances.contains("instance42"))
-    }
-
-    locally {
-      val model5 = partAnalysis.findModel("model5").getOrElse(throw new IllegalStateException)
-      assertTrue(model5.figuredAllBindRefAnalysis)
-      assertTrue(model5.validationBindInstances.contains("instance51"))
-      assertFalse(model5.computedBindExpressionsInstances.contains("instance51"))
-      assertFalse(model5.validationBindInstances.contains("instance52"))
-      assertTrue(model5.computedBindExpressionsInstances.contains("instance52"))
-    }
-  }
 
   // Mock document with just what's required by PathMapXPathDependencies
   private def mockDocument(staticState: XFormsStaticState): XFormsContainingDocument = {
@@ -138,8 +85,61 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
   private def requireValueUpdate(effectiveId: String)(implicit dependencies: XPathDependencies, partAnalysis: PartAnalysis): Boolean =
     dependencies.requireValueUpdate(partAnalysis.getControlAnalysis(XFormsId.getPrefixedId(effectiveId)), XFormsId.getEffectiveIdSuffixParts(effectiveId))
 
-  @Test def xpathAnalysis(): Unit = {
-    Assume.assumeTrue(Version.isPE)
+  describe("XForms static state analysis") {
+
+    it("must analyze LHHA") {
+      assume(Version.isPE)
+
+      // TODO
+      // val staticState = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/lhha.xhtml")
+    }
+
+    it("must analyze binds") {
+      assume(Version.isPE)
+
+      val partAnalysis = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/binds.xhtml").topLevelPart
+
+      // TODO: test computedBindExpressionsInstances and validationBindInstances
+      locally {
+        val model1 = partAnalysis.findModel("model1").getOrElse(throw new IllegalStateException)
+        assert(model1.figuredAllBindRefAnalysis)
+        assert(model1.bindInstances.contains("instance11"))
+        assert(model1.bindInstances.contains("instance12"))
+        assert(model1.bindInstances.contains("instance13"))
+      }
+
+      locally {
+        val model2 = partAnalysis.findModel("model2").getOrElse(throw new IllegalStateException)
+        assert(model2.figuredAllBindRefAnalysis)
+        assert(! model2.bindInstances.contains("instance21"))
+      }
+
+      locally {
+        val model3 = partAnalysis.findModel("model3").getOrElse(throw new IllegalStateException)
+        assert(model3.figuredAllBindRefAnalysis)
+        assert(! model3.bindInstances.contains("instance31"))
+        assert(model3.bindInstances.contains("instance32"))
+      }
+
+      locally {
+        val model4 = partAnalysis.findModel("model4").getOrElse(throw new IllegalStateException)
+        assert(model4.figuredAllBindRefAnalysis)
+        assert(model4.bindInstances.contains("instance41"))
+        assert(! model4.bindInstances.contains("instance42"))
+      }
+
+      locally {
+        val model5 = partAnalysis.findModel("model5").getOrElse(throw new IllegalStateException)
+        assert(model5.figuredAllBindRefAnalysis)
+        assert(model5.validationBindInstances.contains("instance51"))
+        assert(! model5.computedBindExpressionsInstances.contains("instance51"))
+        assert(! model5.validationBindInstances.contains("instance52"))
+        assert(model5.computedBindExpressionsInstances.contains("instance52"))
+      }
+    }
+
+    it("must analyze XPath dependencies") {
+      assume(Version.isPE)
 
     val staticState = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/form.xhtml")
 
@@ -156,119 +156,119 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
     dependencies.markValueChangedTest(instanceDefault, EmptyNamespaces, "a")
 
     withRefresh {
-      assertFalse(requireBindingUpdate("trigger1"))
-      assertFalse(requireBindingUpdate("trigger2"))
-      assertFalse(requireBindingUpdate("select1"))
-      assertTrue(requireValueUpdate("select1"))
-      assertTrue(requireBindingUpdate("group2"))
-      assertTrue(requireBindingUpdate("select2"))
-      assertTrue(requireValueUpdate("select2"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("select3"))
-      assertFalse(requireValueUpdate("select3"))
-      assertFalse(requireBindingUpdate("group4"))
-      assertFalse(requireBindingUpdate("select4"))
-      assertFalse(requireValueUpdate("select4"))
+      assert(! requireBindingUpdate("trigger1"))
+      assert(! requireBindingUpdate("trigger2"))
+      assert(! requireBindingUpdate("select1"))
+      assert(requireValueUpdate("select1"))
+      assert(requireBindingUpdate("group2"))
+      assert(requireBindingUpdate("select2"))
+      assert(requireValueUpdate("select2"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("select3"))
+      assert(! requireValueUpdate("select3"))
+      assert(! requireBindingUpdate("group4"))
+      assert(! requireBindingUpdate("select4"))
+      assert(! requireValueUpdate("select4"))
     }
 
     // == Value change to default ==================================================================================
     dependencies.markValueChangedTest(instanceDefault, EmptyNamespaces, "b")
 
     withRefresh {
-      assertFalse(requireBindingUpdate("trigger1"))
-      assertFalse(requireBindingUpdate("trigger2"))
-      assertFalse(requireBindingUpdate("select1"))
-      assertFalse(requireValueUpdate("select1"))
-      assertFalse(requireBindingUpdate("group2"))
-      assertFalse(requireBindingUpdate("select2"))
-      assertTrue(requireValueUpdate("select2"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("select3"))
-      assertFalse(requireValueUpdate("select3"))
-      assertFalse(requireBindingUpdate("group4"))
-      assertFalse(requireBindingUpdate("select4"))
-      assertFalse(requireValueUpdate("select4"))
+      assert(! requireBindingUpdate("trigger1"))
+      assert(! requireBindingUpdate("trigger2"))
+      assert(! requireBindingUpdate("select1"))
+      assert(! requireValueUpdate("select1"))
+      assert(! requireBindingUpdate("group2"))
+      assert(! requireBindingUpdate("select2"))
+      assert(requireValueUpdate("select2"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("select3"))
+      assert(! requireValueUpdate("select3"))
+      assert(! requireBindingUpdate("group4"))
+      assert(! requireBindingUpdate("select4"))
+      assert(! requireValueUpdate("select4"))
     }
 
     // == Value change to instance2 ================================================================================
     dependencies.markValueChangedTest(instance2, EmptyNamespaces, "a")
 
     withRefresh {
-      assertFalse(requireBindingUpdate("trigger1"))
-      assertFalse(requireBindingUpdate("trigger2"))
-      assertFalse(requireBindingUpdate("select1"))
-      assertFalse(requireValueUpdate("select1"))
-      assertFalse(requireBindingUpdate("group2"))
-      assertFalse(requireBindingUpdate("select2"))
-      assertFalse(requireValueUpdate("select2"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("select3"))
-      assertTrue(requireValueUpdate("select3"))
-      assertTrue(requireBindingUpdate("group4"))
-      assertTrue(requireBindingUpdate("select4"))
-      assertTrue(requireValueUpdate("select4"))
+      assert(! requireBindingUpdate("trigger1"))
+      assert(! requireBindingUpdate("trigger2"))
+      assert(! requireBindingUpdate("select1"))
+      assert(! requireValueUpdate("select1"))
+      assert(! requireBindingUpdate("group2"))
+      assert(! requireBindingUpdate("select2"))
+      assert(! requireValueUpdate("select2"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("select3"))
+      assert(requireValueUpdate("select3"))
+      assert(requireBindingUpdate("group4"))
+      assert(requireBindingUpdate("select4"))
+      assert(requireValueUpdate("select4"))
     }
 
     // == Value change to instance2 ================================================================================
     dependencies.markValueChangedTest(instance2, EmptyNamespaces, "b")
 
     withRefresh {
-      assertFalse(requireBindingUpdate("trigger1"))
-      assertFalse(requireBindingUpdate("trigger2"))
-      assertFalse(requireBindingUpdate("select1"))
-      assertFalse(requireValueUpdate("select1"))
-      assertFalse(requireBindingUpdate("group2"))
-      assertFalse(requireBindingUpdate("select2"))
-      assertFalse(requireValueUpdate("select2"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("select3"))
-      assertFalse(requireValueUpdate("select3"))
-      assertFalse(requireBindingUpdate("group4"))
-      assertFalse(requireBindingUpdate("select4"))
-      assertTrue(requireValueUpdate("select4"))
+      assert(! requireBindingUpdate("trigger1"))
+      assert(! requireBindingUpdate("trigger2"))
+      assert(! requireBindingUpdate("select1"))
+      assert(! requireValueUpdate("select1"))
+      assert(! requireBindingUpdate("group2"))
+      assert(! requireBindingUpdate("select2"))
+      assert(! requireValueUpdate("select2"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("select3"))
+      assert(! requireValueUpdate("select3"))
+      assert(! requireBindingUpdate("group4"))
+      assert(! requireBindingUpdate("select4"))
+      assert(requireValueUpdate("select4"))
     }
 
     // == Structural change to model1 ==============================================================================
     dependencies.markStructuralChangeTest(model1)
 
     withRefresh {
-      assertTrue(requireBindingUpdate("trigger1"))
-      assertFalse(requireBindingUpdate("trigger2"))
-      assertTrue(requireBindingUpdate("select1"))
-      assertTrue(requireValueUpdate("select1"))
-      assertTrue(requireBindingUpdate("group2"))
-      assertTrue(requireBindingUpdate("select2"))
-      assertTrue(requireValueUpdate("select2"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("select3"))
-      assertFalse(requireValueUpdate("select3"))
-      assertFalse(requireBindingUpdate("group4"))
-      assertFalse(requireBindingUpdate("select4"))
-      assertFalse(requireValueUpdate("select4"))
+      assert(requireBindingUpdate("trigger1"))
+      assert(! requireBindingUpdate("trigger2"))
+      assert(requireBindingUpdate("select1"))
+      assert(requireValueUpdate("select1"))
+      assert(requireBindingUpdate("group2"))
+      assert(requireBindingUpdate("select2"))
+      assert(requireValueUpdate("select2"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("select3"))
+      assert(! requireValueUpdate("select3"))
+      assert(! requireBindingUpdate("group4"))
+      assert(! requireBindingUpdate("select4"))
+      assert(! requireValueUpdate("select4"))
     }
 
     // == Structural change to model2 ==============================================================================
     dependencies.markStructuralChangeTest(model2)
 
     withRefresh {
-      assertFalse(requireBindingUpdate("trigger1"))
-      assertTrue(requireBindingUpdate("trigger2"))
-      assertFalse(requireBindingUpdate("select1"))
-      assertFalse(requireValueUpdate("select1"))
-      assertFalse(requireBindingUpdate("group2"))
-      assertFalse(requireBindingUpdate("select2"))
-      assertFalse(requireValueUpdate("select2"))
-      assertTrue(requireBindingUpdate("group3"))
-      assertTrue(requireBindingUpdate("select3"))
-      assertTrue(requireValueUpdate("select3"))
-      assertTrue(requireBindingUpdate("group4"))
-      assertTrue(requireBindingUpdate("select4"))
-      assertTrue(requireValueUpdate("select4"))
+      assert(! requireBindingUpdate("trigger1"))
+      assert(requireBindingUpdate("trigger2"))
+      assert(! requireBindingUpdate("select1"))
+      assert(! requireValueUpdate("select1"))
+      assert(! requireBindingUpdate("group2"))
+      assert(! requireBindingUpdate("select2"))
+      assert(! requireValueUpdate("select2"))
+      assert(requireBindingUpdate("group3"))
+      assert(requireBindingUpdate("select3"))
+      assert(requireValueUpdate("select3"))
+      assert(requireBindingUpdate("group4"))
+      assert(requireBindingUpdate("select4"))
+      assert(requireValueUpdate("select4"))
     }
   }
 
-  @Test def variables(): Unit = {
-    Assume.assumeTrue(Version.isPE)
+    it("must analyze variables") {
+      assume(Version.isPE)
 
     val staticState = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/variables.xhtml")
 
@@ -282,18 +282,18 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
     dependencies.markValueChangedTest(instanceDefault, EmptyNamespaces, "value")
 
     withRefresh {
-      assertFalse(requireBindingUpdate("values"))
-      assertTrue(requireValueUpdate("values"))
-      assertFalse(requireBindingUpdate("repeat"))
-      assertFalse(requireBindingUpdate("value"))
-      assertTrue(requireValueUpdate("value"))
-      assertFalse(requireBindingUpdate("input"))
-      assertTrue(requireValueUpdate("input"))
+      assert(! requireBindingUpdate("values"))
+      assert(requireValueUpdate("values"))
+      assert(! requireBindingUpdate("repeat"))
+      assert(! requireBindingUpdate("value"))
+      assert(requireValueUpdate("value"))
+      assert(! requireBindingUpdate("input"))
+      assert(requireValueUpdate("input"))
     }
   }
 
-  @Test def modelVariables(): Unit = {
-    Assume.assumeTrue(Version.isPE)
+    it("must analyze model variables") {
+      assume(Version.isPE)
 
     val staticState = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/model-variables.xhtml")
 
@@ -312,31 +312,31 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
 
     withRefresh {
       // No binding update
-      assertFalse(requireBindingUpdate("output1"))
-      assertFalse(requireBindingUpdate("group2"))
-      assertFalse(requireBindingUpdate("output2a"))
-      assertFalse(requireBindingUpdate("output2b"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("output3a"))
-      assertFalse(requireBindingUpdate("output3b"))
-      assertFalse(requireBindingUpdate("group4"))
-      assertFalse(requireBindingUpdate("output4a"))
-      assertFalse(requireBindingUpdate("output4b"))
+      assert(! requireBindingUpdate("output1"))
+      assert(! requireBindingUpdate("group2"))
+      assert(! requireBindingUpdate("output2a"))
+      assert(! requireBindingUpdate("output2b"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("output3a"))
+      assert(! requireBindingUpdate("output3b"))
+      assert(! requireBindingUpdate("group4"))
+      assert(! requireBindingUpdate("output4a"))
+      assert(! requireBindingUpdate("output4b"))
 
       // $mv pointing to model1 must update their value
-      assertTrue(requireValueUpdate("output1"))
-      assertTrue(requireValueUpdate("output2b"))
-      assertTrue(requireValueUpdate("output3a"))
-      assertTrue(requireValueUpdate("output3b"))
-      assertTrue(requireValueUpdate("output4a"))
-      assertTrue(requireValueUpdate("output4b"))
-      assertTrue(requireValueUpdate("output5a"))
+      assert(requireValueUpdate("output1"))
+      assert(requireValueUpdate("output2b"))
+      assert(requireValueUpdate("output3a"))
+      assert(requireValueUpdate("output3b"))
+      assert(requireValueUpdate("output4a"))
+      assert(requireValueUpdate("output4b"))
+      assert(requireValueUpdate("output5a"))
 
       // $mv pointing to model2 must not update
-      assertFalse(requireValueUpdate("output2a"))
-      assertFalse(requireValueUpdate("output3c"))
-      assertFalse(requireValueUpdate("output4c"))
-      assertFalse(requireValueUpdate("output5b"))
+      assert(! requireValueUpdate("output2a"))
+      assert(! requireValueUpdate("output3c"))
+      assert(! requireValueUpdate("output4c"))
+      assert(! requireValueUpdate("output5b"))
     }
 
     // == Value change to instance2 ============================================================================
@@ -345,36 +345,36 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
 
     withRefresh {
       // No binding update
-      assertFalse(requireBindingUpdate("output1"))
-      assertFalse(requireBindingUpdate("group2"))
-      assertFalse(requireBindingUpdate("output2a"))
-      assertFalse(requireBindingUpdate("output2b"))
-      assertFalse(requireBindingUpdate("group3"))
-      assertFalse(requireBindingUpdate("output3a"))
-      assertFalse(requireBindingUpdate("output3b"))
-      assertFalse(requireBindingUpdate("group4"))
-      assertFalse(requireBindingUpdate("output4a"))
-      assertFalse(requireBindingUpdate("output4b"))
+      assert(! requireBindingUpdate("output1"))
+      assert(! requireBindingUpdate("group2"))
+      assert(! requireBindingUpdate("output2a"))
+      assert(! requireBindingUpdate("output2b"))
+      assert(! requireBindingUpdate("group3"))
+      assert(! requireBindingUpdate("output3a"))
+      assert(! requireBindingUpdate("output3b"))
+      assert(! requireBindingUpdate("group4"))
+      assert(! requireBindingUpdate("output4a"))
+      assert(! requireBindingUpdate("output4b"))
 
       // $mv pointing to model1 must not update their value
-      assertFalse(requireValueUpdate("output1"))
-      assertFalse(requireValueUpdate("output2b"))
-      assertFalse(requireValueUpdate("output3a"))
-      assertFalse(requireValueUpdate("output3b"))
-      assertFalse(requireValueUpdate("output4a"))
-      assertFalse(requireValueUpdate("output4b"))
-      assertFalse(requireValueUpdate("output5a"))
+      assert(! requireValueUpdate("output1"))
+      assert(! requireValueUpdate("output2b"))
+      assert(! requireValueUpdate("output3a"))
+      assert(! requireValueUpdate("output3b"))
+      assert(! requireValueUpdate("output4a"))
+      assert(! requireValueUpdate("output4b"))
+      assert(! requireValueUpdate("output5a"))
 
       // $mv pointing to model2 must update
-      assertTrue(requireValueUpdate("output2a"))
-      assertTrue(requireValueUpdate("output3c"))
-      assertTrue(requireValueUpdate("output4c"))
-      assertTrue(requireValueUpdate("output5b"))
+      assert(requireValueUpdate("output2a"))
+      assert(requireValueUpdate("output3c"))
+      assert(requireValueUpdate("output4c"))
+      assert(requireValueUpdate("output5b"))
     }
   }
 
-  @Test def repeatedModels(): Unit = {
-    Assume.assumeTrue(Version.isPE)
+    it("must analyze repeated models") {
+      assume(Version.isPE)
 
     val staticState = getStaticState("oxf:/org/orbeon/oxf/xforms/analysis/repeated-models.xhtml")
 
@@ -416,7 +416,7 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
         assert(8 === results.size)
 
         for ((e, a) <- expectedValues.zip(results))
-          assertTrue(e === a)
+          assert(e === a)
       }
 
     def assertNoUpdates() = {
@@ -462,5 +462,6 @@ class XFormsStaticStateTest extends ResourceManagerTestBase with AssertionsForJU
     dependencies.markValueChangedTest(topLevelInstance, EmptyNamespaces, "company/employee")
 
     assertMatrix(List(false, false, false, false, false, true, false, true))
+  }
   }
 }

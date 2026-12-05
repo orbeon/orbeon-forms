@@ -13,9 +13,8 @@
  */
 package org.orbeon.oxf.fr
 
-import org.junit.Test
 import org.orbeon.dom
-import org.orbeon.oxf.test.DocumentTestBase
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineContextSupport, ResourceManagerSupport}
 import org.orbeon.oxf.util.XPath
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.oxf.xforms.control.{XFormsControl, XFormsValueControl}
@@ -23,9 +22,9 @@ import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.oxf.xforms.model.XFormsModel
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
-class ResolutionTest extends DocumentTestBase with AssertionsForJUnit {
+class ResolutionTest extends DocumentTestBase with ResourceManagerSupport with PipelineContextSupport with AnyFunSpecLike {
 
   def source: dom.Document =
     <xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -190,8 +189,10 @@ class ResolutionTest extends DocumentTestBase with AssertionsForJUnit {
       .toList
       .flatMap(_.map(_.getStringValue))
 
-  @Test def resolveTarget(): Unit =
-    withActionAndDoc(setupDocument(source)) {
+  describe("FormRunner.resolveTargetRelativeToActionSourceOpt") {
+
+    it("must resolve targets via concrete controls and binds") {
+      withActionAndDoc(setupDocument(source)) {
 
       val model = resolveObject[XFormsModel](Names.FormModel).get
 
@@ -247,4 +248,6 @@ class ResolutionTest extends DocumentTestBase with AssertionsForJUnit {
           assert((4 to 6 map (_.toString)) === resolveAllNodeValues(buttonControl.absoluteId, "hidden-number", followIndexes))
       }
     }
+    }
+  }
 }

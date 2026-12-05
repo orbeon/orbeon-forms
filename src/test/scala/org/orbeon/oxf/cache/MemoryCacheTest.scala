@@ -13,15 +13,15 @@
  */
 package org.orbeon.oxf.cache
 
-import org.junit.Test
-import java.util.concurrent.locks.{ReentrantLock, Lock}
-import scala.jdk.CollectionConverters.*
-import concurrent.{Await, Future}
-import concurrent.duration.*
-import concurrent.ExecutionContext.Implicits.global
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpec
 
-class MemoryCacheTest extends AssertionsForJUnit {
+import java.util.concurrent.locks.{Lock, ReentrantLock}
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.duration.*
+import scala.concurrent.{Await, Future}
+import scala.jdk.CollectionConverters.*
+
+class MemoryCacheTest extends AnyFunSpec {
 
   class MyCacheable(val getEvictionLock: Lock) extends Cacheable {
 
@@ -36,7 +36,9 @@ class MemoryCacheTest extends AssertionsForJUnit {
   case class Key(key: String) extends InternalCacheKey("test", key)
   val VALIDITY = 0L
 
-  @Test def testFindKeepsInCache(): Unit = {
+  describe("MemoryCacheImpl") {
+
+    it("must keep found entries in cache") {
     val cache = new MemoryCacheImpl(1)
 
     val o1 = new MyCacheable(null)
@@ -54,7 +56,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 1)
   }
 
-  @Test def testTakeRemovesFromCache(): Unit = {
+    it("must remove taken entries from cache") {
     val cache = new MemoryCacheImpl(1)
 
     val o1 = new MyCacheable(null)
@@ -72,7 +74,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 0)
   }
 
-  @Test def testRemoveNotifies(): Unit = {
+    it("must notify on remove") {
     val cache = new MemoryCacheImpl(1)
 
     val o1 = new MyCacheable(null)
@@ -89,7 +91,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 0)
   }
 
-  @Test def testRemoveAllNotifies(): Unit = {
+    it("must notify on removeAll") {
     val cache = new MemoryCacheImpl(1)
 
     val o1 = new MyCacheable(null)
@@ -106,7 +108,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 0)
   }
 
-  @Test def testReduceSizeEvicts(): Unit = {
+    it("must evict when reducing size") {
     val cache = new MemoryCacheImpl(1)
 
     val o1 = new MyCacheable(null)
@@ -123,7 +125,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 0)
   }
 
-  @Test def testReduceSizeWithLock(): Unit = {
+    it("must not evict locked entry when reducing size") {
     val cache = new MemoryCacheImpl(1)
     val lock = new ReentrantLock
 
@@ -143,7 +145,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 1)
   }
 
-  @Test def testEvictedIfLockAvailable(): Unit = {
+    it("must evict when lock is available") {
     val cache = new MemoryCacheImpl(1)
 
     val o1 = new MyCacheable(new ReentrantLock)
@@ -158,7 +160,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 1)
   }
 
-  @Test def testNotEvictedIfLockUnavailable(): Unit = {
+    it("must not evict when lock is unavailable") {
     val cache = new MemoryCacheImpl(1)
     val lock = new ReentrantLock
 
@@ -177,7 +179,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 2)
   }
 
-  @Test def testNextToLastEvicted(): Unit = {
+    it("must evict next-to-last entry when last is locked") {
     val cache = new MemoryCacheImpl(2)
     val lock = new ReentrantLock
 
@@ -204,7 +206,7 @@ class MemoryCacheTest extends AssertionsForJUnit {
     assert(cache.getCurrentSize === 2)
   }
 
-  @Test def testIterators(): Unit = {
+    it("must iterate keys and values in order") {
     val size = 100
     val cache = new MemoryCacheImpl(size)
 
@@ -218,5 +220,6 @@ class MemoryCacheTest extends AssertionsForJUnit {
 
     assert(range === keysAsInts)
     assert(range === values)
+  }
   }
 }

@@ -62,7 +62,6 @@ val MsvVersion                       = "2026.1.1"
 
 // Java libraries
 val SaxonJvmVersion                  = "9.1.0.8.4"
-val JUnitInterfaceVersion            = "0.13.3"
 val Slf4jVersion                     = "2.0.20"
 val HttpComponents5Version           = "5.6.5"
 val Log4j2Version                    = "2.25.4"
@@ -176,7 +175,6 @@ val CoreLibraryDependencies = Seq(
   "org.mockito"                 % "mockito-core"                    % "5.23.0"          % Test,
   "mysql"                       % "mysql-connector-java"            % "8.0.26"          % Test,
   "org.postgresql"              % "postgresql"                      % PostgresqlVersion % Test,
-  "org.seleniumhq.selenium"     % "selenium-java"                   % "3.141.59"        % Test,
   "org.xerial"                  % "sqlite-jdbc"                     % SqliteJdbcVersion,
   "io.github.openhtmltopdf"     % "openhtmltopdf-core"              % OpenHtmlToPdfVersion,
   "io.github.openhtmltopdf"     % "openhtmltopdf-pdfbox"            % OpenHtmlToPdfVersion,
@@ -351,24 +349,10 @@ def testJavaOptions(buildBaseDirectory: File) =
   ) ++
     resourceManagerProperties(buildBaseDirectory, TestResourceManagerPaths)
 
-def jUnitTestArguments(buildBaseDirectory: File) =
+def forkedTestOptions =
   List(
-    //"-q",
-    "-v",
-    "-s",
-    "-a",
-    "-oF"
-  ) ++
-    resourceManagerProperties(buildBaseDirectory, TestResourceManagerPaths)
-
-def jUnitTestOptions =
-  List(
-    libraryDependencies                += "com.github.sbt" % "junit-interface" % JUnitInterfaceVersion % Test,
-
-    Test / testOptions                 += Tests.Argument(TestFrameworks.JUnit, jUnitTestArguments((LocalRootProject / baseDirectory).value)*),
     Test / testOptions                 += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
     Test / testOptions                 += Tests.Filter(s => s.endsWith("Test")),
-    Test / testOptions                 += Tests.Filter(s => s.endsWith("Test") && ! s.contains("ClientTest")),
     Test / parallelExecution           := false,
     Test / fork                        := true, // "By default, tests executed in a forked JVM are executed sequentially"
     Test / javaOptions                 ++= testJavaOptions((LocalRootProject / baseDirectory).value),
@@ -480,9 +464,7 @@ lazy val scala3CommonSettings = Seq(
 
 lazy val commonScalaJvmSettings = Seq(
   libraryDependencies ++= Seq(
-    "org.scalatestplus" %% "junit-4-13"    % "3.2.20.0" % Test,
     "org.scalatestplus" %% "mockito-5-23"  % "3.2.20.0" % Test,
-    "org.scalatestplus" %% "selenium-4-21" % "3.2.19.0" % Test,
   )
 )
 
@@ -895,7 +877,7 @@ lazy val formRunner = (projectMatrix in file("form-runner"))
       .settings(inConfig(DebugTest)(Defaults.testSettings)*)
       .settings(inConfig(FipsTest)(Defaults.testSettings)*)
       .settings(commonScalaJvmSettings*)
-      .settings(jUnitTestOptions*)
+      .settings(forkedTestOptions*)
       .settings(s3TestSettings*)
       .settings(
         Test / javaOptions += {
@@ -1090,7 +1072,7 @@ lazy val formBuilder = (projectMatrix in file("form-builder"))
         core          % "test->test;compile->compile"
       )
       .settings(commonScalaJvmSettings*)
-      .settings(jUnitTestOptions*)
+      .settings(forkedTestOptions*)
       .settings(OrbeonAssetsPlugin.projectSettings*)
       .settings(
         lessExtraInputDirectories += (formRunnerJVM / baseDirectory).value / "src" / "main" / "assets",
@@ -1143,7 +1125,7 @@ lazy val xforms = (projectMatrix in file("xforms"))
       )
       .settings(OrbeonAssetsPlugin.projectSettings*)
       .settings(commonScalaJvmSettings*)
-      .settings(jUnitTestOptions*)
+      .settings(forkedTestOptions*)
       .settings(
         libraryDependencies += "javax.servlet"   % "javax.servlet-api"   % JavaxServletApiVersion   % Provided,
         libraryDependencies += "jakarta.servlet" % "jakarta.servlet-api" % JakartaServletApiVersion % Provided,
@@ -1266,7 +1248,7 @@ lazy val xformsCompiler = (projectMatrix in file("xforms-compiler"))
   .fullCrossJvm(
     supportedScalaVersions,
     _.dependsOn(core % "test->test;compile->compile")
-      .settings(jUnitTestOptions*)
+      .settings(forkedTestOptions*)
   )
   .fullCrossJs(
     supportedScalaVersions,
@@ -1475,7 +1457,7 @@ lazy val core = (project in file("src"))
 
     ThisProject / sourceDirectory      := baseDirectory.value // until we have a more standard layout
   )
-  .settings(jUnitTestOptions*)
+  .settings(forkedTestOptions*)
   .settings(
     DebugTest / javaOptions            += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005",
     libraryDependencies                ++= CoreLibraryDependencies,
@@ -1602,7 +1584,7 @@ lazy val dbToS3AttachmentMigration = (project in file("tools/db-to-s3-attachment
   .settings(scala2CommonSettings*)
   .settings(inConfig(DatabaseTest)(Defaults.testSettings)*)
   .settings(inConfig(DebugDatabaseTest)(Defaults.testSettings)*)
-  .settings(jUnitTestOptions*)
+  .settings(forkedTestOptions*)
   .settings(s3TestSettings)
   .settings(
     name                                := "db-to-s3-attachment-migration",

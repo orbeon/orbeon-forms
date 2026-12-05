@@ -13,15 +13,16 @@
  */
 package org.orbeon.oxf.xforms
 
-import org.junit.Test
-import org.orbeon.oxf.test.DocumentTestBase
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineContextSupport, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.event.ClientEvents
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
-class ClientEventsTest extends DocumentTestBase with AssertionsForJUnit {
+class ClientEventsTest extends DocumentTestBase with ResourceManagerSupport with PipelineContextSupport with AnyFunSpecLike {
 
-  @Test def adjustIdForRepeatIteration(): Unit = {
+  describe("ClientEvents") {
+
+    it("must adjust IDs for repeat iterations") {
 
     this setupDocument
       <xh:html xmlns:xf="http://www.w3.org/2002/xforms"
@@ -59,5 +60,6 @@ class ClientEventsTest extends DocumentTestBase with AssertionsForJUnit {
     assert("my-inner-repeat⊙2"             === ClientEvents.adjustIdForRepeatIteration(document, "my-inner-repeat⊙2"))
     assert("my-inner-repeat~iteration⊙2-3" === ClientEvents.adjustIdForRepeatIteration(document, "my-inner-repeat⊙2-3"))
     assert("my-input⊙2-3"                  === ClientEvents.adjustIdForRepeatIteration(document, "my-input⊙2-3"))
+  }
   }
 }

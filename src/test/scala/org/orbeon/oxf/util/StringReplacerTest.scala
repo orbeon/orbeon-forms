@@ -14,12 +14,12 @@
  */
 package org.orbeon.oxf.util
 
-import org.orbeon.oxf.test.ResourceManagerTestBase
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.scalatest.funspec.AnyFunSpecLike
 
 class StringReplacerTest extends AnyFunSpecLike {
 
-  implicit def logger: IndentedLogger = ResourceManagerTestBase.newIndentedLogger
+  implicit def logger: IndentedLogger = ResourceManagerSupport.newIndentedLogger
 
   describe("Simple replacements") {
 

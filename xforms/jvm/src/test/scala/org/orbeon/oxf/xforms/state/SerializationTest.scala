@@ -13,9 +13,8 @@
  */
 package org.orbeon.oxf.xforms.state
 
-import org.junit.{Assume, Test}
 import org.orbeon.oxf.common.Version
-import org.orbeon.oxf.test.DocumentTestBase
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineContextSupport, ResourceManagerSupport}
 import org.orbeon.oxf.util.IndentedLogger
 import org.orbeon.oxf.xforms.state.XFormsOperations.*
 import org.orbeon.oxf.xforms.state.XFormsProtocols.*
@@ -23,13 +22,13 @@ import org.orbeon.oxf.xforms.{XFormsContainingDocumentBuilder, XFormsStaticState
 import org.orbeon.oxf.xml.SAXStoreBinaryFormat.*
 import org.orbeon.oxf.xml.*
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 import org.xml.sax.Attributes
 
 import scala.jdk.CollectionConverters.*
 
 
-class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
+class SerializationTest extends DocumentTestBase with ResourceManagerSupport with PipelineContextSupport with AnyFunSpecLike {
 
   // NOTE: For #1890, place and use lang AVTs, see https://github.com/orbeon/orbeon-forms/issues/1890
   val simpleDoc =
@@ -56,7 +55,9 @@ class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
         </xh:body>
       </xh:html>.toDocument
 
-  @Test def saxStore(): Unit = {
+  describe("Serialization") {
+
+    it("must serialize and deserialize SAXStore") {
 
     // Serialize then deserialize
     val saxStore = TransformerUtils.orbeonDomToSAXStore(simpleDoc, false)
@@ -68,7 +69,7 @@ class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
     assertXMLDocumentsIgnoreNamespacesInScope(simpleDoc, deserializedDoc)
   }
 
-  @Test def saxStoreWithMarks(): Unit = {
+    it("must serialize and deserialize SAXStore with marks") {
 
     // Transform to SAXStore while collecting marks
     val saxStore = new SAXStore
@@ -109,7 +110,7 @@ class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
       assertXMLDocumentsIgnoreNamespacesInScope(expected, actual)
   }
 
-  @Test def dynamicState(): Unit = {
+    it("must serialize and deserialize dynamic state") {
     val originalDoc = this setupDocument simpleDoc
 
     val serialized = DynamicState(originalDoc)
@@ -119,9 +120,9 @@ class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
     assert(serialized === deserialized)
   }
 
-  @Test def template(): Unit = {
+    it("must store template in static state only when needed") {
 
-    Assume.assumeTrue(Version.isPE) // only test this feature if we are the PE version
+      assume(Version.isPE) // only test this feature if we are the PE version
 
     // Template not stored
     locally {
@@ -163,9 +164,9 @@ class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
     }
   }
 
-  @Test def staticState(): Unit = {
+    it("must serialize and deserialize static state") {
 
-    Assume.assumeTrue(Version.isPE)
+      assume(Version.isPE)
 
     implicit val indentedLogger: IndentedLogger = XFormsStateManager.newIndentedLogger
 
@@ -199,5 +200,6 @@ class SerializationTest extends DocumentTestBase with AssertionsForJUnit {
 
     assert(part.getControlAnalysis("input") ne null)
     assert(part.getControlAnalysis("trigger") ne null)
+  }
   }
 }

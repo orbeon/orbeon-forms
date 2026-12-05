@@ -30,9 +30,6 @@ trait WithResourceManagerSupport {
   def logger: Logger
   def propertiesUrl: String
 
-  // For Java callers
-  def initializeJava(): Unit = ()
-
   // Setup once when `ResourceManagerSupport` is accessed
   locally {
 

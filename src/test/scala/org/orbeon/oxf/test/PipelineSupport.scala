@@ -27,15 +27,6 @@ object PipelineSupport {
 
   val DefaultRequestUrl = "oxf:/org/orbeon/oxf/default-request.xml"
 
-  def createPipelineContextAndExternalContextJava(): PipelineContext =
-    createPipelineContextAndExternalContext()
-
-  def destroyPipelineContextAndExternalContextJava(pipelineContext: PipelineContext): Unit = {
-    if (pipelineContext ne null)
-      pipelineContext.destroy(true)
-    ExternalContextSupport.clearExternalContext()
-  }
-
   def createPipelineContextAndExternalContext(
     requestURL       : String = DefaultRequestUrl,
     sessionCreated   : Session => Any = _ => (),

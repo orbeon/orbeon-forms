@@ -13,31 +13,33 @@
  */
 package org.orbeon.oxf.xforms
 
-import org.scalatestplus.junit.AssertionsForJUnit
-import org.junit.Test
-import org.orbeon.oxf.test.DocumentTestBase
 import org.orbeon.xforms.XFormsId
+import org.scalatest.funspec.AnyFunSpec
 
-class XFormsUtilsTest extends DocumentTestBase with AssertionsForJUnit {
-  @Test def effectiveAndAbsolute(): Unit = {
-    val pairs = Map(
-      "foo"             -> "|foo|",
-      "foo≡bar"         -> "|foo≡bar|",
-      "foo≡bar≡baz⊙1-2" -> "|foo≡bar≡baz⊙1-2|"
-    )
+class XFormsUtilsTest extends AnyFunSpec {
 
-    for ((effective, absolute) <- pairs) {
-      assert(XFormsId.isAbsoluteId(absolute))
-      assert(effective === XFormsId.absoluteIdToEffectiveId(absolute))
-      assert(absolute  === XFormsId.effectiveIdToAbsoluteId(effective))
+  describe("XFormsId") {
+
+    it("must convert between effective and absolute IDs") {
+      val pairs = Map(
+        "foo"             -> "|foo|",
+        "foo≡bar"         -> "|foo≡bar|",
+        "foo≡bar≡baz⊙1-2" -> "|foo≡bar≡baz⊙1-2|"
+      )
+
+      for ((effective, absolute) <- pairs) {
+        assert(XFormsId.isAbsoluteId(absolute))
+        assert(effective === XFormsId.absoluteIdToEffectiveId(absolute))
+        assert(absolute  === XFormsId.effectiveIdToAbsoluteId(effective))
+      }
     }
-  }
 
-  @Test def absolute(): Unit = {
-    assert(XFormsId.isAbsoluteId("|foo|"))
-    assert(! XFormsId.isAbsoluteId("||"))
-    assert(! XFormsId.isAbsoluteId("|"))
-    assert(! XFormsId.isAbsoluteId(""))
-    assert(! XFormsId.isAbsoluteId("≡≡"))
+    it("must validate absolute IDs") {
+      assert(XFormsId.isAbsoluteId("|foo|"))
+      assert(! XFormsId.isAbsoluteId("||"))
+      assert(! XFormsId.isAbsoluteId("|"))
+      assert(! XFormsId.isAbsoluteId(""))
+      assert(! XFormsId.isAbsoluteId("≡≡"))
+    }
   }
 }

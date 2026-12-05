@@ -18,7 +18,7 @@ import org.orbeon.io.{CharsetNames, IOUtils}
 import org.orbeon.oxf.externalcontext.*
 import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
 import org.orbeon.oxf.pipeline.InitUtils
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, ResourceManagerTestBase, TestHttpClient, XFormsSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient, XFormsSupport}
 import org.orbeon.oxf.util.{ContentTypes, CoreCrossPlatformSupport, LoggerFactory}
 import org.orbeon.oxf.xforms.XFormsStores
 import org.orbeon.xforms.route.XFormsAssetServerRoute
@@ -35,7 +35,7 @@ class XFormsAssetServerTest
 
   describe("The `proxyURI` function") {
 
-    implicit val indentedLogger = ResourceManagerTestBase.newIndentedLogger
+    implicit val indentedLogger = ResourceManagerSupport.newIndentedLogger
 
     it("must work for an absolute path") {
       withTestExternalContext { _ =>

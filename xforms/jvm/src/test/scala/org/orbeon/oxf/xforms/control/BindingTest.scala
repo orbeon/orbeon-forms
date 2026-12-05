@@ -13,18 +13,19 @@
  */
 package org.orbeon.oxf.xforms.control
 
-import org.junit.Test
-import org.orbeon.oxf.test.DocumentTestBase
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineContextSupport, ResourceManagerSupport}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.NodeInfoConversions.*
 import org.orbeon.scaxon.SimplePath.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
-class BindingTest extends DocumentTestBase with AssertionsForJUnit {
+class BindingTest extends DocumentTestBase with ResourceManagerSupport with PipelineContextSupport with AnyFunSpecLike {
 
-  @Test def singleNodeBinding(): Unit = {
+  describe("Single-node bindings") {
+
+    it("must read and write element, attribute, text, comment, and PI bindings") {
 
     val xmlDoc = {
       val elem =
@@ -103,5 +104,6 @@ class BindingTest extends DocumentTestBase with AssertionsForJUnit {
     // Set empty value on text node
     setControlValue("text-input", "")
     assert(! isRelevant("text-input"))
+  }
   }
 }

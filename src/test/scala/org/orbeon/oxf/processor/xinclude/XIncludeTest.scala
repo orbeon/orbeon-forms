@@ -13,20 +13,19 @@
  */
 package org.orbeon.oxf.processor.xinclude
 
-import org.junit.Test
 import org.orbeon.io.IOUtils.useAndClose
 import org.orbeon.oxf.processor.transformer.TransformerURIResolver
 import org.orbeon.oxf.resources.URLFactory
-import org.orbeon.oxf.test.ResourceManagerTestBase
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.xml.JXQName.*
 import org.orbeon.oxf.xml.ParserConfiguration.XIncludeOnly
 import org.orbeon.oxf.xml.{JXQName, XMLParsing, XMLReceiver}
 import org.orbeon.scaxon.DocumentAndElementsCollector
 import org.orbeon.scaxon.SAXEvents.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 
-class XIncludeTest extends ResourceManagerTestBase with AssertionsForJUnit {
+class XIncludeTest extends ResourceManagerSupport with AnyFunSpecLike {
 
   val XML     = "http://www.w3.org/XML/1998/namespace"
   val XI      = "http://www.w3.org/2001/XInclude"
@@ -46,7 +45,9 @@ class XIncludeTest extends ResourceManagerTestBase with AssertionsForJUnit {
       }
     }
 
-  @Test def basicInclude(): Unit = {
+  describe("XInclude processing") {
+
+    it("must process basic include") {
 
     val collector = new DocumentAndElementsCollector
 
@@ -78,7 +79,7 @@ class XIncludeTest extends ResourceManagerTestBase with AssertionsForJUnit {
     assert(expected === collector.events)
   }
 
-  @Test def includeAtRoot(): Unit = {
+    it("must process include at root") {
 
     val collector = new DocumentAndElementsCollector
 
@@ -108,7 +109,7 @@ class XIncludeTest extends ResourceManagerTestBase with AssertionsForJUnit {
     assert(expected === collector.events)
   }
 
-  @Test def noDuplicateNSEvents(): Unit = {
+    it("must avoid duplicate namespace events") {
 
     val collector = new DocumentAndElementsCollector
 
@@ -130,7 +131,7 @@ class XIncludeTest extends ResourceManagerTestBase with AssertionsForJUnit {
     assert(expected === collector.events)
   }
 
-  @Test def siblingIncludes(): Unit = {
+    it("must process sibling includes") {
 
     val collector = new DocumentAndElementsCollector
 
@@ -160,5 +161,6 @@ class XIncludeTest extends ResourceManagerTestBase with AssertionsForJUnit {
     )
 
     assert(expected === collector.events)
+  }
   }
 }

@@ -26,7 +26,7 @@ import org.orbeon.oxf.http.{EmptyInputStream, Headers, HttpMethod, StatusCode}
 import org.orbeon.oxf.pipeline.api.PipelineContext
 import org.orbeon.oxf.properties.PropertyLoader
 import org.orbeon.oxf.servlet.*
-import org.orbeon.oxf.test.{ResourceManagerSupport, ResourceManagerTestBase}
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.webapp.ProcessorService
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -99,7 +99,7 @@ class ConnectionTest
           headersToForward = Set(Headers.Cookie, Headers.Authorization, "User-Agent"),
           getHeader        = Connection.getHeaderFromRequest(externalContext.getRequest)
         )(
-          logger           = ResourceManagerTestBase.newIndentedLogger,
+          logger           = ResourceManagerSupport.newIndentedLogger,
           safeRequestCtx   = SafeRequestContext(externalContext)
         )
 
@@ -154,7 +154,7 @@ class ConnectionTest
           headersToForward = Set.empty,
           getHeader        = _ => None
         )(
-          logger           = ResourceManagerTestBase.newIndentedLogger,
+          logger           = ResourceManagerSupport.newIndentedLogger,
           safeRequestCtx   = SafeRequestContext(externalContext)
         )
 
@@ -203,7 +203,7 @@ class ConnectionTest
             headersToForward = Set.empty,
             getHeader        = _ => None
           )(
-            logger           = ResourceManagerTestBase.newIndentedLogger,
+            logger           = ResourceManagerSupport.newIndentedLogger,
             safeRequestCtx   = SafeRequestContext(externalContext)
           )
 
@@ -250,7 +250,7 @@ class ConnectionTest
             headersToForward = Set.empty,
             getHeader        = _ => None
           )(
-            logger           = ResourceManagerTestBase.newIndentedLogger,
+            logger           = ResourceManagerSupport.newIndentedLogger,
             safeRequestCtx   = SafeRequestContext(externalContext)
           )
 
@@ -264,7 +264,7 @@ class ConnectionTest
     it("must not fail and must not save when there is no session") {
       val externalContext = newMockExternalContext(OrbeonBaseUrl)
       implicit val safeRequestCtx: SafeRequestContext = SafeRequestContext(externalContext)
-      implicit val logger: IndentedLogger = ResourceManagerTestBase.newIndentedLogger
+      implicit val logger: IndentedLogger = ResourceManagerSupport.newIndentedLogger
 
       val cookieStore = new BasicCookieStore
       Connection.ConnectionState.saveHttpState(cookieStore)
@@ -289,7 +289,7 @@ class ConnectionTest
       Mockito when externalContext.getWebAppContext thenReturn webAppContext
 
       implicit val safeRequestCtx: SafeRequestContext = SafeRequestContext(externalContext)
-      implicit val logger: IndentedLogger = ResourceManagerTestBase.newIndentedLogger
+      implicit val logger: IndentedLogger = ResourceManagerSupport.newIndentedLogger
 
       val cookieStore = new BasicCookieStore
       Connection.ConnectionState.saveHttpState(cookieStore)
@@ -325,7 +325,7 @@ class ConnectionTest
       Mockito when externalContext.getWebAppContext thenReturn webAppContext
 
       implicit val safeRequestCtx: SafeRequestContext = SafeRequestContext(externalContext)
-      implicit val logger: IndentedLogger = ResourceManagerTestBase.newIndentedLogger
+      implicit val logger: IndentedLogger = ResourceManagerSupport.newIndentedLogger
 
       val headers = Connection.buildConnectionHeadersCapitalizedIfNeeded(
         url              = URI.create("/service"),
@@ -698,7 +698,7 @@ class ConnectionTest
         ProcessorService.withProcessorService(mockProcessorService) {
           implicit val safeRequestCtx  : SafeRequestContext                          = SafeRequestContext(externalContext)
           implicit val connectionCtx   : ConnectionContextSupport.ConnectionContexts = ConnectionContextSupport.findContext(Map.empty)
-          implicit val logger          : IndentedLogger                              = ResourceManagerTestBase.newIndentedLogger
+          implicit val logger          : IndentedLogger                              = ResourceManagerSupport.newIndentedLogger
           implicit val resourceResolver: Option[ResourceResolver]                    = None
 
           val io =

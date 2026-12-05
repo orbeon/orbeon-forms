@@ -14,20 +14,21 @@
 package org.orbeon.oxf.processor.serializer
 
 import java.io.{ByteArrayOutputStream, OutputStream}
-import org.junit.Test
 import org.orbeon.oxf.externalcontext.ResponseAdapter
 import org.orbeon.oxf.http.{PathType, StatusCode}
-import org.orbeon.oxf.test.ResourceManagerTestBase
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.util.ContentTypes
 import org.orbeon.oxf.xml.TransformerUtils
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 // As of 2012-07-05, this tests a minimal subset of BinaryTextXMLReceiver only. We should test more combinations of
 // the input parameters.
-class BinaryTextXMLReceiverTest extends ResourceManagerTestBase with AssertionsForJUnit {
+class BinaryTextXMLReceiverTest extends ResourceManagerSupport with AnyFunSpecLike {
 
-  @Test def noContentType(): Unit = {
+  describe("BinaryTextXMLReceiver") {
+
+    it("must default to octet-stream when no content-type is provided") {
 
     val (response, receiver) = responseWithReceiver
 
@@ -42,21 +43,23 @@ class BinaryTextXMLReceiverTest extends ResourceManagerTestBase with AssertionsF
     assert(ContentTypes.OctetStreamContentType == response.contentType)
   }
 
-  @Test def forwardAsIs(): Unit =
-    for (contentType <- Seq("text/html; charset=utf-16", "text/html", "image/png")) {
-      val (response, receiver) = responseWithReceiver
+    it("must forward explicit content-type as is") {
+      for (contentType <- Seq("text/html; charset=utf-16", "text/html", "image/png")) {
+        val (response, receiver) = responseWithReceiver
 
-      val document =
-        <document
-          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xmlns:xs="http://www.w3.org/2001/XMLSchema"
-          xsi:type="xs:base64Binary"
-          content-type={contentType}/>.toDocument
+        val document =
+          <document
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            xsi:type="xs:base64Binary"
+            content-type={contentType}/>.toDocument
 
-      TransformerUtils.writeOrbeonDom(document, receiver)
+        TransformerUtils.writeOrbeonDom(document, receiver)
 
-      assert(contentType == response.contentType)
+        assert(contentType == response.contentType)
+      }
     }
+  }
 
   def responseWithReceiver: (TestResponse, BinaryTextXMLReceiver) = {
     val response = new TestResponse

@@ -13,22 +13,21 @@
  */
 package org.orbeon.oxf.fr.persistence.test
 
-import org.junit.Test
 import org.orbeon.io.IOUtils.*
 import org.orbeon.oxf.fr.persistence.db.*
 import org.orbeon.oxf.fr.persistence.relational.{Provider, SqlReader}
 import org.orbeon.oxf.fr.persistence.relational.Provider.*
-import org.orbeon.oxf.test.ResourceManagerTestBase
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.util.CollectionUtils.*
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory}
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 
 /**
  * Test the DDL we provide to create and update databases.
  */
-class DDLTest extends ResourceManagerTestBase with AssertionsForJUnit {
+class DDLTest extends ResourceManagerSupport with AnyFunSpecLike {
 
   private implicit val Logger: IndentedLogger = new IndentedLogger(LoggerFactory.createLogger(classOf[DDLTest]), true)
 
@@ -101,7 +100,9 @@ class DDLTest extends ResourceManagerTestBase with AssertionsForJUnit {
     }
   }
 
-  @Test def createAndUpgradeTest(): Unit = {
+  describe("Database DDL") {
+
+    it("must produce the same schema via upgrade scripts as via straight creation") {
     Connect.ProvidersTestedAutomatically.foreach {
       case provider @ MySQL =>
         assertSameTable(provider, "4_3"    , "4_4")
@@ -129,5 +130,6 @@ class DDLTest extends ResourceManagerTestBase with AssertionsForJUnit {
       case provider @ SQLite =>
         assertSameTable(provider, "2024_1" , "2025_1")
     }
+  }
   }
 }

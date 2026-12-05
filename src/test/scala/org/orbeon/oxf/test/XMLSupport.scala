@@ -18,10 +18,10 @@ import org.orbeon.dom.{Document as JDocument, Element as JElement}
 import org.orbeon.oxf.xml.TransformerUtils.*
 import org.orbeon.oxf.xml.dom.Comparator
 import org.orbeon.saxon.om.{DocumentInfo, NodeInfo}
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.Assertions
 
 
-trait XMLSupport extends AssertionsForJUnit {
+trait XMLSupport extends Assertions {
 
   def assertXMLDocumentsIgnoreNamespacesInScope(left: DocumentInfo, right: DocumentInfo): Unit =
     assertXMLDocumentsIgnoreNamespacesInScope(tinyTreeToOrbeonDom(left), tinyTreeToOrbeonDom(right))

@@ -14,9 +14,8 @@
 package org.orbeon.oxf.test
 
 import org.log4s.Logger
-import org.orbeon.oxf.pipeline.api.PipelineContext
-import org.orbeon.oxf.util.{ExternalContextSupport, LoggerFactory}
-import org.scalatest.{BeforeAndAfter, Suite}
+import org.orbeon.oxf.util.{ExternalContextSupport, IndentedLogger, LoggerFactory}
+import org.scalatest.{Outcome, Suite, TestSuite}
 
 
 object ResourceManagerSupportInitializer extends WithResourceManagerSupport {
@@ -24,14 +23,25 @@ object ResourceManagerSupportInitializer extends WithResourceManagerSupport {
   override lazy val propertiesUrl: String = "oxf:/ops/unit-tests/properties.xml"
 }
 
-trait ResourceManagerSupport extends Suite with BeforeAndAfter {
+object ResourceManagerSupport {
+  private val logger: Logger = LoggerFactory.createLogger(classOf[ResourceManagerSupport])
 
+  def newIndentedLogger: IndentedLogger =
+    new IndentedLogger(logger, true)
+}
+
+trait ResourceManagerSupport extends Suite {
   ResourceManagerSupportInitializer
+}
 
-  locally {
-    var pipelineContext: Option[PipelineContext] = None
-
-    before { pipelineContext = Some(PipelineSupport.createPipelineContextAndExternalContext()) }
-    after  { pipelineContext.foreach(_.destroy(true)); ExternalContextSupport.clearExternalContext() }
+trait PipelineContextSupport extends TestSuite {
+  override def withFixture(test: NoArgTest): Outcome = {
+    val pipelineContext = PipelineSupport.createPipelineContextAndExternalContext()
+    try {
+      super.withFixture(test)
+    } finally {
+      pipelineContext.destroy(true)
+      ExternalContextSupport.clearExternalContext()
+    }
   }
 }

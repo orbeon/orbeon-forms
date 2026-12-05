@@ -13,16 +13,18 @@
  */
 package org.orbeon.oxf.xforms.control.controls
 
-import org.junit.Test
-import org.orbeon.oxf.test.ResourceManagerTestBase
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.util.PathUtils.*
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.xforms.control.controls.XFormsUploadControl.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 
-class XFormsUploadControlTest extends ResourceManagerTestBase with AssertionsForJUnit {
-  @Test def hmac(): Unit = {
+class XFormsUploadControlTest extends ResourceManagerSupport with AnyFunSpecLike {
+
+  describe("XFormsUploadControl HMAC") {
+
+    it("must sign, verify, and detect tampered upload URLs") {
 
     val parameters = List(
       "file:/foo/tmp1.tmp",
@@ -54,5 +56,6 @@ class XFormsUploadControlTest extends ResourceManagerTestBase with AssertionsFor
       val newParameters = parameters.updated(pos, parameters(pos) + 'x')
       assert(getMAC(signed) != getMAC(hmacFromList(newParameters)))
     }
+  }
   }
 }

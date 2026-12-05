@@ -13,19 +13,18 @@
  */
 package org.orbeon.oxf.fr.persistence.test
 
-import org.junit.Test
 import org.orbeon.io.IOUtils.*
 import org.orbeon.oxf.externalcontext.Organization
 import org.orbeon.oxf.fr.persistence.db.Connect
 import org.orbeon.oxf.fr.persistence.relational.rest
-import org.orbeon.oxf.test.{ResourceManagerTestBase, XMLSupport}
+import org.orbeon.oxf.test.{ResourceManagerSupport, XMLSupport}
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory}
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 import java.sql.Connection
 
 // Test organization-related code used by the REST API
-class OrganizationTest extends ResourceManagerTestBase with AssertionsForJUnit with XMLSupport {
+class OrganizationTest extends ResourceManagerSupport with XMLSupport with AnyFunSpecLike {
 
   val CA = Organization(List("usa", "ca"))
   val SF = Organization(List("usa", "ca", "sf"))
@@ -46,8 +45,10 @@ class OrganizationTest extends ResourceManagerTestBase with AssertionsForJUnit w
   def assertRecordsCountIs(connection: Connection, count: Int): Unit =
     assert(recordsCount(connection) === count)
 
-  // Basic test: write organization and read it back
-  @Test def createAndRead(): Unit = {
+  describe("Organization persistence") {
+
+    // Basic test: write organization and read it back
+    it("must create and read organizations") {
     Connect.withOrbeonTables("create and read") { (connection, provider) =>
       List(CA, SF).foreach { writtenOrganization =>
         val orgId = rest.OrganizationSupport.createIfNecessary(connection, provider, writtenOrganization)
@@ -57,7 +58,7 @@ class OrganizationTest extends ResourceManagerTestBase with AssertionsForJUnit w
     }
   }
 
-  @Test def readEmptyWhenNotFound(): Unit = {
+    it("must return empty when organization is not found") {
     Connect.withOrbeonTables("create and read") { (connection, provider) =>
       rest.OrganizationSupport.createIfNecessary(connection, provider, CA)
       val read = rest.OrganizationSupport.read(connection, rest.OrganizationId(42))
@@ -65,8 +66,8 @@ class OrganizationTest extends ResourceManagerTestBase with AssertionsForJUnit w
     }
   }
 
-  // We reuse the record for an organization
-  @Test def orgReuse(): Unit = {
+    // We reuse the record for an organization
+    it("must reuse existing organization records") {
     Connect.withOrbeonTables("create read") { (connection, provider) =>
 
       rest.OrganizationSupport.createIfNecessary(connection, provider, CA)
@@ -77,5 +78,5 @@ class OrganizationTest extends ResourceManagerTestBase with AssertionsForJUnit w
       assertRecordsCountIs(connection, 2)
     }
   }
-
+  }
 }

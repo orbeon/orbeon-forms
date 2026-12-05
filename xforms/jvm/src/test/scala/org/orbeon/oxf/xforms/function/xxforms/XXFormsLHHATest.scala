@@ -13,15 +13,16 @@
  */
 package org.orbeon.oxf.xforms.function.xxforms
 
-import org.junit.Test
-import org.orbeon.oxf.test.DocumentTestBase
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineContextSupport, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
-class XXFormsLHHATest extends DocumentTestBase with AssertionsForJUnit {
+class XXFormsLHHATest extends DocumentTestBase with ResourceManagerSupport with PipelineContextSupport with AnyFunSpecLike {
 
-  @Test def lhhaFunctions(): Unit = {
+  describe("LHHA functions") {
+
+    it("must evaluate xxf:label/help/hint/alert functions") {
 
     this setupDocument
       <xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -68,7 +69,7 @@ class XXFormsLHHATest extends DocumentTestBase with AssertionsForJUnit {
       assert(getValueControl(lhha).getValue(EventCollector.Throw) === "My " + lhha)
   }
 
-  @Test def externalLhhaFunctionsAndClasses(): Unit = {
+    it("must evaluate external LHHA functions and classes") {
 
     this setupDocument
       <xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -133,5 +134,6 @@ class XXFormsLHHATest extends DocumentTestBase with AssertionsForJUnit {
     val extLabelAfterFill = getSingleNodeControl("ext-label").asInstanceOf[org.orbeon.oxf.xforms.control.controls.XFormsLHHAControl]
     assert(extLabelAfterFill.associatedControlsRequired)
     assert(extLabelAfterFill.associatedControlsEmpty.contains(false))
+  }
   }
 }

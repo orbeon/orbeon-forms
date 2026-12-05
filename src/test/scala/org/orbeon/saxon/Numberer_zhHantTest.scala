@@ -1,13 +1,12 @@
 package org.orbeon.saxon
 
 import org.orbeon.saxon.number.{AbstractNumberer, Numberer_zhHant}
-import org.junit.Test
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpec
 
 /**
  * Tests for numberer class for Traditional Chinese (BCP 47: {@code zh-Hant}).
  */
-class Numberer_zhHantTest extends AssertionsForJUnit {
+class Numberer_zhHantTest extends AnyFunSpec {
 
   private val N = new Numberer_zhHant
 
@@ -16,7 +15,9 @@ class Numberer_zhHantTest extends AssertionsForJUnit {
     assert(ordinalWords === N.toOrdinalWords("", number, AbstractNumberer.LOWER_CASE))
   }
 
-  @Test def testLowNumbers(): Unit = {
+  describe("Numberer_zhHant") {
+
+    it("must format low numbers") {
     check(0L, "零", "第零")
     check(1L, "一", "第一")
     check(2L, "二", "第二")
@@ -34,7 +35,7 @@ class Numberer_zhHantTest extends AssertionsForJUnit {
     check(20L, "二十", "第二十")
   }
 
-  @Test def testCompositesWithinGroup(): Unit = {
+    it("must format composites within group") {
     check(21L, "二十一", "第二十一")
     check(99L, "九十九", "第九十九")
     check(100L, "一百", "第一百")
@@ -49,7 +50,7 @@ class Numberer_zhHantTest extends AssertionsForJUnit {
     check(1111L, "一千一百一十一", "第一千一百一十一")
   }
 
-  @Test def testLargeUnits(): Unit = {
+    it("must format large units") {
     check(10000L, "一萬", "第一萬")
     check(10001L, "一萬一", "第一萬一")
     check(10010L, "一萬十", "第一萬十")
@@ -62,21 +63,22 @@ class Numberer_zhHantTest extends AssertionsForJUnit {
     check(100000010L, "一億零十", "第一億零十")
   }
 
-  @Test def testNegativeNumbers(): Unit = {
+    it("must format negative numbers") {
     check(-12L, "負十二", "第負十二")
   }
 
-  @Test def testMonthName(): Unit = {
+    it("must format month names") {
     assert("一月" === N.monthName(1, 1, 2))
     assert("十一" === N.monthName(11, 1, 2))
     assert("一月 " === N.monthName(1, 3, 3))
   }
 
-  @Test def testDayName(): Unit = {
+    it("must format day names") {
     assert("星期一" === N.dayName(1, 3, 3))
     assert("週一" === N.dayName(1, 2, 2))
     assert("週" === N.dayName(1, 1, 2))
     assert("週一  " === N.dayName(1, 4, 2))
+  }
   }
 }
 

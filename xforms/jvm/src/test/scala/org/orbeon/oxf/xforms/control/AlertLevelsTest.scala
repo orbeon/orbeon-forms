@@ -13,15 +13,15 @@
  */
 package org.orbeon.oxf.xforms.control
 
-import org.junit.Test
-import org.orbeon.oxf.test.{DocumentTestBase, XFormsSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, PipelineContextSupport, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.submission.XFormsModelSubmissionSupport
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.orbeon.xforms.RelevanceHandling
 import org.orbeon.xforms.analysis.model.ValidationLevel
+import org.scalatest.funspec.AnyFunSpecLike
 
-class AlertLevelsTest extends DocumentTestBase with XFormsSupport {
+class AlertLevelsTest extends DocumentTestBase with ResourceManagerSupport with PipelineContextSupport with AnyFunSpecLike {
 
   val WarningsInfosTemplate = "oxf:/org/orbeon/oxf/xforms/forms/form-with-alert-levels.xhtml"
 
@@ -32,8 +32,10 @@ class AlertLevelsTest extends DocumentTestBase with XFormsSupport {
   def numberControl = getSingleNodeControl(NumberControlId)
   def textControl   = getSingleNodeControl(TextControlId)
 
-  @Test def alertLevels(): Unit =
-    withActionAndDoc(setupDocument(WarningsInfosTemplate)) {
+  describe("Validation alert levels") {
+
+    it("must compute error, warning, and info alert levels") {
+      withActionAndDoc(setupDocument(WarningsInfosTemplate)) {
 
       // number-control
       assert(numberControl.alertLevel.contains(ValidationLevel.ErrorLevel))
@@ -79,9 +81,10 @@ class AlertLevelsTest extends DocumentTestBase with XFormsSupport {
       assert(textControl.alertLevel.contains(ValidationLevel.WarningLevel))
       assert(textControl.getAlert(EventCollector.Throw).contains("<ul><li>Should be shorter than 10 characters</li><li>Should not start with a lowercase letter</li></ul>"))
     }
+    }
 
-  @Test def annotate(): Unit =
-    withActionAndDoc(setupDocument(WarningsInfosTemplate)) {
+    it("must annotate submitted XML with warning and info levels") {
+      withActionAndDoc(setupDocument(WarningsInfosTemplate)) {
 
       def copyFormInstance = {
         val formInstance = instance("fr-form-instance").get.underlyingDocumentOpt.get
@@ -144,4 +147,6 @@ class AlertLevelsTest extends DocumentTestBase with XFormsSupport {
         assertXMLDocumentsIgnoreNamespacesInScope(expected, copyAndAnnotate(Set("warning", "info")))
       }
     }
+    }
+  }
 }

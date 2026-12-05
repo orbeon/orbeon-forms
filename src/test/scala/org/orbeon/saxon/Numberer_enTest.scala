@@ -1,10 +1,9 @@
 package org.orbeon.saxon
 
 import org.orbeon.saxon.number.{AbstractNumberer, Numberer_en}
-import org.junit.Test
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpec
 
-class Numberer_enTest extends AssertionsForJUnit {
+class Numberer_enTest extends AnyFunSpec {
 
   private val N = new Numberer_en
 
@@ -13,7 +12,9 @@ class Numberer_enTest extends AssertionsForJUnit {
     assert(ordinalWords === N.toOrdinalWords("", number, AbstractNumberer.LOWER_CASE))
   }
 
-  @Test def testLowNumbers(): Unit = {
+  describe("Numberer_en") {
+
+    it("must format low numbers") {
     check(0L, "", "")
     check(1L, "One", "first")
     check(2L, "Two", "second")
@@ -36,7 +37,7 @@ class Numberer_enTest extends AssertionsForJUnit {
     check(19L, "Nineteen", "nineteenth")
   }
 
-  @Test def testEvenTensAndPowersOfTen(): Unit = {
+    it("must format even tens and powers of ten") {
     check(20L, "Twenty", "twentieth")
     check(30L, "Thirty", "thirtieth")
     check(40L, "Forty", "fortieth")
@@ -51,7 +52,7 @@ class Numberer_enTest extends AssertionsForJUnit {
     check(1000000000L, "One Billion", "one billionth")
   }
 
-  @Test def testComposites(): Unit = {
+    it("must format composites") {
     check(21L, "Twenty One", "twenty-first")
     check(32L, "Thirty Two", "thirty-second")
     check(99L, "Ninety Nine", "ninety-ninth")
@@ -62,7 +63,7 @@ class Numberer_enTest extends AssertionsForJUnit {
     check(999L, "Nine Hundred and Ninety Nine", "nine hundred and ninety-ninth")
   }
 
-  @Test def testLargeComposites(): Unit = {
+    it("must format large composites") {
     check(1001L, "One Thousand and One", "one thousand and first")
     check(1020L, "One Thousand and Twenty", "one thousand and twentieth")
     check(1100L, "One Thousand One Hundred", "one thousand one hundredth")
@@ -72,18 +73,19 @@ class Numberer_enTest extends AssertionsForJUnit {
     check(1000000001L, "One Billion and One", "one billion and first")
   }
 
-  @Test def testMonthName(): Unit = {
+    it("must format month names") {
     assert("Jan" === N.monthName(1, 1, 2))
     assert("January" === N.monthName(1, 1, 10))
     assert("Jan " === N.monthName(1, 4, 3))
   }
 
-  @Test def testDayName(): Unit = {
+    it("must format day names") {
     assert("Monday" === N.dayName(1, 1, 10))
     assert("Mon" === N.dayName(1, 1, 3))
     assert("Mo" === N.dayName(1, 2, 2))
     assert("M" === N.dayName(1, 1, 2))
     assert("Tu" === N.dayName(2, 1, 2))
+  }
   }
 }
 

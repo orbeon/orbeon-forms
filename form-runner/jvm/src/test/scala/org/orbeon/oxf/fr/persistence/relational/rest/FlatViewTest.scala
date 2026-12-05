@@ -13,20 +13,21 @@
  */
 package org.orbeon.oxf.fr.persistence.relational.rest
 
-import org.junit.Test
 import org.orbeon.oxf.fr.AppForm
 import org.orbeon.oxf.fr.persistence.relational.Provider
-import org.orbeon.oxf.test.{ResourceManagerTestBase, XMLSupport}
+import org.orbeon.oxf.test.{ResourceManagerSupport, XMLSupport}
 import org.orbeon.xforms.XFormsCrossPlatformSupport.readTinyTreeFromUrl
-import org.scalatestplus.junit.AssertionsForJUnit
+import org.scalatest.funspec.AnyFunSpecLike
 
 import java.net.URI
 import scala.collection.mutable
 
 
-class FlatViewTest extends ResourceManagerTestBase with XMLSupport with AssertionsForJUnit {
+class FlatViewTest extends ResourceManagerSupport with XMLSupport with AnyFunSpecLike {
 
-  @Test def fixupDuplicatesTest(): Unit = {
+  describe("FlatView") {
+
+    it("must fix up duplicate column names") {
 
     val values   = List("foo", "foo", "bar", "foo", "baz", "bar", "qux")
     val expected = List("foo", "fo1", "bar", "fo2", "baz", "ba1", "qu1")
@@ -41,7 +42,7 @@ class FlatViewTest extends ResourceManagerTestBase with XMLSupport with Assertio
     assert(expected === result.to(List))
   }
 
-  @Test def deduplicatedColumnNamesTest(): Unit = {
+    it("must deduplicate column names for form documents") {
 
     val expectedForDocuments = List(
       "oxf:/org/orbeon/oxf/fr/form-with-itemsets.xhtml"             -> List(
@@ -85,7 +86,7 @@ class FlatViewTest extends ResourceManagerTestBase with XMLSupport with Assertio
     }
   }
 
-  @Test def xmlToSQLIdTest(): Unit = {
+    it("must convert XML names to SQL identifiers") {
 
     val expectedForValues = List(
       "first_name"     -> "first-name",
@@ -99,7 +100,7 @@ class FlatViewTest extends ResourceManagerTestBase with XMLSupport with Assertio
       assert(expected === FlatView.xmlToSQLId(xml))
   }
 
-  @Test def fitValuesTest(): Unit = {
+    it("must fit joined column name parts within max length") {
 
     val expectedForValues = List(
       ("bob_smi", "bob",    "smith"),
@@ -110,5 +111,6 @@ class FlatViewTest extends ResourceManagerTestBase with XMLSupport with Assertio
 
     for ((expected, left, right) <- expectedForValues)
       assert(expected === FlatView.joinParts(List(left, right), 7))
+  }
   }
 }

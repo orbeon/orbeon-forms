@@ -13,17 +13,19 @@
  */
 package org.orbeon.oxf.test
 
-import org.junit.After
 import org.orbeon.dom
-import org.orbeon.oxf.pipeline.InitUtils
 import org.orbeon.oxf.processor.ProcessorUtils
 import org.orbeon.oxf.util.IndentedLogger
 import org.orbeon.oxf.xforms.analysis.PartAnalysisBuilder
 import org.orbeon.oxf.xforms.state.XFormsStateManager
 import org.orbeon.oxf.xforms.{XFormsContainingDocument, XFormsContainingDocumentBuilder, XFormsStaticStateImpl}
+import org.scalatest.{Outcome, TestSuite}
 
 
-abstract class DocumentTestBase extends ResourceManagerTestBase with XFormsSupport with XMLSupport {
+abstract class DocumentTestBase
+  extends XFormsSupport
+     with XMLSupport
+     with TestSuite {
 
   // FIXME: change to avoid global document
   private var _document: XFormsContainingDocument = _
@@ -63,7 +65,14 @@ abstract class DocumentTestBase extends ResourceManagerTestBase with XFormsSuppo
     _document = doc
   }
 
-  @After def disposeDocument(): Unit = {
+  override def withFixture(test: NoArgTest): Outcome =
+    try {
+      super.withFixture(test)
+    } finally {
+      disposeDocument()
+    }
+
+  def disposeDocument(): Unit = {
     if (_document ne null) {
       val doc = _document
       _document = null

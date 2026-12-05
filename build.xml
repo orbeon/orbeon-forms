@@ -405,8 +405,6 @@
                 <exclude name="*.jar"/>
                 <!-- In case there are some leftover log files -->
                 <exclude name="*.log"/>
-                <!-- Not sure why JUnit outputs those here -->
-                <exclude name="junit*.properties"/>
                 <!-- Don't include a license with the source -->
                 <exclude name="**/license.xml"/>
                 <exclude name="**/orbeon-private.xml"/>

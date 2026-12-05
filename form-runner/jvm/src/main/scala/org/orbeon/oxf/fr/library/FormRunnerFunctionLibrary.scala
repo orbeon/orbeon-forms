@@ -915,15 +915,16 @@ private object FormRunnerFunctions {
   // A given form version does not change over the course of the form's lifetime
   class FRFormVersion extends DefaultFunctionSupport with AddToPathMap {
     override def evaluateItem(context: XPathContext): IntegerValue =
-      FormRunnerParams().formVersion
+      FormRunnerParamsOpt().map(p => Int64Value.makeIntegerValue(p.formVersion)).orNull
   }
 
   // A given attachment form version does not change over the course of the form's lifetime
   class FRAttachmentFormVersion extends DefaultFunctionSupport with AddToPathMap {
     override def evaluateItem(context: XPathContext): IntegerValue = {
       implicit val xfc: XFormsFunction.Context = XFormsFunction.context
-      implicit val frp: FormRunnerParams       = FormRunnerParams()
-      FRComponentParamSupport.attachmentFormVersion
+      FormRunnerParamsOpt().map { implicit frp =>
+        Int64Value.makeIntegerValue(FRComponentParamSupport.attachmentFormVersion)
+      }.orNull
     }
   }
 

@@ -162,30 +162,43 @@
                                 level="debug"
                                 value="'Filling data'"/>
 
-                            <!-- Start with empty data -->
                             <xf:var
-                                name="new"
-                                value="xxf:create-document()"/>
+                                name="format"
+                                value="if (local-name(instance()) = 'rows') then 'headings' else 'named-ranges'"/>
 
-                            <xf:insert
-                                context="$new"
-                                origin="instance('fr-empty-data')"/>
+                            <xf:action if="$format = 'headings'">
+                                <!-- Start with empty data -->
+                                <xf:var
+                                    name="new"
+                                    value="xxf:create-document()"/>
 
-                            <xf:var name="row" value="instance()/row[$rownum]"/>
+                                <xf:insert
+                                    context="$new"
+                                    origin="instance('fr-empty-data')"/>
 
-                            <!-- Fill data -->
-                            <xf:action iterate="$non-empty-headers">
-                                <xf:var name="r"          value="@r/string()"/>
-                                <xf:var name="raw-header" value="normalize-space(.)"/>
-                                <xf:var name="v"          value="($row/c[@r = $r]/string(), '')[1]"/>
+                                <xf:var name="row" value="instance()/row[$rownum]"/>
 
-                                <xf:setvalue
-                                    ref="$new//*[not(*) and name() = utils:makeNCName($raw-header, false())]"
-                                    value="$v"/>
+                                <!-- Fill data -->
+                                <xf:action iterate="$non-empty-headers">
+                                    <xf:var name="r"          value="@r/string()"/>
+                                    <xf:var name="raw-header" value="normalize-space(.)"/>
+                                    <xf:var name="v"          value="($row/c[@r = $r]/string(), '')[1]"/>
+
+                                    <xf:setvalue
+                                        ref="$new//*[not(*) and name() = utils:makeNCName($raw-header, false())]"
+                                        value="$v"/>
+                                </xf:action>
+
+                                <!-- Set filled data -->
+                                <xf:insert ref="xxf:instance('fr-form-instance')" origin="$new"/>
+                            </xf:action>
+                            <xf:action if="$format = 'named-ranges'">
+                                <!-- In this mode, the instance contains the form data already -->
+                                <xf:insert
+                                    ref="xxf:instance('fr-form-instance')"
+                                    origin="instance()/form"/>
                             </xf:action>
 
-                            <!-- Set filled data -->
-                            <xf:insert ref="xxf:instance('fr-form-instance')" origin="$new"/>
                             <xf:rebuild model="fr-form-model"/>
 
                             <xxf:log

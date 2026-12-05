@@ -229,7 +229,7 @@
     <xsl:template
         match="
             *[
-                empty(self::fr:databound-select1 | self::fr:databound-select1-search | self::fr:databound-select | self::fr:databound-select-search) and
+                empty(self::fr:databound-select1 | self::fr:databound-select1-search | self::fr:databound-select | self::fr:databound-select-search | self::fr:autocomplete) and
                 exists(
                     xf:itemset[
                         exists(@fr:dataset | @fr:repeat) or (
@@ -240,7 +240,8 @@
                     ]
                 )
             ]"
-        mode="within-body">
+        mode="within-body"
+        priority="-0.25">
         <xsl:variable
             name="dyn-itemset"
             as="element(xf:itemset)"
@@ -289,7 +290,7 @@
                     exists(@ref) and
                     p:non-blank(@ref) and
                     not(starts-with(@ref, '$form-resources/')) and
-                    empty(parent::fr:databound-select1 | parent::fr:databound-select1-search | parent::fr:databound-select | parent::fr:databound-select-search)
+                    empty(parent::fr:databound-select1 | parent::fr:databound-select1-search | parent::fr:databound-select | parent::fr:databound-select-search | parent::fr:autocomplete)
                 )
             ]"
         mode="within-body">

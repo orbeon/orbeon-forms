@@ -1120,7 +1120,6 @@
                 <service>HTTP-tjänst</service>
                 <dataset>Dataset</dataset>
                 <repeat>Upprepad tabell / sektion</repeat>
-                <repeat-short>Upprepad tabell</repeat-short>
                 <xpath>XPath-uttryck</xpath>
                 <dataset-or-formula>Dataset / Formel</dataset-or-formula>
                 <origin>Ursprung</origin>
@@ -1148,6 +1147,8 @@
                 <same-as-label>Samma som etikett</same-as-label>
                 <none>Ingen</none>
                 <no-repeats>Inga upprepade tabeller eller sektioner hittades i detta formulär.</no-repeats>
+                <grids-group>Upprepade tabeller</grids-group>
+                <sections-group>Upprepade sektioner</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Nej</no>

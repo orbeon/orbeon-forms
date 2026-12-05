@@ -1121,7 +1121,6 @@
                 <service>HTTP-palvelu</service>
                 <dataset>Tietojoukko</dataset>
                 <repeat>Toistuva ruudukko / osio</repeat>
-                <repeat-short>Toistuva ruudukko</repeat-short>
                 <xpath>XPath-lauseke</xpath>
                 <dataset-or-formula>Tietojoukko / Kaava</dataset-or-formula>
                 <origin>Alkuperä</origin>
@@ -1149,6 +1148,8 @@
                 <same-as-label>Sama kuin nimike</same-as-label>
                 <none>Ei mitään</none>
                 <no-repeats>Tästä lomakkeesta ei löytynyt toistuvia ruudukoita tai osioita.</no-repeats>
+                <grids-group>Toistuvat ruudukot</grids-group>
+                <sections-group>Toistuvat osiot</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Ei</no>

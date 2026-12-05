@@ -1117,7 +1117,6 @@
                 <service>HTTPサービス</service>
                 <dataset>データセット</dataset>
                 <repeat>繰り返しグリッド／セクション</repeat>
-                <repeat-short>繰り返しグリッド</repeat-short>
                 <xpath>XPath式</xpath>
                 <dataset-or-formula>データセット／式</dataset-or-formula>
                 <origin>取得元</origin>
@@ -1145,6 +1144,8 @@
                 <same-as-label>ラベルと同じ</same-as-label>
                 <none>なし</none>
                 <no-repeats>このフォームには繰り返しグリッドまたはセクションがありません。</no-repeats>
+                <grids-group>繰り返しグリッド</grids-group>
+                <sections-group>繰り返しセクション</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>いいえ</no>

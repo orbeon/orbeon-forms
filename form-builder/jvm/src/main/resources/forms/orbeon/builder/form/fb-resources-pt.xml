@@ -1101,7 +1101,6 @@
                 <service>Serviço HTTP</service>
                 <dataset>Conjunto de dados</dataset>
                 <repeat>Grelha / secção repetida</repeat>
-                <repeat-short>Grelha repetida</repeat-short>
                 <xpath>Expressão XPath</xpath>
                 <dataset-or-formula>Conjunto de dados / Fórmula</dataset-or-formula>
                 <origin>Origem</origin>
@@ -1129,6 +1128,8 @@
                 <same-as-label>Igual ao rótulo</same-as-label>
                 <none>Nenhum</none>
                 <no-repeats>Nenhuma grelha ou secção repetida encontrada neste formulário.</no-repeats>
+                <grids-group>Grelhas repetidas</grids-group>
+                <sections-group>Secções repetidas</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Não</no>

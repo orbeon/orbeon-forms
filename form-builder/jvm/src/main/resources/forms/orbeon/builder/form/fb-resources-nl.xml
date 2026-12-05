@@ -1101,7 +1101,6 @@
                 <service>HTTP-service</service>
                 <dataset>Dataset</dataset>
                 <repeat>Herhaald raster / sectie</repeat>
-                <repeat-short>Herhaald raster</repeat-short>
                 <xpath>XPath-expressie</xpath>
                 <dataset-or-formula>Dataset / Formule</dataset-or-formula>
                 <origin>Herkomst</origin>
@@ -1129,6 +1128,8 @@
                 <same-as-label>Zelfde als label</same-as-label>
                 <none>Geen</none>
                 <no-repeats>Geen herhaalde rasters of secties gevonden in dit formulier.</no-repeats>
+                <grids-group>Herhaalde rasters</grids-group>
+                <sections-group>Herhaalde secties</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Nee</no>

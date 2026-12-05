@@ -1120,7 +1120,6 @@
                 <service>خدمة HTTP</service>
                 <dataset>مجموعة بيانات</dataset>
                 <repeat>شبكة / قسم متكرر</repeat>
-                <repeat-short>شبكة متكررة</repeat-short>
                 <xpath>تعبير XPath</xpath>
                 <dataset-or-formula>مجموعة بيانات / صيغة</dataset-or-formula>
                 <origin>الأصل</origin>
@@ -1148,6 +1147,8 @@
                 <same-as-label>مطابق للتسمية</same-as-label>
                 <none>لا شيء</none>
                 <no-repeats>لم يتم العثور على شبكات أو أقسام متكررة في هذا النموذج.</no-repeats>
+                <grids-group>شبكات متكررة</grids-group>
+                <sections-group>أقسام متكررة</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>لا</no>

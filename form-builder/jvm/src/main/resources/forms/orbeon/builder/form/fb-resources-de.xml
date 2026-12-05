@@ -1077,7 +1077,6 @@
                 <service>HTTP-Dienst</service>
                 <dataset>Datensatz</dataset>
                 <repeat>Wiederholtes Raster / Abschnitt</repeat>
-                <repeat-short>Wiederholtes Raster</repeat-short>
                 <xpath>XPath-Ausdruck</xpath>
                 <dataset-or-formula>Datensatz / Formel</dataset-or-formula>
                 <origin>Herkunft</origin>
@@ -1105,6 +1104,8 @@
                 <same-as-label>Wie Bezeichnung</same-as-label>
                 <none>Keines</none>
                 <no-repeats>Keine wiederholten Raster oder Abschnitte in diesem Formular gefunden.</no-repeats>
+                <grids-group>Wiederholte Raster</grids-group>
+                <sections-group>Wiederholte Abschnitte</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Nein</no>

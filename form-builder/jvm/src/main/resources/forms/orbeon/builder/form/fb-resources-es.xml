@@ -1093,7 +1093,6 @@
                 <service>Servicio HTTP</service>
                 <dataset>Conjunto de datos</dataset>
                 <repeat>Cuadrícula / sección repetida</repeat>
-                <repeat-short>Cuadrícula repetida</repeat-short>
                 <xpath>Expresión XPath</xpath>
                 <dataset-or-formula>Conjunto de datos / Fórmula</dataset-or-formula>
                 <origin>Origen</origin>
@@ -1121,6 +1120,8 @@
                 <same-as-label>Igual que la etiqueta</same-as-label>
                 <none>Ninguno</none>
                 <no-repeats>No se encontraron cuadrículas ni secciones repetidas en este formulario.</no-repeats>
+                <grids-group>Cuadrículas repetidas</grids-group>
+                <sections-group>Secciones repetidas</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>No</no>

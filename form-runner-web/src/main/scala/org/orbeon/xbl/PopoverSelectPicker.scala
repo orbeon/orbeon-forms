@@ -1673,7 +1673,9 @@ object PopoverSelectPicker {
               badgeSpan <- refs.badgeSpanOpt
             } {
               val currentVal            = Option(select.value).getOrElse("")
-              val isPlaceholderSelected = placeholderValOpt.contains(currentVal) || currentVal.isEmpty
+              val isPlaceholderSelected =
+                placeholderValOpt.contains(currentVal) ||
+                  (currentVal.isEmpty && ! items.exists(i => i.value.isEmpty && i.label.nonEmpty))
               val selectedItemOpt       = if (isPlaceholderSelected) None else items.find(_.value == currentVal)
 
               setClassPresent(refs.wrapper, "is-readonly", ro)

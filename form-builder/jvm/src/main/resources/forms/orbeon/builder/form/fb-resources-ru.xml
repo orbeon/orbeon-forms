@@ -1100,7 +1100,6 @@
                 <service>HTTP-сервис</service>
                 <dataset>Набор данных</dataset>
                 <repeat>Повторяющаяся сетка / секция</repeat>
-                <repeat-short>Повторяющаяся сетка</repeat-short>
                 <xpath>Выражение XPath</xpath>
                 <dataset-or-formula>Набор данных / Формула</dataset-or-formula>
                 <origin>Происхождение</origin>
@@ -1128,6 +1127,8 @@
                 <same-as-label>Как у метки</same-as-label>
                 <none>Нет</none>
                 <no-repeats>В этой форме нет повторяющихся сеток или секций.</no-repeats>
+                <grids-group>Повторяющиеся сетки</grids-group>
+                <sections-group>Повторяющиеся секции</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Нет</no>

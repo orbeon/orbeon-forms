@@ -1138,7 +1138,6 @@
                 <service>HTTP Service</service>
                 <dataset>Dataset</dataset>
                 <repeat>Repeated Grid / Section</repeat>
-                <repeat-short>Repeated Grid</repeat-short>
                 <xpath>XPath Expression</xpath>
                 <dataset-or-formula>Dataset / Formula</dataset-or-formula>
                 <origin>Origin</origin>
@@ -1166,6 +1165,8 @@
                 <same-as-label>Same as Label</same-as-label>
                 <none>None</none>
                 <no-repeats>No repeated grids or sections found in this form.</no-repeats>
+                <grids-group>Repeated Grids</grids-group>
+                <sections-group>Repeated Sections</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>No</no>

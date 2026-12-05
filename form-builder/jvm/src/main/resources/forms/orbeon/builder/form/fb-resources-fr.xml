@@ -1138,7 +1138,6 @@
                 <service>Service HTTP</service>
                 <dataset>Jeu de données</dataset>
                 <repeat>Grille / section répétée</repeat>
-                <repeat-short>Grille répétée</repeat-short>
                 <xpath>Expression XPath</xpath>
                 <dataset-or-formula>Jeu de données / Formule</dataset-or-formula>
                 <origin>Origine</origin>
@@ -1166,6 +1165,8 @@
                 <same-as-label>Identique au libellé</same-as-label>
                 <none>Aucun</none>
                 <no-repeats>Aucune grille ou section répétée trouvée dans ce formulaire.</no-repeats>
+                <grids-group>Grilles répétées</grids-group>
+                <sections-group>Sections répétées</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Non</no>

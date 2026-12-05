@@ -1119,7 +1119,6 @@
                 <service>Usługa HTTP</service>
                 <dataset>Zbiór danych</dataset>
                 <repeat>Powtarzana siatka / sekcja</repeat>
-                <repeat-short>Powtarzana siatka</repeat-short>
                 <xpath>Wyrażenie XPath</xpath>
                 <dataset-or-formula>Zbiór danych / Formuła</dataset-or-formula>
                 <origin>Pochodzenie</origin>
@@ -1147,6 +1146,8 @@
                 <same-as-label>Takie samo jak etykieta</same-as-label>
                 <none>Brak</none>
                 <no-repeats>W tym formularzu nie znaleziono powtarzanych siatek ani sekcji.</no-repeats>
+                <grids-group>Powtarzane siatki</grids-group>
+                <sections-group>Powtarzane sekcje</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Nie</no>

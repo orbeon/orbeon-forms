@@ -79,7 +79,7 @@
                     value="
                         if ($s/choices-source = 'service') then 'fa-globe'
                         else if ($s/choices-source = 'dataset') then 'fa-database'
-                        else if ($s/choices-source = 'repeat')  then 'fa-table'
+                        else if ($s/choices-source = 'repeat')  then 'fa-repeat'
                         else if ($s/choices-source = 'xpath')   then 'fa-code'
                         else 'fa-list-ul'
                     "/>

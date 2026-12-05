@@ -213,6 +213,44 @@ class SelectionSettingsOpsTest
         )
         insert(into = sectionData, after = sectionData / *, origin = repeatDataElem)
 
+        val repeatSectionElems = List(
+          elemToNodeInfo(
+            <fr:section
+              xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+              xmlns:xf="http://www.w3.org/2002/xforms"
+              id="departments-section"
+              bind="departments-bind"
+              repeat="content"
+              min="1">
+              <xf:label ref="$form-resources/departments/label" mediatype="text/html"/>
+              <fr:grid id="dept-grid-grid" bind="dept-grid-bind">
+                <fr:c x="1" y="1" w="6">
+                  <xf:input id="dept-name-control" bind="dept-name-bind">
+                    <xf:label ref="$form-resources/dept-name/label"/>
+                  </xf:input>
+                </fr:c>
+              </fr:grid>
+              <fr:grid id="nested-teams-grid" bind="nested-teams-bind" repeat="content">
+                <fr:c x="1" y="1" w="6">
+                  <xf:input id="team-name-control" bind="team-name-bind"/>
+                </fr:c>
+              </fr:grid>
+            </fr:section>
+          ),
+          elemToNodeInfo(
+            <fr:section
+              xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+              xmlns:xf="http://www.w3.org/2002/xforms"
+              id="unlabeled-sec-section"
+              bind="unlabeled-sec-bind"
+              repeat="content"
+              min="1">
+              <xf:label ref="$form-resources/unlabeled-sec/label"/>
+            </fr:section>
+          )
+        )
+        insert(into = ctx.bodyElemOpt.get, after = ctx.bodyElemOpt.get / *, origin = repeatSectionElems)
+
         val resElem = (ctx.resourcesRootElem / "resource").head
         insert(
           into   = resElem,
@@ -220,18 +258,30 @@ class SelectionSettingsOpsTest
           origin = List(
             elemToNodeInfo(<attendees><label>Attendees</label></attendees>),
             elemToNodeInfo(<person-name><label>Person Name</label></person-name>),
-            elemToNodeInfo(<person-id><label>Person ID</label></person-id>)
+            elemToNodeInfo(<person-id><label>Person ID</label></person-id>),
+            elemToNodeInfo(<departments><label>&lt;b&gt;Departments&lt;/b&gt;</label></departments>),
+            elemToNodeInfo(<dept-name><label>Department Name</label></dept-name>),
+            elemToNodeInfo(<unlabeled-sec><label/></unlabeled-sec>)
           )
         )
 
-        // Discover repeats and repeat item controls
+        // Discover repeats (grids show name only; sections show `Label (name)` when labeled or `name` when unlabeled)
         val repeatsXml = FormBuilder.findAllRepeatsAsXML("en")
-        assert((repeatsXml / "repeat" /@ "name").map(_.stringValue) == List("attendees"))
-        assert((repeatsXml / "repeat" /@ "label").map(_.stringValue) == List("Attendees (attendees)"))
+        assert((repeatsXml / "repeat").map(r => (r.attValue("kind"), r.attValue("name"), r.attValue("label"))) == List(
+          ("grid",    "attendees",     "attendees"),
+          ("section", "departments",   "Departments (departments)"),
+          ("grid",    "nested-teams",  "nested-teams"),
+          ("section", "unlabeled-sec", "unlabeled-sec")
+        ))
 
         val itemCtrlsXml = FormBuilder.findRepeatItemControlsAsXML("attendees", "en")
         assert((itemCtrlsXml / "control" /@ "name").map(_.stringValue) == List("person-name", "person-id"))
         assert((itemCtrlsXml / "control" /@ "label").map(_.stringValue) == List("Person Name (person-name)", "Person ID (person-id)"))
+
+        // Repeated section discovers controls inside non-repeated child grids while skipping nested sub-repeats (`nested-teams`)
+        val sectionCtrlsXml = FormBuilder.findRepeatItemControlsAsXML("departments", "en")
+        assert((sectionCtrlsXml / "control" /@ "name").map(_.stringValue) == List("dept-name"))
+        assert((sectionCtrlsXml / "control" /@ "label").map(_.stringValue) == List("Department Name (dept-name)"))
 
         // 1. Configure `control-1` as a Repeated Grid dropdown with Same-as-Label value
         val repeatSettings = elemToNodeInfo(

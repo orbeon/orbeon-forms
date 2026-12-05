@@ -440,16 +440,17 @@
                                 ref="$source-btn-ref"
                                 class="{'is-selected'[$s/choices-source = 'repeat']}">
                                 <xf:label>
-                                    <xh:i class="fa fa-fw fa-table" aria-hidden="true"/>
-                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.repeat-short', '|fr-form-resources|')"/>
+                                    <xh:i class="fa fa-fw fa-repeat" aria-hidden="true"/>
+                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|')"/>
                                 </xf:label>
                                 <xf:action event="DOMActivate">
                                     <xf:setvalue ref="$s/choices-source">repeat</xf:setvalue>
-                                    <xf:var name="avail-repeats" value="fbf:findAllRepeatsAsXML($i/lang)/repeat"/>
+                                    <xf:var name="avail-repeats"   value="fbf:findAllRepeatsAsXML($i/lang)/repeat"/>
+                                    <xf:var name="ordered-repeats" value="($avail-repeats[@kind = 'grid'], $avail-repeats[@kind = 'section'])"/>
                                     <xf:setvalue
-                                        if="exists($avail-repeats) and (xxf:is-blank($s/repeat-name) or not($s/repeat-name = $avail-repeats/@name))"
+                                        if="exists($ordered-repeats) and (xxf:is-blank($s/repeat-name) or not($s/repeat-name = $ordered-repeats/@name))"
                                         ref="$s/repeat-name"
-                                        value="$avail-repeats[1]/@name"/>
+                                        value="$ordered-repeats[1]/@name"/>
                                     <xf:var name="avail-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
                                     <xf:setvalue
                                         if="exists($avail-controls) and (xxf:is-blank($s/repeat-label-control) or not($s/repeat-label-control = $avail-controls/@name))"
@@ -891,6 +892,8 @@
                             <!-- C. Repeated Grid / Section Settings -->
                             <xf:group xxf:element="div" ref="$s[$is-rationalized and choices-source = 'repeat']" class="fb-itemset-source-panel">
                                 <xf:var name="repeats"         value="fbf:findAllRepeatsAsXML($i/lang)/repeat"/>
+                                <xf:var name="repeat-grids"    value="$repeats[@kind = 'grid']"/>
+                                <xf:var name="repeat-sections" value="$repeats[@kind = 'section']"/>
                                 <xf:var name="repeat-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
                                 <xf:group xxf:element="div" ref=".[empty($repeats)]" class="alert alert-info fb-itemset-notice">
                                     <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
@@ -900,17 +903,23 @@
                                 </xf:group>
                                 <fr:grid markup="css-grid">
                                     <fr:c x="1" y="1" w="12">
-                                        <xf:select1 ref="repeat-name" appearance="minimal" id="fb-sel-repeat-name">
+                                        <xf:select1 ref="repeat-name" appearance="search" id="fb-sel-repeat-name">
                                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.name', '|fr-form-resources|')"/>
                                             <xf:alert ref="xxf:r('alerts.required', '|fr-form-resources|')"/>
-                                            <xf:itemset ref=".[xxf:is-blank(.)]">
-                                                <xf:label/>
-                                                <xf:value/>
-                                            </xf:itemset>
-                                            <xf:itemset ref="$repeats">
-                                                <xf:label ref="@label"/>
-                                                <xf:value ref="@name"/>
-                                            </xf:itemset>
+                                            <xf:choices ref=".[exists($repeat-grids)]">
+                                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.grids-group', '|fr-form-resources|')"/>
+                                                <xf:itemset ref="$repeat-grids">
+                                                    <xf:label ref="@label"/>
+                                                    <xf:value ref="@name"/>
+                                                </xf:itemset>
+                                            </xf:choices>
+                                            <xf:choices ref=".[exists($repeat-sections)]">
+                                                <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.sections-group', '|fr-form-resources|')"/>
+                                                <xf:itemset ref="$repeat-sections">
+                                                    <xf:label ref="@label"/>
+                                                    <xf:value ref="@name"/>
+                                                </xf:itemset>
+                                            </xf:choices>
                                             <xf:action event="xforms-value-changed">
                                                 <xf:var name="avail-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
                                                 <xf:setvalue
@@ -927,13 +936,9 @@
                                         </xf:select1>
                                     </fr:c>
                                     <fr:c x="1" y="2" w="4">
-                                        <xf:select1 ref="repeat-label-control" appearance="minimal" id="fb-sel-repeat-label-control">
+                                        <xf:select1 ref="repeat-label-control" appearance="search" id="fb-sel-repeat-label-control">
                                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.label-control', '|fr-form-resources|')"/>
                                             <xf:alert ref="xxf:r('alerts.required', '|fr-form-resources|')"/>
-                                            <xf:itemset ref=".[xxf:is-blank(.)]">
-                                                <xf:label/>
-                                                <xf:value/>
-                                            </xf:itemset>
                                             <xf:itemset ref="$repeat-controls">
                                                 <xf:label ref="@label"/>
                                                 <xf:value ref="@name"/>
@@ -941,7 +946,7 @@
                                         </xf:select1>
                                     </fr:c>
                                     <fr:c x="5" y="2" w="4">
-                                        <xf:select1 ref="repeat-value-control" appearance="minimal" id="fb-sel-repeat-value-control">
+                                        <xf:select1 ref="repeat-value-control" appearance="search" disable-placeholder="true" id="fb-sel-repeat-value-control">
                                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.value-control', '|fr-form-resources|')"/>
                                             <xf:item>
                                                 <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.same-as-label', '|fr-form-resources|')"/>
@@ -954,7 +959,7 @@
                                         </xf:select1>
                                     </fr:c>
                                     <fr:c x="9" y="2" w="4">
-                                        <xf:select1 ref="repeat-hint-control" appearance="minimal" id="fb-sel-repeat-hint-control">
+                                        <xf:select1 ref="repeat-hint-control" appearance="search" disable-placeholder="true" id="fb-sel-repeat-hint-control">
                                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.hint-control', '|fr-form-resources|')"/>
                                             <xf:item>
                                                 <xf:label ref="xxf:r('dialog-control-settings.selection-settings.repeat.none', '|fr-form-resources|')"/>

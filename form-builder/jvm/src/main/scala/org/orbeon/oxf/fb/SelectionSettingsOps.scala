@@ -191,17 +191,21 @@ trait SelectionSettingsOps {
   def findAllRepeatsAsXML(lang: String)(implicit ctx: FormBuilderDocContext): NodeInfo = {
     val repeats =
       ctx.bodyElemOpt.toList.flatMap { body =>
-        (body descendant *).filter(FormRunner.isRepeat).flatMap { repeatElem =>
-          FormRunner.getControlNameOpt(repeatElem).map { name =>
-            name -> formatDisplayLabel(name, lang)
+        (body descendant *)
+          .filter(e => FormRunner.isRepeat(e) && ! FormRunner.isSectionWithTemplateContent(e))
+          .flatMap { repeatElem =>
+            FormRunner.getControlNameOpt(repeatElem).map { name =>
+              val kind  = if (FormRunner.IsSection(repeatElem)) "section" else "grid"
+              val label = if (kind == "section") formatDisplayLabel(repeatElem, name, lang) else name
+              (kind, name, label)
+            }
           }
-        }
       }
 
     elemToNodeInfo(
       <repeats>{
-        repeats.map { case (name, label) =>
-          <repeat name={name} label={label}/>
+        repeats.map { case (kind, name, label) =>
+          <repeat kind={kind} name={name} label={label}/>
         }
       }</repeats>
     )
@@ -211,7 +215,7 @@ trait SelectionSettingsOps {
     val controls =
       repeatName.trimAllToOpt
         .flatMap(FormRunner.findControlByName)
-        .filter(FormRunner.isRepeat)
+        .filter(e => FormRunner.isRepeat(e) && ! FormRunner.isSectionWithTemplateContent(e))
         .toList
         .flatMap(collectDirectLeafValueControls(_, lang))
 
@@ -1022,15 +1026,33 @@ object SelectionSettingsOps {
       "handwritten-signature"
     )
 
-    def formatDisplayLabel(controlName: String, lang: String)(implicit ctx: FormBuilderDocContext): String = {
-      val resHolders = FormRunner.findResourceHoldersWithLang(controlName, ctx.resourcesRootElem)
-      val rawLabelOpt =
-        resHolders.find(_._1 == lang)
-          .orElse(resHolders.headOption)
-          .flatMap(h => (h._2 / "label").headOption)
-          .flatMap(_.stringValue.trimAllToOpt)
+    def formatDisplayLabel(elem: NodeInfo, controlName: String, lang: String)(implicit ctx: FormBuilderDocContext): String = {
+      val labelElems = FormRunner.findControlOrSeparateLabelElem(elem).toList
+      val isHtml     = FormRunner.hasHTMLMediatype(labelElems)
 
-      rawLabelOpt match {
+      def cleanLabel(raw: String): Option[String] =
+        (if (isHtml) FormRunner.removeHtmlTags(raw) else raw).trimAllToOpt
+
+      val resHolders = FormRunner.findResourceHoldersWithLang(controlName, ctx.resourcesRootElem)
+      val fromLangOpt =
+        resHolders
+          .find(_._1 == lang)
+          .flatMap(h => (h._2 / "label").headOption)
+          .flatMap(el => cleanLabel(el.stringValue))
+
+      val fromFallbackLangOpt =
+        resHolders
+          .iterator
+          .flatMap { case (_, h) => (h / "label").headOption.flatMap(el => cleanLabel(el.stringValue)) }
+          .nextOption()
+
+      val fromInlineOpt =
+        labelElems
+          .headOption
+          .filter(l => l.attValueOpt("ref").isEmpty && l.attValueOpt("bind").isEmpty && l.attValueOpt("value").isEmpty)
+          .flatMap(el => cleanLabel(el.stringValue))
+
+      fromLangOpt.orElse(fromFallbackLangOpt).orElse(fromInlineOpt) match {
         case Some(lbl) => s"$lbl ($controlName)"
         case None      => controlName
       }
@@ -1040,8 +1062,8 @@ object SelectionSettingsOps {
       val buf = scala.collection.mutable.ListBuffer.empty[(String, String)]
 
       def visit(node: NodeInfo, isRootRepeat: Boolean): Unit =
-        if (! isRootRepeat && FormRunner.isRepeat(node)) {
-          // Do not descend into nested sub-repeats
+        if (! isRootRepeat && (FormRunner.isRepeat(node) || FormRunner.isSectionWithTemplateContent(node))) {
+          // Do not descend into nested sub-repeats or section templates
         } else if (FormRunner.IsSection(node) || FormRunner.IsGrid(node) || node.localname == "c" || node.localname == "tr" || node.localname == "td") {
           (node / *).foreach(visit(_, isRootRepeat = false))
         } else {
@@ -1049,7 +1071,7 @@ object SelectionSettingsOps {
             ctrlName <- FormRunner.getControlNameOpt(node)
             if node.hasAtt("bind") && ! ExcludedRepeatLeafLocalNames(node.localname)
           } {
-            buf += (ctrlName -> formatDisplayLabel(ctrlName, lang))
+            buf += (ctrlName -> formatDisplayLabel(node, ctrlName, lang))
           }
         }
 

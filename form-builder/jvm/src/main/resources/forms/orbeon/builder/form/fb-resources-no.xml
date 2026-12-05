@@ -1101,7 +1101,6 @@
                 <service>HTTP-tjeneste</service>
                 <dataset>Datasett</dataset>
                 <repeat>Gjentatt rutenett / seksjon</repeat>
-                <repeat-short>Gjentatt rutenett</repeat-short>
                 <xpath>XPath-uttrykk</xpath>
                 <dataset-or-formula>Datasett / Formel</dataset-or-formula>
                 <origin>Opprinnelse</origin>
@@ -1129,6 +1128,8 @@
                 <same-as-label>Samme som etikett</same-as-label>
                 <none>Ingen</none>
                 <no-repeats>Ingen gjentatte rutenett eller seksjoner funnet i dette skjemaet.</no-repeats>
+                <grids-group>Gjentatte rutenett</grids-group>
+                <sections-group>Gjentatte seksjoner</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>Nei</no>

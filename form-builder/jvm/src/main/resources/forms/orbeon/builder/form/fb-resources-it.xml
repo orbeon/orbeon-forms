@@ -1081,7 +1081,6 @@
                 <service>Servizio HTTP</service>
                 <dataset>Dataset</dataset>
                 <repeat>Griglia / sezione ripetuta</repeat>
-                <repeat-short>Griglia ripetuta</repeat-short>
                 <xpath>Espressione XPath</xpath>
                 <dataset-or-formula>Dataset / Formula</dataset-or-formula>
                 <origin>Origine</origin>
@@ -1109,6 +1108,8 @@
                 <same-as-label>Uguale all'etichetta</same-as-label>
                 <none>Nessuno</none>
                 <no-repeats>Nessuna griglia o sezione ripetuta trovata in questo modulo.</no-repeats>
+                <grids-group>Griglie ripetute</grids-group>
+                <sections-group>Sezioni ripetute</sections-group>
             </repeat>
             <open-selection-hints>
                 <no>No</no>

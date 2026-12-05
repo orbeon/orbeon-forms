@@ -14,6 +14,7 @@ import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.saxon.trans.XPathException
 import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xforms.Namespaces.XXF
 import org.orbeon.xforms.xbl.Scope
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -253,6 +254,17 @@ class FormBuilderRestrictedFunctionsTest
           rootCause.exists(rc => rc.isInstanceOf[XPathException] && rc.getMessage.contains("is not allowed in user-defined form expressions"))
         }
       })
+    }
+
+    it("must set both readonly and restricted functions on fr-form-binds in readonly mode") {
+      withTestExternalContext { _ =>
+        withActionAndDoc(setupDocument(formBuilderDoc(TemplateWithSingleControlDoc, isReadonlyMode = true))) {
+          val ctx       = FormBuilderDocContext()
+          val formBinds = ctx.topLevelBindElemOpt.get
+          assert(formBinds.attValue("readonly")         == "true()")
+          assert(formBinds.attValue(XXF -> "functions") == "restricted")
+        }
+      }
     }
   }
 

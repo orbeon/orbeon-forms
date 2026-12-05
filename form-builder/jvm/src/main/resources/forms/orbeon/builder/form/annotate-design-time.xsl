@@ -144,14 +144,24 @@
         </xsl:copy>
     </xsl:template>
 
-    <!-- https://github.com/orbeon/orbeon-forms/issues/5056 -->
-    <xsl:template match="xf:bind[$is-readonly-mode and parent::xf:model]"
-                  mode="within-model">
+    <!--
+        - In read-only mode, mark top-level `xf:bind` elements as `readonly="true()"` (#5056)
+        - Mark `fr-form-binds` (or first top-level `xf:bind`) as restricted for XPath functions (#7266)
+    -->
+    <xsl:template
+        match="xf:bind[@id = 'fr-form-binds' or parent::xf:model]"
+        mode="within-model">
         <!-- If there is an existing `readonly` formula, this will be handled by `xsl:apply-templates` below,
              which will cause `readonly` to be annotated as `fb:readonly`. -->
         <xsl:copy>
-            <xsl:attribute name="readonly">true()</xsl:attribute>
-            <xsl:apply-templates select="@* | node()" mode="#current"/>
+            <xsl:apply-templates select="@*" mode="#current"/>
+            <xsl:if test="$is-readonly-mode and parent::xf:model">
+                <xsl:attribute name="readonly">true()</xsl:attribute>
+            </xsl:if>
+            <xsl:if test="@id = 'fr-form-binds' or (parent::xf:model and empty(preceding-sibling::xf:bind))">
+                <xsl:attribute name="xxf:functions" select="'restricted'"/>
+            </xsl:if>
+            <xsl:apply-templates select="node()" mode="#current"/>
         </xsl:copy>
     </xsl:template>
 

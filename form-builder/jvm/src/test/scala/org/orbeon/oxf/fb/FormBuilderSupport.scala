@@ -51,7 +51,7 @@ trait FormBuilderSupport extends XFormsSupport {
   def prettyPrintElem(elem: NodeInfo): Unit =
     println(TransformerUtils.tinyTreeToOrbeonDom(elem).getRootElement.serializeToString(XMLWriter.PrettyFormat))
 
-  protected def formBuilderDoc(url: String): Document =
+  protected def formBuilderDoc(url: String, isReadonlyMode: Boolean = false): Document =
     NodeConversions.elemToOrbeonDom(
       <xh:html
         xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -110,6 +110,7 @@ trait FormBuilderSupport extends XFormsSupport {
                 ref="xxf:instance('fb-components-instance')"
                 origin="xxf:call-xpl('oxf:/org/orbeon/oxf/fb/simple-toolbox.xpl', (), (), 'data')"/>
 
+              <xf:var name="is-readonly-mode" value={if (isReadonlyMode) "'true'" else "''"}/>
               <xf:var name="temp" value="xxf:create-document()"/>
 
               <xf:insert
@@ -138,7 +139,7 @@ trait FormBuilderSupport extends XFormsSupport {
                         'data'
                       ),
                       xxf:instance('fb-components-instance'),
-                      xf:element('_')
+                      xf:element('_', $is-readonly-mode)
                     ),
                     'data'
                   )"

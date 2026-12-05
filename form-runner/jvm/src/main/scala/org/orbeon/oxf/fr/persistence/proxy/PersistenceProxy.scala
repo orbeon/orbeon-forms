@@ -274,13 +274,13 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     indentedLogger : IndentedLogger
   ): Unit = {
 
-    // Throws if there is an incompatibility
-    checkDataFormatVersionIfNeeded(indentedLogger, request, appForm, formOrData)
-
     val isDataXmlRequest    = formOrData == FormOrData.Data && filename.contains(DataXml)
     val isFormBuilder       = appForm == AppForm.FormBuilder
     val isFormConfiguration = appForm == AppForm.FormConfiguration
     val isAttachment        = ! isDataXmlRequest && filename.isDefined
+
+    // Throws if there is an incompatibility
+    checkDataFormatVersionIfNeeded(indentedLogger, request, appForm, isDataXmlRequest)
 
     // Get persistence implementation target URL and configuration headers
     //
@@ -915,14 +915,14 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     }
 
   private def checkDataFormatVersionIfNeeded(
-    indentedLogger : IndentedLogger,
-    request        : Request,
-    appForm        : AppForm,
-    formOrData     : FormOrData
+    indentedLogger  : IndentedLogger,
+    request         : Request,
+    appForm         : AppForm,
+    isDataXmlRequest: Boolean
   )(implicit
-    propertySet    : PropertySet
+    propertySet     : PropertySet
   ): Unit =
-    if (formOrData == FormOrData.Data && GetOrPutMethods(request.getMethod))
+    if (isDataXmlRequest && GetOrPutMethods(request.getMethod))
       // https://github.com/orbeon/orbeon-forms/issues/4861
       request.getFirstParamAsString(DataFormatVersionName) foreach { incomingVersion =>
 

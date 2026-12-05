@@ -1557,7 +1557,7 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
 
     Test / parallelExecution := false,
     Test / testOptions       += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
-    Test / executeTests      := (Test / executeTests).dependsOn(Keys.`package`).value
+    Test / testLoader        := Def.uncached((Test / testLoader).dependsOn(Keys.`package`).value)
   )
 
 lazy val orbeonRedisJars = (project in file("redis-jars-project"))

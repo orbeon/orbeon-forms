@@ -208,7 +208,10 @@ object OrbeonAssetsPlugin {
       |""".stripMargin
 
   def projectSettings: Seq[Setting[?]] = Seq(
-    assetsSourceDirectories   := Seq((Compile / sourceDirectory).value / "assets"),
+    assetsSourceDirectories   := Seq(
+      (Compile / sourceDirectory).value / "assets",
+      (Compile / sourceDirectory).value / "public"
+    ),
     lessExtraInputDirectories := Nil,
 
     terserAssets / includeFilter := "*.js" && FileHasNoMinifiedVersionFilter && -FileIsMinifiedVersionFilter,
@@ -327,7 +330,7 @@ object OrbeonAssetsPlugin {
         for {
           srcDir  <- srcDirs if srcDir.isDirectory
           file    <- (srcDir ** "*").get()
-          if file.isFile
+          if file.isFile && ! HiddenFileFilter.accept(file)
           relPath <- IO.relativize(srcDir, file)
           ext      = IO.split(file.getName)._2
           if ext != "" && ext != "less"

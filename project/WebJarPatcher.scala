@@ -39,6 +39,7 @@ object WebJarPatcher {
     Compile / compile := (Compile / compile).dependsOn(patchWebJars).value,
     // webappPrepareTask uses Runtime / fullClasspath
     Runtime / fullClasspath := Def.uncached {
+      val _ = patchWebJars.value
       given FileConverter = fileConverter.value
       classpathWithPatchedJarFiles((Runtime / fullClasspath).value, patchedJarsDir.value)
     }

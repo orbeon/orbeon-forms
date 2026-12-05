@@ -1,3 +1,4 @@
+--server
 -J-Xms1G
 -J-Xmx4G
 -J-Xss8M

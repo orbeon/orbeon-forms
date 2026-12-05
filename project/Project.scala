@@ -39,6 +39,17 @@ object OrbeonSupport {
   val MatchJarNameRE               = """(.+)\.jar""".r
   val MatchRawJarNameRE            = """([^_]+)(?:_.*)?\.jar""".r
 
+  def booleanSystemProperty(name: String, default: Boolean = false): Boolean =
+    sys.props.get(name) match {
+      case None              => default
+      case Some("" | "true") => true
+      case Some("false")     => false
+      case Some(other)       =>
+        throw new IllegalArgumentException(
+          s"Invalid value '$other' for system property '$name' (expected 'true' or 'false')"
+        )
+    }
+
   // Matches the `sbt-prompt` (`PromptThemes.DefaultTheme`) prompt used in sbt 1.x:
   // `[<branch>] <project>: ` with green (clean) or yellow (dirty) branch and gray project ID
   def gitShellPrompt(state: State): String = {

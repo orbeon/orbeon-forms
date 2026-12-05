@@ -11,6 +11,7 @@ class AllClientTest
   with ClientTestSupport
   with FormRunnerApiTests
   with DynamicDropdownTests
+  with DropdownControlTests
   with NumberControlTests
   with AttachmentTests
   with DateTimeTests

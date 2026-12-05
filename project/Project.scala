@@ -39,8 +39,6 @@ object OrbeonSupport {
   val MatchJarNameRE               = """(.+)\.jar""".r
   val MatchRawJarNameRE            = """([^_]+)(?:_.*)?\.jar""".r
 
-  def dummyDependency(value: Any): Unit = ()
-
   private def sharedCrossDirectoriesSettings: Seq[Setting[?]] = Seq(
     sourceDirectory                        := baseDirectory.value / "src",
     unmanagedBase                          := (LocalRootProject / baseDirectory).value / "lib",
@@ -103,9 +101,14 @@ object OrbeonSupport {
         )
   }
 
-  // This is copied from the sbt source but doesn't seem to be exported publicly
-  def myFindUnmanagedJars(config: Configuration, base: File, filter: FileFilter, excl: FileFilter)(using FileConverter): Classpath =
-    (base * (filter -- excl) +++ (base / config.name).descendantsExcept(filter, excl)).classpath
+  // Sorted by relative path so `unmanagedClasspath` is deterministic across checkouts/worktrees (and shares sbt 2's disk cache)
+  def myFindUnmanagedJars(config: Configuration, base: File, filter: FileFilter, excl: FileFilter)(using conv: FileConverter): Classpath =
+    Attributed.blankSeq(
+      (base * (filter -- excl) +++ (base / config.name).descendantsExcept(filter, excl))
+        .get()
+        .sortBy(f => IO.relativize(base, f).getOrElse(f.getName))
+        .map(f => conv.toVirtualFile(f.toPath))
+    )
 
   val FileIsMinifiedVersionFilter = new SimpleFileFilter(f => {
     val path   = f.absolutePath

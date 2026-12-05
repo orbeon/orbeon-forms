@@ -107,7 +107,7 @@ val WildFlyElytronHttpOidcVersion    = "2.9.4.Final"
 
 val WebJarDependencies = Seq(
   "org.webjars.npm" % "bowser"           % "1.9.4",
-  ("org.webjars.npm" % "chart.js"        % "4.6.2").intransitive(),
+  ("org.webjars.npm" % "chart.js"        % "4.6.2").excludeAll(ExclusionRule("*", "*")),
   "org.webjars"     % "clipboard.js"     % "2.0.11",
   "org.webjars.npm" % "codemirror"       % "5.65.20",
   "org.webjars.npm" % "dragula"          % "3.7.3",
@@ -1557,10 +1557,7 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
 
     Test / parallelExecution := false,
     Test / testOptions       += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
-    Test / testOptions       += Def.uncached {
-      val packageFile = fileConverter.value.toPath((Keys.`package`).value).toFile
-      Tests.Setup(() => OrbeonSupport.dummyDependency(packageFile))
-    }
+    Test / executeTests      := (Test / executeTests).dependsOn(Keys.`package`).value
   )
 
 lazy val orbeonRedisJars = (project in file("redis-jars-project"))

@@ -4,7 +4,7 @@ import cats.effect.IO
 import io.circe.{Json, parser}
 import org.orbeon.exception.OrbeonFormatter
 import org.orbeon.oxf.util.IndentedLogger
-import org.orbeon.oxf.util.Logging.{debug, error}
+import org.orbeon.oxf.util.Logging.{debug, error, warn}
 import org.orbeon.oxf.xforms.XFormsContainingDocument
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.action.XFormsAPI.inScopeContainingDocument
@@ -66,13 +66,33 @@ trait SlothRouterBase {
           dispatchRpcResponse(xfcd, v)
           Left(Success(()))
         case (xfcd, Failure(t)) =>
-          error(
-            "RPC: Handler error",
-            List(
-              "method"    -> splitPath.mkString(Separator),
-              "throwable" -> OrbeonFormatter.format(t)
-            )
-          )
+          val method = splitPath.mkString(Separator)
+          t match {
+            case _: IllegalArgumentException | _: UnsupportedOperationException =>
+              warn(
+                "RPC: Client error",
+                List(
+                  "method"    -> method,
+                  "exception" -> t.getClass.getName,
+                  "message"   -> Option(t.getMessage).getOrElse("")
+                )
+              )
+              debug(
+                "RPC: Client error details",
+                List(
+                  "method"    -> method,
+                  "throwable" -> OrbeonFormatter.format(t)
+                )
+              )
+            case _ =>
+              error(
+                "RPC: Handler error",
+                List(
+                  "method"    -> method,
+                  "throwable" -> OrbeonFormatter.format(t)
+                )
+              )
+          }
           dispatchRpcResponse(xfcd, Json.obj("error" -> Json.fromString(t.toString)))
           Left(Success(()))
       }

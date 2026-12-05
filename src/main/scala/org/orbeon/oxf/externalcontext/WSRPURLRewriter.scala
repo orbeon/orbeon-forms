@@ -14,6 +14,7 @@
 package org.orbeon.oxf.externalcontext
 
 import org.orbeon.oxf.util.*
+import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.wsrp.WSRPSupport.*
 
 import java.net.URI
@@ -68,7 +69,9 @@ class WSRPURLRewriter(
 
   def getNamespacePrefix = PrefixTag
 
-  private def rewritePortletURL(urlString: String, urlType: Int, portletMode: String, windowState: String): String = {
+  private def rewritePortletURL(rawUrlString: String, urlType: Int, portletMode: String, windowState: String): String = {
+    val urlString = rawUrlString.encodeHRRI(processSpace = true)
+
     // Case where a protocol is specified OR it's just a fragment: the URL is left untouched
     if (PathUtils.urlHasProtocol(urlString) || urlString.startsWith("#"))
       return urlString
@@ -79,7 +82,6 @@ class WSRPURLRewriter(
       return urlString
 
     // Parse URL
-    // TODO: Use URI instead?
     val baseURI = new URI("http", "example.org", request.getRequestPath, null)
     val u = baseURI.resolve(urlString)
     // Decode query string

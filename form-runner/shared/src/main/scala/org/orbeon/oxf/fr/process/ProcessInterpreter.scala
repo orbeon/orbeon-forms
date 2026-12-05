@@ -74,18 +74,34 @@ trait ProcessInterpreter extends Logging {
   def findErrorContext: List[(String, String)] = Nil
 
   private def logUnexpectedError(pe: ProcessError, extraParams: (String, String)*): Unit =
-    if (pe.errorType != ProcessErrorType.Normal)
-      error(
-        "process: error",
-        findErrorContext                                                   :::
-        ("error-type" -> pe.errorType.entryName)                           ::
-        pe.statusCodeOpt.map("status-code" -> _.toString).toList           :::
-        pe.actionOpt.map("action" -> _).toList                             :::
-        pe.params.toList                                                   :::
-        extraParams.toList                                                 :::
-        ("throwable" -> OrbeonFormatter.format(pe.causeOpt.getOrElse(pe))) ::
-        Nil
-      )
+    if (pe.errorType != ProcessErrorType.Normal) {
+      val cause = pe.causeOpt.getOrElse(pe)
+      val baseParams =
+        findErrorContext                                         :::
+        ("error-type" -> pe.errorType.entryName)                 ::
+        pe.statusCodeOpt.map("status-code" -> _.toString).toList :::
+        pe.actionOpt.map("action" -> _).toList                   :::
+        pe.params.toList                                         :::
+        extraParams.toList
+
+      val logConcise =
+        cause match {
+          case _: XFormsAPI.SubmitException | _: HttpStatusCodeException | _: IllegalArgumentException | _: IllegalStateException => true
+          case _                                                                                                                  => false
+        }
+
+      if (logConcise) {
+        val summary =
+          Option(cause.getMessage).flatMap(_.trimAllToOpt) match {
+            case Some(msg) => s"${cause.getClass.getName}: $msg"
+            case None      => cause.getClass.getName
+          }
+        error("process: error", baseParams :+ ("throwable" -> summary))
+        debug("process: error details", baseParams :+ ("throwable" -> OrbeonFormatter.format(cause)))
+      } else {
+        error("process: error", baseParams :+ ("throwable" -> OrbeonFormatter.format(cause)))
+      }
+    }
 
   private object ProcessRuntime {
 

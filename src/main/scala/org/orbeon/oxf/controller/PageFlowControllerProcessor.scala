@@ -43,6 +43,7 @@ import org.orbeon.oxf.xml.dom.Extensions.*
 import org.orbeon.oxf.xml.dom.IOSupport
 import org.orbeon.oxf.xml.{DeferredXMLReceiver, DeferredXMLReceiverImpl, TransformerUtils}
 import org.orbeon.saxon.om.DocumentInfo
+import org.orbeon.saxon.trans.XPathException
 
 import java.io.InputStream
 import java.util as ju
@@ -163,6 +164,14 @@ class PageFlowControllerProcessor extends ProcessorImpl {
       getRootThrowable(t) match {
         case e: NameNotFoundException =>
           val message = Option(e.getMessage).flatMap(_.trimAllToOpt).getOrElse(e.getClass.getName)
+          error(s"error caught: $message", logParams)
+          debug(OrbeonFormatter.format(t))
+        case e: XPathException if e.isStaticError =>
+          val message =
+            OrbeonFormatter.getThrowableMessage(e)
+              .orElse(Option(e.getMessage))
+              .flatMap(_.trimAllToOpt)
+              .getOrElse(e.getClass.getName)
           error(s"error caught: $message", logParams)
           debug(OrbeonFormatter.format(t))
         case _ =>

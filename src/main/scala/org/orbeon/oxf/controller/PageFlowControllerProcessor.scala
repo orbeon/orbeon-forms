@@ -47,6 +47,7 @@ import org.orbeon.saxon.om.DocumentInfo
 import java.io.InputStream
 import java.util as ju
 import java.util.regex.Pattern
+import javax.naming.NameNotFoundException
 import javax.xml.transform.stream.StreamResult
 import scala.jdk.CollectionConverters.*
 import scala.util.control.NonFatal
@@ -158,10 +159,16 @@ class PageFlowControllerProcessor extends ProcessorImpl {
       }
     }
 
-    def logError(t: Throwable): Unit = {
-      error("error caught", logParams)
-      error(OrbeonFormatter.format(t))
-    }
+    def logError(t: Throwable): Unit =
+      getRootThrowable(t) match {
+        case e: NameNotFoundException =>
+          val message = Option(e.getMessage).flatMap(_.trimAllToOpt).getOrElse(e.getClass.getName)
+          error(s"error caught: $message", logParams)
+          debug(OrbeonFormatter.format(t))
+        case _ =>
+          error("error caught", logParams)
+          error(OrbeonFormatter.format(t))
+      }
 
     def logNotFound(t: Option[Throwable]): Unit = {
 

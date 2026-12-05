@@ -16,6 +16,7 @@ package org.orbeon.oxf.fr.persistence.db
 import org.orbeon.io.IOUtils.*
 import org.orbeon.oxf.fr.persistence.relational.{Provider, SqlReader}
 import org.orbeon.oxf.fr.persistence.relational.Provider.*
+import org.orbeon.oxf.test.DynamicTestPropertyProvider
 import org.orbeon.oxf.util.CollectionUtils.*
 import org.orbeon.oxf.util.{IndentedLogger, Logging}
 
@@ -100,7 +101,9 @@ object Connect {
         }
         // Run block
         datasourceDescriptor.switchDB.foreach(switchDB => runStatements(connection, List(switchDB)))
-        block(connection)
+        DynamicTestPropertyProvider.withOverrides(s"oxf.fr.persistence.${provider.entryName}.active" -> ("boolean", "true")) {
+          block(connection)
+        }
       }
 
     } finally {

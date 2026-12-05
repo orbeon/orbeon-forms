@@ -1,1 +1,2 @@
 org.orbeon.oxf.test.TestPropertyProvider
+org.orbeon.oxf.test.DynamicTestPropertyProvider

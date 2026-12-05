@@ -25,7 +25,16 @@
 
     <property as="xs:integer" name="oxf.xml-parsing.entity-expansion-limit"                 value="100000"/>
 
-    <property as="xs:string"  name="oxf.fr.persistence.provider.*.*.*"                      value="mysql"/>
+    <property as="xs:string"  name="oxf.fr.persistence.provider.*.*.*"                      value="resource"/>
+    <!-- Disable unbacked relational providers by default in unit tests so fan-out APIs (Form Metadata, Distinct,
+         configuration checks) do not hit missing JNDI datasources. Tests that configure a database enable their
+         provider via `DynamicTestPropertyProvider` (see `FormRunnerSupport.withTempSQLite` and `Connect.withNewDatabase`). -->
+    <property as="xs:boolean" name="oxf.fr.persistence.oracle.active"                       value="false"/>
+    <property as="xs:boolean" name="oxf.fr.persistence.mysql.active"                        value="false"/>
+    <property as="xs:boolean" name="oxf.fr.persistence.postgresql.active"                   value="false"/>
+    <property as="xs:boolean" name="oxf.fr.persistence.sqlserver.active"                    value="false"/>
+    <property as="xs:boolean" name="oxf.fr.persistence.db2.active"                          value="false"/>
+    <property as="xs:boolean" name="oxf.fr.persistence.sqlite.active"                       value="false"/>
     <property as="xs:anyURI"  name="oxf.log4j-config"                                       value="oxf:/ops/unit-tests/log4j.xml"/>
     <property as="xs:anyURI"  name="oxf.log4j2-config"                                      value="oxf:/ops/unit-tests/log4j2.xml"/>
     <property as="xs:boolean" name="oxf.resources.versioned"                                value="false"/>
@@ -54,6 +63,7 @@
     <property as="xs:string"  name="oxf.fr.persistence.provider1.city-name"                 value="Mexico City"/>
     <property as="xs:integer" name="oxf.fr.persistence.provider1.population"                value="8851080"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider.cities.*.data"              value="provider2"/>
+    <property as="xs:boolean" name="oxf.fr.persistence.provider2.active"                    value="false"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider2.uri"                       value="/fr/service/provider2"/>
     <property as="xs:anyURI"  name="oxf.fr.persistence.provider2.city-uri"                  value="http://en.wikipedia.org/wiki/S%C3%A3o_Paulo"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider2.city-name"                 value="São Paulo"/>
@@ -167,5 +177,6 @@
     <property
         as="xs:string"
         name="oxf.properties.providers.classnames"
-        value=".*PersistencePropertyProvider .*TestPropertyProvider"/>
+        value=".*PersistencePropertyProvider .*TestPropertyProvider .*DynamicTestPropertyProvider"/>
+
 </properties>

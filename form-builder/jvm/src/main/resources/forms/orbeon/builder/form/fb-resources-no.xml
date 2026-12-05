@@ -1101,7 +1101,12 @@
                 <service>HTTP-tjeneste</service>
                 <dataset>Datasett</dataset>
                 <repeat>Gjentatt rutenett / seksjon</repeat>
+                <repeat-short>Gjentatt rutenett</repeat-short>
                 <xpath>XPath-uttrykk</xpath>
+                <dataset-or-formula>Datasett / Formel</dataset-or-formula>
+                <origin>Opprinnelse</origin>
+                <from-dataset>Fra datasett</from-dataset>
+                <custom-formula>Egendefinert formel</custom-formula>
             </choices-source>
             <show-value>Vis valgverdi som merke (og inkluder i søk)</show-value>
             <suggest-existing>Foreslå verdier fra eksisterende oppføringer</suggest-existing>
@@ -1521,6 +1526,11 @@
             <item id="2">Aldri</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP-tjeneste støttes kun med utseendet Rullegardinmeny. Bruk vil endre denne kontrollen til en Rullegardinmeny.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Avanserte alternativer</label>
+            <hint>(Filterformel, valg fra metadata)</hint>
+            <customized>Tilpasset</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-tjenesteredigering</label>

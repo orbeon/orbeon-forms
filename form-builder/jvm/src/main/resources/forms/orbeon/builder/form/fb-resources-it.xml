@@ -1081,7 +1081,12 @@
                 <service>Servizio HTTP</service>
                 <dataset>Dataset</dataset>
                 <repeat>Griglia / sezione ripetuta</repeat>
+                <repeat-short>Griglia ripetuta</repeat-short>
                 <xpath>Espressione XPath</xpath>
+                <dataset-or-formula>Dataset / Formula</dataset-or-formula>
+                <origin>Origine</origin>
+                <from-dataset>Da dataset</from-dataset>
+                <custom-formula>Formula personalizzata</custom-formula>
             </choices-source>
             <show-value>Mostra il valore della scelta come badge (e includi nella ricerca)</show-value>
             <suggest-existing>Suggerisci valori dai record esistenti</suggest-existing>
@@ -1493,6 +1498,11 @@
             <item id="2">Mai</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>Il servizio HTTP è supportato solo con l'aspetto Menu a tendina. Applicando le modifiche il controllo passerà a Menu a tendina.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Opzioni avanzate</label>
+            <hint>(Formula di filtro, scelte dai metadati)</hint>
+            <customized>Personalizzato</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editore servizi HTTP</label>

@@ -1119,7 +1119,12 @@
                 <service>Usługa HTTP</service>
                 <dataset>Zbiór danych</dataset>
                 <repeat>Powtarzana siatka / sekcja</repeat>
+                <repeat-short>Powtarzana siatka</repeat-short>
                 <xpath>Wyrażenie XPath</xpath>
+                <dataset-or-formula>Zbiór danych / Formuła</dataset-or-formula>
+                <origin>Pochodzenie</origin>
+                <from-dataset>Ze zbioru danych</from-dataset>
+                <custom-formula>Własna formuła</custom-formula>
             </choices-source>
             <show-value>Pokazuj wartość opcji jako plakietkę (i uwzględniaj w wyszukiwaniu)</show-value>
             <suggest-existing>Podpowiadaj wartości z istniejących rekordów</suggest-existing>
@@ -1537,6 +1542,11 @@
             <item id="2">Nigdy</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>Usługa HTTP jest obsługiwana tylko dla wyglądu Lista rozwijana. Zastosowanie zmieni tę kontrolkę na Listę rozwijaną.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Opcje zaawansowane</label>
+            <hint>(Formuła filtra, opcje z metadanych)</hint>
+            <customized>Dostosowano</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Edytor usług HTTP</label>

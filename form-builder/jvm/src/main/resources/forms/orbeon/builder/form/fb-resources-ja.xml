@@ -1117,7 +1117,12 @@
                 <service>HTTPサービス</service>
                 <dataset>データセット</dataset>
                 <repeat>繰り返しグリッド／セクション</repeat>
+                <repeat-short>繰り返しグリッド</repeat-short>
                 <xpath>XPath式</xpath>
+                <dataset-or-formula>データセット／式</dataset-or-formula>
+                <origin>取得元</origin>
+                <from-dataset>データセットから</from-dataset>
+                <custom-formula>カスタム式</custom-formula>
             </choices-source>
             <show-value>選択肢の値をバッジとして表示（検索対象にも含める）</show-value>
             <suggest-existing>既存のレコードから値を提案する</suggest-existing>
@@ -1532,6 +1537,11 @@
             <item id="2">使用しない</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP サービスはドロップダウンの外観でのみサポートされています。適用するとこのコントロールはドロップダウンに切り替わります。</service-switches-to-dropdown>
+        <advanced-options>
+            <label>詳細オプション</label>
+            <hint>（フィルター式、メタデータからの選択肢）</hint>
+            <customized>設定済み</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTPサービスエディター</label>

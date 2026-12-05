@@ -1121,7 +1121,12 @@
                 <service>HTTP-palvelu</service>
                 <dataset>Tietojoukko</dataset>
                 <repeat>Toistuva ruudukko / osio</repeat>
+                <repeat-short>Toistuva ruudukko</repeat-short>
                 <xpath>XPath-lauseke</xpath>
+                <dataset-or-formula>Tietojoukko / Kaava</dataset-or-formula>
+                <origin>Alkuperä</origin>
+                <from-dataset>Tietojoukosta</from-dataset>
+                <custom-formula>Mukautettu kaava</custom-formula>
             </choices-source>
             <show-value>Näytä vaihtoehdon arvo merkkinä (ja sisällytä hakuun)</show-value>
             <suggest-existing>Ehdota arvoja olemassa olevista tietueista</suggest-existing>
@@ -1534,6 +1539,11 @@
             <item id="2">Ei koskaan</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP-palvelua tuetaan vain Pudotusvalikko-ulkoasun kanssa. Käyttöönotto vaihtaa tämän kentän Pudotusvalikoksi.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Lisäasetukset</label>
+            <hint>(Suodatuskaava, valinnat metatiedoista)</hint>
+            <customized>Mukautettu</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-palvelineditori</label>

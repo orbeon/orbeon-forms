@@ -1101,7 +1101,12 @@
                 <service>HTTP-service</service>
                 <dataset>Dataset</dataset>
                 <repeat>Herhaald raster / sectie</repeat>
+                <repeat-short>Herhaald raster</repeat-short>
                 <xpath>XPath-expressie</xpath>
+                <dataset-or-formula>Dataset / Formule</dataset-or-formula>
+                <origin>Herkomst</origin>
+                <from-dataset>Uit dataset</from-dataset>
+                <custom-formula>Aangepaste formule</custom-formula>
             </choices-source>
             <show-value>Keuzewaarde als badge tonen (en opnemen in zoekopdracht)</show-value>
             <suggest-existing>Waarden uit bestaande records voorstellen</suggest-existing>
@@ -1521,6 +1526,11 @@
             <item id="2">Nooit</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP-service wordt alleen ondersteund met de weergave Keuzelijst. Bij toepassen wordt dit veld omgezet naar een Keuzelijst.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Geavanceerde opties</label>
+            <hint>(Filterformule, keuzes uit metadata)</hint>
+            <customized>Aangepast</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP service-editor</label>

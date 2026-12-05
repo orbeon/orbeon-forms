@@ -1100,7 +1100,12 @@
                 <service>HTTP-сервис</service>
                 <dataset>Набор данных</dataset>
                 <repeat>Повторяющаяся сетка / секция</repeat>
+                <repeat-short>Повторяющаяся сетка</repeat-short>
                 <xpath>Выражение XPath</xpath>
+                <dataset-or-formula>Набор данных / Формула</dataset-or-formula>
+                <origin>Происхождение</origin>
+                <from-dataset>Из набора данных</from-dataset>
+                <custom-formula>Своя формула</custom-formula>
             </choices-source>
             <show-value>Показывать значение варианта как значок (и включать в поиск)</show-value>
             <suggest-existing>Предлагать значения из существующих записей</suggest-existing>
@@ -1520,6 +1525,11 @@
             <item id="2">Никогда</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP-сервис поддерживается только для Выпадающего списка. Применение изменит этот элемент на Выпадающий список.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Дополнительные параметры</label>
+            <hint>(Формула фильтра, варианты из метаданных)</hint>
+            <customized>Изменено</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Редактор HTTP-сервисов</label>

@@ -1101,7 +1101,12 @@
                 <service>Serviço HTTP</service>
                 <dataset>Conjunto de dados</dataset>
                 <repeat>Grelha / secção repetida</repeat>
+                <repeat-short>Grelha repetida</repeat-short>
                 <xpath>Expressão XPath</xpath>
+                <dataset-or-formula>Conjunto de dados / Fórmula</dataset-or-formula>
+                <origin>Origem</origin>
+                <from-dataset>De conjunto de dados</from-dataset>
+                <custom-formula>Fórmula personalizada</custom-formula>
             </choices-source>
             <show-value>Mostrar o valor da opção como emblema (e incluir na pesquisa)</show-value>
             <suggest-existing>Sugerir valores de registros existentes</suggest-existing>
@@ -1520,6 +1525,11 @@
             <item id="2">Nunca</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>O serviço HTTP só é suportado com a aparência Lista de opções. Aplicar irá alterar este controlo para Lista de opções.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Opções avançadas</label>
+            <hint>(Fórmula de filtro, opções dos metadados)</hint>
+            <customized>Personalizado</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editor do serviço HTTP</label>

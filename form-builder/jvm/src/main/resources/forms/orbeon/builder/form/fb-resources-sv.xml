@@ -1120,7 +1120,12 @@
                 <service>HTTP-tjänst</service>
                 <dataset>Dataset</dataset>
                 <repeat>Upprepad tabell / sektion</repeat>
+                <repeat-short>Upprepad tabell</repeat-short>
                 <xpath>XPath-uttryck</xpath>
+                <dataset-or-formula>Dataset / Formel</dataset-or-formula>
+                <origin>Ursprung</origin>
+                <from-dataset>Från dataset</from-dataset>
+                <custom-formula>Anpassad formel</custom-formula>
             </choices-source>
             <show-value>Visa valvärde som bricka (och inkludera i sökning)</show-value>
             <suggest-existing>Föreslå värden från befintliga poster</suggest-existing>
@@ -1540,6 +1545,11 @@
             <item id="2">Aldrig</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP-tjänst stöds endast med utseendet Rullgardinsmeny. Vid verkställande ändras denna kontroll till en Rullgardinsmeny.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Avancerade alternativ</label>
+            <hint>(Filterformel, val från metadata)</hint>
+            <customized>Anpassad</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-tjänster</label>

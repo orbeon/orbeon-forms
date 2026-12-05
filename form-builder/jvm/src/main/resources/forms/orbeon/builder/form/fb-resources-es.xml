@@ -1093,7 +1093,12 @@
                 <service>Servicio HTTP</service>
                 <dataset>Conjunto de datos</dataset>
                 <repeat>Cuadrícula / sección repetida</repeat>
+                <repeat-short>Cuadrícula repetida</repeat-short>
                 <xpath>Expresión XPath</xpath>
+                <dataset-or-formula>Conjunto de datos / Fórmula</dataset-or-formula>
+                <origin>Origen</origin>
+                <from-dataset>Desde conjunto de datos</from-dataset>
+                <custom-formula>Fórmula personalizada</custom-formula>
             </choices-source>
             <show-value>Mostrar el valor de la opción como insignia (e incluir en la búsqueda)</show-value>
             <suggest-existing>Sugerir valores de registros existentes</suggest-existing>
@@ -1506,6 +1511,11 @@
             <item id="2">Nunca</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>El servicio HTTP solo es compatible con la apariencia Lista desplegable. Al aplicar, este control cambiará a Lista desplegable.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Opciones avanzadas</label>
+            <hint>(Fórmula de filtro, opciones de metadatos)</hint>
+            <customized>Personalizado</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editor de Servicios HTTP</label>

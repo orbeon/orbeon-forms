@@ -1951,7 +1951,7 @@
                                                 <fr:checkbox-input ref="instance('ui-state')/show-all-conversions[exists($other-conversions)]">
                                                     <xf:label ref="$resources/dialog-control-settings/control-conversion/show-all"/>
                                                 </fr:checkbox-input>
-                                                <xf:group ref=".[$is-cross-type-conversion]" class="alert alert-info">
+                                                <xf:group xxf:element="div" ref=".[$is-cross-type-conversion]" class="alert alert-info">
                                                     <xf:output ref="$resources/dialog-control-settings/control-conversion/cross-type-warning"/>
                                                 </xf:group>
                                             </xh:td>

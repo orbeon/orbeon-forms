@@ -1077,7 +1077,12 @@
                 <service>HTTP-Dienst</service>
                 <dataset>Datensatz</dataset>
                 <repeat>Wiederholtes Raster / Abschnitt</repeat>
+                <repeat-short>Wiederholtes Raster</repeat-short>
                 <xpath>XPath-Ausdruck</xpath>
+                <dataset-or-formula>Datensatz / Formel</dataset-or-formula>
+                <origin>Herkunft</origin>
+                <from-dataset>Aus Datensatz</from-dataset>
+                <custom-formula>Eigene Formel</custom-formula>
             </choices-source>
             <show-value>Auswahlwert als Abzeichen anzeigen (und in die Suche einbeziehen)</show-value>
             <suggest-existing>Werte aus vorhandenen Einträgen vorschlagen</suggest-existing>
@@ -1490,6 +1495,11 @@
             <item id="2">Nie</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>Ein HTTP-Dienst wird nur mit der Darstellung Dropdown-Liste unterstützt. Beim Übernehmen wird dieses Steuerelement in eine Dropdown-Liste umgewandelt.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Erweiterte Optionen</label>
+            <hint>(Filterformel, Metadaten-Auswahl)</hint>
+            <customized>Angepasst</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-Dienst Editor</label>

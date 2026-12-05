@@ -1138,7 +1138,12 @@
                 <service>Service HTTP</service>
                 <dataset>Jeu de données</dataset>
                 <repeat>Grille / section répétée</repeat>
+                <repeat-short>Grille répétée</repeat-short>
                 <xpath>Expression XPath</xpath>
+                <dataset-or-formula>Jeu de données / Formule</dataset-or-formula>
+                <origin>Origine</origin>
+                <from-dataset>Depuis un jeu de données</from-dataset>
+                <custom-formula>Formule personnalisée</custom-formula>
             </choices-source>
             <show-value>Afficher la valeur du choix comme badge (et inclure dans la recherche)</show-value>
             <suggest-existing>Suggérer les valeurs des enregistrements existants</suggest-existing>
@@ -1559,6 +1564,11 @@
             <item id="2">Jamais</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>Le service HTTP n'est pris en charge qu'avec l'apparence Menu déroulant. L'application basculera ce contrôle en Menu déroulant.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Options avancées</label>
+            <hint>(Formule de filtre, choix depuis les métadonnées)</hint>
+            <customized>Personnalisé</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Editeur de services HTTP</label>

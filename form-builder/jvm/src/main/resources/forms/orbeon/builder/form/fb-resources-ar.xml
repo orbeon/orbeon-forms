@@ -1120,7 +1120,12 @@
                 <service>خدمة HTTP</service>
                 <dataset>مجموعة بيانات</dataset>
                 <repeat>شبكة / قسم متكرر</repeat>
+                <repeat-short>شبكة متكررة</repeat-short>
                 <xpath>تعبير XPath</xpath>
+                <dataset-or-formula>مجموعة بيانات / صيغة</dataset-or-formula>
+                <origin>الأصل</origin>
+                <from-dataset>من مجموعة بيانات</from-dataset>
+                <custom-formula>صيغة مخصصة</custom-formula>
             </choices-source>
             <show-value>إظهار قيمة الخيار كشارة (وتضمينها في البحث)</show-value>
             <suggest-existing>اقتراح قيم من السجلات الموجودة</suggest-existing>
@@ -1540,6 +1545,11 @@
             <item id="2">أبدًا</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>خدمة HTTP مدعومة فقط مع مظهر القائمة المنسدلة. سيؤدي التطبيق إلى تحويل هذا العنصر إلى قائمة منسدلة.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>خيارات متقدمة</label>
+            <hint>(صيغة التصفية، خيارات البيانات الوصفية)</hint>
+            <customized>مخصّص</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>محرر خدمة HTTP</label>

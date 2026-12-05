@@ -1138,7 +1138,12 @@
                 <service>HTTP Service</service>
                 <dataset>Dataset</dataset>
                 <repeat>Repeated Grid / Section</repeat>
+                <repeat-short>Repeated Grid</repeat-short>
                 <xpath>XPath Expression</xpath>
+                <dataset-or-formula>Dataset / Formula</dataset-or-formula>
+                <origin>Origin</origin>
+                <from-dataset>From Dataset</from-dataset>
+                <custom-formula>Custom Formula</custom-formula>
             </choices-source>
             <show-value>Show choice value as badge (and include in search)</show-value>
             <suggest-existing>Suggest values from existing records</suggest-existing>
@@ -1558,6 +1563,11 @@
             <item id="2">Never</item>
         </itemsetid-mode>
         <service-switches-to-dropdown>HTTP Service is only supported with the Dropdown appearance. Applying will switch this control to a Dropdown.</service-switches-to-dropdown>
+        <advanced-options>
+            <label>Advanced options</label>
+            <hint>(Filter formula, metadata choices)</hint>
+            <customized>Customized</customized>
+        </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP Service Editor</label>

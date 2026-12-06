@@ -211,12 +211,12 @@ trait IndependentFunctions extends OrbeonFunctionLibrary {
     stringArgumentOrContextOpt(s) map (_.trimAllToEmpty)
 
   @XPathFunction
-  def isBlank(s: Option[String] = null)(implicit xpc: XPathContext): Boolean =
-    ! (stringArgumentOrContextOpt(s) exists (_.trimAllToEmpty.nonEmpty))
+  def isBlank(items: Iterator[om.Item] = null)(implicit xpc: XPathContext): Boolean =
+    ! itemsArgumentOrContextOpt(items).exists(_.getStringValue.trimAllToEmpty.nonEmpty)
 
   @XPathFunction
-  def nonBlank(s: Option[String] = null)(implicit xpc: XPathContext): Boolean =
-    stringArgumentOrContextOpt(s) exists (_.trimAllToEmpty.nonEmpty)
+  def nonBlank(items: Iterator[om.Item] = null)(implicit xpc: XPathContext): Boolean =
+    itemsArgumentOrContextOpt(items).exists(_.getStringValue.trimAllToEmpty.nonEmpty)
 
   @XPathFunction
   def escapeXmlMinimal(s: Option[String] = null)(implicit xpc: XPathContext): Option[String] =

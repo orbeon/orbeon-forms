@@ -25,13 +25,15 @@ import org.orbeon.scaxon.Implicits.*
 
 
 class IsBlank extends DefaultFunctionSupport with DependsOnContextItemIfSingleArgumentMissing with AddToPathMap {
+  override protected def atomizeSubExpressions: Boolean = true
   override def evaluateItem(context: XPathContext): BooleanValue =
-    ! (stringArgumentOrContextOpt(0)(context) exists (_.trimAllToEmpty.nonEmpty))
+    ! asScalaIterator(itemsArgumentOrContextOpt(0)(context)).exists(_.getStringValue.trimAllToEmpty.nonEmpty)
 }
 
 class NonBlank extends DefaultFunctionSupport with DependsOnContextItemIfSingleArgumentMissing with AddToPathMap {
+  override protected def atomizeSubExpressions: Boolean = true
   override def evaluateItem(context: XPathContext): BooleanValue =
-    stringArgumentOrContextOpt(0)(context) exists (_.trimAllToEmpty.nonEmpty)
+    asScalaIterator(itemsArgumentOrContextOpt(0)(context)).exists(_.getStringValue.trimAllToEmpty.nonEmpty)
 }
 
 class Split extends DefaultFunctionSupport with DependsOnContextItemIfSingleArgumentMissing with AddToPathMap {

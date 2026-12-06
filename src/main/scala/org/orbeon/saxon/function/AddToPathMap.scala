@@ -24,6 +24,8 @@ trait AddToPathMap {
 
   self: SystemFunction =>
 
+  protected def atomizeSubExpressions: Boolean = false
+
   override def addToPathMap(pathMap: PathMap, pathMapNodeSet: PathMap.PathMapNodeSet): PathMap.PathMapNodeSet = {
     val dependsOnFocus = (getDependencies & StaticProperty.DEPENDS_ON_FOCUS) != 0
     val attachmentPoint = pathMapNodeSet match {
@@ -43,6 +45,9 @@ trait AddToPathMap {
     val resultNodeSet = new PathMap.PathMapNodeSet
     for (child <- iterateSubExpressions.asScala)
       resultNodeSet.addNodeSet(child.asInstanceOf[Expression].addToPathMap(pathMap, attachmentPoint))
+
+    if (atomizeSubExpressions)
+      resultNodeSet.setAtomized()
 
     // Handle result differently if result type is atomic or not
     getItemType(getExecutable.getConfiguration.getTypeHierarchy) match {

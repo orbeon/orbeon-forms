@@ -171,11 +171,11 @@ trait IndependentFunctions extends OrbeonFunctionLibrary {
     )
 
     Fun("is-blank", classOf[IsBlank], op = 0, min = 0, BOOLEAN, EXACTLY_ONE,
-      Arg(STRING, ALLOWS_ZERO_OR_MORE)
+      Arg(ITEM_TYPE, ALLOWS_ZERO_OR_MORE)
     )
 
     Fun("non-blank", classOf[NonBlank], op = 0, min = 0, BOOLEAN, EXACTLY_ONE,
-      Arg(STRING, ALLOWS_ZERO_OR_MORE)
+      Arg(ITEM_TYPE, ALLOWS_ZERO_OR_MORE)
     )
 
     Fun("escape-xml-minimal", classOf[EscapeXmlMinimal], op = 0, min = 0, BOOLEAN, EXACTLY_ONE,

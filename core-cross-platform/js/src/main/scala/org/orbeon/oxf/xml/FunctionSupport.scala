@@ -71,4 +71,6 @@ object FunctionSupport {
     if (s eq null) Option(xpc.getContextItem) map (_.getStringValue) else s
   def itemArgumentOrContextOpt(i: Option[om.Item])(implicit xpc: XPathContext): Option[om.Item] =
     if (i eq null) Option(xpc.getContextItem) else i
+  def itemsArgumentOrContextOpt(i: Iterator[om.Item])(implicit xpc: XPathContext): Iterator[om.Item] =
+    if (i eq null) Option(xpc.getContextItem).iterator else i
 }

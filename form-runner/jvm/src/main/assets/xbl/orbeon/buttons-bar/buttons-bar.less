@@ -30,6 +30,12 @@
         }
     }
 
+    // A bar as wide as the window (100vw) is wider than the page by the width of a classic vertical scroll bar: the form
+    // clips it, else the page scrolls horizontally. Not hidden, with which the bar is no longer sticky.
+    &:not(.orbeon-portlet-div) .xforms-form:has(.fr-buttons) {
+        overflow-x: clip;
+    }
+
     .fr-keyboard-shortcuts-hidden {
         .fr-buttons, .fr-dialog-buttons {
             &:hover kbd { display: none; }                                  // Hide `kbd` if inside `.fr-keyboard-shortcuts-hidden`

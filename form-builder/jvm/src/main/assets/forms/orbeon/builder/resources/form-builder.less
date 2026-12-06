@@ -5382,7 +5382,13 @@ body.orbeon {
                 flex-shrink: 0;
             }
 
+            // Every item as high as a group of buttons: its buttons, its padding and its border
             .fb-test-preview-toolbar {
+                @button      : 28px;
+                @button-touch: 36px;
+                @height      : @button + 2 * (2px + 1px);
+                @height-touch: @button-touch + 2 * (2px + 1px);
+
                 display: flex;
                 flex-wrap: wrap;
                 align-items: center;
@@ -5420,8 +5426,8 @@ body.orbeon {
                     align-items: center;
                     justify-content: center;
                     gap: 5px;
-                    min-inline-size: 28px;
-                    min-block-size: 28px;
+                    min-inline-size: @button;
+                    min-block-size: @button;
                     padding: 0 7px;
                     margin: 0;
                     border: 1px solid transparent;
@@ -5433,8 +5439,8 @@ body.orbeon {
                     cursor: pointer;
 
                     @media (pointer: coarse) {
-                        min-inline-size: 36px;
-                        min-block-size: 36px;
+                        min-inline-size: @button-touch;
+                        min-block-size: @button-touch;
                     }
 
                     @media (prefers-reduced-motion: no-preference) {
@@ -5474,11 +5480,26 @@ body.orbeon {
                     }
                 }
 
+                // A button outside of a bordered group, a list and a field
+                .fb-test-toolbar-group:not(.fb-test-mode-group, .fb-test-env-group) > .fb-test-toolbar-btn {
+                    min-block-size: @height;
+
+                    @media (pointer: coarse) {
+                        min-block-size: @height-touch;
+                    }
+                }
+
                 .fb-test-device-select,
                 .fb-test-zoom-select,
                 .fb-test-dim-input {
-                    min-block-size: 28px;
-                    height: 28px;
+                    min-block-size: @height;
+                    height: @height;
+
+                    @media (pointer: coarse) {
+                        min-block-size: @height-touch;
+                        height: @height-touch;
+                    }
+
                     padding: 2px 6px;
                     margin: 0;
                     border: 1px solid var(--orbeon-control-border-color);

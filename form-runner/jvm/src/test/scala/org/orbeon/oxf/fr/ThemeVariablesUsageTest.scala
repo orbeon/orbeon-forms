@@ -42,7 +42,7 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
   // Set at run time by JavaScript, not by a theme, so a fallback is the real default
   private val RuntimeVariables = Set("--orbeon-card-columns")
 
-  // Documented as stable for the `oxf.fr.style.variable.*` properties: names can be added, not removed or renamed
+  // Documented as stable for the `oxf.fr.style.themes.<theme>.*` properties: names can be added, not removed or renamed
   private val StableVariables = List(
     "accent-color",
     "base-color",
@@ -151,8 +151,8 @@ class ThemeVariablesUsageTest extends AnyFunSpec {
         assert(undeclared.isEmpty, s"\nvariables read but not declared by the $theme theme:\n${undeclared.mkString("\n")}")
       }
 
-    // An `oxf.fr.style.variable.*` property without the `dark` variant sets a light value, in a layer that comes before
-    // the dark color scheme of the theme. A color that the theme derives from other variables, with `var()` alone or in
+    // An `oxf.fr.style.themes.<theme>.default.*` property sets a light value, in a layer that comes before the dark
+    // color scheme of the theme. A color that the theme derives from other variables, with `var()` alone or in
     // a function such as `color-mix()`, is declared again in the dark color scheme, so that such a light value of the
     // color doesn't show in the dark color scheme.
     for (theme <- BuiltInThemes)

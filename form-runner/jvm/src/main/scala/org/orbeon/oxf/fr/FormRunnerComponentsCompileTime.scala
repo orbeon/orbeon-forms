@@ -11,10 +11,10 @@ import org.orbeon.oxf.xforms.library.XFormsFunctionLibrary
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor.EmptySet
 import org.orbeon.oxf.xml.XMLConstants
-import org.orbeon.saxon.function.Property
 import org.orbeon.saxon.functions.{FunctionLibrary, FunctionLibraryList}
 import org.orbeon.saxon.om
 import org.orbeon.saxon.om.NodeInfo
+import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.orbeon.xforms.XFormsNames
 import org.orbeon.xml.NamespaceMapping
@@ -208,62 +208,44 @@ trait FormRunnerComponentsCompileTime {
       formRunnerParams            = FormRunnerParams(app, form, Some(1), None, None, mode)
     )
 
-  // Resolve a theme name to its CSS URI via `oxf.fr.style.themes.<name-with-dashes>.css-uri`, with fallback to a default theme
+  // The `css-uri` attribute has the CSS file of the theme, and the text the CSS which gives the variables of that file the
+  // values of the theme and of its bases
   //@XPathFunction
-  def resolveThemeCssUri(themeName: String, propertyProfile: String): String = {
-
-    def propertyNameAndValueOpt(theme: String): (String, Option[String]) = {
-      val propertyName = s"oxf.fr.style.themes.$theme.css-uri"
-      (propertyName, Property.propertyAsString(propertyName, propertyProfile.trimAllToOpt))
-    }
-
-    val (propertyName, propertyValueOpt) = propertyNameAndValueOpt(themeName)
-
-    propertyValueOpt.orElse {
-      val DefaultTheme = "2025"
-      FormRunnerLogger.warn(s"Theme '$themeName' has no '$propertyName' property mapping, falling back to default '$DefaultTheme' theme")
-      propertyNameAndValueOpt(DefaultTheme)._2
-    }.orNull
-  }
-
-  //@XPathFunction
-  def styleVariablesCss(app: String, form: String, propertyProfile: String, themeCssUri: String): Option[String] = {
+  def themeStyle(themeName: String, propertyProfile: String): NodeInfo = {
 
     implicit val propertySet: PropertySet = CoreCrossPlatformSupport.properties
     val profileOpt = propertyProfile.trimAllToOpt
 
-    def validVariables(variant: Option[String]): List[(String, String)] = {
-
-      val (valid, invalid) =
-        StyleVariables.fromProperties(app, form, profileOpt, variant)
-          .partition { case (_, value) => StyleVariables.isValidValue(value) }
-
-      invalid.foreach { case (name, _) =>
-        FormRunnerLogger.warn(s"Ignoring property `${StyleVariables.declaredPropertyName(name, app, form, profileOpt, variant)}` for `$app/$form`, as its value is not an allowed CSS value")
-      }
-
-      valid
-    }
-
-    val light = validVariables(None)
-    val dark  = validVariables(Some(StyleVariables.DarkVariant))
-    val print = validVariables(Some(StyleVariables.PrintVariant))
+    val theme     = StyleVariables.resolveTheme(themeName, profileOpt)
+    val cssUriOpt = theme.cssUri.orElse(StyleVariables.fallbackCssUri(profileOpt))
 
     val themeVariablesOpt =
-      (light.nonEmpty || dark.nonEmpty || print.nonEmpty).flatOption(StyleVariables.themeVariablesForPath(themeCssUri))
+      (! theme.isEmpty).flatOption(cssUriOpt.flatMap(StyleVariables.themeVariablesForPath))
 
     // Only a warning, as a custom CSS file can also declare the variable
-    for {
-      themeVariables  <- themeVariablesOpt.toList
-      (name, variant) <-
-        StyleVariables.unknownVariables(
-          themeVariables = themeVariables.all,
-          variables      = List(None -> light, Some(StyleVariables.DarkVariant) -> dark, Some(StyleVariables.PrintVariant) -> print)
-        )
-    } FormRunnerLogger.warn(s"Property `${StyleVariables.declaredPropertyName(name, app, form, profileOpt, variant)}` for `$app/$form` overrides `--orbeon-$name`, which the theme `$themeCssUri` doesn't declare")
+    val unknownVariableWarnings =
+      for {
+        cssUri          <- cssUriOpt.toList
+        themeVariables  <- themeVariablesOpt.toList
+        (name, variant) <-
+          StyleVariables.unknownVariables(
+            themeVariables = themeVariables.all,
+            variables      = List(None -> theme.light, Some(StyleVariables.DarkVariant) -> theme.dark, Some(StyleVariables.PrintVariant) -> theme.print)
+          )
+      } yield
+        s"Theme '$themeName' sets `--orbeon-$name`${variant.map(v => s" ($v)").getOrElse("")}, which `$cssUri` doesn't declare"
+
+    (
+      StyleVariables.cssFileWarnings(themeName, theme) :::
+      StyleVariables.ignoredPropertyWarnings(theme)    :::
+      unknownVariableWarnings
+    ).foreach(FormRunnerLogger.warn(_))
 
     // If the CSS of the theme can't be read, the light values are not in a layer, so they keep their effect
-    StyleVariables.toCss(light, dark, print, hasLightLayer = themeVariablesOpt.exists(_.hasLightLayer))
+    val cssOpt =
+      StyleVariables.toCss(theme.light, theme.dark, theme.print, hasLightLayer = themeVariablesOpt.exists(_.hasLightLayer))
+
+    NodeConversions.elemToNodeInfo(<theme css-uri={cssUriOpt.orNull}>{cssOpt.getOrElse("")}</theme>)
   }
 
   // Used by components.xsl

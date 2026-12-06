@@ -83,8 +83,11 @@ class StyleVariablesTest
   private def printCss(declarations: String): String =
     s"@media print { .orbeon { $declarations } }"
 
-  private def variableProperty(name: String, appForm: String, value: String, variant: Option[String] = None): PropertyParams =
-    stringProperty(s"${StyleVariables.propertyName(name, variant)}.$appForm", value)
+  private def variableProperty(theme: String, name: String, value: String, variant: Option[String] = None): PropertyParams =
+    stringProperty(StyleVariables.variablePropertyName(theme, name, variant), value)
+
+  private def baseProperty(theme: String, base: String): PropertyParams =
+    stringProperty(StyleVariables.basePropertyName(theme), base)
 
   private def stringProperty(name: String, value: String): PropertyParams =
     PropertyParams(Map.empty, name, XMLConstants.XS_STRING_QNAME, value)
@@ -225,66 +228,281 @@ class StyleVariablesTest
     }
   }
 
-  describe("Style variables from properties") {
+  describe("Themes from properties") {
 
     implicit val propertySet: PropertySet =
       PropertySet.forTests(
         List(
-          variableProperty("accent-color",     "*.*",        "#111111"),
-          variableProperty("accent-color",     "issue.*",    "#222222"),
-          variableProperty("accent-color",     "issue.7641", "#333333"),
-          variableProperty("base-font-size",   "*.*",        "15px"),
-          variableProperty("base-font-size",   "issue.7641", ""),
-          variableProperty("base-font-family", "*.*",        "  'Source Sans 3',\n  sans-serif  "),
-          variableProperty("link-color",       "issue.7640", "#444444"),
-          variableProperty("Bad_Name",         "*.*",        "#555555"),
-          variableProperty("accent-color",     "*.*",        "#aaaaaa", variant = "dark".some),
-          variableProperty("accent-color",     "issue.7641", "#cccccc", variant = "dark".some),
-          variableProperty("base-color",       "issue.*",    "#dddddd", variant = "dark".some),
-          variableProperty("base-color",       "issue.7641", "",        variant = "dark".some),
-          variableProperty("Bad_Name",         "*.*",        "#eeeeee", variant = "dark".some),
-          variableProperty("base-font-size",   "*.*",        "14px",    variant = "print".some),
-          variableProperty("base-font-size",   "issue.7641", "",        variant = "print".some),
-          variableProperty("accent-color",     "issue.*",    "#bbbbbb", variant = "print".some),
-          variableProperty("accent-color",     "*.*",        "#cccccc", variant = "contrast".some)
+          stringProperty(StyleVariables.cssUriPropertyName("root"), "/forms/issue/7641/theme.css"),
+          baseProperty("acme", "root"),
+          variableProperty("acme",       "accent-color",     "#111111"),
+          variableProperty("acme",       "base-font-size",   "15px"),
+          variableProperty("acme",       "base-font-family", "  'Source Sans 3',\n  sans-serif  "),
+          variableProperty("acme",       "Bad_Name",         "#555555"),
+          variableProperty("acme",       "accent-color",     "#aaaaaa", variant = "dark".some),
+          variableProperty("acme",       "base-font-size",   "14px",    variant = "print".some),
+          variableProperty("acme",       "accent-color",     "#cccccc", variant = "contrast".some),
+          stringProperty("oxf.fr.style.themes.acme.default.link-color.*.*", "#666666"),
+          baseProperty("acme-sales", "acme"),
+          variableProperty("acme-sales", "accent-color",     "#333333"),
+          variableProperty("acme-sales", "base-font-size",   ""),
+          variableProperty("acme-sales", "link-color",       "#444444"),
+          variableProperty("acme-sales", "base-color",       "black; } .orbeon { display: none"),
+          variableProperty("acme-sales", "accent-color",     "#cccccc", variant = "dark".some),
+          variableProperty("acme-sales", "base-color",       "#dddddd", variant = "dark".some),
+          variableProperty("acme-sales", "accent-color",     "#bbbbbb", variant = "print".some),
+          baseProperty("loop-a", "loop-b"),
+          variableProperty("loop-a",     "accent-color",     "#a0a0a0"),
+          baseProperty("loop-b", "loop-a"),
+          variableProperty("loop-b",     "accent-color",     "#b0b0b0"),
+          variableProperty("loop-b",     "link-color",       "#b1b1b1"),
+          baseProperty("bad-base", "Bad.Base"),
+          stringProperty(StyleVariables.cssUriPropertyName("Bad_Name"), "/forms/issue/7641/bad.css"),
+          baseProperty("Bad_Base", "acme"),
+          variableProperty("other",      "link-color",       "#555555"),
+          baseProperty("typo", "2206"),
+          stringProperty(StyleVariables.cssUriPropertyName("blank"), "  "),
+          stringProperty(StyleVariables.cssUriPropertyName("zeta"),  "/forms/issue/7641/zeta.css"),
+          stringProperty(StyleVariables.cssUriPropertyName("with.dot"),        "/forms/issue/7641/theme.css"),
+          stringProperty(StyleVariables.cssUriPropertyName("file-and-base"),   "/forms/issue/7641/theme.css"),
+          baseProperty("file-and-base", "root"),
+          stringProperty(StyleVariables.cssUriPropertyName("file-and-values"), "/forms/issue/7641/theme.css"),
+          variableProperty("file-and-values", "accent-color", "#666666", variant = "dark".some),
+          baseProperty("from-ignored", "file-and-values"),
+          variableProperty("from-ignored", "accent-color", "#777777")
         )
       )
 
-    it("must use the most specific property, and ignore a blank value") {
-      assert(
-        StyleVariables.fromProperties("issue", "7641", None, variant = None) ==
-          List("accent-color" -> "#333333", "base-font-family" -> "'Source Sans 3', sans-serif")
-      )
-      assert(
-        StyleVariables.fromProperties("issue", "7640", None, variant = None) ==
-          List("accent-color" -> "#222222", "base-font-family" -> "'Source Sans 3', sans-serif", "base-font-size" -> "15px", "link-color" -> "#444444")
-      )
+    it("must tell a theme with a CSS file, and a theme with a base, from a theme to ignore") {
+      def kind(theme: String) = StyleVariables.themeKind(theme, None)
+      assert(kind("root")     == StyleVariables.ThemeKind.WithCssFile("/forms/issue/7641/theme.css"))
+      assert(kind("Bad_Name") == StyleVariables.ThemeKind.WithCssFile("/forms/issue/7641/bad.css"))
+      assert(kind("acme")     == StyleVariables.ThemeKind.WithBase("root"))
+      assert(kind("typo")     == StyleVariables.ThemeKind.WithBase("2206"))
+      assert(kind("file-and-base")   == StyleVariables.ThemeKind.WithCssFile("/forms/issue/7641/theme.css"))
+      assert(kind("file-and-values") == StyleVariables.ThemeKind.WithCssFile("/forms/issue/7641/theme.css"))
+      assert(kind("other")           == StyleVariables.ThemeKind.Ignored("it has values, such as `oxf.fr.style.themes.other.default.link-color`, but no `oxf.fr.style.themes.other.base` property"))
+      assert(kind("missing")         == StyleVariables.ThemeKind.Ignored("it has no `oxf.fr.style.themes.missing.css-uri` and no `oxf.fr.style.themes.missing.base` property"))
+      assert(kind("blank")           == StyleVariables.ThemeKind.Ignored("it has no `oxf.fr.style.themes.blank.css-uri` and no `oxf.fr.style.themes.blank.base` property"))
+      assert(kind("Bad_Base")        == StyleVariables.ThemeKind.Ignored("its name isn't valid for a theme with a base (lowercase letters and digits, separated by hyphens)"))
+      assert(kind(" ")               == StyleVariables.ThemeKind.Ignored("its name is blank"))
+      assert(kind("with.dot")        == StyleVariables.ThemeKind.Ignored("its name has a `.` or a `*`"))
+      assert(kind("*")               == StyleVariables.ThemeKind.Ignored("its name has a `.` or a `*`"))
     }
 
-    it("must use the wildcard properties for the pages without an app and form") {
-      assert(
-        StyleVariables.fromProperties("*", "*", None, variant = None) ==
-          List("accent-color" -> "#111111", "base-font-family" -> "'Source Sans 3', sans-serif", "base-font-size" -> "15px")
-      )
+    it("must give no value and no CSS file to a theme to ignore, and keep the values of the themes which start from it, without a CSS file") {
+      for (name <- List("other", "Bad_Base")) {
+        val theme = StyleVariables.resolveTheme(name, None)
+        assert(theme.names.isEmpty && theme.isEmpty && theme.cssUri.isEmpty, name)
+        assert(theme.ignoredTheme.map(_._1).contains(name), name)
+      }
+      val theme = StyleVariables.resolveTheme("typo", None)
+      assert(theme.names == List("typo"))
+      assert(theme.cssUri.isEmpty)
+      assert(theme.ignoredTheme.map(_._1).contains("2206"))
     }
 
-    it("must resolve the dark values separately from the light values") {
-      assert(StyleVariables.fromProperties("issue", "7641", None, variant = "dark".some) == List("accent-color" -> "#cccccc"))
-      assert(StyleVariables.fromProperties("issue", "7640", None, variant = "dark".some) == List("accent-color" -> "#aaaaaa", "base-color" -> "#dddddd"))
-      assert(StyleVariables.fromProperties("*",     "*",    None, variant = "dark".some) == List("accent-color" -> "#aaaaaa"))
+    it("must keep the CSS file of a theme which also has a base, and ignore this base") {
+      val theme = StyleVariables.resolveTheme("file-and-base", None)
+      assert(theme.names             == List("file-and-base"))
+      assert(theme.cssUri            == "/forms/issue/7641/theme.css".some)
+      assert(theme.isEmpty && theme.ignoredTheme.isEmpty)
+      assert(theme.ignoredProperties == List("oxf.fr.style.themes.file-and-base.base" -> StyleVariables.IgnoredProperty.ThemeHasCssFile))
+
+      assert(StyleVariables.cssFileWarnings("file-and-base", theme).isEmpty)
+      assert(StyleVariables.ignoredPropertyWarnings(theme) == List(
+        "Ignoring property `oxf.fr.style.themes.file-and-base.base`, as a theme with a `css-uri` property has no base and no values: give the values to a theme which has this theme as its `base`"
+      ))
     }
 
-    it("must resolve the print values separately from the light and dark values") {
-      assert(StyleVariables.fromProperties("issue", "7641", None, variant = "print".some) == List("accent-color" -> "#bbbbbb"))
-      assert(StyleVariables.fromProperties("issue", "7640", None, variant = "print".some) == List("accent-color" -> "#bbbbbb", "base-font-size" -> "14px"))
-      assert(StyleVariables.fromProperties("*",     "*",    None, variant = "print".some) == List("base-font-size" -> "14px"))
+    it("must keep the CSS file of a theme which also has values, and ignore these values") {
+      val ignored = List("oxf.fr.style.themes.file-and-values.dark.accent-color" -> StyleVariables.IgnoredProperty.ThemeHasCssFile)
+
+      val own = StyleVariables.resolveTheme("file-and-values", None)
+      assert(own.names             == List("file-and-values"))
+      assert(own.cssUri            == "/forms/issue/7641/theme.css".some)
+      assert(own.isEmpty && own.ignoredTheme.isEmpty)
+      assert(own.ignoredProperties == ignored)
+
+      val derived = StyleVariables.resolveTheme("from-ignored", None)
+      assert(derived.names             == List("from-ignored", "file-and-values"))
+      assert(derived.cssUri            == "/forms/issue/7641/theme.css".some)
+      assert(derived.light             == List("accent-color" -> "#777777"))
+      assert(derived.dark.isEmpty)
+      assert(derived.ignoredProperties == ignored)
+
+      assert(StyleVariables.cssFileWarnings("from-ignored", derived).isEmpty)
+      assert(StyleVariables.ignoredPropertyWarnings(derived) == List(
+        "Ignoring property `oxf.fr.style.themes.file-and-values.dark.accent-color`, as a theme with a `css-uri` property has no base and no values: give the values to a theme which has this theme as its `base`"
+      ))
     }
 
-    it("must give the name of the property used for a variable as written, with its wildcards") {
-      assert(StyleVariables.declaredPropertyName("accent-color", "issue", "7641", None, variant = None)         == "oxf.fr.style.variable.accent-color.issue.7641")
-      assert(StyleVariables.declaredPropertyName("accent-color", "issue", "7640", None, variant = None)         == "oxf.fr.style.variable.accent-color.issue.*")
-      assert(StyleVariables.declaredPropertyName("accent-color", "other", "form", None, variant = None)         == "oxf.fr.style.variable.accent-color.*.*")
-      assert(StyleVariables.declaredPropertyName("accent-color", "issue", "7641", None, variant = "print".some) == "oxf.fr.style.variable.accent-color.print.issue.*")
+    it("must use the CSS file of the fallback theme for a theme to ignore, whatever the other properties of the fallback theme") {
+      implicit val propertySet: PropertySet =
+        PropertySet.forTests(
+          List(
+            stringProperty(StyleVariables.cssUriPropertyName("2025"), "/apps/fr/themes/2025/theme.css"),
+            baseProperty("2025", "2026"),
+            stringProperty(StyleVariables.cssUriPropertyName("2026"), "/apps/fr/themes/2026/theme.css"),
+            variableProperty("2026", "accent-color", "#222222"),
+            baseProperty("acme", "2025"),
+            variableProperty("acme", "link-color", "#333333")
+          )
+        )
+      // A value given to the default theme doesn't change its CSS file
+      assert(StyleVariables.themeCssUri("2026", None) == "/apps/fr/themes/2026/theme.css".some)
+      assert(StyleVariables.resolveTheme("2026", None).isEmpty)
+      // Nor does a base given to the fallback theme
+      val acme = StyleVariables.resolveTheme("acme", None)
+      assert(acme.names == List("acme", "2025") && acme.light == List("link-color" -> "#333333"))
+      assert(acme.ignoredProperties == List("oxf.fr.style.themes.2025.base" -> StyleVariables.IgnoredProperty.ThemeHasCssFile))
+      assert(StyleVariables.themeCssUri("acme",    None) == "/apps/fr/themes/2025/theme.css".some)
+      assert(StyleVariables.themeCssUri("missing", None) == "/apps/fr/themes/2025/theme.css".some)
+    }
+
+    it("must stop at the maximum depth") {
+      implicit val propertySet: PropertySet =
+        PropertySet.forTests(
+          stringProperty(StyleVariables.cssUriPropertyName("d12"), "/forms/issue/7641/theme.css") ::
+          (1 to 11).toList.map(i => baseProperty(s"d$i", s"d${i + 1}"))
+        )
+      val theme = StyleVariables.resolveTheme("d1", None)
+      assert(theme.names          == (1 to StyleVariables.MaxThemeDepth).toList.map(i => s"d$i"))
+      assert(theme.unresolvedBase == "d11".some)
+      assert(theme.cssUri.isEmpty)
+      assert(StyleVariables.resolveTheme("d3", None).cssUri == "/forms/issue/7641/theme.css".some)
+    }
+
+    it("must read the base and the values of a theme for the profile, and ignore a value which only exists for other profiles") {
+      implicit val propertySet: PropertySet =
+        PropertySet.forTests(
+          List(
+            stringProperty(StyleVariables.cssUriPropertyName("2026"), "/apps/fr/themes/2026/theme.css"),
+            baseProperty("acme", "2026"),
+            variableProperty("acme",       "accent-color", "#111111"),
+            baseProperty("acme-sales", "acme"),
+            variableProperty("acme-sales", "accent-color", "").copy(profiles = List("mobile")),
+            variableProperty("acme-sales", "link-color",   "#222222").copy(profiles = List("mobile")),
+            baseProperty("tablet", "acme").copy(profiles = List("tablet")),
+            stringProperty(StyleVariables.cssUriPropertyName("desktop"), "/apps/fr/themes/2026/theme.css"),
+            variableProperty("desktop", "accent-color", "#333333").copy(profiles = List("mobile"))
+          )
+        )
+      assert(StyleVariables.resolveTheme("acme-sales", None).light            == List("accent-color" -> "#111111"))
+      assert(StyleVariables.resolveTheme("acme-sales", "mobile".some).light   == List("link-color" -> "#222222"))
+      assert(StyleVariables.resolveTheme("tablet",     None).names.isEmpty)
+      assert(StyleVariables.resolveTheme("tablet",     "tablet".some).names   == List("tablet", "acme", "2026"))
+      // A value which only exists for another profile is not a property of the theme
+      assert(StyleVariables.resolveTheme("desktop", None).ignoredProperties.isEmpty)
+      assert(StyleVariables.resolveTheme("desktop", "mobile".some).ignoredProperties.map(_._1) == List("oxf.fr.style.themes.desktop.default.accent-color"))
+    }
+
+    it("must read the properties of a theme whatever their type, as a CSS file of type `xs:anyURI`") {
+      implicit val propertySet: PropertySet =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, StyleVariables.cssUriPropertyName("2026"), XMLConstants.XS_ANYURI_QNAME, "/apps/fr/themes/2026/theme.css"),
+            baseProperty("acme", "2026"),
+            PropertyParams(Map.empty, StyleVariables.variablePropertyName("acme", "base-font-size", None), XMLConstants.XS_INTEGER_QNAME, "15")
+          )
+        )
+      assert(StyleVariables.themeKind("2026", None) == StyleVariables.ThemeKind.WithCssFile("/apps/fr/themes/2026/theme.css"))
+      assert(StyleVariables.resolveTheme("acme", None).light == List("base-font-size" -> "15"))
+    }
+
+    it("must say why a theme has no CSS file, and name the theme which is ignored or the base which isn't a valid theme name") {
+      def warnings(theme: String) = StyleVariables.cssFileWarnings(theme, StyleVariables.resolveTheme(theme, None))
+      val rule = "(a theme has either a `css-uri` property, or a `base` property and values)"
+      assert(warnings("acme-sales").isEmpty)
+      assert(warnings("Bad_Name").isEmpty)
+      assert(warnings("missing") == List(
+        s"Ignoring theme 'missing', as it has no `oxf.fr.style.themes.missing.css-uri` and no `oxf.fr.style.themes.missing.base` property $rule; using the CSS file of theme '2025' instead"
+      ))
+      assert(warnings("other") == List(
+        s"Ignoring theme 'other', as it has values, such as `oxf.fr.style.themes.other.default.link-color`, but no `oxf.fr.style.themes.other.base` property $rule; using the CSS file of theme '2025' instead"
+      ))
+      assert(warnings("file-and-base").isEmpty)
+      assert(warnings("typo") == List(
+        s"Theme 'typo' starts from theme '2206', which is ignored, as it has no `oxf.fr.style.themes.2206.css-uri` and no `oxf.fr.style.themes.2206.base` property $rule; using the CSS file of theme '2025' instead"
+      ))
+      assert(warnings("from-ignored").isEmpty)
+      assert(warnings("bad-base") == List(
+        "Theme 'bad-base': ignoring base 'Bad.Base' of theme 'bad-base', as it isn't a valid theme name (lowercase letters and digits, separated by hyphens); using the CSS file of theme '2025' instead"
+      ))
+      assert(warnings("loop-a") == List(
+        "Theme 'loop-a' has no CSS file: its bases loop or are more than 10 themes deep; using the CSS file of theme '2025' instead"
+      ))
+      assert(StyleVariables.themeCssUri("acme-sales", None) == "/forms/issue/7641/theme.css".some)
+    }
+
+    it("must say once why each property of a theme is ignored, and nothing more for a base which loops") {
+      def warnings(theme: String) = StyleVariables.ignoredPropertyWarnings(StyleVariables.resolveTheme(theme, None))
+      val notAThemeProperty =
+        "the properties of a theme are `css-uri`, `base`, and `default`, `dark` or `print` followed by the name of a variable (lowercase letters and digits, separated by hyphens)"
+      val ofAcme =
+        Set(
+          s"Ignoring property `oxf.fr.style.themes.acme.default.Bad_Name`, as $notAThemeProperty",
+          s"Ignoring property `oxf.fr.style.themes.acme.contrast.accent-color`, as $notAThemeProperty",
+          s"Ignoring property `oxf.fr.style.themes.acme.default.link-color.*.*`, as $notAThemeProperty"
+        )
+      assert(warnings("acme").size == 3 && warnings("acme").toSet == ofAcme)
+      assert(warnings("acme-sales").size == 4)
+      assert(warnings("acme-sales").toSet == ofAcme + "Ignoring property `oxf.fr.style.themes.acme-sales.default.base-color`, as its value is not an allowed CSS value")
+      assert(warnings("root").isEmpty)
+      assert(warnings("loop-a").isEmpty)
+      assert(StyleVariables.cssFileWarnings("loop-a", StyleVariables.resolveTheme("loop-a", None)).size == 1)
+    }
+
+    it("must give a theme its own values and its CSS file from its base") {
+      val theme = StyleVariables.resolveTheme("acme", None)
+      assert(theme.names  == List("acme", "root"))
+      assert(theme.cssUri == "/forms/issue/7641/theme.css".some)
+      assert(theme.light  == List("accent-color" -> "#111111", "base-font-family" -> "'Source Sans 3', sans-serif", "base-font-size" -> "15px"))
+      assert(theme.dark   == List("accent-color" -> "#aaaaaa"))
+      assert(theme.print  == List("base-font-size" -> "14px"))
+      assert(theme.ignoredTheme.isEmpty && theme.unresolvedBase.isEmpty)
+      // A value with a name which isn't the name of a variable, for another variant, or with more after its name
+      assert(theme.ignoredProperties.map(_._2).distinct == List(StyleVariables.IgnoredProperty.NotAThemeProperty))
+      assert(theme.ignoredProperties.map(_._1).toSet == Set(
+        "oxf.fr.style.themes.acme.default.Bad_Name",
+        "oxf.fr.style.themes.acme.contrast.accent-color",
+        "oxf.fr.style.themes.acme.default.link-color.*.*"
+      ))
+    }
+
+    it("must add the values of a theme to those of its bases, remove a value with a blank one, and ignore an invalid value") {
+      val theme = StyleVariables.resolveTheme("acme-sales", None)
+      assert(theme.names   == List("acme-sales", "acme", "root"))
+      assert(theme.cssUri  == "/forms/issue/7641/theme.css".some)
+      assert(theme.light   == List("accent-color" -> "#333333", "base-font-family" -> "'Source Sans 3', sans-serif", "link-color" -> "#444444"))
+      assert(theme.dark    == List("accent-color" -> "#cccccc", "base-color" -> "#dddddd"))
+      assert(theme.print   == List("accent-color" -> "#bbbbbb", "base-font-size" -> "14px"))
+      assert(theme.ignoredProperties.contains("oxf.fr.style.themes.acme-sales.default.base-color" -> StyleVariables.IgnoredProperty.InvalidValue))
+    }
+
+    it("must stop at a base which loops") {
+      val theme = StyleVariables.resolveTheme("loop-a", None)
+      assert(theme.names          == List("loop-a", "loop-b"))
+      assert(theme.unresolvedBase == "loop-a".some)
+      assert(theme.light          == List("accent-color" -> "#a0a0a0", "link-color" -> "#b1b1b1"))
+      assert(theme.cssUri.isEmpty)
+    }
+
+    it("must give no value and no CSS file to a theme without properties, or with an invalid base, and only its CSS file to a theme with an invalid name") {
+      assert(StyleVariables.resolveTheme("missing", None).names.isEmpty)
+      assert(StyleVariables.resolveTheme("missing", None).isEmpty && StyleVariables.resolveTheme("missing", None).cssUri.isEmpty)
+      assert(StyleVariables.resolveTheme("bad-base", None).names == List("bad-base"))
+      assert(StyleVariables.resolveTheme("Bad_Name", None).names  == List("Bad_Name"))
+      assert(StyleVariables.resolveTheme("Bad_Name", None).cssUri == "/forms/issue/7641/bad.css".some)
+      assert(StyleVariables.resolveTheme("Bad_Name", None).isEmpty)
+      assert(StyleVariables.resolveTheme("", None).names.isEmpty)
+    }
+
+    it("must check the names of the themes") {
+      for (name <- List("2026", "acme", "acme-sales", "a1-b2"))
+        assert(StyleVariables.isValidThemeName(name), name)
+      for (name <- List("", "*", "Acme", "acme_sales", "acme.sales", "-acme", "acme-", "acme--sales"))
+        assert(! StyleVariables.isValidThemeName(name), name)
     }
 
     it("must find the variables which the theme doesn't declare") {
@@ -331,7 +549,10 @@ class StyleVariablesTest
     it("must read the variables of a theme from its CSS resource, and nothing if the CSS can't be read") {
       assert(
         StyleVariables.themeVariablesForPath("/forms/issue/7641/theme.css") ==
-          StyleVariables.ThemeVariables(all = Set("accent-color", "base-font-size"), hasLightLayer = false).some
+          StyleVariables.ThemeVariables(
+            all           = Set("accent-color", "base-font-size"),
+            hasLightLayer = false
+          ).some
       )
       assert(StyleVariables.themeVariablesForPath("/forms/issue/7641/theme.css") == StyleVariables.themeVariablesForPath(" /forms/issue/7641/theme.css "))
       assert(StyleVariables.themeVariablesForPath("/forms/issue/7641/missing.css").isEmpty)
@@ -431,22 +652,27 @@ class StyleVariablesTest
       assert(styleVariablesStylesheets("8055", "new").isEmpty)
     }
 
-    it("must produce a stylesheet with the variables of the form, without the invalid values") {
+    it("must produce a stylesheet with the variables of the theme of the form and of its bases, without the invalid values") {
       assert(
         styleVariablesStylesheets(
           "7641",
           "new",
-          variableProperty("accent-color",   "*.*",        "#111111"),
-          variableProperty("accent-color",   "issue.7641", "#333333"),
-          variableProperty("base-font-size", "issue.*",    "15px"),
-          variableProperty("link-color",     "issue.7640", "#444444"),
-          variableProperty("base-color",     "*.*",        "black; } .orbeon { display: none"),
-          variableProperty("accent-color",   "*.*",        "#aaaaaa",                    variant = "dark".some),
-          variableProperty("base-font-size", "*.*",        "16px",                       variant = "dark".some),
-          variableProperty("base-font-size", "issue.7641", "",                           variant = "dark".some),
-          variableProperty("base-color",     "issue.7641", "white; } .orbeon { color: red", variant = "dark".some),
-          variableProperty("base-font-size", "*.*",        "12px",                       variant = "print".some),
-          variableProperty("base-color",     "issue.7641", "red; } .orbeon { color: red",  variant = "print".some)
+          stringProperty("oxf.fr.style.theme.issue.7641", "t7641"),
+          stringProperty("oxf.fr.style.theme.issue.7640", "t7640"),
+          baseProperty("t7641base", "2026"),
+          variableProperty("t7641base", "accent-color",   "#111111"),
+          variableProperty("t7641base", "base-font-size", "15px"),
+          variableProperty("t7641base", "base-color",     "black; } .orbeon { display: none"),
+          variableProperty("t7641base", "accent-color",   "#aaaaaa",                       variant = "dark".some),
+          variableProperty("t7641base", "base-font-size", "16px",                          variant = "dark".some),
+          variableProperty("t7641base", "base-font-size", "12px",                          variant = "print".some),
+          baseProperty("t7641", "t7641base"),
+          variableProperty("t7641",     "accent-color",   "#333333"),
+          variableProperty("t7641",     "base-font-size", "",                              variant = "dark".some),
+          variableProperty("t7641",     "base-color",     "white; } .orbeon { color: red", variant = "dark".some),
+          variableProperty("t7641",     "base-color",     "red; } .orbeon { color: red",   variant = "print".some),
+          baseProperty("t7640", "2026"),
+          variableProperty("t7640",     "link-color",     "#444444")
         ) ==
           List(layeredCss("--orbeon-accent-color: #333333; --orbeon-base-font-size: 15px;".some, darkCss("--orbeon-accent-color: #aaaaaa;"), printCss("--orbeon-base-font-size: 12px;")))
       )
@@ -454,7 +680,13 @@ class StyleVariablesTest
 
     it("must produce a stylesheet with the dark values only in `view` mode") {
       assert(
-        styleVariablesStylesheets("7641", "view", variableProperty("accent-color", "*.*", "#aaaaaa", variant = "dark".some)) ==
+        styleVariablesStylesheets(
+          "7641",
+          "view",
+          stringProperty("oxf.fr.style.theme.issue.7641", "t7641view"),
+          baseProperty("t7641view", "2026"),
+          variableProperty("t7641view", "accent-color", "#aaaaaa", variant = "dark".some)
+        ) ==
           List(layeredCss(None, darkCss("--orbeon-accent-color: #aaaaaa;")))
       )
     }
@@ -464,10 +696,11 @@ class StyleVariablesTest
         styleVariablesStylesheets(
           "8054",
           "new",
-          stringProperty("oxf.fr.style.theme.issue.8054",          "custom7641"),
+          stringProperty("oxf.fr.style.theme.issue.8054",          "custom7641-acme"),
           stringProperty("oxf.fr.style.themes.custom7641.css-uri", "/forms/issue/7641/theme.css"),
-          variableProperty("accent-color",   "issue.8054", "#333333"),
-          variableProperty("base-font-size", "issue.8054", "12px", variant = "print".some)
+          baseProperty("custom7641-acme", "custom7641"),
+          variableProperty("custom7641-acme", "accent-color",   "#333333"),
+          variableProperty("custom7641-acme", "base-font-size", "12px", variant = "print".some)
         ) ==
           List(unlayeredLightCss("--orbeon-accent-color: #333333;") + " " + printCss("--orbeon-base-font-size: 12px;"))
       )
@@ -485,8 +718,10 @@ class StyleVariablesTest
           mode       = "pdf",
           documentId = DocumentId.some,
           attributes = propertiesOverride(
-            variableProperty("label-font-size", "*.*", "30px"),
-            variableProperty("label-font-size", "*.*", "40px", variant = "dark".some)
+            stringProperty("oxf.fr.style.theme.issue.7641", "t7641pdf"),
+            baseProperty("t7641pdf", "2026"),
+            variableProperty("t7641pdf", "label-font-size", "30px"),
+            variableProperty("t7641pdf", "label-font-size", "40px", variant = "dark".some)
           )
         )
 

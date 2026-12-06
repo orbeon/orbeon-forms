@@ -277,13 +277,17 @@
                 '2025'
             )[1]"/>
     <xsl:variable
+        name="theme-style"
+        as="element()?"
+        select="frf:themeStyle($theme, $property-profile-opt)"/>
+    <xsl:variable
         name="theme-css-uri"
         as="xs:string?"
-        select="frf:resolveThemeCssUri($theme, $property-profile-opt)"/>
+        select="$theme-style/@css-uri/string()"/>
     <xsl:variable
         name="style-variables-css"
         as="xs:string?"
-        select="frf:styleVariablesCss($app, $form, $property-profile-opt, $theme-css-uri)"/>
+        select="$theme-style/string()[. != '']"/>
 
     <xsl:variable
         name="assets-baseline-updates"
@@ -832,7 +836,7 @@
                 <xh:link rel="stylesheet" href="{.}" type="text/css" media="all"/>
             </xsl:for-each>
 
-            <!-- Theme variables overridden via `oxf.fr.style.variable.*` -->
+            <!-- Values which the theme gives to the variables of its CSS file via `oxf.fr.style.themes.<theme>.*` -->
             <xsl:if test="exists($style-variables-css)">
                 <xh:style type="text/css"><xsl:value-of select="$style-variables-css"/></xh:style>
             </xsl:if>

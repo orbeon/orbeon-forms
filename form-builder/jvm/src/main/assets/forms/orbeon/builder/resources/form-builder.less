@@ -1504,13 +1504,22 @@ body.orbeon {
 
                         &> .xforms-trigger {
                             flex-grow: 1;
+                            min-inline-size: 0;
                             display: inline-block;
+
+                            button {
+                                display: block;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                            }
                         }
 
                         .fb-action-service-grab {
                             display: inline-block;
+                            width: 14px;
+                            font-size: 14px;
                             opacity: 0.1;
-                            flex-grow: 0;
+                            flex: 0 0 auto;
                             margin: 0;
                         }
 

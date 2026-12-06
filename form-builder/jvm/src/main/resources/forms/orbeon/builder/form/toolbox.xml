@@ -827,6 +827,7 @@
                                 <xf:var name="action-name" value="@name/string()"/>
                                 <xf:trigger>
                                     <xf:label value="$action-name"/>
+                                    <xf:hint value="$action-name"/>
                                     <xxf:show ev:event="DOMActivate" if="$is-pe" dialog="fb-action-dialog">
                                         <xf:property name="action-name" value="$action-name"/>
                                     </xxf:show>
@@ -861,6 +862,7 @@
                                 <xf:var name="submission-name" value="substring-before(@id, '-submission')"/>
                                 <xf:trigger>
                                     <xf:label value="$submission-name"/>
+                                    <xf:hint value="$submission-name"/>
 
                                     <xf:dispatch ev:event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
                                         <xf:property name="submission-name" value="$submission-name"/>
@@ -898,6 +900,7 @@
                                 <xf:var name="submission-name" value="substring-before(@id, '-submission')"/>
                                 <xf:trigger>
                                     <xf:label value="$submission-name"/>
+                                    <xf:hint value="$submission-name"/>
                                     <xxf:show ev:event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog">
                                         <xf:property name="submission-name" value="$submission-name"/>
                                     </xxf:show>

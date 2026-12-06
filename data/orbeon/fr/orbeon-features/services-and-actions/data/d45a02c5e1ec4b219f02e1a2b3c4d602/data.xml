@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <shared-dataset>
+        <network-program-name>Northeast Cold-Chain Corridor</network-program-name>
+        <partner-country itemset-empty="false" label="United States">United States</partner-country>
+        <catalog-state-count>51</catalog-state-count>
+        <hq-state>NY</hq-state>
+        <backup-states>DE MA PA</backup-states>
+    </shared-dataset>
+    <cascading-lookups>
+        <lookup-state>NY</lookup-state>
+        <lookup-city itemset-empty="false">New York</lookup-city>
+        <lookup-zip itemset-empty="false">10001</lookup-zip>
+    </cascading-lookups>
+    <action-population>
+        <action-state>DE</action-state>
+        <loaded-cities-count>6</loaded-cities-count>
+        <regional-cities>
+            <city-entry-name>Bear</city-entry-name>
+            <city-entry-state>DE</city-entry-state>
+            <hub-tier>spoke</hub-tier>
+        </regional-cities>
+        <regional-cities>
+            <city-entry-name>Claymont</city-entry-name>
+            <city-entry-state>DE</city-entry-state>
+            <hub-tier>spoke</hub-tier>
+        </regional-cities>
+        <regional-cities>
+            <city-entry-name>Delaware City</city-entry-name>
+            <city-entry-state>DE</city-entry-state>
+            <hub-tier>depot</hub-tier>
+        </regional-cities>
+        <regional-cities>
+            <city-entry-name>Dover</city-entry-name>
+            <city-entry-state>DE</city-entry-state>
+            <hub-tier>primary</hub-tier>
+        </regional-cities>
+        <regional-cities>
+            <city-entry-name>Georgetown</city-entry-name>
+            <city-entry-state>DE</city-entry-state>
+            <hub-tier>spoke</hub-tier>
+        </regional-cities>
+        <regional-cities>
+            <city-entry-name>Hockessin</city-entry-name>
+            <city-entry-state>DE</city-entry-state>
+            <hub-tier>depot</hub-tier>
+        </regional-cities>
+    </action-population>
+</form>

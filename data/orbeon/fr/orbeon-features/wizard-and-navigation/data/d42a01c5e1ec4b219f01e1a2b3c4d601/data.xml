@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <exhibitor-profile>
+        <company-name>Helvetia Cloud Systems AG</company-name>
+        <lead-contact-email>expo-team@helvetiacloud.ch</lead-contact-email>
+        <pavilion-hall>hall-b</pavilion-hall>
+        <booth-package>island</booth-package>
+        <needs-rigging>true</needs-rigging>
+        <speaking-slot>true</speaking-slot>
+    </exhibitor-profile>
+    <booth-logistics>
+        <floor-layout>
+            <stand-orientation>peninsula</stand-orientation>
+            <demo-pods>4</demo-pods>
+            <meeting-rooms>1</meeting-rooms>
+            <accessibility-notes>Step-free 120 cm perimeter ramp and height-adjustable demo counter on the south aisle.</accessibility-notes>
+        </floor-layout>
+        <power-networking>
+            <power-drop>16kw-3phase</power-drop>
+            <dedicated-fiber>10gbps</dedicated-fiber>
+            <move-in-window>2026-11-08</move-in-window>
+            <session-talk-title>Zero-Downtime Multi-Region Form Architectures</session-talk-title>
+        </power-networking>
+    </booth-logistics>
+    <rigging-review>
+        <truss-load-kg>280</truss-load-kg>
+        <suspension-points>4</suspension-points>
+        <rigging-engineer>Marc-Antoine Rochat, PE</rigging-engineer>
+    </rigging-review>
+    <review-pass>
+        <onsite-coordinator>Claire Beaumont</onsite-coordinator>
+        <badge-count>10</badge-count>
+    </review-pass>
+</form>

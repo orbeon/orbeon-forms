@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <pricing-defaults>
+        <customer-name>Nordic Clearing Bank ASA</customer-name>
+        <plan-edition>enterprise</plan-edition>
+        <seat-count>60</seat-count>
+        <suggested-discount>0.2</suggested-discount>
+        <unit-seat-price>840</unit-seat-price>
+        <annual-base-fee>40320</annual-base-fee>
+    </pricing-defaults>
+    <commercial-terms>
+        <billing-cycle>multi-year</billing-cycle>
+        <contract-years>5</contract-years>
+        <lock-quote>true</lock-quote>
+        <tax-exempt>false</tax-exempt>
+        <tax-exemption-cert/>
+    </commercial-terms>
+    <addon-rollups>
+        <addons>
+            <addon-name>Dedicated Sovereign HSM Key Custody</addon-name>
+            <addon-qty>1</addon-qty>
+            <addon-price>6000</addon-price>
+            <addon-total>6000</addon-total>
+        </addons>
+        <addons-subtotal>6000</addons-subtotal>
+        <grand-total-arr>46320</grand-total-arr>
+        <total-contract-value>231600</total-contract-value>
+    </addon-rollups>
+    <dynamic-templates>
+        <executive-signoff-note>Approved for Q4 provisioning under MSA-2026-884</executive-signoff-note>
+    </dynamic-templates>
+</form>

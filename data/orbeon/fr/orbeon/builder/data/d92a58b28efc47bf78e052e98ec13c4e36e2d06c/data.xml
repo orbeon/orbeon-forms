@@ -1,0 +1,714 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: Initial vs. Calculated Values, Visibility &amp; Live Rollups</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <pricing-defaults>
+                        <grid-1>
+                            <pricing-explanation/>
+                            <customer-name>Alpine BioLabs SA</customer-name>
+                            <plan-edition>growth</plan-edition>
+                            <seat-count>25</seat-count>
+                            <suggested-discount>0.15</suggested-discount>
+                            <unit-seat-price>480</unit-seat-price>
+                            <annual-base-fee>10200</annual-base-fee>
+                        </grid-1>
+                    </pricing-defaults>
+                    <commercial-terms>
+                        <grid-2>
+                            <terms-explanation/>
+                            <billing-cycle>multi-year</billing-cycle>
+                            <contract-years>3</contract-years>
+                            <lock-quote>false</lock-quote>
+                            <tax-exempt>false</tax-exempt>
+                            <tax-exemption-cert/>
+                        </grid-2>
+                    </commercial-terms>
+                    <addon-rollups>
+                        <grid-3>
+                            <addons-explanation/>
+                        </grid-3>
+                        <addons>
+                            <addons-iteration>
+                                <addon-name>Dedicated FINMA / HIPAA Audit Vault</addon-name>
+                                <addon-qty>1</addon-qty>
+                                <addon-price>2400</addon-price>
+                                <addon-total>2400</addon-total>
+                            </addons-iteration>
+                            <addons-iteration>
+                                <addon-name>24/7 Premier SRE Support Pack</addon-name>
+                                <addon-qty>2</addon-qty>
+                                <addon-price>1500</addon-price>
+                                <addon-total>3000</addon-total>
+                            </addons-iteration>
+                        </addons>
+                        <grid-4>
+                            <addons-subtotal>5400</addons-subtotal>
+                            <grand-total-arr>15600</grand-total-arr>
+                            <total-contract-value>46800</total-contract-value>
+                        </grid-4>
+                    </addon-rollups>
+                    <dynamic-templates>
+                        <grid-5>
+                            <templates-explanation/>
+                            <quote-digest-card/>
+                            <executive-signoff-note>Approved for Q4 provisioning under MSA-2026-884</executive-signoff-note>
+                        </grid-5>
+                    </dynamic-templates>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="pricing-defaults-bind" name="pricing-defaults" ref="pricing-defaults">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="pricing-explanation-bind" name="pricing-explanation" ref="pricing-explanation" fr:persist="false()"/>
+                        <xf:bind id="customer-name-bind" name="customer-name" ref="customer-name" xxf:whitespace="trim" required="true()" readonly="string($lock-quote) = 'true'"/>
+                        <xf:bind id="plan-edition-bind" name="plan-edition" ref="plan-edition" required="true()" readonly="string($lock-quote) = 'true'"/>
+                        <xf:bind id="seat-count-bind" name="seat-count" ref="seat-count" type="xs:integer" required="true()" readonly="string($lock-quote) = 'true'">
+                            <xf:constraint id="validation-1-validation" value="not(. castable as xs:integer) or (xs:integer(.) ge 1 and xs:integer(.) le 5000)"/>
+                        </xf:bind>
+                        <xf:bind id="suggested-discount-bind" name="suggested-discount" ref="suggested-discount" type="xf:decimal" readonly="string($lock-quote) = 'true'" xxf:default="if ($seat-count castable as xs:integer and xs:integer($seat-count) ge 20) then 0.15 else 0">
+                            <xf:constraint id="validation-2-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) ge 0 and xs:decimal(.) le 0.5)"/>
+                        </xf:bind>
+                        <xf:bind id="unit-seat-price-bind" name="unit-seat-price" ref="unit-seat-price" type="xf:decimal" calculate="if ($plan-edition = 'enterprise') then 840 else if ($plan-edition = 'growth') then 480 else 240"/>
+                        <xf:bind id="annual-base-fee-bind" name="annual-base-fee" ref="annual-base-fee" type="xf:decimal" calculate="if ($seat-count castable as xs:integer and $unit-seat-price castable as xs:decimal) then round-half-to-even(xs:integer($seat-count) * xs:decimal($unit-seat-price) * (1 - (if ($suggested-discount castable as xs:decimal) then xs:decimal($suggested-discount) else 0)), 2) else 0"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="commercial-terms-bind" name="commercial-terms" ref="commercial-terms">
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                        <xf:bind id="terms-explanation-bind" name="terms-explanation" ref="terms-explanation" fr:persist="false()"/>
+                        <xf:bind id="billing-cycle-bind" name="billing-cycle" ref="billing-cycle" required="true()" readonly="string($lock-quote) = 'true'"/>
+                        <xf:bind id="contract-years-bind" name="contract-years" ref="contract-years" type="xs:integer" required="$billing-cycle = 'multi-year'" relevant="$billing-cycle = 'multi-year'" readonly="string($lock-quote) = 'true'"/>
+                        <xf:bind id="lock-quote-bind" name="lock-quote" ref="lock-quote" type="xf:boolean"/>
+                        <xf:bind id="tax-exempt-bind" name="tax-exempt" ref="tax-exempt" type="xf:boolean" readonly="string($lock-quote) = 'true'"/>
+                        <xf:bind id="tax-exemption-cert-bind" name="tax-exemption-cert" ref="tax-exemption-cert" xxf:whitespace="trim" required="string($tax-exempt) = 'true'" relevant="string($tax-exempt) = 'true'" readonly="string($lock-quote) = 'true'"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="addon-rollups-bind" name="addon-rollups" ref="addon-rollups">
+                    <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                        <xf:bind id="addons-explanation-bind" name="addons-explanation" ref="addons-explanation" fr:persist="false()"/>
+                    </xf:bind>
+                    <xf:bind id="addons-bind" name="addons" ref="addons" readonly="string($lock-quote) = 'true'">
+                        <xf:bind id="addons-iteration-bind" name="addons-iteration" ref="addons-iteration">
+                            <xf:bind id="addon-name-bind" name="addon-name" ref="addon-name" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="addon-qty-bind" name="addon-qty" ref="addon-qty" type="xs:integer" required="true()" xxf:default="'1'">
+                                <xf:constraint id="validation-3-validation" value="not(. castable as xs:integer) or xs:integer(.) ge 1"/>
+                            </xf:bind>
+                            <xf:bind id="addon-price-bind" name="addon-price" ref="addon-price" type="xf:decimal" required="true()" xxf:default="'0'"/>
+                            <xf:bind id="addon-total-bind" name="addon-total" ref="addon-total" type="xf:decimal" calculate="if ($addon-qty castable as xs:integer and $addon-price castable as xs:decimal) then round-half-to-even(xs:integer($addon-qty) * xs:decimal($addon-price), 2) else 0"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="grid-4-bind" name="grid-4" ref="grid-4">
+                        <xf:bind id="addons-subtotal-bind" name="addons-subtotal" ref="addons-subtotal" type="xf:decimal" calculate="round-half-to-even(sum($addon-total[string(.) castable as xs:decimal]/xs:decimal(.)), 2)"/>
+                        <xf:bind id="grand-total-arr-bind" name="grand-total-arr" ref="grand-total-arr" type="xf:decimal" calculate="round-half-to-even((if ($annual-base-fee castable as xs:decimal) then xs:decimal($annual-base-fee) else 0) + (if ($addons-subtotal castable as xs:decimal) then xs:decimal($addons-subtotal) else 0), 2)"/>
+                        <xf:bind id="total-contract-value-bind" name="total-contract-value" ref="total-contract-value" type="xf:decimal" calculate="let $yrs := if ($billing-cycle = 'multi-year' and $contract-years castable as xs:integer) then xs:integer($contract-years) else 1 return round-half-to-even((if ($grand-total-arr castable as xs:decimal) then xs:decimal($grand-total-arr) else 0) * $yrs, 2)"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="dynamic-templates-bind" name="dynamic-templates" ref="dynamic-templates">
+                    <xf:bind id="grid-5-bind" name="grid-5" ref="grid-5">
+                        <xf:bind id="templates-explanation-bind" name="templates-explanation" ref="templates-explanation" fr:persist="false()"/>
+                        <xf:bind id="quote-digest-card-bind" name="quote-digest-card" ref="quote-digest-card" fr:persist="false()"/>
+                        <xf:bind id="executive-signoff-note-bind" name="executive-signoff-note" ref="executive-signoff-note" xxf:whitespace="trim"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>dynamic-logic</form-name>
+                    <title xml:lang="en">Orbeon Demo: Initial vs. Calculated Values, Visibility &amp; Live Rollups</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Enterprise cloud subscription quote — an interactive guide comparing editable &lt;em&gt;Initial Values&lt;/em&gt; (&lt;code&gt;xxf:default&lt;/code&gt;) with live &lt;em&gt;Calculated Values&lt;/em&gt; (&lt;code&gt;calculate&lt;/code&gt;), conditional visibility, dynamic read-only locking, repeated row rollups, and template parameters.&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Valeurs initiales vs calculées, visibilité et agrégations dynamiques</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Devis d'abonnement cloud entreprise — guide interactif comparant les &lt;em&gt;valeurs initiales&lt;/em&gt; modifiables (&lt;code&gt;xxf:default&lt;/code&gt;) et les &lt;em&gt;valeurs calculées&lt;/em&gt; (&lt;code&gt;calculate&lt;/code&gt;), la visibilité conditionnelle, le verrouillage en lecture seule, les sous-totaux dynamiques et les paramètres de modèle.&lt;/p&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="dynamic-logic.webp" mediatype="image/webp" size="12020">/fr/service/persistence/crud/orbeon/builder/data/d92a58b28efc47bf78e052e98ec13c4e36e2d06c/5182b520bfa8019eaf61015bda9d3eeb40749032.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <pricing-defaults>
+                            <label>1. Initial Value (xxf:default) vs. Calculated Value (calculate)</label>
+                        </pricing-defaults>
+                        <pricing-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Choosing between Initial Value and Calculated Value:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Suggested Volume Discount&lt;/strong&gt; uses &lt;em&gt;Initial Value&lt;/em&gt; (&lt;code&gt;xxf:default="if ($seat-count &amp;gt;= 20) then 0.15 else 0"&lt;/code&gt;): it proposes &lt;code&gt;15%&lt;/code&gt; for 20+ seats, yet account executives &lt;strong&gt;can still type a custom negotiated discount&lt;/strong&gt; (try typing &lt;code&gt;22&lt;/code&gt;!).&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Annual Price per Seat&lt;/strong&gt; and &lt;strong&gt;Net Annual Base Fee&lt;/strong&gt; use &lt;em&gt;Calculated Value&lt;/em&gt; (&lt;code&gt;calculate&lt;/code&gt;): they stay read-only and recompute instantly whenever edition, seat count, or discount changes.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </pricing-explanation>
+                        <customer-name>
+                            <label>Customer Organization</label>
+                            <hint>Referenced live in Section 4 labels &amp; summary</hint>
+                        </customer-name>
+                        <plan-edition>
+                            <label>Subscription Edition</label>
+                            <hint>Drives Annual Price per Seat automatically</hint>
+                            <item>
+                                <label>Starter ($240)</label>
+                                <value>starter</value>
+                            </item>
+                            <item>
+                                <label>Growth ($480)</label>
+                                <value>growth</value>
+                            </item>
+                            <item>
+                                <label>Enterprise ($840)</label>
+                                <value>enterprise</value>
+                            </item>
+                        </plan-edition>
+                        <seat-count>
+                            <label>Licensed Seats</label>
+                            <hint>20+ seats suggests 15% discount</hint>
+                            <alert>Licensed seats must be between 1 and 5,000.</alert>
+                        </seat-count>
+                        <suggested-discount>
+                            <label>Suggested Volume Discount</label>
+                            <hint>Initial value — editable override (0–50%)</hint>
+                            <alert>Discount must be between 0% and 50%.</alert>
+                        </suggested-discount>
+                        <unit-seat-price>
+                            <label>Annual Price per Seat</label>
+                            <hint>Calculated from Subscription Edition</hint>
+                        </unit-seat-price>
+                        <annual-base-fee>
+                            <label>Net Annual Base Fee</label>
+                            <hint>Seats × Unit Price × (1 − Discount)</hint>
+                        </annual-base-fee>
+                        <commercial-terms>
+                            <label>2. Conditional Visibility, Read-Only &amp; Required Rules</label>
+                        </commercial-terms>
+                        <terms-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Combining &lt;code&gt;relevant&lt;/code&gt;, &lt;code&gt;required&lt;/code&gt;, and &lt;code&gt;readonly&lt;/code&gt; formulas:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Commitment Term&lt;/strong&gt; is only visible when &lt;strong&gt;Billing Cycle&lt;/strong&gt; is &lt;em&gt;Multi-Year&lt;/em&gt;, and &lt;strong&gt;Tax-Exemption Certificate ID&lt;/strong&gt; only appears (and becomes required) when &lt;strong&gt;Tax-Exempt Entity&lt;/strong&gt; is switched on.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Try flipping &lt;em&gt;Lock Quote Terms&lt;/em&gt; on:&lt;/strong&gt; every pricing input and add-on row across Sections 1–3 freezes into read-only mode for deal-desk review!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </terms-explanation>
+                        <billing-cycle>
+                            <label>Billing Cycle</label>
+                            <hint>Multi-Year reveals Commitment Term</hint>
+                            <item>
+                                <label>Annual</label>
+                                <value>annual</value>
+                            </item>
+                            <item>
+                                <label>Multi-Year</label>
+                                <value>multi-year</value>
+                            </item>
+                        </billing-cycle>
+                        <contract-years>
+                            <label>Commitment Term</label>
+                            <hint>Multiplies Total Contract Value (TCV)</hint>
+                            <item>
+                                <label>2 Years</label>
+                                <value>2</value>
+                            </item>
+                            <item>
+                                <label>3 Years</label>
+                                <value>3</value>
+                            </item>
+                            <item>
+                                <label>5 Years</label>
+                                <value>5</value>
+                            </item>
+                        </contract-years>
+                        <lock-quote>
+                            <label>Lock Quote Terms</label>
+                            <hint>Freezes commercial inputs into read-only mode</hint>
+                        </lock-quote>
+                        <tax-exempt>
+                            <label>Tax-Exempt Entity</label>
+                            <hint>Toggle on to require exemption certificate</hint>
+                        </tax-exempt>
+                        <tax-exemption-cert>
+                            <label>Tax-Exemption Certificate ID</label>
+                            <hint>Required when Tax-Exempt Entity is enabled</hint>
+                        </tax-exemption-cert>
+                        <addon-rollups>
+                            <label>3. Live Repeat Aggregations — Line Totals &amp; Grand Total ARR</label>
+                        </addon-rollups>
+                        <addons-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Row-level calculations feeding form-level rollups:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Inside each repeated row, &lt;strong&gt;Line Total&lt;/strong&gt; computes &lt;code&gt;$addon-qty * $addon-price&lt;/code&gt; relative to the current iteration.&lt;/li&gt;&lt;li&gt;Outside the repeat, &lt;strong&gt;Add-Ons Subtotal&lt;/strong&gt; evaluates &lt;code&gt;sum($addon-total[...])&lt;/code&gt; across all rows and feeds &lt;strong&gt;Grand Total ARR&lt;/strong&gt; and &lt;strong&gt;Total Contract Value (TCV)&lt;/strong&gt; — try adding, editing, or dragging rows!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </addons-explanation>
+                        <addon-name>
+                            <label>Add-On Module</label>
+                            <hint/>
+                        </addon-name>
+                        <addon-qty>
+                            <label>Qty</label>
+                            <hint/>
+                            <alert>Quantity must be at least 1.</alert>
+                        </addon-qty>
+                        <addon-price>
+                            <label>Annual Unit Fee</label>
+                            <hint/>
+                        </addon-price>
+                        <addon-total>
+                            <label>Line Total</label>
+                            <hint/>
+                        </addon-total>
+                        <addons-subtotal>
+                            <label>Add-Ons Subtotal</label>
+                            <hint>Sum of all add-on lines</hint>
+                        </addons-subtotal>
+                        <grand-total-arr>
+                            <label>Grand Total ARR</label>
+                            <hint>Base Fee + Add-Ons Subtotal</hint>
+                        </grand-total-arr>
+                        <total-contract-value>
+                            <label>Total Contract Value (TCV)</label>
+                            <hint>Grand Total ARR × Commitment Years</hint>
+                        </total-contract-value>
+                        <dynamic-templates>
+                            <label>4. Dynamic Labels &amp; Hints with Template Parameters</label>
+                        </dynamic-templates>
+                        <templates-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Parameterized text, labels, and hints (&lt;code&gt;ControlValueParam&lt;/code&gt; &amp;amp; &lt;code&gt;ExpressionParam&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Any label, hint, alert, or explanation can embed &lt;code&gt;&amp;#123;$param&amp;#125;&lt;/code&gt; placeholders backed either by a form control (&lt;code&gt;ControlValueParam&lt;/code&gt;, using its formatted display value!) or by an XPath expression (&lt;code&gt;ExpressionParam&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;Try changing &lt;strong&gt;Customer Organization&lt;/strong&gt; or &lt;strong&gt;Licensed Seats&lt;/strong&gt; in Section 1 and watch both the executive brief and the field label/hint below update live!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </templates-explanation>
+                        <quote-digest-card>
+                            <text>&lt;p&gt;&lt;strong&gt;Live Quote Digest for {$customer}:&lt;/strong&gt; &lt;strong&gt;{$edition}&lt;/strong&gt; edition with &lt;strong&gt;{$addon-count}&lt;/strong&gt; active add-on module(s) — Annual Recurring Revenue: &lt;strong&gt;{$arr}&lt;/strong&gt; over &lt;strong&gt;{$years}&lt;/strong&gt; year(s) (Total Contract Value: &lt;strong&gt;{$tcv}&lt;/strong&gt;).&lt;/p&gt;</text>
+                        </quote-digest-card>
+                        <executive-signoff-note>
+                            <label>Deal-Desk Approval Note for {$customer}</label>
+                            <hint>Covers {$tcv} across {$years} year(s) (ARR: {$arr})</hint>
+                        </executive-signoff-note>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <pricing-defaults>
+                            <label>1. Valeur initiale (xxf:default) vs valeur calculée (calculate)</label>
+                        </pricing-defaults>
+                        <pricing-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Choisir entre valeur initiale et valeur calculée :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Remise volume suggérée&lt;/strong&gt; utilise une &lt;em&gt;valeur initiale&lt;/em&gt; (&lt;code&gt;xxf:default="if ($seat-count &amp;gt;= 20) then 0.15 else 0"&lt;/code&gt;) : elle propose &lt;code&gt;15 %&lt;/code&gt; dès 20 licences, mais l'utilisateur &lt;strong&gt;peut la remplacer par une remise négociée&lt;/strong&gt; (essayez de saisir &lt;code&gt;22&lt;/code&gt; !).&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Tarif annuel par licence&lt;/strong&gt; et &lt;strong&gt;Redevance de base nette&lt;/strong&gt; utilisent une &lt;em&gt;valeur calculée&lt;/em&gt; (&lt;code&gt;calculate&lt;/code&gt;) : ils restent en lecture seule et se recalculent instantanément.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </pricing-explanation>
+                        <customer-name>
+                            <label>Organisation cliente</label>
+                            <hint>Référencée en direct dans les libellés de la section 4</hint>
+                        </customer-name>
+                        <plan-edition>
+                            <label>Édition de l'abonnement</label>
+                            <hint>Détermine automatiquement le tarif annuel par licence</hint>
+                            <item>
+                                <label>Starter (240 $)</label>
+                                <value>starter</value>
+                            </item>
+                            <item>
+                                <label>Growth (480 $)</label>
+                                <value>growth</value>
+                            </item>
+                            <item>
+                                <label>Enterprise (840 $)</label>
+                                <value>enterprise</value>
+                            </item>
+                        </plan-edition>
+                        <seat-count>
+                            <label>Licences souscrites</label>
+                            <hint>20+ licences suggèrent 15 % de remise</hint>
+                            <alert>Le nombre de licences doit être compris entre 1 et 5 000.</alert>
+                        </seat-count>
+                        <suggested-discount>
+                            <label>Remise volume suggérée</label>
+                            <hint>Valeur initiale — modifiable manuellement (0–50 %)</hint>
+                            <alert>La remise doit être comprise entre 0 % et 50 %.</alert>
+                        </suggested-discount>
+                        <unit-seat-price>
+                            <label>Tarif annuel par licence</label>
+                            <hint>Calculé selon l'édition choisie</hint>
+                        </unit-seat-price>
+                        <annual-base-fee>
+                            <label>Redevance de base nette</label>
+                            <hint>Licences × Tarif unitaire × (1 − Remise)</hint>
+                        </annual-base-fee>
+                        <commercial-terms>
+                            <label>2. Visibilité conditionnelle, lecture seule et obligation</label>
+                        </commercial-terms>
+                        <terms-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Combiner les formules &lt;code&gt;relevant&lt;/code&gt;, &lt;code&gt;required&lt;/code&gt; et &lt;code&gt;readonly&lt;/code&gt; :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Durée d'engagement&lt;/strong&gt; n'apparaît que lorsque le &lt;strong&gt;Cycle de facturation&lt;/strong&gt; est &lt;em&gt;Pluriannuel&lt;/em&gt;, et le &lt;strong&gt;Numéro de certificat d'exonération&lt;/strong&gt; devient visible et obligatoire uniquement si &lt;strong&gt;Entité exonérée de TVA&lt;/strong&gt; est activé.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Essayez d'activer &lt;em&gt;Verrouiller les conditions du devis&lt;/em&gt; :&lt;/strong&gt; tous les champs tarifaires et options des sections 1 à 3 passent instantanément en lecture seule !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </terms-explanation>
+                        <billing-cycle>
+                            <label>Cycle de facturation</label>
+                            <hint>Pluriannuel affiche la durée d'engagement</hint>
+                            <item>
+                                <label>Annuel</label>
+                                <value>annual</value>
+                            </item>
+                            <item>
+                                <label>Pluriannuel</label>
+                                <value>multi-year</value>
+                            </item>
+                        </billing-cycle>
+                        <contract-years>
+                            <label>Durée d'engagement</label>
+                            <hint>Multiplie la valeur totale du contrat (TCV)</hint>
+                            <item>
+                                <label>2 ans</label>
+                                <value>2</value>
+                            </item>
+                            <item>
+                                <label>3 ans</label>
+                                <value>3</value>
+                            </item>
+                            <item>
+                                <label>5 ans</label>
+                                <value>5</value>
+                            </item>
+                        </contract-years>
+                        <lock-quote>
+                            <label>Verrouiller les conditions du devis</label>
+                            <hint>Passe les champs commerciaux en lecture seule</hint>
+                        </lock-quote>
+                        <tax-exempt>
+                            <label>Entité exonérée de TVA</label>
+                            <hint>Activez pour saisir un certificat d'exonération</hint>
+                        </tax-exempt>
+                        <tax-exemption-cert>
+                            <label>Numéro de certificat d'exonération</label>
+                            <hint>Obligatoire lorsque l'exonération de TVA est activée</hint>
+                        </tax-exemption-cert>
+                        <addon-rollups>
+                            <label>3. Agrégations sur répétitions — Sous-totaux et total annuel (ARR)</label>
+                        </addon-rollups>
+                        <addons-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Calculs par ligne alimentant les totaux globaux du formulaire :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Dans chaque ligne répétée, &lt;strong&gt;Total ligne&lt;/strong&gt; calcule &lt;code&gt;$addon-qty * $addon-price&lt;/code&gt; dans le contexte de l'itération courante.&lt;/li&gt;&lt;li&gt;Hors de la grille répétée, &lt;strong&gt;Sous-total des options&lt;/strong&gt; agrège &lt;code&gt;sum($addon-total[...])&lt;/code&gt; sur toutes les lignes et met à jour le &lt;strong&gt;Total annuel récurrent (ARR)&lt;/strong&gt; ainsi que la &lt;strong&gt;Valeur totale du contrat (TCV)&lt;/strong&gt; !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </addons-explanation>
+                        <addon-name>
+                            <label>Module complémentaire</label>
+                            <hint/>
+                        </addon-name>
+                        <addon-qty>
+                            <label>Qté</label>
+                            <hint/>
+                            <alert>La quantité doit être d'au moins 1.</alert>
+                        </addon-qty>
+                        <addon-price>
+                            <label>Tarif unitaire annuel</label>
+                            <hint/>
+                        </addon-price>
+                        <addon-total>
+                            <label>Total ligne</label>
+                            <hint/>
+                        </addon-total>
+                        <addons-subtotal>
+                            <label>Sous-total des options</label>
+                            <hint>Somme de toutes les lignes d'options</hint>
+                        </addons-subtotal>
+                        <grand-total-arr>
+                            <label>Total annuel récurrent (ARR)</label>
+                            <hint>Redevance de base + sous-total des options</hint>
+                        </grand-total-arr>
+                        <total-contract-value>
+                            <label>Valeur totale du contrat (TCV)</label>
+                            <hint>Total ARR × années d'engagement</hint>
+                        </total-contract-value>
+                        <dynamic-templates>
+                            <label>4. Libellés et aides dynamiques avec paramètres de modèle</label>
+                        </dynamic-templates>
+                        <templates-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Textes, libellés et aides paramétrés (&lt;code&gt;ControlValueParam&lt;/code&gt; et &lt;code&gt;ExpressionParam&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Tout libellé, texte d'aide, message d'alerte ou bloc explicatif peut insérer des paramètres &lt;code&gt;&amp;#123;$param&amp;#125;&lt;/code&gt; liés soit à un contrôle (&lt;code&gt;ControlValueParam&lt;/code&gt;, avec sa valeur formatée !) soit à une formule XPath (&lt;code&gt;ExpressionParam&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;Essayez de modifier l'&lt;strong&gt;Organisation cliente&lt;/strong&gt; ou le nombre de licences en section 1 : la synthèse et le libellé ci-dessous se mettent à jour instantanément !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </templates-explanation>
+                        <quote-digest-card>
+                            <text>&lt;p&gt;&lt;strong&gt;Synthèse dynamique du devis pour {$customer} :&lt;/strong&gt; édition &lt;strong&gt;{$edition}&lt;/strong&gt; avec &lt;strong&gt;{$addon-count}&lt;/strong&gt; module(s) complémentaire(s) — revenu annuel récurrent : &lt;strong&gt;{$arr}&lt;/strong&gt; sur &lt;strong&gt;{$years}&lt;/strong&gt; an(s) (valeur totale du contrat : &lt;strong&gt;{$tcv}&lt;/strong&gt;).&lt;/p&gt;</text>
+                        </quote-digest-card>
+                        <executive-signoff-note>
+                            <label>Note d'approbation commerciale pour {$customer}</label>
+                            <hint>Couvre {$tcv} sur {$years} an(s) (ARR : {$arr})</hint>
+                        </executive-signoff-note>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="addons-template">
+                <addons-iteration>
+                    <addon-name/>
+                    <addon-qty>1</addon-qty>
+                    <addon-price>0</addon-price>
+                    <addon-total>0</addon-total>
+                </addons-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="pricing-defaults-section" bind="pricing-defaults-bind">
+                    <xf:label ref="$form-resources/pricing-defaults/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="pricing-explanation-control" bind="pricing-explanation-bind">
+                                <fr:text ref="$form-resources/pricing-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:input id="customer-name-control" bind="customer-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/customer-name/label"/>
+                                <xf:hint ref="$form-resources/customer-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="7">
+                            <xf:select1 id="plan-edition-control" bind="plan-edition-bind" appearance="segmented" class="fr-summary">
+                                <xf:label ref="$form-resources/plan-edition/label"/>
+                                <xf:hint ref="$form-resources/plan-edition/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/plan-edition/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="3">
+                            <fr:number-stepper id="seat-count-control" bind="seat-count-bind">
+                                <xf:label ref="$form-resources/seat-count/label"/>
+                                <xf:hint ref="$form-resources/seat-count/hint"/>
+                                <xf:alert ref="$form-resources/seat-count/alert" validation="validation-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number-stepper>
+                        </fr:c>
+                        <fr:c x="4" y="3" w="3">
+                            <fr:percentage id="suggested-discount-control" bind="suggested-discount-bind">
+                                <xf:label ref="$form-resources/suggested-discount/label"/>
+                                <xf:hint ref="$form-resources/suggested-discount/hint"/>
+                                <xf:alert ref="$form-resources/suggested-discount/alert" validation="validation-2-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="3">
+                            <fr:currency id="unit-seat-price-control" bind="unit-seat-price-bind">
+                                <xf:label ref="$form-resources/unit-seat-price/label"/>
+                                <xf:hint ref="$form-resources/unit-seat-price/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="10" y="3" w="3">
+                            <fr:currency id="annual-base-fee-control" bind="annual-base-fee-bind">
+                                <xf:label ref="$form-resources/annual-base-fee/label"/>
+                                <xf:hint ref="$form-resources/annual-base-fee/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="commercial-terms-section" bind="commercial-terms-bind">
+                    <xf:label ref="$form-resources/commercial-terms/label"/>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="terms-explanation-control" bind="terms-explanation-bind">
+                                <fr:text ref="$form-resources/terms-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <xf:select1 id="billing-cycle-control" bind="billing-cycle-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/billing-cycle/label"/>
+                                <xf:hint ref="$form-resources/billing-cycle/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/billing-cycle/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <xf:select1 id="contract-years-control" bind="contract-years-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/contract-years/label"/>
+                                <xf:hint ref="$form-resources/contract-years/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/contract-years/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:switch-input id="lock-quote-control" bind="lock-quote-bind">
+                                <xf:label ref="$form-resources/lock-quote/label"/>
+                                <xf:hint ref="$form-resources/lock-quote/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="4">
+                            <fr:switch-input id="tax-exempt-control" bind="tax-exempt-bind">
+                                <xf:label ref="$form-resources/tax-exempt/label"/>
+                                <xf:hint ref="$form-resources/tax-exempt/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                        <fr:c x="5" y="3" w="8">
+                            <xf:input id="tax-exemption-cert-control" bind="tax-exemption-cert-bind">
+                                <xf:label ref="$form-resources/tax-exemption-cert/label"/>
+                                <xf:hint ref="$form-resources/tax-exemption-cert/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="addon-rollups-section" bind="addon-rollups-bind">
+                    <xf:label ref="$form-resources/addon-rollups/label"/>
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="addons-explanation-control" bind="addons-explanation-bind">
+                                <fr:text ref="$form-resources/addons-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="addons-grid" bind="addons-bind" repeat="content" dnd="true" min="1" max="8" template="instance('addons-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:input id="addon-name-control" bind="addon-name-bind">
+                                <xf:label ref="$form-resources/addon-name/label"/>
+                                <xf:hint ref="$form-resources/addon-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="2">
+                            <fr:number id="addon-qty-control" bind="addon-qty-bind">
+                                <xf:label ref="$form-resources/addon-qty/label"/>
+                                <xf:hint ref="$form-resources/addon-qty/hint"/>
+                                <xf:alert ref="$form-resources/addon-qty/alert" validation="validation-3-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                        <fr:c x="8" y="1" w="2">
+                            <fr:currency id="addon-price-control" bind="addon-price-bind">
+                                <xf:label ref="$form-resources/addon-price/label"/>
+                                <xf:hint ref="$form-resources/addon-price/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:currency id="addon-total-control" bind="addon-total-bind">
+                                <xf:label ref="$form-resources/addon-total/label"/>
+                                <xf:hint ref="$form-resources/addon-total/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="grid-4-grid" bind="grid-4-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:currency id="addons-subtotal-control" bind="addons-subtotal-bind">
+                                <xf:label ref="$form-resources/addons-subtotal/label"/>
+                                <xf:hint ref="$form-resources/addons-subtotal/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <fr:currency id="grand-total-arr-control" bind="grand-total-arr-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/grand-total-arr/label"/>
+                                <xf:hint ref="$form-resources/grand-total-arr/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:currency id="total-contract-value-control" bind="total-contract-value-bind">
+                                <xf:label ref="$form-resources/total-contract-value/label"/>
+                                <xf:hint ref="$form-resources/total-contract-value/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="dynamic-templates-section" bind="dynamic-templates-bind">
+                    <xf:label ref="$form-resources/dynamic-templates/label"/>
+                    <fr:grid id="grid-5-grid" bind="grid-5-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="templates-explanation-control" bind="templates-explanation-bind">
+                                <fr:text ref="$form-resources/templates-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:explanation id="quote-digest-card-control" bind="quote-digest-card-bind">
+                                <fr:text ref="$form-resources/quote-digest-card/text" mediatype="text/html">
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>customer</fr:name>
+                                        <fr:controlName>customer-name</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>edition</fr:name>
+                                        <fr:controlName>plan-edition</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>arr</fr:name>
+                                        <fr:controlName>grand-total-arr</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>tcv</fr:name>
+                                        <fr:controlName>total-contract-value</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ExpressionParam">
+                                        <fr:name>addon-count</fr:name>
+                                        <fr:expr>count($addon-name[normalize-space(.) != ''])</fr:expr>
+                                    </fr:param>
+                                    <fr:param type="ExpressionParam">
+                                        <fr:name>years</fr:name>
+                                        <fr:expr>if ($billing-cycle = 'multi-year' and $contract-years castable as xs:integer) then xs:integer($contract-years) else 1</fr:expr>
+                                    </fr:param>
+                                </fr:text>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <xf:input id="executive-signoff-note-control" bind="executive-signoff-note-bind">
+                                <xf:label ref="$form-resources/executive-signoff-note/label">
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>customer</fr:name>
+                                        <fr:controlName>customer-name</fr:controlName>
+                                    </fr:param>
+                                </xf:label>
+                                <xf:hint ref="$form-resources/executive-signoff-note/hint">
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>arr</fr:name>
+                                        <fr:controlName>grand-total-arr</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>tcv</fr:name>
+                                        <fr:controlName>total-contract-value</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ExpressionParam">
+                                        <fr:name>years</fr:name>
+                                        <fr:expr>if ($billing-cycle = 'multi-year' and $contract-years castable as xs:integer) then xs:integer($contract-years) else 1</fr:expr>
+                                    </fr:param>
+                                </xf:hint>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

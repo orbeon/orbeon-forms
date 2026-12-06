@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <severities>
+        <change-title>SEPA Instant Gateway TLS 1.3 Upgrade</change-title>
+        <release-date>2026-11-10</release-date>
+        <cluster-nodes>24</cluster-nodes>
+    </severities>
+    <named-constraints>
+        <release-tag>rel-2026.11-ga</release-tag>
+        <artifact-digest>sha256:9a3c7e12d4b08f51</artifact-digest>
+    </named-constraints>
+    <checksum-validators>
+        <beneficiary-iban>CH9300762011623852957</beneficiary-iban>
+        <entity-lei>5493001KJTIIGC8Y1R12</entity-lei>
+        <security-isin>US0378331005</security-isin>
+        <ticket-code>5109</ticket-code>
+    </checksum-validators>
+    <blackout-and-conditional>
+        <maintenance-date>2026-11-12</maintenance-date>
+        <risk-level>critical</risk-level>
+        <rollback-plan>Shift ingress VIP back to blue standby cluster within 90 seconds.</rollback-plan>
+    </blackout-and-conditional>
+    <repeat-validations>
+        <traffic-regions>
+            <region-code>eu-central-1</region-code>
+            <traffic-share>0.6</traffic-share>
+        </traffic-regions>
+        <traffic-regions>
+            <region-code>eu-west-1</region-code>
+            <traffic-share>0.4</traffic-share>
+        </traffic-regions>
+        <distinct-region-count>2</distinct-region-count>
+        <total-traffic-share>1</total-traffic-share>
+    </repeat-validations>
+</form>

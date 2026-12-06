@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <pricing-defaults>
+        <customer-name>Alpine BioLabs SA</customer-name>
+        <plan-edition>growth</plan-edition>
+        <seat-count>25</seat-count>
+        <suggested-discount>0.15</suggested-discount>
+        <unit-seat-price>480</unit-seat-price>
+        <annual-base-fee>10200</annual-base-fee>
+    </pricing-defaults>
+    <commercial-terms>
+        <billing-cycle>multi-year</billing-cycle>
+        <contract-years>3</contract-years>
+        <lock-quote>false</lock-quote>
+        <tax-exempt>false</tax-exempt>
+        <tax-exemption-cert/>
+    </commercial-terms>
+    <addon-rollups>
+        <addons>
+            <addon-name>Dedicated FINMA / HIPAA Audit Vault</addon-name>
+            <addon-qty>1</addon-qty>
+            <addon-price>2400</addon-price>
+            <addon-total>2400</addon-total>
+        </addons>
+        <addons>
+            <addon-name>24/7 Premier SRE Support Pack</addon-name>
+            <addon-qty>2</addon-qty>
+            <addon-price>1500</addon-price>
+            <addon-total>3000</addon-total>
+        </addons>
+        <addons-subtotal>5400</addons-subtotal>
+        <grand-total-arr>15600</grand-total-arr>
+        <total-contract-value>46800</total-contract-value>
+    </addon-rollups>
+    <dynamic-templates>
+        <executive-signoff-note>Approved for Q4 provisioning under MSA-2026-884</executive-signoff-note>
+    </dynamic-templates>
+</form>

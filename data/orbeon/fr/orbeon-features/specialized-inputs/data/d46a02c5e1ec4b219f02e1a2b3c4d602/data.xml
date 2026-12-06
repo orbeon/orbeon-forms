@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <quantities-and-metrics>
+        <origin-estate>Konga Washing Station — Yirgacheffe, Ethiopia</origin-estate>
+        <lot-mass unit="lb">132.28</lot-mass>
+        <roast-temp unit="F">396.5</roast-temp>
+        <moisture-level>0.108</moisture-level>
+        <cupping-score>90.50</cupping-score>
+        <agtron-roast-level>68</agtron-roast-level>
+        <fob-price>14.40</fob-price>
+    </quantities-and-metrics>
+    <dates-and-durations>
+        <harvest-period>2026-01</harvest-period>
+        <processing-window>2026-01-18/2026-02-04</processing-window>
+        <roast-duration>PT10M50S</roast-duration>
+        <qc-date>2026-03-12</qc-date>
+    </dates-and-durations>
+    <masks-tags-richtext-codes>
+        <ico-lot-code>ET101940</ico-lot-code>
+        <traceability-url>https://trace.orbeon-coffee.example/lots/ET-10-1940</traceability-url>
+        <flavor-notes>apricot honeysuckle earl+grey Meyer+lemon</flavor-notes>
+        <short-cupping-summary>Washed Pink Bourbon with lifted bergamot aromatics, silky white peach sweetness, and a crisp dark-cacao finish.</short-cupping-summary>
+        <brewing-guide>&lt;p&gt;&lt;strong&gt;Recommended V60 Pour-Over Protocol:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Ratio:&lt;/strong&gt; 18 g medium-fine grind to 300 g filtered water at 93 °C.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Extraction:&lt;/strong&gt; 45 g bloom for 35 s, followed by two concentric pours finishing at 2:55.&lt;/li&gt;&lt;/ul&gt;</brewing-guide>
+    </masks-tags-richtext-codes>
+</form>

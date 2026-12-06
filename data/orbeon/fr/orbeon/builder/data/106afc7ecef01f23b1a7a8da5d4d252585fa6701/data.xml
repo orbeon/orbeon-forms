@@ -1,0 +1,905 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: Repeats in Practice: Grids, Nested Sections &amp; Drag-and-Drop</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <table-repeat>
+                        <grid-1>
+                            <table-repeat-explanation/>
+                            <release-codename>Aurora 2026.2 GA</release-codename>
+                            <target-ga-date>2026-11-18</target-ga-date>
+                        </grid-1>
+                        <launch-gates>
+                            <launch-gates-iteration>
+                                <gate-name>Security &amp; Privacy Sign-Off</gate-name>
+                                <gate-owner>AppSec &amp; DPO Office</gate-owner>
+                                <gate-status>signed-off</gate-status>
+                            </launch-gates-iteration>
+                            <launch-gates-iteration>
+                                <gate-name>Multi-Region Failover GameDay</gate-name>
+                                <gate-owner>Cloud SRE Team</gate-owner>
+                                <gate-status>in-review</gate-status>
+                            </launch-gates-iteration>
+                            <launch-gates-iteration>
+                                <gate-name>Localization &amp; WCAG 2.2 AA Audit</gate-name>
+                                <gate-owner>Design Systems Guild</gate-owner>
+                                <gate-status>planned</gate-status>
+                            </launch-gates-iteration>
+                        </launch-gates>
+                    </table-repeat>
+                    <card-repeat>
+                        <grid-2>
+                            <card-repeat-explanation/>
+                        </grid-2>
+                        <press-deliverables>
+                            <press-deliverables-iteration>
+                                <deliverable-title>Aurora 2026.2 Architecture Deep-Dive</deliverable-title>
+                                <deliverable-channel>blog</deliverable-channel>
+                                <deliverable-date>2026-11-16</deliverable-date>
+                                <deliverable-brief>Walks through declarative validation graphs, sub-millisecond XPath dependency tracking, and responsive CSS grid layouts.</deliverable-brief>
+                            </press-deliverables-iteration>
+                            <press-deliverables-iteration>
+                                <deliverable-title>Live Customer Upgrade &amp; Migration Clinic</deliverable-title>
+                                <deliverable-channel>webinar</deliverable-channel>
+                                <deliverable-date>2026-11-24</deliverable-date>
+                                <deliverable-brief>45-minute live technical walkthrough with Q&amp;A covering zero-downtime rolling upgrades and form definition linting.</deliverable-brief>
+                            </press-deliverables-iteration>
+                        </press-deliverables>
+                    </card-repeat>
+                    <workstreams-overview>
+                        <grid-3>
+                            <workstreams-explanation/>
+                        </grid-3>
+                        <workstreams>
+                            <workstreams-iteration>
+                                <workstream-header>
+                                    <workstream-title>Core Form Engine</workstream-title>
+                                    <workstream-owner>Elena Rostova</workstream-owner>
+                                </workstream-header>
+                                <milestones>
+                                    <milestones-iteration>
+                                        <milestone-name>Static XPath dependency analyzer benchmark</milestone-name>
+                                        <milestone-status>done</milestone-status>
+                                        <milestone-days>6</milestone-days>
+                                    </milestones-iteration>
+                                    <milestones-iteration>
+                                        <milestone-name>Zero-allocation TinyTree serializer pass</milestone-name>
+                                        <milestone-status>active</milestone-status>
+                                        <milestone-days>4</milestone-days>
+                                    </milestones-iteration>
+                                </milestones>
+                            </workstreams-iteration>
+                            <workstreams-iteration>
+                                <workstream-header>
+                                    <workstream-title>Developer Tooling &amp; SDK</workstream-title>
+                                    <workstream-owner>Lucas Meyer</workstream-owner>
+                                </workstream-header>
+                                <milestones>
+                                    <milestones-iteration>
+                                        <milestone-name>CLI form validator &amp; CI GitHub Action</milestone-name>
+                                        <milestone-status>done</milestone-status>
+                                        <milestone-days>5</milestone-days>
+                                    </milestones-iteration>
+                                    <milestones-iteration>
+                                        <milestone-name>Interactive bilingual starter templates</milestone-name>
+                                        <milestone-status>active</milestone-status>
+                                        <milestone-days>3</milestone-days>
+                                    </milestones-iteration>
+                                </milestones>
+                            </workstreams-iteration>
+                        </workstreams>
+                    </workstreams-overview>
+                    <copy-rows>
+                        <grid-4>
+                            <copy-rows-explanation/>
+                            <target-environment>production-eu</target-environment>
+                            <seed-checklist-btn/>
+                        </grid-4>
+                        <standard-checklist>
+                            <standard-checklist-iteration>
+                                <template-task>Verify point-in-time database snapshot &amp; replication lag</template-task>
+                                <template-team>DBA Platform</template-team>
+                            </standard-checklist-iteration>
+                            <standard-checklist-iteration>
+                                <template-task>Warm CDN edge caches across primary regional POPs</template-task>
+                                <template-team>Edge Networking</template-team>
+                            </standard-checklist-iteration>
+                            <standard-checklist-iteration>
+                                <template-task>Publish status-page release notification</template-task>
+                                <template-team>Customer Comms</template-team>
+                            </standard-checklist-iteration>
+                        </standard-checklist>
+                        <active-checklist>
+                            <active-checklist-iteration>
+                                <active-task>Verify point-in-time database snapshot &amp; replication lag</active-task>
+                                <active-team>DBA Platform</active-team>
+                                <active-env>production-eu</active-env>
+                                <active-done>true</active-done>
+                            </active-checklist-iteration>
+                            <active-checklist-iteration>
+                                <active-task>Warm CDN edge caches across primary regional POPs</active-task>
+                                <active-team>Edge Networking</active-team>
+                                <active-env>production-eu</active-env>
+                                <active-done>false</active-done>
+                            </active-checklist-iteration>
+                            <active-checklist-iteration>
+                                <active-task>Publish status-page release notification</active-task>
+                                <active-team>Customer Comms</active-team>
+                                <active-env>production-eu</active-env>
+                                <active-done>false</active-done>
+                            </active-checklist-iteration>
+                        </active-checklist>
+                    </copy-rows>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="table-repeat-bind" name="table-repeat" ref="table-repeat">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="table-repeat-explanation-bind" name="table-repeat-explanation" ref="table-repeat-explanation" fr:persist="false()"/>
+                        <xf:bind id="release-codename-bind" name="release-codename" ref="release-codename" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="target-ga-date-bind" name="target-ga-date" ref="target-ga-date" type="xf:date" required="true()"/>
+                    </xf:bind>
+                    <xf:bind id="launch-gates-bind" name="launch-gates" ref="launch-gates">
+                        <xf:bind id="launch-gates-iteration-bind" name="launch-gates-iteration" ref="launch-gates-iteration">
+                            <xf:bind id="gate-name-bind" name="gate-name" ref="gate-name" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="gate-owner-bind" name="gate-owner" ref="gate-owner" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="gate-status-bind" name="gate-status" ref="gate-status" required="true()" xxf:default="'planned'"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="card-repeat-bind" name="card-repeat" ref="card-repeat">
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                        <xf:bind id="card-repeat-explanation-bind" name="card-repeat-explanation" ref="card-repeat-explanation" fr:persist="false()"/>
+                    </xf:bind>
+                    <xf:bind id="press-deliverables-bind" name="press-deliverables" ref="press-deliverables">
+                        <xf:bind id="press-deliverables-iteration-bind" name="press-deliverables-iteration" ref="press-deliverables-iteration">
+                            <xf:bind id="deliverable-title-bind" name="deliverable-title" ref="deliverable-title" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="deliverable-channel-bind" name="deliverable-channel" ref="deliverable-channel" required="true()" xxf:default="'blog'"/>
+                            <xf:bind id="deliverable-date-bind" name="deliverable-date" ref="deliverable-date" type="xf:date" required="true()"/>
+                            <xf:bind id="deliverable-brief-bind" name="deliverable-brief" ref="deliverable-brief" xxf:whitespace="trim"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="workstreams-overview-bind" name="workstreams-overview" ref="workstreams-overview">
+                    <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                        <xf:bind id="workstreams-explanation-bind" name="workstreams-explanation" ref="workstreams-explanation" fr:persist="false()"/>
+                    </xf:bind>
+                    <xf:bind id="workstreams-bind" name="workstreams" ref="workstreams">
+                        <xf:bind id="workstreams-iteration-bind" name="workstreams-iteration" ref="workstreams-iteration">
+                            <xf:bind id="workstream-header-bind" name="workstream-header" ref="workstream-header">
+                                <xf:bind id="workstream-title-bind" name="workstream-title" ref="workstream-title" xxf:whitespace="trim" required="true()"/>
+                                <xf:bind id="workstream-owner-bind" name="workstream-owner" ref="workstream-owner" xxf:whitespace="trim" required="true()"/>
+                            </xf:bind>
+                            <xf:bind id="milestones-bind" name="milestones" ref="milestones">
+                                <xf:bind id="milestones-iteration-bind" name="milestones-iteration" ref="milestones-iteration">
+                                    <xf:bind id="milestone-name-bind" name="milestone-name" ref="milestone-name" xxf:whitespace="trim" required="true()"/>
+                                    <xf:bind id="milestone-status-bind" name="milestone-status" ref="milestone-status" required="true()" xxf:default="'active'"/>
+                                    <xf:bind id="milestone-days-bind" name="milestone-days" ref="milestone-days" type="xs:integer" required="true()" xxf:default="'3'"/>
+                                </xf:bind>
+                            </xf:bind>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="copy-rows-bind" name="copy-rows" ref="copy-rows">
+                    <xf:bind id="grid-4-bind" name="grid-4" ref="grid-4">
+                        <xf:bind id="copy-rows-explanation-bind" name="copy-rows-explanation" ref="copy-rows-explanation" fr:persist="false()"/>
+                        <xf:bind id="target-environment-bind" name="target-environment" ref="target-environment" required="true()"/>
+                        <xf:bind id="seed-checklist-btn-bind" name="seed-checklist-btn" ref="seed-checklist-btn" fr:persist="false()"/>
+                    </xf:bind>
+                    <xf:bind id="standard-checklist-bind" name="standard-checklist" ref="standard-checklist">
+                        <xf:bind id="standard-checklist-iteration-bind" name="standard-checklist-iteration" ref="standard-checklist-iteration">
+                            <xf:bind id="template-task-bind" name="template-task" ref="template-task" xxf:whitespace="trim"/>
+                            <xf:bind id="template-team-bind" name="template-team" ref="template-team" xxf:whitespace="trim"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="active-checklist-bind" name="active-checklist" ref="active-checklist">
+                        <xf:bind id="active-checklist-iteration-bind" name="active-checklist-iteration" ref="active-checklist-iteration">
+                            <xf:bind id="active-task-bind" name="active-task" ref="active-task" xxf:whitespace="trim"/>
+                            <xf:bind id="active-team-bind" name="active-team" ref="active-team" xxf:whitespace="trim"/>
+                            <xf:bind id="active-env-bind" name="active-env" ref="active-env" xxf:whitespace="trim"/>
+                            <xf:bind id="active-done-bind" name="active-done" ref="active-done" type="xf:boolean" xxf:default="false()"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>repeats-in-practice</form-name>
+                    <title xml:lang="en">Orbeon Demo: Repeats in Practice: Grids, Nested Sections &amp; Drag-and-Drop</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Product launch roadmap and workstreams — an interactive guide to single-row tables with frozen baseline rows, multi-row card repeats, repeated sections with dynamic iteration headers and nested milestone grids, and &lt;code&gt;&amp;lt;fr:copy-content&amp;gt;&lt;/code&gt; seeding.&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Répétitions en pratique : grilles, sections imbriquées et glisser-déposer</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Feuille de route de lancement produit — guide interactif sur les grilles répétées à ligne figée, les répétitions multi-lignes en fiches, les sections répétées à en-tête dynamique avec grilles imbriquées, et la copie de lignes via &lt;code&gt;&amp;lt;fr:copy-content&amp;gt;&lt;/code&gt;.&lt;/p&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="repeats-in-practice.webp" mediatype="image/webp" size="12812">/fr/service/persistence/crud/orbeon/builder/data/106afc7ecef01f23b1a7a8da5d4d252585fa6701/7e2261c99d09b26a84fdb69e498e8f469cfc3246.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <table-repeat>
+                            <label>1. Single-Row Table Repeat — Frozen Baseline &amp; Drag-and-Drop</label>
+                        </table-repeat>
+                        <table-repeat-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Compact single-row table repeats with &lt;code&gt;freeze="1"&lt;/code&gt; and &lt;code&gt;dnd="true"&lt;/code&gt;:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;When all controls occupy row &lt;code&gt;y="1"&lt;/code&gt;, Form Runner renders a compact table header once above all iterations.&lt;/li&gt;&lt;li&gt;Setting &lt;code&gt;freeze="1"&lt;/code&gt; locks Row 1 (&lt;em&gt;Security &amp;amp; Privacy Sign-Off&lt;/em&gt;) so mandatory governance gates cannot be deleted or reordered, while rows 2+ can be dragged freely via the grip handle!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </table-repeat-explanation>
+                        <release-codename>
+                            <label>Release Train Codename</label>
+                            <hint>Shown on the Summary page</hint>
+                        </release-codename>
+                        <target-ga-date>
+                            <label>Target General Availability Date</label>
+                            <hint>Launch readiness cutover date</hint>
+                        </target-ga-date>
+                        <gate-name>
+                            <label>Readiness Gate</label>
+                            <hint/>
+                        </gate-name>
+                        <gate-owner>
+                            <label>Approving Team</label>
+                            <hint/>
+                        </gate-owner>
+                        <gate-status>
+                            <label>Status</label>
+                            <hint/>
+                            <item>
+                                <label>Planned</label>
+                                <value>planned</value>
+                            </item>
+                            <item>
+                                <label>In Review</label>
+                                <value>in-review</value>
+                            </item>
+                            <item>
+                                <label>Signed Off</label>
+                                <value>signed-off</value>
+                            </item>
+                        </gate-status>
+                        <card-repeat>
+                            <label>2. Multi-Row Card Repeat — Rich Metadata + Narrative Brief</label>
+                        </card-repeat>
+                        <card-repeat-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;When to use a multi-row repeated grid:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;When each item includes a wide textarea or more than 4–5 fields, placing controls across &lt;code&gt;y="1"&lt;/code&gt; and &lt;code&gt;y="2"&lt;/code&gt; turns each iteration into a readable card with individual field labels and drag-and-drop handles.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </card-repeat-explanation>
+                        <deliverable-title>
+                            <label>Deliverable Title</label>
+                            <hint/>
+                        </deliverable-title>
+                        <deliverable-channel>
+                            <label>Channel</label>
+                            <hint/>
+                            <item>
+                                <label>Tech Blog</label>
+                                <value>blog</value>
+                            </item>
+                            <item>
+                                <label>Webinar</label>
+                                <value>webinar</value>
+                            </item>
+                            <item>
+                                <label>Press Brief</label>
+                                <value>press</value>
+                            </item>
+                        </deliverable-channel>
+                        <deliverable-date>
+                            <label>Publish Date</label>
+                            <hint/>
+                        </deliverable-date>
+                        <deliverable-brief>
+                            <label>Key Messaging &amp; Editorial Summary</label>
+                            <hint>Full-width second row inside each card iteration</hint>
+                        </deliverable-brief>
+                        <workstreams-overview>
+                            <label>3. Repeated Sections — Dynamic Headers &amp; Nested Repeats</label>
+                        </workstreams-overview>
+                        <workstreams-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Hierarchical 1-to-many-to-many modeling with Repeated Sections:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Each &lt;strong&gt;Launch Workstream&lt;/strong&gt; section below uses &lt;code&gt;&amp;lt;fr:iteration-label&amp;gt;&lt;/code&gt; with &lt;code&gt;&amp;#123;$workstream-title&amp;#125;&lt;/code&gt; and &lt;code&gt;&amp;#123;$workstream-owner&amp;#125;&lt;/code&gt; so collapsible section headers stay meaningful even when collapsed!&lt;/li&gt;&lt;li&gt;Inside every workstream sits a nested &lt;strong&gt;Milestones&lt;/strong&gt; repeated grid — try editing a workstream title or adding milestones inside either workstream!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </workstreams-explanation>
+                        <workstreams>
+                            <label>Launch Workstreams</label>
+                            <iteration-label>{$workstream-title} — {$workstream-owner}</iteration-label>
+                        </workstreams>
+                        <workstream-title>
+                            <label>Workstream Name</label>
+                            <hint>Updates the section header live</hint>
+                        </workstream-title>
+                        <workstream-owner>
+                            <label>Engineering Lead</label>
+                            <hint>Shown alongside Workstream Name</hint>
+                        </workstream-owner>
+                        <milestone-name>
+                            <label>Milestone Deliverable</label>
+                            <hint/>
+                        </milestone-name>
+                        <milestone-status>
+                            <label>Stage</label>
+                            <hint/>
+                            <item>
+                                <label>Queued</label>
+                                <value>queued</value>
+                            </item>
+                            <item>
+                                <label>In Progress</label>
+                                <value>active</value>
+                            </item>
+                            <item>
+                                <label>Completed</label>
+                                <value>done</value>
+                            </item>
+                        </milestone-status>
+                        <milestone-days>
+                            <label>Effort (Days)</label>
+                            <hint/>
+                        </milestone-days>
+                        <copy-rows>
+                            <label>4. Copying Rows Between Grids with &lt;fr:copy-content&gt;</label>
+                        </copy-rows>
+                        <copy-rows-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Seeding a working repeat from a template repeat (&lt;code&gt;&amp;lt;fr:copy-content warn="true"&amp;gt;&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Clicking &lt;strong&gt;Copy Template into Active Checklist&lt;/strong&gt; copies every row from the upper template grid into the lower working grid, while stamping the selected &lt;strong&gt;Target Environment&lt;/strong&gt; onto every destination row via &lt;code&gt;right-at="all"&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Because &lt;code&gt;warn="true"&lt;/code&gt; is enabled, Orbeon asks for confirmation before overwriting existing rows in the destination repeat — try changing &lt;strong&gt;Target Environment&lt;/strong&gt; to &lt;em&gt;Prod US&lt;/em&gt; and clicking the button!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </copy-rows-explanation>
+                        <target-environment>
+                            <label>Target Environment</label>
+                            <hint>Stamped onto all copied rows via right-at='all'</hint>
+                            <item>
+                                <label>Staging</label>
+                                <value>staging</value>
+                            </item>
+                            <item>
+                                <label>Prod EU</label>
+                                <value>production-eu</value>
+                            </item>
+                            <item>
+                                <label>Prod US</label>
+                                <value>production-us</value>
+                            </item>
+                        </target-environment>
+                        <seed-checklist-btn>
+                            <label>Copy Template into Active Checklist</label>
+                            <hint>Triggers &lt;fr:copy-content warn='true'&gt;</hint>
+                        </seed-checklist-btn>
+                        <template-task>
+                            <label>Standard Cutover Task (Source)</label>
+                            <hint/>
+                        </template-task>
+                        <template-team>
+                            <label>Owner Squad (Source)</label>
+                            <hint/>
+                        </template-team>
+                        <active-task>
+                            <label>Active Cutover Task (Target)</label>
+                            <hint/>
+                        </active-task>
+                        <active-team>
+                            <label>Assigned Squad</label>
+                            <hint/>
+                        </active-team>
+                        <active-env>
+                            <label>Environment</label>
+                            <hint/>
+                        </active-env>
+                        <active-done>
+                            <label>Done</label>
+                            <hint/>
+                        </active-done>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <table-repeat>
+                            <label>1. Grille tabulaire — Ligne de base figée et glisser-déposer</label>
+                        </table-repeat>
+                        <table-repeat-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Grilles tabulaires compactes avec &lt;code&gt;freeze="1"&lt;/code&gt; et &lt;code&gt;dnd="true"&lt;/code&gt; :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Lorsque tous les contrôles sont placés sur la ligne &lt;code&gt;y="1"&lt;/code&gt;, Form Runner affiche un en-tête de colonnes unique au-dessus des lignes.&lt;/li&gt;&lt;li&gt;L'attribut &lt;code&gt;freeze="1"&lt;/code&gt; verrouille la ligne 1 (&lt;em&gt;Validation sécurité et confidentialité&lt;/em&gt;) afin d'empêcher sa suppression ou son déplacement, tandis que les lignes 2+ restent réordonnables par glisser-déposer !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </table-repeat-explanation>
+                        <release-codename>
+                            <label>Nom de code de la version</label>
+                            <hint>Affiché dans la page récapitulative</hint>
+                        </release-codename>
+                        <target-ga-date>
+                            <label>Date cible de disponibilité générale</label>
+                            <hint>Date cible de mise en disponibilité</hint>
+                        </target-ga-date>
+                        <gate-name>
+                            <label>Jalon de conformité</label>
+                            <hint/>
+                        </gate-name>
+                        <gate-owner>
+                            <label>Équipe responsable</label>
+                            <hint/>
+                        </gate-owner>
+                        <gate-status>
+                            <label>Statut</label>
+                            <hint/>
+                            <item>
+                                <label>Planifié</label>
+                                <value>planned</value>
+                            </item>
+                            <item>
+                                <label>En revue</label>
+                                <value>in-review</value>
+                            </item>
+                            <item>
+                                <label>Validé</label>
+                                <value>signed-off</value>
+                            </item>
+                        </gate-status>
+                        <card-repeat>
+                            <label>2. Répétition multi-lignes — Métadonnées et résumé éditorial</label>
+                        </card-repeat>
+                        <card-repeat-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Quand privilégier une grille répétée multi-lignes :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Dès qu'une entrée comporte une zone de texte large ou plus de 4 à 5 champs, répartir les contrôles sur &lt;code&gt;y="1"&lt;/code&gt; et &lt;code&gt;y="2"&lt;/code&gt; présente chaque itération sous forme de fiche lisible tout en conservant le glisser-déposer.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </card-repeat-explanation>
+                        <deliverable-title>
+                            <label>Titre du livrable</label>
+                            <hint/>
+                        </deliverable-title>
+                        <deliverable-channel>
+                            <label>Canal</label>
+                            <hint/>
+                            <item>
+                                <label>Blog tech</label>
+                                <value>blog</value>
+                            </item>
+                            <item>
+                                <label>Webinaire</label>
+                                <value>webinar</value>
+                            </item>
+                            <item>
+                                <label>Communiqué</label>
+                                <value>press</value>
+                            </item>
+                        </deliverable-channel>
+                        <deliverable-date>
+                            <label>Date de publication</label>
+                            <hint/>
+                        </deliverable-date>
+                        <deliverable-brief>
+                            <label>Messages clés et résumé éditorial</label>
+                            <hint>Seconde ligne pleine largeur au sein de chaque fiche</hint>
+                        </deliverable-brief>
+                        <workstreams-overview>
+                            <label>3. Sections répétées — En-têtes dynamiques et grilles imbriquées</label>
+                        </workstreams-overview>
+                        <workstreams-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Modélisation hiérarchique avec sections répétées et grilles imbriquées :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Chaque section &lt;strong&gt;Chantier de lancement&lt;/strong&gt; utilise &lt;code&gt;&amp;lt;fr:iteration-label&amp;gt;&lt;/code&gt; avec &lt;code&gt;&amp;#123;$workstream-title&amp;#125;&lt;/code&gt; et &lt;code&gt;&amp;#123;$workstream-owner&amp;#125;&lt;/code&gt; afin d'afficher un titre explicite même lorsque la section est repliée !&lt;/li&gt;&lt;li&gt;Chaque chantier contient sa propre grille répétée &lt;strong&gt;Jalons&lt;/strong&gt; — essayez de renommer un chantier ou d'ajouter un jalon !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </workstreams-explanation>
+                        <workstreams>
+                            <label>Chantiers de lancement</label>
+                            <iteration-label>{$workstream-title} — {$workstream-owner}</iteration-label>
+                        </workstreams>
+                        <workstream-title>
+                            <label>Nom du chantier</label>
+                            <hint>Met à jour l'en-tête de section en direct</hint>
+                        </workstream-title>
+                        <workstream-owner>
+                            <label>Responsable technique</label>
+                            <hint>Affiché à côté du nom du chantier</hint>
+                        </workstream-owner>
+                        <milestone-name>
+                            <label>Jalon opérationnel</label>
+                            <hint/>
+                        </milestone-name>
+                        <milestone-status>
+                            <label>État</label>
+                            <hint/>
+                            <item>
+                                <label>En attente</label>
+                                <value>queued</value>
+                            </item>
+                            <item>
+                                <label>En cours</label>
+                                <value>active</value>
+                            </item>
+                            <item>
+                                <label>Terminé</label>
+                                <value>done</value>
+                            </item>
+                        </milestone-status>
+                        <milestone-days>
+                            <label>Charge (jours)</label>
+                            <hint/>
+                        </milestone-days>
+                        <copy-rows>
+                            <label>4. Copie de lignes entre grilles avec &lt;fr:copy-content&gt;</label>
+                        </copy-rows>
+                        <copy-rows-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Initialiser une grille de travail depuis un modèle (&lt;code&gt;&amp;lt;fr:copy-content warn="true"&amp;gt;&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Le bouton &lt;strong&gt;Copier le modèle vers la liste active&lt;/strong&gt; duplique toutes les lignes de la grille modèle vers la grille active tout en affectant l'&lt;strong&gt;Environnement cible&lt;/strong&gt; à chaque ligne via &lt;code&gt;right-at="all"&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Grâce à &lt;code&gt;warn="true"&lt;/code&gt;, une confirmation est demandée avant d'écraser les données existantes — passez l'&lt;strong&gt;Environnement cible&lt;/strong&gt; sur &lt;em&gt;Prod US&lt;/em&gt; puis cliquez sur le bouton !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </copy-rows-explanation>
+                        <target-environment>
+                            <label>Environnement cible</label>
+                            <hint>Affecté à toutes les lignes copiées via right-at='all'</hint>
+                            <item>
+                                <label>Pré-prod</label>
+                                <value>staging</value>
+                            </item>
+                            <item>
+                                <label>Prod UE</label>
+                                <value>production-eu</value>
+                            </item>
+                            <item>
+                                <label>Prod US</label>
+                                <value>production-us</value>
+                            </item>
+                        </target-environment>
+                        <seed-checklist-btn>
+                            <label>Copier le modèle vers la liste active</label>
+                            <hint>Déclenche &lt;fr:copy-content warn='true'&gt;</hint>
+                        </seed-checklist-btn>
+                        <template-task>
+                            <label>Tâche standard de bascule (source)</label>
+                            <hint/>
+                        </template-task>
+                        <template-team>
+                            <label>Équipe référente (source)</label>
+                            <hint/>
+                        </template-team>
+                        <active-task>
+                            <label>Tâche active de bascule (cible)</label>
+                            <hint/>
+                        </active-task>
+                        <active-team>
+                            <label>Équipe assignée</label>
+                            <hint/>
+                        </active-team>
+                        <active-env>
+                            <label>Environnement</label>
+                            <hint/>
+                        </active-env>
+                        <active-done>
+                            <label>Fait</label>
+                            <hint/>
+                        </active-done>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="launch-gates-template">
+                <launch-gates-iteration>
+                    <gate-name/>
+                    <gate-owner/>
+                    <gate-status>planned</gate-status>
+                </launch-gates-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="press-deliverables-template">
+                <press-deliverables-iteration>
+                    <deliverable-title/>
+                    <deliverable-channel>blog</deliverable-channel>
+                    <deliverable-date/>
+                    <deliverable-brief/>
+                </press-deliverables-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="workstreams-template">
+                <workstreams-iteration>
+                    <workstream-header>
+                        <workstream-title/>
+                        <workstream-owner/>
+                    </workstream-header>
+                    <milestones>
+                        <milestones-iteration>
+                            <milestone-name/>
+                            <milestone-status>active</milestone-status>
+                            <milestone-days>3</milestone-days>
+                        </milestones-iteration>
+                    </milestones>
+                </workstreams-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="milestones-template">
+                <milestones-iteration>
+                    <milestone-name/>
+                    <milestone-status>active</milestone-status>
+                    <milestone-days>3</milestone-days>
+                </milestones-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="standard-checklist-template">
+                <standard-checklist-iteration>
+                    <template-task/>
+                    <template-team/>
+                </standard-checklist-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="active-checklist-template">
+                <active-checklist-iteration>
+                    <active-task/>
+                    <active-team/>
+                    <active-env/>
+                    <active-done>false</active-done>
+                </active-checklist-iteration>
+            </xf:instance>
+
+            <fr:listener version="2018.2" controls="seed-checklist-btn" events="activated" actions="copy-checklist-action"/>
+
+            <fr:action name="copy-checklist-action" version="2018.2">
+                <fr:copy-content warn="true">
+                    <fr:map left="template-task" right="active-task"/>
+                    <fr:map left="template-team" right="active-team"/>
+                    <fr:map left="target-environment" right="active-env" right-at="all"/>
+                </fr:copy-content>
+            </fr:action>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="table-repeat-section" bind="table-repeat-bind">
+                    <xf:label ref="$form-resources/table-repeat/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="table-repeat-explanation-control" bind="table-repeat-explanation-bind">
+                                <fr:text ref="$form-resources/table-repeat-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:input id="release-codename-control" bind="release-codename-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/release-codename/label"/>
+                                <xf:hint ref="$form-resources/release-codename/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <fr:date id="target-ga-date-control" bind="target-ga-date-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/target-ga-date/label"/>
+                                <xf:hint ref="$form-resources/target-ga-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="launch-gates-grid" bind="launch-gates-bind" repeat="content" dnd="true" freeze="1" min="1" max="8" template="instance('launch-gates-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:input id="gate-name-control" bind="gate-name-bind">
+                                <xf:label ref="$form-resources/gate-name/label"/>
+                                <xf:hint ref="$form-resources/gate-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="4">
+                            <xf:input id="gate-owner-control" bind="gate-owner-bind">
+                                <xf:label ref="$form-resources/gate-owner/label"/>
+                                <xf:hint ref="$form-resources/gate-owner/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:dropdown-select1 id="gate-status-control" bind="gate-status-bind">
+                                <xf:label ref="$form-resources/gate-status/label"/>
+                                <xf:hint ref="$form-resources/gate-status/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/gate-status/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="card-repeat-section" bind="card-repeat-bind">
+                    <xf:label ref="$form-resources/card-repeat/label"/>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="card-repeat-explanation-control" bind="card-repeat-explanation-bind">
+                                <fr:text ref="$form-resources/card-repeat-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="press-deliverables-grid" bind="press-deliverables-bind" repeat="content" dnd="true" min="1" max="6" template="instance('press-deliverables-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:input id="deliverable-title-control" bind="deliverable-title-bind">
+                                <xf:label ref="$form-resources/deliverable-title/label"/>
+                                <xf:hint ref="$form-resources/deliverable-title/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="4">
+                            <xf:select1 id="deliverable-channel-control" bind="deliverable-channel-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/deliverable-channel/label"/>
+                                <xf:hint ref="$form-resources/deliverable-channel/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/deliverable-channel/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:date id="deliverable-date-control" bind="deliverable-date-bind">
+                                <xf:label ref="$form-resources/deliverable-date/label"/>
+                                <xf:hint ref="$form-resources/deliverable-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <xf:textarea id="deliverable-brief-control" bind="deliverable-brief-bind" appearance="xxf:autosize">
+                                <xf:label ref="$form-resources/deliverable-brief/label"/>
+                                <xf:hint ref="$form-resources/deliverable-brief/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="workstreams-overview-section" bind="workstreams-overview-bind">
+                    <xf:label ref="$form-resources/workstreams-overview/label"/>
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="workstreams-explanation-control" bind="workstreams-explanation-bind">
+                                <fr:text ref="$form-resources/workstreams-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:section id="workstreams-section" bind="workstreams-bind" repeat="content" dnd="true" min="1" max="6" template="instance('workstreams-template')" apply-defaults="true" fb:initial-iterations="first">
+                        <xf:label ref="$form-resources/workstreams/label"/>
+                        <fr:iteration-label ref="$form-resources/workstreams/iteration-label">
+                            <fr:param type="ControlValueParam">
+                                <fr:name>workstream-title</fr:name>
+                                <fr:controlName>workstream-title</fr:controlName>
+                            </fr:param>
+                            <fr:param type="ControlValueParam">
+                                <fr:name>workstream-owner</fr:name>
+                                <fr:controlName>workstream-owner</fr:controlName>
+                            </fr:param>
+                        </fr:iteration-label>
+                        <fr:grid id="workstream-header-grid" bind="workstream-header-bind">
+                            <fr:c x="1" y="1" w="7">
+                                <xf:input id="workstream-title-control" bind="workstream-title-bind">
+                                    <xf:label ref="$form-resources/workstream-title/label"/>
+                                    <xf:hint ref="$form-resources/workstream-title/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                            <fr:c x="8" y="1" w="5">
+                                <xf:input id="workstream-owner-control" bind="workstream-owner-bind">
+                                    <xf:label ref="$form-resources/workstream-owner/label"/>
+                                    <xf:hint ref="$form-resources/workstream-owner/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                        <fr:grid id="milestones-grid" bind="milestones-bind" repeat="content" dnd="true" min="1" max="8" template="instance('milestones-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                            <fr:c x="1" y="1" w="6">
+                                <xf:input id="milestone-name-control" bind="milestone-name-bind">
+                                    <xf:label ref="$form-resources/milestone-name/label"/>
+                                    <xf:hint ref="$form-resources/milestone-name/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                            <fr:c x="7" y="1" w="3">
+                                <fr:dropdown-select1 id="milestone-status-control" bind="milestone-status-bind">
+                                    <xf:label ref="$form-resources/milestone-status/label"/>
+                                    <xf:hint ref="$form-resources/milestone-status/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/milestone-status/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </fr:dropdown-select1>
+                            </fr:c>
+                            <fr:c x="10" y="1" w="3">
+                                <fr:number id="milestone-days-control" bind="milestone-days-bind" suffix="d">
+                                    <xf:label ref="$form-resources/milestone-days/label"/>
+                                    <xf:hint ref="$form-resources/milestone-days/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:number>
+                            </fr:c>
+                        </fr:grid>
+                    </fr:section>
+                </fr:section>
+                <fr:section id="copy-rows-section" bind="copy-rows-bind">
+                    <xf:label ref="$form-resources/copy-rows/label"/>
+                    <fr:grid id="grid-4-grid" bind="grid-4-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="copy-rows-explanation-control" bind="copy-rows-explanation-bind">
+                                <fr:text ref="$form-resources/copy-rows-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:select1 id="target-environment-control" bind="target-environment-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/target-environment/label"/>
+                                <xf:hint ref="$form-resources/target-environment/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/target-environment/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <xf:trigger id="seed-checklist-btn-control" bind="seed-checklist-btn-bind" appearance="xxf:primary">
+                                <xf:label ref="$form-resources/seed-checklist-btn/label"/>
+                                <xf:hint ref="$form-resources/seed-checklist-btn/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:trigger>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="standard-checklist-grid" bind="standard-checklist-bind" repeat="content" min="1" max="6" template="instance('standard-checklist-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="8">
+                            <xf:input id="template-task-control" bind="template-task-bind">
+                                <xf:label ref="$form-resources/template-task/label"/>
+                                <xf:hint ref="$form-resources/template-task/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <xf:input id="template-team-control" bind="template-team-bind">
+                                <xf:label ref="$form-resources/template-team/label"/>
+                                <xf:hint ref="$form-resources/template-team/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="active-checklist-grid" bind="active-checklist-bind" repeat="content" dnd="true" min="1" max="10" template="instance('active-checklist-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:input id="active-task-control" bind="active-task-bind">
+                                <xf:label ref="$form-resources/active-task/label"/>
+                                <xf:hint ref="$form-resources/active-task/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="3">
+                            <xf:input id="active-team-control" bind="active-team-bind">
+                                <xf:label ref="$form-resources/active-team/label"/>
+                                <xf:hint ref="$form-resources/active-team/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="2">
+                            <xf:input id="active-env-control" bind="active-env-bind">
+                                <xf:label ref="$form-resources/active-env/label"/>
+                                <xf:hint ref="$form-resources/active-env/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="11" y="1" w="2">
+                            <fr:switch-input id="active-done-control" bind="active-done-bind">
+                                <xf:label ref="$form-resources/active-done/label"/>
+                                <xf:hint ref="$form-resources/active-done/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

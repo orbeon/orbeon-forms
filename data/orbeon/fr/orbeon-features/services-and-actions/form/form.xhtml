@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: HTTP Services, Shared Datasets &amp; Actions</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <shared-dataset>
+                        <grid-1>
+                            <dataset-explanation/>
+                            <network-program-name>North America Fulfillment Mesh</network-program-name>
+                            <partner-country itemset-empty="false" label="United States">United States</partner-country>
+                            <catalog-state-count>51</catalog-state-count>
+                            <hq-state>CA</hq-state>
+                            <backup-states>MA NY WA</backup-states>
+                        </grid-1>
+                    </shared-dataset>
+                    <cascading-lookups>
+                        <grid-2>
+                            <cascading-explanation/>
+                            <lookup-state>WA</lookup-state>
+                            <lookup-city itemset-empty="false">Bellevue</lookup-city>
+                            <lookup-zip itemset-empty="false">98005</lookup-zip>
+                        </grid-2>
+                    </cascading-lookups>
+                    <action-population>
+                        <grid-3>
+                            <action-explanation/>
+                            <action-state>DE</action-state>
+                            <load-sample-cities-btn/>
+                            <loaded-cities-count>6</loaded-cities-count>
+                        </grid-3>
+                        <regional-cities>
+                            <regional-cities-iteration>
+                                <city-entry-name>Bear</city-entry-name>
+                                <city-entry-state>DE</city-entry-state>
+                                <hub-tier>spoke</hub-tier>
+                            </regional-cities-iteration>
+                            <regional-cities-iteration>
+                                <city-entry-name>Claymont</city-entry-name>
+                                <city-entry-state>DE</city-entry-state>
+                                <hub-tier>spoke</hub-tier>
+                            </regional-cities-iteration>
+                            <regional-cities-iteration>
+                                <city-entry-name>Delaware City</city-entry-name>
+                                <city-entry-state>DE</city-entry-state>
+                                <hub-tier>depot</hub-tier>
+                            </regional-cities-iteration>
+                            <regional-cities-iteration>
+                                <city-entry-name>Dover</city-entry-name>
+                                <city-entry-state>DE</city-entry-state>
+                                <hub-tier>primary</hub-tier>
+                            </regional-cities-iteration>
+                            <regional-cities-iteration>
+                                <city-entry-name>Georgetown</city-entry-name>
+                                <city-entry-state>DE</city-entry-state>
+                                <hub-tier>spoke</hub-tier>
+                            </regional-cities-iteration>
+                            <regional-cities-iteration>
+                                <city-entry-name>Hockessin</city-entry-name>
+                                <city-entry-state>DE</city-entry-state>
+                                <hub-tier>depot</hub-tier>
+                            </regional-cities-iteration>
+                        </regional-cities>
+                    </action-population>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="shared-dataset-bind" name="shared-dataset" ref="shared-dataset">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="dataset-explanation-bind" name="dataset-explanation" ref="dataset-explanation" fr:persist="false()"/>
+                        <xf:bind id="network-program-name-bind" name="network-program-name" ref="network-program-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="partner-country-bind" name="partner-country" ref="partner-country"/>
+                        <xf:bind id="catalog-state-count-bind" name="catalog-state-count" ref="catalog-state-count" type="xs:integer" readonly="true()" calculate="count(fr:dataset('states-catalog')/state)"/>
+                        <xf:bind id="hq-state-bind" name="hq-state" ref="hq-state" required="true()"/>
+                        <xf:bind id="backup-states-bind" name="backup-states" ref="backup-states"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="cascading-lookups-bind" name="cascading-lookups" ref="cascading-lookups">
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                        <xf:bind id="cascading-explanation-bind" name="cascading-explanation" ref="cascading-explanation" fr:persist="false()"/>
+                        <xf:bind id="lookup-state-bind" name="lookup-state" ref="lookup-state" required="true()"/>
+                        <xf:bind id="lookup-city-bind" name="lookup-city" ref="lookup-city" required="true()"/>
+                        <xf:bind id="lookup-zip-bind" name="lookup-zip" ref="lookup-zip" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="action-population-bind" name="action-population" ref="action-population">
+                    <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                        <xf:bind id="action-explanation-bind" name="action-explanation" ref="action-explanation" fr:persist="false()"/>
+                        <xf:bind id="action-state-bind" name="action-state" ref="action-state" required="true()"/>
+                        <xf:bind id="load-sample-cities-btn-bind" name="load-sample-cities-btn" ref="load-sample-cities-btn" fr:persist="false()"/>
+                        <xf:bind id="loaded-cities-count-bind" name="loaded-cities-count" ref="loaded-cities-count" type="xs:integer" readonly="true()"/>
+                    </xf:bind>
+                    <xf:bind id="regional-cities-bind" name="regional-cities" ref="regional-cities">
+                        <xf:bind id="regional-cities-iteration-bind" name="regional-cities-iteration" ref="regional-cities-iteration">
+                            <xf:bind id="city-entry-name-bind" name="city-entry-name" ref="city-entry-name" xxf:whitespace="trim"/>
+                            <xf:bind id="city-entry-state-bind" name="city-entry-state" ref="city-entry-state" xxf:whitespace="trim" readonly="true()"/>
+                            <xf:bind id="hub-tier-bind" name="hub-tier" ref="hub-tier" xxf:default="'spoke'"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>services-and-actions</form-name>
+                    <title xml:lang="en">Orbeon Demo: HTTP Services, Shared Datasets &amp; Actions</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Regional hub and US location explorer — an interactive guide showing how to load a shared &lt;em&gt;Dataset&lt;/em&gt; once on form load (&lt;code&gt;fr:dataset-write&lt;/code&gt;), chain cascading HTTP lookups (State → City → ZIP), and populate repeated grids on demand from an Action button.&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Services HTTP, jeux de données partagés et actions</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Explorateur de pôles régionaux et localités américaines — guide interactif montrant comment charger un &lt;em&gt;jeu de données partagé&lt;/em&gt; à l'ouverture (&lt;code&gt;fr:dataset-write&lt;/code&gt;), enchaîner des appels HTTP en cascade (État → Ville → Code postal) et remplir une grille répétée via un bouton d'action.&lt;/p&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="services-and-actions.webp" mediatype="image/webp" size="11428">/fr/service/persistence/crud/orbeon-features/services-and-actions/form/39e72e37407af457009c3e2d71e754bfc43e5508.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="4.8.0">[{"path":"action-population/regional-cities","iteration-name":"regional-cities-iteration"}]</migration>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"shared-dataset"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"dataset-explanation"},{"value":"network-program-name"},{"value":"partner-country"},{"value":"catalog-state-count"},{"value":"hq-state"},{"value":"backup-states"}],"topLevel":true},{"containerPath":[{"value":"cascading-lookups"}],"newGridElem":{"value":"grid-2"},"afterElem":null,"content":[{"value":"cascading-explanation"},{"value":"lookup-state"},{"value":"lookup-city"},{"value":"lookup-zip"}],"topLevel":true},{"containerPath":[{"value":"action-population"}],"newGridElem":{"value":"grid-3"},"afterElem":null,"content":[{"value":"action-explanation"},{"value":"action-state"},{"value":"load-sample-cities-btn"},{"value":"loaded-cities-count"}],"topLevel":true}]}</migration>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <shared-dataset>
+                            <label>1. Shared Dataset on Form Load — Fetch Once, Reuse Everywhere</label>
+                        </shared-dataset>
+                        <dataset-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Loading a shared Dataset once with &lt;code&gt;&amp;lt;fr:dataset-write name="states-catalog"/&amp;gt;&lt;/code&gt;:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;An Action listening to &lt;code&gt;form-load-after-controls&lt;/code&gt; calls &lt;code&gt;/fr/service/custom/orbeon/zip-states&lt;/code&gt; once and caches the XML in &lt;code&gt;fr:dataset('states-catalog')&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Catalog State Count&lt;/strong&gt; reads &lt;code&gt;count(fr:dataset('states-catalog')/state)&lt;/code&gt; directly via XPath, while &lt;strong&gt;Primary HQ State&lt;/strong&gt; and &lt;strong&gt;Disaster-Recovery Failover States&lt;/strong&gt; both reuse that same dataset without firing duplicate HTTP requests (and even switch to French state names automatically in French UI!).&lt;/li&gt;&lt;/ul&gt;</text>
+                        </dataset-explanation>
+                        <network-program-name>
+                            <label>Regional Network Program</label>
+                            <hint>Summary identifier</hint>
+                        </network-program-name>
+                        <partner-country>
+                            <label>Host Country (Server Search)</label>
+                            <hint>Queries /controls/countries as you type</hint>
+                        </partner-country>
+                        <catalog-state-count>
+                            <label>Catalog State Count</label>
+                            <hint>count(fr:dataset('states-catalog')/state)</hint>
+                        </catalog-state-count>
+                        <hq-state>
+                            <label>Primary HQ State</label>
+                            <hint>Powered by shared dataset 'states-catalog'</hint>
+                        </hq-state>
+                        <backup-states>
+                            <label>Disaster-Recovery Failover States</label>
+                            <hint>Reuses 'states-catalog' without a second HTTP call</hint>
+                        </backup-states>
+                        <cascading-lookups>
+                            <label>2. Cascading Service Calls — State → City → ZIP Code</label>
+                        </cascading-lookups>
+                        <cascading-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Reactive AVT parameters in Dynamic Dropdowns:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Hub City&lt;/strong&gt; binds its URL to &lt;code&gt;/fr/service/custom/orbeon/zip-cities?state-abbreviation=&amp;#123;$lookup-state&amp;#125;&lt;/code&gt;, and &lt;strong&gt;Hub ZIP Code&lt;/strong&gt; chains both &lt;code&gt;&amp;#123;$lookup-state&amp;#125;&lt;/code&gt; and &lt;code&gt;&amp;#123;$lookup-city&amp;#125;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Try changing &lt;strong&gt;Hub State&lt;/strong&gt; from Washington (&lt;code&gt;WA&lt;/code&gt;) to California (&lt;code&gt;CA&lt;/code&gt;) or New York (&lt;code&gt;NY&lt;/code&gt;) — dependent dropdowns refresh their choices automatically!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </cascading-explanation>
+                        <lookup-state>
+                            <label>Hub State</label>
+                            <hint>Parent selector driving City &amp; ZIP</hint>
+                        </lookup-state>
+                        <lookup-city>
+                            <label>Hub City</label>
+                            <hint>Filtered by {$lookup-state}</hint>
+                        </lookup-city>
+                        <lookup-zip>
+                            <label>Hub ZIP Code</label>
+                            <hint>Filtered by State + City</hint>
+                        </lookup-zip>
+                        <action-population>
+                            <label>3. Populating Controls &amp; Repeats via Action Buttons</label>
+                        </action-population>
+                        <action-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Populating a repeated grid from an HTTP service response (&lt;code&gt;&amp;lt;fr:data-iterate&amp;gt;&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Clicking &lt;strong&gt;Load Sample Cities from Service&lt;/strong&gt; passes &lt;strong&gt;Target State&lt;/strong&gt; as &lt;code&gt;&amp;lt;fr:url-param name="state-abbreviation"/&amp;gt;&lt;/code&gt; to &lt;code&gt;/fr/service/custom/orbeon/zip-cities&lt;/code&gt;, updates &lt;strong&gt;Cities Returned&lt;/strong&gt;, clears the table, and appends one row per &lt;code&gt;/*/city&lt;/code&gt; element!&lt;/li&gt;&lt;li&gt;Try selecting &lt;em&gt;Massachusetts&lt;/em&gt; (&lt;code&gt;MA&lt;/code&gt;) or &lt;em&gt;California&lt;/em&gt; (&lt;code&gt;CA&lt;/code&gt;) and clicking the button!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </action-explanation>
+                        <action-state>
+                            <label>Target State to Query</label>
+                            <hint>Passed as state-abbreviation URL parameter</hint>
+                        </action-state>
+                        <load-sample-cities-btn>
+                            <label>Load Sample Cities from Service</label>
+                            <hint>Calls /zip-cities &amp; populates the repeat below</hint>
+                        </load-sample-cities-btn>
+                        <loaded-cities-count>
+                            <label>Cities Returned</label>
+                            <hint>Updated by fr:control-setvalue</hint>
+                        </loaded-cities-count>
+                        <city-entry-name>
+                            <label>City Name</label>
+                            <hint/>
+                        </city-entry-name>
+                        <city-entry-state>
+                            <label>State Code</label>
+                            <hint/>
+                        </city-entry-state>
+                        <hub-tier>
+                            <label>Facility Role</label>
+                            <hint/>
+                            <item>
+                                <label>Primary Hub</label>
+                                <value>primary</value>
+                            </item>
+                            <item>
+                                <label>Regional Spoke</label>
+                                <value>spoke</value>
+                            </item>
+                            <item>
+                                <label>Micro-Depot</label>
+                                <value>depot</value>
+                            </item>
+                        </hub-tier>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <shared-dataset>
+                            <label>1. Jeu de données partagé au chargement — Un seul appel, usages multiples</label>
+                        </shared-dataset>
+                        <dataset-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Charger un jeu de données partagé via &lt;code&gt;&amp;lt;fr:dataset-write name="states-catalog"/&amp;gt;&lt;/code&gt; :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Une action déclenchée sur &lt;code&gt;form-load-after-controls&lt;/code&gt; appelle &lt;code&gt;/fr/service/custom/orbeon/zip-states&lt;/code&gt; une seule fois et stocke la réponse XML dans &lt;code&gt;fr:dataset('states-catalog')&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Nombre d'États chargés&lt;/strong&gt; évalue &lt;code&gt;count(fr:dataset('states-catalog')/state)&lt;/code&gt; en XPath, tandis que &lt;strong&gt;État du siège principal&lt;/strong&gt; et &lt;strong&gt;États de repli PRA&lt;/strong&gt; réutilisent ce même jeu de données sans requête réseau supplémentaire (avec les noms d'États en français !).&lt;/li&gt;&lt;/ul&gt;</text>
+                        </dataset-explanation>
+                        <network-program-name>
+                            <label>Programme réseau régional</label>
+                            <hint>Identifiant affiché dans le récapitulatif</hint>
+                        </network-program-name>
+                        <partner-country>
+                            <label>Pays hôte (recherche serveur)</label>
+                            <hint>Interroge /controls/countries au fil de la frappe</hint>
+                        </partner-country>
+                        <catalog-state-count>
+                            <label>Nombre d'États chargés</label>
+                            <hint>count(fr:dataset('states-catalog')/state)</hint>
+                        </catalog-state-count>
+                        <hq-state>
+                            <label>État du siège principal</label>
+                            <hint>Alimenté par le jeu de données « states-catalog »</hint>
+                        </hq-state>
+                        <backup-states>
+                            <label>États de repli PRA</label>
+                            <hint>Réutilise « states-catalog » sans second appel HTTP</hint>
+                        </backup-states>
+                        <cascading-lookups>
+                            <label>2. Appels de services en cascade — État → Ville → Code postal</label>
+                        </cascading-lookups>
+                        <cascading-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Paramètres d'URL dynamiques (AVT) dans les listes liées :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Ville du pôle&lt;/strong&gt; pointe vers &lt;code&gt;/fr/service/custom/orbeon/zip-cities?state-abbreviation=&amp;#123;$lookup-state&amp;#125;&lt;/code&gt;, puis &lt;strong&gt;Code postal ZIP&lt;/strong&gt; combine &lt;code&gt;&amp;#123;$lookup-state&amp;#125;&lt;/code&gt; et &lt;code&gt;&amp;#123;$lookup-city&amp;#125;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Essayez de changer l'&lt;strong&gt;État du pôle&lt;/strong&gt; de Washington (&lt;code&gt;WA&lt;/code&gt;) vers la Californie (&lt;code&gt;CA&lt;/code&gt;) ou New York (&lt;code&gt;NY&lt;/code&gt;) — les listes dépendantes se rechargent automatiquement !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </cascading-explanation>
+                        <lookup-state>
+                            <label>État du pôle</label>
+                            <hint>Sélecteur parent pilotant Ville et Code ZIP</hint>
+                        </lookup-state>
+                        <lookup-city>
+                            <label>Ville du pôle</label>
+                            <hint>Filtrée selon {$lookup-state}</hint>
+                        </lookup-city>
+                        <lookup-zip>
+                            <label>Code postal ZIP</label>
+                            <hint>Filtré par État et Ville</hint>
+                        </lookup-zip>
+                        <action-population>
+                            <label>3. Remplissage de contrôles et de grilles répétées par action</label>
+                        </action-population>
+                        <action-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Remplir une grille répétée depuis la réponse d'un service HTTP (&lt;code&gt;&amp;lt;fr:data-iterate&amp;gt;&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Un clic sur &lt;strong&gt;Charger un échantillon de villes&lt;/strong&gt; transmet l'&lt;strong&gt;État à interroger&lt;/strong&gt; via &lt;code&gt;&amp;lt;fr:url-param name="state-abbreviation"/&amp;gt;&lt;/code&gt; au service &lt;code&gt;/fr/service/custom/orbeon/zip-cities&lt;/code&gt;, met à jour le compteur, vide la grille et insère une ligne par élément &lt;code&gt;/*/city&lt;/code&gt; !&lt;/li&gt;&lt;li&gt;Essayez de choisir le &lt;em&gt;Massachusetts&lt;/em&gt; (&lt;code&gt;MA&lt;/code&gt;) ou la &lt;em&gt;Californie&lt;/em&gt; (&lt;code&gt;CA&lt;/code&gt;), puis cliquez sur le bouton !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </action-explanation>
+                        <action-state>
+                            <label>État à interroger</label>
+                            <hint>Transmis comme paramètre state-abbreviation</hint>
+                        </action-state>
+                        <load-sample-cities-btn>
+                            <label>Charger un échantillon de villes</label>
+                            <hint>Appelle /zip-cities et remplit la grille ci-dessous</hint>
+                        </load-sample-cities-btn>
+                        <loaded-cities-count>
+                            <label>Villes reçues</label>
+                            <hint>Mis à jour par fr:control-setvalue</hint>
+                        </loaded-cities-count>
+                        <city-entry-name>
+                            <label>Nom de la ville</label>
+                            <hint/>
+                        </city-entry-name>
+                        <city-entry-state>
+                            <label>Code d'État</label>
+                            <hint/>
+                        </city-entry-state>
+                        <hub-tier>
+                            <label>Rôle logistique</label>
+                            <hint/>
+                            <item>
+                                <label>Pôle principal</label>
+                                <value>primary</value>
+                            </item>
+                            <item>
+                                <label>Antenne régionale</label>
+                                <value>spoke</value>
+                            </item>
+                            <item>
+                                <label>Micro-dépôt</label>
+                                <value>depot</value>
+                            </item>
+                        </hub-tier>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="regional-cities-template">
+                <regional-cities-iteration>
+                    <city-entry-name/>
+                    <city-entry-state/>
+                    <hub-tier>spoke</hub-tier>
+                </regional-cities-iteration>
+            </xf:instance>
+
+            <xf:instance id="fetch-states-catalog-instance" class="fr-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;params/&gt;</body>
+            </xf:instance>
+            <xf:submission id="fetch-states-catalog-submission" class="fr-service" resource="/fr/service/custom/orbeon/zip-states" method="get" serialization="none" mediatype=""/>
+            <xf:instance id="load-cities-instance" class="fr-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;params&gt;&lt;state-abbreviation&gt;DE&lt;/state-abbreviation&gt;&lt;max&gt;7&lt;/max&gt;&lt;/params&gt;</body>
+            </xf:instance>
+            <xf:submission id="load-cities-submission" class="fr-service" resource="/fr/service/custom/orbeon/zip-cities" method="get" serialization="application/x-www-form-urlencoded" mediatype="application/x-www-form-urlencoded"/>
+
+            <fr:listener version="2018.2" events="form-load-after-controls" actions="init-states-catalog"/>
+            <fr:listener version="2018.2" controls="load-sample-cities-btn" events="activated" actions="populate-regional-cities"/>
+
+            <fr:action name="init-states-catalog" version="2018.2">
+                <fr:service-call service="fetch-states-catalog"/>
+                <fr:dataset-write name="states-catalog"/>
+            </fr:action>
+
+            <fr:action name="populate-regional-cities" version="2018.2">
+                <fr:service-call service="load-cities">
+                    <fr:url-param name="state-abbreviation" control="action-state"/>
+                    <fr:url-param name="max" value="'7'"/>
+                </fr:service-call>
+                <fr:control-setvalue value="string(count(/*/city))" control="loaded-cities-count"/>
+                <fr:repeat-clear repeat="regional-cities"/>
+                <fr:data-iterate ref="/*/city">
+                    <fr:repeat-add-iteration repeat="regional-cities" at="end"/>
+                    <fr:control-setvalue value="@name" control="city-entry-name" at="end"/>
+                    <fr:control-setvalue value="$action-state" control="city-entry-state" at="end"/>
+                </fr:data-iterate>
+            </fr:action>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="shared-dataset-section" bind="shared-dataset-bind">
+                    <xf:label ref="$form-resources/shared-dataset/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="dataset-explanation-control" bind="dataset-explanation-bind">
+                                <fr:text ref="$form-resources/dataset-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:input id="network-program-name-control" bind="network-program-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/network-program-name/label"/>
+                                <xf:hint ref="$form-resources/network-program-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="4">
+                            <fr:databound-select1 id="partner-country-control" bind="partner-country-bind" appearance="search" resource="/fr/service/custom/orbeon/controls/countries?country-name={$fr-search-value}" service-performs-search="true" service-supports-paging="false" is-last-page="">
+                                <xf:label ref="$form-resources/partner-country/label"/>
+                                <xf:hint ref="$form-resources/partner-country/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="name"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c x="10" y="2" w="3">
+                            <fr:number id="catalog-state-count-control" bind="catalog-state-count-bind">
+                                <xf:label ref="$form-resources/catalog-state-count/label"/>
+                                <xf:hint ref="$form-resources/catalog-state-count/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <xf:select1 id="hq-state-control" bind="hq-state-bind" appearance="search" show-value="true" class="fr-summary">
+                                <xf:label ref="$form-resources/hq-state/label"/>
+                                <xf:hint ref="$form-resources/hq-state/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/*/state" fr:dataset="states-catalog">
+                                    <xf:label value="if (fr:lang() = 'fr' and normalize-space(@name-fr) != '') then @name-fr else @name"/>
+                                    <xf:value value="@abbreviation"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <xf:select id="backup-states-control" bind="backup-states-bind" appearance="search" show-value="true">
+                                <xf:label ref="$form-resources/backup-states/label"/>
+                                <xf:hint ref="$form-resources/backup-states/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/*/state" fr:dataset="states-catalog">
+                                    <xf:label value="if (fr:lang() = 'fr' and normalize-space(@name-fr) != '') then @name-fr else @name"/>
+                                    <xf:value value="@abbreviation"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="cascading-lookups-section" bind="cascading-lookups-bind">
+                    <xf:label ref="$form-resources/cascading-lookups/label"/>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="cascading-explanation-control" bind="cascading-explanation-bind">
+                                <fr:text ref="$form-resources/cascading-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:us-state id="lookup-state-control" bind="lookup-state-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/lookup-state/label"/>
+                                <xf:hint ref="$form-resources/lookup-state/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:us-state>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:databound-select1 id="lookup-city-control" bind="lookup-city-bind" appearance="search" resource="/fr/service/custom/orbeon/zip-cities?state-abbreviation={$lookup-state}" service-performs-search="false" service-supports-paging="false" is-last-page="" class="fr-summary">
+                                <xf:label ref="$form-resources/lookup-city/label"/>
+                                <xf:hint ref="$form-resources/lookup-city/hint">
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>lookup-state</fr:name>
+                                        <fr:controlName>lookup-state</fr:controlName>
+                                    </fr:param>
+                                </xf:hint>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/*/city">
+                                    <xf:label ref="@name"/>
+                                    <xf:value ref="@name"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:databound-select1 id="lookup-zip-control" bind="lookup-zip-bind" appearance="search" resource="/fr/service/custom/orbeon/zip-zips?state-abbreviation={$lookup-state}&amp;city={$lookup-city}" service-performs-search="false" service-supports-paging="false" is-last-page="">
+                                <xf:label ref="$form-resources/lookup-zip/label"/>
+                                <xf:hint ref="$form-resources/lookup-zip/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/*/zip">
+                                    <xf:label ref="@code"/>
+                                    <xf:value ref="@code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="action-population-section" bind="action-population-bind">
+                    <xf:label ref="$form-resources/action-population/label"/>
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="action-explanation-control" bind="action-explanation-bind">
+                                <fr:text ref="$form-resources/action-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:us-state id="action-state-control" bind="action-state-bind">
+                                <xf:label ref="$form-resources/action-state/label"/>
+                                <xf:hint ref="$form-resources/action-state/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:us-state>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="5">
+                            <xf:trigger id="load-sample-cities-btn-control" bind="load-sample-cities-btn-bind" appearance="xxf:primary">
+                                <xf:label ref="$form-resources/load-sample-cities-btn/label"/>
+                                <xf:hint ref="$form-resources/load-sample-cities-btn/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:trigger>
+                        </fr:c>
+                        <fr:c x="10" y="2" w="3">
+                            <fr:number id="loaded-cities-count-control" bind="loaded-cities-count-bind">
+                                <xf:label ref="$form-resources/loaded-cities-count/label"/>
+                                <xf:hint ref="$form-resources/loaded-cities-count/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="regional-cities-grid" bind="regional-cities-bind" repeat="content" min="1" max="12" template="instance('regional-cities-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:input id="city-entry-name-control" bind="city-entry-name-bind">
+                                <xf:label ref="$form-resources/city-entry-name/label"/>
+                                <xf:hint ref="$form-resources/city-entry-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="3">
+                            <xf:input id="city-entry-state-control" bind="city-entry-state-bind">
+                                <xf:label ref="$form-resources/city-entry-state/label"/>
+                                <xf:hint ref="$form-resources/city-entry-state/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:dropdown-select1 id="hub-tier-control" bind="hub-tier-bind">
+                                <xf:label ref="$form-resources/hub-tier/label"/>
+                                <xf:hint ref="$form-resources/hub-tier/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/hub-tier/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

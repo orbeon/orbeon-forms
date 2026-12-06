@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <exhibitor-profile>
+        <company-name>Lemanic Robotics Sàrl</company-name>
+        <lead-contact-email>events@lemanic-robotics.ch</lead-contact-email>
+        <pavilion-hall>hall-a</pavilion-hall>
+        <booth-package>kiosk</booth-package>
+        <needs-rigging>false</needs-rigging>
+        <speaking-slot>false</speaking-slot>
+    </exhibitor-profile>
+    <booth-logistics>
+        <floor-layout>
+            <stand-orientation>corner</stand-orientation>
+            <demo-pods>2</demo-pods>
+            <meeting-rooms>0</meeting-rooms>
+            <accessibility-notes>Step-free 120 cm perimeter ramp and height-adjustable demo counter on the south aisle.</accessibility-notes>
+        </floor-layout>
+        <power-networking>
+            <power-drop>3kw</power-drop>
+            <dedicated-fiber>1gbps</dedicated-fiber>
+            <move-in-window>2026-11-09</move-in-window>
+            <session-talk-title/>
+        </power-networking>
+    </booth-logistics>
+    <rigging-review>
+        <truss-load-kg>280</truss-load-kg>
+        <suspension-points>4</suspension-points>
+        <rigging-engineer>Marc-Antoine Rochat, PE</rigging-engineer>
+    </rigging-review>
+    <review-pass>
+        <onsite-coordinator>Julien Favre</onsite-coordinator>
+        <badge-count>4</badge-count>
+    </review-pass>
+</form>

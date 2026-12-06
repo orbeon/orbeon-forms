@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <severities>
+        <change-title>Q4 Treasury Core Settlement v26.10</change-title>
+        <release-date>2026-10-16</release-date>
+        <cluster-nodes>18</cluster-nodes>
+    </severities>
+    <named-constraints>
+        <release-tag>rel-2026.10-rc2</release-tag>
+        <artifact-digest>sha256:4f8b9c2e1a7d03f6</artifact-digest>
+    </named-constraints>
+    <checksum-validators>
+        <beneficiary-iban>CH9300762011623852957</beneficiary-iban>
+        <entity-lei>5493001KJTIIGC8Y1R12</entity-lei>
+        <security-isin>US0378331005</security-isin>
+        <ticket-code>4821</ticket-code>
+    </checksum-validators>
+    <blackout-and-conditional>
+        <maintenance-date>2026-12-22</maintenance-date>
+        <risk-level>elevated</risk-level>
+        <rollback-plan>Drain canary ingress pool via BGP weight 0 and revert Helm release to rel-2026.09.</rollback-plan>
+    </blackout-and-conditional>
+    <repeat-validations>
+        <traffic-regions>
+            <region-code>us-east-1</region-code>
+            <traffic-share>0.5</traffic-share>
+        </traffic-regions>
+        <traffic-regions>
+            <region-code>eu-central-1</region-code>
+            <traffic-share>0.3</traffic-share>
+        </traffic-regions>
+        <traffic-regions>
+            <region-code>ap-northeast-1</region-code>
+            <traffic-share>0.2</traffic-share>
+        </traffic-regions>
+        <distinct-region-count>3</distinct-region-count>
+        <total-traffic-share>1</total-traffic-share>
+    </repeat-validations>
+</form>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <table-repeat>
+        <release-codename>Aurora 2026.2 GA</release-codename>
+        <target-ga-date>2026-11-18</target-ga-date>
+        <launch-gates>
+            <gate-name>Security &amp; Privacy Sign-Off</gate-name>
+            <gate-owner>AppSec &amp; DPO Office</gate-owner>
+            <gate-status>signed-off</gate-status>
+        </launch-gates>
+        <launch-gates>
+            <gate-name>Multi-Region Failover GameDay</gate-name>
+            <gate-owner>Cloud SRE Team</gate-owner>
+            <gate-status>in-review</gate-status>
+        </launch-gates>
+        <launch-gates>
+            <gate-name>Localization &amp; WCAG 2.2 AA Audit</gate-name>
+            <gate-owner>Design Systems Guild</gate-owner>
+            <gate-status>planned</gate-status>
+        </launch-gates>
+    </table-repeat>
+    <card-repeat>
+        <press-deliverables>
+            <deliverable-title>Aurora 2026.2 Architecture Deep-Dive</deliverable-title>
+            <deliverable-channel>blog</deliverable-channel>
+            <deliverable-date>2026-11-16</deliverable-date>
+            <deliverable-brief>Walks through declarative validation graphs, sub-millisecond XPath dependency tracking, and responsive CSS grid layouts.</deliverable-brief>
+        </press-deliverables>
+        <press-deliverables>
+            <deliverable-title>Live Customer Upgrade &amp; Migration Clinic</deliverable-title>
+            <deliverable-channel>webinar</deliverable-channel>
+            <deliverable-date>2026-11-24</deliverable-date>
+            <deliverable-brief>45-minute live technical walkthrough with Q&amp;A covering zero-downtime rolling upgrades and form definition linting.</deliverable-brief>
+        </press-deliverables>
+    </card-repeat>
+    <workstreams-overview>
+        <workstreams>
+            <workstreams-iteration>
+                <workstream-title>Core Form Engine</workstream-title>
+                <workstream-owner>Elena Rostova</workstream-owner>
+                <milestones>
+                    <milestone-name>Static XPath dependency analyzer benchmark</milestone-name>
+                    <milestone-status>done</milestone-status>
+                    <milestone-days>6</milestone-days>
+                </milestones>
+                <milestones>
+                    <milestone-name>Zero-allocation TinyTree serializer pass</milestone-name>
+                    <milestone-status>active</milestone-status>
+                    <milestone-days>4</milestone-days>
+                </milestones>
+            </workstreams-iteration>
+            <workstreams-iteration>
+                <workstream-title>Developer Tooling &amp; SDK</workstream-title>
+                <workstream-owner>Lucas Meyer</workstream-owner>
+                <milestones>
+                    <milestone-name>CLI form validator &amp; CI GitHub Action</milestone-name>
+                    <milestone-status>done</milestone-status>
+                    <milestone-days>5</milestone-days>
+                </milestones>
+                <milestones>
+                    <milestone-name>Interactive bilingual starter templates</milestone-name>
+                    <milestone-status>active</milestone-status>
+                    <milestone-days>3</milestone-days>
+                </milestones>
+            </workstreams-iteration>
+        </workstreams>
+    </workstreams-overview>
+    <copy-rows>
+        <target-environment>production-eu</target-environment>
+        <standard-checklist>
+            <template-task>Verify point-in-time database snapshot &amp; replication lag</template-task>
+            <template-team>DBA Platform</template-team>
+        </standard-checklist>
+        <standard-checklist>
+            <template-task>Warm CDN edge caches across primary regional POPs</template-task>
+            <template-team>Edge Networking</template-team>
+        </standard-checklist>
+        <standard-checklist>
+            <template-task>Publish status-page release notification</template-task>
+            <template-team>Customer Comms</template-team>
+        </standard-checklist>
+        <active-checklist>
+            <active-task>Verify point-in-time database snapshot &amp; replication lag</active-task>
+            <active-team>DBA Platform</active-team>
+            <active-env>production-eu</active-env>
+            <active-done>true</active-done>
+        </active-checklist>
+        <active-checklist>
+            <active-task>Warm CDN edge caches across primary regional POPs</active-task>
+            <active-team>Edge Networking</active-team>
+            <active-env>production-eu</active-env>
+            <active-done>false</active-done>
+        </active-checklist>
+        <active-checklist>
+            <active-task>Publish status-page release notification</active-task>
+            <active-team>Customer Comms</active-team>
+            <active-env>production-eu</active-env>
+            <active-done>false</active-done>
+        </active-checklist>
+    </copy-rows>
+</form>

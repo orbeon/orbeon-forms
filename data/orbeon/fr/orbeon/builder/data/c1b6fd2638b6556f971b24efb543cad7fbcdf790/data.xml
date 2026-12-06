@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: Quantities, Dates, Masks &amp; Rich Text Controls</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <quantities-and-metrics>
+                        <grid-1>
+                            <quantities-explanation/>
+                            <origin-estate>Finca El Mirador — Huila, Colombia</origin-estate>
+                            <lot-mass unit="kg">60</lot-mass>
+                            <roast-temp unit="C">204.5</roast-temp>
+                            <moisture-level>0.112</moisture-level>
+                            <cupping-score>88.25</cupping-score>
+                            <agtron-roast-level>62</agtron-roast-level>
+                            <fob-price>11.80</fob-price>
+                        </grid-1>
+                    </quantities-and-metrics>
+                    <dates-and-durations>
+                        <grid-2>
+                            <dates-explanation/>
+                            <harvest-period>2026-05~</harvest-period>
+                            <processing-window>2026-06-02/2026-06-16</processing-window>
+                            <roast-duration>PT11M35S</roast-duration>
+                            <qc-date>2026-07-08</qc-date>
+                        </grid-2>
+                    </dates-and-durations>
+                    <masks-tags-richtext-codes>
+                        <grid-3>
+                            <richtext-explanation/>
+                            <ico-lot-code>CO030482</ico-lot-code>
+                            <traceability-url>https://trace.orbeon-coffee.example/lots/CO-03-0482</traceability-url>
+                            <flavor-notes>bergamot jasmine white+peach dark+chocolate</flavor-notes>
+                            <short-cupping-summary>Washed Pink Bourbon with lifted bergamot aromatics, silky white peach sweetness, and a crisp dark-cacao finish.</short-cupping-summary>
+                            <brewing-guide>&lt;p&gt;&lt;strong&gt;Recommended V60 Pour-Over Protocol:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Ratio:&lt;/strong&gt; 18 g medium-fine grind to 300 g filtered water at 93 °C.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Extraction:&lt;/strong&gt; 45 g bloom for 35 s, followed by two concentric pours finishing at 2:55.&lt;/li&gt;&lt;/ul&gt;</brewing-guide>
+                            <lot-qr-code/>
+                            <lot-barcode/>
+                        </grid-3>
+                    </masks-tags-richtext-codes>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="quantities-and-metrics-bind" name="quantities-and-metrics" ref="quantities-and-metrics">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="quantities-explanation-bind" name="quantities-explanation" ref="quantities-explanation" fr:persist="false()"/>
+                        <xf:bind id="origin-estate-bind" name="origin-estate" ref="origin-estate" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="lot-mass-bind" name="lot-mass" ref="lot-mass" type="xf:decimal" required="true()"/>
+                        <xf:bind id="roast-temp-bind" name="roast-temp" ref="roast-temp" type="xf:decimal" required="true()"/>
+                        <xf:bind id="moisture-level-bind" name="moisture-level" ref="moisture-level" type="xf:decimal" required="true()"/>
+                        <xf:bind id="cupping-score-bind" name="cupping-score" ref="cupping-score" type="xf:decimal" required="true()">
+                            <xf:constraint id="validation-1-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) ge 70 and xs:decimal(.) le 100)"/>
+                        </xf:bind>
+                        <xf:bind id="agtron-roast-level-bind" name="agtron-roast-level" ref="agtron-roast-level" type="fr:range"/>
+                        <xf:bind id="fob-price-bind" name="fob-price" ref="fob-price" type="xf:decimal" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="dates-and-durations-bind" name="dates-and-durations" ref="dates-and-durations">
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                        <xf:bind id="dates-explanation-bind" name="dates-explanation" ref="dates-explanation" fr:persist="false()"/>
+                        <xf:bind id="harvest-period-bind" name="harvest-period" ref="harvest-period" type="fr:partial-date" required="true()"/>
+                        <xf:bind id="processing-window-bind" name="processing-window" ref="processing-window" type="fr:date-range" required="true()"/>
+                        <xf:bind id="roast-duration-bind" name="roast-duration" ref="roast-duration" type="xf:dayTimeDuration" required="true()"/>
+                        <xf:bind id="qc-date-bind" name="qc-date" ref="qc-date" type="xf:date" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="masks-tags-richtext-codes-bind" name="masks-tags-richtext-codes" ref="masks-tags-richtext-codes">
+                    <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                        <xf:bind id="richtext-explanation-bind" name="richtext-explanation" ref="richtext-explanation" fr:persist="false()"/>
+                        <xf:bind id="ico-lot-code-bind" name="ico-lot-code" ref="ico-lot-code" type="fr:masked-input" required="true()"/>
+                        <xf:bind id="traceability-url-bind" name="traceability-url" ref="traceability-url" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="flavor-notes-bind" name="flavor-notes" ref="flavor-notes" type="fr:tags-input"/>
+                        <xf:bind id="short-cupping-summary-bind" name="short-cupping-summary" ref="short-cupping-summary" xxf:whitespace="trim">
+                            <xf:constraint id="validation-2-validation" value="xxf:max-length(200)"/>
+                        </xf:bind>
+                        <xf:bind id="brewing-guide-bind" name="brewing-guide" ref="brewing-guide"/>
+                        <xf:bind id="lot-qr-code-bind" name="lot-qr-code" ref="lot-qr-code" calculate="$traceability-url" fr:persist="false()"/>
+                        <xf:bind id="lot-barcode-bind" name="lot-barcode" ref="lot-barcode" calculate="if (string-length($ico-lot-code) = 8) then concat(substring($ico-lot-code, 1, 2), '-', substring($ico-lot-code, 3, 2), '-', substring($ico-lot-code, 5, 4)) else $ico-lot-code" fr:persist="false()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>specialized-inputs</form-name>
+                    <title xml:lang="en">Orbeon Demo: Quantities, Dates, Masks &amp; Rich Text Controls</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Specialty coffee roasting and export lot sheet — an interactive showcase of unit-converting &lt;em&gt;Quantities&lt;/em&gt;, &lt;em&gt;Numeric Steppers&lt;/em&gt;, &lt;em&gt;Sliders&lt;/em&gt;, &lt;em&gt;Partial Dates&lt;/em&gt; (EDTF), &lt;em&gt;Date Ranges&lt;/em&gt;, &lt;em&gt;Durations&lt;/em&gt;, &lt;em&gt;Masked Inputs&lt;/em&gt;, &lt;em&gt;Tags&lt;/em&gt;, &lt;em&gt;Clipboard Copy&lt;/em&gt;, &lt;em&gt;Rich Text&lt;/em&gt;, and live &lt;em&gt;QR / Barcodes&lt;/em&gt;.&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Quantités, dates, masques et contrôles enrichis</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Fiche de lot de torréfaction et d'exportation de café de spécialité — vitrine interactive des &lt;em&gt;Quantités&lt;/em&gt; avec conversion d'unités, &lt;em&gt;Sélecteurs numériques&lt;/em&gt;, &lt;em&gt;Curseurs&lt;/em&gt;, &lt;em&gt;Dates partielles&lt;/em&gt; (EDTF), &lt;em&gt;Plages de dates&lt;/em&gt;, &lt;em&gt;Durées&lt;/em&gt;, &lt;em&gt;Masques&lt;/em&gt;, &lt;em&gt;Étiquettes&lt;/em&gt;, &lt;em&gt;Copie presse-papiers&lt;/em&gt;, &lt;em&gt;Texte enrichi&lt;/em&gt; et &lt;em&gt;Codes QR / Codes-barres&lt;/em&gt;.&lt;/p&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="specialized-inputs.webp" mediatype="image/webp" size="16810">/fr/service/persistence/crud/orbeon/builder/data/c1b6fd2638b6556f971b24efb543cad7fbcdf790/021e00d18a045741f1365a4b0ab15eba66b4df2c.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <quantities-and-metrics>
+                            <label>1. Quantities with Live Unit Conversion, Steppers &amp; Sliders</label>
+                        </quantities-and-metrics>
+                        <quantities-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Domain-specific numeric inputs that prevent unit and scale mistakes:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Green Lot Mass&lt;/strong&gt; and &lt;strong&gt;Bean Drop Temperature&lt;/strong&gt; use &lt;code&gt;fr:quantity&lt;/code&gt; with &lt;code&gt;convert-on-unit-change="true"&lt;/code&gt; — &lt;strong&gt;try switching &lt;code&gt;kg&lt;/code&gt; to &lt;code&gt;lb&lt;/code&gt; or &lt;code&gt;°C&lt;/code&gt; to &lt;code&gt;°F&lt;/code&gt;&lt;/strong&gt; and watch the number convert automatically!&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Moisture Content&lt;/strong&gt; (&lt;code&gt;fr:percentage&lt;/code&gt;), &lt;strong&gt;SCA Cupping Score&lt;/strong&gt; (&lt;code&gt;fr:number-stepper&lt;/code&gt;), &lt;strong&gt;Agtron Roast Color&lt;/strong&gt; (&lt;code&gt;fr:range&lt;/code&gt;), and &lt;strong&gt;FOB Export Price&lt;/strong&gt; (&lt;code&gt;fr:currency&lt;/code&gt;) tailor keyboard, step, and formatting behavior to each metric.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </quantities-explanation>
+                        <origin-estate>
+                            <label>Origin Estate &amp; Region</label>
+                            <hint>Farm and micro-region</hint>
+                        </origin-estate>
+                        <lot-mass>
+                            <label>Green Lot Mass</label>
+                            <hint>Switch unit (kg / lb / g / oz) to convert live</hint>
+                        </lot-mass>
+                        <roast-temp>
+                            <label>Bean Drop Temperature</label>
+                            <hint>Switch between °C and °F</hint>
+                        </roast-temp>
+                        <moisture-level>
+                            <label>Green Moisture Content</label>
+                            <hint>Ideal specialty range: 10.0%–12.0%</hint>
+                        </moisture-level>
+                        <cupping-score>
+                            <label>SCA Cupping Score</label>
+                            <hint>70.00 to 100.00 points</hint>
+                            <alert>SCA cupping score must be between 70 and 100.</alert>
+                        </cupping-score>
+                        <agtron-roast-level>
+                            <label>Agtron Roast Color</label>
+                            <hint>25 (Dark) to 95 (Light)</hint>
+                        </agtron-roast-level>
+                        <fob-price>
+                            <label>FOB Export Price (per kg)</label>
+                            <hint>Export contract rate</hint>
+                        </fob-price>
+                        <dates-and-durations>
+                            <label>2. Partial Dates, Date Ranges, Durations &amp; Split Date Pickers</label>
+                        </dates-and-durations>
+                        <dates-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Picking the right temporal control for exact vs. approximate timelines:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Harvest Period&lt;/strong&gt; (&lt;code&gt;fr:partial-date&lt;/code&gt;): accepts EDTF year-only (&lt;code&gt;2026&lt;/code&gt;), month-level (&lt;code&gt;2026-05&lt;/code&gt;), approximate/uncertain qualifiers (&lt;code&gt;2026-05~&lt;/code&gt;), or intervals when exact day isn't known!&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Washed Fermentation &amp;amp; Drying Window&lt;/strong&gt; (&lt;code&gt;fr:date-range&lt;/code&gt;), &lt;strong&gt;Total Roast Time&lt;/strong&gt; (&lt;code&gt;fr:duration&lt;/code&gt; in minutes &amp;amp; seconds), and &lt;strong&gt;Lab QC Release Date&lt;/strong&gt; (&lt;code&gt;fr:dropdown-date&lt;/code&gt;) handle bounded windows, elapsed times, and keyboard-friendly split selectors.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </dates-explanation>
+                        <harvest-period>
+                            <label>Harvest Period (EDTF)</label>
+                            <hint>e.g. 2026, 2026-05, or 2026-05~</hint>
+                        </harvest-period>
+                        <processing-window>
+                            <label>Drying Patio Window</label>
+                            <hint>Start and end dates in one control</hint>
+                        </processing-window>
+                        <roast-duration>
+                            <label>Roast Duration</label>
+                            <hint>ISO xs:dayTimeDuration</hint>
+                        </roast-duration>
+                        <qc-date>
+                            <label>Lab QC Release Date</label>
+                            <hint>Day / Month / Year dropdowns</hint>
+                        </qc-date>
+                        <masks-tags-richtext-codes>
+                            <label>3. Masks, Tags, Clipboard Copy, Rich Text &amp; Barcodes</label>
+                        </masks-tags-richtext-codes>
+                        <richtext-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Structured text entry, rich formatting, and live machine-readable codes:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;ICO Lot Code&lt;/strong&gt; (&lt;code&gt;fr:masked-input mask="AA-99-9999"&lt;/code&gt;) auto-uppercases letters and inserts hyphens as you type, while &lt;strong&gt;Public Traceability URL&lt;/strong&gt; adds a one-click &lt;code&gt;clipboard-copy&lt;/code&gt; button.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Tasting Note Tags&lt;/strong&gt; (&lt;code&gt;fr:tags-input&lt;/code&gt;), &lt;strong&gt;Bag Label Blurb&lt;/strong&gt; (&lt;code&gt;character-counter&lt;/code&gt; capped at 200 chars), and &lt;strong&gt;Barista Brewing Guide&lt;/strong&gt; (&lt;code&gt;fr:tinymce&lt;/code&gt;) cover structured tags through rich HTML.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Try editing ICO Lot Code or Traceability URL:&lt;/strong&gt; both the &lt;strong&gt;QR Code&lt;/strong&gt; and &lt;strong&gt;CODE128 Warehouse Barcode&lt;/strong&gt; at the bottom regenerate live!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </richtext-explanation>
+                        <ico-lot-code>
+                            <label>ICO Export Lot Code</label>
+                            <hint>Mask AA-99-9999 (e.g. CO-03-0482)</hint>
+                        </ico-lot-code>
+                        <traceability-url>
+                            <label>Public Traceability URL</label>
+                            <hint>Includes one-click copy button &amp; drives Lot QR Code</hint>
+                        </traceability-url>
+                        <flavor-notes>
+                            <label>Cupping Flavor Tags</label>
+                            <hint>Press Enter after each tag (max 8 tags)</hint>
+                        </flavor-notes>
+                        <short-cupping-summary>
+                            <label>Retail Bag Tasting Blurb</label>
+                            <hint>Live character counter (max 200 characters)</hint>
+                            <alert>Retail bag blurb must fit within 200 characters.</alert>
+                        </short-cupping-summary>
+                        <brewing-guide>
+                            <label>Barista Brewing &amp; Extraction Guide</label>
+                            <hint>Formatted HTML stored for wholesale spec sheets</hint>
+                        </brewing-guide>
+                        <lot-qr-code>
+                            <label>Bag Label Traceability QR Code</label>
+                            <hint>Computed live from Public Traceability URL</hint>
+                        </lot-qr-code>
+                        <lot-barcode>
+                            <label>Warehouse Pallet Barcode (CODE128)</label>
+                            <hint>Computed live from ICO Export Lot Code</hint>
+                        </lot-barcode>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <quantities-and-metrics>
+                            <label>1. Quantités avec conversion d'unités, sélecteurs et curseurs</label>
+                        </quantities-and-metrics>
+                        <quantities-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Contrôles numériques spécialisés évitant les erreurs d'unités et d'échelle :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Masse du lot vert&lt;/strong&gt; et &lt;strong&gt;Température de sortie&lt;/strong&gt; utilisent &lt;code&gt;fr:quantity&lt;/code&gt; avec &lt;code&gt;convert-on-unit-change="true"&lt;/code&gt; — &lt;strong&gt;essayez de basculer de &lt;code&gt;kg&lt;/code&gt; à &lt;code&gt;lb&lt;/code&gt; ou de &lt;code&gt;°C&lt;/code&gt; à &lt;code&gt;°F&lt;/code&gt;&lt;/strong&gt; pour voir la valeur se convertir instantanément !&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Taux d'humidité&lt;/strong&gt; (&lt;code&gt;fr:percentage&lt;/code&gt;), &lt;strong&gt;Score SCA&lt;/strong&gt; (&lt;code&gt;fr:number-stepper&lt;/code&gt;), &lt;strong&gt;Indice Agtron&lt;/strong&gt; (&lt;code&gt;fr:range&lt;/code&gt;) et &lt;strong&gt;Prix FOB export&lt;/strong&gt; (&lt;code&gt;fr:currency&lt;/code&gt;) adaptent la saisie et le formatage à chaque mesure.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </quantities-explanation>
+                        <origin-estate>
+                            <label>Domaine d'origine et région</label>
+                            <hint>Producteur et terroir d'origine</hint>
+                        </origin-estate>
+                        <lot-mass>
+                            <label>Masse du lot de café vert</label>
+                            <hint>Changez l'unité (kg / lb / g / oz) pour convertir</hint>
+                        </lot-mass>
+                        <roast-temp>
+                            <label>Température de fin de torréfaction</label>
+                            <hint>Basculez entre °C et °F</hint>
+                        </roast-temp>
+                        <moisture-level>
+                            <label>Taux d'humidité du grain</label>
+                            <hint>Plage idéale : 10,0 % à 12,0 %</hint>
+                        </moisture-level>
+                        <cupping-score>
+                            <label>Note de dégustation SCA</label>
+                            <hint>De 70,00 à 100,00 points</hint>
+                            <alert>La note SCA doit être comprise entre 70 et 100.</alert>
+                        </cupping-score>
+                        <agtron-roast-level>
+                            <label>Couleur de torréfaction Agtron</label>
+                            <hint>25 (Foncé) à 95 (Clair)</hint>
+                        </agtron-roast-level>
+                        <fob-price>
+                            <label>Prix FOB export (par kg)</label>
+                            <hint>Tarif contractuel à l'export</hint>
+                        </fob-price>
+                        <dates-and-durations>
+                            <label>2. Dates partielles, plages de dates, durées et sélecteurs de date</label>
+                        </dates-and-durations>
+                        <dates-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Choisir le contrôle temporel adapté aux dates exactes, approximatives ou aux durées :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Période de récolte&lt;/strong&gt; (&lt;code&gt;fr:partial-date&lt;/code&gt;) : accepte au format EDTF une année seule (&lt;code&gt;2026&lt;/code&gt;), un mois (&lt;code&gt;2026-05&lt;/code&gt;), un qualificatif approximatif (&lt;code&gt;2026-05~&lt;/code&gt;) ou un intervalle lorsque le jour exact est inconnu !&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Fenêtre de fermentation et séchage&lt;/strong&gt; (&lt;code&gt;fr:date-range&lt;/code&gt;), &lt;strong&gt;Durée de torréfaction&lt;/strong&gt; (&lt;code&gt;fr:duration&lt;/code&gt; en minutes et secondes) et &lt;strong&gt;Date de validation laboratoire&lt;/strong&gt; (&lt;code&gt;fr:dropdown-date&lt;/code&gt;) couvrent les périodes, durées écoulées et sélecteurs dissociés.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </dates-explanation>
+                        <harvest-period>
+                            <label>Période de récolte (EDTF)</label>
+                            <hint>ex. 2026, 2026-05 ou 2026-05~</hint>
+                        </harvest-period>
+                        <processing-window>
+                            <label>Fenêtre de séchage sur lits</label>
+                            <hint>Dates de début et de fin liées</hint>
+                        </processing-window>
+                        <roast-duration>
+                            <label>Durée de torréfaction</label>
+                            <hint>Durée ISO min / sec</hint>
+                        </roast-duration>
+                        <qc-date>
+                            <label>Date de validation qualité</label>
+                            <hint>Menus Jour / Mois / Année</hint>
+                        </qc-date>
+                        <masks-tags-richtext-codes>
+                            <label>3. Masques, étiquettes, copie presse-papiers, texte enrichi et codes-barres</label>
+                        </masks-tags-richtext-codes>
+                        <richtext-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Saisie structurée, mise en forme enrichie et codes lisibles par machine :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Code de lot OIC&lt;/strong&gt; (&lt;code&gt;fr:masked-input mask="AA-99-9999"&lt;/code&gt;) convertit les lettres en majuscules et insère les tirets automatiquement, tandis que l'&lt;strong&gt;URL de traçabilité publique&lt;/strong&gt; offre un bouton &lt;code&gt;clipboard-copy&lt;/code&gt; en un clic.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Notes aromatiques&lt;/strong&gt; (&lt;code&gt;fr:tags-input&lt;/code&gt;), &lt;strong&gt;Accroche sachet&lt;/strong&gt; (&lt;code&gt;character-counter&lt;/code&gt; limité à 200 caractères) et &lt;strong&gt;Guide d'extraction barista&lt;/strong&gt; (&lt;code&gt;fr:tinymce&lt;/code&gt;) couvrent des étiquettes libres jusqu'au HTML enrichi.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Essayez de modifier le Code de lot OIC ou l'URL de traçabilité :&lt;/strong&gt; le &lt;strong&gt;Code QR&lt;/strong&gt; et le &lt;strong&gt;Code-barres CODE128&lt;/strong&gt; se régénèrent en direct !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </richtext-explanation>
+                        <ico-lot-code>
+                            <label>Code de lot d'exportation OIC</label>
+                            <hint>Masque AA-99-9999 (ex. CO-03-0482)</hint>
+                        </ico-lot-code>
+                        <traceability-url>
+                            <label>URL publique de traçabilité</label>
+                            <hint>Inclut la copie en un clic et alimente le code QR</hint>
+                        </traceability-url>
+                        <flavor-notes>
+                            <label>Étiquettes de notes aromatiques</label>
+                            <hint>Appuyez sur Entrée après chaque note (8 max)</hint>
+                        </flavor-notes>
+                        <short-cupping-summary>
+                            <label>Descriptif court pour étiquette sachet</label>
+                            <hint>Compteur de caractères en direct (200 car. max)</hint>
+                            <alert>Le descriptif sachet ne doit pas dépasser 200 caractères.</alert>
+                        </short-cupping-summary>
+                        <brewing-guide>
+                            <label>Guide d'extraction et recette barista</label>
+                            <hint>Texte enrichi HTML destiné aux fiches techniques</hint>
+                        </brewing-guide>
+                        <lot-qr-code>
+                            <label>Code QR de traçabilité sachet</label>
+                            <hint>Généré en direct depuis l'URL de traçabilité</hint>
+                        </lot-qr-code>
+                        <lot-barcode>
+                            <label>Code-barres logistique palette (CODE128)</label>
+                            <hint>Généré en direct depuis le code de lot OIC</hint>
+                        </lot-barcode>
+                    </resource>
+                </resources>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="quantities-and-metrics-section" bind="quantities-and-metrics-bind">
+                    <xf:label ref="$form-resources/quantities-and-metrics/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="quantities-explanation-control" bind="quantities-explanation-bind">
+                                <fr:text ref="$form-resources/quantities-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <xf:input id="origin-estate-control" bind="origin-estate-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/origin-estate/label"/>
+                                <xf:hint ref="$form-resources/origin-estate/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:quantity id="lot-mass-control" bind="lot-mass-bind" unit-preset="mass" units="kg lb g oz" default-unit="kg" convert-on-unit-change="true" digits-after-decimal="2">
+                                <xf:label ref="$form-resources/lot-mass/label"/>
+                                <xf:hint ref="$form-resources/lot-mass/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:quantity id="roast-temp-control" bind="roast-temp-bind" unit-preset="temperature" units="C F" default-unit="C" convert-on-unit-change="true" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/roast-temp/label"/>
+                                <xf:hint ref="$form-resources/roast-temp/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="3">
+                            <fr:percentage id="moisture-level-control" bind="moisture-level-bind" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/moisture-level/label"/>
+                                <xf:hint ref="$form-resources/moisture-level/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                        <fr:c x="4" y="3" w="3">
+                            <fr:number-stepper id="cupping-score-control" bind="cupping-score-bind" digits-after-decimal="2" class="fr-summary">
+                                <xf:label ref="$form-resources/cupping-score/label"/>
+                                <xf:hint ref="$form-resources/cupping-score/hint"/>
+                                <xf:alert ref="$form-resources/cupping-score/alert" validation="validation-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number-stepper>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="3">
+                            <fr:range id="agtron-roast-level-control" bind="agtron-roast-level-bind" start="25" end="95" step="1" show-value="true" show-endpoints="true">
+                                <xf:label ref="$form-resources/agtron-roast-level/label"/>
+                                <xf:hint ref="$form-resources/agtron-roast-level/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:range>
+                        </fr:c>
+                        <fr:c x="10" y="3" w="3">
+                            <fr:currency id="fob-price-control" bind="fob-price-bind">
+                                <xf:label ref="$form-resources/fob-price/label"/>
+                                <xf:hint ref="$form-resources/fob-price/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="dates-and-durations-section" bind="dates-and-durations-bind">
+                    <xf:label ref="$form-resources/dates-and-durations/label"/>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="dates-explanation-control" bind="dates-explanation-bind">
+                                <fr:text ref="$form-resources/dates-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="3">
+                            <fr:partial-date id="harvest-period-control" bind="harvest-period-bind" precisions="day month year decade" allow-qualifiers="true" allow-intervals="true">
+                                <xf:label ref="$form-resources/harvest-period/label"/>
+                                <xf:hint ref="$form-resources/harvest-period/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:partial-date>
+                        </fr:c>
+                        <fr:c x="4" y="2" w="4">
+                            <fr:date-range id="processing-window-control" bind="processing-window-bind">
+                                <xf:label ref="$form-resources/processing-window/label"/>
+                                <xf:hint ref="$form-resources/processing-window/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date-range>
+                        </fr:c>
+                        <fr:c x="8" y="2" w="2">
+                            <fr:duration id="roast-duration-control" bind="roast-duration-bind" fields="minutes seconds">
+                                <xf:label ref="$form-resources/roast-duration/label"/>
+                                <xf:hint ref="$form-resources/roast-duration/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:duration>
+                        </fr:c>
+                        <fr:c x="10" y="2" w="3">
+                            <fr:dropdown-date id="qc-date-control" bind="qc-date-bind">
+                                <xf:label ref="$form-resources/qc-date/label"/>
+                                <xf:hint ref="$form-resources/qc-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:dropdown-date>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="masks-tags-richtext-codes-section" bind="masks-tags-richtext-codes-bind">
+                    <xf:label ref="$form-resources/masks-tags-richtext-codes/label"/>
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="richtext-explanation-control" bind="richtext-explanation-bind">
+                                <fr:text ref="$form-resources/richtext-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:masked-input id="ico-lot-code-control" bind="ico-lot-code-bind" mask="AA-99-9999" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/ico-lot-code/label"/>
+                                <xf:hint ref="$form-resources/ico-lot-code/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:masked-input>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="8">
+                            <xf:input id="traceability-url-control" bind="traceability-url-bind" appearance="clipboard-copy">
+                                <xf:label ref="$form-resources/traceability-url/label"/>
+                                <xf:hint ref="$form-resources/traceability-url/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <fr:tags-input id="flavor-notes-control" bind="flavor-notes-bind" max-tags="8">
+                                <xf:label ref="$form-resources/flavor-notes/label"/>
+                                <xf:hint ref="$form-resources/flavor-notes/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:tags-input>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <xf:textarea id="short-cupping-summary-control" bind="short-cupping-summary-bind" appearance="character-counter">
+                                <xf:label ref="$form-resources/short-cupping-summary/label"/>
+                                <xf:hint ref="$form-resources/short-cupping-summary/hint"/>
+                                <xf:alert ref="$form-resources/short-cupping-summary/alert" validation="validation-2-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="12">
+                            <fr:tinymce id="brewing-guide-control" bind="brewing-guide-bind">
+                                <xf:label ref="$form-resources/brewing-guide/label"/>
+                                <xf:hint ref="$form-resources/brewing-guide/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:tinymce>
+                        </fr:c>
+                        <fr:c x="1" y="5" w="6">
+                            <fr:qr-code id="lot-qr-code-control" bind="lot-qr-code-bind" size="148" error-correction="M">
+                                <xf:label ref="$form-resources/lot-qr-code/label"/>
+                                <xf:hint ref="$form-resources/lot-qr-code/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:qr-code>
+                        </fr:c>
+                        <fr:c x="7" y="5" w="6">
+                            <fr:barcode id="lot-barcode-control" bind="lot-barcode-bind" format="CODE128" height="64" show-value="true">
+                                <xf:label ref="$form-resources/lot-barcode/label"/>
+                                <xf:hint ref="$form-resources/lot-barcode/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:barcode>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

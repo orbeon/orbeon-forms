@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: Validation, Constraints &amp; Multi-Level Alerts</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <severities>
+                        <grid-1>
+                            <severities-explanation/>
+                            <change-title>Q4 Treasury Core Settlement v26.10</change-title>
+                            <release-date>2026-10-16</release-date>
+                            <cluster-nodes>18</cluster-nodes>
+                        </grid-1>
+                    </severities>
+                    <named-constraints>
+                        <grid-2>
+                            <named-constraints-explanation/>
+                            <release-tag>rel-2026.10-rc2</release-tag>
+                            <artifact-digest>sha256:4f8b9c2e1a7d03f6</artifact-digest>
+                        </grid-2>
+                    </named-constraints>
+                    <checksum-validators>
+                        <grid-3>
+                            <checksum-explanation/>
+                            <beneficiary-iban>CH9300762011623852957</beneficiary-iban>
+                            <entity-lei>5493001KJTIIGC8Y1R12</entity-lei>
+                            <security-isin>US0378331005</security-isin>
+                            <ticket-code>4821</ticket-code>
+                        </grid-3>
+                    </checksum-validators>
+                    <blackout-and-conditional>
+                        <grid-4>
+                            <blackout-explanation/>
+                            <maintenance-date>2026-12-22</maintenance-date>
+                            <risk-level>elevated</risk-level>
+                            <rollback-plan>Drain canary ingress pool via BGP weight 0 and revert Helm release to rel-2026.09.</rollback-plan>
+                        </grid-4>
+                    </blackout-and-conditional>
+                    <repeat-validations>
+                        <grid-5>
+                            <repeat-validations-explanation/>
+                        </grid-5>
+                        <traffic-regions>
+                            <traffic-regions-iteration>
+                                <region-code>us-east-1</region-code>
+                                <traffic-share>0.5</traffic-share>
+                            </traffic-regions-iteration>
+                            <traffic-regions-iteration>
+                                <region-code>eu-central-1</region-code>
+                                <traffic-share>0.3</traffic-share>
+                            </traffic-regions-iteration>
+                            <traffic-regions-iteration>
+                                <region-code>ap-northeast-1</region-code>
+                                <traffic-share>0.2</traffic-share>
+                            </traffic-regions-iteration>
+                        </traffic-regions>
+                        <grid-6>
+                            <distinct-region-count>3</distinct-region-count>
+                            <total-traffic-share>1</total-traffic-share>
+                        </grid-6>
+                    </repeat-validations>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="severities-bind" name="severities" ref="severities">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="severities-explanation-bind" name="severities-explanation" ref="severities-explanation" fr:persist="false()"/>
+                        <xf:bind id="change-title-bind" name="change-title" ref="change-title" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="release-date-bind" name="release-date" ref="release-date" type="xf:date" required="true()">
+                            <xf:constraint id="validation-1-validation" value="not(. castable as xs:date) or xs:date(.) ge xs:date('2026-01-01')"/>
+                            <xf:constraint id="validation-2-validation" level="warning" value="not(. castable as xs:date) or format-date(xs:date(.), '[F1]') != '5'"/>
+                            <xf:constraint id="validation-3-validation" level="info" value="not(. castable as xs:date) or not(format-date(xs:date(.), '[F1]') = ('6', '7'))"/>
+                        </xf:bind>
+                        <xf:bind id="cluster-nodes-bind" name="cluster-nodes" ref="cluster-nodes" type="xs:integer" required="true()">
+                            <xf:constraint id="validation-4-validation" value="not(. castable as xs:integer) or (xs:integer(.) ge 1 and xs:integer(.) le 64)"/>
+                            <xf:constraint id="validation-5-validation" level="warning" value="not(. castable as xs:integer) or xs:integer(.) lt 32"/>
+                            <xf:constraint id="validation-6-validation" level="info" value="not(. castable as xs:integer) or xs:integer(.) lt 16 or xs:integer(.) ge 32"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="named-constraints-bind" name="named-constraints" ref="named-constraints">
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                        <xf:bind id="named-constraints-explanation-bind" name="named-constraints-explanation" ref="named-constraints-explanation" fr:persist="false()"/>
+                        <xf:bind id="release-tag-bind" name="release-tag" ref="release-tag" xxf:whitespace="trim" required="true()">
+                            <xf:constraint id="validation-7-validation" value="starts-with(., 'rel-')"/>
+                            <xf:constraint id="validation-8-validation" value="matches(., '^[a-z0-9.\-]+$')"/>
+                            <xf:constraint id="validation-9-validation" value="string-length(.) le 24"/>
+                        </xf:bind>
+                        <xf:bind id="artifact-digest-bind" name="artifact-digest" ref="artifact-digest" xxf:whitespace="trim" required="true()">
+                            <xf:constraint id="validation-10-validation" value="starts-with(., 'sha256:')"/>
+                            <xf:constraint id="validation-11-validation" value="matches(substring-after(., 'sha256:'), '^[0-9a-f]{16,64}$')"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="checksum-validators-bind" name="checksum-validators" ref="checksum-validators">
+                    <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                        <xf:bind id="checksum-explanation-bind" name="checksum-explanation" ref="checksum-explanation" fr:persist="false()"/>
+                        <xf:bind id="beneficiary-iban-bind" name="beneficiary-iban" ref="beneficiary-iban" type="fr:iban" required="true()"/>
+                        <xf:bind id="entity-lei-bind" name="entity-lei" ref="entity-lei" type="fr:lei" required="true()"/>
+                        <xf:bind id="security-isin-bind" name="security-isin" ref="security-isin" type="fr:isin" required="true()"/>
+                        <xf:bind id="ticket-code-bind" name="ticket-code" ref="ticket-code" type="fr:masked-input" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="blackout-and-conditional-bind" name="blackout-and-conditional" ref="blackout-and-conditional">
+                    <xf:bind id="grid-4-bind" name="grid-4" ref="grid-4">
+                        <xf:bind id="blackout-explanation-bind" name="blackout-explanation" ref="blackout-explanation" fr:persist="false()"/>
+                        <xf:bind id="maintenance-date-bind" name="maintenance-date" ref="maintenance-date" type="xf:date" required="true()">
+                            <xf:constraint id="validation-12-validation" value="xxf:excluded-dates((xs:date('2026-12-25'), xs:date('2026-12-31')))"/>
+                        </xf:bind>
+                        <xf:bind id="risk-level-bind" name="risk-level" ref="risk-level" required="true()"/>
+                        <xf:bind id="rollback-plan-bind" name="rollback-plan" ref="rollback-plan" xxf:whitespace="trim" required="$risk-level = 'critical'"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="repeat-validations-bind" name="repeat-validations" ref="repeat-validations">
+                    <xf:bind id="grid-5-bind" name="grid-5" ref="grid-5">
+                        <xf:bind id="repeat-validations-explanation-bind" name="repeat-validations-explanation" ref="repeat-validations-explanation" fr:persist="false()"/>
+                    </xf:bind>
+                    <xf:bind id="traffic-regions-bind" name="traffic-regions" ref="traffic-regions">
+                        <xf:bind id="traffic-regions-iteration-bind" name="traffic-regions-iteration" ref="traffic-regions-iteration">
+                            <xf:bind id="region-code-bind" name="region-code" ref="region-code" required="true()">
+                                <xf:constraint id="validation-13-validation" value="let $cur := string(.) return $cur = '' or count($region-code[string(.) = $cur]) = 1"/>
+                            </xf:bind>
+                            <xf:bind id="traffic-share-bind" name="traffic-share" ref="traffic-share" type="xf:decimal" required="true()">
+                                <xf:constraint id="validation-14-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) gt 0 and xs:decimal(.) le 1)"/>
+                            </xf:bind>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="grid-6-bind" name="grid-6" ref="grid-6">
+                        <xf:bind id="distinct-region-count-bind" name="distinct-region-count" ref="distinct-region-count" type="xs:integer" readonly="true()" calculate="count(distinct-values($region-code[normalize-space(string(.)) != '']))"/>
+                        <xf:bind id="total-traffic-share-bind" name="total-traffic-share" ref="total-traffic-share" type="xf:decimal" calculate="sum($traffic-share[string(.) castable as xs:decimal]/xs:decimal(.))">
+                            <xf:constraint id="validation-15-validation" value="not(. castable as xs:decimal) or abs(xs:decimal(.) - 1) lt 0.0001"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>validation-and-alerts</form-name>
+                    <title xml:lang="en">Orbeon Demo: Validation, Constraints &amp; Multi-Level Alerts</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;A cloud release and treasury change gate — an interactive guide showcasing &lt;em&gt;Error&lt;/em&gt;, &lt;em&gt;Warning&lt;/em&gt;, and &lt;em&gt;Info&lt;/em&gt; alert severities, multiple named constraints per field, built-in IBAN/LEI/ISIN &amp;amp; mask validators, excluded blackout dates, conditional required rules, and cross-row repeat validations.&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Validation, contraintes et alertes multi-niveaux</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Validation d'une mise en production cloud et trésorerie — guide interactif présentant les niveaux d'alerte &lt;em&gt;Erreur&lt;/em&gt;, &lt;em&gt;Avertissement&lt;/em&gt; et &lt;em&gt;Info&lt;/em&gt;, les contraintes nommées multiples, les validateurs IBAN/LEI/ISIN et masques, les dates d'exclusion, l'obligation conditionnelle et les contrôles inter-lignes.&lt;/p&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="validation-and-alerts.webp" mediatype="image/webp" size="10896">/fr/service/persistence/crud/orbeon/builder/data/cc54139a78ad4d0eb356100ef6f123ff967cf260/1fc456097a9b5b3b1da4e6979c945546f0d42a2d.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <severities>
+                            <label>1. Alert Severities — Blocking Errors vs. Warnings vs. Info Tips</label>
+                        </severities>
+                        <severities-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;When to choose Error, Warning, or Info severity:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Error&lt;/strong&gt; (red, blocking): prevents saving or advancing when data is impossible or out of policy — try picking a &lt;strong&gt;Target Release Date&lt;/strong&gt; before &lt;code&gt;2026-01-01&lt;/code&gt; or setting &lt;strong&gt;Cluster Worker Nodes&lt;/strong&gt; above &lt;code&gt;64&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Warning&lt;/strong&gt; (amber, non-blocking): flags risky choices while still allowing submission — notice &lt;strong&gt;Target Release Date&lt;/strong&gt; starts on Friday &lt;code&gt;2026-10-16&lt;/code&gt; so its warning badge appears immediately!&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Info&lt;/strong&gt; (blue, advisory): surfaces helpful operational guidance — notice &lt;strong&gt;Cluster Worker Nodes&lt;/strong&gt; is pre-filled to &lt;code&gt;18&lt;/code&gt; (≥ 16 nodes), and try changing the date to Saturday &lt;code&gt;2026-10-17&lt;/code&gt; or nodes to &lt;code&gt;36&lt;/code&gt;!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </severities-explanation>
+                        <change-title>
+                            <label>Change Request Title</label>
+                            <hint>Required summary shown on the Summary page</hint>
+                        </change-title>
+                        <release-date>
+                            <label>Target Release Date</label>
+                            <hint>Pre-set to a Friday to preview Warning severity</hint>
+                            <alert>Release date must be in 2026 or later.</alert>
+                            <alert>Friday deployment: VP Engineering approval is recommended before weekend traffic.</alert>
+                            <alert>Weekend window: primary and secondary SRE on-call rotations will be paged automatically.</alert>
+                        </release-date>
+                        <cluster-nodes>
+                            <label>Cluster Worker Nodes</label>
+                            <hint>1–64 nodes (16+ Info, 32+ Warning, &gt;64 Error)</hint>
+                            <alert>Cluster size must be between 1 and 64 worker nodes.</alert>
+                            <alert>High-capacity pool (32+ nodes): FinOps budget review will be triggered.</alert>
+                            <alert>Dedicated multi-AZ placement group enabled automatically at 16+ nodes.</alert>
+                        </cluster-nodes>
+                        <named-constraints>
+                            <label>2. Multiple Named Constraints — Targeted Per-Rule Feedback</label>
+                        </named-constraints>
+                        <named-constraints-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Splitting complex validation into specific, actionable messages:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Instead of one cryptic regex error, &lt;strong&gt;Release Tag&lt;/strong&gt; binds three separate &lt;code&gt;&amp;lt;xf:constraint&amp;gt;&lt;/code&gt; rules to &lt;code&gt;alert[1]&lt;/code&gt;, &lt;code&gt;alert[2]&lt;/code&gt;, and &lt;code&gt;alert[3]&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Try deleting the &lt;code&gt;rel-&lt;/code&gt; prefix, typing uppercase letters like &lt;code&gt;REL-2026&lt;/code&gt;, or exceeding 24 characters — only the exact violated rule lights up!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </named-constraints-explanation>
+                        <release-tag>
+                            <label>Release Tag</label>
+                            <hint>Lowercase tag starting with rel- (max 24 chars)</hint>
+                            <alert>Release tag must start with the "rel-" prefix.</alert>
+                            <alert>Use only lowercase letters (a–z), digits, dots, and hyphens.</alert>
+                            <alert>Release tag must not exceed 24 characters.</alert>
+                        </release-tag>
+                        <artifact-digest>
+                            <label>Container Image Digest</label>
+                            <hint>sha256: prefix + 16 to 64 lowercase hex digits</hint>
+                            <alert>Digest must start with "sha256:".</alert>
+                            <alert>Provide 16 to 64 lowercase hexadecimal characters (0–9, a–f) after sha256:.</alert>
+                        </artifact-digest>
+                        <checksum-validators>
+                            <label>3. Built-in Financial Checksums &amp; Input Masks</label>
+                        </checksum-validators>
+                        <checksum-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Zero-formula industry checksums and structured slot masks:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;IBAN&lt;/strong&gt; (ISO 13616 MOD-97), &lt;strong&gt;LEI&lt;/strong&gt; (ISO 17442), and &lt;strong&gt;ISIN&lt;/strong&gt; (ISO 6166 Luhn) verify check digits automatically without custom XPath — try altering the last digit of any identifier below!&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Change Ticket Code&lt;/strong&gt; (&lt;code&gt;fr:masked-input&lt;/code&gt;) enforces four numeric digits after the literal &lt;code&gt;CHG-&lt;/code&gt; prefix as you type.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </checksum-explanation>
+                        <beneficiary-iban>
+                            <label>Settlement Escrow IBAN</label>
+                            <hint>ISO 13616 MOD-97 checksum validation</hint>
+                        </beneficiary-iban>
+                        <entity-lei>
+                            <label>Legal Entity Identifier (LEI)</label>
+                            <hint>20-character ISO 17442 identifier</hint>
+                        </entity-lei>
+                        <security-isin>
+                            <label>Reference Security ISIN</label>
+                            <hint>12-character ISO 6166 check-digit validation</hint>
+                        </security-isin>
+                        <ticket-code>
+                            <label>Change Ticket Code</label>
+                            <hint>Formatted mask CHG-9999 (type 4 digits)</hint>
+                        </ticket-code>
+                        <blackout-and-conditional>
+                            <label>4. Excluded Blackout Dates &amp; Conditional Required</label>
+                        </blackout-and-conditional>
+                        <blackout-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Calendar freeze dates and context-sensitive required fields:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Database Maintenance Date&lt;/strong&gt; uses &lt;code&gt;xxf:excluded-dates((xs:date('2026-12-25'), xs:date('2026-12-31')))&lt;/code&gt; — those holiday freeze dates are disabled in the date picker and rejected if typed manually.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Verified Rollback Plan&lt;/strong&gt; uses &lt;code&gt;required="$risk-level = 'critical'"&lt;/code&gt; — try switching &lt;strong&gt;Change Risk Level&lt;/strong&gt; to &lt;em&gt;Critical&lt;/em&gt; and clearing the rollback plan!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </blackout-explanation>
+                        <maintenance-date>
+                            <label>Database Maintenance Date</label>
+                            <hint>Dec 25 &amp; Dec 31, 2026 are excluded freeze dates</hint>
+                            <alert>Year-end change freeze: December 25 and December 31, 2026 are blocked.</alert>
+                        </maintenance-date>
+                        <risk-level>
+                            <label>Change Risk Level</label>
+                            <hint>Selecting Critical makes Rollback Plan mandatory</hint>
+                            <item>
+                                <label>Low</label>
+                                <value>low</value>
+                            </item>
+                            <item>
+                                <label>Elevated</label>
+                                <value>elevated</value>
+                            </item>
+                            <item>
+                                <label>Critical</label>
+                                <value>critical</value>
+                            </item>
+                        </risk-level>
+                        <rollback-plan>
+                            <label>Verified Rollback Plan</label>
+                            <hint>Optional for Low/Elevated changes; required for Critical changes</hint>
+                        </rollback-plan>
+                        <repeat-validations>
+                            <label>5. Cross-Row Repeat Validations — Uniqueness &amp; 100% Allocation</label>
+                        </repeat-validations>
+                        <repeat-validations-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Validating invariants across repeated rows:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Cloud Region&lt;/strong&gt; checks &lt;code&gt;count($region-code[string(.) = $cur]) = 1&lt;/code&gt; so duplicate regions are highlighted immediately on both offending rows.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Total Traffic Allocation&lt;/strong&gt; sums &lt;code&gt;$traffic-share&lt;/code&gt; across all rows and requires the split to equal &lt;strong&gt;100%&lt;/strong&gt; — try selecting &lt;code&gt;us-east-1&lt;/code&gt; twice or changing &lt;code&gt;20%&lt;/code&gt; to &lt;code&gt;25%&lt;/code&gt;!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </repeat-validations-explanation>
+                        <region-code>
+                            <label>Cloud Region</label>
+                            <hint>Must be unique across rows</hint>
+                            <alert>Duplicate region: each cloud region can only be listed once.</alert>
+                            <item>
+                                <label>US East (N. Virginia)</label>
+                                <value>us-east-1</value>
+                            </item>
+                            <item>
+                                <label>Europe Central (Zurich)</label>
+                                <value>eu-central-1</value>
+                            </item>
+                            <item>
+                                <label>Asia Pacific (Tokyo)</label>
+                                <value>ap-northeast-1</value>
+                            </item>
+                            <item>
+                                <label>US West (Oregon)</label>
+                                <value>us-west-2</value>
+                            </item>
+                            <item>
+                                <label>Europe West (Dublin)</label>
+                                <value>eu-west-1</value>
+                            </item>
+                        </region-code>
+                        <traffic-share>
+                            <label>Traffic Share</label>
+                            <hint>Row share (&gt; 0% and &lt;= 100%)</hint>
+                            <alert>Each active region must receive between 1% and 100% of traffic.</alert>
+                        </traffic-share>
+                        <distinct-region-count>
+                            <label>Distinct Active Regions</label>
+                            <hint>Computed live from unique region codes above</hint>
+                        </distinct-region-count>
+                        <total-traffic-share>
+                            <label>Total Traffic Allocation</label>
+                            <hint>Must equal 100% across all routing rows</hint>
+                            <alert>Total traffic share across all regions must equal 100%.</alert>
+                        </total-traffic-share>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <severities>
+                            <label>1. Niveaux de sévérité — Erreurs bloquantes, avertissements et conseils</label>
+                        </severities>
+                        <severities-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Quand choisir le niveau Erreur, Avertissement ou Info :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Erreur&lt;/strong&gt; (rouge, bloquante) : empêche l'enregistrement lorsqu'une valeur enfreint une règle stricte — essayez de choisir une &lt;strong&gt;Date de déploiement&lt;/strong&gt; antérieure au &lt;code&gt;2026-01-01&lt;/code&gt; ou un nombre de nœuds supérieur à &lt;code&gt;64&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Avertissement&lt;/strong&gt; (ambre, non bloquant) : signale un risque opérationnel sans bloquer l'envoi — la date initiale (vendredi &lt;code&gt;2026-10-16&lt;/code&gt;) affiche immédiatement un avertissement !&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Info&lt;/strong&gt; (bleu, conseil) : affiche une recommandation contextuelle — remarquez que &lt;strong&gt;Nœuds de calcul&lt;/strong&gt; vaut &lt;code&gt;18&lt;/code&gt; (≥ 16 nœuds), et essayez de passer la date au samedi &lt;code&gt;2026-10-17&lt;/code&gt; ou les nœuds à &lt;code&gt;36&lt;/code&gt; !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </severities-explanation>
+                        <change-title>
+                            <label>Intitulé du changement</label>
+                            <hint>Résumé obligatoire affiché dans la liste</hint>
+                        </change-title>
+                        <release-date>
+                            <label>Date cible de déploiement</label>
+                            <hint>Pré-remplie un vendredi pour illustrer l'avertissement</hint>
+                            <alert>La date de déploiement doit être en 2026 ou ultérieure.</alert>
+                            <alert>Déploiement un vendredi : l'accord de la direction technique est recommandé avant le week-end.</alert>
+                            <alert>Créneau week-end : l'astreinte SRE principale et secondaire sera notifiée automatiquement.</alert>
+                        </release-date>
+                        <cluster-nodes>
+                            <label>Nœuds de calcul du cluster</label>
+                            <hint>1 à 64 nœuds (16+ Info, 32+ Avertissement, &gt;64 Erreur)</hint>
+                            <alert>La taille du cluster doit être comprise entre 1 et 64 nœuds.</alert>
+                            <alert>Capacité élevée (32+ nœuds) : une revue budgétaire FinOps sera déclenchée.</alert>
+                            <alert>Groupe de placement multi-zones dédié activé automatiquement dès 16 nœuds.</alert>
+                        </cluster-nodes>
+                        <named-constraints>
+                            <label>2. Contraintes nommées multiples — Messages ciblés par règle</label>
+                        </named-constraints>
+                        <named-constraints-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Découper une validation complexe en messages précis et exploitables :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Plutôt qu'une seule erreur générique, &lt;strong&gt;Étiquette de version&lt;/strong&gt; associe trois règles &lt;code&gt;&amp;lt;xf:constraint&amp;gt;&lt;/code&gt; distinctes à &lt;code&gt;alert[1]&lt;/code&gt;, &lt;code&gt;alert[2]&lt;/code&gt; et &lt;code&gt;alert[3]&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Essayez de retirer le préfixe &lt;code&gt;rel-&lt;/code&gt;, de saisir des majuscules comme &lt;code&gt;REL-2026&lt;/code&gt; ou de dépasser 24 caractères : seule la règle enfreinte s'affiche !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </named-constraints-explanation>
+                        <release-tag>
+                            <label>Étiquette de version</label>
+                            <hint>Étiquette minuscule commençant par rel- (24 car. max)</hint>
+                            <alert>L'étiquette doit commencer par le préfixe « rel- ».</alert>
+                            <alert>Utilisez uniquement des lettres minuscules (a–z), chiffres, points et tirets.</alert>
+                            <alert>L'étiquette ne doit pas dépasser 24 caractères.</alert>
+                        </release-tag>
+                        <artifact-digest>
+                            <label>Empreinte de l'image conteneur</label>
+                            <hint>Préfixe sha256: suivi de 16 à 64 chiffres hexadécimaux</hint>
+                            <alert>L'empreinte doit commencer par « sha256: ».</alert>
+                            <alert>Saisissez de 16 à 64 caractères hexadécimaux minuscules (0–9, a–f) après sha256:.</alert>
+                        </artifact-digest>
+                        <checksum-validators>
+                            <label>3. Sommes de contrôle financières intégrées et masques de saisie</label>
+                        </checksum-validators>
+                        <checksum-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Sommes de contrôle normalisées sans formule XPath et masques structurés :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;IBAN&lt;/strong&gt; (ISO 13616 MOD-97), &lt;strong&gt;LEI&lt;/strong&gt; (ISO 17442) et &lt;strong&gt;ISIN&lt;/strong&gt; (ISO 6166 Luhn) vérifient automatiquement la clé de contrôle — essayez de modifier le dernier caractère de l'un de ces codes !&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Code de ticket&lt;/strong&gt; (&lt;code&gt;fr:masked-input&lt;/code&gt;) impose quatre chiffres après le préfixe fixe &lt;code&gt;CHG-&lt;/code&gt; pendant la saisie.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </checksum-explanation>
+                        <beneficiary-iban>
+                            <label>IBAN du compte séquestre</label>
+                            <hint>Validation de clé IBAN ISO 13616 MOD-97</hint>
+                        </beneficiary-iban>
+                        <entity-lei>
+                            <label>Identifiant d'entité juridique (LEI)</label>
+                            <hint>Identifiant ISO 17442 à 20 caractères</hint>
+                        </entity-lei>
+                        <security-isin>
+                            <label>Code ISIN du titre de référence</label>
+                            <hint>Validation ISO 6166 à 12 caractères</hint>
+                        </security-isin>
+                        <ticket-code>
+                            <label>Numéro de ticket CAB</label>
+                            <hint>Masque formaté CHG-9999 (saisissez 4 chiffres)</hint>
+                        </ticket-code>
+                        <blackout-and-conditional>
+                            <label>4. Dates d'exclusion et obligation conditionnelle</label>
+                        </blackout-and-conditional>
+                        <blackout-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Dates de gel calendaire et champs obligatoires selon le contexte :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Date de maintenance base de données&lt;/strong&gt; utilise &lt;code&gt;xxf:excluded-dates((xs:date('2026-12-25'), xs:date('2026-12-31')))&lt;/code&gt; — ces jours de gel sont grisés dans le calendrier et refusés à la saisie.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Plan de retour arrière vérifié&lt;/strong&gt; devient obligatoire dès que le &lt;strong&gt;Niveau de risque&lt;/strong&gt; passe à &lt;em&gt;Critique&lt;/em&gt; — essayez de sélectionner &lt;em&gt;Critique&lt;/em&gt; puis de vider le champ !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </blackout-explanation>
+                        <maintenance-date>
+                            <label>Date de maintenance base de données</label>
+                            <hint>Les 25 et 31 déc. 2026 sont exclus (gel de fin d'année)</hint>
+                            <alert>Gel de fin d'année : les 25 et 31 décembre 2026 ne sont pas autorisés.</alert>
+                        </maintenance-date>
+                        <risk-level>
+                            <label>Niveau de risque du changement</label>
+                            <hint>Le niveau Critique rend le plan de retour arrière obligatoire</hint>
+                            <item>
+                                <label>Faible</label>
+                                <value>low</value>
+                            </item>
+                            <item>
+                                <label>Élevé</label>
+                                <value>elevated</value>
+                            </item>
+                            <item>
+                                <label>Critique</label>
+                                <value>critical</value>
+                            </item>
+                        </risk-level>
+                        <rollback-plan>
+                            <label>Plan de retour arrière vérifié</label>
+                            <hint>Facultatif en risque Faible/Élevé ; obligatoire en risque Critique</hint>
+                        </rollback-plan>
+                        <repeat-validations>
+                            <label>5. Validations inter-lignes — Unicité et répartition à 100 %</label>
+                        </repeat-validations>
+                        <repeat-validations-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Valider la cohérence globale entre lignes répétées :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Région cloud&lt;/strong&gt; vérifie &lt;code&gt;count($region-code[string(.) = $cur]) = 1&lt;/code&gt; afin de signaler immédiatement tout doublon sur les lignes concernées.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Allocation totale du trafic&lt;/strong&gt; additionne &lt;code&gt;$traffic-share&lt;/code&gt; sur toutes les lignes et exige un total égal à &lt;strong&gt;100 %&lt;/strong&gt; — essayez de choisir deux fois &lt;code&gt;us-east-1&lt;/code&gt; ou de remplacer &lt;code&gt;20 %&lt;/code&gt; par &lt;code&gt;25 %&lt;/code&gt; !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </repeat-validations-explanation>
+                        <region-code>
+                            <label>Région cloud</label>
+                            <hint>Doit être unique dans la table</hint>
+                            <alert>Région en doublon : chaque région cloud ne peut figurer qu'une seule fois.</alert>
+                            <item>
+                                <label>États-Unis Est (Virginie du Nord)</label>
+                                <value>us-east-1</value>
+                            </item>
+                            <item>
+                                <label>Europe Centrale (Zurich)</label>
+                                <value>eu-central-1</value>
+                            </item>
+                            <item>
+                                <label>Asie-Pacifique (Tokyo)</label>
+                                <value>ap-northeast-1</value>
+                            </item>
+                            <item>
+                                <label>États-Unis Ouest (Oregon)</label>
+                                <value>us-west-2</value>
+                            </item>
+                            <item>
+                                <label>Europe Ouest (Dublin)</label>
+                                <value>eu-west-1</value>
+                            </item>
+                        </region-code>
+                        <traffic-share>
+                            <label>Part de trafic</label>
+                            <hint>Part par région (&gt; 0 % et &lt;= 100 %)</hint>
+                            <alert>Chaque région active doit recevoir entre 1 % et 100 % du trafic.</alert>
+                        </traffic-share>
+                        <distinct-region-count>
+                            <label>Régions distinctes actives</label>
+                            <hint>Calculé dynamiquement à partir des régions uniques</hint>
+                        </distinct-region-count>
+                        <total-traffic-share>
+                            <label>Allocation totale du trafic</label>
+                            <hint>Doit totaliser exactement 100 % sur l'ensemble des lignes</hint>
+                            <alert>La somme des parts de trafic de toutes les régions doit être égale à 100 %.</alert>
+                        </total-traffic-share>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="traffic-regions-template">
+                <traffic-regions-iteration>
+                    <region-code/>
+                    <traffic-share>0.1</traffic-share>
+                </traffic-regions-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="severities-section" bind="severities-bind">
+                    <xf:label ref="$form-resources/severities/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="severities-explanation-control" bind="severities-explanation-bind">
+                                <fr:text ref="$form-resources/severities-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <xf:input id="change-title-control" bind="change-title-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/change-title/label"/>
+                                <xf:hint ref="$form-resources/change-title/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:date id="release-date-control" bind="release-date-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/release-date/label"/>
+                                <xf:hint ref="$form-resources/release-date/hint"/>
+                                <xf:alert ref="$form-resources/release-date/alert[1]" validation="validation-1-validation"/>
+                                <xf:alert ref="$form-resources/release-date/alert[2]" validation="validation-2-validation"/>
+                                <xf:alert ref="$form-resources/release-date/alert[3]" validation="validation-3-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:number id="cluster-nodes-control" bind="cluster-nodes-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/cluster-nodes/label"/>
+                                <xf:hint ref="$form-resources/cluster-nodes/hint"/>
+                                <xf:alert ref="$form-resources/cluster-nodes/alert[1]" validation="validation-4-validation"/>
+                                <xf:alert ref="$form-resources/cluster-nodes/alert[2]" validation="validation-5-validation"/>
+                                <xf:alert ref="$form-resources/cluster-nodes/alert[3]" validation="validation-6-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="named-constraints-section" bind="named-constraints-bind">
+                    <xf:label ref="$form-resources/named-constraints/label"/>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="named-constraints-explanation-control" bind="named-constraints-explanation-bind">
+                                <fr:text ref="$form-resources/named-constraints-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:input id="release-tag-control" bind="release-tag-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/release-tag/label"/>
+                                <xf:hint ref="$form-resources/release-tag/hint"/>
+                                <xf:alert ref="$form-resources/release-tag/alert[1]" validation="validation-7-validation"/>
+                                <xf:alert ref="$form-resources/release-tag/alert[2]" validation="validation-8-validation"/>
+                                <xf:alert ref="$form-resources/release-tag/alert[3]" validation="validation-9-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <xf:input id="artifact-digest-control" bind="artifact-digest-bind">
+                                <xf:label ref="$form-resources/artifact-digest/label"/>
+                                <xf:hint ref="$form-resources/artifact-digest/hint"/>
+                                <xf:alert ref="$form-resources/artifact-digest/alert[1]" validation="validation-10-validation"/>
+                                <xf:alert ref="$form-resources/artifact-digest/alert[2]" validation="validation-11-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="checksum-validators-section" bind="checksum-validators-bind">
+                    <xf:label ref="$form-resources/checksum-validators/label"/>
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="checksum-explanation-control" bind="checksum-explanation-bind">
+                                <fr:text ref="$form-resources/checksum-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <fr:iban id="beneficiary-iban-control" bind="beneficiary-iban-bind">
+                                <xf:label ref="$form-resources/beneficiary-iban/label"/>
+                                <xf:hint ref="$form-resources/beneficiary-iban/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:iban>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <fr:lei id="entity-lei-control" bind="entity-lei-bind">
+                                <xf:label ref="$form-resources/entity-lei/label"/>
+                                <xf:hint ref="$form-resources/entity-lei/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:lei>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <fr:isin id="security-isin-control" bind="security-isin-bind">
+                                <xf:label ref="$form-resources/security-isin/label"/>
+                                <xf:hint ref="$form-resources/security-isin/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:isin>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <fr:masked-input id="ticket-code-control" bind="ticket-code-bind" mask="C\HG-9999">
+                                <xf:label ref="$form-resources/ticket-code/label"/>
+                                <xf:hint ref="$form-resources/ticket-code/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:masked-input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="blackout-and-conditional-section" bind="blackout-and-conditional-bind">
+                    <xf:label ref="$form-resources/blackout-and-conditional/label"/>
+                    <fr:grid id="grid-4-grid" bind="grid-4-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="blackout-explanation-control" bind="blackout-explanation-bind">
+                                <fr:text ref="$form-resources/blackout-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <fr:date id="maintenance-date-control" bind="maintenance-date-bind">
+                                <xf:label ref="$form-resources/maintenance-date/label"/>
+                                <xf:hint ref="$form-resources/maintenance-date/hint"/>
+                                <xf:alert ref="$form-resources/maintenance-date/alert" validation="validation-12-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="7">
+                            <xf:select1 id="risk-level-control" bind="risk-level-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/risk-level/label"/>
+                                <xf:hint ref="$form-resources/risk-level/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/risk-level/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <xf:textarea id="rollback-plan-control" bind="rollback-plan-bind" appearance="xxf:autosize">
+                                <xf:label ref="$form-resources/rollback-plan/label"/>
+                                <xf:hint ref="$form-resources/rollback-plan/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="repeat-validations-section" bind="repeat-validations-bind">
+                    <xf:label ref="$form-resources/repeat-validations/label"/>
+                    <fr:grid id="grid-5-grid" bind="grid-5-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="repeat-validations-explanation-control" bind="repeat-validations-explanation-bind">
+                                <fr:text ref="$form-resources/repeat-validations-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="traffic-regions-grid" bind="traffic-regions-bind" repeat="content" dnd="true" min="1" max="5" template="instance('traffic-regions-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="7">
+                            <xf:select1 id="region-code-control" bind="region-code-bind" appearance="search" show-value="true">
+                                <xf:label ref="$form-resources/region-code/label"/>
+                                <xf:hint ref="$form-resources/region-code/hint"/>
+                                <xf:alert ref="$form-resources/region-code/alert" validation="validation-13-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/region-code/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="8" y="1" w="5">
+                            <fr:percentage id="traffic-share-control" bind="traffic-share-bind">
+                                <xf:label ref="$form-resources/traffic-share/label"/>
+                                <xf:hint ref="$form-resources/traffic-share/hint"/>
+                                <xf:alert ref="$form-resources/traffic-share/alert" validation="validation-14-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="grid-6-grid" bind="grid-6-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <fr:number id="distinct-region-count-control" bind="distinct-region-count-bind">
+                                <xf:label ref="$form-resources/distinct-region-count/label"/>
+                                <xf:hint ref="$form-resources/distinct-region-count/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <fr:percentage id="total-traffic-share-control" bind="total-traffic-share-bind">
+                                <xf:label ref="$form-resources/total-traffic-share/label"/>
+                                <xf:hint ref="$form-resources/total-traffic-share/hint"/>
+                                <xf:alert ref="$form-resources/total-traffic-share/alert" validation="validation-15-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

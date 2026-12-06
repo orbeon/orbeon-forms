@@ -1,0 +1,807 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Orbeon Demo: Wizard Modes, Section Status &amp; Conditional Steps</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <exhibitor-profile>
+                        <grid-1>
+                            <profile-explanation/>
+                            <company-name>Helvetia Cloud Systems AG</company-name>
+                            <lead-contact-email>expo-team@helvetiacloud.ch</lead-contact-email>
+                            <pavilion-hall>hall-b</pavilion-hall>
+                            <booth-package>island</booth-package>
+                            <needs-rigging>true</needs-rigging>
+                            <speaking-slot>true</speaking-slot>
+                        </grid-1>
+                    </exhibitor-profile>
+                    <booth-logistics>
+                        <floor-layout>
+                            <grid-2>
+                                <floor-layout-explanation/>
+                                <stand-orientation>peninsula</stand-orientation>
+                                <demo-pods>4</demo-pods>
+                                <meeting-rooms>1</meeting-rooms>
+                                <accessibility-notes>Step-free 120 cm perimeter ramp and height-adjustable demo counter on the south aisle.</accessibility-notes>
+                            </grid-2>
+                        </floor-layout>
+                        <power-networking>
+                            <grid-3>
+                                <power-explanation/>
+                                <power-drop>16kw-3phase</power-drop>
+                                <dedicated-fiber>10gbps</dedicated-fiber>
+                                <move-in-window>2026-11-08</move-in-window>
+                                <session-talk-title>Zero-Downtime Multi-Region Form Architectures</session-talk-title>
+                            </grid-3>
+                        </power-networking>
+                    </booth-logistics>
+                    <rigging-review>
+                        <grid-4>
+                            <rigging-explanation/>
+                            <truss-load-kg>280</truss-load-kg>
+                            <suspension-points>4</suspension-points>
+                            <rigging-engineer>Marc-Antoine Rochat, PE</rigging-engineer>
+                        </grid-4>
+                    </rigging-review>
+                    <review-pass>
+                        <grid-5>
+                            <pass-explanation/>
+                            <live-summary-card/>
+                            <exhibitor-qr/>
+                            <onsite-coordinator>Claire Beaumont</onsite-coordinator>
+                            <badge-count>10</badge-count>
+                        </grid-5>
+                    </review-pass>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="exhibitor-profile-bind" name="exhibitor-profile" ref="exhibitor-profile">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="profile-explanation-bind" name="profile-explanation" ref="profile-explanation" fr:persist="false()"/>
+                        <xf:bind id="company-name-bind" name="company-name" ref="company-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="lead-contact-email-bind" name="lead-contact-email" ref="lead-contact-email" type="xf:email" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="pavilion-hall-bind" name="pavilion-hall" ref="pavilion-hall" required="true()"/>
+                        <xf:bind id="booth-package-bind" name="booth-package" ref="booth-package" required="true()"/>
+                        <xf:bind id="needs-rigging-bind" name="needs-rigging" ref="needs-rigging" type="xf:boolean"/>
+                        <xf:bind id="speaking-slot-bind" name="speaking-slot" ref="speaking-slot" type="xf:boolean"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="booth-logistics-bind" name="booth-logistics" ref="booth-logistics">
+                    <xf:bind id="floor-layout-bind" name="floor-layout" ref="floor-layout">
+                        <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                            <xf:bind id="floor-layout-explanation-bind" name="floor-layout-explanation" ref="floor-layout-explanation" fr:persist="false()"/>
+                            <xf:bind id="stand-orientation-bind" name="stand-orientation" ref="stand-orientation" required="true()"/>
+                            <xf:bind id="demo-pods-bind" name="demo-pods" ref="demo-pods" type="xs:integer" required="true()">
+                                <xf:constraint id="validation-1-validation" value="not(. castable as xs:integer) or (xs:integer(.) ge 1 and xs:integer(.) le 12)"/>
+                            </xf:bind>
+                            <xf:bind id="meeting-rooms-bind" name="meeting-rooms" ref="meeting-rooms" type="xs:integer" required="true()">
+                                <xf:constraint id="validation-2-validation" value="not(. castable as xs:integer) or (xs:integer(.) ge 0 and xs:integer(.) le 4)"/>
+                            </xf:bind>
+                            <xf:bind id="accessibility-notes-bind" name="accessibility-notes" ref="accessibility-notes" xxf:whitespace="trim"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="power-networking-bind" name="power-networking" ref="power-networking">
+                        <xf:bind id="grid-3-bind" name="grid-3" ref="grid-3">
+                            <xf:bind id="power-explanation-bind" name="power-explanation" ref="power-explanation" fr:persist="false()"/>
+                            <xf:bind id="power-drop-bind" name="power-drop" ref="power-drop" required="true()"/>
+                            <xf:bind id="dedicated-fiber-bind" name="dedicated-fiber" ref="dedicated-fiber" required="true()"/>
+                            <xf:bind id="move-in-window-bind" name="move-in-window" ref="move-in-window" type="xf:date" required="true()"/>
+                            <xf:bind id="session-talk-title-bind" name="session-talk-title" ref="session-talk-title" xxf:whitespace="trim" required="string($speaking-slot) = 'true'" relevant="string($speaking-slot) = 'true'"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="rigging-review-bind" name="rigging-review" ref="rigging-review" relevant="string($needs-rigging) = 'true'">
+                    <xf:bind id="grid-4-bind" name="grid-4" ref="grid-4">
+                        <xf:bind id="rigging-explanation-bind" name="rigging-explanation" ref="rigging-explanation" fr:persist="false()"/>
+                        <xf:bind id="truss-load-kg-bind" name="truss-load-kg" ref="truss-load-kg" type="xf:decimal" required="true()">
+                            <xf:constraint id="validation-3-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) gt 0 and xs:decimal(.) le 1200)"/>
+                        </xf:bind>
+                        <xf:bind id="suspension-points-bind" name="suspension-points" ref="suspension-points" type="xs:integer" required="true()">
+                            <xf:constraint id="validation-4-validation" value="not(. castable as xs:integer) or (xs:integer(.) ge 2 and xs:integer(.) le 16)"/>
+                        </xf:bind>
+                        <xf:bind id="rigging-engineer-bind" name="rigging-engineer" ref="rigging-engineer" xxf:whitespace="trim" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="review-pass-bind" name="review-pass" ref="review-pass">
+                    <xf:bind id="grid-5-bind" name="grid-5" ref="grid-5">
+                        <xf:bind id="pass-explanation-bind" name="pass-explanation" ref="pass-explanation" fr:persist="false()"/>
+                        <xf:bind id="live-summary-card-bind" name="live-summary-card" ref="live-summary-card" fr:persist="false()"/>
+                        <xf:bind id="exhibitor-qr-bind" name="exhibitor-qr" ref="exhibitor-qr" calculate="concat('EXPO2026|', $company-name, '|', upper-case($pavilion-hall), '|', upper-case($booth-package))" fr:persist="false()"/>
+                        <xf:bind id="onsite-coordinator-bind" name="onsite-coordinator" ref="onsite-coordinator" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="badge-count-bind" name="badge-count" ref="badge-count" type="xs:integer" required="true()">
+                            <xf:constraint id="validation-5-validation" value="not(. castable as xs:integer) or (xs:integer(.) ge 1 and xs:integer(.) le 50)"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-features</application-name>
+                    <form-name>wizard-and-navigation</form-name>
+                    <title xml:lang="en">Orbeon Demo: Wizard Modes, Section Status &amp; Conditional Steps</title>
+                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Global Tech Expo exhibitor onboarding — an interactive guide to the multi-page &lt;em&gt;Wizard&lt;/em&gt; view, featuring left-hand table of contents, section status indicators, individually navigable subsections, conditional wizard steps, and a live QR pass summary.&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Assistant multi-étapes, statut des sections et étapes conditionnelles</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Inscription exposant au salon Global Tech Expo — guide interactif de l'&lt;em&gt;Assistant multi-étapes&lt;/em&gt; avec table des matières latérale, indicateurs d'état des sections, navigation par sous-sections, étapes conditionnelles et badge QR dynamique.&lt;/p&gt;</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="wizard-and-navigation.webp" mediatype="image/webp" size="10618">/fr/service/persistence/crud/orbeon-features/wizard-and-navigation/form/32c0ed557d4be549a7f30e59a842cdfaca1ad709.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <wizard>true</wizard>
+                    <wizard-mode>free</wizard-mode>
+                    <wizard-subsections-nav>true</wizard-subsections-nav>
+                    <wizard-subsections-toc>all</wizard-subsections-toc>
+                    <wizard-toc-position>left</wizard-toc-position>
+                    <wizard-section-status>true</wizard-section-status>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"exhibitor-profile"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"profile-explanation"},{"value":"company-name"},{"value":"lead-contact-email"},{"value":"pavilion-hall"},{"value":"booth-package"},{"value":"needs-rigging"},{"value":"speaking-slot"}],"topLevel":true},{"containerPath":[{"value":"booth-logistics"},{"value":"floor-layout"}],"newGridElem":{"value":"grid-2"},"afterElem":null,"content":[{"value":"floor-layout-explanation"},{"value":"stand-orientation"},{"value":"demo-pods"},{"value":"meeting-rooms"},{"value":"accessibility-notes"}],"topLevel":true},{"containerPath":[{"value":"booth-logistics"},{"value":"power-networking"}],"newGridElem":{"value":"grid-3"},"afterElem":null,"content":[{"value":"power-explanation"},{"value":"power-drop"},{"value":"dedicated-fiber"},{"value":"move-in-window"},{"value":"session-talk-title"}],"topLevel":true},{"containerPath":[{"value":"rigging-review"}],"newGridElem":{"value":"grid-4"},"afterElem":null,"content":[{"value":"rigging-explanation"},{"value":"truss-load-kg"},{"value":"suspension-points"},{"value":"rigging-engineer"}],"topLevel":true},{"containerPath":[{"value":"review-pass"}],"newGridElem":{"value":"grid-5"},"afterElem":null,"content":[{"value":"pass-explanation"},{"value":"live-summary-card"},{"value":"exhibitor-qr"},{"value":"onsite-coordinator"},{"value":"badge-count"}],"topLevel":true}]}</migration>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <exhibitor-profile>
+                            <label>1. Exhibitor Profile &amp; Conditional Step Toggles</label>
+                        </exhibitor-profile>
+                        <profile-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Multi-step Wizard navigation, section status badges, and conditional steps:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;This form enables &lt;code&gt;&amp;lt;wizard&amp;gt;true&amp;lt;/wizard&amp;gt;&lt;/code&gt; with &lt;code&gt;wizard-toc-position="left"&lt;/code&gt; and &lt;code&gt;wizard-section-status="true"&lt;/code&gt; so the table of contents tracks completed and invalid sections live.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Try toggling &lt;em&gt;Overhead Rigging Required&lt;/em&gt; off:&lt;/strong&gt; watch &lt;em&gt;3. Overhead Rigging &amp;amp; Structural Sign-Off&lt;/em&gt; vanish from the left Wizard navigation immediately!&lt;/li&gt;&lt;li&gt;In &lt;code&gt;free&lt;/code&gt; mode you can jump to any step in the left TOC; switch Form Settings to &lt;code&gt;lax&lt;/code&gt; or &lt;code&gt;strict&lt;/code&gt; when users must validate each step sequentially.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </profile-explanation>
+                        <company-name>
+                            <label>Exhibitor Organization</label>
+                            <hint>Displayed on expo signage and your Step 4 pass</hint>
+                        </company-name>
+                        <lead-contact-email>
+                            <label>Operations Lead Email</label>
+                            <hint>Used for exhibitor manual &amp; badge dispatch</hint>
+                        </lead-contact-email>
+                        <pavilion-hall>
+                            <label>Expo Hall</label>
+                            <hint>Assigned thematic zone</hint>
+                            <item>
+                                <label>Hall A — AI &amp; Data</label>
+                                <value>hall-a</value>
+                            </item>
+                            <item>
+                                <label>Hall B — Cloud &amp; DevOps</label>
+                                <value>hall-b</value>
+                            </item>
+                            <item>
+                                <label>Hall C — FinTech &amp; Security</label>
+                                <value>hall-c</value>
+                            </item>
+                        </pavilion-hall>
+                        <booth-package>
+                            <label>Booth Footprint Tier</label>
+                            <hint>Choice cards make multi-attribute tiers easy to compare</hint>
+                            <item>
+                                <label>Turnkey Pod (9 m²)</label>
+                                <hint>Counter, backdrop, 1 monitor mount, and 4 staff passes</hint>
+                                <value>kiosk</value>
+                            </item>
+                            <item>
+                                <label>Island Booth (36 m²)</label>
+                                <hint>Open on 4 sides, demo theatre zone, and 10 staff passes</hint>
+                                <value>island</value>
+                            </item>
+                            <item>
+                                <label>Two-Story Pavilion (72 m²)</label>
+                                <hint>Upper hospitality lounge, boardroom, and 20 staff passes</hint>
+                                <value>pavilion</value>
+                            </item>
+                        </booth-package>
+                        <needs-rigging>
+                            <label>Overhead Rigging Required</label>
+                            <hint>Toggles Wizard Step 3 (structural truss sign-off) live</hint>
+                        </needs-rigging>
+                        <speaking-slot>
+                            <label>Include Solution Theatre Talk</label>
+                            <hint>Reveals the session title field in Subsection 2.2</hint>
+                        </speaking-slot>
+                        <booth-logistics>
+                            <label>2. Booth Design &amp; Logistics</label>
+                        </booth-logistics>
+                        <floor-layout>
+                            <label>2.1 Floor Layout &amp; Demo Stations</label>
+                        </floor-layout>
+                        <floor-layout-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Subsection paging (&lt;code&gt;wizard-subsections-nav="true"&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Section 2 contains two nested &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; subsections (&lt;strong&gt;2.1&lt;/strong&gt; and &lt;strong&gt;2.2&lt;/strong&gt;), and &lt;code&gt;wizard-subsections-toc="all"&lt;/code&gt; lists both directly in the left sidebar.&lt;/li&gt;&lt;li&gt;Click &lt;strong&gt;Next&lt;/strong&gt; at the bottom of the page (or click &lt;em&gt;2.2 Power, Fiber &amp;amp; Keynote Session&lt;/em&gt; in the TOC) to step cleanly from floor layout to electrical &amp;amp; networking!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </floor-layout-explanation>
+                        <stand-orientation>
+                            <label>Aisle Exposure</label>
+                            <hint>Number of open sides facing main aisles</hint>
+                            <item>
+                                <label>Inline (1 side)</label>
+                                <value>inline</value>
+                            </item>
+                            <item>
+                                <label>Corner (2 sides)</label>
+                                <value>corner</value>
+                            </item>
+                            <item>
+                                <label>Peninsula (3 sides)</label>
+                                <value>peninsula</value>
+                            </item>
+                        </stand-orientation>
+                        <demo-pods>
+                            <label>Demo Kiosks</label>
+                            <hint>1 to 12 stations</hint>
+                            <alert>Enter between 1 and 12 demo kiosks.</alert>
+                        </demo-pods>
+                        <meeting-rooms>
+                            <label>Meeting Pods</label>
+                            <hint>0 to 4 rooms</hint>
+                            <alert>Enter between 0 and 4 enclosed meeting pods.</alert>
+                        </meeting-rooms>
+                        <accessibility-notes>
+                            <label>Wheelchair Access &amp; Floor Ramp Notes</label>
+                            <hint>Optional layout notes for venue marshals</hint>
+                        </accessibility-notes>
+                        <power-networking>
+                            <label>2.2 Power, Fiber &amp; Keynote Session</label>
+                        </power-networking>
+                        <power-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Live section completion &amp;amp; error indicators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Try clearing &lt;strong&gt;Target Move-In Date&lt;/strong&gt; below and look at the left Wizard TOC: Subsection &lt;strong&gt;2.2&lt;/strong&gt; and Section &lt;strong&gt;2&lt;/strong&gt; immediately reflect incomplete status!&lt;/li&gt;&lt;li&gt;Notice &lt;strong&gt;Solution Theatre Talk Title&lt;/strong&gt; appears here because &lt;em&gt;Include Solution Theatre Talk&lt;/em&gt; is enabled in Step 1.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </power-explanation>
+                        <power-drop>
+                            <label>Electrical Drop</label>
+                            <hint>Main floor box feed</hint>
+                            <item>
+                                <label>3.5 kW</label>
+                                <value>3kw</value>
+                            </item>
+                            <item>
+                                <label>9 kW</label>
+                                <value>9kw</value>
+                            </item>
+                            <item>
+                                <label>16 kW 3-Phase</label>
+                                <value>16kw-3phase</value>
+                            </item>
+                        </power-drop>
+                        <dedicated-fiber>
+                            <label>Uplink Connectivity</label>
+                            <hint>Wired drop to demo rack</hint>
+                            <item>
+                                <label>Expo Wi-Fi</label>
+                                <value>wifi-only</value>
+                            </item>
+                            <item>
+                                <label>1 Gbps VLAN</label>
+                                <value>1gbps</value>
+                            </item>
+                            <item>
+                                <label>10 Gbps Fiber</label>
+                                <value>10gbps</value>
+                            </item>
+                        </dedicated-fiber>
+                        <move-in-window>
+                            <label>Target Move-In Date</label>
+                            <hint>Freight dock slot date</hint>
+                        </move-in-window>
+                        <session-talk-title>
+                            <label>Solution Theatre Talk Title</label>
+                            <hint>Shown when Include Solution Theatre Talk is enabled in Step 1</hint>
+                        </session-talk-title>
+                        <rigging-review>
+                            <label>3. Overhead Rigging &amp; Structural Sign-Off</label>
+                        </rigging-review>
+                        <rigging-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Conditional Wizard step (&lt;code&gt;relevant="string($needs-rigging) = 'true'"&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Because this entire &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; is bound to a relevance formula, turning off &lt;em&gt;Overhead Rigging Required&lt;/em&gt; in Step 1 skips Step 3 in &lt;strong&gt;Previous / Next&lt;/strong&gt; navigation and automatically bypasses its required constraints!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </rigging-explanation>
+                        <truss-load-kg>
+                            <label>Suspended Truss Load</label>
+                            <hint>Max 1,200 kg ceiling load</hint>
+                            <alert>Suspended load must be between 1 kg and 1,200 kg.</alert>
+                        </truss-load-kg>
+                        <suspension-points>
+                            <label>Ceiling Hoist Points</label>
+                            <hint>2 to 16 chain hoists</hint>
+                            <alert>Specify between 2 and 16 ceiling hoist points.</alert>
+                        </suspension-points>
+                        <rigging-engineer>
+                            <label>Structural Sign-Off Engineer</label>
+                            <hint>Certified rigger on record</hint>
+                        </rigging-engineer>
+                        <review-pass>
+                            <label>4. Live Personalized Summary &amp; Exhibitor Pass</label>
+                        </review-pass>
+                        <pass-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Closing a Wizard with a live summary card and scannable QR pass:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The summary card below injects live values from earlier steps via &lt;code&gt;&amp;lt;fr:param type="ControlValueParam"&amp;gt;&lt;/code&gt;, while &lt;strong&gt;Digital Exhibitor Check-In QR&lt;/strong&gt; (&lt;code&gt;fr:qr-code&lt;/code&gt;) encodes your company, hall, and package on the fly.&lt;/li&gt;&lt;li&gt;Try jumping back to Step 1 in the left TOC, changing the company name or booth tier, and returning to Step 4!&lt;/li&gt;&lt;/ul&gt;</text>
+                        </pass-explanation>
+                        <live-summary-card>
+                            <text>&lt;p&gt;&lt;strong&gt;Exhibitor Registration Pass Preview&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Organization:&lt;/strong&gt; {$company}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Assigned Zone:&lt;/strong&gt; {$hall}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Selected Footprint:&lt;/strong&gt; {$package}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Operations Contact:&lt;/strong&gt; &lt;code&gt;{$email}&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;</text>
+                        </live-summary-card>
+                        <exhibitor-qr>
+                            <label>Digital Exhibitor Check-In QR</label>
+                            <hint>Scan at Freight Dock B</hint>
+                        </exhibitor-qr>
+                        <onsite-coordinator>
+                            <label>On-Site Booth Captain</label>
+                            <hint>Authorized to collect exhibitor badges at registration</hint>
+                        </onsite-coordinator>
+                        <badge-count>
+                            <label>Staff Badges Requested</label>
+                            <hint>1 to 50 exhibitor passes</hint>
+                            <alert>Request between 1 and 50 staff badges.</alert>
+                        </badge-count>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <exhibitor-profile>
+                            <label>1. Profil exposant et activation d'étapes conditionnelles</label>
+                        </exhibitor-profile>
+                        <profile-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Navigation multi-étapes, badges d'état des sections et étapes conditionnelles :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Ce formulaire active &lt;code&gt;&amp;lt;wizard&amp;gt;true&amp;lt;/wizard&amp;gt;&lt;/code&gt; avec &lt;code&gt;wizard-toc-position="left"&lt;/code&gt; et &lt;code&gt;wizard-section-status="true"&lt;/code&gt; afin de suivre en direct l'avancement et les erreurs de chaque étape.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Essayez de désactiver &lt;em&gt;Élingage aérien requis&lt;/em&gt; :&lt;/strong&gt; l'étape &lt;em&gt;3. Élingage aérien et validation structurelle&lt;/em&gt; disparaît instantanément du sommaire à gauche !&lt;/li&gt;&lt;li&gt;Le mode &lt;code&gt;free&lt;/code&gt; autorise l'accès libre à toutes les étapes ; passez en &lt;code&gt;lax&lt;/code&gt; ou &lt;code&gt;strict&lt;/code&gt; dans les paramètres du formulaire pour imposer une validation séquentielle.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </profile-explanation>
+                        <company-name>
+                            <label>Organisation exposante</label>
+                            <hint>Affiché sur la signalétique et sur le badge à l'étape 4</hint>
+                        </company-name>
+                        <lead-contact-email>
+                            <label>E-mail du responsable logistique</label>
+                            <hint>Utilisé pour l'envoi du guide exposant et des badges</hint>
+                        </lead-contact-email>
+                        <pavilion-hall>
+                            <label>Hall d'exposition</label>
+                            <hint>Zone thématique attribuée</hint>
+                            <item>
+                                <label>Hall A — IA et Données</label>
+                                <value>hall-a</value>
+                            </item>
+                            <item>
+                                <label>Hall B — Cloud et DevOps</label>
+                                <value>hall-b</value>
+                            </item>
+                            <item>
+                                <label>Hall C — FinTech et Sécurité</label>
+                                <value>hall-c</value>
+                            </item>
+                        </pavilion-hall>
+                        <booth-package>
+                            <label>Formule d'emplacement stand</label>
+                            <hint>Les cartes facilitent la comparaison des formules</hint>
+                            <item>
+                                <label>Kiosque clé en main (9 m²)</label>
+                                <hint>Comptoir, fond imprimé, support écran et 4 badges équipe</hint>
+                                <value>kiosk</value>
+                            </item>
+                            <item>
+                                <label>Stand îlot (36 m²)</label>
+                                <hint>Ouvert sur 4 côtés, espace démo et 10 badges équipe</hint>
+                                <value>island</value>
+                            </item>
+                            <item>
+                                <label>Pavillon double niveau (72 m²)</label>
+                                <hint>Salon à l'étage, salle de réunion et 20 badges équipe</hint>
+                                <value>pavilion</value>
+                            </item>
+                        </booth-package>
+                        <needs-rigging>
+                            <label>Élingage aérien requis</label>
+                            <hint>Active ou masque en direct l'étape 3 dans le sommaire</hint>
+                        </needs-rigging>
+                        <speaking-slot>
+                            <label>Inclure une conférence au Théâtre Solutions</label>
+                            <hint>Affiche le titre de session dans la sous-section 2.2</hint>
+                        </speaking-slot>
+                        <booth-logistics>
+                            <label>2. Conception du stand et logistique</label>
+                        </booth-logistics>
+                        <floor-layout>
+                            <label>2.1 Aménagement au sol et postes de démo</label>
+                        </floor-layout>
+                        <floor-layout-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Pagination par sous-sections (&lt;code&gt;wizard-subsections-nav="true"&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;La section 2 regroupe deux sous-sections &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; imbriquées (&lt;strong&gt;2.1&lt;/strong&gt; et &lt;strong&gt;2.2&lt;/strong&gt;), toutes deux visibles dans le sommaire grâce à &lt;code&gt;wizard-subsections-toc="all"&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Cliquez sur &lt;strong&gt;Suivant&lt;/strong&gt; en bas de page (ou sur &lt;em&gt;2.2 Alimentation, fibre et session&lt;/em&gt; dans le sommaire) pour passer d'une sous-section à l'autre !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </floor-layout-explanation>
+                        <stand-orientation>
+                            <label>Ouverture sur les allées</label>
+                            <hint>Configuration d'ouverture sur les allées</hint>
+                            <item>
+                                <label>En ligne (1 côté)</label>
+                                <value>inline</value>
+                            </item>
+                            <item>
+                                <label>Angle (2 côtés)</label>
+                                <value>corner</value>
+                            </item>
+                            <item>
+                                <label>Presqu'île (3 côtés)</label>
+                                <value>peninsula</value>
+                            </item>
+                        </stand-orientation>
+                        <demo-pods>
+                            <label>Postes de démo</label>
+                            <hint>1 à 12 postes</hint>
+                            <alert>Indiquez entre 1 et 12 postes de démonstration.</alert>
+                        </demo-pods>
+                        <meeting-rooms>
+                            <label>Salles de réunion</label>
+                            <hint>0 à 4 salles</hint>
+                            <alert>Indiquez entre 0 et 4 salles de réunion fermées.</alert>
+                        </meeting-rooms>
+                        <accessibility-notes>
+                            <label>Accessibilité PMR et rampe de plancher</label>
+                            <hint>Précisions facultatives pour l'équipe technique du hall</hint>
+                        </accessibility-notes>
+                        <power-networking>
+                            <label>2.2 Alimentation, fibre et session</label>
+                        </power-networking>
+                        <power-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Indicateurs d'avancement et d'erreur en temps réel :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Essayez d'effacer la &lt;strong&gt;Date de montage&lt;/strong&gt; ci-dessous et observez le sommaire à gauche : la sous-section &lt;strong&gt;2.2&lt;/strong&gt; et la section &lt;strong&gt;2&lt;/strong&gt; reflètent immédiatement l'état incomplet !&lt;/li&gt;&lt;li&gt;Le champ &lt;strong&gt;Titre de la conférence&lt;/strong&gt; est visible car l'option correspondante est activée à l'étape 1.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </power-explanation>
+                        <power-drop>
+                            <label>Puissance électrique</label>
+                            <hint>Arrivée coffret électrique</hint>
+                            <item>
+                                <label>3,5 kW</label>
+                                <value>3kw</value>
+                            </item>
+                            <item>
+                                <label>9 kW</label>
+                                <value>9kw</value>
+                            </item>
+                            <item>
+                                <label>16 kW Triphasé</label>
+                                <value>16kw-3phase</value>
+                            </item>
+                        </power-drop>
+                        <dedicated-fiber>
+                            <label>Connectivité réseau</label>
+                            <hint>Liaison filaire vers la baie démo</hint>
+                            <item>
+                                <label>Wi-Fi Salon</label>
+                                <value>wifi-only</value>
+                            </item>
+                            <item>
+                                <label>VLAN 1 Gbps</label>
+                                <value>1gbps</value>
+                            </item>
+                            <item>
+                                <label>Fibre 10 Gbps</label>
+                                <value>10gbps</value>
+                            </item>
+                        </dedicated-fiber>
+                        <move-in-window>
+                            <label>Date de montage souhaitée</label>
+                            <hint>Créneau d'accès au quai de déchargement</hint>
+                        </move-in-window>
+                        <session-talk-title>
+                            <label>Titre de la conférence au Théâtre Solutions</label>
+                            <hint>Affiché lorsque l'option conférence est activée à l'étape 1</hint>
+                        </session-talk-title>
+                        <rigging-review>
+                            <label>3. Élingage aérien et validation structurelle</label>
+                        </rigging-review>
+                        <rigging-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Étape conditionnelle de l'assistant (&lt;code&gt;relevant="string($needs-rigging) = 'true'"&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Toute cette section &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; étant liée à une condition de visibilité, désactiver &lt;em&gt;Élingage aérien requis&lt;/em&gt; à l'étape 1 la retire du parcours &lt;strong&gt;Précédent / Suivant&lt;/strong&gt; et désactive automatiquement ses champs obligatoires !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </rigging-explanation>
+                        <truss-load-kg>
+                            <label>Charge totale suspendue</label>
+                            <hint>Charge plafond max : 1 200 kg</hint>
+                            <alert>La charge suspendue doit être comprise entre 1 kg et 1 200 kg.</alert>
+                        </truss-load-kg>
+                        <suspension-points>
+                            <label>Points d'accroche plafond</label>
+                            <hint>2 à 16 moteurs de levage</hint>
+                            <alert>Indiquez entre 2 et 16 points d'accroche au plafond.</alert>
+                        </suspension-points>
+                        <rigging-engineer>
+                            <label>Ingénieur structure référent</label>
+                            <hint>Ingénieur habilité signataire</hint>
+                        </rigging-engineer>
+                        <review-pass>
+                            <label>4. Récapitulatif personnalisé et badge exposant</label>
+                        </review-pass>
+                        <pass-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Conclure un assistant par un récapitulatif dynamique et un code QR :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;L'encadré récapitulatif injecte les valeurs saisies aux étapes précédentes via &lt;code&gt;&amp;lt;fr:param type="ControlValueParam"&amp;gt;&lt;/code&gt;, tandis que le &lt;strong&gt;Code QR d'accréditation&lt;/strong&gt; (&lt;code&gt;fr:qr-code&lt;/code&gt;) encode en direct votre société, votre hall et votre formule.&lt;/li&gt;&lt;li&gt;Revenez à l'étape 1 via le sommaire, modifiez le nom de l'organisation ou la formule de stand, puis revenez à l'étape 4 !&lt;/li&gt;&lt;/ul&gt;</text>
+                        </pass-explanation>
+                        <live-summary-card>
+                            <text>&lt;p&gt;&lt;strong&gt;Aperçu de l'accréditation exposant&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Organisation :&lt;/strong&gt; {$company}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Zone attribuée :&lt;/strong&gt; {$hall}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Formule retenue :&lt;/strong&gt; {$package}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Contact logistique :&lt;/strong&gt; &lt;code&gt;{$email}&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;</text>
+                        </live-summary-card>
+                        <exhibitor-qr>
+                            <label>Code QR d'accueil exposant</label>
+                            <hint>À présenter au quai logistique</hint>
+                        </exhibitor-qr>
+                        <onsite-coordinator>
+                            <label>Responsable stand sur place</label>
+                            <hint>Personne habilitée à retirer les badges à l'accueil</hint>
+                        </onsite-coordinator>
+                        <badge-count>
+                            <label>Badges équipe demandés</label>
+                            <hint>1 à 50 badges exposant</hint>
+                            <alert>Veuillez demander entre 1 et 50 badges équipe.</alert>
+                        </badge-count>
+                    </resource>
+                </resources>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="exhibitor-profile-section" bind="exhibitor-profile-bind">
+                    <xf:label ref="$form-resources/exhibitor-profile/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="profile-explanation-control" bind="profile-explanation-bind">
+                                <fr:text ref="$form-resources/profile-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:input id="company-name-control" bind="company-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/company-name/label"/>
+                                <xf:hint ref="$form-resources/company-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="4">
+                            <xf:input id="lead-contact-email-control" bind="lead-contact-email-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/lead-contact-email/label"/>
+                                <xf:hint ref="$form-resources/lead-contact-email/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="2" w="3">
+                            <fr:dropdown-select1 id="pavilion-hall-control" bind="pavilion-hall-bind">
+                                <xf:label ref="$form-resources/pavilion-hall/label"/>
+                                <xf:hint ref="$form-resources/pavilion-hall/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/pavilion-hall/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <xf:select1 id="booth-package-control" bind="booth-package-bind" appearance="cards xxf:horizontal" class="fr-summary">
+                                <xf:label ref="$form-resources/booth-package/label"/>
+                                <xf:hint ref="$form-resources/booth-package/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/booth-package/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="6">
+                            <fr:switch-input id="needs-rigging-control" bind="needs-rigging-bind">
+                                <xf:label ref="$form-resources/needs-rigging/label"/>
+                                <xf:hint ref="$form-resources/needs-rigging/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                        <fr:c x="7" y="4" w="6">
+                            <fr:switch-input id="speaking-slot-control" bind="speaking-slot-bind">
+                                <xf:label ref="$form-resources/speaking-slot/label"/>
+                                <xf:hint ref="$form-resources/speaking-slot/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="booth-logistics-section" bind="booth-logistics-bind">
+                    <xf:label ref="$form-resources/booth-logistics/label"/>
+                    <fr:section id="floor-layout-section" bind="floor-layout-bind">
+                        <xf:label ref="$form-resources/floor-layout/label"/>
+                        <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                            <fr:c x="1" y="1" w="12">
+                                <fr:explanation id="floor-layout-explanation-control" bind="floor-layout-explanation-bind">
+                                    <fr:text ref="$form-resources/floor-layout-explanation/text" mediatype="text/html"/>
+                                </fr:explanation>
+                            </fr:c>
+                            <fr:c x="1" y="2" w="6">
+                                <xf:select1 id="stand-orientation-control" bind="stand-orientation-bind" appearance="segmented">
+                                    <xf:label ref="$form-resources/stand-orientation/label"/>
+                                    <xf:hint ref="$form-resources/stand-orientation/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/stand-orientation/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                            <fr:c x="7" y="2" w="3">
+                                <fr:number-stepper id="demo-pods-control" bind="demo-pods-bind">
+                                    <xf:label ref="$form-resources/demo-pods/label"/>
+                                    <xf:hint ref="$form-resources/demo-pods/hint"/>
+                                    <xf:alert ref="$form-resources/demo-pods/alert" validation="validation-1-validation"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:number-stepper>
+                            </fr:c>
+                            <fr:c x="10" y="2" w="3">
+                                <fr:number-stepper id="meeting-rooms-control" bind="meeting-rooms-bind">
+                                    <xf:label ref="$form-resources/meeting-rooms/label"/>
+                                    <xf:hint ref="$form-resources/meeting-rooms/hint"/>
+                                    <xf:alert ref="$form-resources/meeting-rooms/alert" validation="validation-2-validation"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:number-stepper>
+                            </fr:c>
+                            <fr:c x="1" y="3" w="12">
+                                <xf:textarea id="accessibility-notes-control" bind="accessibility-notes-bind" appearance="xxf:autosize">
+                                    <xf:label ref="$form-resources/accessibility-notes/label"/>
+                                    <xf:hint ref="$form-resources/accessibility-notes/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:textarea>
+                            </fr:c>
+                        </fr:grid>
+                    </fr:section>
+                    <fr:section id="power-networking-section" bind="power-networking-bind">
+                        <xf:label ref="$form-resources/power-networking/label"/>
+                        <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                            <fr:c x="1" y="1" w="12">
+                                <fr:explanation id="power-explanation-control" bind="power-explanation-bind">
+                                    <fr:text ref="$form-resources/power-explanation/text" mediatype="text/html"/>
+                                </fr:explanation>
+                            </fr:c>
+                            <fr:c x="1" y="2" w="4">
+                                <xf:select1 id="power-drop-control" bind="power-drop-bind" appearance="segmented">
+                                    <xf:label ref="$form-resources/power-drop/label"/>
+                                    <xf:hint ref="$form-resources/power-drop/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/power-drop/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                            <fr:c x="5" y="2" w="4">
+                                <xf:select1 id="dedicated-fiber-control" bind="dedicated-fiber-bind" appearance="segmented">
+                                    <xf:label ref="$form-resources/dedicated-fiber/label"/>
+                                    <xf:hint ref="$form-resources/dedicated-fiber/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/dedicated-fiber/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                            <fr:c x="9" y="2" w="4">
+                                <fr:date id="move-in-window-control" bind="move-in-window-bind">
+                                    <xf:label ref="$form-resources/move-in-window/label"/>
+                                    <xf:hint ref="$form-resources/move-in-window/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:date>
+                            </fr:c>
+                            <fr:c x="1" y="3" w="12">
+                                <xf:input id="session-talk-title-control" bind="session-talk-title-bind">
+                                    <xf:label ref="$form-resources/session-talk-title/label"/>
+                                    <xf:hint ref="$form-resources/session-talk-title/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                    </fr:section>
+                </fr:section>
+                <fr:section id="rigging-review-section" bind="rigging-review-bind">
+                    <xf:label ref="$form-resources/rigging-review/label"/>
+                    <fr:grid id="grid-4-grid" bind="grid-4-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="rigging-explanation-control" bind="rigging-explanation-bind">
+                                <fr:text ref="$form-resources/rigging-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:number id="truss-load-kg-control" bind="truss-load-kg-bind" suffix="kg">
+                                <xf:label ref="$form-resources/truss-load-kg/label"/>
+                                <xf:hint ref="$form-resources/truss-load-kg/hint"/>
+                                <xf:alert ref="$form-resources/truss-load-kg/alert" validation="validation-3-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:number-stepper id="suspension-points-control" bind="suspension-points-bind">
+                                <xf:label ref="$form-resources/suspension-points/label"/>
+                                <xf:hint ref="$form-resources/suspension-points/hint"/>
+                                <xf:alert ref="$form-resources/suspension-points/alert" validation="validation-4-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number-stepper>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <xf:input id="rigging-engineer-control" bind="rigging-engineer-bind">
+                                <xf:label ref="$form-resources/rigging-engineer/label"/>
+                                <xf:hint ref="$form-resources/rigging-engineer/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="review-pass-section" bind="review-pass-bind">
+                    <xf:label ref="$form-resources/review-pass/label"/>
+                    <fr:grid id="grid-5-grid" bind="grid-5-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation id="pass-explanation-control" bind="pass-explanation-bind">
+                                <fr:text ref="$form-resources/pass-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="8">
+                            <fr:explanation id="live-summary-card-control" bind="live-summary-card-bind">
+                                <fr:text ref="$form-resources/live-summary-card/text" mediatype="text/html">
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>company</fr:name>
+                                        <fr:controlName>company-name</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>hall</fr:name>
+                                        <fr:controlName>pavilion-hall</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>package</fr:name>
+                                        <fr:controlName>booth-package</fr:controlName>
+                                    </fr:param>
+                                    <fr:param type="ControlValueParam">
+                                        <fr:name>email</fr:name>
+                                        <fr:controlName>lead-contact-email</fr:controlName>
+                                    </fr:param>
+                                </fr:text>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:qr-code id="exhibitor-qr-control" bind="exhibitor-qr-bind" size="152" error-correction="M">
+                                <xf:label ref="$form-resources/exhibitor-qr/label"/>
+                                <xf:hint ref="$form-resources/exhibitor-qr/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:qr-code>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="8">
+                            <xf:input id="onsite-coordinator-control" bind="onsite-coordinator-bind">
+                                <xf:label ref="$form-resources/onsite-coordinator/label"/>
+                                <xf:hint ref="$form-resources/onsite-coordinator/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="3" w="4">
+                            <fr:number-stepper id="badge-count-control" bind="badge-count-bind">
+                                <xf:label ref="$form-resources/badge-count/label"/>
+                                <xf:hint ref="$form-resources/badge-count/hint"/>
+                                <xf:alert ref="$form-resources/badge-count/alert" validation="validation-5-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number-stepper>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

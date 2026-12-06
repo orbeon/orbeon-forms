@@ -2800,12 +2800,12 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             <label>Boutons</label>
                         </buttons>
                         <address-uk>
-                            <label></label>
+                            <label>Adresse UK</label>
                             <help></help>
                         </address-uk>
 
                         <contact-information>
-                            <label>Adresse UK</label>
+                            <label>Coordonnées</label>
                             <help></help>
                         </contact-information>
                         <address-us>

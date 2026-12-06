@@ -52,6 +52,8 @@
                     <form-name>image-annotation</form-name>
                     <title xml:lang="en">Orbeon Demo: Image Annotation</title>
                     <description xml:lang="en">Demonstrates the Image Annotation control for drawing freehand markups, arrows, shapes, and callouts directly on an image, with live read-only mode switching.</description>
+                    <title xml:lang="fr">Orbeon Demo: Annotation d'image</title>
+                    <description xml:lang="fr">Illustre le contrôle d'annotation d'image permettant de tracer à main levée des repères, flèches, formes et légendes directement sur une image, avec basculement dynamique en lecture seule.</description>
 
                     <library-versions>
                         <_>1</_>
@@ -92,6 +94,19 @@
                             <label/>
                         </section-1>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <control-1>
+                            <label>Annoter l'image</label>
+                            <hint/>
+                        </control-1>
+                        <readonly>
+                            <label>Mettre le contrôle d'annotation en lecture seule</label>
+                            <hint/>
+                        </readonly>
+                        <section-1>
+                            <label/>
+                        </section-1>
                     </resource>
                 </resources>
             </xf:instance>

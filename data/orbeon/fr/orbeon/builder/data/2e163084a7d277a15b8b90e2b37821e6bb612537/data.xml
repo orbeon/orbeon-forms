@@ -27,6 +27,8 @@
                     <form-name>w4</form-name>
                     <title xml:lang="en">Orbeon Demo: W-4 Employee's Withholding Certificate</title>
                     <description xml:lang="en">Use this form to tell your employer how much federal income tax to withhold from your pay.</description>
+                    <title xml:lang="fr">Orbeon Demo: Formulaire W-4 — Certificat de retenue à la source de l'employé</title>
+                    <description xml:lang="fr">Utilisez ce formulaire pour indiquer à votre employeur le montant d'impôt fédéral sur le revenu à prélever à la source sur votre rémunération.</description>
                     
                     <library-versions>
                         <_>1</_><orbeon>2</orbeon>
@@ -67,6 +69,151 @@
                         </section-step1><section-step2><label>Step 2: Multiple Jobs or Spouse Works</label><help>Complete this step if you (1) hold more than one job at a time, or (2) are married filing jointly and your spouse also works. The correct amount of withholding depends on income earned from all of these jobs. For the most accurate withholding, use the estimator at https://www.irs.gov/W4App.</help></section-step2><section-step3><label>Step 3: Claim Dependent and Other Credits</label><help>Complete Step 3 if your total income will be $200,000 or less ($400,000 or less if married filing jointly). Enter the count of qualifying children and dependents to automatically calculate your credits.</help></section-step3><section-step4><label>Step 4: Other Adjustments (optional)</label><help>Optional adjustments. You may also use the online IRS estimator at https://www.irs.gov/W4App.</help></section-step4><section-exemption><label>Exemption from Withholding</label><help></help></section-exemption><section-step5><label>Step 5: Sign Here</label><help></help></section-step5><section-employers><label>Employers Only</label><help>This section is for employer use only. If you are completing this Form W-4 as an employee, you do not need to fill out this section.</help></section-employers>
 
                     <step1a_state><label>State</label><hint>2-letter abbreviation (e.g. CA)</hint></step1a_state><step1a_zip><label>ZIP code</label><hint>e.g. 94103</hint><alert>Please enter a valid 5-digit ZIP code (e.g. 12345 or 12345-6789)</alert></step1a_zip><step1a_city_state_zip><label>City, state, and ZIP (as formatted for Form W-4)</label><hint>Calculated automatically from City, State, and ZIP above</hint></step1a_city_state_zip><step2_applies><label>Do you hold more than one job at a time, or are you married filing jointly and your spouse also works?</label><hint></hint><item><label>Yes, multiple jobs or working spouse</label><value>true</value></item><item><label>No, only one job in household</label><value>false</value></item></step2_applies><step3_qualifying_children_count><label>Number of qualifying children under age 17</label><hint>Multiply by $2,200</hint><alert>Please enter a non-negative whole number</alert></step3_qualifying_children_count><step3_other_dependents_count><label>Number of other dependents</label><hint>Multiply by $500</hint><alert>Please enter a non-negative whole number</alert></step3_other_dependents_count></resource>
+                    <resource xml:lang="fr">
+                        <employer_name_and_address>
+                            <label>Nom et adresse de l'employeur</label>
+                            <hint/>
+                        </employer_name_and_address>
+                        <employer_first_date_of_employment>
+                            <label>Date de début d'emploi</label>
+                            <hint/>
+                        </employer_first_date_of_employment>
+                        <employer_ein>
+                            <label>Numéro d'identification de l'employeur (EIN)</label>
+                            <hint/>
+                        </employer_ein>
+                        <signature>
+                            <label>Signature de l'employé (ce formulaire n'est valable que s'il est signé)</label>
+                            <hint/>
+                        </signature>
+                        <signature_date>
+                            <label>Date</label>
+                            <hint/>
+                        </signature_date>
+                        <exemption_claimed>
+                            <label>Je demande l'exonération de retenue à la source pour 2026 et je certifie remplir les deux conditions d'exonération applicables pour 2026.</label>
+                            <hint/>
+                        </exemption_claimed>
+                        <step4a_other_income>
+                            <label>4(a) Autres revenus (hors emplois salariés)</label>
+                            <hint/>
+                            <alert>Le montant ne peut pas être négatif</alert>
+                        </step4a_other_income>
+                        <step4b_deductions>
+                            <label>4(b) Déductions</label>
+                            <hint/>
+                            <alert>Le montant ne peut pas être négatif</alert>
+                        </step4b_deductions>
+                        <step4c_extra_withholding>
+                            <label>4(c) Retenue supplémentaire par période de paie</label>
+                            <hint/>
+                            <alert>Le montant ne peut pas être négatif</alert>
+                        </step4c_extra_withholding>
+                        <step3_qualifying_children_amount>
+                            <label>Étape 3(a) : Crédit pour enfants à charge éligibles (2 200 $ chacun)</label>
+                            <hint>Calculé automatiquement</hint>
+                        </step3_qualifying_children_amount>
+                        <step3_other_dependents_amount>
+                            <label>Étape 3(b) : Crédit pour autres personnes à charge (500 $ chacune)</label>
+                            <hint>Calculé automatiquement</hint>
+                        </step3_other_dependents_amount>
+                        <step3_total_credits>
+                            <label>Total de l'étape 3 : Total des crédits pour personnes à charge</label>
+                            <hint>Calculé automatiquement : Étape 3(a) + Étape 3(b)</hint>
+                        </step3_total_credits>
+                        <step2c_two_jobs_total>
+                            <label>Étape 2(c) : S'il n'y a que deux emplois au total, vous pouvez cocher cette case. Faites de même sur le formulaire W-4 de l'autre emploi.</label>
+                            <hint/>
+                        </step2c_two_jobs_total>
+                        <step1a_first_name_mi>
+                            <label>Prénom et initiale du deuxième prénom</label>
+                            <hint/>
+                        </step1a_first_name_mi>
+                        <step1a_last_name>
+                            <label>Nom de famille</label>
+                            <hint/>
+                        </step1a_last_name>
+                        <step1b_ssn>
+                            <label>Numéro de sécurité sociale (SSN)</label>
+                            <hint/>
+                        </step1b_ssn>
+                        <step1b_ssn_explanation>
+                            <text>&lt;div&gt;
+&lt;div&gt;&lt;em&gt;Ceci est un formulaire de démonstration. Veuillez ne &lt;strong&gt;pas&lt;/strong&gt; saisir de véritable numéro de sécurité sociale personnel. Vous pouvez utiliser le &lt;a href="https://www.ssa.gov/history/ssn/misused.html" target="_blank" rel="noopener"&gt;numéro de démonstration&lt;/a&gt; « 078-05-1120 » !&lt;/em&gt;&lt;/div&gt;
+&lt;/div&gt;</text>
+                        </step1b_ssn_explanation>
+                        <step1a_street_address>
+                            <label>Adresse</label>
+                            <hint>Numéro, rue et n° d'appartement ou de bureau</hint>
+                        </step1a_street_address>
+                        <step1a_city>
+                            <label>Ville ou commune</label>
+                            <hint/>
+                        </step1a_city>
+                        <step1c_status>
+                            <label>Étape 1(c) : Situation fiscale</label>
+                            <hint/>
+                            <item><label>Célibataire ou marié(e) déclarant séparément</label><hint/><value>single</value></item>
+                            <item><label>Marié(e) déclarant conjointement ou conjoint survivant éligible</label><hint/><value>married_jointly</value></item>
+                            <item><label>Chef de foyer</label><hint>Cochez uniquement si vous n'êtes pas marié(e) et assumez plus de la moitié des frais d'entretien d'un foyer pour vous-même et une personne à charge éligible.</hint><value>head_of_household</value></item>
+                        </step1c_status>
+                        <section-step1>
+                            <label>Étape 1 : Renseignements personnels</label>
+                        </section-step1>
+                        <section-step2>
+                            <label>Étape 2 : Emplois multiples ou conjoint salarié</label>
+                            <help>Remplissez cette étape si (1) vous occupez plusieurs emplois simultanément ou si (2) vous êtes marié(e) déclarant conjointement et votre conjoint travaille également. Le montant exact de la retenue dépend de l'ensemble des revenus de ces emplois. Pour une estimation précise, utilisez le simulateur sur https://www.irs.gov/W4App.</help>
+                        </section-step2>
+                        <section-step3>
+                            <label>Étape 3 : Crédits pour personnes à charge et autres crédits</label>
+                            <help>Remplissez l'étape 3 si votre revenu total sera inférieur ou égal à 200 000 $ (400 000 $ pour une déclaration conjointe). Indiquez le nombre d'enfants éligibles et d'autres personnes à charge pour calculer automatiquement vos crédits.</help>
+                        </section-step3>
+                        <section-step4>
+                            <label>Étape 4 : Autres ajustements (facultatif)</label>
+                            <help>Ajustements facultatifs. Vous pouvez également utiliser le simulateur en ligne de l'IRS sur https://www.irs.gov/W4App.</help>
+                        </section-step4>
+                        <section-exemption>
+                            <label>Exonération de retenue à la source</label>
+                            <help/>
+                        </section-exemption>
+                        <section-step5>
+                            <label>Étape 5 : Signature</label>
+                            <help/>
+                        </section-step5>
+                        <section-employers>
+                            <label>Réservé à l'employeur</label>
+                            <help>Cette section est exclusivement réservée à l'employeur. Si vous remplissez ce formulaire W-4 en tant qu'employé, vous n'avez pas à la compléter.</help>
+                        </section-employers>
+                        <step1a_state>
+                            <label>État</label>
+                            <hint>Abréviation à 2 lettres (ex. CA)</hint>
+                        </step1a_state>
+                        <step1a_zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint>ex. 94103</hint>
+                            <alert>Veuillez saisir un code ZIP valide à 5 chiffres (ex. 12345 ou 12345-6789)</alert>
+                        </step1a_zip>
+                        <step1a_city_state_zip>
+                            <label>Ville, État et code ZIP (formatés pour le formulaire W-4)</label>
+                            <hint>Calculé automatiquement à partir de la ville, de l'État et du code ZIP ci-dessus</hint>
+                        </step1a_city_state_zip>
+                        <step2_applies>
+                            <label>Occupez-vous plusieurs emplois simultanément, ou êtes-vous marié(e) déclarant conjointement avec un conjoint qui travaille également ?</label>
+                            <hint/>
+                            <item><label>Oui, plusieurs emplois ou conjoint salarié</label><value>true</value></item>
+                            <item><label>Non, un seul emploi dans le foyer</label><value>false</value></item>
+                        </step2_applies>
+                        <step3_qualifying_children_count>
+                            <label>Nombre d'enfants à charge éligibles de moins de 17 ans</label>
+                            <hint>Multiplié par 2 200 $</hint>
+                            <alert>Veuillez saisir un nombre entier positif ou nul</alert>
+                        </step3_qualifying_children_count>
+                        <step3_other_dependents_count>
+                            <label>Nombre d'autres personnes à charge</label>
+                            <hint>Multiplié par 500 $</hint>
+                            <alert>Veuillez saisir un nombre entier positif ou nul</alert>
+                        </step3_other_dependents_count>
+                    </resource>
                 </resources>
             </xf:instance>
 

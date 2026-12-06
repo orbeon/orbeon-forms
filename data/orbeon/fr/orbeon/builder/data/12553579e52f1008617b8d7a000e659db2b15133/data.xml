@@ -283,6 +283,11 @@
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;capture basic patient information&lt;/li&gt;&lt;li&gt;ask multiple questions with required answers&lt;/li&gt;&lt;li&gt;asks for the user's signature&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Questionnaire médical</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire de santé montre comment :&lt;/div&gt;
+&lt;div&gt;
+&lt;ul&gt;&lt;li&gt;recueillir les informations de base d'un patient&lt;/li&gt;&lt;li&gt;poser de multiples questions à réponse obligatoire&lt;/li&gt;&lt;li&gt;recueillir la signature de l'utilisateur&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</description>
 
                     <library-versions>
                         <_>1</_>
@@ -765,6 +770,372 @@
 
                         </contact-information-middle-initial>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </signature>
+                        <signature-date>
+                            <label>Date</label>
+                            <hint/>
+                        </signature-date>
+                        <signature-printed-name>
+                            <label>Nom en caractères d'imprimerie</label>
+                            <hint/>
+                        </signature-printed-name>
+                        <pharmacy-grid-3/>
+                        <pharmacy-us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </pharmacy-us-address-street-1>
+                        <pharmacy-us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </pharmacy-us-address-street-2>
+                        <pharmacy-us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </pharmacy-us-address-zip>
+                        <pharmacy-us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </pharmacy-us-address-state>
+                        <pharmacy-us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </pharmacy-us-address-city>
+                        <pharmacy-name>
+                            <label>Nom</label>
+                            <hint/>
+                        </pharmacy-name>
+                        <pharmacy-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </pharmacy-phone>
+                        <allergy-name>
+                            <label>Allergie</label>
+                            <hint/>
+                        </allergy-name>
+                        <allergy-severity>
+                            <label>Gravité</label>
+                            <hint/>
+                        </allergy-severity>
+                        <allergy-reaction>
+                            <label>Réaction</label>
+                            <hint/>
+                        </allergy-reaction>
+                        <allergy-treatment-information>
+                            <label>Informations sur le traitement</label>
+                            <hint/>
+                        </allergy-treatment-information>
+                        <control-9>
+                            <text>&lt;div&gt;
+&lt;p class="p1"&gt;&lt;span class="s1"&gt;&lt;strong&gt;Allergies : &lt;/strong&gt;&lt;/span&gt;&lt;em&gt;Veuillez indiquer TOUTES vos allergies&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;</text>
+                        </control-9>
+                        <medication-name>
+                            <label>Nom</label>
+                            <hint/>
+                        </medication-name>
+                        <medication-dose>
+                            <label>Posologie</label>
+                            <hint/>
+                        </medication-dose>
+                        <medication-frequency>
+                            <label>Fréquence</label>
+                            <hint/>
+                        </medication-frequency>
+                        <medication-other-information>
+                            <label>Autres informations</label>
+                            <hint/>
+                        </medication-other-information>
+                        <control-4>
+                            <text>&lt;div&gt;
+&lt;p class="p1"&gt;&lt;span class="s1"&gt;&lt;strong&gt;Médicaments :&lt;/strong&gt; &lt;/span&gt;&lt;em&gt;Indiquez TOUS les médicaments que vous prenez ACTUELLEMENT (y compris plantes médicinales, vitamines et compléments alimentaires).&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;</text>
+                        </control-4>
+                        <marital-status>
+                            <label>État civil</label>
+                            <hint/>
+                        </marital-status>
+                        <living-arrangements>
+                            <label>Conditions de logement / vie familiale</label>
+                            <hint/>
+                        </living-arrangements>
+                        <venereal-disease_sexually-transmitted-infection>
+                            <label>Avez-vous été exposé(e) à une maladie vénérienne / infection sexuellement transmissible ?</label>
+                            <hint/>
+                        </venereal-disease_sexually-transmitted-infection>
+                        <pregnant>
+                            <label>Êtes-vous enceinte ?</label>
+                            <hint/>
+                        </pregnant>
+                        <occupations>
+                            <label>Profession(s)</label>
+                            <hint/>
+                        </occupations>
+                        <occupational-exposure>
+                            <label>Exposition professionnelle</label>
+                            <hint/>
+                        </occupational-exposure>
+                        <recent-travel>
+                            <label>Voyages récents</label>
+                            <hint/>
+                        </recent-travel>
+                        <tobacco-use>
+                            <label>Consommation de tabac</label>
+                            <hint/>
+                            <item><label>Jamais</label><hint/><value>never</value></item>
+                            <item><label>Consommation quotidienne actuelle</label><hint/><value>current-everyday-use</value></item>
+                            <item><label>Consommation occasionnelle actuelle</label><hint/><value>current-intermittent-use</value></item>
+                            <item><label>Ancien consommateur</label><hint/><value>former-use</value></item>
+                            <item><label>Statut inconnu</label><hint/><value>status-unknown</value></item>
+                        </tobacco-use>
+                        <alcohol-use>
+                            <label>Consommation d'alcool</label>
+                            <hint/>
+                            <item><label>Jamais</label><hint/><value>never</value></item>
+                            <item><label>Consommation quotidienne actuelle</label><hint/><value>current-everyday-use</value></item>
+                            <item><label>Consommation occasionnelle actuelle</label><hint/><value>current-intermittent-use</value></item>
+                            <item><label>Ancien consommateur</label><hint/><value>former-use</value></item>
+                            <item><label>Statut inconnu</label><hint/><value>status-unknown</value></item>
+                        </alcohol-use>
+                        <recreational-drug-use>
+                            <label>Usage de drogues récréatives</label>
+                            <hint/>
+                            <item><label>Jamais</label><hint/><value>never</value></item>
+                            <item><label>Usage quotidien actuel</label><hint/><value>current-everyday-use</value></item>
+                            <item><label>Usage occasionnel actuel</label><hint/><value>current-intermittent-use</value></item>
+                            <item><label>Ancien usage</label><hint/><value>former-use</value></item>
+                            <item><label>Statut inconnu</label><hint/><value>status-unknown</value></item>
+                        </recreational-drug-use>
+                        <systemic-disease>
+                            <label>Maladies systémiques</label>
+                            <hint/>
+                            <item><label>Diabète</label><hint/><value>diabetes</value></item>
+                            <item><label>Cancer</label><hint/><value>cancer</value></item>
+                            <item><label>Maladie cardiaque</label><hint/><value>heart-disease</value></item>
+                            <item><label>Hypertension</label><hint/><value>hypertension</value></item>
+                            <item><label>Arthrite</label><hint/><value>arthritis</value></item>
+                        </systemic-disease>
+                        <other-systemic-diseases>
+                            <label>Autres maladies systémiques</label>
+                            <hint/>
+                        </other-systemic-diseases>
+                        <year-of-diagnosis>
+                            <label>Si diabétique : année du diagnostic</label>
+                            <hint/>
+                        </year-of-diagnosis>
+                        <result-time-of-last-blood-sugar>
+                            <label>Si diabétique : résultat / heure de la dernière glycémie</label>
+                            <hint/>
+                        </result-time-of-last-blood-sugar>
+                        <last-hemoglobin-a1c>
+                            <label>Si diabétique : dernière hémoglobine glyquée (HbA1c)</label>
+                            <hint/>
+                        </last-hemoglobin-a1c>
+                        <treatments>
+                            <label>Si diabétique : traitements</label>
+                            <hint/>
+                        </treatments>
+                        <constitutional>
+                            <label>État général</label>
+                            <hint>fièvre, coup de chaleur, perte ou prise de poids, fatigue inhabituelle, etc.</hint>
+                        </constitutional>
+                        <constitutional-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </constitutional-comment>
+                        <psychiatric>
+                            <label>Psychiatrique</label>
+                            <hint>dépression, anxiété, sautes d'humeur, insomnie, hallucinations, désorientation, etc.</hint>
+                        </psychiatric>
+                        <psychiatric-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </psychiatric-comment>
+                        <blood-lymphatic>
+                            <label>Hématologique / lymphatique</label>
+                            <hint>cholestérol élevé, anémie, troubles sanguins, leucémie, saignements prolongés, etc.</hint>
+                        </blood-lymphatic>
+                        <blood-lymphatic-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </blood-lymphatic-comment>
+                        <skin>
+                            <label>Dermatologique (peau)</label>
+                            <hint>démangeaisons, éruptions, infections, ulcères, tumeurs ou excroissances, verrues, sécheresse excessive, etc.</hint>
+                        </skin>
+                        <skin-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </skin-comment>
+                        <cancer>
+                            <label>Cancer</label>
+                            <hint>fièvre, coup de chaleur, perte ou prise de poids, fatigue inhabituelle, etc.</hint>
+                        </cancer>
+                        <cancer-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </cancer-comment>
+                        <allergic-immunologic>
+                            <label>Allergique / immunologique</label>
+                            <hint>infections récurrentes, rhume des foins, allergie alimentaire, intolérance médicamenteuse, urticaire, rougeurs, démangeaisons, etc.</hint>
+                        </allergic-immunologic>
+                        <allergic-immunologic-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </allergic-immunologic-comment>
+                        <hormones-endocrine>
+                            <label>Hormonal (endocrinien)</label>
+                            <hint>diabète, troubles thyroïdiens, fatigue, perte de cheveux, intolérance au chaud ou au froid, etc.</hint>
+                        </hormones-endocrine>
+                        <hormones-endocrine-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </hormones-endocrine-comment>
+                        <major-illnesses-hospitalizations>
+                            <label>Maladies graves / hospitalisations</label>
+                            <hint/>
+                        </major-illnesses-hospitalizations>
+                        <major-illnesses-hospitalizations-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </major-illnesses-hospitalizations-comment>
+                        <surgeries>
+                            <label>Interventions chirurgicales</label>
+                            <hint/>
+                        </surgeries>
+                        <surgeries-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </surgeries-comment>
+                        <neurological>
+                            <label>Neurologique</label>
+                            <hint>engourdissement, faiblesse, maux de tête, paralysie, convulsions, tremblements, fourmillements, etc.</hint>
+                        </neurological>
+                        <neurological-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </neurological-comment>
+                        <ear-nose-throat>
+                            <label>ORL (oreilles / nez / gorge)</label>
+                            <hint>baisse d'audition, nez bouché, douleurs auriculaires, toux, sécheresse buccale, etc.</hint>
+                        </ear-nose-throat>
+                        <ear-nose-throat-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </ear-nose-throat-comment>
+                        <heart-cardiovascular>
+                            <label>Cardiaque (cardiovasculaire)</label>
+                            <hint>hypertension artérielle, palpitations, douleurs thoraciques, intolérance à l'effort, etc.</hint>
+                        </heart-cardiovascular>
+                        <heart-cardiovascular-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </heart-cardiovascular-comment>
+                        <lungs-respiratory>
+                            <label>Pulmonaire (respiratoire)</label>
+                            <hint>congestion, respiration sifflante, essoufflement, toux grasse ou sanglante, asthme, etc.</hint>
+                        </lungs-respiratory>
+                        <lungs-respiratory-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </lungs-respiratory-comment>
+                        <digestion-gastrointestinal>
+                            <label>Digestif (gastro-intestinal)</label>
+                            <hint>maux d'estomac, diarrhée, constipation, hernie, ulcères, douleurs / crampes, reflux acide, etc.</hint>
+                        </digestion-gastrointestinal>
+                        <digestion-gastrointestinal-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </digestion-gastrointestinal-comment>
+                        <muscles-and-bones-musculoskeletal>
+                            <label>Muscles et os (musculo-squelettique)</label>
+                            <hint>douleurs ou crampes musculaires, douleurs ou gonflements articulaires, raideurs, etc.</hint>
+                        </muscles-and-bones-musculoskeletal>
+                        <muscles-and-bones-musculoskeletal-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </muscles-and-bones-musculoskeletal-comment>
+                        <urological>
+                            <label>Urologique</label>
+                            <hint>mictions douloureuses ou fréquentes, brûlures, impuissance, incontinence, infections, etc.</hint>
+                        </urological>
+                        <urological-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </urological-comment>
+                        <gynecological>
+                            <label>Gynécologique</label>
+                            <hint>grossesses, troubles menstruels, affections ovariennes et utérines, etc.</hint>
+                        </gynecological>
+                        <gynecological-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </gynecological-comment>
+                        <breast>
+                            <label>Sénologique (seins)</label>
+                            <hint>kystes, fibromes, douleurs, engourdissement, grosseurs, etc.</hint>
+                        </breast>
+                        <breast-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </breast-comment>
+                        <reason-for-your-visit>
+                            <label>Motif de la consultation</label>
+                            <hint/>
+                        </reason-for-your-visit>
+                        <contact-information>
+                            <label>Coordonnées</label>
+                        </contact-information>
+                        <personal-medical-history>
+                            <label>Antécédents médicaux personnels</label>
+                        </personal-medical-history>
+                        <family-history>
+                            <label>Antécédents familiaux</label>
+                        </family-history>
+                        <section-1>
+                            <label>Mode de vie et antécédents sociaux</label>
+                            <help/>
+                        </section-1>
+                        <medications>
+                            <label>Médicaments</label>
+                        </medications>
+                        <allergies>
+                            <label>Allergies</label>
+                        </allergies>
+                        <pharmacy>
+                            <label>Pharmacie habituelle</label>
+                        </pharmacy>
+                        <signature-and-date>
+                            <label>Signature et date</label>
+                        </signature-and-date>
+                        <contact-information-first-name>
+                            <label>Prénom</label>
+                            <hint/>
+                        </contact-information-first-name>
+                        <contact-information-last-name>
+                            <label>Nom de famille</label>
+                            <hint/>
+                        </contact-information-last-name>
+                        <date-of-birth>
+                            <label>Date de naissance</label>
+                            <hint/>
+                        </date-of-birth>
+                        <contact-information-phone>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </contact-information-phone>
+                        <contact-information-email>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contact-information-email>
+                        <contact-information-middle-initial>
+                            <label>Initiale du deuxième prénom</label>
+                            <hint/>
+                        </contact-information-middle-initial>
                     </resource>
                 </resources>
             </xf:instance>

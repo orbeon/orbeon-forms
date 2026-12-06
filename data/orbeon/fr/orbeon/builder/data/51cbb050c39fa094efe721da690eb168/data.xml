@@ -165,7 +165,7 @@
                         </last-name>
                         <email>
                             <label>Email</label>
-                            <hint>Your adresse email</hint>
+                            <hint>Votre adresse email</hint>
 
                             <alert></alert>
                         </email>
@@ -199,7 +199,7 @@
                                 <value>returns</value>
                             </item>
                             <item>
-                                <label>réparations</label>
+                                <label>Réparations</label>
                                 <value>repairs</value>
                             </item>
                             <item>

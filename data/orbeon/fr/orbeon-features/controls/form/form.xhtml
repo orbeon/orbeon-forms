@@ -2800,12 +2800,12 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             <label>Boutons</label>
                         </buttons>
                         <address-uk>
-                            <label></label>
+                            <label>Adresse UK</label>
                             <help></help>
                         </address-uk>
 
                         <contact-information>
-                            <label>Adresse UK</label>
+                            <label>Coordonnées</label>
                             <help></help>
                         </contact-information>
                         <address-us>
@@ -3023,7 +3023,37 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                         </us-address-state><us-address-city xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map">
                             <label>City</label>
                             <hint></hint>
-                        </us-address-city></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><fr:grid xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map" id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
+                        </us-address-city></resource>
+                    <resource xml:lang="fr">
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                        </address-us>
+                        <grid-3/>
+                        <us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </us-address-street-1>
+                        <us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </us-address-street-2>
+                        <us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </us-address-urbanization>
+                        <us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </us-address-zip>
+                        <us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </us-address-state>
+                        <us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </us-address-city>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><fr:grid xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map" id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
                         <fr:c x="1" y="1" w="6">
                             <xf:input id="us-address-street-1-control" bind="us-address-street-1-bind" autocomplete="address-line1">
                                 <xf:label ref="$form-resources/us-address-street-1/label"></xf:label>
@@ -3121,7 +3151,33 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                         </uk-address-town><uk-address-postcode xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map">
                             <label>Postcode</label>
                             <hint></hint>
-                        </uk-address-postcode></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-uk-model" id="fr-section-template-view"><fr:grid xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map" id="grid-2-grid" bind="grid-2-bind" tab-order="columns">
+                        </uk-address-postcode></resource>
+                    <resource xml:lang="fr">
+                        <address-uk>
+                            <label>Adresse au Royaume-Uni</label>
+                        </address-uk>
+                        <grid-2/>
+                        <uk-address-line-1>
+                            <label>Ligne d'adresse 1</label>
+                            <hint/>
+                        </uk-address-line-1>
+                        <uk-address-line-2>
+                            <label>Ligne d'adresse 2</label>
+                            <hint/>
+                        </uk-address-line-2>
+                        <uk-address-locality>
+                            <label>Localité</label>
+                            <hint/>
+                        </uk-address-locality>
+                        <uk-address-town>
+                            <label>Ville</label>
+                            <hint/>
+                        </uk-address-town>
+                        <uk-address-postcode>
+                            <label>Code postal</label>
+                            <hint/>
+                        </uk-address-postcode>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-uk-model" id="fr-section-template-view"><fr:grid xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map" id="grid-2-grid" bind="grid-2-bind" tab-order="columns">
                         <fr:c x="1" y="1" w="6">
                             <xf:input id="uk-address-line-1-control" bind="uk-address-line-1-bind">
                                 <xf:label ref="$form-resources/uk-address-line-1/label"></xf:label>
@@ -3204,7 +3260,32 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                         </contact-information-email><contact-information-middle-initial xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><label>Middle initial</label><hint></hint>
 
 
-                        </contact-information-middle-initial></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="contact-information-model" id="fr-section-template-view"><fr:grid xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map" id="grid-5-grid" bind="grid-5-bind">
+                        </contact-information-middle-initial></resource>
+                    <resource xml:lang="fr">
+                        <contact-information>
+                            <label>Coordonnées</label>
+                        </contact-information>
+                        <contact-information-first-name>
+                            <label>Prénom</label>
+                            <hint/>
+                        </contact-information-first-name>
+                        <contact-information-last-name>
+                            <label>Nom de famille</label>
+                            <hint/>
+                        </contact-information-last-name>
+                        <contact-information-phone>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </contact-information-phone>
+                        <contact-information-email>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contact-information-email>
+                        <contact-information-middle-initial>
+                            <label>Initiale du deuxième prénom</label>
+                            <hint/>
+                        </contact-information-middle-initial>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map"><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="contact-information-model" id="fr-section-template-view"><fr:grid xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:map="http://www.w3.org/2005/xpath-functions/map" id="grid-5-grid" bind="grid-5-bind">
                         <fr:c x="1" y="1" w="4">
                             <xf:input id="contact-information-first-name-control" bind="contact-information-first-name-bind">
                                 <xf:label ref="$form-resources/contact-information-first-name/label"></xf:label>

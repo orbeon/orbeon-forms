@@ -270,6 +270,8 @@
                     <form-name>formulas</form-name>
                     <title xml:lang="en">Orbeon Demo: Examples of Formulas</title>
                     <description xml:lang="en">This form showcases formulas used for calculations and validations in Orbeon Forms.</description>
+                    <title xml:lang="fr">Orbeon Demo: Exemples de formules</title>
+                    <description xml:lang="fr">Ce formulaire présente des exemples de formules utilisées pour les calculs et les validations dans Orbeon Forms.</description>
                     <created-with-version>2023.1.4.202408212351 PE</created-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
 
@@ -656,6 +658,249 @@
                         </section-5>
 
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <control-12>
+                            <text>&lt;div&gt;&lt;strong&gt;Tester la valeur d'une case à cocher.&lt;/strong&gt; Cette formule indique si une option précise d'un groupe de cases à cocher est sélectionnée.&lt;/div&gt;</text>
+                        </control-12>
+                        <control-29>
+                            <text>&lt;div&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;if ($checkboxes/xxf:split() = '2') then 'Yes' else 'No'&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-29>
+                        <checkboxes>
+                            <label>Cases à cocher</label>
+                            <hint>Essayez de cocher différentes options</hint>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </checkboxes>
+                        <control-13>
+                            <label>Le deuxième choix est-il sélectionné ?</label>
+                            <hint/>
+                        </control-13>
+                        <control-14>
+                            <text>&lt;div&gt;&lt;strong&gt;Compter les cases cochées.&lt;/strong&gt; Cette formule vérifie qu'au maximum 2 cases sont cochées.&lt;/div&gt;</text>
+                        </control-14>
+                        <control-30>
+                            <text>&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;count(xxf:split($checkboxes-max)) &amp;lt;= 2&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-30>
+                        <checkboxes-max>
+                            <label>Cases à cocher</label>
+                            <hint>Essayez de cocher 3 options</hint>
+                            <alert>Au maximum 2 cases peuvent être sélectionnées</alert>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </checkboxes-max>
+                        <control-8>
+                            <text>&lt;div&gt;&lt;strong&gt;Validation par expression régulière.&lt;/strong&gt; Cette formule vérifie qu'une valeur textuelle correspond à une expression régulière donnée.&lt;/div&gt;</text>
+                        </control-8>
+                        <control-26>
+                            <text>&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;matches(., $regex)&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-26>
+                        <regex>
+                            <label>Expression régulière</label>
+                            <hint/>
+                        </regex>
+                        <control-10>
+                            <label>Valeur texte</label>
+                            <hint>Saisissez du texte ici pour tester la validation</hint>
+                        </control-10>
+                        <control-15>
+                            <text>&lt;div&gt;&lt;strong&gt;Validation d'identifiants financiers ISO&lt;/strong&gt;&lt;/div&gt;</text>
+                        </control-15>
+                        <lei>
+                            <label>Contrôle intégré LEI</label>
+                            <hint/>
+                        </lei>
+                        <isin>
+                            <label>Contrôle intégré ISIN</label>
+                            <hint/>
+                        </isin>
+                        <iban>
+                            <label>Contrôle intégré IBAN</label>
+                            <hint/>
+                        </iban>
+                        <control-35>
+                            <text>&lt;div&gt;&lt;strong&gt;Vérifier qu'une date est à au moins 5 jours ouvrés dans le futur.&lt;/strong&gt; Cette formule valide qu'une date se situe au moins 5 jours ouvrés (du lundi au vendredi) dans le futur.&lt;/div&gt;</text>
+                        </control-35>
+                        <control-36>
+                            <text>&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;count(&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;for $i in 1 to days-from-duration($date-5-business-days - current-date()) return&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;let $current_date := current-date() + xs:dayTimeDuration(concat('P', $i, 'D')),&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;$is_business :=  xs:integer(format-date($current_date, '[F1]')) &amp;lt;= 5&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;return if ($is_business) then $i else ()&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;) &amp;gt;= 5&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-36>
+                        <date-5-business-days>
+                            <label>Date</label>
+                            <hint/>
+                            <alert>La date doit être située à au moins 5 jours ouvrés dans le futur</alert>
+                        </date-5-business-days>
+                        <control-7>
+                            <text>&lt;div&gt;&lt;strong&gt;Sélection Oui/Non.&lt;/strong&gt; Cette formule indique si l'utilisateur a sélectionné la réponse « Oui » à l'aide de boutons radio.&lt;/div&gt;
+&lt;div&gt; &lt;/div&gt;
+&lt;div&gt;Voici une explication technique de l'utilisation de la fonction &lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;string()&lt;/span&gt; :&lt;/div&gt;
+&lt;div&gt; &lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;Pourquoi ne pas simplement écrire &lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;$yes-no&lt;/span&gt; ?
+&lt;ul&gt;
+&lt;li&gt;Si vous l'écrivez ainsi, l'expression vaudra toujours &lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;true()&lt;/span&gt;, car Orbeon Forms évalue la formule comme &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;boolean($yes-no)&lt;/span&gt;.&lt;/li&gt;
+&lt;li&gt;Comme &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$yes-no&lt;/span&gt; désigne un &lt;em&gt;nœud élément&lt;/em&gt;, la fonction &lt;a href="https://www.w3.org/TR/xpath-functions-3/#func-boolean" target="_blank" rel="noopener"&gt;renvoie toujours vrai&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;Pourquoi ne pas écrire &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$yes-no = true()&lt;/span&gt; ?
+&lt;ul&gt;
+&lt;li&gt;Dans ce cas, comme &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$yes-no&lt;/span&gt; est comparé à une valeur de type &lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;xs:boolean&lt;/span&gt;, il est d'abord &lt;a href="https://www.w3.org/TR/xpath-30/#id-atomization" target="_blank" rel="noopener"&gt;atomisé&lt;/a&gt;. Le nœud désigné par &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$yes-no&lt;/span&gt; étant de type &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;xs:boolean&lt;/span&gt;, l'atomisation extrait la &lt;em&gt;valeur typée&lt;/em&gt; du nœud.&lt;/li&gt;
+&lt;li&gt;Lorsque le nœud contient la chaîne &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;'true'&lt;/span&gt; ou &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;'false'&lt;/span&gt;, cette expression fonctionne comme prévu.&lt;/li&gt;
+&lt;li&gt;En revanche, s'il contient une chaîne vide, l'évaluation échoue. Pour déterminer si un champ est valide, en lecture seule ou visible, un échec est interprété comme &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;false()&lt;/span&gt; ; l'expression fonctionnera donc si elle est utilisée seule.&lt;/li&gt;
+&lt;li&gt;Toutefois, si l'expression est utilisée dans une clause &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;or&lt;/span&gt; (&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$yes-no = true() or something&lt;/span&gt;) et que la partie &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$yes-no = true()&lt;/span&gt; est évaluée en premier, l'ensemble de l'expression échouera et renverra &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;false()&lt;/span&gt;, ce qui est incorrect lorsque l'autre branche du &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;or&lt;/span&gt; vaut &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;true()&lt;/span&gt;. De plus, pour une valeur calculée, le résultat sera une chaîne vide au lieu de &lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;'false'&lt;/span&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </control-7>
+                        <control-21>
+                            <text>&lt;div&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;$yes-no/string() = 'true'&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-21>
+                        <control-6>
+                            <text>&lt;div&gt;&lt;strong&gt;Âge.&lt;/strong&gt; Cette formule calcule votre âge à partir de votre date de naissance.&lt;/div&gt;
+&lt;div&gt; &lt;/div&gt;
+&lt;div&gt;Elle tient compte du mois et du jour exacts de votre anniversaire. C'est pourquoi la formule est plus subtile qu'une simple soustraction d'années ou qu'une division d'un nombre de jours (par 365 ou 365,25), qui ne donnent pas toujours le bon résultat !&lt;/div&gt;</text>
+                        </control-6>
+                        <control-23>
+                            <text>&lt;div&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;let $date1        := $birthdate,&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;    $date2        := current-date(),&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;    $months-days1 := substring(xs:string($date1), 6, 11),&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;    $months-days2 := substring(xs:string($date2), 6, 11)&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;return&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;    if ($months-days2 &amp;gt; $months-days1) then&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;        year-from-date($date2) - year-from-date($date1)&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;    else&lt;/span&gt;&lt;br&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;        year-from-date($date2) - year-from-date($date1) - 1&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-23>
+                        <birthdate>
+                            <label>Date de naissance</label>
+                            <hint/>
+                        </birthdate>
+                        <age>
+                            <label>Votre âge</label>
+                            <hint/>
+                        </age>
+                        <control-24>
+                            <text>&lt;div&gt;&lt;strong&gt;Date du jour.&lt;/strong&gt; Définit la valeur initiale d'un champ date sur la date du jour.&lt;/div&gt;</text>
+                        </control-24>
+                        <control-9>
+                            <text>&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;current-date()&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-9>
+                        <current-date>
+                            <label>Date du jour</label>
+                            <hint/>
+                        </current-date>
+                        <control-18>
+                            <text>&lt;div&gt;&lt;strong&gt;Nombre de jours ouvrés entre deux dates.&lt;/strong&gt; Cette formule compte le nombre de jours de semaine compris entre deux dates.&lt;/div&gt;</text>
+                        </control-18>
+                        <control-25>
+                            <text>&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;for&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    $start          in $first-date,&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    $end            in $second-date,&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    $startW         in xs:integer(format-date($start, '[F1]')),&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    $endW           in xs:integer(format-date($end, '[F1]')),&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    $days           in days-from-duration($end - $start),&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    $daysNoWeekends in $days - (floor($days div 7) * 2)&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;return&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    if ($days mod 7 != 0 and ($startW = 7 or $endW = 7)) then $daysNoWeekends - 1&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    else if ($endW &amp;lt; $startW) then $daysNoWeekends - 2&lt;/span&gt;&lt;br&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;    else $daysNoWeekends&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-25>
+                        <first-date>
+                            <label>Première date</label>
+                            <hint/>
+                        </first-date>
+                        <second-date>
+                            <label>Seconde date</label>
+                            <hint/>
+                        </second-date>
+                        <week-days>
+                            <label>Nombre de jours ouvrés</label>
+                            <hint/>
+                        </week-days>
+                        <control-5>
+                            <text>&lt;div&gt;&lt;strong&gt;Comparer des nombres.&lt;/strong&gt; Ces formules comparent deux nombres à l'aide de tous les opérateurs de comparaison.&lt;/div&gt;</text>
+                        </control-5>
+                        <control-22>
+                            <text>&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$number-1 =  $number-2&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$number-1 != $number-2&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$number-1 &amp;gt;  $number-2&lt;br&gt;$number-1 &amp;gt;= $number-2&lt;br&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$number-1 &amp;lt;  $number-2&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span style="color: var(--orbeon-fb-xpath-variable-color); font-family: 'andale mono', monospace;"&gt;$number-1 &amp;lt;= $number-2&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-22>
+                        <number-1>
+                            <label>Nombre 1</label>
+                            <hint/>
+                        </number-1>
+                        <number-2>
+                            <label>Nombre 2</label>
+                            <hint/>
+                        </number-2>
+                        <control-3>
+                            <label>Supérieur à</label>
+                            <hint/>
+                        </control-3>
+                        <control-4>
+                            <label>Supérieur ou égal à</label>
+                            <hint/>
+                        </control-4>
+                        <control-33>
+                            <label>Égal</label>
+                            <hint/>
+                        </control-33>
+                        <control-34>
+                            <label>Différent</label>
+                            <hint/>
+                        </control-34>
+                        <control-31>
+                            <label>Inférieur à</label>
+                            <hint/>
+                        </control-31>
+                        <control-32>
+                            <label>Inférieur ou égal à</label>
+                            <hint/>
+                        </control-32>
+                        <section-2>
+                            <label>Formules sur les valeurs booléennes</label>
+                            <help/>
+                        </section-2>
+                        <section-3>
+                            <label>Formules sur les nombres</label>
+                            <help/>
+                        </section-3>
+                        <yes-no>
+                            <label>Réponse Oui/Non</label>
+                            <hint/>
+                        </yes-no>
+                        <control-2>
+                            <label>« Oui » est sélectionné</label>
+                            <hint/>
+                        </control-2>
+                        <section-6>
+                            <label>Cases à cocher</label>
+                            <help/>
+                        </section-6>
+                        <section-4>
+                            <label>Formules sur les dates</label>
+                            <help/>
+                        </section-4>
+                        <control-1>
+                            <text>&lt;div&gt;&lt;strong&gt;Nombre d'heures.&lt;/strong&gt; Cette formule calcule le nombre d'heures entières entre deux horaires.&lt;/div&gt;</text>
+                        </control-1>
+                        <control-19>
+                            <text>&lt;div&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;hours-from-duration(xs:time($end-time) - xs:time($start-time))&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-19>
+                        <start-time>
+                            <label>Début</label>
+                            <hint/>
+                        </start-time>
+                        <end-time>
+                            <label>Fin</label>
+                            <hint/>
+                        </end-time>
+                        <total-hours>
+                            <label>Heures entières</label>
+                            <hint/>
+                        </total-hours>
+                        <control-11>
+                            <text>&lt;div&gt;&lt;strong&gt;Heure actuelle.&lt;/strong&gt; Définit la valeur initiale d'un champ heure sur l'heure actuelle.&lt;/div&gt;</text>
+                        </control-11>
+                        <control-20>
+                            <text>&lt;div&gt;&lt;span style="font-family: 'andale mono', monospace; color: var(--orbeon-fb-xpath-variable-color);"&gt;current-time()&lt;/span&gt;&lt;/div&gt;</text>
+                        </control-20>
+                        <current-time>
+                            <label>Heure actuelle</label>
+                            <hint/>
+                        </current-time>
+                        <section-1>
+                            <label>Formules sur les horaires</label>
+                        </section-1>
+                        <section-5>
+                            <label>Validations</label>
+                            <help/>
+                        </section-5>
                     </resource>
                 </resources>
             </xf:instance>

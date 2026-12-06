@@ -109,6 +109,8 @@
                     <form-name>library</form-name>
                     <title xml:lang="en">Global Library</title>
                     <description xml:lang="en">This is the Orbeon Forms global library of section templates. It can be used by any form.</description>
+                    <title xml:lang="fr">Bibliothèque globale</title>
+                    <description xml:lang="fr">Bibliothèque globale de modèles de sections d'Orbeon Forms. Elle peut être utilisée par n'importe quel formulaire.</description>
                     <created-with-version>2024.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
                     <grid-tab-order>default</grid-tab-order>
@@ -248,6 +250,118 @@
                         </organization-phone>
                         <organization-email>
                             <label>Primary contact email</label>
+                            <hint/>
+                        </organization-email>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <contact-information-first-name>
+                            <label>Prénom</label>
+                            <hint/>
+                        </contact-information-first-name>
+                        <contact-information-middle-initial>
+                            <label>Initiale du deuxième prénom</label>
+                            <hint/>
+                        </contact-information-middle-initial>
+                        <contact-information-last-name>
+                            <label>Nom de famille</label>
+                            <hint/>
+                        </contact-information-last-name>
+                        <contact-information-phone>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </contact-information-phone>
+                        <contact-information-email>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contact-information-email>
+                        <us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </us-address-street-1>
+                        <us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </us-address-city>
+                        <us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </us-address-street-2>
+                        <us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </us-address-state>
+                        <us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </us-address-zip>
+                        <us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </us-address-urbanization>
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                        </address-us>
+                        <address-uk>
+                            <label>Adresse au Royaume-Uni</label>
+                        </address-uk>
+                        <uk-address-line-1>
+                            <label>Ligne d'adresse 1</label>
+                            <hint/>
+                        </uk-address-line-1>
+                        <uk-address-town>
+                            <label>Ville</label>
+                            <hint/>
+                        </uk-address-town>
+                        <uk-address-line-2>
+                            <label>Ligne d'adresse 2</label>
+                            <hint/>
+                        </uk-address-line-2>
+                        <uk-address-postcode>
+                            <label>Code postal</label>
+                            <hint/>
+                        </uk-address-postcode>
+                        <uk-address-locality>
+                            <label>Localité</label>
+                            <hint/>
+                        </uk-address-locality>
+                        <contact-information>
+                            <label>Coordonnées</label>
+                        </contact-information>
+                        <grid-3/>
+                        <grid-2/>
+                        <organization-information>
+                            <label>Informations sur l'organisation</label>
+                        </organization-information>
+                        <organization-name>
+                            <label>Raison sociale de l'organisation</label>
+                            <hint/>
+                        </organization-name>
+                        <organization-tax-id>
+                            <label>Numéro d'immatriculation / identifiant fiscal</label>
+                            <hint/>
+                        </organization-tax-id>
+                        <organization-industry>
+                            <label>Secteur d'activité</label>
+                            <hint/>
+                            <item><label>Technologies et logiciels</label><value>technology</value></item>
+                            <item><label>Banque et services financiers</label><value>finance</value></item>
+                            <item><label>Santé et sciences de la vie</label><value>healthcare</value></item>
+                            <item><label>Industrie et ingénierie</label><value>manufacturing</value></item>
+                            <item><label>Administration et secteur public</label><value>public-sector</value></item>
+                            <item><label>Enseignement supérieur et recherche</label><value>education</value></item>
+                            <item><label>Organisation à but non lucratif</label><value>non-profit</value></item>
+                            <item><label>Autre</label><value>other</value></item>
+                        </organization-industry>
+                        <organization-website>
+                            <label>Site web</label>
+                            <hint/>
+                        </organization-website>
+                        <organization-phone>
+                            <label>Numéro de téléphone principal</label>
+                            <hint/>
+                        </organization-phone>
+                        <organization-email>
+                            <label>Adresse e-mail du contact principal</label>
                             <hint/>
                         </organization-email>
                     </resource>

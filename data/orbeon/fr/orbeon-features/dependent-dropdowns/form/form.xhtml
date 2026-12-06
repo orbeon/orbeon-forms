@@ -61,6 +61,8 @@
                     <form-name>dependent-dropdowns</form-name>
                     <title xml:lang="en">Orbeon Demo: Dependent Dropdowns</title>
                     <description xml:lang="en">Demonstrates dynamic dropdowns populated from HTTP services, including cascading State, City, and ZIP Code lookups.</description>
+                    <title xml:lang="fr">Orbeon Demo: Menus déroulants dépendants</title>
+                    <description xml:lang="fr">Illustre des menus déroulants dynamiques alimentés par des services HTTP, avec sélection en cascade de l'État, de la ville et du code postal (ZIP).</description>
 
                     <library-versions>
 
@@ -154,6 +156,67 @@
                         </dynamic-dropdown>
                         <grid-2/>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <control-4>
+                            <text>&lt;div&gt;Cet exemple montre comment des menus déroulants dynamiques peuvent dépendre les uns des autres. Voici la configuration :&lt;/div&gt;
+&lt;div&gt; &lt;/div&gt;
+&lt;div&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;État :&lt;/strong&gt; contrôle État US&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ville :&lt;/strong&gt; Menu déroulant dynamique avec recherche
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;URL de la ressource :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;/fr/service/custom/orbeon/zip-cities?state-abbreviation={$state}&amp;amp;zip={$zip}&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule des choix :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;/*/city&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule du libellé / de la valeur :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;@name&lt;/span&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Code postal :&lt;/strong&gt; Menu déroulant dynamique avec recherche
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;URL de la ressource :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;/fr/service/custom/orbeon/zip-zips?state-abbreviation={$state}&amp;amp;city={$city}&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule des choix :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;/*/zip&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule du libellé / de la valeur :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;@code&lt;/span&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;</text>
+                        </control-4>
+                        <control-2>
+                            <text>&lt;div&gt;Cet exemple montre comment un menu déroulant dynamique appelle un service simple qui renvoie une liste de pays. Voici la configuration :&lt;/div&gt;
+&lt;div&gt; &lt;/div&gt;
+&lt;div&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Pays :&lt;/strong&gt; Menu déroulant dynamique&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;URL de la ressource :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;/fr/service/custom/orbeon/controls/countries?all=true&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule des choix :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;/countries/country&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule du libellé :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;name&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule de la valeur :&lt;/strong&gt; &lt;span style="font-family: 'andale mono', monospace;"&gt;us-code&lt;/span&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;</text>
+                        </control-2>
+                        <country-dropdown>
+                            <label>Pays</label>
+                            <hint/>
+                        </country-dropdown>
+                        <state>
+                            <label>État</label>
+                            <hint/>
+                        </state>
+                        <city>
+                            <label>Ville</label>
+                            <hint/>
+                        </city>
+                        <zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </zip>
+                        <dependent-dropdowns>
+                            <label>Menus déroulants dépendants</label>
+                        </dependent-dropdowns>
+                        <dynamic-dropdown>
+                            <label>Menu déroulant dynamique</label>
+                        </dynamic-dropdown>
+                        <grid-2/>
                     </resource>
                 </resources>
             </xf:instance>

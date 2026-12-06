@@ -76,6 +76,8 @@
                     <form-name>emergency-medical-consent</form-name>
                     <title xml:lang="en">Orbeon Demo: Consent for Emergency Medical Treatment</title>
                     <description xml:lang="en">This is a simple form to give consent for emergency medical treatment to a minor. It also makes use of section template from the global library.</description>
+                    <title xml:lang="fr">Orbeon Demo: Consentement aux soins médicaux d'urgence</title>
+                    <description xml:lang="fr">Ce formulaire simple permet d'autoriser des soins médicaux d'urgence pour un mineur. Il utilise également des modèles de sections issus de la bibliothèque globale.</description>
 
                     <library-versions>
                         <_>1</_>
@@ -130,6 +132,40 @@
                         <contact-address/>
                         <consent-grid/>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <signature-date>
+                            <label>Date</label>
+                            <hint/>
+                        </signature-date>
+                        <signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </signature>
+                        <control-1>
+                            <text>&lt;div&gt;Par la présente, j'autorise l'organisation ci-dessous à faire dispenser tout soin d'urgence prescrit par un médecin habilité.&lt;/div&gt;</text>
+                        </control-1>
+                        <organization-name>
+                            <label>Nom de l'organisation</label>
+                            <hint/>
+                        </organization-name>
+                        <minor-name>
+                            <label>Nom complet du mineur</label>
+                            <hint/>
+                        </minor-name>
+                        <allergies>
+                            <label>Allergies ou autres précautions médicales</label>
+                            <hint/>
+                        </allergies>
+                        <consent-section>
+
+                        </consent-section>
+                        <signature-section/>
+                        <contact-information>
+                            <help/>
+                        </contact-information>
+                        <contact-address/>
+                        <consent-grid/>
                     </resource>
                 </resources>
             </xf:instance>

@@ -98,6 +98,8 @@
                     <form-name>travel</form-name>
                     <title xml:lang="en">Orbeon Demo: Travel Form with Master-Detail</title>
                     <description xml:lang="en">This form showcases Orbeon Forms's support for synchronized master-detail views, with paging and custom repetition labels in the wizard.</description>
+                    <title xml:lang="fr">Orbeon Demo: Formulaire de voyage maître-détail</title>
+                    <description xml:lang="fr">Ce formulaire présente la prise en charge par Orbeon Forms des vues maître-détail synchronisées, avec pagination et libellés de répétition personnalisés dans l'assistant.</description>
                     <library-versions>
                         <_>1</_>
                     </library-versions>
@@ -222,6 +224,66 @@
                         <detail-section>
                             <label>Traveler Details</label>
                             <iteration-label>Details for traveler {$traveler-name}</iteration-label>
+                        </detail-section>
+                        <confirmation>
+                            <label>Confirmation</label>
+                            <help/>
+                        </confirmation>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <confirmation-message>
+                            <text>&lt;div&gt;Vous avez saisi les informations de tous les voyageurs. Félicitations !&lt;/div&gt;</text>
+                        </confirmation-message>
+                        <traveler-name-readonly>
+                            <label>Nom complet du voyageur</label>
+                            <hint/>
+                        </traveler-name-readonly>
+                        <traveler-birth-date-readonly>
+                            <label>Date de naissance du voyageur</label>
+                            <hint/>
+                        </traveler-birth-date-readonly>
+                        <frequent-traveler-number>
+                            <label>Numéro de voyageur fréquent</label>
+                            <hint/>
+                        </frequent-traveler-number>
+                        <gender>
+                            <label>Genre</label>
+                            <hint/>
+                            <item><label>Masculin</label><hint/><value>male</value></item>
+                            <item><label>Féminin</label><hint/><value>female</value></item>
+                        </gender>
+                        <meal>
+                            <label>Préférence de repas</label>
+                            <hint/>
+                            <item><label>Aucune</label><value>none</value></item>
+                            <item><label>Végétarien asiatique</label><value>asian-vegetarian</value></item>
+                            <item><label>Végétarien hindou (indien)</label><value>hindu-(indian)-vegetarian</value></item>
+                            <item><label>Végétalien (strict)</label><value>vegan-(strict)-vegetarian</value></item>
+                            <item><label>Végétarien lacto-ovo</label><value>vegetarian-lacto-ovo</value></item>
+                            <item><label>Repas enfant</label><value>child</value></item>
+                            <item><label>Jaïn</label><value>jain</value></item>
+                            <item><label>Japonais</label><value>japanese</value></item>
+                            <item><label>Casher</label><value>kosher</value></item>
+                            <item><label>Halal / Musulman</label><value>muslim</value></item>
+                        </meal>
+                        <traveler-name>
+                            <label>Nom complet</label>
+                            <hint/>
+                        </traveler-name>
+                        <traveler-birth-date>
+                            <label>Date de naissance</label>
+                            <hint/>
+                        </traveler-birth-date>
+                        <comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </comment>
+                        <master-section>
+                            <label>Voyageurs</label>
+                        </master-section>
+                        <detail-section>
+                            <label>Détails du voyageur</label>
+                            <iteration-label>Détails pour le voyageur {$traveler-name}</iteration-label>
                         </detail-section>
                         <confirmation>
                             <label>Confirmation</label>

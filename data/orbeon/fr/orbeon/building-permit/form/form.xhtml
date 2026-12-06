@@ -269,6 +269,11 @@
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This form is inspired by real-life building permit application forms. It shows:&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;a sophisticated layout of form controls on wide screens&lt;/li&gt;&lt;li&gt;an automatic vertical layout on narrow screens such as phones&lt;/li&gt;&lt;li&gt;explanatory texts&lt;/li&gt;&lt;li&gt;&lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;section templates&lt;/a&gt;&lt;/li&gt;&lt;li&gt;nested grids and sections (subsections)&lt;/li&gt;&lt;li&gt;email, date, and phone number fields&lt;/li&gt;&lt;li&gt;the &lt;a href="https://doc.orbeon.com/form-runner/component/handwritten-signature" target="_blank" rel="noopener"&gt;Handwritten Signature form control&lt;/a&gt;&lt;/li&gt;&lt;li&gt;conditional validation&lt;/li&gt;&lt;li&gt;about 80 form controls, grids and sections&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Demande de permis de construire</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire s'inspire de formulaires réels de demande de permis de construire. Il illustre :&lt;/div&gt;
+&lt;div&gt;
+&lt;ul&gt;&lt;li&gt;une mise en page élaborée des contrôles sur les écrans larges&lt;/li&gt;&lt;li&gt;une disposition verticale automatique sur les écrans étroits tels que les téléphones&lt;/li&gt;&lt;li&gt;des textes explicatifs&lt;/li&gt;&lt;li&gt;des &lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;modèles de sections&lt;/a&gt;&lt;/li&gt;&lt;li&gt;des grilles et sections imbriquées (sous-sections)&lt;/li&gt;&lt;li&gt;des champs d'adresse e-mail, de date et de numéro de téléphone&lt;/li&gt;&lt;li&gt;le &lt;a href="https://doc.orbeon.com/form-runner/component/handwritten-signature" target="_blank" rel="noopener"&gt;contrôle Signature manuscrite&lt;/a&gt;&lt;/li&gt;&lt;li&gt;la validation conditionnelle&lt;/li&gt;&lt;li&gt;environ 80 contrôles, grilles et sections&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description><thumbnail filename="building-permit.webp" mediatype="image/webp" size="46792">/fr/service/persistence/crud/orbeon/building-permit/form/9dd2de9e673fa923b8cbbfb49bce6179740455a4.bin</thumbnail>
 
                     <library-versions/>
@@ -712,6 +717,255 @@
                         </project-information-address-section>
 
                     </resource>
+                    <resource xml:lang="fr">
+                        <declarations-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Déclaration d'entrepreneur agréé : &lt;/strong&gt;Je déclare sur l'honneur, sous peine de parjure, être titulaire d'une licence conformément aux dispositions du chapitre 9 (à partir de l'article 7000) de la division 3 du Code des affaires et des professions, et que ma licence est pleinement en vigueur.&lt;/div&gt;</text>
+                        </declarations-explanation>
+                        <declarations-licensed-contractor-authorized-agent-name>
+                            <label>Nom (entrepreneur agréé / mandataire autorisé)</label>
+                            <hint/>
+                        </declarations-licensed-contractor-authorized-agent-name>
+                        <declarations-date>
+                            <label>Date</label>
+                            <hint/>
+                        </declarations-date>
+                        <declarations-signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </declarations-signature>
+                        <wc-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Déclaration relative aux accidents du travail :&lt;/strong&gt; Je souscris sur l'honneur, sous peine de parjure, à l'une des déclarations suivantes :&lt;/div&gt;</text>
+                        </wc-explanation>
+                        <wc-radio-1>
+                            <label/>
+                            <hint/>
+                            <item><label/><hint/><value>true</value></item>
+                        </wc-radio-1>
+                        <wc-explanation-1>
+                            <text>&lt;div&gt;Je détiens et maintiendrai en vigueur un certificat d'autorisation d'auto-assurance contre les accidents du travail, conformément à l'article 3700 du Code du travail, pour l'exécution des travaux couverts par ce permis. Mon numéro de police est :&lt;/div&gt;</text>
+                        </wc-explanation-1>
+                        <wc-policy-number-1>
+                            <label>Numéro de police</label>
+                            <hint/>
+                        </wc-policy-number-1>
+                        <wc-radio-2>
+                            <label/>
+                            <hint/>
+                            <item><label/><hint/><value>true</value></item>
+                        </wc-radio-2>
+                        <wc-explanation-2>
+                            <text>&lt;div&gt;Je détiens et maintiendrai en vigueur une assurance contre les accidents du travail, conformément à l'article 3700 du Code du travail, pour l'exécution des travaux couverts par ce permis. Mon assurance accidents du travail est :
+&lt;/div&gt;</text>
+                        </wc-explanation-2>
+                        <wc-carrier>
+                            <label>Compagnie d'assurance</label>
+                            <hint/>
+                        </wc-carrier>
+                        <wc-policy-number-2>
+                            <label>Numéro de police</label>
+                            <hint/>
+                        </wc-policy-number-2>
+                        <wc-expires>
+                            <label>Date d'expiration</label>
+                            <hint/>
+                        </wc-expires>
+                        <wc-radio-3>
+                            <label/>
+                            <hint/>
+                            <item><label/><hint/><value>true</value></item>
+                        </wc-radio-3>
+                        <wc-explanation-3>
+                            <text>Je certifie que, dans le cadre de l'exécution des travaux faisant l'objet de ce permis, je n'emploierai aucune personne d'une manière me soumettant à la législation californienne sur les accidents du travail, et je m'engage, si je devais relever des dispositions de l'article 3700 du Code du travail, à m'y conformer immédiatement.</text>
+                        </wc-explanation-3>
+                        <wc-licensed-contractor-authorized-agent-name>
+                            <label>Nom (entrepreneur agréé / mandataire autorisé)</label>
+                            <hint/>
+                        </wc-licensed-contractor-authorized-agent-name>
+                        <wc-date>
+                            <label>Date</label>
+                            <hint/>
+                        </wc-date>
+                        <wc-signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </wc-signature>
+                        <warning-explanation>
+                            <text>&lt;div&gt;&lt;strong&gt;Avertissement : &lt;/strong&gt;Le défaut de souscription d'une assurance contre les accidents du travail est illégal et expose l'employeur à des sanctions pénales et à des amendes civiles pouvant atteindre 100 000 $, en sus du coût des indemnisations, des dommages-intérêts prévus à l'article 306 du Code du travail, des intérêts et des frais d'avocat.&lt;/div&gt;</text>
+                        </warning-explanation>
+                        <notes>
+                            <label>Remarques</label>
+                            <hint/>
+                        </notes>
+                        <agreement-explanation>
+                            <text>&lt;div&gt;[Conditions particulières ici.] J'ai pris connaissance des informations ci-dessus et les comprends. Ces informations seront transmises en temps utile au propriétaire du bien par l'entrepreneur si le propriétaire n'est pas le signataire du présent formulaire.&lt;/div&gt;</text>
+                        </agreement-explanation>
+                        <agreement-licensed-contractor-authorized-agent-name>
+                            <label>Nom (entrepreneur agréé / mandataire autorisé)</label>
+                            <hint/>
+                        </agreement-licensed-contractor-authorized-agent-name>
+                        <agreement-date>
+                            <label>Date</label>
+                            <hint/>
+                        </agreement-date>
+                        <agreement-signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </agreement-signature>
+                        <contractor-applicant-authorized-agents-name>
+                            <label>Nom du demandeur / mandataire autorisé</label>
+                            <hint/>
+                        </contractor-applicant-authorized-agents-name>
+                        <contractor-applicant-email-address>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contractor-applicant-email-address>
+                        <contractor-applicant-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </contractor-applicant-phone>
+                        <certification-explanation>
+                            <text>&lt;div&gt;Je certifie avoir pris connaissance de la présente demande et atteste l'exactitude des informations fournies ci-dessus. Je m'engage à respecter l'ensemble des arrêtés municipaux et lois de l'État relatifs à la construction et j'autorise les représentants de la municipalité à accéder au bien susmentionné à des fins d'inspection.&lt;/div&gt;</text>
+                        </certification-explanation>
+                        <certification-licensed-contractor-authorized-agent-name>
+                            <label>Nom (entrepreneur agréé / mandataire autorisé)</label>
+                            <hint/>
+                        </certification-licensed-contractor-authorized-agent-name>
+                        <certification-date>
+                            <label>Date</label>
+                            <hint/>
+                        </certification-date>
+                        <certification-signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </certification-signature>
+                        <architect-type>
+                            <label>Qualité</label>
+                            <hint/>
+                            <item><label>Architecte</label><hint/><value>architect</value></item>
+                            <item><label>Ingénieur</label><hint/><value>engineer</value></item>
+                            <item><label>Concepteur</label><hint/><value>designer</value></item>
+                        </architect-type>
+                        <architect-name>
+                            <label>Nom</label>
+                            <hint/>
+                        </architect-name>
+                        <architect-company-name>
+                            <label>Nom du cabinet / de l'entreprise</label>
+                            <hint/>
+                        </architect-company-name>
+                        <architect-license-number>
+                            <label>N° de licence</label>
+                            <hint/>
+                        </architect-license-number>
+                        <architect-email-address>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </architect-email-address>
+                        <architect-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </architect-phone>
+                        <architect-address-section>
+                            <label>Adresse postale</label>
+                        </architect-address-section>
+                        <contractor-type>
+                            <label>Type d'intervenant</label>
+                            <hint/>
+                            <item><label>Entrepreneur</label><hint/><value>contractor</value></item>
+                            <item><label>Propriétaire-constructeur</label><hint/><value>owner-builder</value></item>
+                        </contractor-type>
+                        <contractor-state-license-number>
+                            <label>N° de licence d'État de l'entrepreneur</label>
+                            <hint/>
+                        </contractor-state-license-number>
+                        <contractor-license-class>
+                            <label>Catégorie de licence</label>
+                            <hint/>
+                        </contractor-license-class>
+                        <contractor-expires>
+                            <label>Date d'expiration</label>
+                            <hint/>
+                        </contractor-expires>
+                        <contractor-company-owner-builders-name>
+                            <label>Nom de l'entreprise / du propriétaire-constructeur</label>
+                            <hint/>
+                        </contractor-company-owner-builders-name>
+                        <contractor-business-license-number>
+                            <label>N° de patente professionnelle</label>
+                            <hint/>
+                        </contractor-business-license-number>
+                        <contractor-email-address>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contractor-email-address>
+                        <contractor-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </contractor-phone>
+                        <contractor-address-section>
+                            <label>Adresse postale</label>
+                        </contractor-address-section>
+                        <property-owner-name>
+                            <label>Nom du propriétaire</label>
+                            <hint/>
+                        </property-owner-name>
+                        <property-owner-email-address>
+                            <label>Adresse e-mail du propriétaire</label>
+                            <hint/>
+                        </property-owner-email-address>
+                        <property-owner-phone>
+                            <label>Téléphone du propriétaire</label>
+                            <hint/>
+                        </property-owner-phone>
+                        <property-management-tenant-name>
+                            <label>Nom du gestionnaire immobilier / locataire</label>
+                            <hint/>
+                        </property-management-tenant-name>
+                        <property-owner-address>
+                            <label>Adresse postale du propriétaire</label>
+                        </property-owner-address>
+                        <property-owner-section>
+                            <label>Propriétaire du bien</label>
+                        </property-owner-section>
+                        <contractor-section>
+                            <label>Entrepreneur / propriétaire-constructeur</label>
+                        </contractor-section>
+                        <architect-section>
+                            <label>Architecte / ingénieur / concepteur</label>
+                        </architect-section>
+                        <certification-section>
+                            <label>Attestation</label>
+                        </certification-section>
+                        <agreement-section>
+                            <label>Engagement</label>
+                        </agreement-section>
+                        <declarations-section>
+                            <label>Déclarations</label>
+                        </declarations-section>
+                        <project-type>
+                            <label>Type de projet</label>
+                            <hint/>
+                            <item><label>Résidentiel</label><hint/><value>residential</value></item>
+                            <item><label>Commercial</label><hint/><value>commercial</value></item>
+                        </project-type>
+                        <project-job-valuation>
+                            <label>Estimation des travaux</label>
+                            <hint>Coût de la main-d'œuvre et des matériaux</hint>
+                        </project-job-valuation>
+                        <project-scope>
+                            <label>Description des travaux</label>
+                            <hint/>
+                        </project-scope>
+                        <project-information-section>
+                            <label>Informations sur le projet</label>
+                        </project-information-section>
+                        <project-contact-section>
+                            <label>Contact du projet</label>
+                        </project-contact-section>
+                        <project-information-address-section>
+                            <label>Adresse du chantier</label>
+                        </project-information-address-section>
+                    </resource>
                 </resources>
             </xf:instance>
 
@@ -755,7 +1009,37 @@
                         </us-address-state><us-address-city>
                             <label>City</label>
                             <hint/>
-                        </us-address-city></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email></metadata></xf:instance><xf:instance id="readonly"><readonly/></xf:instance><xf:var name="fr-params" value="xxf:instance('fr-parameters-instance')"/><xf:var name="fr-mode" value="$fr-params/mode"/><xf:bind ref="instance('fr-form-instance')" readonly="                             fr:is-readonly-mode()         or                             instance('readonly') = 'true' or                             fr:is-design-time()"/><xf:action event="xforms-model-construct-done" class="fr-design-time-preserve"><xf:var name="is-empty" value="empty(instance()/*)"/><xf:action if="$is-empty"><xf:insert context="instance()" origin="instance('fr-form-template')/*"/><xf:recalculate xxf:defaults="true"/></xf:action><xf:action if="not($is-empty)"><xf:var xmlns:migration="java:org.orbeon.oxf.fr.SimpleDataMigration" name="simply-migrated" value="                                     migration:dataMaybeWithSimpleMigration(                                         event('xxf:absolute-targetid'),                                         instance('fr-form-template'),                                         instance()                                     )"/><xf:action if="exists($simply-migrated)"><xf:delete ref="instance()/*"/><xf:insert context="instance()" origin="$simply-migrated/*"/><xf:recalculate xxf:defaults="true"/></xf:action></xf:action></xf:action><xf:action event="xforms-model-construct-done"><xf:insert xmlns:migration="java:org.orbeon.oxf.fr.SimpleDataMigration" iterate="migration:iterateBinds(event('xxf:absolute-targetid'), instance())" context="." origin="xf:attribute('fr:relevant', 'false')"/></xf:action><xf:insert observer="fr-section-template-view" event="xforms-disabled" xxf:phantom="true" if="(event('xxf:binding') instance of element()) and (event('xxf:binding')/root() is instance('fr-form-instance')/root())" context="event('xxf:binding')" origin="xf:attribute('fr:relevant', 'false')"/><xf:delete observer="fr-section-template-view" event="xforms-enabled" xxf:phantom="true" if="(event('xxf:binding') instance of element()) and (event('xxf:binding')/root() is instance('fr-form-instance')/root())" ref="event('xxf:binding')/@fr:relevant"/></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><xf:var name="context" id="context" value="xxf:binding-context('_-address-us-component')"/><xf:var name="readonly" as="xs:boolean" value="exf:readonly($context)"><xf:setvalue event="xforms-enabled xforms-value-changed" ref="instance('readonly')" value="exf:readonly($context)" class="fr-design-time-preserve"/></xf:var><xf:var name="fr-resources" as="element()?"><xxf:value value="$fr-resources" xxbl:scope="outer"/></xf:var><xf:var fr:keep-if-design-time="false" name="form-resources" value="instance('fr-form-resources')/(resource[@xml:lang = xxf:instance('fr-language-instance')], resource[1])[1]" as="element(resource)"/><xf:var fr:keep-if-design-time="true" name="form-resources" value="instance('fr-form-resources')/(resource[@xml:lang = xxf:instance('fb-language-instance')], resource[1])[1]" as="element(resource)"/><xh:div fr:keep-if-design-time="true" class="fb-section-template-details"><xh:i class="fa fa-fw fa-puzzle-piece"/>_ / address-us / v</xh:div><fr:grid id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
+                        </us-address-city></resource>
+                    <resource xml:lang="fr">
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                        </address-us>
+                        <grid-3/>
+                        <us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </us-address-street-1>
+                        <us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </us-address-street-2>
+                        <us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </us-address-urbanization>
+                        <us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </us-address-zip>
+                        <us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </us-address-state>
+                        <us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </us-address-city>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email></metadata></xf:instance><xf:instance id="readonly"><readonly/></xf:instance><xf:var name="fr-params" value="xxf:instance('fr-parameters-instance')"/><xf:var name="fr-mode" value="$fr-params/mode"/><xf:bind ref="instance('fr-form-instance')" readonly="                             fr:is-readonly-mode()         or                             instance('readonly') = 'true' or                             fr:is-design-time()"/><xf:action event="xforms-model-construct-done" class="fr-design-time-preserve"><xf:var name="is-empty" value="empty(instance()/*)"/><xf:action if="$is-empty"><xf:insert context="instance()" origin="instance('fr-form-template')/*"/><xf:recalculate xxf:defaults="true"/></xf:action><xf:action if="not($is-empty)"><xf:var xmlns:migration="java:org.orbeon.oxf.fr.SimpleDataMigration" name="simply-migrated" value="                                     migration:dataMaybeWithSimpleMigration(                                         event('xxf:absolute-targetid'),                                         instance('fr-form-template'),                                         instance()                                     )"/><xf:action if="exists($simply-migrated)"><xf:delete ref="instance()/*"/><xf:insert context="instance()" origin="$simply-migrated/*"/><xf:recalculate xxf:defaults="true"/></xf:action></xf:action></xf:action><xf:action event="xforms-model-construct-done"><xf:insert xmlns:migration="java:org.orbeon.oxf.fr.SimpleDataMigration" iterate="migration:iterateBinds(event('xxf:absolute-targetid'), instance())" context="." origin="xf:attribute('fr:relevant', 'false')"/></xf:action><xf:insert observer="fr-section-template-view" event="xforms-disabled" xxf:phantom="true" if="(event('xxf:binding') instance of element()) and (event('xxf:binding')/root() is instance('fr-form-instance')/root())" context="event('xxf:binding')" origin="xf:attribute('fr:relevant', 'false')"/><xf:delete observer="fr-section-template-view" event="xforms-enabled" xxf:phantom="true" if="(event('xxf:binding') instance of element()) and (event('xxf:binding')/root() is instance('fr-form-instance')/root())" ref="event('xxf:binding')/@fr:relevant"/></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><xf:var name="context" id="context" value="xxf:binding-context('_-address-us-component')"/><xf:var name="readonly" as="xs:boolean" value="exf:readonly($context)"><xf:setvalue event="xforms-enabled xforms-value-changed" ref="instance('readonly')" value="exf:readonly($context)" class="fr-design-time-preserve"/></xf:var><xf:var name="fr-resources" as="element()?"><xxf:value value="$fr-resources" xxbl:scope="outer"/></xf:var><xf:var fr:keep-if-design-time="false" name="form-resources" value="instance('fr-form-resources')/(resource[@xml:lang = xxf:instance('fr-language-instance')], resource[1])[1]" as="element(resource)"/><xf:var fr:keep-if-design-time="true" name="form-resources" value="instance('fr-form-resources')/(resource[@xml:lang = xxf:instance('fb-language-instance')], resource[1])[1]" as="element(resource)"/><xh:div fr:keep-if-design-time="true" class="fb-section-template-details"><xh:i class="fa fa-fw fa-puzzle-piece"/>_ / address-us / v</xh:div><fr:grid id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
                         <fr:c x="1" y="1" w="6">
                             <xf:input id="us-address-street-1-control" bind="us-address-street-1-bind" autocomplete="address-line1">
                                 <xf:label ref="$form-resources/us-address-street-1/label"/>

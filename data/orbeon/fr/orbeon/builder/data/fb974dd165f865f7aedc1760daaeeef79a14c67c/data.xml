@@ -98,6 +98,8 @@
                     <form-name>inventory</form-name>
                     <title xml:lang="en">Orbeon Demo: Inventory Form</title>
                     <description xml:lang="en">This form allows you to catalog the inventory of a collection.</description>
+                    <title xml:lang="fr">Orbeon Demo: Inventaire de collection</title>
+                    <description xml:lang="fr">Ce formulaire permet de répertorier et d'évaluer les pièces d'une collection.</description>
                     <created-with-version>2021.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2021.1-SNAPSHOT PE</updated-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
@@ -322,6 +324,138 @@
                         <acquisition-comment>
                             <label>Comment</label>
                             <hint></hint>
+                        </acquisition-comment>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <object-description>
+                            <label>Description</label>
+                            <hint/>
+                        </object-description>
+                        <appraisal-condition>
+                            <label>État de conservation</label>
+                            <hint/>
+                            <item><label>Neuf</label><hint/><value>new</value></item>
+                            <item><label>Excellent</label><hint/><value>excellent</value></item>
+                            <item><label>Très bon</label><hint/><value>very-good</value></item>
+                            <item><label>Bon</label><hint/><value>good</value></item>
+                            <item><label>Correct</label><hint/><value>fair</value></item>
+                            <item><label>Médiocre</label><hint/><value>poor</value></item>
+                        </appraisal-condition>
+                        <appraisal-score>
+                            <label>Note</label>
+                            <hint/>
+                            <item><label>Aucune</label><hint/><value>none</value></item>
+                            <item><label>1/5</label><hint/><value>1</value></item>
+                            <item><label>2/5</label><hint/><value>2</value></item>
+                            <item><label>3/5</label><hint/><value>3</value></item>
+                            <item><label>4/5</label><hint/><value>4</value></item>
+                            <item><label>5/5</label><hint/><value>5</value></item>
+                        </appraisal-score>
+                        <appraisal-current-value>
+                            <label>Valeur actuelle</label>
+                            <hint/>
+                        </appraisal-current-value>
+                        <appraisal-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </appraisal-comment>
+                        <object-type>
+                            <label>Type d'objet</label>
+                            <hint/>
+                            <item><label>Pièce de monnaie</label><hint/><value>coin</value></item>
+                            <item><label>Timbre</label><hint/><value>stamp</value></item>
+                            <item><label>Carte de collection</label><hint/><value>card</value></item>
+                            <item><label>Bande dessinée</label><hint/><value>comic-book</value></item>
+                            <item><label>Voiture miniature</label><hint/><value>model-car</value></item>
+                        </object-type>
+                        <object-subtype>
+                            <label>Sous-catégorie</label>
+                            <hint/>
+                        </object-subtype>
+                        <object-brand>
+                            <label>Marque / Émetteur</label>
+                            <hint/>
+                        </object-brand>
+                        <object-model>
+                            <label>Modèle</label>
+                            <hint/>
+                        </object-model>
+                        <object-serial-number>
+                            <label>Numéro de série</label>
+                            <hint/>
+                        </object-serial-number>
+                        <object-manufacturing-year>
+                            <label>Année de fabrication</label>
+                            <hint/>
+                        </object-manufacturing-year>
+                        <object-manufacturing-decade>
+                            <label>Décennie</label>
+                            <hint/>
+                        </object-manufacturing-decade>
+                        <object-base-weight-lbs>
+                            <label>Poids net</label>
+                            <hint/>
+                        </object-base-weight-lbs>
+                        <object-total-weight-lbs>
+                            <label>Poids total</label>
+                            <hint/>
+                        </object-total-weight-lbs>
+                        <object-color>
+                            <label>Couleur</label>
+                            <hint/>
+                        </object-color>
+                        <object-link>
+                            <label>Lien</label>
+                            <hint/>
+                        </object-link>
+                        <object-image>
+                            <label>Image</label>
+                            <hint/>
+                        </object-image>
+                        <object-attachments>
+                            <label>Pièces jointes</label>
+                            <hint/>
+                        </object-attachments>
+                        <object-comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </object-comment>
+                        <accquisition-details>
+                            <label>Acquisition</label>
+                        </accquisition-details>
+                        <object-details>
+                            <label>Description de l'objet</label>
+                        </object-details>
+                        <appraisal>
+                            <label>Estimation</label>
+                        </appraisal>
+                        <acquisition-date>
+                            <label>Date d'acquisition</label>
+                            <hint/>
+                        </acquisition-date>
+                        <acquisition-id>
+                            <label>Référence d'acquisition</label>
+                            <hint/>
+                        </acquisition-id>
+                        <acquisition-location>
+                            <label>Lieu d'acquisition</label>
+                            <hint/>
+                        </acquisition-location>
+                        <acquisition-price-base>
+                            <label>Prix d'achat</label>
+                            <hint/>
+                        </acquisition-price-base>
+                        <acquisition-price-additional>
+                            <label>Frais de port, commission, etc.</label>
+                            <hint/>
+                        </acquisition-price-additional>
+                        <acquisition-price-total>
+                            <label>Coût total</label>
+                            <hint/>
+                        </acquisition-price-total>
+                        <acquisition-comment>
+                            <label>Commentaire</label>
+                            <hint/>
                         </acquisition-comment>
                     </resource>
                 </resources>

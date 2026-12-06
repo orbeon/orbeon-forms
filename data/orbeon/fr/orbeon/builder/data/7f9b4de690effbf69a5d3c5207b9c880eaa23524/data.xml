@@ -42,6 +42,11 @@
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;a section template&lt;/li&gt;&lt;li&gt;repeated grids&lt;/li&gt;&lt;li&gt;conditionally showing form controls&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Rectification de dossier médical</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire médical permet de demander une rectification de dossier médical. Il met en œuvre :&lt;/div&gt;
+&lt;div&gt;
+&lt;ul&gt;&lt;li&gt;un modèle de section&lt;/li&gt;&lt;li&gt;des grilles répétées&lt;/li&gt;&lt;li&gt;l'affichage conditionnel de contrôles&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</description>
 
                     <library-versions>
                         <_>1</_><orbeon>2</orbeon>
@@ -86,6 +91,95 @@
 
                         </section-1><section-2><label></label><help></help></section-2>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <patient-details>
+                            <label>Informations sur le patient</label>
+                        </patient-details>
+                        <contact-information-first-name>
+                            <label>Prénom</label>
+                            <hint/>
+                        </contact-information-first-name>
+                        <contact-information-last-name>
+                            <label>Nom de famille</label>
+                            <hint/>
+                        </contact-information-last-name>
+                        <contact-information-phone>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </contact-information-phone>
+                        <contact-information-email>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contact-information-email>
+                        <contact-information-middle-initial>
+                            <label>Initiale du deuxième prénom</label>
+                            <hint/>
+                        </contact-information-middle-initial>
+                        <amendment-status>
+                            <label>Statut de la demande</label>
+                            <hint/>
+                            <item><label>Acceptée</label><hint/><value>accepted</value></item>
+                            <item><label>Refusée</label><hint/><value>denied</value></item>
+                        </amendment-status>
+                        <reason-for-denial>
+                            <label>Motif du refus</label>
+                            <hint/>
+                        </reason-for-denial>
+                        <amendment-patient>
+                            <label>La présente rectification doit être versée au dossier médical de</label>
+                            <hint/>
+                        </amendment-patient>
+                        <amendment-date>
+                            <label>Date</label>
+                            <hint/>
+                        </amendment-date>
+                        <amendment-authorization>
+                            <label>J'autorise la communication des informations rectifiées aux personnes ou organismes mentionnés ci-dessus.</label>
+                            <hint/>
+                        </amendment-authorization>
+                        <do-not-provide-the-information-to>
+                            <label>Ne pas communiquer ces informations à</label>
+                            <hint/>
+                        </do-not-provide-the-information-to>
+                        <received-name>
+                            <label>Nom</label>
+                            <hint/>
+                        </received-name>
+                        <received-address>
+                            <label>Adresse</label>
+                            <hint/>
+                        </received-address>
+                        <received-phone-number>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </received-phone-number>
+                        <medical-record-entry-date>
+                            <label>Date de l'entrée du dossier médical à rectifier</label>
+                            <hint/>
+                        </medical-record-entry-date>
+                        <medical-record-language-to-amend>
+                            <label>Passage du dossier médical à modifier ou corriger</label>
+                            <hint/>
+                        </medical-record-language-to-amend>
+                        <medical-record-language-to-delete>
+                            <label>Rectification / correction proposée ou élément à supprimer</label>
+                            <hint/>
+                        </medical-record-language-to-delete>
+                        <amendment-reason>
+                            <label>Motif de la rectification / correction</label>
+                            <hint/>
+                        </amendment-reason>
+                        <control-4>
+                            <text>&lt;div&gt;Veuillez nous aider à identifier les personnes ou organismes susceptibles d'avoir reçu les informations initiales :&lt;/div&gt;</text>
+                        </control-4>
+                        <section-1>
+                            <label>Détails de la rectification</label>
+                        </section-1>
+                        <section-2>
+                            <label/>
+                            <help/>
+                        </section-2>
                     </resource>
                 </resources>
             </xf:instance><xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="grid-2-template"><grid-2-iteration><received-name></received-name><received-address></received-address><received-phone-number></received-phone-number></grid-2-iteration></xf:instance>

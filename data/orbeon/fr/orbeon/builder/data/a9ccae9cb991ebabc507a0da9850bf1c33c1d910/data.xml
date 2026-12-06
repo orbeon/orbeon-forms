@@ -274,6 +274,11 @@
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This is an example based on the State of California DS 1890 form. It shows the use of:&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;merged section templates&lt;/li&gt;&lt;li&gt;SSN and EIN form controls&lt;/li&gt;&lt;li&gt;the Handwritten Signature form control&lt;/li&gt;&lt;li&gt;a PDF template, with custom PDF template field names&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Demande d'agrément fournisseur</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Cet exemple s'inspire du formulaire DS 1890 de l'État de Californie. Il illustre l'utilisation :&lt;/div&gt;
+&lt;div&gt;
+&lt;ul&gt;&lt;li&gt;de modèles de sections fusionnés&lt;/li&gt;&lt;li&gt;des contrôles SSN et EIN&lt;/li&gt;&lt;li&gt;du contrôle Signature manuscrite&lt;/li&gt;&lt;li&gt;d'un modèle PDF avec noms de champs personnalisés&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description><thumbnail filename="vendor-application.webp" mediatype="image/webp" size="21062">/fr/service/persistence/crud/orbeon/builder/data/a9ccae9cb991ebabc507a0da9850bf1c33c1d910/c58a4c1aced33c2615916faa5fc8651d14560993.bin</thumbnail>
 
                     <library-versions>
@@ -568,6 +573,176 @@
                         <grid-5/>
 
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <service-address>
+                            <label>Adresse de prestation</label>
+                        </service-address>
+                        <service-grid-3/>
+                        <service-us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </service-us-address-street-1>
+                        <service-us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </service-us-address-street-2>
+                        <service-us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </service-us-address-urbanization>
+                        <service-us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </service-us-address-zip>
+                        <service-us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </service-us-address-state>
+                        <service-us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </service-us-address-city>
+                        <mailing-address>
+                            <label>Adresse de correspondance</label>
+                        </mailing-address>
+                        <mailing-grid-3/>
+                        <mailing-us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </mailing-us-address-street-1>
+                        <mailing-us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </mailing-us-address-street-2>
+                        <mailing-us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </mailing-us-address-urbanization>
+                        <mailing-us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </mailing-us-address-zip>
+                        <mailing-address-combined>
+                            <label>Adresse de correspondance (complète)</label>
+                            <hint/>
+                        </mailing-address-combined>
+                        <mailing-us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </mailing-us-address-state>
+                        <mailing-us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </mailing-us-address-city>
+                        <instructions>
+                            <text>&lt;div&gt;
+&lt;p class="p1"&gt;&lt;em&gt;Veuillez prendre connaissance de la réglementation californienne du Department of Developmental Services, disponible auprès des centres régionaux, avant de &lt;/em&gt;&lt;em&gt;remplir ce formulaire. Dactylographiez ou écrivez en lettres capitales, puis adressez le formulaire au centre régional dont vous dépendez.&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;Joignez les pièces justificatives applicables prévues au Titre 17, article 54310(a)(10) :&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(A) Toute licence, habilitation, immatriculation ou autorisation requise pour la fourniture du service ou l'exploitation du programme, ou le justificatif&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;de dépôt d'une demande correspondante ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(B) Tout diplôme universitaire requis pour l'exécution ou la gestion du service ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(C) Toute dispense de licence, d'immatriculation, de certification, d'habilitation ou d'autorisation délivrée par l'autorité de tutelle compétente ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(D) Le projet ou descriptif de programme requis aux articles 56712 et 56762, le cas échéant, pour les candidats sollicitant &lt;/em&gt;&lt;em&gt;un agrément au titre des programmes d'accueil de jour ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(E) Les qualifications du personnel et fiches de poste prévues aux articles 56722 et 56724 pour les candidats sollicitant &lt;/em&gt;&lt;em&gt;un agrément au titre des programmes d'accueil de jour ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(F) Le descriptif d'organisation requis à l'article 56780 pour les candidats sollicitant un agrément en tant qu'organisme &lt;/em&gt;&lt;em&gt;de services de répit à domicile ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(G) Les qualifications du personnel et fiches de poste requises à l'article 56792 pour les candidats sollicitant &lt;/em&gt;&lt;em&gt;un agrément en tant qu'organisme de services de répit à domicile ;&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;(H) La convention signée de prestataire de services à domicile et en milieu communautaire avec le Department of Health Services, le cas échéant.&lt;/em&gt;&lt;/p&gt;
+&lt;p class="p1"&gt;&lt;em&gt;À l'exception du numéro d'identification fiscale fédéral ou du numéro de sécurité sociale, toutes les informations fournies dans ce formulaire peuvent être communiquées au&lt;br&gt;public conformément au Public Records Act (articles 6250 et suivants du California Government Code).&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;</text>
+                        </instructions>
+                        <certification-explanation>
+                            <text>&lt;div&gt;
+&lt;p class="p1"&gt;Je certifie sur l'honneur qu'à ma connaissance les renseignements fournis sont exacts, sincères et conformes aux dispositions du Titre 17, article 54310(a).&lt;/p&gt;
+&lt;/div&gt;</text>
+                        </certification-explanation>
+                        <applicant-signature>
+                            <label>Signature du demandeur</label>
+                            <hint/>
+                        </applicant-signature>
+                        <date>
+                            <label>Date</label>
+                            <hint/>
+                        </date>
+                        <applicant>
+                            <label>Demandeur (propriétaire ou directeur exécutif)</label>
+                            <hint/>
+                        </applicant>
+                        <telephone-number>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </telephone-number>
+                        <phone-area-readonly>
+                            <label>Indicatif régional (lecture seule)</label>
+                            <hint/>
+                        </phone-area-readonly>
+                        <phone-number-readonly>
+                            <label>Numéro de téléphone (lecture seule)</label>
+                            <hint/>
+                        </phone-number-readonly>
+                        <type-of-service-to-be-provided>
+                            <label>Nature des prestations proposées</label>
+                            <hint/>
+                        </type-of-service-to-be-provided>
+                        <facility-capacity>
+                            <label>Capacité d'accueil de l'établissement</label>
+                            <hint/>
+                        </facility-capacity>
+                        <identification-of-the-type-of-consultants>
+                            <label>Identification du type de consultants, sous-traitants et ressources locales mobilisés par le prestataire dans le cadre du service</label>
+                            <hint/>
+                        </identification-of-the-type-of-consultants>
+                        <service-address-same>
+                            <label>L'adresse de prestation est identique à l'adresse de correspondance</label>
+                            <hint/>
+                        </service-address-same>
+                        <service-address-combined>
+                            <label>Adresse de prestation (complète)</label>
+                            <hint/>
+                        </service-address-combined>
+                        <applicant-name>
+                            <label>Nom du demandeur</label>
+                            <hint/>
+                        </applicant-name>
+                        <name-of-governing-body>
+                            <label>Nom de l'organe directeur ou de l'organisme gestionnaire</label>
+                            <hint/>
+                        </name-of-governing-body>
+                        <federal-tax-id-or-ssn>
+                            <label>Identifiant fiscal fédéral (EIN) ou SSN</label>
+                            <hint/>
+                            <item><label>Identifiant fiscal fédéral (EIN)</label><hint/><value>ein</value></item>
+                            <item><label>Numéro de sécurité sociale (SSN)</label><hint/><value>ssn</value></item>
+                        </federal-tax-id-or-ssn>
+                        <ein>
+                            <label>EIN</label>
+                            <hint/>
+                        </ein>
+                        <ein-or-ssn-combined>
+                            <label>EIN ou SSN (combiné)</label>
+                            <hint/>
+                        </ein-or-ssn-combined>
+                        <ssn>
+                            <label>SSN</label>
+                            <hint/>
+                            <alert>Veillez à ne pas saisir de véritable numéro de sécurité sociale personnel dans ce formulaire de démonstration.</alert>
+                        </ssn>
+                        <ssn-explanation>
+                            <text>&lt;div&gt;
+&lt;div&gt;&lt;em&gt;Ceci est un formulaire de démonstration. Veuillez ne &lt;strong&gt;pas&lt;/strong&gt; saisir de véritable numéro de sécurité sociale personnel. Vous pouvez utiliser le &lt;a href="https://www.ssa.gov/history/ssn/misused.html" target="_blank" rel="noopener"&gt;numéro de démonstration&lt;/a&gt; « 078-05-1120 » !&lt;/em&gt;&lt;/div&gt;
+&lt;/div&gt;</text>
+                        </ssn-explanation>
+                        <main-section>
+
+                        </main-section>
+                        <certification-section>
+                            <label>Attestation</label>
+                        </certification-section>
+                        <section-4>
+                            <label>Instructions</label>
+                            <help/>
+                        </section-4>
+                        <grid-5/>
                     </resource>
                 </resources>
             </xf:instance>

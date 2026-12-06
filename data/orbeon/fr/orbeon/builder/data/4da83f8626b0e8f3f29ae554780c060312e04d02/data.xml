@@ -134,6 +134,8 @@
                     <form-name>copy-action</form-name>
                     <title xml:lang="en">Orbeon Demo: Action to Copy Complex Content</title>
                     <description xml:lang="en">This form illustrates the use of the `&lt;fr:copy-content&gt;` action.</description>
+                    <title xml:lang="fr">Orbeon Demo: Action de copie de contenu complexe</title>
+                    <description xml:lang="fr">Ce formulaire illustre l'utilisation de l'action `&lt;fr:copy-content&gt;`.</description>
                     <created-with-version>2023.1 PE</created-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
                     <library-versions>
@@ -215,6 +217,54 @@
                             <label>section-2</label>
                         </section-2>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <non-repeated-control>
+                            <label>Contrôle non répété</label>
+                            <hint/>
+                        </non-repeated-control>
+                        <copy-data-button>
+                            <label>Copier les données (avec avertissement)</label>
+                            <hint/>
+                        </copy-data-button>
+                        <copy-data-button-no-warning>
+                            <label>Copier les données (sans avertissement)</label>
+                            <hint/>
+                        </copy-data-button-no-warning>
+                        <control-3>
+                            <label>Contrôle 3</label>
+                            <hint/>
+                        </control-3>
+                        <control-4>
+                            <label>Contrôle 4</label>
+                            <hint/>
+                        </control-4>
+                        <control-7>
+                            <label>Contrôle 7</label>
+                            <hint/>
+                        </control-7>
+                        <control-5>
+                            <label>Contrôle 5</label>
+                            <hint/>
+                        </control-5>
+                        <control-1>
+                            <label>Contrôle 1</label>
+                            <hint/>
+                        </control-1>
+                        <control-2>
+                            <label>Contrôle 2</label>
+                            <hint/>
+                        </control-2>
+                        <control-6>
+                            <label>Contrôle 6</label>
+                            <hint/>
+                        </control-6>
+                        <section-1>
+                            <label>Section 1</label>
+                        </section-1>
+                        <section-2>
+                            <label>Section 2</label>
+                        </section-2>
                     </resource>
                 </resources>
             </xf:instance>

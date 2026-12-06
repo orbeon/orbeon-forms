@@ -94,6 +94,8 @@
                     <form-name>pta-remittance</form-name>
                     <title xml:lang="en">Orbeon Demo: Springfield PTA Remittance Form</title>
                     <description xml:lang="en">This is a remittance form for the Springfield PTA Council.</description>
+                    <title xml:lang="fr">Orbeon Demo: Bordereau de versement PTA de Springfield</title>
+                    <description xml:lang="fr">Bordereau de versement des cotisations pour le conseil PTA de Springfield.</description>
                     <created-with-version>2022.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2022.1-SNAPSHOT PE</updated-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
                     <library-versions>
@@ -212,6 +214,98 @@
                         <unit-address>
                             <label>Address of Unit</label>
                             <hint></hint>
+                        </unit-address>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <submitter-name>
+                            <label>Soumis par</label>
+                            <hint/>
+                        </submitter-name>
+                        <submitter-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </submitter-phone>
+                        <submitter-pta-position>
+                            <label>Fonction</label>
+                            <hint/>
+                        </submitter-pta-position>
+                        <submitter-email>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </submitter-email>
+                        <date-submitted>
+                            <label>Date d'envoi</label>
+                            <hint/>
+                        </date-submitted>
+                        <check-number>
+                            <label>N° de chèque</label>
+                            <hint/>
+                        </check-number>
+                        <comment>
+                            <label>Commentaire</label>
+                            <hint/>
+                        </comment>
+                        <control-4>
+                            <text>&lt;div&gt;Cotisations par adhérent (exigibles chaque mois)&lt;/div&gt;</text>
+                        </control-4>
+                        <members-count>
+                            <label>Nombre d'adhérents</label>
+                            <hint/>
+                        </members-count>
+                        <per-capita-dues>
+                            <label>Cotisation par adhérent</label>
+                            <hint/>
+                        </per-capita-dues>
+                        <member-dues>
+                            <label>Total des cotisations adhérents</label>
+                            <hint/>
+                        </member-dues>
+                        <control-3>
+                            <text>&lt;div&gt;Cotisation annuelle unique du conseil (échéance le 01/11)&lt;/div&gt;</text>
+                        </control-3>
+                        <include-annual-dues>
+                            <label>Inclure la cotisation annuelle</label>
+                            <hint/>
+                        </include-annual-dues>
+                        <annual-dues>
+                            <label>Montant de la cotisation annuelle</label>
+                            <hint/>
+                        </annual-dues>
+                        <annual-council-dues>
+                            <label>Cotisation annuelle du conseil</label>
+                            <hint/>
+                        </annual-council-dues>
+                        <control-9>
+                            <text>&lt;div&gt;Don (facultatif)&lt;/div&gt;</text>
+                        </control-9>
+                        <parent-education-donation>
+                            <label/>
+                            <hint/>
+                        </parent-education-donation>
+                        <total-check-amount>
+                            <label>Montant total du chèque</label>
+                            <hint/>
+                        </total-check-amount>
+                        <unit-details>
+                            <label>Informations sur l'unité locale</label>
+                        </unit-details>
+                        <submission-details>
+                            <label>Informations sur le versement</label>
+                        </submission-details>
+                        <dues>
+                            <label>Montants</label>
+                        </dues>
+                        <pta-unit-name>
+                            <label>Nom de l'unité PTA</label>
+                            <hint/>
+                        </pta-unit-name>
+                        <unit-number>
+                            <label>Numéro d'unité</label>
+                            <hint/>
+                        </unit-number>
+                        <unit-address>
+                            <label>Adresse de l'unité</label>
+                            <hint/>
                         </unit-address>
                     </resource>
                 </resources>

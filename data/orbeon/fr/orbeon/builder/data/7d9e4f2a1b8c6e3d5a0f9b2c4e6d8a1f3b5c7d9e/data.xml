@@ -163,6 +163,8 @@
                     <form-name>selection-controls</form-name>
                     <title xml:lang="en">Orbeon Demo: Selection Controls in Practice</title>
                     <description xml:lang="en" mediatype="text/html">&lt;p&gt;Organizing a tech conference — an interactive guide showing when to choose each selection appearance, open-selection mode, and choices source (&lt;em&gt;Static List&lt;/em&gt;, &lt;em&gt;HTTP Service&lt;/em&gt;, &lt;em&gt;Dataset&lt;/em&gt;, &lt;em&gt;Repeated Grid / Section&lt;/em&gt;, and &lt;em&gt;XPath Expression&lt;/em&gt;).&lt;/p&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Contrôles de sélection en pratique</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Organisation d'une conférence technologique — un guide interactif montrant quand choisir chaque apparence de sélection, le mode de sélection ouverte et chaque source de choix (&lt;em&gt;Liste statique&lt;/em&gt;, &lt;em&gt;Service HTTP&lt;/em&gt;, &lt;em&gt;Jeu de données&lt;/em&gt;, &lt;em&gt;Grille / Section répétée&lt;/em&gt; et &lt;em&gt;Expression XPath&lt;/em&gt;).&lt;/p&gt;</description>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
                     <thumbnail filename="selection-controls.webp" mediatype="image/webp" size="9610">/fr/service/persistence/crud/orbeon/builder/data/7d9e4f2a1b8c6e3d5a0f9b2c4e6d8a1f3b5c7d9e/608b854d84d39a83c650c3cfbdd8aa7d13f72114.bin</thumbnail>
@@ -439,6 +441,208 @@
                         <recorded-rooms>
                             <label>Recorded Breakout Rooms</label>
                             <hint>Computed via XPath from Available Breakout Rooms</hint>
+                        </recorded-rooms>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <overview>
+                            <label>1. Aperçu de l'événement — Adapter l'apparence au nombre de choix</label>
+                        </overview>
+                        <overview-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Adapter l'apparence au nombre d'options et au niveau de détail :&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Format de l'événement&lt;/strong&gt; (&lt;em&gt;Boutons segmentés&lt;/em&gt;) : 2 à 4 options courtes et mutuellement exclusives, visibles d'un coup d'œil et sélectionnables en un clic.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Catégorie de pass participant&lt;/strong&gt; (&lt;em&gt;Cartes de choix horizontales&lt;/em&gt;) : 2 à 4 options accompagnées d'une description détaillée pour comparer facilement les formules.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Taille de t-shirt de l'équipe&lt;/strong&gt; (&lt;em&gt;Menu déroulant natif&lt;/em&gt;) : menu compact et familier pour une courte liste ordonnée ne nécessitant pas de recherche.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Équipement audiovisuel&lt;/strong&gt; (&lt;em&gt;Cases à cocher horizontales&lt;/em&gt;) vs &lt;strong&gt;Régimes alimentaires&lt;/strong&gt; (&lt;em&gt;Sélection multiple avec recherche + sélection ouverte&lt;/em&gt;) : des cases à cocher lisibles pour quelques options fixes, ou des étiquettes recherchables permettant aussi de saisir un besoin particulier (essayez de taper &lt;code&gt;Sans sésame&lt;/code&gt; !).&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </overview-explanation>
+                        <event-title>
+                            <label>Titre de la conférence</label>
+                            <hint/>
+                        </event-title>
+                        <event-format>
+                            <label>Format de l'événement</label>
+                            <hint>Boutons segmentés : 3 options courtes en un clic</hint>
+                            <item><label>Présentiel</label><value>in-person</value></item>
+                            <item><label>Hybride</label><value>hybrid</value></item>
+                            <item><label>Virtuel</label><value>virtual</value></item>
+                        </event-format>
+                        <tshirt-size>
+                            <label>T-shirt de l'équipe</label>
+                            <hint>Liste native compacte</hint>
+                            <item><label>XS</label><hint/><value>xs</value></item>
+                            <item><label>S</label><hint/><value>s</value></item>
+                            <item><label>M</label><hint/><value>m</value></item>
+                            <item><label>L</label><hint/><value>l</value></item>
+                            <item><label>XL</label><hint/><value>xl</value></item>
+                            <item><label>2XL</label><hint/><value>2xl</value></item>
+                        </tshirt-size>
+                        <pass-tier>
+                            <label>Catégorie de pass participant par défaut</label>
+                            <hint>Les cartes de choix mettent en valeur le contenu de chaque formule</hint>
+                            <item><label>Pass Conférence</label><hint>Plénières, sessions thématiques et espace d'exposition</hint><value>conference</value></item>
+                            <item><label>Accès complet + Ateliers</label><hint>Inclut les ateliers pratiques, les déjeuners et les rediffusions</hint><value>all-access</value></item>
+                            <item><label>Pass VIP et Intervenant</label><hint>Places réservées au premier rang et dîner des intervenants</hint><value>vip</value></item>
+                        </pass-tier>
+                        <av-setup>
+                            <label>Équipement audiovisuel standard</label>
+                            <hint>Les cases à cocher gardent 4 options faciles à parcourir</hint>
+                            <item><label>Projecteur 4K</label><value>projector</value></item>
+                            <item><label>Micro-cravate</label><value>lapel-mic</value></item>
+                            <item><label>Micro public (Q&amp;R)</label><value>qa-mic</value></item>
+                            <item><label>Captation en direct</label><value>livestream</value></item>
+                        </av-setup>
+                        <catering-needs>
+                            <label>Restauration et régimes alimentaires</label>
+                            <hint>Sélectionnez plusieurs étiquettes ou saisissez une consigne particulière</hint>
+                            <item><label>Végétarien</label><hint/><value>vegetarian</value></item>
+                            <item><label>Végétalien</label><hint/><value>vegan</value></item>
+                            <item><label>Sans gluten</label><hint/><value>gluten-free</value></item>
+                            <item><label>Sans produits laitiers</label><hint/><value>dairy-free</value></item>
+                            <item><label>Halal</label><hint/><value>halal</value></item>
+                            <item><label>Casher</label><hint/><value>kosher</value></item>
+                        </catering-needs>
+                        <catalog>
+                            <label>2. Budget et série — Codes groupés et soumissions existantes</label>
+                        </catalog>
+                        <catalog-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Structurer les listes statiques avec des catégories, des badges de code et les soumissions passées :&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Centre de coûts budgétaire&lt;/strong&gt; (&lt;em&gt;Menu déroulant avec recherche&lt;/em&gt;, &lt;em&gt;Choix groupés&lt;/em&gt; et &lt;code&gt;Afficher la valeur sous forme de badge&lt;/code&gt;) : les équipes financières peuvent filtrer par pastille de catégorie ou saisir directement un code comptable comme &lt;code&gt;6410&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Étiquette de série d'événements&lt;/strong&gt; (&lt;em&gt;Menu déroulant avec recherche&lt;/em&gt; + &lt;em&gt;Sélection ouverte&lt;/em&gt; + &lt;code&gt;Suggérer les valeurs des enregistrements existants&lt;/code&gt;) : combine les étiquettes prédéfinies avec celles saisies lors de précédentes soumissions enregistrées (comme &lt;em&gt;Developer Summit&lt;/em&gt;, &lt;em&gt;Architecture Day&lt;/em&gt; et &lt;em&gt;Cloud Workshop&lt;/em&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formule de parrainage principal&lt;/strong&gt; (&lt;em&gt;Menu déroulant avec « Autre »&lt;/em&gt;) : conserve un menu déroulant natif tout en affichant un champ texte lorsqu'on choisit &lt;em&gt;Autre…&lt;/em&gt;.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </catalog-explanation>
+                        <cost-center>
+                            <label>Centre de coûts budgétaire</label>
+                            <hint>Filtrez par catégorie ou recherchez par code (ex. 6410)</hint>
+                            <item>
+                                <label>Lieu et production</label>
+                                <item><label>Location de l'auditorium et de la scène</label><hint>Auditorium, salles de sous-commission et sécurité</hint><value>6110</value></item>
+                                <item><label>Production audiovisuelle et diffusion</label><hint>Caméras, éclairage et encodage du direct</hint><value>6120</value></item>
+                                <item><label>Signalétique et stands d'exposition</label><hint>Bannières d'orientation et fonds de scène sponsors</hint><value>6130</value></item>
+                            </item>
+                            <item>
+                                <label>Accueil et déplacements</label>
+                                <item><label>Traiteur et pauses-café</label><hint>Petit-déjeuner, déjeuner et cocktail de réception</hint><value>6210</value></item>
+                                <item><label>Vols et hôtels des intervenants</label><hint>Transport et hébergement des conférenciers invités</hint><value>6220</value></item>
+                            </item>
+                            <item>
+                                <label>Ateliers et supports</label>
+                                <item><label>Environnements d'ateliers pratiques</label><hint>Environnements cloud de démonstration et supports de TP</hint><value>6410</value></item>
+                                <item><label>Badges et articles promotionnels</label><hint>Tours de cou, programmes imprimés et textiles</hint><value>6420</value></item>
+                            </item>
+                        </cost-center>
+                        <series-tag>
+                            <label>Étiquette de série d'événements</label>
+                            <hint>Suggère les étiquettes des dossiers enregistrés et autorise de nouvelles valeurs</hint>
+                            <item><label>Conférence annuelle phare</label><hint/><value>Annual Flagship</value></item>
+                            <item><label>Rencontre régionale</label><hint/><value>Regional Meetup</value></item>
+                            <item><label>Table ronde clients</label><hint/><value>Customer Roundtable</value></item>
+                        </series-tag>
+                        <sponsorship-tier>
+                            <label>Formule de parrainage principal</label>
+                            <hint>Menu déroulant natif avec saisie « Autre » intégrée</hint>
+                            <item><label>Partenaire Platine</label><hint/><value>platinum</value></item>
+                            <item><label>Sponsor Or</label><hint/><value>gold</value></item>
+                            <item><label>Sponsor Argent</label><hint/><value>silver</value></item>
+                            <item><label>Soutien communautaire</label><hint/><value>community</value></item>
+                        </sponsorship-tier>
+                        <speakers>
+                            <label>3. Intervenants et table ronde — Choix dynamiques issus d'une grille répétée</label>
+                        </speakers>
+                        <speakers-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Source des choix — Grille / Section répétée (sans XPath) :&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Conférencier d'ouverture&lt;/strong&gt; (sélection unique) et &lt;strong&gt;Panélistes de clôture&lt;/strong&gt; (sélection multiple + sélection ouverte) récupèrent dynamiquement leurs choix depuis la grille répétée des intervenants juste en dessous.&lt;/li&gt;
+&lt;li&gt;Essayez de modifier le nom d'un intervenant, d'ajouter une ligne ou de saisir le nom d'un modérateur externe dans &lt;strong&gt;Panélistes de clôture&lt;/strong&gt; : les deux menus se mettent à jour instantanément, y compris les noms composés et les sujets affichés en aide.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </speakers-explanation>
+                        <speaker-name>
+                            <label>Nom de l'intervenant</label>
+                            <hint/>
+                        </speaker-name>
+                        <speaker-role>
+                            <label>Titre / Fonction</label>
+                            <hint/>
+                        </speaker-role>
+                        <speaker-topic>
+                            <label>Sujet de la session (affiché en aide du choix)</label>
+                            <hint/>
+                        </speaker-topic>
+                        <keynote-speaker>
+                            <label>Conférencier d'ouverture</label>
+                            <hint>Choix mis à jour en direct depuis la grille des intervenants ci-dessus</hint>
+                        </keynote-speaker>
+                        <closing-panelists>
+                            <label>Panélistes de clôture</label>
+                            <hint>Sélectionnez des intervenants de la grille ou saisissez un modérateur externe</hint>
+                        </closing-panelists>
+                        <venue>
+                            <label>4. Lieu et relais régionaux — Services HTTP et jeux de données partagés</label>
+                        </venue>
+                        <venue-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Source des choix — Service HTTP vs jeu de données partagé :&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Pays hôte&lt;/strong&gt; (&lt;em&gt;Service HTTP&lt;/em&gt; avec &lt;code&gt;Le service effectue la recherche&lt;/code&gt; + formule dynamique de &lt;em&gt;Sélection ouverte&lt;/em&gt;) : interroge &lt;code&gt;/fr/service/custom/orbeon/controls/countries&lt;/code&gt; au fil de la saisie ; activer &lt;em&gt;Autoriser un lieu non répertorié / à confirmer&lt;/em&gt; déverrouille dynamiquement la saisie libre.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Pays partenaires de diffusion en direct&lt;/strong&gt; (&lt;em&gt;Service HTTP&lt;/em&gt;, sélection multiple) : charge la liste des pays une seule fois et filtre côté client avec sélection par étiquettes multiples.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Relais principal aux États-Unis&lt;/strong&gt; et &lt;strong&gt;États des soirées de visionnage&lt;/strong&gt; (&lt;em&gt;Jeu de données&lt;/em&gt; &lt;code&gt;us-states&lt;/code&gt;) : une action appelle &lt;code&gt;/fr/service/custom/orbeon/zip-states&lt;/code&gt; une seule fois au chargement du formulaire et enregistre la réponse dans un jeu de données partagé afin que les deux menus le réutilisent sans requête HTTP supplémentaire.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </venue-explanation>
+                        <venue-country>
+                            <label>Pays hôte</label>
+                            <hint>Service HTTP avec recherche côté serveur</hint>
+                        </venue-country>
+                        <allow-unlisted-venue>
+                            <label>Autoriser un lieu non répertorié / à confirmer</label>
+                            <hint>Active dynamiquement la sélection ouverte sur Pays hôte</hint>
+                        </allow-unlisted-venue>
+                        <livestream-countries>
+                            <label>Pays partenaires de diffusion en direct</label>
+                            <hint>Sélection multiple sur service HTTP filtrée côté client</hint>
+                        </livestream-countries>
+                        <primary-us-hub>
+                            <label>Relais de diffusion principal aux États-Unis</label>
+                            <hint>Alimenté par le jeu de données partagé « us-states »</hint>
+                        </primary-us-hub>
+                        <watch-party-states>
+                            <label>États des soirées de visionnage régionales</label>
+                            <hint>Réutilise le même jeu de données « us-states » sans second appel HTTP</hint>
+                        </watch-party-states>
+                        <schedule>
+                            <label>5. Planning des ateliers — Choix calculés par XPath</label>
+                        </schedule>
+                        <schedule-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Source des choix — Expression XPath (calculée à partir des valeurs du formulaire) :&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Jour de l'atelier pratique&lt;/strong&gt; calcule dynamiquement ses dates calendaires à partir de &lt;code&gt;$start-date&lt;/code&gt; et &lt;code&gt;$duration-days&lt;/code&gt; — essayez de modifier la date de début ou de passer de &lt;code&gt;3 jours&lt;/code&gt; à &lt;code&gt;5 jours&lt;/code&gt; !&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Salles enregistrées&lt;/strong&gt; découpe à la volée le champ texte séparé par des virgules &lt;code&gt;$breakout-rooms&lt;/code&gt; en étiquettes de salles sélectionnables.&lt;/li&gt;
+&lt;/ul&gt;</text>
+                        </schedule-explanation>
+                        <start-date>
+                            <label>Date de début de la conférence</label>
+                            <hint/>
+                        </start-date>
+                        <duration-days>
+                            <label>Durée</label>
+                            <hint/>
+                            <item><label>1 jour</label><value>1</value></item>
+                            <item><label>2 jours</label><value>2</value></item>
+                            <item><label>3 jours</label><value>3</value></item>
+                            <item><label>4 jours</label><value>4</value></item>
+                            <item><label>5 jours</label><value>5</value></item>
+                        </duration-days>
+                        <workshop-day>
+                            <label>Jour de l'atelier pratique</label>
+                            <hint>Calculé via XPath à partir de la date de début et de la durée</hint>
+                        </workshop-day>
+                        <breakout-rooms>
+                            <label>Salles disponibles (séparées par des virgules)</label>
+                            <hint>Modifiez les noms de salles pour mettre à jour en direct les salles enregistrées</hint>
+                        </breakout-rooms>
+                        <recorded-rooms>
+                            <label>Salles enregistrées</label>
+                            <hint>Calculé via XPath à partir des salles disponibles</hint>
                         </recorded-rooms>
                     </resource>
                 </resources>

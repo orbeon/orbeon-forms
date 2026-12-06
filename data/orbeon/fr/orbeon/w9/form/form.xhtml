@@ -128,6 +128,8 @@
                     <form-name>w9</form-name>
                     <title xml:lang="en">Orbeon Demo: W-9 Request for Taxpayer Identification Number and Certification</title>
                     <description xml:lang="en">Use this form to provide your correct TIN to the person who is required to file an information return with the IRS to report, for example, income paid to you, real estate transactions, mortgage interest you paid, acquisition or abandonment of secured property, cancellation of debt, or contributions you made to an IRA.</description>
+                    <title xml:lang="fr">Orbeon Demo: Formulaire W-9 — Demande de numéro d'identification fiscale et attestation</title>
+                    <description xml:lang="fr">Utilisez ce formulaire pour fournir votre numéro d'identification fiscale (TIN) exact à la personne ou à l'organisme tenu de déposer une déclaration d'informations auprès de l'IRS afin de déclarer, par exemple, des revenus qui vous ont été versés, des transactions immobilières, des intérêts hypothécaires payés, l'acquisition ou l'abandon d'un bien nanti, une annulation de dette ou des cotisations versées sur un compte IRA.</description>
                     <library-versions>
                         <_>1</_>
                     </library-versions>
@@ -332,6 +334,116 @@
                         <hidden>
                             <label>Hidden</label>
 
+                        </hidden>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </signature>
+                        <ssn-or-ein>
+                            <label>SSN / EIN</label>
+                            <hint/>
+                            <alert/>
+                            <item><label>SSN</label><value>ssn</value></item>
+                            <item><label>EIN</label><value>ein</value></item>
+                        </ssn-or-ein>
+                        <current-date>
+                            <label>Date</label>
+                            <hint/>
+                            <alert/>
+                        </current-date>
+                        <ssn>
+                            <label>Numéro de sécurité sociale (SSN)</label>
+                            <hint/>
+                        </ssn>
+                        <ssn-explanation>
+                            <text>&lt;div&gt;
+&lt;div&gt;&lt;em&gt;Ceci est un formulaire de démonstration. Veuillez ne &lt;strong&gt;pas&lt;/strong&gt; saisir de véritable numéro de sécurité sociale personnel. Vous pouvez utiliser le &lt;a href="https://www.ssa.gov/history/ssn/misused.html" target="_blank" rel="noopener"&gt;numéro de démonstration&lt;/a&gt; « 078-05-1120 » !&lt;/em&gt;&lt;/div&gt;
+&lt;/div&gt;</text>
+                        </ssn-explanation>
+                        <ein>
+                            <label>Numéro d'identification de l'employeur (EIN)</label>
+                            <hint/>
+                        </ein>
+                        <name>
+                            <label>Nom</label>
+                            <hint>tel qu'il figure sur votre déclaration de revenus</hint>
+                            <alert/>
+                        </name>
+                        <business-name>
+                            <label>Nom commercial / dénomination de l'entité transparente</label>
+                            <hint>s'il diffère du nom ci-dessus</hint>
+                            <alert/>
+                        </business-name>
+                        <federal-tax-classification>
+                            <label>Classification fiscale fédérale</label>
+                            <hint/>
+                            <alert/>
+                            <item><label>Particulier / entrepreneur individuel</label><value>1</value></item>
+                            <item><label>Société de type C (C Corporation)</label><value>2</value></item>
+                            <item><label>Société de type S (S Corporation)</label><value>3</value></item>
+                            <item><label>Société de personnes (Partnership)</label><value>4</value></item>
+                            <item><label>Fiducie / succession (Trust / Estate)</label><value>5</value></item>
+                            <item><label>Société à responsabilité limitée (LLC)</label><value>6</value></item>
+                            <item><label>Autre</label><value>7</value></item>
+                        </federal-tax-classification>
+                        <llc-classification>
+                            <label>Classification fiscale de la LLC</label>
+                            <hint/>
+                            <alert/>
+                            <item><label>Société de type C (C Corporation)</label><value>c</value></item>
+                            <item><label>Société de type S (S Corporation)</label><value>s</value></item>
+                            <item><label>Société de personnes (Partnership)</label><value>p</value></item>
+                        </llc-classification>
+                        <other-classification>
+                            <label>Autre classification</label>
+                            <hint/>
+                            <alert/>
+                        </other-classification>
+                        <exempt-payee>
+                            <label>Bénéficiaire exonéré</label>
+                            <hint/>
+                            <alert/>
+                        </exempt-payee>
+                        <address-1>
+                            <label>Adresse (ligne 1)</label>
+                            <hint>numéro, rue et n° d'appartement ou de bureau</hint>
+                            <alert/>
+                        </address-1>
+                        <address-2>
+                            <label>Adresse (ligne 2)</label>
+                            <hint>ville, État et code postal (ZIP)</hint>
+                            <alert/>
+                        </address-2>
+                        <account-numbers>
+                            <label>Numéro(s) de compte (facultatif)</label>
+                            <hint/>
+                            <alert/>
+                        </account-numbers>
+                        <requester-name-address>
+                            <label>Nom et adresse du demandeur (facultatif)</label>
+                            <hint/>
+                            <alert/>
+                        </requester-name-address>
+                        <classification>
+                            <label>Classification fiscale</label>
+                        </classification>
+                        <applicant>
+                            <label>Identification</label>
+                        </applicant>
+                        <address-account>
+                            <label>Adresses et comptes</label>
+                        </address-account>
+                        <tin>
+                            <label>Numéro d'identification fiscale (TIN)</label>
+                        </tin>
+                        <certification>
+                            <label>Attestations</label>
+                            <help/>
+                        </certification>
+                        <hidden>
+                            <label>Masqué</label>
                         </hidden>
                     </resource>
                 </resources>

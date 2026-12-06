@@ -52,6 +52,8 @@
                     <form-name>invoice</form-name>
                     <title xml:lang="en">Orbeon Demo: Invoice</title>
                     <description xml:lang="en">Business invoice with reusable US address section templates, drag-and-drop line items, and automatic subtotal, tax percentage, and total calculations.</description>
+                    <title xml:lang="fr">Orbeon Demo: Facture</title>
+                    <description xml:lang="fr">Facture commerciale avec modèles de sections d'adresses américaines réutilisables, réorganisation des lignes par glisser-déposer et calcul automatique du sous-total, du taux de taxe et du total.</description>
 
                     <library-versions>
                         <orbeon>2</orbeon>
@@ -75,6 +77,79 @@
 
                         </invoice-header><invoice-items><label>Items</label></invoice-items><invoice-to><label>Bill To</label></invoice-to><grid-3></grid-3><bottom-notes-grid></bottom-notes-grid>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <control-1>
+                            <label/>
+                            <hint/>
+                        </control-1>
+                        <company-byline>
+                            <text>&lt;div&gt;&lt;span style="font-size: 18pt;"&gt;Orbeon, Inc.&lt;/span&gt;&lt;/div&gt;
+&lt;div&gt;Gérez l'intégralité du cycle de vie de vos formulaires web&lt;/div&gt;</text>
+                        </company-byline>
+                        <invoice-date>
+                            <label>Date de facture</label>
+                            <hint/>
+                        </invoice-date>
+                        <due-date>
+                            <label>Date d'échéance</label>
+                            <hint/>
+                        </due-date>
+                        <invoice-number>
+                            <label>Numéro de facture</label>
+                            <hint/>
+                        </invoice-number>
+                        <subtotal>
+                            <label>Sous-total</label>
+                            <hint/>
+                        </subtotal>
+                        <tax-rate>
+                            <label>Taux de taxe</label>
+                            <hint/>
+                        </tax-rate>
+                        <tax-amount>
+                            <label>Montant de la taxe</label>
+                            <hint/>
+                        </tax-amount>
+                        <total>
+                            <label>Total à payer</label>
+                            <hint/>
+                        </total>
+                        <bottom-notes>
+                            <text>&lt;div&gt;Si vous préférez régler par carte bancaire plutôt que par virement, veuillez majorer le montant total indiqué ci-dessus de 2,9 % pour une carte émise par une banque américaine, ou de 4,4 % dans les autres cas.&lt;/div&gt;
+&lt;div&gt; &lt;/div&gt;</text>
+                        </bottom-notes>
+                        <units>
+                            <label>Quantité</label>
+                            <hint/>
+                        </units>
+                        <description>
+                            <label>Désignation</label>
+                            <hint/>
+                        </description>
+                        <unit-price>
+                            <label>Prix unitaire</label>
+                            <hint/>
+                        </unit-price>
+                        <line-total>
+                            <label>Total</label>
+                            <hint/>
+                        </line-total>
+                        <invoice-from>
+                            <label>Émetteur</label>
+                            <help/>
+                        </invoice-from>
+                        <invoice-header>
+
+                        </invoice-header>
+                        <invoice-items>
+                            <label>Lignes de facturation</label>
+                        </invoice-items>
+                        <invoice-to>
+                            <label>Facturer à</label>
+                        </invoice-to>
+                        <grid-3/>
+                        <bottom-notes-grid/>
                     </resource>
                 </resources>
             </xf:instance><xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="grid-3-template"><grid-3-iteration><unit-price></unit-price><line-total></line-total><description></description><units></units></grid-3-iteration></xf:instance>
@@ -125,7 +200,37 @@
                         </us-address-state><us-address-city>
                             <label>City</label>
                             <hint></hint>
-                        </us-address-city></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><fr:grid id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
+                        </us-address-city></resource>
+                    <resource xml:lang="fr">
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                        </address-us>
+                        <grid-3/>
+                        <us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </us-address-street-1>
+                        <us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </us-address-street-2>
+                        <us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </us-address-urbanization>
+                        <us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </us-address-zip>
+                        <us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </us-address-state>
+                        <us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </us-address-city>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><fr:grid id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
                         <fr:c x="1" y="1" w="6">
                             <xf:input id="us-address-street-1-control" bind="us-address-street-1-bind" autocomplete="address-line1">
                                 <xf:label ref="$form-resources/us-address-street-1/label"></xf:label>

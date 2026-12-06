@@ -68,6 +68,8 @@
                     <form-name>document-request</form-name>
                     <title xml:lang="en">Orbeon Demo: Document Request</title>
                     <description xml:lang="en">This form allows you to request documents from an organization.</description>
+                    <title xml:lang="fr">Orbeon Demo: Demande de documents</title>
+                    <description xml:lang="fr">Ce formulaire permet de demander des documents auprès d'une organisation.</description>
 
                     <library-versions>
                         <orbeon>2</orbeon>
@@ -158,6 +160,37 @@
                         </contact-information>
 
                     </resource>
+                    <resource xml:lang="fr">
+                        <document-type>
+                            <label>Type de document</label>
+                            <hint/>
+                            <item><label>Brochure de l'entreprise</label><hint/><value>company-brochure</value></item>
+                            <item><label>Brochure produit</label><hint/><value>product-brochure</value></item>
+                            <item><label>Politiques de confidentialité</label><hint/><value>privacy-policies</value></item>
+                        </document-type>
+                        <quantity>
+                            <label>Nombre d'exemplaires</label>
+                            <hint/>
+                            <item><label>1</label><hint/><value>1</value></item>
+                            <item><label>2</label><hint/><value>2</value></item>
+                            <item><label>3</label><hint/><value>3</value></item>
+                            <item><label>4</label><hint/><value>4</value></item>
+                            <item><label>5</label><hint/><value>5</value></item>
+                        </quantity>
+                        <requester-section>
+                            <label>Demandeur</label>
+                        </requester-section>
+                        <requested-documents>
+                            <label>Documents demandés</label>
+                        </requested-documents>
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                            <help/>
+                        </address-us>
+                        <contact-information>
+                            <help/>
+                        </contact-information>
+                    </resource>
                 </resources>
             </xf:instance>
 
@@ -207,7 +240,37 @@
                         </us-address-state><us-address-city>
                             <label>City</label>
                             <hint></hint>
-                        </us-address-city></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><fr:grid id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
+                        </us-address-city></resource>
+                    <resource xml:lang="fr">
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                        </address-us>
+                        <grid-3/>
+                        <us-address-street-1>
+                            <label>Adresse postale</label>
+                            <hint/>
+                        </us-address-street-1>
+                        <us-address-street-2>
+                            <label>Complément d'adresse</label>
+                            <hint/>
+                        </us-address-street-2>
+                        <us-address-urbanization>
+                            <label>Lotissement (Urbanization)</label>
+                            <hint/>
+                        </us-address-urbanization>
+                        <us-address-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </us-address-zip>
+                        <us-address-state>
+                            <label>État, territoire ou poste militaire</label>
+                            <hint/>
+                        </us-address-state>
+                        <us-address-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </us-address-city>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="address-us-model" id="fr-section-template-view"><fr:grid id="grid-3-grid" bind="grid-3-bind" tab-order="columns">
                         <fr:c x="1" y="1" w="6">
                             <xf:input id="us-address-street-1-control" bind="us-address-street-1-bind" autocomplete="address-line1">
                                 <xf:label ref="$form-resources/us-address-street-1/label"></xf:label>
@@ -301,7 +364,32 @@
                         </contact-information-email><contact-information-middle-initial><label>Middle initial</label><hint></hint>
 
 
-                        </contact-information-middle-initial></resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="contact-information-model" id="fr-section-template-view"><fr:grid id="grid-5-grid" bind="grid-5-bind">
+                        </contact-information-middle-initial></resource>
+                    <resource xml:lang="fr">
+                        <contact-information>
+                            <label>Coordonnées</label>
+                        </contact-information>
+                        <contact-information-first-name>
+                            <label>Prénom</label>
+                            <hint/>
+                        </contact-information-first-name>
+                        <contact-information-last-name>
+                            <label>Nom de famille</label>
+                            <hint/>
+                        </contact-information-last-name>
+                        <contact-information-phone>
+                            <label>Numéro de téléphone</label>
+                            <hint/>
+                        </contact-information-phone>
+                        <contact-information-email>
+                            <label>Adresse e-mail</label>
+                            <hint/>
+                        </contact-information-email>
+                        <contact-information-middle-initial>
+                            <label>Initiale du deuxième prénom</label>
+                            <hint/>
+                        </contact-information-middle-initial>
+                    </resource></resources></xf:instance><xf:instance id="fr-form-metadata" xxf:readonly="true"><metadata><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata></xf:instance></xf:model></xbl:implementation><xbl:template><xf:group appearance="xxf:internal" model="contact-information-model" id="fr-section-template-view"><fr:grid id="grid-5-grid" bind="grid-5-bind">
                         <fr:c x="1" y="1" w="4">
                             <xf:input id="contact-information-first-name-control" bind="contact-information-first-name-bind">
                                 <xf:label ref="$form-resources/contact-information-first-name/label"></xf:label>

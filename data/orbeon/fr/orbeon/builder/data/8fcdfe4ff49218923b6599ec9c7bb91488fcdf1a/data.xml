@@ -28,6 +28,11 @@
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;the use of a PDF template&lt;/li&gt;&lt;li&gt;setting checkboxes in a PDF template&lt;/li&gt;&lt;li&gt;handwritten signatures&lt;/li&gt;&lt;li&gt;the use of the Multiple Attachments form control&lt;/li&gt;&lt;li&gt;a closed-by-default section, which could be entirely hidden if you add permissions to this form&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Autorisation de paiement / Demande de remboursement PTA</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire de démonstration illustre :&lt;/div&gt;
+&lt;div&gt;
+&lt;ul&gt;&lt;li&gt;l'utilisation d'un modèle PDF&lt;/li&gt;&lt;li&gt;le cochage de cases dans un modèle PDF&lt;/li&gt;&lt;li&gt;les signatures saisies&lt;/li&gt;&lt;li&gt;l'utilisation du contrôle Fichiers joints&lt;/li&gt;&lt;li&gt;une section fermée par défaut, pouvant être entièrement masquée si vous ajoutez des permissions au formulaire&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</description>
                     <created-with-version>2019.2.2.202003311635 PE</created-with-version>
                     <updated-with-version>2019.2.2.202003311635 PE</updated-with-version>
                     <updated-with-version>2021.1.4.202208011854 PE</updated-with-version>
@@ -39,7 +44,15 @@
                                 request. Make sure to check with the requester that the request is legitimate, and to
                                 obtain the documentation such as invoices and receipts. You can &lt;a href="{$link}"&gt;view
                                 the request online&lt;/a&gt;.&lt;/div&gt;
-                            </body><exclude-from-all-control-values/></template></templates><parameters><param type="LinkToViewPageParam"><name>link</name></param></parameters></email></metadata>
+                            </body><exclude-from-all-control-values/></template><template name="default" xml:lang="fr">
+<headers>
+<header name="to" type="control-value">treasurer-email-address</header>
+<header name="cc" type="control-value">payee-email</header>
+</headers>
+<subject>Autorisation de paiement / demande de remboursement</subject>
+<body mediatype="text/html">&lt;div&gt;Veuillez trouver ci-joint le PDF de la demande. Assurez-vous de vérifier auprès du demandeur la légitimité de la demande et de recueillir les pièces justificatives telles que les factures et reçus. Vous pouvez &lt;a href="{$link}"&gt;consulter la demande en ligne&lt;/a&gt;.&lt;/div&gt;</body>
+<exclude-from-all-control-values/>
+</template></templates><parameters><param type="LinkToViewPageParam"><name>link</name></param></parameters></email></metadata>
             </xf:instance>
 
 
@@ -71,6 +84,157 @@
 
 
                         </payee-name><pta-position><label>PTA Position</label><hint/></pta-position><payee-address><label>Address</label><hint/></payee-address><payee-city><label>City</label><hint/></payee-city><payee-zip><label>Zip</label><hint/></payee-zip><payee-phone><label>Phone</label><hint/></payee-phone><payee-email><label>Email</label><hint>An email will be sent to the payee</hint></payee-email><grid-3/>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <expenditure-total-expense>
+                            <label>Total des dépenses</label>
+                            <hint/>
+                            <alert>Le montant ne doit pas être négatif</alert>
+                        </expenditure-total-expense>
+                        <school>
+                            <label>Établissement scolaire</label>
+                            <hint/>
+                        </school>
+                        <treasurer-email-address>
+                            <label>Adresse e-mail du trésorier</label>
+                            <hint>Un e-mail sera envoyé au trésorier de l'association</hint>
+                        </treasurer-email-address>
+                        <treasurer-checks>
+                            <label>Vérifications</label>
+                            <hint/>
+                            <item><label>Activité approuvée par les membres</label><hint/><value>membership-approved-activity</value></item>
+                            <item><label>Fonds débloqués par l'assemblée</label><hint/><value>funds-released-by-membership</value></item>
+                            <item><label>Dépense approuvée par le bureau exécutif</label><hint/><value>executive-board-approved-expenditure</value></item>
+                        </treasurer-checks>
+                        <treasurer-check-number>
+                            <label>Numéro de chèque</label>
+                            <hint/>
+                        </treasurer-check-number>
+                        <treasurer-category>
+                            <label>Catégorie budgétaire</label>
+                            <hint/>
+                        </treasurer-category>
+                        <treasurer-advanced>
+                            <label>Montant avancé</label>
+                            <hint/>
+                        </treasurer-advanced>
+                        <treasurer-expenses>
+                            <label>Dépenses</label>
+                            <hint/>
+                        </treasurer-expenses>
+                        <treasurer-amount-owed-or-due>
+                            <label>Solde dû ou à rembourser</label>
+                            <hint/>
+                        </treasurer-amount-owed-or-due>
+                        <president-signature>
+                            <label>Signature du président</label>
+                            <hint/>
+                        </president-signature>
+                        <secretary-signature>
+                            <label>Signature du secrétaire</label>
+                            <hint/>
+                        </secretary-signature>
+                        <president-signature-date>
+                            <label>Date</label>
+                            <hint/>
+                        </president-signature-date>
+                        <treasurer-date-approved-in-minutes>
+                            <label>Date d'approbation au procès-verbal</label>
+                            <hint/>
+                        </treasurer-date-approved-in-minutes>
+                        <expenditure-total-claimed>
+                            <label>Montant total demandé</label>
+                            <hint/>
+                            <alert>Le montant ne doit pas être négatif</alert>
+                            <alert>Le montant ne peut pas dépasser le total des dépenses</alert>
+                        </expenditure-total-claimed>
+                        <expenditure-advance-received>
+                            <label>Moins l'avance reçue</label>
+                            <hint/>
+                            <alert>Le montant ne doit pas être négatif</alert>
+                        </expenditure-advance-received>
+                        <expenditure-reimbursement-claimed>
+                            <label>Remboursement demandé</label>
+                            <hint/>
+                        </expenditure-reimbursement-claimed>
+                        <expenditure-not-claimed>
+                            <label>Non réclamé — don à l'association PTA</label>
+                            <hint/>
+                        </expenditure-not-claimed>
+                        <expenditure-refund>
+                            <label>Reversement à la PTA (joindre un chèque)</label>
+                            <hint/>
+                        </expenditure-refund>
+                        <attachments>
+                            <label>Pièces justificatives / reçus</label>
+                            <hint/>
+                        </attachments>
+                        <payee-signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </payee-signature>
+                        <chairman-signature>
+                            <label>Signature du vice-président / responsable du programme ou de l'événement</label>
+                            <hint/>
+                        </chairman-signature>
+                        <request-date>
+                            <label>Date</label>
+                            <hint/>
+                        </request-date>
+                        <expenditure-description>
+                            <label>Description de la dépense</label>
+                            <hint/>
+                        </expenditure-description>
+                        <expenditure-amount>
+                            <label>Montant de la dépense</label>
+                            <hint/>
+                            <alert>Le montant ne doit pas être négatif</alert>
+                        </expenditure-amount>
+                        <expenditure-for>
+                            <label>Objet de la dépense</label>
+                            <hint/>
+                        </expenditure-for>
+                        <payee>
+                            <label>Bénéficiaire</label>
+                        </payee>
+                        <school-section>
+                            <label>Établissement scolaire</label>
+                        </school-section>
+                        <expenditure>
+                            <label>Dépenses</label>
+                        </expenditure>
+                        <treasurer>
+                            <label>Réservé au trésorier de la PTA</label>
+                        </treasurer>
+                        <payee-name>
+                            <label>Nom du bénéficiaire</label>
+                            <hint/>
+                        </payee-name>
+                        <pta-position>
+                            <label>Fonction au sein de la PTA</label>
+                            <hint/>
+                        </pta-position>
+                        <payee-address>
+                            <label>Adresse</label>
+                            <hint/>
+                        </payee-address>
+                        <payee-city>
+                            <label>Ville</label>
+                            <hint/>
+                        </payee-city>
+                        <payee-zip>
+                            <label>Code postal (ZIP)</label>
+                            <hint/>
+                        </payee-zip>
+                        <payee-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </payee-phone>
+                        <payee-email>
+                            <label>Adresse e-mail</label>
+                            <hint>Un e-mail sera envoyé au bénéficiaire</hint>
+                        </payee-email>
+                        <grid-3/>
                     </resource>
                 </resources>
             </xf:instance><xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="grid-3-template"><grid-3-iteration><expenditure-description/><expenditure-amount/></grid-3-iteration></xf:instance>

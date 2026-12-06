@@ -68,6 +68,8 @@
                     <form-name>document-request</form-name>
                     <title xml:lang="en">Orbeon Demo: Document Request</title>
                     <description xml:lang="en">This form allows you to request documents from an organization.</description>
+                    <title xml:lang="fr">Orbeon Demo: Demande de documents</title>
+                    <description xml:lang="fr">Ce formulaire permet de demander des documents auprès d'une organisation.</description>
 
                     <library-versions>
                         <_>1</_><orbeon>2</orbeon>
@@ -157,6 +159,37 @@
                             <help></help>
                         </contact-information>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <document-type>
+                            <label>Type de document</label>
+                            <hint/>
+                            <item><label>Brochure de l'entreprise</label><hint/><value>company-brochure</value></item>
+                            <item><label>Brochure produit</label><hint/><value>product-brochure</value></item>
+                            <item><label>Politiques de confidentialité</label><hint/><value>privacy-policies</value></item>
+                        </document-type>
+                        <quantity>
+                            <label>Nombre d'exemplaires</label>
+                            <hint/>
+                            <item><label>1</label><hint/><value>1</value></item>
+                            <item><label>2</label><hint/><value>2</value></item>
+                            <item><label>3</label><hint/><value>3</value></item>
+                            <item><label>4</label><hint/><value>4</value></item>
+                            <item><label>5</label><hint/><value>5</value></item>
+                        </quantity>
+                        <requester-section>
+                            <label>Demandeur</label>
+                        </requester-section>
+                        <requested-documents>
+                            <label>Documents demandés</label>
+                        </requested-documents>
+                        <address-us>
+                            <label>Adresse aux États-Unis</label>
+                            <help/>
+                        </address-us>
+                        <contact-information>
+                            <help/>
+                        </contact-information>
                     </resource>
                 </resources>
             </xf:instance>

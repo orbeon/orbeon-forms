@@ -1037,6 +1037,8 @@
                     <form-name>repeated-grids</form-name>
                     <title xml:lang="en">Orbeon Demo: Appearance of Repeated Grids</title>
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This form illustrates the different appearances of repeated grids depending on the following parameters:&lt;/div&gt;&lt;div&gt;&amp;nbsp;&lt;/div&gt;&lt;ol&gt;&lt;li&gt;Repetition over one vs. more rows&lt;/li&gt;&lt;li&gt;Full appearance vs. minimal appearance&lt;/li&gt;&lt;li&gt;Whether to show the repetition number or not&lt;/li&gt;&lt;li&gt;Modifiable vs. readonly grid&lt;/li&gt;&lt;li&gt;Use of HTML tables vs. CSS grids for rendering&lt;/li&gt;&lt;/ol&gt;&lt;div&gt;With Form Builder, you can control the appearance, numbering, and readonly parameters in the Container Settings dialog. With Orbeon Forms 2022.1, Orbeon Forms uses CSS grids by default. This default can be changed using configuration properties.&lt;/div&gt;</description>
+                    <title xml:lang="fr">Orbeon Demo: Apparence des grilles répétées</title>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire illustre les différentes apparences des grilles répétées selon les paramètres suivants :&lt;/div&gt;&lt;div&gt;&amp;nbsp;&lt;/div&gt;&lt;ol&gt;&lt;li&gt;Répétition sur une seule ligne ou sur plusieurs lignes&lt;/li&gt;&lt;li&gt;Apparence complète vs apparence minimale&lt;/li&gt;&lt;li&gt;Affichage ou non du numéro de répétition&lt;/li&gt;&lt;li&gt;Grille modifiable vs grille en lecture seule&lt;/li&gt;&lt;li&gt;Utilisation de tableaux HTML vs grilles CSS pour le rendu&lt;/li&gt;&lt;/ol&gt;&lt;div&gt;Dans Form Builder, vous pouvez configurer l'apparence, la numérotation et la lecture seule depuis la boîte de dialogue Paramètres de la grille. Depuis Orbeon Forms 2022.1, Orbeon Forms utilise par défaut les grilles CSS ; ce comportement par défaut peut être modifié via les propriétés de configuration.&lt;/div&gt;</description>
                     <created-with-version>2022.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2022.1-SNAPSHOT PE</updated-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
@@ -1747,6 +1749,428 @@
                         <repeated-full-nonumber-readonly-css-single-grid/>
                         <repeated-minimal-nonumber-readonly-css-single-grid/>
 
+                    </resource>
+                    <resource xml:lang="fr">
+                        <table-or-css>
+                            <label>Tableau ou CSS</label>
+                            <hint/>
+                            <item><label>Tableau</label><hint/><value>table</value></item>
+                            <item><label>CSS</label><hint/><value>css</value></item>
+                        </table-or-css>
+                        <appearance>
+                            <label>Apparence</label>
+                            <hint/>
+                            <item><label>Complète</label><hint/><value>full</value></item>
+                            <item><label>Minimale</label><hint/><value>minimal</value></item>
+                        </appearance>
+                        <number>
+                            <label>Numérotation</label>
+                            <hint/>
+                            <item><label>Oui</label><hint/><value>yes</value></item>
+                            <item><label>Non</label><hint/><value>no</value></item>
+                        </number>
+                        <readonly-static>
+                            <label>Lecture seule (statique)</label>
+                            <hint/>
+                            <item><label>Oui</label><hint/><value>yes</value></item>
+                            <item><label>Non</label><hint/><value>no</value></item>
+                        </readonly-static>
+                        <readonly>
+                            <label>Lecture seule (dynamique)</label>
+                            <hint/>
+                        </readonly>
+                        <section>
+                            <label>Modèle</label>
+                        </section>
+                        <control-section>
+                            <label>Paramètres d'affichage</label>
+                        </control-section>
+                        <repeated-full-number-readwrite-table-section>
+                            <label>Grille répétée (complète, numérotée, modifiable, tableau)</label>
+                        </repeated-full-number-readwrite-table-section>
+                        <repeated-minimal-number-readwrite-table-section>
+                            <label>Grille répétée (minimale, numérotée, modifiable, tableau)</label>
+                        </repeated-minimal-number-readwrite-table-section>
+                        <repeated-full-nonumber-readwrite-table-section>
+                            <label>Grille répétée (complète, non numérotée, modifiable, tableau)</label>
+                        </repeated-full-nonumber-readwrite-table-section>
+                        <repeated-minimal-nonumber-readwrite-table-section>
+                            <label>Grille répétée (minimale, non numérotée, modifiable, tableau)</label>
+                        </repeated-minimal-nonumber-readwrite-table-section>
+                        <repeated-full-number-readonly-table-section>
+                            <label>Grille répétée (complète, numérotée, lecture seule, tableau)</label>
+                        </repeated-full-number-readonly-table-section>
+                        <repeated-minimal-number-readonly-table-section>
+                            <label>Grille répétée (minimale, numérotée, lecture seule, tableau)</label>
+                        </repeated-minimal-number-readonly-table-section>
+                        <repeated-full-nonumber-readonly-table-section>
+                            <label>Grille répétée (complète, non numérotée, lecture seule, tableau)</label>
+                        </repeated-full-nonumber-readonly-table-section>
+                        <repeated-minimal-nonumber-readonly-table-section>
+                            <label>Grille répétée (minimale, non numérotée, lecture seule, tableau)</label>
+                        </repeated-minimal-nonumber-readonly-table-section>
+                        <repeated-full-number-readwrite-css-section>
+                            <label>Grille répétée (complète, numérotée, modifiable, CSS)</label>
+                        </repeated-full-number-readwrite-css-section>
+                        <repeated-minimal-number-readwrite-css-section>
+                            <label>Grille répétée (minimale, numérotée, modifiable, CSS)</label>
+                        </repeated-minimal-number-readwrite-css-section>
+                        <repeated-full-nonumber-readwrite-css-section>
+                            <label>Grille répétée (complète, non numérotée, modifiable, CSS)</label>
+                        </repeated-full-nonumber-readwrite-css-section>
+                        <repeated-minimal-nonumber-readwrite-css-section>
+                            <label>Grille répétée (minimale, non numérotée, modifiable, CSS)</label>
+                        </repeated-minimal-nonumber-readwrite-css-section>
+                        <repeated-full-number-readonly-css-section>
+                            <label>Grille répétée (complète, numérotée, lecture seule, CSS)</label>
+                        </repeated-full-number-readonly-css-section>
+                        <repeated-minimal-number-readonly-css-section>
+                            <label>Grille répétée (minimale, numérotée, lecture seule, CSS)</label>
+                        </repeated-minimal-number-readonly-css-section>
+                        <repeated-full-nonumber-readonly-css-section>
+                            <label>Grille répétée (complète, non numérotée, lecture seule, CSS)</label>
+                        </repeated-full-nonumber-readonly-css-section>
+                        <repeated-minimal-nonumber-readonly-css-section>
+                            <label>Grille répétée (minimale, non numérotée, lecture seule, CSS)</label>
+                        </repeated-minimal-nonumber-readonly-css-section>
+                        <repeated-minimal-nonumber-readonly-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readonly-css-f1>
+                        <repeated-minimal-nonumber-readonly-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readonly-css-f2>
+                        <repeated-minimal-nonumber-readonly-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readonly-css-f3>
+                        <repeated-minimal-nonumber-readonly-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-nonumber-readonly-css-f4>
+                        <repeated-full-nonumber-readonly-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readonly-css-f1>
+                        <repeated-full-nonumber-readonly-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readonly-css-f2>
+                        <repeated-full-nonumber-readonly-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readonly-css-f3>
+                        <repeated-full-nonumber-readonly-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-nonumber-readonly-css-f4>
+                        <repeated-minimal-number-readonly-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readonly-css-f1>
+                        <repeated-minimal-number-readonly-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readonly-css-f2>
+                        <repeated-minimal-number-readonly-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readonly-css-f3>
+                        <repeated-minimal-number-readonly-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-number-readonly-css-f4>
+                        <repeated-full-number-readonly-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readonly-css-f1>
+                        <repeated-full-number-readonly-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readonly-css-f2>
+                        <repeated-full-number-readonly-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-number-readonly-css-f3>
+                        <repeated-full-number-readonly-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-number-readonly-css-f4>
+                        <repeated-minimal-nonumber-readwrite-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readwrite-css-f1>
+                        <repeated-minimal-nonumber-readwrite-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readwrite-css-f2>
+                        <repeated-minimal-nonumber-readwrite-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readwrite-css-f3>
+                        <repeated-minimal-nonumber-readwrite-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-nonumber-readwrite-css-f4>
+                        <repeated-full-nonumber-readwrite-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readwrite-css-f1>
+                        <repeated-full-nonumber-readwrite-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readwrite-css-f2>
+                        <repeated-full-nonumber-readwrite-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readwrite-css-f3>
+                        <repeated-full-nonumber-readwrite-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-nonumber-readwrite-css-f4>
+                        <repeated-minimal-number-readwrite-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readwrite-css-f1>
+                        <repeated-minimal-number-readwrite-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readwrite-css-f2>
+                        <repeated-minimal-number-readwrite-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readwrite-css-f3>
+                        <repeated-minimal-number-readwrite-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-number-readwrite-css-f4>
+                        <repeated-full-number-readwrite-css-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readwrite-css-f1>
+                        <repeated-full-number-readwrite-css-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readwrite-css-f2>
+                        <repeated-full-number-readwrite-css-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-number-readwrite-css-f3>
+                        <repeated-full-number-readwrite-css-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-number-readwrite-css-f4>
+                        <repeated-minimal-nonumber-readonly-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readonly-table-f1>
+                        <repeated-minimal-nonumber-readonly-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readonly-table-f2>
+                        <repeated-minimal-nonumber-readonly-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readonly-table-f3>
+                        <repeated-minimal-nonumber-readonly-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-nonumber-readonly-table-f4>
+                        <repeated-full-nonumber-readonly-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readonly-table-f1>
+                        <repeated-full-nonumber-readonly-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readonly-table-f2>
+                        <repeated-full-nonumber-readonly-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readonly-table-f3>
+                        <repeated-full-nonumber-readonly-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-nonumber-readonly-table-f4>
+                        <repeated-minimal-number-readonly-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readonly-table-f1>
+                        <repeated-minimal-number-readonly-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readonly-table-f2>
+                        <repeated-minimal-number-readonly-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readonly-table-f3>
+                        <repeated-minimal-number-readonly-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-number-readonly-table-f4>
+                        <repeated-full-number-readonly-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readonly-table-f1>
+                        <repeated-full-number-readonly-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readonly-table-f2>
+                        <repeated-full-number-readonly-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-number-readonly-table-f3>
+                        <repeated-full-number-readonly-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-number-readonly-table-f4>
+                        <repeated-minimal-nonumber-readwrite-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readwrite-table-f1>
+                        <repeated-minimal-nonumber-readwrite-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readwrite-table-f2>
+                        <repeated-minimal-nonumber-readwrite-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-nonumber-readwrite-table-f3>
+                        <repeated-minimal-nonumber-readwrite-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-nonumber-readwrite-table-f4>
+                        <repeated-full-nonumber-readwrite-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readwrite-table-f1>
+                        <repeated-full-nonumber-readwrite-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readwrite-table-f2>
+                        <repeated-full-nonumber-readwrite-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-nonumber-readwrite-table-f3>
+                        <repeated-full-nonumber-readwrite-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-nonumber-readwrite-table-f4>
+                        <repeated-minimal-number-readwrite-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readwrite-table-f1>
+                        <repeated-minimal-number-readwrite-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readwrite-table-f2>
+                        <repeated-minimal-number-readwrite-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-minimal-number-readwrite-table-f3>
+                        <repeated-minimal-number-readwrite-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-minimal-number-readwrite-table-f4>
+                        <repeated-full-number-readwrite-table-f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readwrite-table-f1>
+                        <repeated-full-number-readwrite-table-f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </repeated-full-number-readwrite-table-f2>
+                        <repeated-full-number-readwrite-table-f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </repeated-full-number-readwrite-table-f3>
+                        <repeated-full-number-readwrite-table-f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </repeated-full-number-readwrite-table-f4>
+                        <f1>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </f1>
+                        <f2>
+                            <label>Champ de texte</label>
+                            <hint/>
+                        </f2>
+                        <f3>
+                            <label>Zone de texte</label>
+                            <hint/>
+                        </f3>
+                        <f4>
+                            <label>Boutons radio</label>
+                            <hint/>
+                            <item><label>Premier choix</label><value>1</value><hint/></item>
+                            <item><label>Deuxième choix</label><value>2</value><hint/></item>
+                            <item><label>Troisième choix</label><value>3</value><hint/></item>
+                        </f4>
+                        <repeated-minimal-number-readwrite-table-single-grid/>
+                        <repeated-full-nonumber-readwrite-table-single-grid/>
+                        <repeated-minimal-nonumber-readwrite-table-single-grid/>
+                        <repeated-full-number-readonly-table-single-grid/>
+                        <repeated-minimal-number-readonly-table-single-grid/>
+                        <repeated-full-nonumber-readonly-table-single-grid/>
+                        <repeated-minimal-nonumber-readonly-table-single-grid/>
+                        <repeated-full-number-readwrite-css-single-grid/>
+                        <repeated-minimal-number-readwrite-css-single-grid/>
+                        <repeated-full-nonumber-readwrite-css-single-grid/>
+                        <repeated-minimal-nonumber-readwrite-css-single-grid/>
+                        <repeated-full-number-readonly-css-single-grid/>
+                        <repeated-minimal-number-readonly-css-single-grid/>
+                        <repeated-full-nonumber-readonly-css-single-grid/>
+                        <repeated-minimal-nonumber-readonly-css-single-grid/>
                     </resource>
                 </resources>
             </xf:instance>

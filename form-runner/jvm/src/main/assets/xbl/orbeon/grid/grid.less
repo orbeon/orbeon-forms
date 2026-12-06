@@ -899,6 +899,12 @@
                     }
                 }
 
+                .fr-repeat-column-left > .fr-grid-add:not(.xforms-disabled),
+                .fr-repeat-column-right > .fr-grid-remove:not(.xforms-disabled) {
+                    // Override `.fr-grid-td .xforms-trigger { display: inline-block }` when nested inside another grid
+                    display: block;
+                }
+
                 .fr-repeat-column-left .dropdown > .fr-grid-dropdown-button,
                 .fr-repeat-column-left .fr-grid-add > .btn,
                 .fr-repeat-column-right .fr-grid-remove > .btn {

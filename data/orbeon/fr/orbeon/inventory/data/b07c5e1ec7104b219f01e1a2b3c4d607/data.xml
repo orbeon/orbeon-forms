@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2025-09-27</acquisition-date>
+        <acquisition-id>1007</acquisition-id>
+        <acquisition-location>Tokyo Vintage Toy Show</acquisition-location>
+        <acquisition-price-base>260.00</acquisition-price-base>
+        <acquisition-price-additional>30.00</acquisition-price-additional>
+        <acquisition-price-total>290.00</acquisition-price-total>
+        <acquisition-comment>Complete with original illustrated box and spring suspension.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1971 Tomica #6 Nissan Fairlady Z432 (1A Wheels)</object-description>
+        <object-type>model-car</object-type>
+        <object-subtype>1:60 Diecast</object-subtype>
+        <object-brand>Tomica (Tomy)</object-brand>
+        <object-model>No. 6-1</object-model>
+        <object-serial-number>TM-71-Z432</object-serial-number>
+        <object-manufacturing-year>1971</object-manufacturing-year>
+        <object-manufacturing-decade>1970</object-manufacturing-decade>
+        <object-base-weight-lbs>0.12</object-base-weight-lbs>
+        <object-total-weight-lbs>0.22</object-total-weight-lbs>
+        <object-color>Safari Brown</object-color>
+        <object-link></object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>excellent</appraisal-condition>
+        <appraisal-score>5</appraisal-score>
+        <appraisal-current-value>410.00</appraisal-current-value>
+        <appraisal-comment>Crisp box flaps, original price sticker intact.</appraisal-comment>
+    </appraisal>
+</form>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <contact>
+        <first-name>Claire</first-name>
+        <last-name>Moreau</last-name>
+        <email>claire.moreau@example.fr</email>
+        <phone>4155550142</phone>
+        <order-number>ORD-20481</order-number>
+        <topic>orders</topic>
+        <comments>Expedited shipping arrived a day ahead of schedule and packaging was completely plastic-free. Thank you!</comments>
+    </contact>
+</form>

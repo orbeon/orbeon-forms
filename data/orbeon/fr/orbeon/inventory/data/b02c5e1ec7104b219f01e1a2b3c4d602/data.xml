@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2022-11-08</acquisition-date>
+        <acquisition-id>1002</acquisition-id>
+        <acquisition-location>London Philatelic Gallery</acquisition-location>
+        <acquisition-price-base>420.00</acquisition-price-base>
+        <acquisition-price-additional>35.00</acquisition-price-additional>
+        <acquisition-price-total>455.00</acquisition-price-total>
+        <acquisition-comment>Four full margins with crisp red Maltese Cross cancellation.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1840 Great Britain One Penny Black (Plate 4)</object-description>
+        <object-type>stamp</object-type>
+        <object-subtype>Definitive Postage</object-subtype>
+        <object-brand>Perkins Bacon</object-brand>
+        <object-model>1d Black Plate 4</object-model>
+        <object-serial-number>SG-2-KL</object-serial-number>
+        <object-manufacturing-year>1840</object-manufacturing-year>
+        <object-manufacturing-decade>1840</object-manufacturing-decade>
+        <object-base-weight-lbs>0.001</object-base-weight-lbs>
+        <object-total-weight-lbs>0.05</object-total-weight-lbs>
+        <object-color>Black</object-color>
+        <object-link>https://www.rpsl.org.uk</object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>very-good</appraisal-condition>
+        <appraisal-score>4</appraisal-score>
+        <appraisal-current-value>680.00</appraisal-current-value>
+        <appraisal-comment>Clean wove paper without thins or creases.</appraisal-comment>
+    </appraisal>
+</form>

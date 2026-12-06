@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <contact>
+        <first-name>Julien</first-name>
+        <last-name>Lefèvre</last-name>
+        <email>julien.lefevre@example.ca</email>
+        <phone>5105550176</phone>
+        <order-number>ORD-21005</order-number>
+        <topic>returns</topic>
+        <comments>Exchanged size M for size L—return label generated instantly and the replacement shipped as soon as the carrier scanned it.</comments>
+    </contact>
+</form>

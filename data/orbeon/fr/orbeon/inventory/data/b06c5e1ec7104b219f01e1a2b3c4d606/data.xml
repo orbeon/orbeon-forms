@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2025-05-03</acquisition-date>
+        <acquisition-id>1006</acquisition-id>
+        <acquisition-location>Geneva Numismatics</acquisition-location>
+        <acquisition-price-base>980.00</acquisition-price-base>
+        <acquisition-price-additional>65.00</acquisition-price-additional>
+        <acquisition-price-total>1045.00</acquisition-price-total>
+        <acquisition-comment>Swiss Helvetia 20 Francs Vreneli in uncirculated condition.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1935-LB Swiss 20 Francs Gold Vreneli</object-description>
+        <object-type>coin</object-type>
+        <object-subtype>Bullion / Circulation Gold</object-subtype>
+        <object-brand>Swiss Federal Mint Bern</object-brand>
+        <object-model>20 CHF Vreneli</object-model>
+        <object-serial-number>NGC-6310945</object-serial-number>
+        <object-manufacturing-year>1935</object-manufacturing-year>
+        <object-manufacturing-decade>1930</object-manufacturing-decade>
+        <object-base-weight-lbs>0.014</object-base-weight-lbs>
+        <object-total-weight-lbs>0.08</object-total-weight-lbs>
+        <object-color>Gold</object-color>
+        <object-link></object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>new</appraisal-condition>
+        <appraisal-score>5</appraisal-score>
+        <appraisal-current-value>1190.00</appraisal-current-value>
+        <appraisal-comment>Frosty devices and full mint bloom.</appraisal-comment>
+    </appraisal>
+</form>

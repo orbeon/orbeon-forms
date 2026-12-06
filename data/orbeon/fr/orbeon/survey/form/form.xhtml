@@ -25,14 +25,14 @@
                 <metadata>
                     <application-name>orbeon</application-name>
                     <form-name>survey</form-name>
-                    <title xml:lang="en">Customer Satisfaction Survey</title>
+                    <title xml:lang="en">Orbeon Demo: Customer Satisfaction Survey</title>
                     <description xml:lang="en">A demonstration survey featuring left-aligned labels in dedicated grid cells alongside Scale rating controls.</description>
                     
                     <library-versions>
                         <orbeon>2</orbeon>
                     </library-versions>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
-                <thumbnail filename="survey.webp" mediatype="image/webp" size="23402">/fr/service/persistence/crud/orbeon/survey/form/e3a697851a102b3862f3b646114ecefeb315a1bd.bin</thumbnail><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version><migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"section-1"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"overall-satisfaction"},{"value":"ease-of-use"},{"value":"responsiveness"},{"value":"information-quality"},{"value":"recommend"},{"value":"comments"}],"topLevel":true}]}</migration></metadata>
+                <allow-template-use>true</allow-template-use><thumbnail filename="survey.webp" mediatype="image/webp" size="23402">/fr/service/persistence/crud/orbeon/survey/form/e3a697851a102b3862f3b646114ecefeb315a1bd.bin</thumbnail><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version><migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"section-1"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"overall-satisfaction"},{"value":"ease-of-use"},{"value":"responsiveness"},{"value":"information-quality"},{"value":"recommend"},{"value":"comments"}],"topLevel":true}]}</migration></metadata>
             </xf:instance>
 
             <!-- Attachments -->
@@ -84,12 +84,12 @@
                         <xf:hint ref="$form-resources/overall-satisfaction/hint"></xf:hint>
                         
                         <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
-                    </fr:scale></fr:c><fr:c x="1" y="2" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="ease-of-use-label" for="ease-of-use-control" ref="$form-resources/ease-of-use/label"></label></fr:c><fr:c x="6" y="2" w="7" h="1"><fr:scale id="ease-of-use-control" bind="ease-of-use-bind">
+                    </fr:scale></fr:c><fr:c x="1" y="2" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="ease-of-use-label" for="ease-of-use-control" ref="$form-resources/ease-of-use/label"></label></fr:c><fr:c x="6" y="2" w="7" h="1"><fr:scale id="ease-of-use-control" bind="ease-of-use-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
                         
                         <xf:hint ref="$form-resources/ease-of-use/hint"></xf:hint>
                         
                         <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
-                    </fr:scale></fr:c><fr:c x="1" y="3" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="responsiveness-label" for="responsiveness-control" ref="$form-resources/responsiveness/label"></label></fr:c><fr:c x="6" y="3" w="7" h="1"><fr:scale id="responsiveness-control" bind="responsiveness-bind">
+                    </fr:scale></fr:c><fr:c x="1" y="3" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="responsiveness-label" for="responsiveness-control" ref="$form-resources/responsiveness/label"></label></fr:c><fr:c x="6" y="3" w="7" h="1"><fr:scale id="responsiveness-control" bind="responsiveness-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
                         
                         <xf:hint ref="$form-resources/responsiveness/hint"></xf:hint>
                         
@@ -99,7 +99,7 @@
                         <xf:hint ref="$form-resources/information-quality/hint"></xf:hint>
                         
                         <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
-                    </fr:scale></fr:c><fr:c x="1" y="5" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="recommend-label" for="recommend-control" ref="$form-resources/recommend/label"></label></fr:c><fr:c x="6" y="5" w="7" h="1"><fr:scale id="recommend-control" bind="recommend-bind">
+                    </fr:scale></fr:c><fr:c x="1" y="5" w="5"><label xmlns="http://www.w3.org/2002/xforms" id="recommend-label" for="recommend-control" ref="$form-resources/recommend/label"></label></fr:c><fr:c x="6" y="5" w="7" h="1"><fr:scale id="recommend-control" bind="recommend-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
                         
                         <xf:hint ref="$form-resources/recommend/hint"></xf:hint>
                         

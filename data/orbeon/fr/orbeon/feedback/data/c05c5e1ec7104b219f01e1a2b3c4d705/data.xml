@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <contact>
+        <first-name>Elena</first-name>
+        <last-name>Rostova</last-name>
+        <email>elena.rostova@example.com</email>
+        <phone>3125550165</phone>
+        <order-number>ORD-21192</order-number>
+        <topic>other</topic>
+        <comments>Would love to see a dark-slate color option in next season's commuter backpack lineup.</comments>
+    </contact>
+</form>

@@ -57,7 +57,10 @@
             <description>Emergency kit</description>
             <units>10</units>
         </grid-3>
-        <total>169.74</total>
+        <subtotal>169.74</subtotal>
+        <tax-rate>0.085</tax-rate>
+        <tax-amount>14.43</tax-amount>
+        <total>184.17</total>
         <bottom-notes/>
     </invoice-items>
 </form>

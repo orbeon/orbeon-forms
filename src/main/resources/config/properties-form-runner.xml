@@ -560,11 +560,11 @@
     </property>
 
     <!-- Disable autosave for forms that only support the `new` mode -->
-    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.controls"         value="0"/>
-    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.repeated-grids"            value="0"/>
-    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.nobel-prizes"              value="0"/>
-    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.placeholders"              value="0"/>
-    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.copy-action"               value="0"/>
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.controls"          value="0"/>
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.repeated-grids"    value="0"/>
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.nobel-prizes"      value="0"/>
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.placeholders"      value="0"/>
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.copy-action"       value="0"/>
 
     <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.dmv-14">
         home summary clear save-final review
@@ -589,29 +589,29 @@
         edit
     </property>
 
-    <property as="xs:string"  name="oxf.fr.summary.buttons.orbeon.contact">
+    <property as="xs:string"  name="oxf.fr.summary.buttons.orbeon.inventory">
         home review pdf delete duplicate import new
     </property>
 
-    <property as="xs:boolean" name="oxf.fr.export.page.enable.orbeon.contact"                      value="false"/>
+    <property as="xs:boolean" name="oxf.fr.export.page.enable.orbeon.inventory"                    value="false"/>
 
-    <property as="xs:string" name="oxf.fr.detail.buttons.orbeon.travel">
+    <property as="xs:string" name="oxf.fr.detail.buttons.orbeon-features.travel">
         home wizard-prev wizard-next pdf save
     </property>
 
-    <property as="xs:string"  name="oxf.fr.detail.button.pdf.visible.orbeon.travel">
+    <property as="xs:string"  name="oxf.fr.detail.button.pdf.visible.orbeon-features.travel">
         fr:is-wizard-last-page()
     </property>
 
-    <property as="xs:string"  name="oxf.fr.detail.button.tiff.visible.orbeon.travel">
+    <property as="xs:string"  name="oxf.fr.detail.button.tiff.visible.orbeon-features.travel">
         fr:is-wizard-last-page()
     </property>
 
-    <property as="xs:string"  name="oxf.fr.detail.button.save.enabled.orbeon.travel">
+    <property as="xs:string"  name="oxf.fr.detail.button.save.enabled.orbeon-features.travel">
         fr:is-wizard-last-page()
     </property>
 
-    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.repeated-grids">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-features.repeated-grids">
         home pdf review
     </property>
 

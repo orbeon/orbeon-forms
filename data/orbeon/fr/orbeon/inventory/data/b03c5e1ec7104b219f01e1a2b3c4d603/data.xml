@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2024-02-21</acquisition-date>
+        <acquisition-id>1003</acquisition-id>
+        <acquisition-location>Chicago Heritage Collectibles</acquisition-location>
+        <acquisition-price-base>3100.00</acquisition-price-base>
+        <acquisition-price-additional>240.00</acquisition-price-additional>
+        <acquisition-price-total>3340.00</acquisition-price-total>
+        <acquisition-comment>Silver Age first appearance of Doctor Doom in archival Mylar holder.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>Fantastic Four #5 (July 1962)</object-description>
+        <object-type>comic-book</object-type>
+        <object-subtype>Silver Age Superhero</object-subtype>
+        <object-brand>Marvel Comics</object-brand>
+        <object-model>Issue #5</object-model>
+        <object-serial-number>CGC-60-991042</object-serial-number>
+        <object-manufacturing-year>1962</object-manufacturing-year>
+        <object-manufacturing-decade>1960</object-manufacturing-decade>
+        <object-base-weight-lbs>0.14</object-base-weight-lbs>
+        <object-total-weight-lbs>0.85</object-total-weight-lbs>
+        <object-color>Multicolor</object-color>
+        <object-link></object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>good</appraisal-condition>
+        <appraisal-score>4</appraisal-score>
+        <appraisal-current-value>4100.00</appraisal-current-value>
+        <appraisal-comment>Off-white to white pages, bright cover inks.</appraisal-comment>
+    </appraisal>
+</form>

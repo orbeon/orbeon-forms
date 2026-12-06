@@ -17,9 +17,10 @@
     <xh:head>
         <xh:style>
             .orbeon .xbl-fr-explanation {
-            	background-color: var(--orbeon-control-read-only-background-color);
-            	padding: 1em;
-            	border-radius: .5em;
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
             }
         </xh:style>
         <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
@@ -75,7 +76,7 @@
                     <application-name>orbeon-features</application-name>
                     <form-name>dependent-dropdowns</form-name>
                     <title xml:lang="en">Orbeon Demo: Dependent Dropdowns</title>
-                    <description xml:lang="en"/>
+                    <description xml:lang="en">Demonstrates dynamic dropdowns populated from HTTP services, including cascading State, City, and ZIP Code lookups.</description>
 
                     <library-versions>
                         <_>1</_>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2024-06-10</acquisition-date>
+        <acquisition-id>1004</acquisition-id>
+        <acquisition-location>Stuttgart Classic Diecast Fair</acquisition-location>
+        <acquisition-price-base>195.00</acquisition-price-base>
+        <acquisition-price-additional>22.00</acquisition-price-additional>
+        <acquisition-price-total>217.00</acquisition-price-total>
+        <acquisition-comment>Original Redline Sweet Sixteen release in Spectraflame Aqua with collector button.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1968 Custom Camaro Redline (US Casting)</object-description>
+        <object-type>model-car</object-type>
+        <object-subtype>1:64 Diecast</object-subtype>
+        <object-brand>Mattel Hot Wheels</object-brand>
+        <object-model>6208</object-model>
+        <object-serial-number>RL-68-AQ12</object-serial-number>
+        <object-manufacturing-year>1968</object-manufacturing-year>
+        <object-manufacturing-decade>1960</object-manufacturing-decade>
+        <object-base-weight-lbs>0.11</object-base-weight-lbs>
+        <object-total-weight-lbs>0.25</object-total-weight-lbs>
+        <object-color>Spectraflame Aqua</object-color>
+        <object-link></object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>excellent</appraisal-condition>
+        <appraisal-score>5</appraisal-score>
+        <appraisal-current-value>340.00</appraisal-current-value>
+        <appraisal-comment>Minimal wheel wear, hood opens smoothly.</appraisal-comment>
+    </appraisal>
+</form>

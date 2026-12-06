@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2026-03-14</acquisition-date>
+        <acquisition-id>1008</acquisition-id>
+        <acquisition-location>Washington Postal History Sale</acquisition-location>
+        <acquisition-price-base>540.00</acquisition-price-base>
+        <acquisition-price-additional>45.00</acquisition-price-additional>
+        <acquisition-price-total>585.00</acquisition-price-total>
+        <acquisition-comment>Complete set of three Zeppelin airmail stamps on clean hinges.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1930 Graf Zeppelin Issue ($0.65, $1.30, $2.60)</object-description>
+        <object-type>stamp</object-type>
+        <object-subtype>Airmail Commemorative</object-subtype>
+        <object-brand>U.S. Bureau of Engraving</object-brand>
+        <object-model>C13-C15</object-model>
+        <object-serial-number>SC-C13-15</object-serial-number>
+        <object-manufacturing-year>1930</object-manufacturing-year>
+        <object-manufacturing-decade>1930</object-manufacturing-decade>
+        <object-base-weight-lbs>0.003</object-base-weight-lbs>
+        <object-total-weight-lbs>0.06</object-total-weight-lbs>
+        <object-color>Green / Brown / Blue</object-color>
+        <object-link></object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>excellent</appraisal-condition>
+        <appraisal-score>5</appraisal-score>
+        <appraisal-current-value>1480.00</appraisal-current-value>
+        <appraisal-comment>Fresh colors and well-centered perforations.</appraisal-comment>
+    </appraisal>
+</form>

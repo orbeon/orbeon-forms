@@ -449,6 +449,7 @@
                         </templates>
                         <parameters/>
                     </email>
+                    <allow-template-use>true</allow-template-use>
                 </metadata>
             </xf:instance>
 

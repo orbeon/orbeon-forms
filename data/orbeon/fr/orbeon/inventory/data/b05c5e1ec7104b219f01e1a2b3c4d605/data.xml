@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2025-01-19</acquisition-date>
+        <acquisition-id>1005</acquisition-id>
+        <acquisition-location>New York Sports Memorabilia Expo</acquisition-location>
+        <acquisition-price-base>1450.00</acquisition-price-base>
+        <acquisition-price-additional>110.00</acquisition-price-additional>
+        <acquisition-price-total>1560.00</acquisition-price-total>
+        <acquisition-comment>PSA 6 EX-MT centered example with clean corners.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1958 Topps #150 Roberto Clemente</object-description>
+        <object-type>card</object-type>
+        <object-subtype>Baseball Card</object-subtype>
+        <object-brand>Topps Chewing Gum</object-brand>
+        <object-model>#150</object-model>
+        <object-serial-number>PSA-71029384</object-serial-number>
+        <object-manufacturing-year>1958</object-manufacturing-year>
+        <object-manufacturing-decade>1950</object-manufacturing-decade>
+        <object-base-weight-lbs>0.005</object-base-weight-lbs>
+        <object-total-weight-lbs>0.12</object-total-weight-lbs>
+        <object-color>Yellow / Red</object-color>
+        <object-link></object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>very-good</appraisal-condition>
+        <appraisal-score>4</appraisal-score>
+        <appraisal-current-value>1850.00</appraisal-current-value>
+        <appraisal-comment>Strong registration and vibrant yellow background.</appraisal-comment>
+    </appraisal>
+</form>

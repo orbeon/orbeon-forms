@@ -18,9 +18,10 @@
         <xh:title>Orbeon Demo: Examples of Formulas</xh:title>
         <xh:style>
             .orbeon .xbl-fr-explanation {
-            	background-color: var(--orbeon-control-read-only-background-color);
-            	padding: 1em;
-            	border-radius: .5em;
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
             }
         </xh:style>
         <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true"

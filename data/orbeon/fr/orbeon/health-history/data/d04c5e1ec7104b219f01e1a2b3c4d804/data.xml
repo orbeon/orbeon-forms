@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <contact-information>
+        <contact-information-first-name>Arthur</contact-information-first-name>
+        <contact-information-middle-initial>J</contact-information-middle-initial>
+        <contact-information-last-name>Pendleton</contact-information-last-name>
+        <date-of-birth>1952-01-30</date-of-birth>
+        <contact-information-phone>6175550171</contact-information-phone>
+        <contact-information-email>a.pendleton@example.org</contact-information-email>
+        <reason-for-your-visit>Endocrinology semi-annual checkup</reason-for-your-visit>
+    </contact-information>
+    <personal-medical-history>
+        <constitutional>false</constitutional><constitutional-comment/>
+        <psychiatric>false</psychiatric><psychiatric-comment/>
+        <blood-lymphatic>false</blood-lymphatic><blood-lymphatic-comment/>
+        <skin>false</skin><skin-comment/>
+        <cancer>false</cancer><cancer-comment/>
+        <allergic-immunologic>false</allergic-immunologic><allergic-immunologic-comment></allergic-immunologic-comment>
+        <hormones-endocrine>false</hormones-endocrine><hormones-endocrine-comment/>
+        <major-illnesses-hospitalizations>false</major-illnesses-hospitalizations><major-illnesses-hospitalizations-comment/>
+        <surgeries>false</surgeries><surgeries-comment/>
+        <neurological>false</neurological><neurological-comment/>
+        <ear-nose-throat>false</ear-nose-throat><ear-nose-throat-comment/>
+        <heart-cardiovascular>false</heart-cardiovascular><heart-cardiovascular-comment/>
+        <lungs-respiratory>false</lungs-respiratory><lungs-respiratory-comment/>
+        <digestion-gastrointestinal>false</digestion-gastrointestinal><digestion-gastrointestinal-comment/>
+        <muscles-and-bones-musculoskeletal>false</muscles-and-bones-musculoskeletal><muscles-and-bones-musculoskeletal-comment/>
+        <urological>false</urological><urological-comment/>
+        <gynecological>false</gynecological><gynecological-comment/>
+        <breast>false</breast><breast-comment/>
+        <year-of-diagnosis/><result-time-of-last-blood-sugar/><last-hemoglobin-a1c/><treatments/>
+    </personal-medical-history>
+    <family-history>
+        <systemic-disease>diabetes arthritis</systemic-disease>
+        <other-systemic-diseases/>
+    </family-history>
+    <section-1>
+        <marital-status>Widowed</marital-status>
+        <living-arrangements/>
+        <venereal-disease_sexually-transmitted-infection>false</venereal-disease_sexually-transmitted-infection>
+        <pregnant>false</pregnant>
+        <occupations/>
+        <occupational-exposure>false</occupational-exposure>
+        <recent-travel>false</recent-travel>
+        <tobacco-use>former-use</tobacco-use>
+        <alcohol-use>never</alcohol-use>
+        <recreational-drug-use>never</recreational-drug-use>
+    </section-1>
+    <medications>
+        <control-4/>
+        <grid-8>
+            <medication-name>Metformin ER</medication-name>
+            <medication-dose>500 mg</medication-dose>
+            <medication-frequency>Twice daily with meals</medication-frequency>
+            <medication-other-information>Last HbA1c 6.4%</medication-other-information>
+        </grid-8>
+    </medications>
+    <allergies>
+        <control-9/>
+        <grid-10>
+            <allergy-name>Sulfa antibiotics</allergy-name>
+            <allergy-severity>Mild</allergy-severity>
+            <allergy-reaction>Skin rash</allergy-reaction>
+            <allergy-treatment-information>Documented 2004</allergy-treatment-information>
+        </grid-10>
+    </allergies>
+    <pharmacy>
+        <pharmacy-name>Beacon Hill Apothecary</pharmacy-name>
+        <pharmacy-phone>6175550119</pharmacy-phone>
+        <pharmacy-us-address-street-1/>
+        <pharmacy-us-address-city>Boston</pharmacy-us-address-city>
+        <pharmacy-us-address-street-2/>
+        <pharmacy-us-address-state>MA</pharmacy-us-address-state>
+        <pharmacy-us-address-zip>02108</pharmacy-us-address-zip>
+    </pharmacy>
+    <signature-and-date>
+        <signature>Arthur Pendleton</signature>
+        <signature-date>2026-11-18</signature-date>
+        <signature-printed-name>Arthur Pendleton</signature-printed-name>
+    </signature-and-date>
+</form>

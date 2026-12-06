@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <accquisition-details>
+        <acquisition-date>2023-04-15</acquisition-date>
+        <acquisition-id>1001</acquisition-id>
+        <acquisition-location>San Francisco Numismatic Auction</acquisition-location>
+        <acquisition-price-base>1850.00</acquisition-price-base>
+        <acquisition-price-additional>185.00</acquisition-price-additional>
+        <acquisition-price-total>2035.00</acquisition-price-total>
+        <acquisition-comment>PCGS-graded MS64 Red-Brown key-date Lincoln cent.</acquisition-comment>
+    </accquisition-details>
+    <object-details>
+        <object-description>1909-S VDB Lincoln Wheat Cent</object-description>
+        <object-type>coin</object-type>
+        <object-subtype>Small Cent</object-subtype>
+        <object-brand>U.S. Mint San Francisco</object-brand>
+        <object-model>VDB Cent</object-model>
+        <object-serial-number>PCGS-44819203</object-serial-number>
+        <object-manufacturing-year>1909</object-manufacturing-year>
+        <object-manufacturing-decade>1900</object-manufacturing-decade>
+        <object-base-weight-lbs>0.007</object-base-weight-lbs>
+        <object-total-weight-lbs>0.09</object-total-weight-lbs>
+        <object-color>Copper-Bronze</object-color>
+        <object-link>https://www.usmint.gov</object-link>
+        <object-image filename="" mediatype="" size=""/>
+        <object-attachments/>
+        <object-comment/>
+    </object-details>
+    <appraisal>
+        <appraisal-condition>excellent</appraisal-condition>
+        <appraisal-score>5</appraisal-score>
+        <appraisal-current-value>2450.00</appraisal-current-value>
+        <appraisal-comment>Sharp strike on obverse and original mint luster.</appraisal-comment>
+    </appraisal>
+</form>

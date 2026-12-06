@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <contact>
+        <first-name>Marcus</first-name>
+        <last-name>Vance</last-name>
+        <email>m.vance@example.com</email>
+        <phone>2065550198</phone>
+        <order-number>ORD-19844</order-number>
+        <topic>repairs</topic>
+        <comments>Replacement hinge kit fit my 2022 stand mixer on the first try; the QR link to the torque guide helped a lot.</comments>
+    </contact>
+</form>

@@ -87,7 +87,7 @@
                     <form-name>bookshelf</form-name>
                     <title xml:lang="en">Orbeon Demo: Bookshelf</title>
                     <description xml:lang="en">Track your personal library with book details, reading progress, star ratings, reviews, and reading notes.</description>
-                    <title xml:lang="fr">Orbeon Demo : Bibliothèque</title>
+                    <title xml:lang="fr">Orbeon Demo: Bibliothèque</title>
                     <description xml:lang="fr">Gérez votre bibliothèque personnelle avec les détails de chaque livre, votre progression de lecture, vos notes et vos critiques.</description>
                     <library-versions>
                         <orbeon>2</orbeon><_>1</_>

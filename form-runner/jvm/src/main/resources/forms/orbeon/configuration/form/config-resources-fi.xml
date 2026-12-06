@@ -2773,10 +2773,10 @@
         <label>Osioiden automaattisen kutistamisen kynnysarvo</label>
         <hint>Kontrollien määrän kynnysarvo, jonka täyttyessä tai ylittyessä osiot avataan kutistettuina Form Builder -työkalussa &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Esikatselulaitteiden esiasetukset (JSON)</label>
-        <hint>Responsiivisten laite-esiasetusten JSON-taulukko Form Builder -työkalun esikatseluikkunassa &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Responsiivisten laite-esiasetusten JSON-taulukko Form Builder -työkalun esikatseluikkunassa ja teemaeditorin esikatselussa &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Ota tekoälyavustajan välityspalvelin käyttöön</label>
         <hint>Ota sisäänrakennettu tekoälyavustajan välityspalvelin käyttöön Form Builder -työkalussa &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

@@ -2773,10 +2773,10 @@
         <label>Próg automatycznego zwijania sekcji</label>
         <hint>Próg liczby kontrolek, od którego sekcje w edytorze Form Builder są domyślnie zwinięte &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Predefiniowane urządzenia podglądu (JSON)</label>
-        <hint>Tablica JSON predefiniowanych responsywnych urządzeń w oknie testowania edytora Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Tablica JSON predefiniowanych responsywnych urządzeń w oknie testowania edytora Form Builder i w podglądzie edytora motywu &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Włącz serwer proxy asystenta AI</label>
         <hint>Włącz wbudowany serwer proxy asystenta AI w edytorze Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

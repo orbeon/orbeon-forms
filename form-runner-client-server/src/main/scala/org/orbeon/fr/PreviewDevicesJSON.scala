@@ -11,7 +11,7 @@
  *
  * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
  */
-package org.orbeon.builder
+package org.orbeon.fr
 
 import enumeratum.EnumEntry.Lowercase
 import enumeratum.{Enum, EnumEntry}
@@ -109,6 +109,18 @@ object PreviewDevicesJSON {
       }
 
     if (parsed.nonEmpty) parsed else DefaultDevices
+  }
+
+  // The usual device of a category, if the list has it, else its first device
+  def defaultDevice(devices: List[PreviewDevice], category: PreviewDeviceCategory): Option[PreviewDevice] = {
+    val ofCategory = devices.filter(_.category == category)
+    val usualId =
+      category match {
+        case PreviewDeviceCategory.Mobile  => "iphone-18-pro"
+        case PreviewDeviceCategory.Tablet  => "ipad-air"
+        case PreviewDeviceCategory.Desktop => "desktop"
+      }
+    ofCategory.find(_.id == usualId).orElse(ofCategory.headOption)
   }
 
   def clampDimensions(width: Int, height: Int): (Int, Int) = (

@@ -2773,10 +2773,10 @@
         <label>Gräns för automatisk hopfällning av sektioner</label>
         <hint>Antal kontroller vid eller över vilket sektioner startar hopfällda i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Enhetsförval för förhandsgranskning (JSON)</label>
-        <hint>JSON-fält med responsiva enhetsförval som visas i dialogrutan Testa i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>JSON-fält med responsiva enhetsförval som visas i dialogrutan Testa i Form Builder och i temaredigerarens förhandsvisning &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Aktivera AI-assistentproxy</label>
         <hint>Aktivera den inbyggda AI-assistentproxyn i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

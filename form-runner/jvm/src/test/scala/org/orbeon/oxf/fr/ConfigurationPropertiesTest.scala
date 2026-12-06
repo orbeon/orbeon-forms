@@ -2024,7 +2024,7 @@ class ConfigurationPropertiesTest
       assert(! FormRunnerConfiguration.isValidSampleIntervalQuantity("0", "s"))
 
       assert(FormRunnerConfiguration.isValidPreviewDevicesJson(""))
-      assert(FormRunnerConfiguration.isValidPreviewDevicesJson(FormRunnerConfiguration.DefaultFbTestDevicesJson))
+      assert(FormRunnerConfiguration.isValidPreviewDevicesJson(FormRunnerConfiguration.DefaultPreviewDevicesJson))
       assert(! FormRunnerConfiguration.isValidPreviewDevicesJson("[]"))
       assert(! FormRunnerConfiguration.isValidPreviewDevicesJson("""[{"id": "p1", "name": "Phone", "width": 400, "height": 800, "category": "watch"}]"""))
       assert(! FormRunnerConfiguration.isValidPreviewDevicesJson("""[{"id": "p1", "name": "Phone", "width": 0, "height": 800, "category": "mobile"}]"""))
@@ -2056,7 +2056,7 @@ class ConfigurationPropertiesTest
           |    <property as="xs:boolean" name="oxf.fb.menu.permissions.list"                               value="false"/>
           |    <property as="xs:string"  name="oxf.fb.new-form.wizard-steps"                               value="  templates   general-settings "/>
           |    <property as="xs:integer" name="oxf.fb.section.close"                                       value="50"/>
-          |    <property as="xs:string"  name="oxf.fb.test.devices"                                        value="[{&quot;id&quot;:&quot;m1&quot;,&quot;name&quot;:&quot;Mobile&quot;,&quot;width&quot;:390,&quot;height&quot;:844,&quot;category&quot;:&quot;mobile&quot;}]"/>
+          |    <property as="xs:string"  name="oxf.fr.preview.devices"                                        value="[{&quot;id&quot;:&quot;m1&quot;,&quot;name&quot;:&quot;Mobile&quot;,&quot;width&quot;:390,&quot;height&quot;:844,&quot;category&quot;:&quot;mobile&quot;}]"/>
           |    <property as="xs:boolean" name="oxf.fb.ai.proxy.enable"                                     value="true"/>
           |    <property as="xs:string"  name="oxf.fb.ai.proxy.model"                                      value="gemini-3.8-pro"/>
           |    <property as="xs:integer" name="oxf.fb.ai.proxy.rate-limit.per-client-per-hour"             value="30"/>

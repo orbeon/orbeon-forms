@@ -2773,10 +2773,10 @@
         <label>Llindar de plegament automàtic de seccions</label>
         <hint>Llindar de nombre de controls a partir del qual les seccions s'inicien plegades a Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Preconfiguracions de dispositius de previsualització (JSON)</label>
-        <hint>Matriu JSON de preconfiguracions de dispositius adaptables mostrades al diàleg de previsualització de Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Matriu JSON de preconfiguracions de dispositius adaptables mostrades al diàleg de previsualització de Form Builder i a la previsualització de l'editor de temes &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Activar el servidor intermediari de l'assistent d'IA</label>
         <hint>Activar el servidor intermediari integrat de l'assistent d'IA a Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

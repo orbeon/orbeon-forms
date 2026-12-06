@@ -2773,10 +2773,10 @@
         <label>Schwellenwert zum automatischen Einklappen von Abschnitten</label>
         <hint>Anzahl an Steuerelementen, ab der Abschnitte in Form Builder eingeklappt starten &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Voreinstellungen für Vorschaugeräte (JSON)</label>
-        <hint>JSON-Array responsiver Gerätevoreinstellungen im Vorschaudialog von Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>JSON-Array responsiver Gerätevoreinstellungen im Vorschaudialog von Form Builder und in der Vorschau des Design-Editors &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>KI-Assistenten-Proxy aktivieren</label>
         <hint>Den integrierten Proxy für den KI-Assistenten in Form Builder aktivieren &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

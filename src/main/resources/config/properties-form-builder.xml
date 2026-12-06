@@ -167,23 +167,6 @@
     <property as="xs:integer" name="oxf.fb.section.close"                                       value="100"/>
     <property as="xs:string"  name="oxf.fb.tinymce.config"                                      value=""/>
 
-    <!-- Preview devices for Form Builder Test dialog (#2362) -->
-    <property as="xs:string"  name="oxf.fb.test.devices">
-        [
-            {"id": "iphone-18-pro",       "name": "iPhone 18 Pro",          "width": 402,  "height": 874,  "category": "mobile"},
-            {"id": "iphone-18-pro-max",   "name": "iPhone 18 Pro Max",      "width": 440,  "height": 956,  "category": "mobile"},
-            {"id": "iphone-duo-folded",   "name": "iPhone Duo (Folded)",    "width": 382,  "height": 618,  "category": "mobile"},
-            {"id": "pixel-11",            "name": "Pixel 11",               "width": 412,  "height": 924,  "category": "mobile"},
-            {"id": "galaxy-s26",          "name": "Galaxy S26",             "width": 360,  "height": 780,  "category": "mobile"},
-            {"id": "iphone-duo-unfolded", "name": "iPhone Duo (Unfolded)",  "width": 669,  "height": 902,  "category": "tablet"},
-            {"id": "ipad-mini",           "name": "iPad Mini",              "width": 744,  "height": 1133, "category": "tablet"},
-            {"id": "ipad-air",            "name": "iPad Air",               "width": 820,  "height": 1180, "category": "tablet"},
-            {"id": "ipad-pro-13",         "name": "iPad Pro 13\"",          "width": 1024, "height": 1366, "category": "tablet"},
-            {"id": "laptop",              "name": "Laptop",                 "width": 1280, "height": 800,  "category": "desktop"},
-            {"id": "desktop",             "name": "Desktop",                "width": 1440, "height": 900,  "category": "desktop"}
-        ]
-    </property>
-
     <!-- Form Builder detail page buttons -->
     <property as="xs:string"  name="oxf.fr.detail.loading-indicator.save.orbeon.builder"        value="inline"/>
     <property as="xs:string"  name="oxf.fr.detail.loading-indicator.publish.orbeon.builder"     value="modal"/>

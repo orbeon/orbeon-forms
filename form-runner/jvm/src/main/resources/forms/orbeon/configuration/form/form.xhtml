@@ -6384,36 +6384,36 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="6" w="12" class="fr-config-has-override">
-                                                <fr:checkbox-input id="fb-test-devices-override-control" ref="fb-test-devices/@override" class="fr-config-override-checkbox">
+                                                <fr:checkbox-input id="preview-devices-override-control" ref="preview-devices/@override" class="fr-config-override-checkbox">
                                                     <xf:label ref="$form-resources/override/label"/>
                                                     <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xh:span class="xforms-label fr-config-json-label">
-                                                    <xf:output ref="$form-resources/fb-test-devices/label"/>
+                                                    <xf:output ref="$form-resources/preview-devices/label"/>
                                                 </xh:span>
                                                 <xh:div class="fr-config-json-overlay">
-                                                    <fr:code-mirror id="fb-test-devices-value-control" ref="fb-test-devices/@value" mediatype="application/json" class="fr-config-value-control fr-config-code-mirror">
-                                                        <xf:label ref="$form-resources/fb-test-devices/label"/>
-                                                        <xf:hint mediatype="text/html" ref="$form-resources/fb-test-devices/hint"/>
+                                                    <fr:code-mirror id="preview-devices-value-control" ref="preview-devices/@value" mediatype="application/json" class="fr-config-value-control fr-config-code-mirror">
+                                                        <xf:label ref="$form-resources/preview-devices/label"/>
+                                                        <xf:hint mediatype="text/html" ref="$form-resources/preview-devices/hint"/>
                                                         <xf:alert ref="$form-resources/alerts/preview-devices-json"/>
                                                     </fr:code-mirror>
                                                     <xh:div class="fr-config-json-buttons">
-                                                        <xf:group ref=".[string(fb-test-devices/@override) = 'true']">
-                                                            <xf:trigger appearance="minimal" id="fb-test-devices-format-btn">
+                                                        <xf:group ref=".[string(preview-devices/@override) = 'true']">
+                                                            <xf:trigger appearance="minimal" id="preview-devices-format-btn">
                                                                 <xf:label><xh:i class="fa fa-fw fa-align-left" aria-hidden="true"/></xf:label>
                                                                 <xf:hint ref="$form-resources/json-actions/format"/>
                                                                 <xf:action event="DOMActivate">
-                                                                    <xf:setvalue ref="fb-test-devices/@value" value="frf:formatJson(string(.))"/>
+                                                                    <xf:setvalue ref="preview-devices/@value" value="frf:formatJson(string(.))"/>
                                                                 </xf:action>
                                                             </xf:trigger>
                                                         </xf:group>
-                                                        <xf:trigger appearance="minimal" id="fb-test-devices-copy-btn">
+                                                        <xf:trigger appearance="minimal" id="preview-devices-copy-btn">
                                                             <xf:label><xh:i class="fa fa-fw fa-copy" aria-hidden="true"/></xf:label>
                                                             <xf:hint ref="$form-resources/json-actions/copy"/>
                                                             <xf:action event="DOMActivate" type="javascript">
-                                                                <xf:param name="text" value="string(fb-test-devices/@value)"/>
+                                                                <xf:param name="text" value="string(preview-devices/@value)"/>
                                                                 <xf:body>
                                                                     const btn = (this instanceof Element &amp;&amp; this.querySelector('button')) || this;
                                                                     if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {

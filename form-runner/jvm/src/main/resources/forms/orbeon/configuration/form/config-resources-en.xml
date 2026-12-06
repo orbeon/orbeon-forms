@@ -2773,10 +2773,10 @@
         <label>Auto-Collapse Sections Threshold</label>
         <hint>Control count threshold at or above which sections start collapsed in Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Preview Device Presets (JSON)</label>
-        <hint>JSON array of responsive device presets shown in Form Builder's Test dialog &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>JSON array of responsive device presets shown in Form Builder's Test dialog and in the preview of the theme editor &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Enable AI Assistant Proxy</label>
         <hint>Enable the built-in AI assistant proxy in Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

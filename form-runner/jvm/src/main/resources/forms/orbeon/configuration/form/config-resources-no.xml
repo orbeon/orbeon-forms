@@ -2773,10 +2773,10 @@
         <label>Terskel for automatisk sammenslåing av seksjoner</label>
         <hint>Antall kontroller der seksjoner starter sammenslått i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Enhetsforhåndsvalg for forhåndsvisning (JSON)</label>
-        <hint>JSON-matrise med responsive enhetsforhåndsvalg vist i dialogboksen Test i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>JSON-matrise med responsive enhetsforhåndsvalg vist i dialogboksen Test i Form Builder og i forhåndsvisningen i temaredigering &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Aktiver AI-assistentproxy</label>
         <hint>Aktiver den innebygde AI-assistentproxyen i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

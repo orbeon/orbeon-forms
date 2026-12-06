@@ -398,7 +398,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   private val MultiTokenSelectionKeys: Set[String] =
     Set("home-table-link-to", "fb-new-form-wizard-steps")
 
-  val DefaultFbTestDevicesJson: String =
+  val DefaultPreviewDevicesJson: String =
     """[
       |  {"id": "iphone-18-pro", "name": "iPhone 18 Pro", "width": 402, "height": 874, "category": "mobile"},
       |  {"id": "iphone-18-pro-max", "name": "iPhone 18 Pro Max", "width": 440, "height": 956, "category": "mobile"},
@@ -2167,12 +2167,12 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       validationOpt = Some("non-negative-integer")
     ),
     CuratedPropertyDef(
-      key           = "fb-test-devices",
+      key           = "preview-devices",
       category      = "form-builder",
-      baseName      = "oxf.fb.test.devices",
+      baseName      = "oxf.fr.preview.devices",
       xsType        = "xs:string",
       hasAppForm    = false,
-      defaultValue  = DefaultFbTestDevicesJson,
+      defaultValue  = DefaultPreviewDevicesJson,
       validationOpt = Some("preview-devices-json")
     ),
     CuratedPropertyDef(

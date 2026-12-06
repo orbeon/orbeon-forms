@@ -2773,10 +2773,10 @@
         <label>自动折叠章节阈值</label>
         <hint>在 Form Builder 中章节初始折叠的控件数量阈值（达到或超过此数量时折叠） &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>预览设备预设 (JSON)</label>
-        <hint>在 Form Builder 的测试对话框中显示的响应式设备预设 JSON 数组 &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>在 Form Builder 的测试对话框和主题编辑器的预览中显示的响应式设备预设 JSON 数组 &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>启用 AI 助手代理</label>
         <hint>在 Form Builder 中启用内置 AI 助手代理 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

@@ -2773,10 +2773,10 @@
         <label>عتبة الطي التلقائي للأقسام</label>
         <hint>حد عدد عناصر التحكم الذي تبدأ عنده الأقسام مطوية في Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>الإعدادات المسبقة لأجهزة المعاينة (JSON)</label>
-        <hint>مصفوفة JSON للإعدادات المسبقة للأجهزة المتجاوبة المعروضة في مربع حوار «اختبار» داخل Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>مصفوفة JSON للإعدادات المسبقة للأجهزة المتجاوبة المعروضة في مربع حوار «اختبار» داخل Form Builder وفي معاينة محرر السمة &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>تفعيل وكيل المساعد الذكي (AI)</label>
         <hint>تفعيل وكيل المساعد الذكي المدمج في Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

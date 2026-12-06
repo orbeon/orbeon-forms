@@ -2773,10 +2773,10 @@
         <label>Soglia compressione automatica sezioni</label>
         <hint>Numero minimo di controlli a partire dal quale le sezioni si aprono compresse in Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Preimpostazioni dispositivi di anteprima (JSON)</label>
-        <hint>Array JSON di preimpostazioni di dispositivi responsivi mostrati nella finestra Anteprima di Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Array JSON di preimpostazioni di dispositivi responsivi mostrati nella finestra Anteprima di Form Builder e nell'anteprima dell'editor dei temi &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Abilita proxy Assistente IA</label>
         <hint>Abilita il proxy integrato per l'assistente IA in Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

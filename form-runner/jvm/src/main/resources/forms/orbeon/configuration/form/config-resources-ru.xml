@@ -2773,10 +2773,10 @@
         <label>Порог автосворачивания разделов</label>
         <hint>Пороговое число элементов управления, при достижении которого разделы в Form Builder открываются свёрнутыми &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Наборы устройств предпросмотра (JSON)</label>
-        <hint>Массив JSON предустановок экранов устройств в диалоге тестирования Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Массив JSON предустановок экранов устройств в диалоге тестирования Form Builder и в предпросмотре редактора темы &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Включить прокси ИИ-ассистента</label>
         <hint>Включить встроенный прокси ИИ-ассистента в Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

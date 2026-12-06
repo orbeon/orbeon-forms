@@ -2773,10 +2773,10 @@
         <label>Szekciók automatikus összecsukási küszöbe</label>
         <hint>Vezérlőszám-küszöb, amelytől kezdve a szekciók összecsukva nyílnak meg a Form Builder felületén &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Előnézeti eszköz-előbeállítások (JSON)</label>
-        <hint>A Form Builder tesztelési párbeszédpaneljén megjelenő reszponzív eszköz-előbeállítások JSON-tömbje &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>A Form Builder tesztelési párbeszédpaneljén és a témaszerkesztő előnézetében megjelenő reszponzív eszköz-előbeállítások JSON-tömbje &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>MI-asszisztens proxy engedélyezése</label>
         <hint>A beépített MI-asszisztens proxy engedélyezése a Form Builder felületén &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

@@ -2773,10 +2773,10 @@
         <label>自動摺疊章節閾值</label>
         <hint>在 Form Builder 中章節初始摺疊的控制項數量閾值（達到或超過此數量時摺疊） &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>預覽裝置預設集 (JSON)</label>
-        <hint>在 Form Builder 的測試對話方塊中顯示的響應式裝置預設集 JSON 陣列 &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>在 Form Builder 的測試對話方塊和主題編輯器的預覽中顯示的響應式裝置預設集 JSON 陣列 &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>啟用 AI 助理代理</label>
         <hint>在 Form Builder 中啟用內建 AI 助理代理 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

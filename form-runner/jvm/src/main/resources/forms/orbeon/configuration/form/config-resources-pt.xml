@@ -2773,10 +2773,10 @@
         <label>Limiar de recolha automática de secções</label>
         <hint>Limiar do número de controlos a partir do qual as secções iniciam recolhidas no Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Predefinições de dispositivos de pré-visualização (JSON)</label>
-        <hint>Matriz JSON de predefinições de dispositivos responsivos apresentadas na caixa de diálogo Testar do Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Matriz JSON de predefinições de dispositivos responsivos apresentadas na caixa de diálogo Testar do Form Builder e na pré-visualização do editor de temas &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Ativar proxy do assistente de IA</label>
         <hint>Ativar o proxy integrado do assistente de IA no Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

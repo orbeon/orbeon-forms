@@ -16,6 +16,7 @@ package org.orbeon.builder
 import io.circe.parser.decode
 import io.circe.syntax.*
 import io.circe.{Decoder, Encoder, Json}
+import org.orbeon.fr.{PreviewDevice, PreviewDeviceCategory, PreviewDevicesJSON}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.web.DomSupport.*
 import org.scalajs.dom
@@ -191,8 +192,8 @@ object TestPreview {
       resolvedOpt.foreach { els =>
         elemsOpt = Some(els)
 
-        // Parse configured devices from `oxf.fb.test.devices`
-        devices = PreviewDevicesJSON.parseDevices(els.toolbar.getAttribute("data-fb-test-devices").trimAllToEmpty)
+        // Parse configured devices from `oxf.fr.preview.devices`
+        devices = PreviewDevicesJSON.parseDevices(els.toolbar.getAttribute("data-preview-devices").trimAllToEmpty)
         populateDeviceSelect(els)
 
         // Restore saved session state
@@ -251,15 +252,6 @@ object TestPreview {
       }
     }
 
-    def defaultDeviceForCategory(cat: PreviewDeviceCategory): Option[PreviewDevice] = {
-      val inCat = devices.filter(_.category == cat)
-      cat match {
-        case PreviewDeviceCategory.Mobile  => inCat.find(_.id == "iphone-18-pro").orElse(inCat.headOption)
-        case PreviewDeviceCategory.Tablet  => inCat.find(_.id == "ipad-air").orElse(inCat.headOption)
-        case PreviewDeviceCategory.Desktop => inCat.find(_.id == "desktop").orElse(inCat.headOption)
-      }
-    }
-
     def bindToolbarEvents(els: DialogElements): Unit = {
       // Viewport mode buttons
       els.modeButtons.foreach { btn =>
@@ -274,7 +266,7 @@ object TestPreview {
               // If already on a device in this category, keep it; otherwise pick the default device for this category
               val chosen =
                 state.deviceId.flatMap(id => devices.find(d => d.id == id && d.category == cat))
-                  .orElse(defaultDeviceForCategory(cat))
+                  .orElse(PreviewDevicesJSON.defaultDevice(devices, cat))
               chosen.foreach { dev =>
                 updateState(state.copy(
                   mode     = targetMode,

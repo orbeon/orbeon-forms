@@ -2773,10 +2773,10 @@
         <label>Seuil de repliement automatique des sections</label>
         <hint>Nombre de contrôles à partir duquel les sections s'ouvrent repliées dans Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Appareils d'aperçu prédéfinis (JSON)</label>
-        <hint>Tableau JSON des formats d'écran prédéfinis dans le dialogue Tester de Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Tableau JSON des formats d'écran prédéfinis dans le dialogue Tester de Form Builder et dans l'aperçu de l'éditeur de thème &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Activer le proxy de l'assistant IA</label>
         <hint>Activer le proxy intégré de l'assistant IA dans Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

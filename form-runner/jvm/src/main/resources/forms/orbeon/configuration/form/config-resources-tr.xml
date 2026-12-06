@@ -2773,10 +2773,10 @@
         <label>Bölümleri Otomatik Daraltma Eşiği</label>
         <hint>Form Builder'da bölümlerin başlangıçta daraltılmış açılacağı denetim sayısı eşiği &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Önizleme Cihazı Ön Ayarları (JSON)</label>
-        <hint>Form Builder Test iletişim kutusunda gösterilen duyarlı cihaz ön ayarlarının JSON dizisi &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Form Builder Test iletişim kutusunda ve tema düzenleyicisinin önizlemesinde gösterilen duyarlı cihaz ön ayarlarının JSON dizisi &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Yapay Zeka Asistanı Vekil Sunucusunu Etkinleştir</label>
         <hint>Form Builder'da yerleşik yapay zeka asistanı vekil sunucusunu etkinleştir &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

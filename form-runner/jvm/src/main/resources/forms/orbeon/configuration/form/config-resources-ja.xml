@@ -2773,10 +2773,10 @@
         <label>セクション自動折りたたみのしきい値</label>
         <hint>Form Builder でセクションを初期状態で折りたたむコントロール数のしきい値 &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>プレビューデバイスプリセット (JSON)</label>
-        <hint>Form Builder のテストダイアログに表示するレスポンシブデバイスプリセットのJSON配列 &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>Form Builder のテストダイアログとテーマエディターのプレビューに表示するレスポンシブデバイスプリセットのJSON配列 &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>AI アシスタントプロキシを有効化</label>
         <hint>Form Builder の組み込み AI アシスタントプロキシを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

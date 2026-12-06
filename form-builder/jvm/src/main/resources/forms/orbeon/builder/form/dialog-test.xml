@@ -39,7 +39,7 @@
             focusgroup="toolbar wrap"
             aria-label="{xxf:r('dialog-test.preview-toolbar')}"
             aria-controls="fb-test-iframe"
-            data-fb-test-devices="{xxf:property('oxf.fb.test.devices')}"
+            data-preview-devices="{xxf:property('oxf.fr.preview.devices')}"
             data-label-responsive="{xxf:r('dialog-test.responsive')}"
             data-label-custom="{xxf:r('dialog-test.custom')}"
             data-label-mobile="{xxf:r('dialog-test.mobile')}"

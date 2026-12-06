@@ -11,10 +11,10 @@
  *
  * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
  */
-package org.orbeon.builder
+package org.orbeon.fr
 
 import io.circe.syntax.*
-import org.orbeon.builder.PreviewDevicesJSON.previewDeviceEncoder
+import org.orbeon.fr.PreviewDevicesJSON.previewDeviceEncoder
 import org.scalatest.funspec.AnyFunSpec
 
 

@@ -2773,10 +2773,10 @@
         <label>Grænse for automatisk sammenklapning af sektioner</label>
         <hint>Antal kontrolelementer, ved eller over hvilket sektioner starter sammenklappede i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.section.close&lt;/code&gt;</hint>
     </fb-section-close>
-    <fb-test-devices>
+    <preview-devices>
         <label>Enhedsforudindstillinger til forhåndsvisning (JSON)</label>
-        <hint>JSON-liste over responsive enhedsforudindstillinger vist i dialogboksen Test i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.test.devices&lt;/code&gt;</hint>
-    </fb-test-devices>
+        <hint>JSON-liste over responsive enhedsforudindstillinger vist i dialogboksen Test i Form Builder og i temaeditorens forhåndsvisning &lt;code class="fr-config-prop-name"&gt;oxf.fr.preview.devices&lt;/code&gt;</hint>
+    </preview-devices>
     <fb-ai-proxy-enable>
         <label>Aktivér AI-assistentproxy</label>
         <hint>Aktivér den indbyggede AI-assistentproxy i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.enable&lt;/code&gt;</hint>

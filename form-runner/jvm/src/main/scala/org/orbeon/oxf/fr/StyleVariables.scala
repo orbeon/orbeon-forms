@@ -28,34 +28,68 @@ object StyleVariables {
   val DarkVariant    = "dark"
   val PrintVariant   = "print"
 
-  private val PropertyPrefixTokens      = PropertyPrefix.splitTo[List](".")
-  private val VariableNameRE            = "[a-z][a-z0-9]*(-[a-z0-9]+)*".r
-  private val StringRE                  = """'[^']*'|"[^"]*"""".r
-  private val ForbiddenAnywhereRE       = """[<\\\n\r]""".r
-  private val ForbiddenOutsideStringsRE = """['";{}\[\]]|/\*""".r
+  private val PropertyPrefixTokens = PropertyPrefix.splitTo[List](".")
+  private val VariableNameRE       = "[a-z][a-z0-9]*(-[a-z0-9]+)*".r
+  // `<` could close the style element. A tab is the only control character which CSS reads as a space on a line.
+  private val ForbiddenRE          = """[<\x00-\x08\x0A-\x1F\x7F]""".r
+  // In a string, a backslash only starts a hexadecimal escape, as in "\f05a", which can't escape a quote
+  private val InvalidEscapeRE      = """\\(?![0-9a-fA-F])""".r
 
   def isValidName(name: String): Boolean =
     VariableNameRE.matches(name)
 
-  // Written as is to a style element, so it must not close that element or its own declaration
+  // The value is written as is to a stylesheet, so it must not close its declaration, on its own or with what follows it.
+  // This reads the value as the CSS tokenizer does: a string ends at its quote, and `url(` without a quote starts a URL
+  // which ends at the next parenthesis, where a quote doesn't start a string.
   def isValidValue(value: String): Boolean = {
 
-    val withoutStrings = StringRE.replaceAllIn(value, " ") // A string can contain anything, including parentheses
+    def isSpace(c: Char) = c == ' ' || c == '\t'
+    def isQuote(c: Char) = c == '\'' || c == '"'
 
-    def hasBalancedParentheses: Boolean = {
-      val depths =
-        withoutStrings.scanLeft(0) {
-          case (depth, '(') => depth + 1
-          case (depth, ')') => depth - 1
-          case (depth, _)   => depth
+    def skipSpaces(from: Int): Int =
+      value.indexWhere(! isSpace(_), from) match {
+        case -1 => value.length
+        case i  => i
+      }
+
+    // End of the declaration, block, escape, priority or comment
+    def isForbiddenOutsideStrings(i: Int): Boolean =
+      ";{}[]\\!".contains(value.charAt(i)) || value.startsWith("/*", i)
+
+    @annotation.tailrec
+    def scan(i: Int, depth: Int, inUnquotedUrl: Boolean): Boolean =
+      if (i == value.length)
+        depth == 0
+      else if (isQuote(value.charAt(i))) {
+        val end = value.indexOf(value.charAt(i), i + 1)
+        if (inUnquotedUrl || end == -1 || InvalidEscapeRE.findFirstIn(value.substring(i + 1, end)).isDefined)
+          false
+        else
+          scan(end + 1, depth, inUnquotedUrl = false)
+      } else if (isForbiddenOutsideStrings(i))
+        false
+      else
+        value.charAt(i) match {
+          case '(' if inUnquotedUrl =>
+            false
+          case '(' =>
+            val isUrl = value.regionMatches(true, i - 3, "url", 0, 3)
+            val next  = skipSpaces(i + 1)
+            if (isUrl)
+              scan(next, depth + 1, inUnquotedUrl = next < value.length && ! isQuote(value.charAt(next)))
+            else
+              scan(i + 1, depth + 1, inUnquotedUrl = false)
+          case ')' =>
+            if (depth == 0) false else scan(i + 1, depth - 1, inUnquotedUrl = false)
+          case c if inUnquotedUrl && isSpace(c) =>
+            // Spaces only end an unquoted URL
+            val next = skipSpaces(i)
+            if (next < value.length && value.charAt(next) == ')') scan(next, depth, inUnquotedUrl) else false
+          case _ =>
+            scan(i + 1, depth, inUnquotedUrl)
         }
-      depths.forall(_ >= 0) && depths.last == 0
-    }
 
-    value.nonEmpty                                                &&
-    ForbiddenAnywhereRE.findFirstIn(value).isEmpty                && // Could close the style element, or escape a quote
-    ForbiddenOutsideStringsRE.findFirstIn(withoutStrings).isEmpty && // Unclosed string, end of the declaration, comment
-    hasBalancedParentheses
+    value.nonEmpty && ForbiddenRE.findFirstIn(value).isEmpty && scan(0, 0, inUnquotedUrl = false)
   }
 
   case class ThemeVariables(all: Set[String], hasLightLayer: Boolean)

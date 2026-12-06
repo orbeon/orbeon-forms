@@ -154,8 +154,18 @@ class StyleVariablesTest
       "invert(1) grayscale(100%) brightness(200%)",
       "'Café Sans', sans-serif",
       "'a; b } (c'",
+      "\"\\f05a\"",
+      "'\\f05a b'",
       "url(image.png)",
-      "red !important"
+      "'Yikes!', sans-serif",
+      "URL( image.png )",
+      "url('a b (1).png')",
+      "url( \"a'b.png\" )",
+      "url()",
+      "1px\tsolid",
+      // In a string, `url(` is text
+      "'url(a'",
+      "\"see url(a'b) and (c\""
     )
 
     val Invalid = List(
@@ -169,8 +179,33 @@ class StyleVariablesTest
       "\"Source Sans 3'",
       "red /* comment",
       "red \\3b",
+      // In a string, only a hexadecimal escape
+      "'\\'",
+      "\"a\\\" b\"",
+      "'\\\\'",
+      "'\\g'",
       "'</style>'",
-      "red\nblue"
+      "red\nblue",
+      "red !important",
+      "red!important",
+      // In a URL without quotes, a quote doesn't start a string, and a parenthesis, a space or a control character make
+      // the URL invalid
+      "url(a'b) url(c'd)",
+      "url(a\"b) url(c\"d)",
+      "uRl(a'b) url(c'd)",
+      "url(a b)",
+      "url(a(b))",
+      "url(a\tb)",
+      "url(a",
+      "url(a'b')",
+      "url(a'b); } * { color: red } .x { --y: (')",
+      "url(a;b)",
+      "url(a/*b)",
+      // Control characters: CSS doesn't read U+000B as a space, and ends a string at U+000C
+      "url(\u000B'a); } * { color: red } .x { --y: (')",
+      "\"\u000C; } * { color: red } .x { --y: \"",
+      "red\u0000",
+      "red\u007F"
     )
 
     for (value <- Valid)
@@ -182,6 +217,12 @@ class StyleVariablesTest
       it(s"must reject `$value`") {
         assert(! StyleVariables.isValidValue(value))
       }
+
+    // An administrator can already point the `css-uri` of a theme at any URL
+    it("must accept a remote URL") {
+      for (value <- List("url(https://example.org/logo.png)", "url(\"https://example.org/logo.png\")", "image-set(\"https://example.org/logo.png\" 1x)"))
+        assert(StyleVariables.isValidValue(value), value)
+    }
   }
 
   describe("Style variables from properties") {

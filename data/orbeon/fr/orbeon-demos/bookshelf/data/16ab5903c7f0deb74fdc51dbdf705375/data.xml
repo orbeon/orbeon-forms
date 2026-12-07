@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <details>
+        <title>Jacques le fataliste et son maître</title>
+        <author>Denis Diderot</author>
+        <image filename="jacques-le-fataliste.webp" mediatype="image/webp" size="9532">/fr/service/persistence/crud/orbeon-demos/bookshelf/data/16ab5903c7f0deb74fdc51dbdf705375/600fd471fdcd4b396a63466dbffc54b80825efc1.bin</image>
+        <genre>philosophy</genre>
+        <language>fr</language>
+        <publication-year>1796</publication-year>
+        <pages>320</pages>
+        <isbn>978-2-07-036459-6</isbn>
+        <link>https://en.wikipedia.org/wiki/Jacques_the_Fatalist</link>
+        <tags>enlightenment satire metafiction french</tags>
+    </details>
+    <reading>
+        <reading-status>finished</reading-status>
+        <format>paperback</format>
+        <favorite>false</favorite>
+        <rating>4</rating>
+        <date-finished>2024-09-11</date-finished>
+        <review>&lt;p&gt;Playful, self-aware, and centuries ahead of its time. Diderot constantly interrupts his own story to banter with the reader about narrative conventions, chance, and free will while Jacques and his master meander along unnamed roads.&lt;/p&gt;&lt;p&gt;A delightful reminder that experimental fiction did not begin in the twentieth century.&lt;/p&gt;</review>
+    </reading>
+    <notes>
+        <note>
+            <note-page>11</note-page>
+            <note-text>The narrator teasingly refuses to tell us where Jacques and his master came from or where they are going.</note-text>
+        </note>
+    </notes>
+</form>

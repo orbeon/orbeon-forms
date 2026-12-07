@@ -332,12 +332,12 @@
                 </xf:bind>
                 <xf:instance xxf:readonly="true" id="fr-form-metadata">
                     <metadata>
-                        <application-name>orbeon</application-name>
+                        <application-name>orbeon-demos</application-name>
                         <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
                         <form-name>dmv-14</form-name>
-                        <title xml:lang="en">Orbeon Demo: Notice of Change of Address</title>
+                        <title xml:lang="en">Notice of Change of Address</title>
                         <description xml:lang="en">Use this form to notify the Department of Motor Vehicles of a change of residence or mailing address for your vehicle, vessel, driver license, or identification card records. You must report a change of address to DMV within 10 days of the change. You can also use this form to report a voter change of address, if you are already a registered voter and you still reside in the same county. You will not be issued new documents.</description>
-                        <title xml:lang="fr">Orbeon Demo: Avis de changement d'adresse</title>
+                        <title xml:lang="fr">Avis de changement d'adresse</title>
                         <description xml:lang="fr">Utilisez ce formulaire pour notifier au service des immatriculations (DMV) un changement d'adresse de domicile ou d'adresse postale pour vos véhicules, embarcations, permis de conduire ou cartes d'identité. Tout changement d'adresse doit être déclaré dans un délai de 10 jours. Ce formulaire permet également de mettre à jour votre adresse électorale si vous êtes déjà inscrit et résidez toujours dans le même comté. Aucun nouveau document ne sera délivré.</description>
                         <logo mediatype="" filename="" size=""/>
 

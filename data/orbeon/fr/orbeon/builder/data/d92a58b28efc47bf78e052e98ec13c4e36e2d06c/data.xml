@@ -18,7 +18,7 @@
     xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
     xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
     <xh:head>
-        <xh:title>Orbeon Demo: Initial vs. Calculated Values, Visibility &amp; Live Rollups</xh:title>
+        <xh:title>Initial vs. Calculated Values, Visibility &amp; Live Rollups</xh:title>
         <xh:style>
             .orbeon .xbl-fr-explanation {
                 background-color: var(--orbeon-control-read-only-background-color);
@@ -145,9 +145,9 @@
                 <metadata>
                     <application-name>orbeon-features</application-name>
                     <form-name>dynamic-logic</form-name>
-                    <title xml:lang="en">Orbeon Demo: Initial vs. Calculated Values, Visibility &amp; Live Rollups</title>
+                    <title xml:lang="en">Initial vs. Calculated Values, Visibility &amp; Live Rollups</title>
                     <description xml:lang="en" mediatype="text/html">&lt;p&gt;Enterprise cloud subscription quote — an interactive guide comparing editable &lt;em&gt;Initial Values&lt;/em&gt; (&lt;code&gt;xxf:default&lt;/code&gt;) with live &lt;em&gt;Calculated Values&lt;/em&gt; (&lt;code&gt;calculate&lt;/code&gt;), conditional visibility, dynamic read-only locking, repeated row rollups, and template parameters.&lt;/p&gt;</description>
-                    <title xml:lang="fr">Orbeon Demo: Valeurs initiales vs calculées, visibilité et agrégations dynamiques</title>
+                    <title xml:lang="fr">Valeurs initiales vs calculées, visibilité et agrégations dynamiques</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Devis d'abonnement cloud entreprise — guide interactif comparant les &lt;em&gt;valeurs initiales&lt;/em&gt; modifiables (&lt;code&gt;xxf:default&lt;/code&gt;) et les &lt;em&gt;valeurs calculées&lt;/em&gt; (&lt;code&gt;calculate&lt;/code&gt;), la visibilité conditionnelle, le verrouillage en lecture seule, les sous-totaux dynamiques et les paramètres de modèle.&lt;/p&gt;</description>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>

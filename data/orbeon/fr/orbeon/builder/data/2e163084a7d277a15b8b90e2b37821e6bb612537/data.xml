@@ -23,11 +23,11 @@
             
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>w4</form-name>
-                    <title xml:lang="en">Orbeon Demo: W-4 Employee's Withholding Certificate</title>
+                    <title xml:lang="en">W-4 Employee's Withholding Certificate</title>
                     <description xml:lang="en">Use this form to tell your employer how much federal income tax to withhold from your pay.</description>
-                    <title xml:lang="fr">Orbeon Demo: Formulaire W-4 — Certificat de retenue à la source de l'employé</title>
+                    <title xml:lang="fr">Formulaire W-4 — Certificat de retenue à la source de l'employé</title>
                     <description xml:lang="fr">Utilisez ce formulaire pour indiquer à votre employeur le montant d'impôt fédéral sur le revenu à prélever à la source sur votre rémunération.</description>
                     
                     <library-versions>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <invoice-header>
+        <control-1 filename="orbeon-navbar-logo.png"
+                   mediatype="image/png"
+                   size="17250">/fr/service/persistence/crud/orbeon-demos/invoice/form/36cd953f4eba10f8a77878f4d1bc9a56aab64334.bin</control-1>
+        <invoice-date>2026-11-05</invoice-date>
+        <due-date>2026-12-05</due-date>
+        <invoice-number>#1046</invoice-number>
+    </invoice-header>
+    <invoice-from>
+        <us-address-street-1>Orbeon, Inc.</us-address-street-1>
+        <us-address-city>San Mateo</us-address-city>
+        <us-address-street-2>Suite 210</us-address-street-2>
+        <us-address-state>CA</us-address-state>
+        <us-address-zip>94401</us-address-zip>
+        <us-address-urbanization fr:relevant="false"/>
+    </invoice-from>
+    <invoice-to>
+        <us-address-street-1>Cascade University Research Foundation</us-address-street-1>
+        <us-address-city>Portland</us-address-city>
+        <us-address-street-2>1825 SW Broadway</us-address-street-2>
+        <us-address-state>OR</us-address-state>
+        <us-address-zip>97201</us-address-zip>
+        <us-address-urbanization fr:relevant="false"/>
+    </invoice-to>
+    <invoice-items>
+        <grid-3>
+            <units>1</units>
+            <description>Academic Grant Portal License (Unlimited Forms)</description>
+            <unit-price>9800.00</unit-price>
+            <line-total>9800.00</line-total>
+        </grid-3>
+        <grid-3>
+            <units>5</units>
+            <description>Multilingual Form Localization Pack</description>
+            <unit-price>450.00</unit-price>
+            <line-total>2250.00</line-total>
+        </grid-3>
+        <subtotal>12050.00</subtotal>
+        <tax-rate>0</tax-rate>
+        <tax-amount>0.00</tax-amount>
+        <total>12050.00</total>
+    </invoice-items>
+</form>

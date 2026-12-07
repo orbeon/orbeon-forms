@@ -83,7 +83,7 @@
                             <preset-form-builder-forms>Form Builder Forms</preset-form-builder-forms>
                             <preset-demo-forms>Demo Forms</preset-demo-forms>
                             <preset-demo-features>Demo Features</preset-demo-features>
-                            <preset-bookshelf>Orbeon Demo: Bookshelf</preset-bookshelf>
+                            <preset-bookshelf>Bookshelf</preset-bookshelf>
                             <expand-all>Expand all</expand-all>
                             <collapse-all>Collapse all</collapse-all>
                             <reset-defaults>Reset to defaults</reset-defaults>
@@ -117,7 +117,7 @@
                             <app-specific>Specific application</app-specific>
                             <app-label>Application Name</app-label>
                             <exclude-apps-label>Excluded Applications</exclude-apps-label>
-                            <exclude-apps-hint>Space-separated names (for example: orbeon orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <exclude-apps-hint>Space-separated names (for example: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
                             <form-label>Form Name</form-label>
                             <version-mode-label>Form Version</version-mode-label>
                             <version-specific>Specific version</version-specific>
@@ -189,7 +189,7 @@
                             <preset-form-builder-forms>Formulaires Form Builder</preset-form-builder-forms>
                             <preset-demo-forms>Formulaires de démonstration</preset-demo-forms>
                             <preset-demo-features>Fonctions de démonstration</preset-demo-features>
-                            <preset-bookshelf>Démo Orbeon : Bibliothèque</preset-bookshelf>
+                            <preset-bookshelf>Bibliothèque</preset-bookshelf>
                             <expand-all>Tout déplier</expand-all>
                             <collapse-all>Tout replier</collapse-all>
                             <reset-defaults>Rétablir les valeurs par défaut</reset-defaults>
@@ -223,7 +223,7 @@
                             <app-specific>Application spécifique</app-specific>
                             <app-label>Nom de l'application</app-label>
                             <exclude-apps-label>Applications exclues</exclude-apps-label>
-                            <exclude-apps-hint>Noms séparés par des espaces (ex. orbeon orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <exclude-apps-hint>Noms séparés par des espaces (ex. orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
                             <form-label>Nom du formulaire</form-label>
                             <version-mode-label>Version du formulaire</version-mode-label>
                             <version-specific>Version spécifique</version-specific>

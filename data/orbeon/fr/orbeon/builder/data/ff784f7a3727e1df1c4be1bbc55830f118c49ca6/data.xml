@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xxi="http://orbeon.org/oxf/xml/xinclude" xmlns:xxf="http://orbeon.org/oxf/xml/xforms" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:math="http://www.w3.org/2005/xpath-functions/math" xmlns:exf="http://www.exforms.org/exf/1-0" xmlns:fr="http://orbeon.org/oxf/xml/form-runner" xmlns:saxon="http://saxon.sf.net/" xmlns:sql="http://orbeon.org/oxf/xml/sql" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
     <xh:head>
-        <xh:title>Orbeon Demo: Consent for Emergency Medical Treatment</xh:title>
+        <xh:title>Consent for Emergency Medical Treatment</xh:title>
         <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
 
             <!-- Main instance -->
@@ -72,11 +72,11 @@
             <!-- Metadata -->
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>emergency-medical-consent</form-name>
-                    <title xml:lang="en">Orbeon Demo: Consent for Emergency Medical Treatment</title>
+                    <title xml:lang="en">Consent for Emergency Medical Treatment</title>
                     <description xml:lang="en">This is a simple form to give consent for emergency medical treatment to a minor. It also makes use of section template from the global library.</description>
-                    <title xml:lang="fr">Orbeon Demo: Consentement aux soins médicaux d'urgence</title>
+                    <title xml:lang="fr">Consentement aux soins médicaux d'urgence</title>
                     <description xml:lang="fr">Ce formulaire simple permet d'autoriser des soins médicaux d'urgence pour un mineur. Il utilise également des modèles de sections issus de la bibliothèque globale.</description>
 
                     <library-versions>

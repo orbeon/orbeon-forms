@@ -268,14 +268,14 @@
             <!-- Metadata -->
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>vendor-application</form-name>
-                    <title xml:lang="en">Orbeon Demo: Vendor Application</title>
+                    <title xml:lang="en">Vendor Application</title>
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This is an example based on the State of California DS 1890 form. It shows the use of:&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;merged section templates&lt;/li&gt;&lt;li&gt;SSN and EIN form controls&lt;/li&gt;&lt;li&gt;a PDF template, with custom PDF template field names&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
-                    <title xml:lang="fr">Orbeon Demo: Demande d'agrément fournisseur</title>
+                    <title xml:lang="fr">Demande d'agrément fournisseur</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Cet exemple s'inspire du formulaire DS 1890 de l'État de Californie. Il illustre l'utilisation :&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;de modèles de sections fusionnés&lt;/li&gt;&lt;li&gt;des contrôles SSN et EIN&lt;/li&gt;&lt;li&gt;d'un modèle PDF avec noms de champs personnalisés&lt;/li&gt;&lt;/ul&gt;

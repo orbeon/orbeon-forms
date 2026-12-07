@@ -35,14 +35,14 @@
             <!-- Metadata -->
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>medical-record-amendment</form-name>
-                    <title xml:lang="en">Orbeon Demo: Medical Record Amendment</title>
+                    <title xml:lang="en">Medical Record Amendment</title>
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This medical form is designed to request an amendment to a medical record. It uses:&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;a section template&lt;/li&gt;&lt;li&gt;repeated grids&lt;/li&gt;&lt;li&gt;conditionally showing form controls&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
-                    <title xml:lang="fr">Orbeon Demo: Rectification de dossier médical</title>
+                    <title xml:lang="fr">Rectification de dossier médical</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire médical permet de demander une rectification de dossier médical. Il met en œuvre :&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;un modèle de section&lt;/li&gt;&lt;li&gt;des grilles répétées&lt;/li&gt;&lt;li&gt;l'affichage conditionnel de contrôles&lt;/li&gt;&lt;/ul&gt;

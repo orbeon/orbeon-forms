@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <details>
+        <title>Team of Rivals</title>
+        <author>Doris Kearns Goodwin</author>
+        <image filename="team-of-rivals.webp" mediatype="image/webp" size="7872">/fr/service/persistence/crud/orbeon-demos/bookshelf/data/24565d3894e9d156042d60f9a70f3d74/d3fe2272d33321c434b8332995a9cefcbd6c34d7.bin</image>
+        <genre>history</genre>
+        <language>en</language>
+        <publication-year>2005</publication-year>
+        <pages>916</pages>
+        <isbn>978-0-7432-7075-5</isbn>
+        <link>https://en.wikipedia.org/wiki/Team_of_Rivals</link>
+        <tags>history leadership biography american-history</tags>
+    </details>
+    <reading>
+        <reading-status>finished</reading-status>
+        <format>hardcover</format>
+        <favorite>false</favorite>
+        <rating>5</rating>
+        <date-finished>2025-03-27</date-finished>
+        <review>&lt;p&gt;A masterclass in collective biography. Doris Kearns Goodwin traces how Abraham Lincoln invited his sharpest 1860 rivals — Seward, Chase, and Bates — into his Cabinet and won their trust through patience, humor, and generosity of credit.&lt;/p&gt;&lt;p&gt;Despite its length, the narrative reads like a brisk drama and offers timeless lessons on listening to dissenting voices.&lt;/p&gt;</review>
+    </reading>
+    <notes>
+        <note>
+            <note-page>284</note-page>
+            <note-text>Lincoln's habit of writing 'hot letters' to vent frustration and then leaving them unsent in his desk.</note-text>
+        </note>
+        <note>
+            <note-page>351</note-page>
+            <note-text>How William Seward evolved from skeptical rival into Lincoln's closest confidant.</note-text>
+        </note>
+    </notes>
+</form>

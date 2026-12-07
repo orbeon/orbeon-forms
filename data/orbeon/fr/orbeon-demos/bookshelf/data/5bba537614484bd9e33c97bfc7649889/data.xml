@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <details>
+        <title>Divine Comedy</title>
+        <author>Dante Alighieri</author>
+        <image filename="divine-comedy.webp" mediatype="image/webp" size="10272">/fr/service/persistence/crud/orbeon-demos/bookshelf/data/5bba537614484bd9e33c97bfc7649889/b0ced7c676f78129a9a7d3b5f401cc456f30dd8e.bin</image>
+        <genre>poetry-drama</genre>
+        <language>it</language>
+        <publication-year>1472</publication-year>
+        <pages>798</pages>
+        <isbn>978-0-14-243722-3</isbn>
+        <link>https://en.wikipedia.org/wiki/Divine_Comedy</link>
+        <tags>epic-poetry classic medieval italian</tags>
+    </details>
+    <reading>
+        <reading-status>finished</reading-status>
+        <format>hardcover</format>
+        <favorite>false</favorite>
+        <rating>4</rating>
+        <date-finished>2024-06-15</date-finished>
+        <review>&lt;p&gt;An astonishing architectural feat of verse. Across &lt;em&gt;Inferno&lt;/em&gt;, &lt;em&gt;Purgatorio&lt;/em&gt;, and &lt;em&gt;Paradiso&lt;/em&gt;, Dante weaves medieval astronomy, Florentine history, and vivid human portraits into a unified hundred-canto journey.&lt;/p&gt;&lt;p&gt;Reading with concise endnotes makes the historical references come alive without slowing the momentum of the poetry.&lt;/p&gt;</review>
+    </reading>
+    <notes>
+        <note>
+            <note-page>14</note-page>
+            <note-text>Inferno Canto I — beginning 'midway upon the journey of our life' immediately grounds the cosmic scale in personal experience.</note-text>
+        </note>
+        <note>
+            <note-page>512</note-page>
+            <note-text>Each of the three canticles ends on the same word: 'stars' (stelle).</note-text>
+        </note>
+    </notes>
+</form>

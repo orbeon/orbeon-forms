@@ -417,14 +417,14 @@
             <!-- Metadata -->
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>building-permit</form-name>
-                    <title xml:lang="en">Orbeon Demo: Building Permit Application</title>
+                    <title xml:lang="en">Building Permit Application</title>
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This form is inspired by real-life building permit application forms. It shows:&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;a sophisticated layout of form controls on wide screens&lt;/li&gt;&lt;li&gt;an automatic vertical layout on narrow screens such as phones&lt;/li&gt;&lt;li&gt;explanatory texts&lt;/li&gt;&lt;li&gt;&lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;section templates&lt;/a&gt;&lt;/li&gt;&lt;li&gt;nested grids and sections (subsections)&lt;/li&gt;&lt;li&gt;email, date, and phone number fields&lt;/li&gt;&lt;li&gt;conditional validation&lt;/li&gt;&lt;li&gt;about 80 form controls, grids and sections&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
-                    <title xml:lang="fr">Orbeon Demo: Demande de permis de construire</title>
+                    <title xml:lang="fr">Demande de permis de construire</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire s'inspire de formulaires réels de demande de permis de construire. Il illustre :&lt;/div&gt;
 &lt;div&gt;
 &lt;ul&gt;&lt;li&gt;une mise en page élaborée des contrôles sur les écrans larges&lt;/li&gt;&lt;li&gt;une disposition verticale automatique sur les écrans étroits tels que les téléphones&lt;/li&gt;&lt;li&gt;des textes explicatifs&lt;/li&gt;&lt;li&gt;des &lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;modèles de sections&lt;/a&gt;&lt;/li&gt;&lt;li&gt;des grilles et sections imbriquées (sous-sections)&lt;/li&gt;&lt;li&gt;des champs d'adresse e-mail, de date et de numéro de téléphone&lt;/li&gt;&lt;li&gt;la validation conditionnelle&lt;/li&gt;&lt;li&gt;environ 80 contrôles, grilles et sections&lt;/li&gt;&lt;/ul&gt;

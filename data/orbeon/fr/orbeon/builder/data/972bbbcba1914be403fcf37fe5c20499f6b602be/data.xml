@@ -23,11 +23,11 @@
             <!-- Metadata -->
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>survey</form-name>
-                    <title xml:lang="en">Orbeon Demo: Customer Satisfaction Survey</title>
+                    <title xml:lang="en">Customer Satisfaction Survey</title>
                     <description xml:lang="en">A demonstration survey featuring left-aligned labels in dedicated grid cells alongside Scale rating controls.</description>
-                    <title xml:lang="fr">Orbeon Demo: Enquête de satisfaction client</title>
+                    <title xml:lang="fr">Enquête de satisfaction client</title>
                     <description xml:lang="fr">Enquête de démonstration présentant des libellés alignés à gauche dans des cellules dédiées face à des contrôles d'échelle d'évaluation.</description>
                     
                     <library-versions>

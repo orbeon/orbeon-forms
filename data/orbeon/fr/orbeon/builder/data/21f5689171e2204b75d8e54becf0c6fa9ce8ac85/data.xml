@@ -1,6 +1,6 @@
 <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:sql="http://orbeon.org/oxf/xml/sql" xmlns:fr="http://orbeon.org/oxf/xml/form-runner" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xxf="http://orbeon.org/oxf/xml/xforms" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:math="http://www.w3.org/2005/xpath-functions/math" xmlns:exf="http://www.exforms.org/exf/1-0" xmlns:saxon="http://saxon.sf.net/" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fb="http://orbeon.org/oxf/xml/form-builder" xmlns:xxi="http://orbeon.org/oxf/xml/xinclude" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xf="http://www.w3.org/2002/xforms">
     <xh:head>
-        <xh:title>Orbeon Demo: Springfield PTA Remittance Form</xh:title>
+        <xh:title>Springfield PTA Remittance Form</xh:title>
         <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
 
 
@@ -90,11 +90,11 @@
 
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>pta-remittance</form-name>
-                    <title xml:lang="en">Orbeon Demo: Springfield PTA Remittance Form</title>
+                    <title xml:lang="en">Springfield PTA Remittance Form</title>
                     <description xml:lang="en">This is a remittance form for the Springfield PTA Council.</description>
-                    <title xml:lang="fr">Orbeon Demo: Bordereau de versement PTA de Springfield</title>
+                    <title xml:lang="fr">Bordereau de versement PTA de Springfield</title>
                     <description xml:lang="fr">Bordereau de versement des cotisations pour le conseil PTA de Springfield.</description>
                     <created-with-version>2022.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2022.1-SNAPSHOT PE</updated-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>

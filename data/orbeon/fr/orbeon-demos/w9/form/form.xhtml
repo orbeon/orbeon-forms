@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8"?><xh:html xmlns:sql="http://orbeon.org/oxf/xml/sql" xmlns:fr="http://orbeon.org/oxf/xml/form-runner" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xxf="http://orbeon.org/oxf/xml/xforms" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:math="http://www.w3.org/2005/xpath-functions/math" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fb="http://orbeon.org/oxf/xml/form-builder" xmlns:xxi="http://orbeon.org/oxf/xml/xinclude" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:exf="http://www.exforms.org/exf/1-0" xmlns:saxon="http://saxon.sf.net/">
+    <xh:head>
+        <xh:title>W-9 Request for Taxpayer Identification Number and Certification</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:custom-mips="fr:persist">
+            <xf:instance id="fr-form-instance" xxf:index="id">
+                <form>
+                    <applicant>
+                        <grid-1>
+                            <name/>
+                            <business-name/>
+                        </grid-1>
+
+
+                    </applicant>
+                    <classification>
+                        <grid-2>
+                            <federal-tax-classification/>
+                            <llc-classification/>
+                            <other-classification/>
+                            <exempt-payee/>
+                        </grid-2>
+
+
+
+
+                    </classification>
+                    <address-account>
+                        <grid-3>
+                            <address-1/>
+                            <address-2/>
+                            <account-numbers/>
+                            <requester-name-address/>
+                        </grid-3>
+
+
+
+
+                    </address-account>
+                    <tin>
+                        <grid-4>
+                            <ssn-or-ein/>
+
+                            <ssn>078-05-1120</ssn>
+                            <ssn-explanation/>
+                            <ein>00-1234567</ein>
+                        </grid-4>
+
+
+
+                    </tin>
+                    <certification>
+                        <grid-5>
+                            <signature/>
+                        </grid-5>
+
+                    </certification>
+                    <hidden>
+                        <grid-6>
+                            <current-date/>
+                        </grid-6>
+
+                    </hidden>
+                </form>
+            </xf:instance>
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="applicant-bind" name="applicant" ref="applicant">
+                    <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1">
+                        <xf:bind id="name-bind" name="name" ref="name" required="true()" xxf:whitespace="trim"/>
+                        <xf:bind name="business-name" id="business-name-bind" ref="business-name" xxf:whitespace="trim"/>
+                    </xf:bind>
+
+
+                </xf:bind>
+                <xf:bind name="classification" id="classification-bind" ref="classification">
+                    <xf:bind id="grid-2-bind" ref="grid-2" name="grid-2">
+                        <xf:bind name="federal-tax-classification" id="federal-tax-classification-bind" ref="federal-tax-classification" required="true()"/>
+                        <xf:bind name="llc-classification" id="llc-classification-bind" ref="llc-classification" relevant="$federal-tax-classification = '6'" required="true()"/>
+                        <xf:bind name="other-classification" id="other-classification-bind" ref="other-classification" relevant="$federal-tax-classification = '7'" required="$federal-tax-classification = '7'" xxf:whitespace="trim"/>
+                        <xf:bind name="exempt-payee" id="exempt-payee-bind" ref="exempt-payee" type="xf:boolean"/>
+                    </xf:bind>
+
+
+
+
+                </xf:bind>
+                <xf:bind name="address-account" id="address-account-bind" ref="address-account">
+                    <xf:bind id="grid-3-bind" ref="grid-3" name="grid-3">
+                        <xf:bind name="address-1" id="address-1-bind" ref="address-1" required="true()" xxf:whitespace="trim"/>
+                        <xf:bind name="address-2" id="address-2-bind" ref="address-2" required="true()" xxf:whitespace="trim"/>
+                        <xf:bind name="account-numbers" id="account-numbers-bind" ref="account-numbers" xxf:whitespace="trim"/>
+                        <xf:bind name="requester-name-address" id="requester-name-address-bind" ref="requester-name-address"/>
+                    </xf:bind>
+
+
+
+
+                </xf:bind>
+                <xf:bind name="tin" id="tin-bind" ref="tin">
+                    <xf:bind id="grid-4-bind" ref="grid-4" name="grid-4">
+                        <xf:bind name="ssn-or-ein" id="ssn-or-ein-bind" ref="ssn-or-ein" required="true()"/>
+
+                        <xf:bind id="ssn-explanation-bind" ref="ssn-explanation" name="ssn-explanation" relevant="$ssn-or-ein = 'ssn'" fr:persist="false()"/>
+                        <xf:bind name="ssn" id="ssn-bind" ref="ssn" type="fr:us-ssn" relevant="$ssn-or-ein = 'ssn'" xxf:whitespace="trim"/>
+                        <xf:bind name="ein" id="ein-bind" ref="ein" type="fr:us-ein" relevant="$ssn-or-ein = 'ein'" xxf:whitespace="trim"/>
+                    </xf:bind>
+
+
+
+                </xf:bind>
+                <xf:bind name="hidden" id="hidden-bind" ref="hidden" relevant="$fr-mode = 'pdf'">
+                    <xf:bind id="grid-6-bind" ref="grid-6" name="grid-6">
+                        <xf:bind name="current-date" id="current-date-bind" ref="current-date" calculate="current-date()" type="xf:date"/>
+                    </xf:bind>
+
+                </xf:bind>
+                <xf:bind id="certification-bind" ref="certification" name="certification">
+                    <xf:bind id="grid-5-bind" ref="grid-5" name="grid-5">
+                        <xf:bind id="signature-bind" ref="signature" name="signature" xxf:whitespace="trim"/>
+                    </xf:bind>
+
+
+                </xf:bind>
+            </xf:bind>
+            <xf:instance xxf:readonly="true" id="fr-form-metadata">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+
+                    <form-name>w9</form-name>
+                    <title xml:lang="en">W-9 Request for Taxpayer Identification Number and Certification</title>
+                    <description xml:lang="en">Use this form to provide your correct TIN to the person who is required to file an information return with the IRS to report, for example, income paid to you, real estate transactions, mortgage interest you paid, acquisition or abandonment of secured property, cancellation of debt, or contributions you made to an IRA.</description>
+                    <title xml:lang="fr">Formulaire W-9 — Demande de numéro d'identification fiscale et attestation</title>
+                    <description xml:lang="fr">Utilisez ce formulaire pour fournir votre numéro d'identification fiscale (TIN) exact à la personne ou à l'organisme tenu de déposer une déclaration d'informations auprès de l'IRS afin de déclarer, par exemple, des revenus qui vous ont été versés, des transactions immobilières, des intérêts hypothécaires payés, l'acquisition ou l'abandon d'un bien nanti, une annulation de dette ou des cotisations versées sur un compte IRA.</description>
+                    <library-versions>
+                        <_>1</_>
+                    </library-versions>
+
+
+
+
+
+
+
+
+
+
+
+                    <thumbnail filename="w9.webp" mediatype="image/webp" size="53280">/fr/service/persistence/crud/orbeon-demos/w9/form/43ef63c88c0264b3bde7bca28c2931391c93529a.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <wizard>true</wizard>
+                    <wizard-subsections-nav>false</wizard-subsections-nav>
+                    <wizard-mode>lax</wizard-mode>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+
+                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email><updated-with-version>2024.1-SNAPSHOT PE</updated-with-version><migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"applicant"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"name"},{"value":"business-name"}],"topLevel":true},{"containerPath":[{"value":"classification"}],"newGridElem":{"value":"grid-2"},"afterElem":null,"content":[{"value":"federal-tax-classification"},{"value":"llc-classification"},{"value":"other-classification"},{"value":"exempt-payee"}],"topLevel":true},{"containerPath":[{"value":"address-account"}],"newGridElem":{"value":"grid-3"},"afterElem":null,"content":[{"value":"address-1"},{"value":"address-2"},{"value":"account-numbers"},{"value":"requester-name-address"}],"topLevel":true},{"containerPath":[{"value":"tin"}],"newGridElem":{"value":"grid-4"},"afterElem":null,"content":[{"value":"ssn-or-ein"},{"value":"ssn"},{"value":"ssn-explanation"},{"value":"ein"}],"topLevel":true},{"containerPath":[{"value":"certification"}],"newGridElem":{"value":"grid-5"},"afterElem":null,"content":[{"value":"signature"}],"topLevel":true},{"containerPath":[{"value":"hidden"}],"newGridElem":{"value":"grid-6"},"afterElem":null,"content":[{"value":"current-date"}],"topLevel":true}]}</migration></metadata>
+            </xf:instance>
+            <xf:instance id="fr-form-attachments">
+                <attachments>
+                    <css mediatype="text/css" filename="" size=""/>
+                    <pdf mediatype="application/pdf" filename="fw9-orbeon.pdf" size="189922">/fr/service/persistence/crud/orbeon-demos/w9/form/25ffcef9b660d6f264e92518a8cde88723b4d41b.bin</pdf>
+                </attachments>
+            </xf:instance>
+            <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                    <resource xml:lang="en">
+                        <signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </signature>
+
+                        <ssn-or-ein>
+                            <label>SSN/EIN</label>
+                            <hint/>
+
+                            <alert/>
+                            <item>
+                                <label>SSN</label>
+                                <value>ssn</value>
+                            </item>
+                            <item>
+                                <label>EIN</label>
+                                <value>ein</value>
+                            </item>
+                        </ssn-or-ein>
+                        <current-date>
+                            <label>Date</label>
+                            <hint/>
+
+                            <alert/>
+                        </current-date>
+                        <ssn>
+                            <label>Social security number</label>
+                            <hint/>
+
+
+
+
+                        </ssn>
+                        <ssn-explanation>
+                            <text>&lt;div&gt;
+&lt;div&gt;&lt;em&gt;This is a demo form. Please do &lt;strong&gt;not&lt;/strong&gt; enter an actual personal SSN in this form. Using the &lt;a href="https://www.ssa.gov/history/ssn/misused.html" target="_blank" rel="noopener"&gt;demo number&lt;/a&gt; "078-05-1120" is ok!&lt;/em&gt;&lt;/div&gt;
+&lt;/div&gt;</text>
+
+                        </ssn-explanation>
+                        <ein>
+                            <label>Employer identification number</label>
+                            <hint/>
+
+
+
+
+                        </ein>
+
+                        <name>
+                            <label>Name</label>
+                            <hint>as shown on your income tax return</hint>
+
+                            <alert/>
+                        </name>
+                        <business-name>
+                            <label>Business name/disregarded entity name</label>
+                            <hint>if different from above</hint>
+
+                            <alert/>
+                        </business-name>
+                        <federal-tax-classification>
+                            <label>Federal tax classification</label>
+                            <hint/>
+
+                            <alert/>
+                            <item>
+                                <label>Individual/sole proprietor</label>
+                                <value>1</value>
+                            </item>
+                            <item>
+                                <label>C Corporation</label>
+                                <value>2</value>
+                            </item>
+                            <item>
+                                <label>S Corporation</label>
+                                <value>3</value>
+                            </item>
+                            <item>
+                                <label>Partnership</label>
+                                <value>4</value>
+                            </item>
+                            <item>
+                                <label>Trust/estate</label>
+                                <value>5</value>
+                            </item>
+                            <item>
+                                <label>Limited liability company</label>
+                                <value>6</value>
+                            </item>
+                            <item>
+                                <label>Other</label>
+                                <value>7</value>
+                            </item>
+                        </federal-tax-classification>
+                        <llc-classification>
+                            <label>Tax classification</label>
+                            <hint/>
+
+                            <alert/>
+                            <item>
+                                <label>C corporation</label>
+                                <value>c</value>
+                            </item>
+                            <item>
+                                <label>S corporation</label>
+                                <value>s</value>
+                            </item>
+                            <item>
+                                <label>Partnership</label>
+                                <value>p</value>
+                            </item>
+                        </llc-classification>
+                        <other-classification>
+                            <label>Other</label>
+                            <hint/>
+
+                            <alert/>
+                        </other-classification>
+                        <exempt-payee>
+                            <label>Exempt payee</label>
+                            <hint/>
+
+                            <alert/>
+                        </exempt-payee>
+                        <address-1>
+                            <label>Address, part 1</label>
+                            <hint>number, street, and apt. or suite no.</hint>
+
+                            <alert/>
+                        </address-1>
+                        <address-2>
+                            <label>Address, part 2</label>
+                            <hint>city, state, and ZIP code</hint>
+
+                            <alert/>
+                        </address-2>
+                        <account-numbers>
+                            <label>List account number(s) here (optional)</label>
+                            <hint/>
+
+                            <alert/>
+                        </account-numbers>
+                        <requester-name-address>
+                            <label>Requester’s name and address (optional)</label>
+                            <hint/>
+
+                            <alert/>
+                        </requester-name-address>
+                        <classification>
+                            <label>Classification</label>
+
+                        </classification>
+                        <applicant>
+                            <label>Name</label>
+
+                        </applicant>
+                        <address-account>
+                            <label>Addresses and accounts</label>
+
+                        </address-account>
+                        <tin>
+                            <label>Taxpayer Identification Number (TIN)</label>
+
+                        </tin>
+                        <certification>
+                            <label>Certifications</label>
+                            <help/>
+                        </certification>
+                        <hidden>
+                            <label>Hidden</label>
+
+                        </hidden>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <signature>
+                            <label>Signature</label>
+                            <hint/>
+                        </signature>
+                        <ssn-or-ein>
+                            <label>SSN / EIN</label>
+                            <hint/>
+                            <alert/>
+                            <item><label>SSN</label><value>ssn</value></item>
+                            <item><label>EIN</label><value>ein</value></item>
+                        </ssn-or-ein>
+                        <current-date>
+                            <label>Date</label>
+                            <hint/>
+                            <alert/>
+                        </current-date>
+                        <ssn>
+                            <label>Numéro de sécurité sociale (SSN)</label>
+                            <hint/>
+                        </ssn>
+                        <ssn-explanation>
+                            <text>&lt;div&gt;
+&lt;div&gt;&lt;em&gt;Ceci est un formulaire de démonstration. Veuillez ne &lt;strong&gt;pas&lt;/strong&gt; saisir de véritable numéro de sécurité sociale personnel. Vous pouvez utiliser le &lt;a href="https://www.ssa.gov/history/ssn/misused.html" target="_blank" rel="noopener"&gt;numéro de démonstration&lt;/a&gt; « 078-05-1120 » !&lt;/em&gt;&lt;/div&gt;
+&lt;/div&gt;</text>
+                        </ssn-explanation>
+                        <ein>
+                            <label>Numéro d'identification de l'employeur (EIN)</label>
+                            <hint/>
+                        </ein>
+                        <name>
+                            <label>Nom</label>
+                            <hint>tel qu'il figure sur votre déclaration de revenus</hint>
+                            <alert/>
+                        </name>
+                        <business-name>
+                            <label>Nom commercial / dénomination de l'entité transparente</label>
+                            <hint>s'il diffère du nom ci-dessus</hint>
+                            <alert/>
+                        </business-name>
+                        <federal-tax-classification>
+                            <label>Classification fiscale fédérale</label>
+                            <hint/>
+                            <alert/>
+                            <item><label>Particulier / entrepreneur individuel</label><value>1</value></item>
+                            <item><label>Société de type C (C Corporation)</label><value>2</value></item>
+                            <item><label>Société de type S (S Corporation)</label><value>3</value></item>
+                            <item><label>Société de personnes (Partnership)</label><value>4</value></item>
+                            <item><label>Fiducie / succession (Trust / Estate)</label><value>5</value></item>
+                            <item><label>Société à responsabilité limitée (LLC)</label><value>6</value></item>
+                            <item><label>Autre</label><value>7</value></item>
+                        </federal-tax-classification>
+                        <llc-classification>
+                            <label>Classification fiscale de la LLC</label>
+                            <hint/>
+                            <alert/>
+                            <item><label>Société de type C (C Corporation)</label><value>c</value></item>
+                            <item><label>Société de type S (S Corporation)</label><value>s</value></item>
+                            <item><label>Société de personnes (Partnership)</label><value>p</value></item>
+                        </llc-classification>
+                        <other-classification>
+                            <label>Autre classification</label>
+                            <hint/>
+                            <alert/>
+                        </other-classification>
+                        <exempt-payee>
+                            <label>Bénéficiaire exonéré</label>
+                            <hint/>
+                            <alert/>
+                        </exempt-payee>
+                        <address-1>
+                            <label>Adresse (ligne 1)</label>
+                            <hint>numéro, rue et n° d'appartement ou de bureau</hint>
+                            <alert/>
+                        </address-1>
+                        <address-2>
+                            <label>Adresse (ligne 2)</label>
+                            <hint>ville, État et code postal (ZIP)</hint>
+                            <alert/>
+                        </address-2>
+                        <account-numbers>
+                            <label>Numéro(s) de compte (facultatif)</label>
+                            <hint/>
+                            <alert/>
+                        </account-numbers>
+                        <requester-name-address>
+                            <label>Nom et adresse du demandeur (facultatif)</label>
+                            <hint/>
+                            <alert/>
+                        </requester-name-address>
+                        <classification>
+                            <label>Classification fiscale</label>
+                        </classification>
+                        <applicant>
+                            <label>Identification</label>
+                        </applicant>
+                        <address-account>
+                            <label>Adresses et comptes</label>
+                        </address-account>
+                        <tin>
+                            <label>Numéro d'identification fiscale (TIN)</label>
+                        </tin>
+                        <certification>
+                            <label>Attestations</label>
+                            <help/>
+                        </certification>
+                        <hidden>
+                            <label>Masqué</label>
+                        </hidden>
+                    </resource>
+                </resources>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="applicant-control" bind="applicant-bind">
+                    <xf:label ref="$form-resources/applicant/label"/>
+
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c y="1" x="1" w="12">
+                                <xf:input id="name-control" bind="name-bind">
+                                    <xf:label ref="$form-resources/name/label"/>
+                                    <xf:hint ref="$form-resources/name/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <fr:index>
+                                        <fr:summary-show/>
+                                    </fr:index>
+                                </xf:input>
+                            </fr:c>
+                        <fr:c y="2" x="1" w="12">
+                                <xf:input id="business-name-control" bind="business-name-bind">
+                                    <xf:label ref="$form-resources/business-name/label"/>
+                                    <xf:hint ref="$form-resources/business-name/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <fr:index>
+                                        <fr:summary-show/>
+                                    </fr:index>
+                                </xf:input>
+                            </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="classification-control" bind="classification-bind">
+                    <xf:label ref="$form-resources/classification/label"/>
+
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                        <fr:c y="1" x="1" h="2" w="6">
+                                <xf:select1 id="federal-tax-classification-control" appearance="full" bind="federal-tax-classification-bind">
+                                    <xf:label ref="$form-resources/federal-tax-classification/label"/>
+                                    <xf:hint ref="$form-resources/federal-tax-classification/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/federal-tax-classification/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                        <fr:c y="1" x="7" w="6">
+                                <xf:select1 id="llc-classification-control" appearance="full" bind="llc-classification-bind">
+                                    <xf:label ref="$form-resources/llc-classification/label"/>
+                                    <xf:hint ref="$form-resources/llc-classification/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/llc-classification/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                        <fr:c y="2" x="7" w="6">
+                                <xf:input id="other-classification-control" bind="other-classification-bind">
+                                    <xf:label ref="$form-resources/other-classification/label"/>
+                                    <xf:hint ref="$form-resources/other-classification/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        <fr:c y="3" x="1" w="6">
+                                <fr:checkbox-input id="exempt-payee-control" bind="exempt-payee-bind">
+                                    <xf:label ref="$form-resources/exempt-payee/label"/>
+                                    <xf:hint ref="$form-resources/exempt-payee/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:checkbox-input>
+                            </fr:c>
+                        <fr:c y="3" x="7" w="6"/>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="address-account-control" bind="address-account-bind">
+                    <xf:label ref="$form-resources/address-account/label"/>
+
+                    <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                        <fr:c y="1" x="1" w="12">
+                                <xf:input id="address-1-control" bind="address-1-bind">
+                                    <xf:label ref="$form-resources/address-1/label"/>
+                                    <xf:hint ref="$form-resources/address-1/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        <fr:c y="2" x="1" w="12">
+                                <xf:input id="address-2-control" bind="address-2-bind">
+                                    <xf:label ref="$form-resources/address-2/label"/>
+                                    <xf:hint ref="$form-resources/address-2/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        <fr:c y="3" x="1" w="12">
+                                <xf:input id="account-numbers-control" bind="account-numbers-bind">
+                                    <xf:label ref="$form-resources/account-numbers/label"/>
+                                    <xf:hint ref="$form-resources/account-numbers/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        <fr:c y="4" x="1" w="12">
+                                <xf:textarea id="requester-name-address-control" bind="requester-name-address-bind">
+                                    <xf:label ref="$form-resources/requester-name-address/label"/>
+                                    <xf:hint ref="$form-resources/requester-name-address/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:textarea>
+                            </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="tin-control" bind="tin-bind">
+                    <xf:label ref="$form-resources/tin/label"/>
+
+                    <fr:grid id="grid-4-grid" bind="grid-4-bind">
+                        <fr:c y="1" x="1" w="4">
+                                <xf:select1 id="ssn-or-ein-control" appearance="full" bind="ssn-or-ein-bind">
+                                    <xf:label ref="$form-resources/ssn-or-ein/label"/>
+                                    <xf:hint ref="$form-resources/ssn-or-ein/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/ssn-or-ein/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                        <fr:c y="1" x="5" w="4">
+
+                            </fr:c>
+                        <fr:c y="1" x="9" w="4">
+
+                            </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:us-ssn id="ssn-control" bind="ssn-bind">
+                                    <xf:label ref="$form-resources/ssn/label"/>
+                                    <xf:hint ref="$form-resources/ssn/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+
+
+                                </fr:us-ssn>
+                            </fr:c>
+                        <fr:c x="5" y="2" w="8">
+                            <fr:explanation xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="ssn-explanation-control" bind="ssn-explanation-bind">
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+
+                                <fr:text ref="$form-resources/ssn-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="4">
+                            <fr:us-ein id="ein-control" bind="ein-bind">
+                                    <xf:label ref="$form-resources/ein/label"/>
+                                    <xf:hint ref="$form-resources/ein/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+
+
+                                </fr:us-ein>
+                            </fr:c>
+                        <fr:c x="5" y="3" w="8"/>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="certification-control" bind="certification-bind">
+                    <xf:label ref="$form-resources/certification/label"/>
+                    <fr:grid id="grid-5-grid" bind="grid-5-bind">
+                        <fr:c y="1" x="1" w="6">
+                                <xf:input id="signature-control" bind="signature-bind">
+                                    <xf:label ref="$form-resources/signature/label"/>
+                                    <xf:hint ref="$form-resources/signature/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        <fr:c y="1" x="7" w="6"/>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="hidden-control" bind="hidden-bind">
+                    <xf:label ref="$form-resources/hidden/label"/>
+
+                    <fr:grid id="grid-6-grid" bind="grid-6-bind">
+                        <fr:c y="1" x="1" w="12">
+                                <xf:output id="current-date-control" bind="current-date-bind">
+                                    <xf:label ref="$form-resources/current-date/label"/>
+                                    <xf:hint ref="$form-resources/current-date/hint"/>
+
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:output>
+                            </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

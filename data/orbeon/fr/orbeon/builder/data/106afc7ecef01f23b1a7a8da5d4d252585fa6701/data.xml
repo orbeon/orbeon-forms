@@ -18,7 +18,7 @@
     xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
     xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
     <xh:head>
-        <xh:title>Orbeon Demo: Repeats in Practice: Grids, Nested Sections &amp; Drag-and-Drop</xh:title>
+        <xh:title>Repeats in Practice: Grids, Nested Sections &amp; Drag-and-Drop</xh:title>
         <xh:style>
             .orbeon .xbl-fr-explanation {
                 background-color: var(--orbeon-control-read-only-background-color);
@@ -236,9 +236,9 @@
                 <metadata>
                     <application-name>orbeon-features</application-name>
                     <form-name>repeats-in-practice</form-name>
-                    <title xml:lang="en">Orbeon Demo: Repeats in Practice: Grids, Nested Sections &amp; Drag-and-Drop</title>
+                    <title xml:lang="en">Repeats in Practice: Grids, Nested Sections &amp; Drag-and-Drop</title>
                     <description xml:lang="en" mediatype="text/html">&lt;p&gt;Product launch roadmap and workstreams — an interactive guide to single-row tables with frozen baseline rows, multi-row card repeats, repeated sections with dynamic iteration headers and nested milestone grids, and &lt;code&gt;&amp;lt;fr:copy-content&amp;gt;&lt;/code&gt; seeding.&lt;/p&gt;</description>
-                    <title xml:lang="fr">Orbeon Demo: Répétitions en pratique : grilles, sections imbriquées et glisser-déposer</title>
+                    <title xml:lang="fr">Répétitions en pratique : grilles, sections imbriquées et glisser-déposer</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Feuille de route de lancement produit — guide interactif sur les grilles répétées à ligne figée, les répétitions multi-lignes en fiches, les sections répétées à en-tête dynamique avec grilles imbriquées, et la copie de lignes via &lt;code&gt;&amp;lt;fr:copy-content&amp;gt;&lt;/code&gt;.&lt;/p&gt;</description>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>

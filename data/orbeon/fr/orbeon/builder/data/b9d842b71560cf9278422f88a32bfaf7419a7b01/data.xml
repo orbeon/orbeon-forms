@@ -14,7 +14,7 @@
          xmlns:exf="http://www.exforms.org/exf/1-0"
          xmlns:math="http://www.w3.org/2005/xpath-functions/math">
     <xh:head>
-        <xh:title>Orbeon Demo: W-9 Request for Taxpayer Identification Number and Certification</xh:title>
+        <xh:title>W-9 Request for Taxpayer Identification Number and Certification</xh:title>
         <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:custom-mips="fr:persist">
             <xf:instance id="fr-form-instance" xxf:index="id">
                 <form>
@@ -157,12 +157,12 @@
             </xf:bind>
             <xf:instance xxf:readonly="true" id="fr-form-metadata">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
                     <form-name>w9</form-name>
-                    <title xml:lang="en">Orbeon Demo: W-9 Request for Taxpayer Identification Number and Certification</title>
+                    <title xml:lang="en">W-9 Request for Taxpayer Identification Number and Certification</title>
                     <description xml:lang="en">Use this form to provide your correct TIN to the person who is required to file an information return with the IRS to report, for example, income paid to you, real estate transactions, mortgage interest you paid, acquisition or abandonment of secured property, cancellation of debt, or contributions you made to an IRA.</description>
-                    <title xml:lang="fr">Orbeon Demo: Formulaire W-9 — Demande de numéro d'identification fiscale et attestation</title>
+                    <title xml:lang="fr">Formulaire W-9 — Demande de numéro d'identification fiscale et attestation</title>
                     <description xml:lang="fr">Utilisez ce formulaire pour fournir votre numéro d'identification fiscale (TIN) exact à la personne ou à l'organisme tenu de déposer une déclaration d'informations auprès de l'IRS afin de déclarer, par exemple, des revenus qui vous ont été versés, des transactions immobilières, des intérêts hypothécaires payés, l'acquisition ou l'abandon d'un bien nanti, une annulation de dette ou des cotisations versées sur un compte IRA.</description>
                     <library-versions>
                         <_>1</_>

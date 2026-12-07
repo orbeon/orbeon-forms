@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <invoice-header>
+        <control-1 filename="orbeon-navbar-logo.png"
+                   mediatype="image/png"
+                   size="17250">/fr/service/persistence/crud/orbeon-demos/invoice/form/36cd953f4eba10f8a77878f4d1bc9a56aab64334.bin</control-1>
+        <invoice-date>2026-09-14</invoice-date>
+        <due-date>2026-10-14</due-date>
+        <invoice-number>#1043</invoice-number>
+    </invoice-header>
+    <invoice-from>
+        <us-address-street-1>Orbeon, Inc.</us-address-street-1>
+        <us-address-city>San Mateo</us-address-city>
+        <us-address-street-2>Suite 210</us-address-street-2>
+        <us-address-state>CA</us-address-state>
+        <us-address-zip>94401</us-address-zip>
+        <us-address-urbanization fr:relevant="false"/>
+    </invoice-from>
+    <invoice-to>
+        <us-address-street-1>Bay Area Medical Group</us-address-street-1>
+        <us-address-city>Oakland</us-address-city>
+        <us-address-street-2>450 Broadway</us-address-street-2>
+        <us-address-state>CA</us-address-state>
+        <us-address-zip>94607</us-address-zip>
+        <us-address-urbanization fr:relevant="false"/>
+    </invoice-to>
+    <invoice-items>
+        <grid-3>
+            <units>2</units>
+            <description>Clinical Intake Form Design &amp; Accessibility Audit</description>
+            <unit-price>3200.00</unit-price>
+            <line-total>6400.00</line-total>
+        </grid-3>
+        <grid-3>
+            <units>1</units>
+            <description>HIPAA PDF/A Archival Pipeline Configuration</description>
+            <unit-price>1850.00</unit-price>
+            <line-total>1850.00</line-total>
+        </grid-3>
+        <grid-3>
+            <units>12</units>
+            <description>Staff Training Workshop Licenses</description>
+            <unit-price>150.00</unit-price>
+            <line-total>1800.00</line-total>
+        </grid-3>
+        <subtotal>10050.00</subtotal>
+        <tax-rate>0.0925</tax-rate>
+        <tax-amount>929.62</tax-amount>
+        <total>10979.62</total>
+    </invoice-items>
+</form>

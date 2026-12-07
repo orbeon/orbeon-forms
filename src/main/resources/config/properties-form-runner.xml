@@ -493,10 +493,10 @@
     <property as="xs:boolean" name="oxf.fr.detail.view.full-update.*.*"                            value="false"/>
     <property as="xs:boolean" name="oxf.fr.detail.hide-logo.*.*"                                   value="false"/>
     <property as="xs:boolean" name="oxf.fr.detail.show-thumbnail.*.*"                              value="false"/>
-    <property as="xs:boolean" name="oxf.fr.detail.show-thumbnail.orbeon.*"                         value="true"/>
+    <property as="xs:boolean" name="oxf.fr.detail.show-thumbnail.orbeon-demos.*"                   value="true"/>
     <property as="xs:boolean" name="oxf.fr.detail.show-thumbnail.orbeon-features.*"                value="true"/>
     <property as="xs:boolean" name="oxf.fr.summary.show-thumbnail.*.*"                             value="false"/>
-    <property as="xs:boolean" name="oxf.fr.summary.show-thumbnail.orbeon.*"                        value="true"/>
+    <property as="xs:boolean" name="oxf.fr.summary.show-thumbnail.orbeon-demos.*"                  value="true"/>
     <property as="xs:boolean" name="oxf.fr.summary.show-thumbnail.orbeon-features.*"               value="true"/>
     <property as="xs:boolean" name="oxf.fr.detail.hide-header.*.*"                                 value="false"/>
     <property as="xs:boolean" name="oxf.fr.detail.hide-footer.*.*"                                 value="false"/>
@@ -564,10 +564,10 @@
     <property as="xs:string"  name="oxf.fr.email.attach-files.*.*"                                 value="all"/>
 
     <!-- Configuration of built-in forms -->
-    <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon.*.form"                     value="sqlite"/>
+    <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon-demos.*.form"               value="sqlite"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon-features.*.form"            value="sqlite"/>
 
-    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.bookshelf">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-demos.bookshelf">
         home summary clear pdf wizard-toc wizard-prev wizard-next save-final review
     </property>
     <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-features.controls">
@@ -584,34 +584,34 @@
     <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.placeholders"      value="0"/>
     <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon-features.copy-action"       value="0"/>
 
-    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.dmv-14">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-demos.dmv-14">
         home summary clear save-final review
     </property>
-    <property as="xs:string"  name="oxf.fr.resource.orbeon.dmv-14.*.print.formats.date"            value="[Y0001]-[M01]-[D01]"/>
-    <property as="xs:string"  name="oxf.fr.pdf.map.orbeon.dmv-14.fr-us-state.*"                    value="select-value"/>
-    <property as="xs:string"  name="oxf.fr.pdf.map.orbeon.w9.xforms-select1.*"                     value="select-value"/>
+    <property as="xs:string"  name="oxf.fr.resource.orbeon-demos.dmv-14.*.print.formats.date"      value="[Y0001]-[M01]-[D01]"/>
+    <property as="xs:string"  name="oxf.fr.pdf.map.orbeon-demos.dmv-14.fr-us-state.*"              value="select-value"/>
+    <property as="xs:string"  name="oxf.fr.pdf.map.orbeon-demos.w9.xforms-select1.*"               value="select-value"/>
 
-    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.w9"/>
-    <property as="xs:string"  name="oxf.fr.detail.buttons.inner.orbeon.w9">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-demos.w9"/>
+    <property as="xs:string"  name="oxf.fr.detail.buttons.inner.orbeon-demos.w9">
         wizard-prev wizard-next review
     </property>
-    <property as="xs:string"  name="oxf.fr.detail.buttons.view.orbeon.w9">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.view.orbeon-demos.w9">
         edit
     </property>
 
-    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.w4"/>
-    <property as="xs:string"  name="oxf.fr.detail.buttons.inner.orbeon.w4">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-demos.w4"/>
+    <property as="xs:string"  name="oxf.fr.detail.buttons.inner.orbeon-demos.w4">
         wizard-prev wizard-next review
     </property>
-    <property as="xs:string"  name="oxf.fr.detail.buttons.view.orbeon.w4">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.view.orbeon-demos.w4">
         edit
     </property>
 
-    <property as="xs:string"  name="oxf.fr.summary.buttons.orbeon.inventory">
+    <property as="xs:string"  name="oxf.fr.summary.buttons.orbeon-demos.inventory">
         home review pdf delete duplicate import new
     </property>
 
-    <property as="xs:boolean" name="oxf.fr.export.page.enable.orbeon.inventory"                    value="false"/>
+    <property as="xs:boolean" name="oxf.fr.export.page.enable.orbeon-demos.inventory"              value="false"/>
 
     <property as="xs:string" name="oxf.fr.detail.buttons.orbeon-features.travel">
         home wizard-prev wizard-next pdf save
@@ -633,21 +633,21 @@
         home pdf review
     </property>
 
-    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.pta-remittance">
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-demos.pta-remittance">
         home summary clear pdf save-final review
     </property>
 
-    <property as="xs:integer" name="oxf.fr.detail.toc.min-sections.orbeon.*"                       value="2"/>
-    <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon.*"                           value="none"/>
-    <property as="xs:string"  name="oxf.fr.detail.toc.modes.orbeon.*"                              value="new edit view"/>
+    <property as="xs:integer" name="oxf.fr.detail.toc.min-sections.orbeon-demos.*"                 value="2"/>
+    <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon-demos.*"                     value="none"/>
+    <property as="xs:string"  name="oxf.fr.detail.toc.modes.orbeon-demos.*"                        value="new edit view"/>
 
     <property as="xs:integer" name="oxf.fr.detail.toc.min-sections.orbeon-features.*"              value="2"/>
     <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon-features.*"                  value="none"/>
     <property as="xs:string"  name="oxf.fr.detail.toc.modes.orbeon-features.*"                     value="new edit view"/>
 
     <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon-features.controls"           value="left"/>
-    <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon.dmv-14"                      value="left"/>
-    <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon.w9"                          value="left"/>
+    <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon-demos.dmv-14"                value="left"/>
+    <property as="xs:string"  name="oxf.fr.detail.toc.position.orbeon-demos.w9"                    value="left"/>
 
     <property as="xs:string"  name="oxf.fr.detail.view.appearance.*.*"                             value=""/>
 
@@ -858,7 +858,7 @@
           "title": "landing.titles.demo-forms",
           "description": "landing.descriptions.demo-forms",
           "thumbnail": "/apps/fr/style/images/orbeon/sports-car.svg",
-          "app": "orbeon",
+          "app": "orbeon-demos",
           "sort-by": "title"
         },
         {
@@ -875,7 +875,7 @@
           "title": "landing.titles.published-forms",
           "description": "landing.descriptions.published-forms",
           "thumbnail": "/apps/fr/style/images/orbeon/book.svg",
-          "exclude-apps": "orbeon orbeon-features orbeon-screenshots",
+          "exclude-apps": "orbeon orbeon-demos orbeon-features orbeon-screenshots",
           "sort-by": "last-modified",
           "link-to": "summary new"
         },

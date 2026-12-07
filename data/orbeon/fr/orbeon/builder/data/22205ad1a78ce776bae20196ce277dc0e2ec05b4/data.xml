@@ -15,7 +15,7 @@
          xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
          xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
     <xh:head>
-        <xh:title>Orbeon Demo: Examples of Formulas</xh:title>
+        <xh:title>Examples of Formulas</xh:title>
         <xh:style>
             .orbeon .xbl-fr-explanation {
                 background-color: var(--orbeon-control-read-only-background-color);
@@ -268,9 +268,9 @@
                 <metadata>
                     <application-name>orbeon-features</application-name>
                     <form-name>formulas</form-name>
-                    <title xml:lang="en">Orbeon Demo: Examples of Formulas</title>
+                    <title xml:lang="en">Examples of Formulas</title>
                     <description xml:lang="en">This form showcases formulas used for calculations and validations in Orbeon Forms.</description>
-                    <title xml:lang="fr">Orbeon Demo: Exemples de formules</title>
+                    <title xml:lang="fr">Exemples de formules</title>
                     <description xml:lang="fr">Ce formulaire présente des exemples de formules utilisées pour les calculs et les validations dans Orbeon Forms.</description>
                     <created-with-version>2023.1.4.202408212351 PE</created-with-version>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>

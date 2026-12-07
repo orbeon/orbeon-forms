@@ -121,7 +121,7 @@ object LandingCardsJSON {
       title       = LocalizedString.ByResource("landing.titles.demo-forms"),
       description = Some(LocalizedString.ByResource("landing.descriptions.demo-forms")),
       thumbnail   = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
-      app         = Some("orbeon"),
+      app         = Some("orbeon-demos"),
       sort        = Some((SortBy.Title, None))
     )
 
@@ -140,7 +140,7 @@ object LandingCardsJSON {
       title       = LocalizedString.ByResource("landing.titles.published-forms"),
       description = Some(LocalizedString.ByResource("landing.descriptions.published-forms")),
       thumbnail   = Some("/apps/fr/style/images/orbeon/book.svg"),
-      excludeApps = List("orbeon", "orbeon-features", "orbeon-screenshots"),
+      excludeApps = List("orbeon", "orbeon-demos", "orbeon-features", "orbeon-screenshots"),
       linkTo      = List(LinkTo.Summary, LinkTo.New),
       sort        = Some((SortBy.LastModified, None))
     )
@@ -162,7 +162,7 @@ object LandingCardsJSON {
       title       = None,
       description = None,
       thumbnail   = None,
-      app         = "orbeon",
+      app         = "orbeon-demos",
       form        = "bookshelf",
       version     = Some(1)
     )
@@ -256,7 +256,7 @@ object LandingCardsJSON {
             title       = LocalizedString.ByResource("landing.titles.demo-forms"),
             description = Some(LocalizedString.ByResource("landing.descriptions.demo-forms")),
             thumbnail   = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
-            app         = Some("orbeon"),
+            app         = Some("orbeon-demos"),
             linkTo      = List(LinkTo.Summary),
             sort        = Some((SortBy.Title, Some(SortDirection.Ascending)))
           ),

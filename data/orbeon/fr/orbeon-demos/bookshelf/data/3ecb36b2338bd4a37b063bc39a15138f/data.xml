@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <details>
+        <title>Dream of the Red Chamber</title>
+        <author>Cao Xueqin</author>
+        <image filename="dream-of-the-red-chamber.webp" mediatype="image/webp" size="9570">/fr/service/persistence/crud/orbeon-demos/bookshelf/data/3ecb36b2338bd4a37b063bc39a15138f/c44d3f44c3ce100f6043f1dc7785ad94dd2fb49f.bin</image>
+        <genre>classics</genre>
+        <language>zh</language>
+        <publication-year>1791</publication-year>
+        <pages>608</pages>
+        <isbn>978-0-14-044293-9</isbn>
+        <link>https://en.wikipedia.org/wiki/Dream_of_the_Red_Chamber</link>
+        <tags>classic chinese family-saga literature</tags>
+    </details>
+    <reading>
+        <reading-status>want-to-read</reading-status>
+        <format>paperback</format>
+        <favorite>false</favorite>
+        <rating/>
+        <date-finished/>
+        <review>&lt;p&gt;One of China's Four Great Classical Novels, celebrated for its intricate portrait of Qing-dynasty family life, garden architecture, poetry clubs, and finely observed psychological detail. Planning to start with David Hawkes's translation.&lt;/p&gt;</review>
+    </reading>
+    <notes>
+        <note>
+            <note-page/>
+            <note-text/>
+        </note>
+    </notes>
+</form>

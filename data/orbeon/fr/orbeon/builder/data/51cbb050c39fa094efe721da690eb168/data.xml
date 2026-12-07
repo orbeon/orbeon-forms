@@ -39,12 +39,12 @@
             </xf:bind>
             <xf:instance id="fr-form-metadata" xxf:readonly="true">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
                     <form-name>feedback</form-name>
-                    <title xml:lang="en">Orbeon Demo: Feedback Form</title>
+                    <title xml:lang="en">Feedback Form</title>
                     <description xml:lang="en">This simple form can be created in a few minutes with Form Builder.</description>
-                    <title xml:lang="fr">Orbeon Demo: Formulaire de retour</title>
+                    <title xml:lang="fr">Formulaire de retour</title>
                     <description xml:lang="fr">Ce formulaire peut être créé à l'aide de Form Builder en quelques minutes.</description>
                     <logo mediatype="" filename="" size=""></logo>
                     <library-versions>

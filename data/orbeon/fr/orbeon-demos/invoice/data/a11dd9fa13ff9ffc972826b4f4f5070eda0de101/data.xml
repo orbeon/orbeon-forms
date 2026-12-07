@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <invoice-header>
+        <control-1 filename="orbeon-navbar-logo.png"
+                   mediatype="image/png"
+                   size="17250">/fr/service/persistence/crud/orbeon-demos/invoice/form/36cd953f4eba10f8a77878f4d1bc9a56aab64334.bin</control-1>
+        <invoice-date>2026-09-01</invoice-date>
+        <due-date>2026-10-01</due-date>
+        <invoice-number>#1042</invoice-number>
+    </invoice-header>
+    <invoice-from>
+        <us-address-street-1>Orbeon, Inc.</us-address-street-1>
+        <us-address-city>San Mateo</us-address-city>
+        <us-address-street-2>Suite 210</us-address-street-2>
+        <us-address-state>CA</us-address-state>
+        <us-address-zip>94401</us-address-zip>
+        <us-address-urbanization fr:relevant="false"/>
+    </invoice-from>
+    <invoice-to>
+        <us-address-street-1>Northstar Cloud Systems</us-address-street-1>
+        <us-address-city>Seattle</us-address-city>
+        <us-address-street-2>Suite 800</us-address-street-2>
+        <us-address-state>WA</us-address-state>
+        <us-address-zip>98101</us-address-zip>
+        <us-address-urbanization fr:relevant="false"/>
+    </invoice-to>
+    <invoice-items>
+        <grid-3>
+            <units>1</units>
+            <description>Orbeon Forms PE Enterprise Subscription (Annual)</description>
+            <unit-price>12500.00</unit-price>
+            <line-total>12500.00</line-total>
+        </grid-3>
+        <grid-3>
+            <units>16</units>
+            <description>Solution Architecture &amp; SSO Integration (Hours)</description>
+            <unit-price>225.00</unit-price>
+            <line-total>3600.00</line-total>
+        </grid-3>
+        <subtotal>16100.00</subtotal>
+        <tax-rate>0.1025</tax-rate>
+        <tax-amount>1650.25</tax-amount>
+        <total>17750.25</total>
+    </invoice-items>
+</form>

@@ -177,16 +177,14 @@
                 value="
                     instance('fr-cards-config-xml')/_[
                         not(
-                            (card-type = 'published-forms' and app = ('orbeon', 'orbeon-features')) or
-                            (card-type = 'form-data'       and app = ('orbeon', 'orbeon-features') and not(app = 'orbeon' and form = 'builder'))
+                            card-type = ('published-forms', 'form-data') and app = ('orbeon-demos', 'orbeon-features')
                         )
                     ]"/>
             <xf:var
                 name="demo-cards"
                 value="
                     instance('fr-cards-config-xml')/_[
-                        (card-type = 'published-forms' and app = ('orbeon', 'orbeon-features')) or
-                        (card-type = 'form-data'       and app = ('orbeon', 'orbeon-features') and not(app = 'orbeon' and form = 'builder'))
+                        card-type = ('published-forms', 'form-data') and app = ('orbeon-demos', 'orbeon-features')
                     ]"/>
             <xf:var
                 name="has-workspace-cards"

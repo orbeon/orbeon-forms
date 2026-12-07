@@ -38,7 +38,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
           "title": "landing.titles.demo-forms",
           "description": "landing.descriptions.demo-forms",
           "thumbnail": "/apps/fr/style/images/orbeon/sports-car.svg",
-          "app": "orbeon",
+          "app": "orbeon-demos",
           "link-to": "new",
           "sort-by": "title"
         },
@@ -68,7 +68,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
         },
         {
           "card-type": "form-data",
-          "app": "orbeon",
+          "app": "orbeon-demos",
           "form": "bookshelf",
           "version": 1
         }
@@ -94,7 +94,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
           title       = ByResource("landing.titles.demo-forms"),
           description = Some(ByResource("landing.descriptions.demo-forms")),
           thumbnail   = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
-          app         = Some("orbeon"),
+          app         = Some("orbeon-demos"),
           linkTo      = List(LinkTo.New),
           sort        = Some((SortBy.Title, None))
         ),
@@ -126,7 +126,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
           title = None,
           description = None,
           thumbnail = None,
-          app = "orbeon",
+          app = "orbeon-demos",
           form = "bookshelf",
           version = Some(1)
         )
@@ -347,7 +347,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
       assert(! LandingCardsJSON.DefaultCards.contains(LandingCardsJSON.AdminCard))
       assert(! LandingCardsJSON.DefaultCards.contains(LandingCardsJSON.BookshelfCard))
       assert(LandingCardsJSON.DefaultCards.head == LandingCardsJSON.DemoFormsCard)
-      assert(LandingCardsJSON.PublishedFormsCard.excludeApps == List("orbeon", "orbeon-features", "orbeon-screenshots"))
+      assert(LandingCardsJSON.PublishedFormsCard.excludeApps == List("orbeon", "orbeon-demos", "orbeon-features", "orbeon-screenshots"))
       assert(LandingCardsJSON.FormBuilderFormsCard.titleFields == List("title", "form-name"))
       assert(LandingCardsJSON.FormBuilderFormsCard.pillField.contains("application-name"))
     }

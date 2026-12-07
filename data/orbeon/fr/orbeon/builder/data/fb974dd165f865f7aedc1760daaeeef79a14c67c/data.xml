@@ -1,6 +1,6 @@
 <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xxi="http://orbeon.org/oxf/xml/xinclude" xmlns:xxf="http://orbeon.org/oxf/xml/xforms" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:math="http://www.w3.org/2005/xpath-functions/math" xmlns:exf="http://www.exforms.org/exf/1-0" xmlns:fr="http://orbeon.org/oxf/xml/form-runner" xmlns:saxon="http://saxon.sf.net/" xmlns:sql="http://orbeon.org/oxf/xml/sql" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
     <xh:head>
-        <xh:title>Orbeon Demo: Inventory Form</xh:title>
+        <xh:title>Inventory Form</xh:title>
         <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
 
             <!-- Main instance -->
@@ -94,11 +94,11 @@
             <!-- Metadata -->
             <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
                 <metadata>
-                    <application-name>orbeon</application-name>
+                    <application-name>orbeon-demos</application-name>
                     <form-name>inventory</form-name>
-                    <title xml:lang="en">Orbeon Demo: Inventory Form</title>
+                    <title xml:lang="en">Inventory Form</title>
                     <description xml:lang="en">This form allows you to catalog the inventory of a collection.</description>
-                    <title xml:lang="fr">Orbeon Demo: Inventaire de collection</title>
+                    <title xml:lang="fr">Inventaire de collection</title>
                     <description xml:lang="fr">Ce formulaire permet de répertorier et d'évaluer les pièces d'une collection.</description>
                     <created-with-version>2021.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2021.1-SNAPSHOT PE</updated-with-version>

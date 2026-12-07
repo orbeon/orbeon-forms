@@ -1841,14 +1841,12 @@
             select="
                 if ($is-demos) then
                     $all-cards[
-                        (card-type = 'published-forms' and app = ('orbeon', 'orbeon-features')) or
-                        (card-type = 'form-data'       and app = ('orbeon', 'orbeon-features') and not(app = 'orbeon' and form = 'builder'))
+                        card-type = ('published-forms', 'form-data') and app = ('orbeon-demos', 'orbeon-features')
                     ]
                 else
                     $all-cards[
                         not(
-                            (card-type = 'published-forms' and app = ('orbeon', 'orbeon-features')) or
-                            (card-type = 'form-data'       and app = ('orbeon', 'orbeon-features') and not(app = 'orbeon' and form = 'builder'))
+                            card-type = ('published-forms', 'form-data') and app = ('orbeon-demos', 'orbeon-features')
                         )
                     ]"
             as="element()*"/>

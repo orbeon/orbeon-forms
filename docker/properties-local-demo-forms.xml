@@ -6,7 +6,7 @@
 >
     <property as="xs:string"  name="oxf.crypto.password"                                value=""/>
     <property as="xs:string"  name="oxf.fr.persistence.provider.*.*.*"                  value="postgresql"/>
-    <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon.*.form"          value="postgresql"/>
+    <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon-demos.*.form"    value="postgresql"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon-features.*.form" value="postgresql"/>
     <property as="xs:boolean" name="oxf.fr.persistence.sqlite.active"                   value="false"/>
 

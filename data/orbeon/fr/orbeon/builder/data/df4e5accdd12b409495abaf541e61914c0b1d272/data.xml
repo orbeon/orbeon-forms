@@ -75,9 +75,9 @@
                 <metadata>
                     <application-name>orbeon-features</application-name>
                     <form-name>dependent-dropdowns</form-name>
-                    <title xml:lang="en">Orbeon Demo: Dependent Dropdowns</title>
+                    <title xml:lang="en">Dependent Dropdowns</title>
                     <description xml:lang="en">Demonstrates dynamic dropdowns populated from HTTP services, including cascading State, City, and ZIP Code lookups.</description>
-                    <title xml:lang="fr">Orbeon Demo: Menus déroulants dépendants</title>
+                    <title xml:lang="fr">Menus déroulants dépendants</title>
                     <description xml:lang="fr">Illustre des menus déroulants dynamiques alimentés par des services HTTP, avec sélection en cascade de l'État, de la ville et du code postal (ZIP).</description>
 
                     <library-versions>

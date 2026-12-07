@@ -125,6 +125,12 @@
     <advanced>
         <label>Geavanceerd</label>
     </advanced>
+    <toolbox-sections>
+        <form>Formulier</form>
+        <access-workflow>Toegang &amp; workflow</access-workflow>
+        <output-messages>Sjablonen &amp; berichten</output-messages>
+        <developer-tools>Ontwikkeling &amp; tools</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Bijlagen</label>
     </attachments>
@@ -2000,7 +2006,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>E-mailinstellingen</label>
+        <label>E-mailsjablonen</label>
         <templates>E-mailsjablonen</templates>
         <template-name>
             <label>E-mailsjabloonnaam</label>
@@ -2047,7 +2053,7 @@
         <template-parameters>Sjabloonparameters</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Instellingen bevestigingspagina</label>
+        <label>Bevestigingspagina</label>
         <templates>Sjablonen</templates>
         <template-name>
             <label>Naam sjabloon bevestigingspagina</label>
@@ -2168,7 +2174,7 @@
         <open-form-settings>Formulierinstellingen openen</open-form-settings>
         <open-controls>Overzicht van controls openen</open-controls>
         <open-permissions>Machtigingen openen</open-permissions>
-        <open-email-settings>E-mailinstellingen openen</open-email-settings>
+        <open-email-settings>E-mailsjablonen openen</open-email-settings>
         <open-messages>Berichten openen</open-messages>
         <open-edit-source>Broncode bewerken openen</open-edit-source>
         <test-web-form>Webformulier testen</test-web-form>
@@ -2184,7 +2190,7 @@
         <insert-repeated-grid>Nieuw herhalend raster invoegen</insert-repeated-grid>
         <reload-toolbox>Gereedschapskist herladen</reload-toolbox>
         <open-buttons>Knoppen openen</open-buttons>
-        <open-processes>Proceseditor openen</open-processes>
+        <open-processes>Processen openen</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Berichten</label>
@@ -2196,7 +2202,7 @@
         <label>Knoppen</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Processen</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

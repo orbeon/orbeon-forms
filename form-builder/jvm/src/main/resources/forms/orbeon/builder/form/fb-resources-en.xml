@@ -144,6 +144,12 @@
     <advanced>
         <label>Advanced</label>
     </advanced>
+    <toolbox-sections>
+        <form>Form</form>
+        <access-workflow>Access &amp; Workflow</access-workflow>
+        <output-messages>Output &amp; Messages</output-messages>
+        <developer-tools>Developer &amp; Tools</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Attachments</label>
     </attachments>
@@ -2037,7 +2043,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>Email Settings</label>
+        <label>Email Templates</label>
         <templates>Email templates</templates>
         <template-name>
             <label>Email template name</label>
@@ -2084,7 +2090,7 @@
         <template-parameters>Template parameters</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Confirmation Page Settings</label>
+        <label>Confirmation Page</label>
         <templates>Templates</templates>
         <template-name>
             <label>Confirmation page template name</label>
@@ -2205,7 +2211,7 @@
         <open-form-settings>Open Form Settings</open-form-settings>
         <open-controls>Open Controls Overview</open-controls>
         <open-permissions>Open Permissions</open-permissions>
-        <open-email-settings>Open Email Settings</open-email-settings>
+        <open-email-settings>Open Email Templates</open-email-settings>
         <open-messages>Open Messages</open-messages>
         <open-edit-source>Open Edit Source</open-edit-source>
         <test-web-form>Test the web form</test-web-form>
@@ -2221,7 +2227,7 @@
         <insert-repeated-grid>Insert a new repeated grid</insert-repeated-grid>
         <reload-toolbox>Reload the toolbox</reload-toolbox>
         <open-buttons>Open Buttons</open-buttons>
-        <open-processes>Open Process Editor</open-processes>
+        <open-processes>Open Processes</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Messages</label>
@@ -2233,7 +2239,7 @@
         <label>Buttons</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Processes</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

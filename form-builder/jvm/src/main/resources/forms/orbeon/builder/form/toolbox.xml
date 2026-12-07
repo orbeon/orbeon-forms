@@ -562,208 +562,202 @@
             <fr:tab id="fb-toolbox-advanced-tab" active="$toolbar/@toolbox-tab = 'advanced'">
                 <xf:label value="$form-resources/advanced/label"/>
 
+                <xf:var name="processes-count"              value="count(bind('processes-bind')/process)"/>
+                <xf:var
+                    name="email-templates-count"
+                    value="
+                        count(
+                            bind('email-bind')/templates/template[
+                                not(@name = 'default' and empty(@xml:lang)) or
+                                exists(*[not(self::headers or self::exclude-from-all-control-values)]) or
+                                exists(headers/*) or
+                                exists(exclude-from-all-control-values/*)
+                            ]
+                        )"/>
+                <xf:var name="confirmation-templates-count" value="count(bind('confirmation-bind')/templates/template)"/>
+                <xf:var name="pdf-templates-count"          value="count(bind('pdf-attachments-bind')[xxf:non-blank()])"/>
+                <xf:var name="messages-count"               value="count(bind('metadata-bind')/resources/resource/messages/message)"/>
+                <xf:var name="schemas-count"                value="count($model/xs:schema)"/>
+
+                <!-- Form -->
                 <xh:div class="fb-tools">
-                    <xh:div class="fb-tool">
-
-                        <!-- Workflow and permissions -->
-                        <fr:trigger
-                                bind="fb-toolbox-workflow-bind"
-                                name="toolbox.open-workflow-settings">
-                            <xf:label>
-                                <xh:i class="fa fa-lock fa-fw"/>
-                                <xf:output value="$form-resources/dialog-workflow/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="fb-workflow20201-dialog"/>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-form-settings-trigger-full"
-                                bind="fb-relevant-bind"
-                                name="toolbox.open-form-settings">
-                            <xf:label>
-                                <xh:i class="fa fa-cogs fa-fw"/>
-                                <xf:output value="$form-resources/dialog-form-settings/open/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch name="DOMActivate" targetid="open-form-settings-trigger"/>
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-controls-trigger-full"
-                                bind="fb-toolbox-controls-bind"
-                                name="toolbox.open-controls">
-                            <xf:label>
-                                <xh:i class="fa fa-list-alt fa-fw"/>
-                                <xf:output value="$form-resources/dialog-controls/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-controls"/>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-permissions-trigger"
-                                bind="fb-toolbox-permissions-bind"
-                                name="toolbox.open-permissions">
-                            <xf:label>
-                                <xh:i class="fa fa-lock fa-fw"/>
-                                <xf:output value="$form-resources/dialog-permissions/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="fb-permissions-dialog"/>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog" />
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-email-settings-trigger"
-                                bind="fb-toolbox-email-bind"
-                                name="toolbox.open-email-settings">
-                            <xf:label>
-                                <xh:i class="fa fa-envelope fa-fw"/>
-                                <xf:output value="$form-resources/dialog-email-settings/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"              name="fb-show-dialog" targetid="dialog-email-settings">
-                                    <xf:property name="lang"          value="$fb-lang"/>
-                                    <xf:property name="config"        value="bind('email-bind')"/>
-                                    <xf:property name="pdf-templates" value="bind('pdf-attachments-bind')[xxf:non-blank()]"/>
-                                    <xf:property name="dialog-mode"   value="'email'"/>
-                                </xf:dispatch>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog" />
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-confirmation-settings-trigger"
-                                bind="fb-toolbox-confirmation-bind"
-                                name="toolbox.open-confirmation-settings">
-                            <xf:label>
-                                <xh:i class="fa fa-file-lines fa-fw"/>
-                                <xf:output value="$form-resources/dialog-confirmation-settings/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"              name="fb-show-dialog" targetid="dialog-email-settings">
-                                    <xf:property name="lang"          value="$fb-lang"/>
-                                    <xf:property name="config"        value="bind('confirmation-bind')"/>
-                                    <xf:property name="pdf-templates" value="bind('pdf-attachments-bind')[xxf:non-blank()]"/>
-                                    <xf:property name="dialog-mode"   value="'confirmation'"/>
-                                </xf:dispatch>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog" />
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-messages-trigger"
-                                bind="fb-toolbox-messages-bind"
-                                name="toolbox.open-messages">
-                            <xf:label>
-                                <xh:i class="fa fa-commenting fa-fw"/>
-                                <xf:output value="$form-resources/dialog-messages/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-messages"/>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog" />
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-buttons-trigger"
-                                bind="fb-toolbox-buttons-bind"
-                                name="toolbox.open-buttons">
-                            <xf:label>
-                                <xh:i class="fa fa-hand-pointer-o fa-fw"/>
-                                <xf:output value="$form-resources/dialog-buttons-editor/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-buttons-editor"/>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog" />
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-processes-trigger"
-                                bind="fb-toolbox-processes-bind"
-                                name="toolbox.open-processes">
-                            <xf:label>
-                                <xh:i class="fa fa-cogs fa-fw"/>
-                                <xf:output value="$form-resources/dialog-process-editor/label"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-process-editor">
-                                    <xf:property name="config" value="bind('processes-bind')"/>
-                                </xf:dispatch>
-                                <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog" />
-                            </xf:action>
-                        </fr:trigger>
-                        <fr:trigger
-                                id="open-keyboard-shortcuts-trigger"
-                                bind="fb-relevant-bind"
-                                name="toolbox.open-keyboard-shortcuts">
-                            <xf:label>
-                                <xh:i class="fa fa-keyboard-o fa-fw"/>
-                                <xf:output value="$form-resources/dialog-keyboard-shortcuts/dialog-title"/>
-                            </xf:label>
-                            <xf:action event="DOMActivate">
-                                <xf:dispatch name="fb-show-dialog" targetid="dialog-keyboard-shortcuts"/>
-                            </xf:action>
-                        </fr:trigger>
-
-                        <!-- Check Form -->
-                        <fr:trigger
-                                id="open-check-form-trigger"
-                                bind="fb-toolbox-check-form-bind"
-                                name="toolbox.open-check-form"
-                                class="fb-check-form-button">
-                            <xf:label>
-                                <xh:i class="fa fa-check-circle fa-fw"/>
-                                <xf:output value="$form-resources/dialog-check-form/label"/>
-                            </xf:label>
-                            <xxf:show event="DOMActivate" dialog="fb-check-form-dialog"/>
-                        </fr:trigger>
-
-                        <!-- Edit Source -->
-                        <fr:trigger
-                                id="open-edit-source-trigger"
-                                bind="fb-toolbox-edit-bind"
-                                name="toolbox.open-edit-source"
-                                class="fb-edit-source-button">
-                            <xf:label>
-                                <xh:i class="fa fa-code fa-fw"/>
-                                <xf:output value="$form-resources/edit-source/label"/>
-                            </xf:label>
-                            <xxf:show ev:event="DOMActivate" dialog="dialog-edit-source"/>
-                        </fr:trigger>
-
-                        <!-- Reload toolbox components -->
-                        <fr:trigger
-                                bind="fb-toolbox-reload-components-bind"
-                                name="toolbox.reload-components"
-                                class="fb-reload-components-button"
-                                xxf:modal="true">
-                            <xf:label>
-                                <xh:i class="fb-container-cut fa fa-refresh fa-fw"/>
-                                <xf:output value="$form-resources/reload-components/label"/>
-                            </xf:label>
-                            <xf:action ev:event="DOMActivate">
-                                <xf:dispatch name="fb-load-toolbox-action" targetid="fb-toolbox-model">
-                                    <xf:property name="deannotate" value="true()"/>
-                                </xf:dispatch>
-                            </xf:action>
-                        </fr:trigger>
-
-                    </xh:div>
+                    <xf:group>
+                        <xf:label value="$form-resources/toolbox-sections/form"/>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-form-settings-trigger-full"
+                                    bind="fb-relevant-bind"
+                                    name="toolbox.open-form-settings">
+                                <xf:label>
+                                    <xh:i class="fa fa-cogs fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-form-settings/open/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch name="DOMActivate" targetid="open-form-settings-trigger"/>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-controls-trigger-full"
+                                    bind="fb-toolbox-controls-bind"
+                                    name="toolbox.open-controls">
+                                <xf:label>
+                                    <xh:i class="fa fa-list-alt fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-controls/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-controls"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-check-form-trigger"
+                                    bind="fb-toolbox-check-form-bind"
+                                    name="toolbox.open-check-form"
+                                    class="fb-check-form-button">
+                                <xf:label>
+                                    <xh:i class="fa fa-check-circle fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-check-form/label"/>
+                                </xf:label>
+                                <xxf:show event="DOMActivate" dialog="fb-check-form-dialog"/>
+                            </fr:trigger>
+                        </xh:div>
+                    </xf:group>
                 </xh:div>
 
+                <!-- Access & Workflow -->
                 <xf:group
                     xxf:element="div"
                     class="fb-tools"
-                    ref="(bind('fb-toolbox-schema-bind'), bind('fb-toolbox-pdf-bind'))[xxf:relevant()]">
-
-                    <!-- Attachments -->
+                    ref=".[exists((bind('fb-toolbox-permissions-bind'), bind('fb-toolbox-workflow-bind'), bind('fb-toolbox-buttons-bind'), bind('fb-toolbox-processes-bind'))[xxf:relevant()])]">
                     <xf:group>
-                        <xf:label value="$form-resources/attachments/label"/>
+                        <xf:label value="$form-resources/toolbox-sections/access-workflow"/>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-permissions-trigger"
+                                    bind="fb-toolbox-permissions-bind"
+                                    name="toolbox.open-permissions">
+                                <xf:label>
+                                    <xh:i class="fa fa-lock fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-permissions/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="fb-permissions-dialog"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    bind="fb-toolbox-workflow-bind"
+                                    name="toolbox.open-workflow-settings">
+                                <xf:label>
+                                    <xh:i class="fa fa-sitemap fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-workflow/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="fb-workflow20201-dialog"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-buttons-trigger"
+                                    bind="fb-toolbox-buttons-bind"
+                                    name="toolbox.open-buttons">
+                                <xf:label>
+                                    <xh:i class="fa fa-hand-pointer-o fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-buttons-editor/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-buttons-editor"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-processes-bind">
+                            <fr:trigger
+                                    id="open-processes-trigger"
+                                    bind="fb-toolbox-processes-bind"
+                                    name="toolbox.open-processes">
+                                <xf:label>
+                                    <xh:i class="fa fa-bolt fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-process-editor/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-process-editor">
+                                        <xf:property name="config" value="bind('processes-bind')"/>
+                                    </xf:dispatch>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($processes-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$processes-count"/>
+                            </xh:span>
+                        </xf:group>
+                    </xf:group>
+                </xf:group>
+
+                <!-- Output & Messages -->
+                <xf:group
+                    xxf:element="div"
+                    class="fb-tools"
+                    ref=".[exists((bind('fb-toolbox-email-bind'), bind('fb-toolbox-confirmation-bind'), bind('fb-toolbox-pdf-bind'), bind('fb-toolbox-messages-bind'))[xxf:relevant()])]">
+                    <xf:group>
+                        <xf:label value="$form-resources/toolbox-sections/output-messages"/>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-email-bind">
+                            <fr:trigger
+                                    id="open-email-settings-trigger"
+                                    bind="fb-toolbox-email-bind"
+                                    name="toolbox.open-email-settings">
+                                <xf:label>
+                                    <xh:i class="fa fa-envelope fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-email-settings/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"              name="fb-show-dialog" targetid="dialog-email-settings">
+                                        <xf:property name="lang"          value="$fb-lang"/>
+                                        <xf:property name="config"        value="bind('email-bind')"/>
+                                        <xf:property name="pdf-templates" value="bind('pdf-attachments-bind')[xxf:non-blank()]"/>
+                                        <xf:property name="dialog-mode"   value="'email'"/>
+                                    </xf:dispatch>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($email-templates-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$email-templates-count"/>
+                            </xh:span>
+                        </xf:group>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-confirmation-bind">
+                            <fr:trigger
+                                    id="open-confirmation-settings-trigger"
+                                    bind="fb-toolbox-confirmation-bind"
+                                    name="toolbox.open-confirmation-settings">
+                                <xf:label>
+                                    <xh:i class="fa fa-file-lines fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-confirmation-settings/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"              name="fb-show-dialog" targetid="dialog-email-settings">
+                                        <xf:property name="lang"          value="$fb-lang"/>
+                                        <xf:property name="config"        value="bind('confirmation-bind')"/>
+                                        <xf:property name="pdf-templates" value="bind('pdf-attachments-bind')[xxf:non-blank()]"/>
+                                        <xf:property name="dialog-mode"   value="'confirmation'"/>
+                                    </xf:dispatch>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($confirmation-templates-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$confirmation-templates-count"/>
+                            </xh:span>
+                        </xf:group>
                         <xh:div class="fb-tool">
                             <xf:group bind="fb-toolbox-pdf-bind">
                                 <!-- Upload PDF Template -->
-                                <xf:var name="pdf-templates-count" value="count(bind('pdf-attachments-bind')[xxf:non-blank()])"/>
                                 <xf:trigger class="fb-pdf-toolbox-button">
                                     <xf:label>
                                         <xh:i class="fa fa-fw fa-file-pdf-o" aria-hidden="true"/>
@@ -792,24 +786,25 @@
                                     </xf:action>
                                 </xf:trigger>
                             </xf:group>
-                            <xf:group bind="fb-toolbox-schema-bind">
-                                <!-- XML Schema -->
-                                <xf:var name="schemas-count" value="count($model/xs:schema)"/>
-                                <xf:trigger class="fb-schema-toolbox-button">
-                                    <xf:label>
-                                        <xh:i class="fa fa-fw fa-file-code-o" aria-hidden="true"/>
-                                        <xh:span>
-                                            <xf:output value="$form-resources/upload-schema/label"/>
-                                        </xh:span>
-                                        <xh:span class="{if ($schemas-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
-                                            <xf:output value="$schemas-count"/>
-                                        </xh:span>
-                                    </xf:label>
-                                    <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-schema-upload-dialog"/>
-                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                                </xf:trigger>
-                            </xf:group>
                         </xh:div>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-messages-bind">
+                            <fr:trigger
+                                    id="open-messages-trigger"
+                                    bind="fb-toolbox-messages-bind"
+                                    name="toolbox.open-messages">
+                                <xf:label>
+                                    <xh:i class="fa fa-commenting fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-messages/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe"      name="fb-show-dialog" targetid="dialog-messages"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show"        targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($messages-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$messages-count"/>
+                            </xh:span>
+                        </xf:group>
                     </xf:group>
                 </xf:group>
 
@@ -828,10 +823,10 @@
                                 <xf:trigger>
                                     <xf:label value="$action-name"/>
                                     <xf:hint value="$action-name"/>
-                                    <xxf:show ev:event="DOMActivate" if="$is-pe" dialog="fb-action-dialog">
+                                    <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-action-dialog">
                                         <xf:property name="action-name" value="$action-name"/>
                                     </xxf:show>
-                                    <xf:dispatch ev:event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
                                 </xf:trigger>
                             </xh:div>
                         </fr:dnd-repeat>
@@ -841,8 +836,8 @@
                                     <xh:i class="fa fa-fw fa-plus-circle"/>
                                     <xf:output value="$form-resources/add/label"/>
                                 </xf:label>
-                                <xxf:show ev:event="DOMActivate" if="$is-pe" dialog="fb-action-dialog"/>
-                                <xf:dispatch ev:event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-action-dialog"/>
+                                <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
                             </xf:trigger>
                         </xh:div>
                     </xf:group>
@@ -864,10 +859,10 @@
                                     <xf:label value="$submission-name"/>
                                     <xf:hint value="$submission-name"/>
 
-                                    <xf:dispatch ev:event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
+                                    <xf:dispatch event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
                                         <xf:property name="submission-name" value="$submission-name"/>
                                     </xf:dispatch>
-                                    <xf:dispatch ev:event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
                                 </xf:trigger>
                             </xh:div>
                         </fr:dnd-repeat>
@@ -877,10 +872,10 @@
                                     <xh:i class="fa fa-fw fa-plus-circle"/>
                                     <xf:output value="$form-resources/add/label"/>
                                 </xf:label>
-                                <xf:dispatch ev:event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
+                                <xf:dispatch event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
                                     <xf:property name="submission-name" value="()"/>
                                 </xf:dispatch>
-                                <xf:dispatch ev:event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
                             </xf:trigger>
                         </xh:div>
                     </xf:group>
@@ -901,10 +896,10 @@
                                 <xf:trigger>
                                     <xf:label value="$submission-name"/>
                                     <xf:hint value="$submission-name"/>
-                                    <xxf:show ev:event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog">
+                                    <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog">
                                         <xf:property name="submission-name" value="$submission-name"/>
                                     </xxf:show>
-                                    <xf:dispatch ev:event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
                                 </xf:trigger>
                             </xh:div>
                         </fr:dnd-repeat>
@@ -914,12 +909,81 @@
                                     <xh:i class="fa fa-fw fa-plus-circle"/>
                                     <xf:output value="$form-resources/add/label"/>
                                 </xf:label>
-                                <xxf:show ev:event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog"/>
-                                <xf:dispatch ev:event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog"/>
+                                <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
                             </xf:trigger>
                         </xh:div>
                     </xf:group>
                 </xf:group>
+
+                <!-- Developer & Tools -->
+                <xh:div class="fb-tools">
+                    <xf:group>
+                        <xf:label value="$form-resources/toolbox-sections/developer-tools"/>
+                        <xh:div class="fb-tool">
+                            <xf:group bind="fb-toolbox-schema-bind">
+                                <!-- XML Schema -->
+                                <xf:trigger class="fb-schema-toolbox-button">
+                                    <xf:label>
+                                        <xh:i class="fa fa-fw fa-file-code-o" aria-hidden="true"/>
+                                        <xh:span>
+                                            <xf:output value="$form-resources/upload-schema/label"/>
+                                        </xh:span>
+                                        <xh:span class="{if ($schemas-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                            <xf:output value="$schemas-count"/>
+                                        </xh:span>
+                                    </xf:label>
+                                    <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-schema-upload-dialog"/>
+                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
+                                </xf:trigger>
+                            </xf:group>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-edit-source-trigger"
+                                    bind="fb-toolbox-edit-bind"
+                                    name="toolbox.open-edit-source"
+                                    class="fb-edit-source-button">
+                                <xf:label>
+                                    <xh:i class="fa fa-code fa-fw"/>
+                                    <xf:output value="$form-resources/edit-source/label"/>
+                                </xf:label>
+                                <xxf:show event="DOMActivate" dialog="dialog-edit-source"/>
+                            </fr:trigger>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    bind="fb-toolbox-reload-components-bind"
+                                    name="toolbox.reload-components"
+                                    class="fb-reload-components-button"
+                                    xxf:modal="true">
+                                <xf:label>
+                                    <xh:i class="fb-container-cut fa fa-refresh fa-fw"/>
+                                    <xf:output value="$form-resources/reload-components/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch name="fb-load-toolbox-action" targetid="fb-toolbox-model">
+                                        <xf:property name="deannotate" value="true()"/>
+                                    </xf:dispatch>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-keyboard-shortcuts-trigger"
+                                    bind="fb-relevant-bind"
+                                    name="toolbox.open-keyboard-shortcuts">
+                                <xf:label>
+                                    <xh:i class="fa fa-keyboard-o fa-fw"/>
+                                    <xf:output value="$form-resources/dialog-keyboard-shortcuts/dialog-title"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch name="fb-show-dialog" targetid="dialog-keyboard-shortcuts"/>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
+                    </xf:group>
+                </xh:div>
 
             </fr:tab>
         </fr:tabbable>

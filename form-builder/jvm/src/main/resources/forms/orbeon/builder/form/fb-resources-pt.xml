@@ -125,6 +125,12 @@
     <advanced>
         <label>Avançado</label>
     </advanced>
+    <toolbox-sections>
+        <form>Formulário</form>
+        <access-workflow>Acesso e Fluxo</access-workflow>
+        <output-messages>Modelos e Mensagens</output-messages>
+        <developer-tools>Código e Ferramentas</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Anexos</label>
     </attachments>
@@ -1999,7 +2005,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>Definições de Email</label>
+        <label>Modelos de Email</label>
         <templates>Modelos de email</templates>
         <template-name>
             <label>Nome do modelo de email</label>
@@ -2046,7 +2052,7 @@
         <template-parameters>Parâmetros do modelo</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Configurações da Página de Confirmação</label>
+        <label>Página de Confirmação</label>
         <templates>Modelos</templates>
         <template-name>
             <label>Nome do modelo da página de confirmação</label>
@@ -2167,7 +2173,7 @@
         <open-form-settings>Abrir configurações do formulário</open-form-settings>
         <open-controls>Abrir visão geral dos controlos</open-controls>
         <open-permissions>Abrir permissões</open-permissions>
-        <open-email-settings>Abrir configurações de e-mail</open-email-settings>
+        <open-email-settings>Abrir modelos de e-mail</open-email-settings>
         <open-messages>Abrir mensagens</open-messages>
         <open-edit-source>Abrir edição do código-fonte</open-edit-source>
         <test-web-form>Testar o formulário web</test-web-form>
@@ -2183,7 +2189,7 @@
         <insert-repeated-grid>Inserir uma nova grade repetida</insert-repeated-grid>
         <reload-toolbox>Recarregar a caixa de ferramentas</reload-toolbox>
         <open-buttons>Abrir botões</open-buttons>
-        <open-processes>Abrir editor de processos</open-processes>
+        <open-processes>Abrir processos</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Mensagens</label>
@@ -2195,7 +2201,7 @@
         <label>Botões</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Processos</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

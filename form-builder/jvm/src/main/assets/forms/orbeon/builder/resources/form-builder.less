@@ -1226,9 +1226,15 @@ body.orbeon {
 
     // Show keyboard shortcuts hints on hover, except if `oxf.fr.keyboard-shortcuts.show-hints.*.*` is set to `false`
                                   .fb-toolbox .tab-content:hover kbd:not(:empty)   { display: block; } // `not(:empty)` for case where a keyboard shortcut hasn't been defined
+                                 .fb-toolbox .tab-content:hover .fb-tool:has(kbd:not(:empty)) > span.fb-tool-badge:not(.xforms-hidden) { display: none; }
+                                 .fb-toolbox .tab-content:hover .fb-tool:has(kbd:not(:empty)):has(> span.fb-tool-badge:not(.xforms-hidden)) .xforms-trigger button { padding-right: 6px; }
     .fr-mode-view                 .fb-toolbox .tab-content:hover kbd               { display: none;  }
+    .fr-mode-view                 .fb-toolbox .tab-content:hover .fb-tool:has(kbd:not(:empty)) > span.fb-tool-badge:not(.xforms-hidden) { display: inline-flex; }
+    .fr-mode-view                 .fb-toolbox .tab-content:hover .fb-tool:has(kbd:not(:empty)):has(> span.fb-tool-badge:not(.xforms-hidden)) .xforms-trigger button { padding-right: 28px; }
     .fr-mode-view                 .fb-toolbox .fb-toolbox-search                   { display: none;  }
     .fr-keyboard-shortcuts-hidden .fb-toolbox .tab-content:hover kbd               { display: none;  }
+    .fr-keyboard-shortcuts-hidden .fb-toolbox .tab-content:hover .fb-tool:has(kbd:not(:empty)) > span.fb-tool-badge:not(.xforms-hidden) { display: inline-flex; }
+    .fr-keyboard-shortcuts-hidden .fb-toolbox .tab-content:hover .fb-tool:has(kbd:not(:empty)):has(> span.fb-tool-badge:not(.xforms-hidden)) .xforms-trigger button { padding-right: 28px; }
 
     .fb-toolbox {
         position: absolute;
@@ -1241,6 +1247,8 @@ body.orbeon {
         kbd,
         button.btn kbd {
             display: none;
+            flex: 0 0 auto;
+            white-space: nowrap;
             line-height: 16px; // try not to cause the enclosing button to become taller
             min-width: 3.2em;
             padding: 1px 4px;
@@ -1417,8 +1425,43 @@ body.orbeon {
                     font-size: 85%;
                 }
 
+                .fbToolBadge() {
+                    flex: 0 0 auto;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-sizing: border-box;
+                    min-width: 16px;
+                    height: 16px;
+                    padding: 0 4px;
+                    margin-left: 4px;
+                    border-radius: 999px;
+                    font-size: 10px;
+                    font-weight: 600;
+                    font-variant-numeric: tabular-nums;
+                    line-height: 1;
+                    color: var(--orbeon-fb-active-color);
+                    background-color: var(--orbeon-form-background-color);
+                    border: 1px solid var(--orbeon-fb-active-color);
+                }
+
                 .fb-tool {
+                    position: relative;
                     margin: 0;
+
+                    & > span.fb-tool-badge:not(.xforms-hidden) {
+                        .fbToolBadge();
+                        position: absolute;
+                        right: 6px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        margin-left: 0;
+                        pointer-events: none;
+                    }
+
+                    &:has(> span.fb-tool-badge:not(.xforms-hidden)) .xforms-trigger button {
+                        padding-right: 28px;
+                    }
 
                     .xforms-trigger button {
                         padding: 4px 6px;
@@ -1438,23 +1481,7 @@ body.orbeon {
                         }
 
                         & > span.fb-tool-badge:not(.xforms-hidden) {
-                            flex: 0 0 auto;
-                            display: inline-flex;
-                            align-items: center;
-                            justify-content: center;
-                            box-sizing: border-box;
-                            min-width: 16px;
-                            height: 16px;
-                            padding: 0 4px;
-                            margin-left: 4px;
-                            border-radius: 999px;
-                            font-size: 10px;
-                            font-weight: 600;
-                            font-variant-numeric: tabular-nums;
-                            line-height: 1;
-                            color: var(--orbeon-fb-active-color);
-                            background-color: var(--orbeon-form-background-color);
-                            border: 1px solid var(--orbeon-fb-active-color);
+                            .fbToolBadge();
                         }
 
                         i {

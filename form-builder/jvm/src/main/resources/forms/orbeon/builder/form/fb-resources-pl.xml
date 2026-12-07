@@ -144,6 +144,12 @@
     <advanced>
         <label>Zaawansowane</label>
     </advanced>
+    <toolbox-sections>
+        <form>Formularz</form>
+        <access-workflow>Dostęp i przepływ</access-workflow>
+        <output-messages>Szablony i komunikaty</output-messages>
+        <developer-tools>Narzędzia i źródło</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Załączniki</label>
     </attachments>
@@ -2016,7 +2022,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>Ustawienia e-mail</label>
+        <label>Szablony e-mail</label>
         <templates>Szablony e-mail</templates>
         <template-name>
             <label>Nazwa szablonu e-mail</label>
@@ -2063,7 +2069,7 @@
         <template-parameters>Parametry szablonu</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Ustawienia strony potwierdzenia</label>
+        <label>Strona potwierdzenia</label>
         <templates>Szablony</templates>
         <template-name>
             <label>Nazwa szablonu strony potwierdzenia</label>
@@ -2184,7 +2190,7 @@
         <open-form-settings>Otwórz ustawienia formularza</open-form-settings>
         <open-controls>Otwórz przegląd kontrolek</open-controls>
         <open-permissions>Otwórz uprawnienia</open-permissions>
-        <open-email-settings>Otwórz ustawienia e-mail</open-email-settings>
+        <open-email-settings>Otwórz szablony e-mail</open-email-settings>
         <open-messages>Otwórz komunikaty</open-messages>
         <open-edit-source>Otwórz edycję źródła</open-edit-source>
         <test-web-form>Testuj formularz webowy</test-web-form>
@@ -2200,7 +2206,7 @@
         <insert-repeated-grid>Wstaw nową siatkę powtarzalną</insert-repeated-grid>
         <reload-toolbox>Przeładuj przybornik</reload-toolbox>
         <open-buttons>Otwórz przyciski</open-buttons>
-        <open-processes>Otwórz edytor procesów</open-processes>
+        <open-processes>Otwórz procesy</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Komunikaty</label>
@@ -2212,7 +2218,7 @@
         <label>Przyciski</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Procesy</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

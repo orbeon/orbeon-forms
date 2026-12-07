@@ -144,6 +144,12 @@
     <advanced>
         <label>詳細設定</label>
     </advanced>
+    <toolbox-sections>
+        <form>フォーム</form>
+        <access-workflow>アクセスとワークフロー</access-workflow>
+        <output-messages>出力とメッセージ</output-messages>
+        <developer-tools>開発ツール</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>添付ファイル</label>
     </attachments>
@@ -2011,7 +2017,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>メール設定</label>
+        <label>メールテンプレート</label>
         <templates>メールテンプレート</templates>
         <template-name>
             <label>メールテンプレート名</label>
@@ -2058,7 +2064,7 @@
         <template-parameters>テンプレートパラメーター</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>確認ページ設定</label>
+        <label>確認ページ</label>
         <templates>テンプレート</templates>
         <template-name>
             <label>確認ページテンプレート名</label>
@@ -2179,7 +2185,7 @@
         <open-form-settings>フォーム設定を開く</open-form-settings>
         <open-controls>コントロール一覧を開く</open-controls>
         <open-permissions>権限を開く</open-permissions>
-        <open-email-settings>メール設定を開く</open-email-settings>
+        <open-email-settings>メールテンプレートを開く</open-email-settings>
         <open-messages>メッセージを開く</open-messages>
         <open-edit-source>ソース編集を開く</open-edit-source>
         <test-web-form>Webフォームをテスト</test-web-form>
@@ -2195,7 +2201,7 @@
         <insert-repeated-grid>新しい繰り返しグリッドを挿入</insert-repeated-grid>
         <reload-toolbox>ツールボックスを再読み込み</reload-toolbox>
         <open-buttons>ボタン設定を開く</open-buttons>
-        <open-processes>プロセスエディターを開く</open-processes>
+        <open-processes>プロセスを開く</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>メッセージ</label>
@@ -2207,7 +2213,7 @@
         <label>ボタン</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>プロセス</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

@@ -144,6 +144,12 @@
     <advanced>
         <label>متقدم</label>
     </advanced>
+    <toolbox-sections>
+        <form>النموذج</form>
+        <access-workflow>الوصول وسير العمل</access-workflow>
+        <output-messages>القوالب والرسائل</output-messages>
+        <developer-tools>أدوات التطوير</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>المرفقات</label>
     </attachments>
@@ -2019,7 +2025,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>إعدادات البريد الإلكتروني</label>
+        <label>قوالب البريد الإلكتروني</label>
         <templates>قوالب البريد الإلكتروني</templates>
         <template-name>
             <label>اسم قالب البريد الإلكتروني</label>
@@ -2066,7 +2072,7 @@
         <template-parameters>معلمات القالب</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>إعدادات صفحة التأكيد</label>
+        <label>صفحة التأكيد</label>
         <templates>قوالب</templates>
         <template-name>
             <label>اسم قالب صفحة التأكيد</label>
@@ -2187,7 +2193,7 @@
         <open-form-settings>فتح إعدادات النموذج</open-form-settings>
         <open-controls>فتح نظرة عامة على عناصر التحكم</open-controls>
         <open-permissions>فتح الأذونات</open-permissions>
-        <open-email-settings>فتح إعدادات البريد الإلكتروني</open-email-settings>
+        <open-email-settings>فتح قوالب البريد الإلكتروني</open-email-settings>
         <open-messages>فتح الرسائل</open-messages>
         <open-edit-source>فتح تحرير المصدر</open-edit-source>
         <test-web-form>اختبار نموذج الويب</test-web-form>
@@ -2203,7 +2209,7 @@
         <insert-repeated-grid>إدراج شبكة متكررة جديدة</insert-repeated-grid>
         <reload-toolbox>إعادة تحميل صندوق الأدوات</reload-toolbox>
         <open-buttons>فتح إعدادات الأزرار</open-buttons>
-        <open-processes>فتح محرر العمليات</open-processes>
+        <open-processes>فتح العمليات</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>الرسائل</label>
@@ -2215,7 +2221,7 @@
         <label>الأزرار</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>العمليات</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

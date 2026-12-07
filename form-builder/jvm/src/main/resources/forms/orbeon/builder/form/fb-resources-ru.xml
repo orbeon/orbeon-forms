@@ -124,6 +124,12 @@
     <advanced>
         <label>Дополнительно</label>
     </advanced>
+    <toolbox-sections>
+        <form>Форма</form>
+        <access-workflow>Доступ и процессы</access-workflow>
+        <output-messages>Шаблоны и сообщения</output-messages>
+        <developer-tools>Код и инструменты</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Вложения</label>
     </attachments>
@@ -1999,7 +2005,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>Настройки электронной почты</label>
+        <label>Шаблоны писем</label>
         <templates>Шаблоны электронной почты</templates>
         <template-name>
             <label>Название шаблона электронной почты</label>
@@ -2046,7 +2052,7 @@
         <template-parameters>Параметры шаблона</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Настройки страницы подтверждения</label>
+        <label>Страница подтверждения</label>
         <templates>Шаблоны</templates>
         <template-name>
             <label>Имя шаблона страницы подтверждения</label>
@@ -2167,7 +2173,7 @@
         <open-form-settings>Открыть настройки формы</open-form-settings>
         <open-controls>Открыть обзор элементов управления</open-controls>
         <open-permissions>Открыть разрешения</open-permissions>
-        <open-email-settings>Открыть настройки электронной почты</open-email-settings>
+        <open-email-settings>Открыть шаблоны писем</open-email-settings>
         <open-messages>Открыть сообщения</open-messages>
         <open-edit-source>Открыть редактирование исходного кода</open-edit-source>
         <test-web-form>Протестировать веб-форму</test-web-form>
@@ -2183,7 +2189,7 @@
         <insert-repeated-grid>Вставить новую повторяющуюся сетку</insert-repeated-grid>
         <reload-toolbox>Перезагрузить панель инструментов</reload-toolbox>
         <open-buttons>Открыть кнопки</open-buttons>
-        <open-processes>Открыть редактор процессов</open-processes>
+        <open-processes>Открыть процессы</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Сообщения</label>
@@ -2195,7 +2201,7 @@
         <label>Кнопки</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Процессы</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

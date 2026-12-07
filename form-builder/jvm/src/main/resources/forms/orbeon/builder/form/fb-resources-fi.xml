@@ -144,6 +144,12 @@
     <advanced>
         <label>Kehittynyt</label>
     </advanced>
+    <toolbox-sections>
+        <form>Lomake</form>
+        <access-workflow>Käyttö &amp; työnkulku</access-workflow>
+        <output-messages>Mallit &amp; viestit</output-messages>
+        <developer-tools>Kehitys &amp; työkalut</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Liitteet</label>
     </attachments>
@@ -2013,7 +2019,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>Sähköpostiasetukset</label>
+        <label>Sähköpostimallit</label>
         <templates>Sähköpostimallit</templates>
         <template-name>
             <label>Sähköpostimallin nimi</label>
@@ -2060,7 +2066,7 @@
         <template-parameters>Mallin parametrit</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Vahvistussivun asetukset</label>
+        <label>Vahvistussivu</label>
         <templates>Mallit</templates>
         <template-name>
             <label>Vahvistussivun mallin nimi</label>
@@ -2181,7 +2187,7 @@
         <open-form-settings>Avaa lomakeasetukset</open-form-settings>
         <open-controls>Avaa kontrollien yleiskatsaus</open-controls>
         <open-permissions>Avaa käyttöoikeudet</open-permissions>
-        <open-email-settings>Avaa sähköpostiasetukset</open-email-settings>
+        <open-email-settings>Avaa sähköpostimallit</open-email-settings>
         <open-messages>Avaa viestit</open-messages>
         <open-edit-source>Avaa lähdekoodin muokkaus</open-edit-source>
         <test-web-form>Testaa verkkolomake</test-web-form>
@@ -2197,7 +2203,7 @@
         <insert-repeated-grid>Lisää uusi toistuva ruudukko</insert-repeated-grid>
         <reload-toolbox>Lataa työkalupakki uudelleen</reload-toolbox>
         <open-buttons>Avaa painikkeet</open-buttons>
-        <open-processes>Avaa prosessieditori</open-processes>
+        <open-processes>Avaa prosessit</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Viestit</label>
@@ -2209,7 +2215,7 @@
         <label>Painikkeet</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Prosessit</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

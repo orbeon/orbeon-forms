@@ -136,6 +136,12 @@
     <advanced>
         <label>Erweitert</label>
     </advanced>
+    <toolbox-sections>
+        <form>Formular</form>
+        <access-workflow>Zugriff &amp; Workflow</access-workflow>
+        <output-messages>Vorlagen &amp; Nachrichten</output-messages>
+        <developer-tools>Entwicklung &amp; Tools</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Anhänge</label>
     </attachments>
@@ -1969,7 +1975,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>E-Mail-Einstellungen</label>
+        <label>E-Mail-Vorlagen</label>
         <templates>E-Mail-Vorlagen</templates>
         <template-name>
             <label>Name der E-Mail-Vorlage</label>
@@ -2016,7 +2022,7 @@
         <template-parameters>Vorlagenparameter</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Einstellungen Bestätigungsseite</label>
+        <label>Bestätigungsseite</label>
         <templates>Vorlagen</templates>
         <template-name>
             <label>Name der Bestätigungsseitenvorlage</label>
@@ -2137,7 +2143,7 @@
         <open-form-settings>Formulareinstellungen öffnen</open-form-settings>
         <open-controls>Steuerelemente-Übersicht öffnen</open-controls>
         <open-permissions>Berechtigungen öffnen</open-permissions>
-        <open-email-settings>E-Mail-Einstellungen öffnen</open-email-settings>
+        <open-email-settings>E-Mail-Vorlagen öffnen</open-email-settings>
         <open-messages>Nachrichten öffnen</open-messages>
         <open-edit-source>Quelltext bearbeiten öffnen</open-edit-source>
         <test-web-form>Webformular testen</test-web-form>
@@ -2153,7 +2159,7 @@
         <insert-repeated-grid>Neues wiederholendes Raster einfügen</insert-repeated-grid>
         <reload-toolbox>Werkzeugkasten neu laden</reload-toolbox>
         <open-buttons>Schaltflächen öffnen</open-buttons>
-        <open-processes>Prozess-Editor öffnen</open-processes>
+        <open-processes>Prozesse öffnen</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Nachrichten</label>
@@ -2165,7 +2171,7 @@
         <label>Schaltflächen</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Prozesse</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

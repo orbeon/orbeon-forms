@@ -124,6 +124,12 @@
     <advanced>
         <label>Avansert</label>
     </advanced>
+    <toolbox-sections>
+        <form>Skjema</form>
+        <access-workflow>Tilgang &amp; arbeidsflyt</access-workflow>
+        <output-messages>Maler &amp; meldinger</output-messages>
+        <developer-tools>Utvikling &amp; verktøy</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Vedlegg</label>
     </attachments>
@@ -2000,7 +2006,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>E-postinnstillinger</label>
+        <label>E-postmaler</label>
         <templates>E-postmaler</templates>
         <template-name>
             <label>E-postmalnavn</label>
@@ -2047,7 +2053,7 @@
         <template-parameters>Malparametre</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Innstillinger for bekreftelsesside</label>
+        <label>Bekreftelsesside</label>
         <templates>Maler</templates>
         <template-name>
             <label>Malnavn for bekreftelsesside</label>
@@ -2168,7 +2174,7 @@
         <open-form-settings>Åpne skjemainnstillinger</open-form-settings>
         <open-controls>Åpne oversikt over kontroller</open-controls>
         <open-permissions>Åpne tillatelser</open-permissions>
-        <open-email-settings>Åpne e-postinnstillinger</open-email-settings>
+        <open-email-settings>Åpne e-postmaler</open-email-settings>
         <open-messages>Åpne meldinger</open-messages>
         <open-edit-source>Åpne rediger kilde</open-edit-source>
         <test-web-form>Test webskjemaet</test-web-form>
@@ -2184,7 +2190,7 @@
         <insert-repeated-grid>Sett inn et nytt gjentakende rutenett</insert-repeated-grid>
         <reload-toolbox>Last inn verktøykassen på nytt</reload-toolbox>
         <open-buttons>Åpne knapper</open-buttons>
-        <open-processes>Åpne prosessredigering</open-processes>
+        <open-processes>Åpne prosesser</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Meldinger</label>
@@ -2196,7 +2202,7 @@
         <label>Knapper</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Prosesser</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

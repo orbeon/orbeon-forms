@@ -144,6 +144,12 @@
     <advanced>
         <label>Avancerat</label>
     </advanced>
+    <toolbox-sections>
+        <form>Formulär</form>
+        <access-workflow>Åtkomst &amp; arbetsflöde</access-workflow>
+        <output-messages>Mallar &amp; meddelanden</output-messages>
+        <developer-tools>Utveckling &amp; verktyg</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Bilagor</label>
     </attachments>
@@ -2047,7 +2053,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>E-postinställningar</label>
+        <label>E-postmallar</label>
         <templates>E-postmallar</templates>
         <template-name>
             <label>E-postmallsnamn</label>
@@ -2094,7 +2100,7 @@
         <template-parameters>Mallparametrar</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Inställningar för bekräftelsesida</label>
+        <label>Bekräftelsesida</label>
         <templates>Mallar</templates>
         <template-name>
             <label>Mallnamn för bekräftelsesida</label>
@@ -2215,7 +2221,7 @@
         <open-form-settings>Öppna formulärinställningar</open-form-settings>
         <open-controls>Öppna översikt över kontroller</open-controls>
         <open-permissions>Öppna behörigheter</open-permissions>
-        <open-email-settings>Öppna e-postinställningar</open-email-settings>
+        <open-email-settings>Öppna e-postmallar</open-email-settings>
         <open-messages>Öppna meddelanden</open-messages>
         <open-edit-source>Öppna redigera källa</open-edit-source>
         <test-web-form>Testa webbformuläret</test-web-form>
@@ -2231,7 +2237,7 @@
         <insert-repeated-grid>Infoga ett nytt upprepande rutnät</insert-repeated-grid>
         <reload-toolbox>Ladda om verktygslådan</reload-toolbox>
         <open-buttons>Öppna knappar</open-buttons>
-        <open-processes>Öppna processredigeraren</open-processes>
+        <open-processes>Öppna processer</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Meddelanden</label>
@@ -2243,7 +2249,7 @@
         <label>Knappar</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Processer</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

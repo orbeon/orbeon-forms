@@ -132,6 +132,12 @@
     <advanced>
         <label>Avanzato</label>
     </advanced>
+    <toolbox-sections>
+        <form>Modulo</form>
+        <access-workflow>Accesso e workflow</access-workflow>
+        <output-messages>Modelli e messaggi</output-messages>
+        <developer-tools>Sviluppo e strumenti</developer-tools>
+    </toolbox-sections>
     <attachments>
         <label>Allegati</label>
     </attachments>
@@ -1972,7 +1978,7 @@
         </message>
     </dialog-pe>
     <dialog-email-settings>
-        <label>Impostazioni email</label>
+        <label>Modelli email</label>
         <templates>Modelli email</templates>
         <template-name>
             <label>Nome del modello email</label>
@@ -2019,7 +2025,7 @@
         <template-parameters>Parametri del modello</template-parameters>
     </dialog-email-settings>
     <dialog-confirmation-settings>
-        <label>Impostazioni pagina di conferma</label>
+        <label>Pagina di conferma</label>
         <templates>Modelli</templates>
         <template-name>
             <label>Nome del modello della pagina di conferma</label>
@@ -2140,7 +2146,7 @@
         <open-form-settings>Apri impostazioni modulo</open-form-settings>
         <open-controls>Apri panoramica dei controlli</open-controls>
         <open-permissions>Apri permessi</open-permissions>
-        <open-email-settings>Apri impostazioni email</open-email-settings>
+        <open-email-settings>Apri modelli email</open-email-settings>
         <open-messages>Apri messaggi</open-messages>
         <open-edit-source>Apri modifica sorgente</open-edit-source>
         <test-web-form>Testa il modulo web</test-web-form>
@@ -2156,7 +2162,7 @@
         <insert-repeated-grid>Inserisci una nuova griglia ripetuta</insert-repeated-grid>
         <reload-toolbox>Ricarica la casella degli strumenti</reload-toolbox>
         <open-buttons>Apri pulsanti</open-buttons>
-        <open-processes>Apri editor dei processi</open-processes>
+        <open-processes>Apri processi</open-processes>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Messaggi</label>
@@ -2168,7 +2174,7 @@
         <label>Pulsanti</label>
     </dialog-buttons-editor>
     <dialog-process-editor>
-        <label>Process Editor</label>
+        <label>Processi</label>
         <process-name>
             <label>Process name</label>
             <hint>Unique name identifying this process (e.g. save-final)</hint>

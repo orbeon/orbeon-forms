@@ -115,7 +115,7 @@ val WebJarDependencies = Seq(
   "org.webjars.npm" % "jquery"           % "3.6.1",
   "org.webjars.npm" % "jquery.fancytree" % "2.21.0",
   "org.webjars.npm" % "mousetrap"        % "1.6.5",
-  "org.webjars"     % "nprogress"        % "0.2.0",
+  "org.webjars"     % "nprogress"        % "0.2.0-1",
   "org.webjars.npm" % "hugerte"          % "1.0.15",
   "org.webjars.npm" % "tinymce-i18n"     % "25.6.2",
   "org.webjars.npm" % "whatwg-fetch"     % "3.0.0",

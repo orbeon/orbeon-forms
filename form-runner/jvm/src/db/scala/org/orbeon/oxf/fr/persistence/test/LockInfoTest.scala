@@ -17,10 +17,11 @@ import org.orbeon.oxf.externalcontext.UserAndGroup
 
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream}
 import org.orbeon.oxf.fr.persistence.relational.rest.LockInfo
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.scalatest.funspec.AnyFunSpecLike
 
 
-class LockInfoTest extends AnyFunSpecLike {
+class LockInfoTest extends ResourceManagerSupport with AnyFunSpecLike {
 
   describe("Dealing with `d:lockinfo` documents") {
     it("can parse what we serialized") {

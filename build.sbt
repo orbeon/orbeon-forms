@@ -118,7 +118,7 @@ val WebJarDependencies = Seq(
   "org.webjars"     % "nprogress"        % "0.2.0",
   "org.webjars.npm" % "hugerte"          % "1.0.15",
   "org.webjars.npm" % "tinymce-i18n"     % "25.6.2",
-  "org.webjars.npm" % "whatwg-fetch"     % "3.0.0",
+  "org.webjars.npm" % "whatwg-fetch"     % "3.6.20",
 )
 
 val CoreLibraryDependencies = Seq(

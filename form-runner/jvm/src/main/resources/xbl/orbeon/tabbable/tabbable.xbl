@@ -28,6 +28,7 @@
     <xbl:binding
         id="fr-tabbable"
         element="fr|tabbable"
+        xxf:external-events="fr-tabbable-mount-tab"
         xxbl:mode="binding javascript-lifecycle">
 
         <xbl:resources>
@@ -43,12 +44,50 @@
                 </xf:action>
             </xbl:handler>
             <xbl:handler event="fr-select-tab" phase="target">
-                <xf:action type="javascript">
+                <xf:var name="tab-id" value="xxf:trim(string(event('tab-id')))"/>
+                <xf:action if="xxf:non-blank($tab-id)">
+                    <xf:dispatch name="fr-tabbable-mount-tab" targetid="fr-tabbable">
+                        <xf:property name="tab-id"    value="$tab-id"/>
+                        <xf:property name="immediate" value="true()"/>
+                    </xf:dispatch>
+                    <xf:action type="javascript">
+                        <xf:param name="tabId" value="$tab-id"/>
+                        <xf:body>
+                            ORBEON.xforms.XBL.instanceForControl(this).selectTabById(tabId);
+                        </xf:body>
+                    </xf:action>
+                </xf:action>
+                <xf:action if="xxf:is-blank($tab-id)" type="javascript">
                     <xf:param name="tabIndex" value="(event('tab-index'), 0)[1]"/>
                     <xf:body>
                         ORBEON.xforms.XBL.instanceForControl(this).selectTab(parseInt(tabIndex));
                     </xf:body>
                 </xf:action>
+            </xbl:handler>
+            <xbl:handler event="fr-tabbable-mount-tab" phase="target" defaultAction="cancel">
+                <xf:action if="string(event('mount-all')) = 'true' and instance('fr-tabbable-state')/mount-all != 'true'">
+                    <xf:setvalue ref="instance('fr-tabbable-state')/mount-all" value="'true'"/>
+                </xf:action>
+                <xf:var
+                    name="requested-tokens"
+                    value="
+                        subsequence(
+                            distinct-values((
+                                xxf:split(string(event('tab-position'))),
+                                xxf:split(string(event('tab-id')))
+                            ))[string-length(.) le 128],
+                            1,
+                            256
+                        )"/>
+                <xf:action if="exists($requested-tokens)">
+                    <xf:var name="existing-tokens" value="xxf:split(instance('fr-tabbable-state')/mounted)"/>
+                    <xf:var name="new-tokens"      value="$requested-tokens[not(. = $existing-tokens)]"/>
+                    <xf:setvalue
+                        if="exists($new-tokens)"
+                        ref="instance('fr-tabbable-state')/mounted"
+                        value="string-join(($existing-tokens, $new-tokens), ' ')"/>
+                </xf:action>
+                <xf:refresh if="string(event('immediate')) = 'true'"/>
             </xbl:handler>
             <xbl:handler event="fr-ensure-visible-tab" phase="target">
                 <xf:action type="javascript">
@@ -83,6 +122,12 @@
                         <resource xml:lang="zh-Hant"><add>新增一個</add></resource>
                     </_>
                 </xf:instance>
+                <xf:instance id="fr-tabbable-state" xxf:exclude-result-prefixes="#all">
+                    <state>
+                        <mounted/>
+                        <mount-all>false</mount-all>
+                    </state>
+                </xf:instance>
             </xf:model>
         </xbl:implementation>
 
@@ -90,12 +135,43 @@
             <xsl:transform version="2.0">
                 <xsl:import href="oxf:/oxf/xslt/utils/copy.xsl"/>
 
-                <xsl:variable name="root"     select="/*[1]"/>
+                <xsl:variable name="root"           select="/*[1]"/>
+                <xsl:variable name="has-lazy"       select="exists($root/@lazy)"/>
+                <xsl:variable name="has-any-active" select="exists($root/fr:tab/@active)"/>
 
                 <xsl:template match="/*">
                     <xh:div class="{'tabs-left'[p:split($root/@appearance) = 'left']}">
                         <xf:var name="readonly-avt" xxbl:scope="outer" xbl:attr="xbl:text=readonly"/>
                         <xf:var name="readonly"><xxf:value value="xxf:evaluate-avt($readonly-avt)" xxbl:scope="outer"/></xf:var>
+                        <xsl:if test="$has-lazy">
+                            <xsl:variable name="lazy-attr" select="normalize-space(string($root/@lazy))"/>
+                            <xsl:choose>
+                                <xsl:when test="$lazy-attr = ('true', 'false')">
+                                    <xf:var name="is-lazy" value="{if ($lazy-attr = 'true') then 'true()' else 'false()'}"/>
+                                </xsl:when>
+                                <xsl:when test="matches($lazy-attr, '^\{[^{}]+\}$')">
+                                    <xf:var name="is-lazy">
+                                        <xxf:value
+                                            value="string(({substring($lazy-attr, 2, string-length($lazy-attr) - 2)})) = 'true'"
+                                            xxbl:scope="outer"/>
+                                        <xf:action
+                                            event="xforms-enabled xforms-value-changed"
+                                            if="not($is-lazy) and instance('fr-tabbable-state')/mount-all != 'true'">
+                                            <xf:setvalue ref="instance('fr-tabbable-state')/mount-all" value="'true'"/>
+                                        </xf:action>
+                                    </xf:var>
+                                </xsl:when>
+                                <xsl:otherwise>
+                                    <xf:var name="is-lazy" value="fr:component-param-value('lazy') = 'true'">
+                                        <xf:action
+                                            event="xforms-enabled xforms-value-changed"
+                                            if="not($is-lazy) and instance('fr-tabbable-state')/mount-all != 'true'">
+                                            <xf:setvalue ref="instance('fr-tabbable-state')/mount-all" value="'true'"/>
+                                        </xf:action>
+                                    </xf:var>
+                                </xsl:otherwise>
+                            </xsl:choose>
+                        </xsl:if>
 
                         <!-- Tab labels -->
                         <xh:ul class="nav nav-tabs">
@@ -235,7 +311,48 @@
                                         <xsl:if test="not($repeat)">
                                             <xsl:copy-of select="$tab/(@context | @model)"/>
                                         </xsl:if>
-                                        <xsl:apply-templates select="node() except (fr:label, xf:label)"/>
+                                        <xsl:choose>
+                                            <xsl:when test="$has-lazy and not($repeat)">
+                                                <xh:span
+                                                    class="fr-tabbable-tab-marker xforms-hidden"
+                                                    data-fr-tab-position="{$pos}">
+                                                    <xsl:if test="exists($tab/@id)">
+                                                        <xsl:attribute name="data-fr-tab-id" select="$tab/@id"/>
+                                                    </xsl:if>
+                                                </xh:span>
+                                                <xf:group xxbl:scope="inner" appearance="xxf:internal">
+                                                    <xsl:if test="$tab/@active">
+                                                        <xf:var name="tab-active">
+                                                            <xxf:value value="boolean({$tab/@active})" xxbl:scope="outer"/>
+                                                        </xf:var>
+                                                    </xsl:if>
+                                                    <xf:var
+                                                        name="tab-mounted"
+                                                        value="{
+                                                            if (not($has-any-active) and $pos = 1) then
+                                                                'true()'
+                                                            else
+                                                                concat(
+                                                                    'not($is-lazy) or instance(''fr-tabbable-state'')/mount-all = ''true'' or xxf:split(instance(''fr-tabbable-state'')/mounted) = ',
+                                                                    if (exists($tab/@id)) then
+                                                                        concat('(''', $pos, ''', ''', replace(string($tab/@id), '''', ''''''), ''')')
+                                                                    else
+                                                                        concat('''', $pos, ''''),
+                                                                    if ($tab/@active) then ' or $tab-active' else ''
+                                                                )
+                                                        }"/>
+                                                    <xf:repeat ref=".[$tab-mounted]">
+                                                        <xh:span class="fr-tabbable-mounted-marker xforms-hidden"/>
+                                                        <xf:group xxbl:scope="outer" appearance="xxf:internal">
+                                                            <xsl:apply-templates select="node() except (fr:label, xf:label)"/>
+                                                        </xf:group>
+                                                    </xf:repeat>
+                                                </xf:group>
+                                            </xsl:when>
+                                            <xsl:otherwise>
+                                                <xsl:apply-templates select="node() except (fr:label, xf:label)"/>
+                                            </xsl:otherwise>
+                                        </xsl:choose>
                                     </xf:group>
                                 </xsl:variable>
 

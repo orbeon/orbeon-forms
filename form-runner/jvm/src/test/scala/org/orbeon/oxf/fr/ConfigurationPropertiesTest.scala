@@ -1175,6 +1175,124 @@ class ConfigurationPropertiesTest
 
   describe("PersistencePropertyProvider and built-in orbeon/configuration form") {
 
+    def mountCategoryTabs(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, tabIds: String*): Unit = {
+      val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
+      doc.withOutermostActionHandler {
+        dispatch(
+          name        = "fr-tabbable-mount-tab",
+          effectiveId = tabsCtrl.effectiveId,
+          properties  =
+            if (tabIds.isEmpty)
+              Map("mount-all" -> Some("true"))
+            else
+              Map("tab-id" -> Some(tabIds.mkString(" ")))
+        )
+      }
+    }
+
+    it("must lazily mount category tab panes on demand and keep tabs mounted after Quick Filter") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app  = "orbeon",
+            form = "configuration",
+            mode = "new"
+          )
+
+        assert(docOpt.isDefined)
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+            val initialControlCount = doc.controls.getCurrentControlTree.effectiveIdsToControls.size
+            assert(initialControlCount < 1600, s"Expected < 1600 live controls on initial load, got $initialControlCount")
+
+            val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
+            assert(tabsCtrl.allowExternalEvent("fr-tabbable-mount-tab"))
+
+            // All 24 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
+            val tabLabels =
+              ControlsIterator(tabsCtrl, includeSelf = false)
+                .collect { case c: XFormsValueControl if c.isRelevant => Option(c.getValue(EventCollector.Throw)).getOrElse("") }
+                .toList
+            assert(tabLabels.exists(_.contains("General")))
+            assert(tabLabels.exists(_.contains("PDF")))
+            assert(tabLabels.exists(_.contains("Caches")))
+            assert(tabLabels.exists(_.contains("Custom Properties")))
+
+            assert(resolveObject[XFormsSingleNodeControl]("default-language-value-control").isDefined)
+            assert(resolveObject[XFormsValueControl]("pdf-jpeg-compression-value-control").isEmpty)
+            assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsComponentControl]("fr-config-buttons-editor").isEmpty)
+            assert(resolveObject[XFormsValueControl]("landing-cards-value-control").isEmpty)
+            assert(resolveObject[XFormsValueControl]("email-smtp-port-value-control").isEmpty)
+
+            // 1. Mount `pdf-tab` via 1-based static `tab-position` (exact payload sent by client `Tabbable.scala`)
+            doc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-tabbable-mount-tab",
+                effectiveId = tabsCtrl.effectiveId,
+                properties  = Map("tab-position" -> Some("16"))
+              )
+            }
+            val afterPdfMountCount = doc.controls.getCurrentControlTree.effectiveIdsToControls.size
+            assert(afterPdfMountCount > initialControlCount && afterPdfMountCount < 2500)
+            assert(resolveObject[XFormsValueControl]("pdf-jpeg-compression-value-control").isDefined)
+            assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsComponentControl]("fr-config-buttons-editor").isEmpty)
+            assert(resolveObject[XFormsValueControl]("email-smtp-port-value-control").isEmpty)
+
+            // 2. Dispatch `fr-select-tab` with `tab-id` (as used by `Processes` reverse button links) and immediately
+            //    dispatch to `fr-config-buttons-editor` within the same outermost action handler
+            doc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-select-tab",
+                effectiveId = tabsCtrl.effectiveId,
+                properties  = Map("tab-id" -> Some("detail-buttons-tab"))
+              )
+              val buttonsEditor = resolveObject[org.orbeon.oxf.xforms.control.XFormsComponentControl]("fr-config-buttons-editor").get
+              dispatch(
+                name        = "fr-select-bar",
+                effectiveId = buttonsEditor.effectiveId,
+                properties  = Map("bar" -> Some("view"))
+              )
+            }
+            val buttonsEditor = resolveObject[org.orbeon.oxf.xforms.control.XFormsComponentControl]("fr-config-buttons-editor").get
+            assert(
+              buttonsEditor.nestedContainerOpt
+                .flatMap(_.findInstance("state"))
+                .exists(i => (i.rootElement /@ "active-bar").stringValue == "view")
+            )
+
+            // 3. Typing in Quick Filter mounts all remaining tabs; invalid values entered while filtering remain tracked
+            //    even after clearing Quick Filter
+            val filterInput = resolveObject[XFormsValueControl]("filter-settings-control").get
+            setControlValueWithEventSearchNested(filterInput.effectiveId, "smtp")
+
+            val allMountedCount = doc.controls.getCurrentControlTree.effectiveIdsToControls.size
+            assert(allMountedCount > initialControlCount * 3)
+            assert(resolveObject[XFormsValueControl]("email-smtp-port-value-control").isDefined)
+            assert(resolveObject[XFormsValueControl]("landing-cards-value-control").isDefined)
+            assert(resolveObject[XFormsSingleNodeControl]("cache-documents-size-value-control").isDefined)
+
+            val smtpPortOverride       = resolveObject[XFormsSingleNodeControl]("email-smtp-port-override-control").get
+            val smtpPortOverrideSelect = ControlsIterator(smtpPortOverride, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+            val encodedTrue            = smtpPortOverrideSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(smtpPortOverrideSelect.mustEncodeValues)
+            val smtpPortValue          = resolveObject[XFormsValueControl]("email-smtp-port-value-control").get
+            setControlValueWithEventSearchNested(smtpPortOverrideSelect.effectiveId, encodedTrue)
+            setControlValueWithEventSearchNested(smtpPortValue.effectiveId, """{"displayValue":"","editValue":"70000","decimalSeparator":"."}""")
+            assert(! smtpPortValue.isValid)
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 1)
+
+            activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("clear-filter-button").get.effectiveId)
+            assert(filterInput.getValue(EventCollector.Throw) == "")
+            assert(resolveObject[XFormsValueControl]("email-smtp-port-value-control").isDefined)
+            assert(resolveObject[XFormsValueControl]("custom-property-name-control").isDefined)
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 1)
+          }
+        }
+      }
+      PersistencePropertyProvider.invalidateCache()
+    }
+
     it("must save configuration via orbeon/configuration form and load properties via PersistencePropertyProvider") {
       withTempSQLite { connection =>
 
@@ -1237,6 +1355,9 @@ class ConfigurationPropertiesTest
             val globalAvailMultiSelect = ControlsIterator(globalAvailValue, includeSelf = false).collectFirst { case c: XFormsSelectControl => c }.get
             setControlValueWithEventSearchNested(globalAvailMultiSelect.effectiveId, "en fr de")
             assert(globalAvailValue.getValue(EventCollector.Throw) == "en fr de")
+
+            // Mount the remaining category tabs exercised below
+            mountCategoryTabs(doc)
 
             // Test <fr:percentage> on pdf-jpeg-compression-value-control (0.9 <-> 90%, unit-interval validation)
             def numberExternalValue(editValue: String): String =
@@ -1449,9 +1570,12 @@ class ConfigurationPropertiesTest
             assert(reorderedCards.head == LandingCardsJSON.DemoFeaturesCard)
 
             // Also verify Move Down / Move Up buttons and Add / Remove card triggers inside <fr:landing-cards-editor>
+            def isAtCardIteration(c: org.orbeon.oxf.xforms.control.XFormsControl, subId: String, iterationIndex: Int): Boolean =
+              c.getId == subId && org.orbeon.xforms.XFormsId.getEffectiveIdSuffixParts(c.effectiveId).lastOption.contains(iterationIndex)
+
             def findCardTrigger(subId: String, iterationIndex: Int): org.orbeon.oxf.xforms.control.XFormsControl =
               ControlsIterator(landingCardsEditor, includeSelf = false)
-                .find(c => c.effectiveId.contains(s"$subId⊙$iterationIndex"))
+                .find(isAtCardIteration(_, subId, iterationIndex))
                 .get
 
             // Move card 1 (Demo Features) down to position 2 -> Demo Forms returns to position 1
@@ -1480,7 +1604,7 @@ class ConfigurationPropertiesTest
 
             val pfAppModeSelect =
               ControlsIterator(landingCardsEditor, includeSelf = false)
-                .collectFirst { case s: XFormsSelect1Control if s.effectiveId.contains(s"fr-lce-pf-app-mode⊙$countAfterAdd") => s }
+                .collectFirst { case s: XFormsSelect1Control if isAtCardIteration(s, "fr-lce-pf-app-mode", countAfterAdd) => s }
                 .get
             val pfSpecificItem = pfAppModeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("specific")).get._1
             setControlValueWithEventSearchNested(pfAppModeSelect.effectiveId, pfSpecificItem.externalValue(pfAppModeSelect.mustEncodeValues))
@@ -1489,7 +1613,7 @@ class ConfigurationPropertiesTest
               ControlsIterator(landingCardsEditor, includeSelf = false)
                 .collectFirst {
                   case c: org.orbeon.oxf.xforms.control.XFormsComponentControl
-                    if c.effectiveId.contains(s"fr-lce-pf-app-select⊙$countAfterAdd") && c.isRelevant => c
+                    if isAtCardIteration(c, "fr-lce-pf-app-select", countAfterAdd) && c.isRelevant => c
                 }
                 .get
             assert(pfAppDropdown.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
@@ -1509,7 +1633,7 @@ class ConfigurationPropertiesTest
               ControlsIterator(landingCardsEditor, includeSelf = false)
                 .collectFirst {
                   case c: org.orbeon.oxf.xforms.control.XFormsComponentControl
-                    if c.effectiveId.contains(s"$subId⊙$iterationIndex") && c.isRelevant => c
+                    if isAtCardIteration(c, subId, iterationIndex) && c.isRelevant => c
                 }
                 .get
 
@@ -1672,7 +1796,7 @@ class ConfigurationPropertiesTest
             // Global-only controls must be non-relevant while an override scope is selected
             assert(! resolveObject[XFormsSingleNodeControl]("global-available-languages-value-control").get.isRelevant)
             assert(! resolveObject[XFormsSingleNodeControl]("global-style-theme-value-control").get.isRelevant)
-            assert(! resolveObject[XFormsSingleNodeControl]("cache-documents-size-value-control").get.isRelevant)
+            assert(! resolveObject[XFormsSingleNodeControl]("cache-documents-size-value-control").exists(_.isRelevant))
             assert(! resolveObject[XFormsValueControl]("custom-property-name-control").exists(_.isRelevant))
 
             // Override default-language to "de" and attachment-max-size-per-file back to Unlimited ("-1") on acme / order using the shared controls
@@ -1968,6 +2092,8 @@ class ConfigurationPropertiesTest
             assert((reloadedPerCtrlNode / "quantity").stringValue == "500")
             assert((reloadedPerCtrlNode / "quantity" /@ "unit").stringValue == "KB")
 
+            assert(resolveObject[XFormsValueControl]("landing-cards-value-control").isEmpty)
+            mountCategoryTabs(doc2, "landing-tab")
             val reloadedLandingCardsJson = resolveObject[XFormsValueControl]("landing-cards-value-control").get.getValue(EventCollector.Throw)
             assert(LandingCardsJSON.parseString(reloadedLandingCardsJson).get.get._1.head == LandingCardsJSON.DemoFeaturesCard)
 
@@ -2059,6 +2185,7 @@ class ConfigurationPropertiesTest
         assert(docOpt.isDefined)
         withTestExternalContext { _ =>
           withFormRunnerDocument(processorService, docOpt.get) {
+            mountCategoryTabs(docOpt.get, "appearance-tab")
             val globalStyleThemeSelect = resolveObject[XFormsSelect1Control]("global-style-theme-value-control").get
             val globalTheme2025Item    = globalStyleThemeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("2025")).get._1
             setControlValueWithEventSearchNested(globalStyleThemeSelect.effectiveId, globalTheme2025Item.externalValue(globalStyleThemeSelect.mustEncodeValues))
@@ -2197,6 +2324,7 @@ class ConfigurationPropertiesTest
 
         withTestExternalContext { implicit ec =>
           withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "detail-buttons-tab")
             val editorCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsComponentControl]("fr-config-buttons-editor").get
 
             def findInButtonsEditor[T <: org.orbeon.oxf.xforms.control.XFormsControl : scala.reflect.ClassTag](staticId: String): T =

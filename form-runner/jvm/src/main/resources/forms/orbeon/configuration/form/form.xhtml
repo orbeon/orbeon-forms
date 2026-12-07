@@ -2345,7 +2345,11 @@
                                 </xh:div>
 
                                 <!-- Panes 2 & 3: Category List & Shared Settings Panel -->
-                                <fr:tabbable appearance="left" id="fr-configuration-categories-tabs" class="fr-config-category-tabs">
+                                <fr:tabbable
+                                    appearance="left"
+                                    id="fr-configuration-categories-tabs"
+                                    class="fr-config-category-tabs"
+                                    lazy="{xxf:is-blank(instance('fr-configuration-ui-instance')/filter)}">
                             <!-- System -->
                             <fr:tab
                                 id="system-tab"
@@ -4681,9 +4685,9 @@
                                                             </xf:label>
                                                             <xf:hint ref="$form-resources/processes-section/configure-button-hint"/>
                                                             <xf:action event="DOMActivate">
-                                                                <xf:action type="javascript">
-                                                                    document.querySelector('[id$="fr-configuration-categories-tabs"] .nav-tabs a[href$="detail-buttons-tab"]')?.click();
-                                                                </xf:action>
+                                                                <xf:dispatch name="fr-select-tab" targetid="fr-configuration-categories-tabs">
+                                                                    <xf:property name="tab-id" value="'detail-buttons-tab'"/>
+                                                                </xf:dispatch>
                                                                 <xf:dispatch name="fr-configure-button" targetid="fr-config-buttons-editor">
                                                                     <xf:property name="bar"  value="'edit'"/>
                                                                     <xf:property name="name" value="$proc-name"/>
@@ -4702,9 +4706,9 @@
                                                             </xf:label>
                                                             <xf:hint ref="$form-resources/processes-section/configure-button-hint"/>
                                                             <xf:action event="DOMActivate">
-                                                                <xf:action type="javascript">
-                                                                    document.querySelector('[id$="fr-configuration-categories-tabs"] .nav-tabs a[href$="detail-buttons-tab"]')?.click();
-                                                                </xf:action>
+                                                                <xf:dispatch name="fr-select-tab" targetid="fr-configuration-categories-tabs">
+                                                                    <xf:property name="tab-id" value="'detail-buttons-tab'"/>
+                                                                </xf:dispatch>
                                                                 <xf:dispatch name="fr-configure-button" targetid="fr-config-buttons-editor">
                                                                     <xf:property name="bar"  value="'view'"/>
                                                                     <xf:property name="name" value="$proc-name"/>
@@ -4723,9 +4727,9 @@
                                                             </xf:label>
                                                             <xf:hint ref="$form-resources/processes-section/configure-button-hint"/>
                                                             <xf:action event="DOMActivate">
-                                                                <xf:action type="javascript">
-                                                                    document.querySelector('[id$="fr-configuration-categories-tabs"] .nav-tabs a[href$="detail-buttons-tab"]')?.click();
-                                                                </xf:action>
+                                                                <xf:dispatch name="fr-select-tab" targetid="fr-configuration-categories-tabs">
+                                                                    <xf:property name="tab-id" value="'detail-buttons-tab'"/>
+                                                                </xf:dispatch>
                                                                 <xf:dispatch name="fr-configure-button" targetid="fr-config-buttons-editor">
                                                                     <xf:property name="bar"  value="'inner'"/>
                                                                     <xf:property name="name" value="$proc-name"/>
@@ -4744,9 +4748,9 @@
                                                             </xf:label>
                                                             <xf:hint ref="$form-resources/processes-section/add-as-button-hint"/>
                                                             <xf:action event="DOMActivate">
-                                                                <xf:action type="javascript">
-                                                                    document.querySelector('[id$="fr-configuration-categories-tabs"] .nav-tabs a[href$="detail-buttons-tab"]')?.click();
-                                                                </xf:action>
+                                                                <xf:dispatch name="fr-select-tab" targetid="fr-configuration-categories-tabs">
+                                                                    <xf:property name="tab-id" value="'detail-buttons-tab'"/>
+                                                                </xf:dispatch>
                                                                 <xf:dispatch name="fr-configure-button" targetid="fr-config-buttons-editor">
                                                                     <xf:property name="bar"        value="'edit'"/>
                                                                     <xf:property name="name"       value="$proc-name"/>

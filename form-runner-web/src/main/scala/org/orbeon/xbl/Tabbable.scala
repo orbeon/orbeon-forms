@@ -32,9 +32,12 @@ import scala.scalajs.js.UndefOr
 object Tabbable {
 
   val TabSelectedEvent = "fr-tab-selected"
+  val MountTabEvent    = "fr-tabbable-mount-tab"
 
-  private val ActiveClass         = "active"
-  private val DefaultTabClass     = "fr-tab-default"
+  private val ActiveClass        = "active"
+  private val DefaultTabClass    = "fr-tab-default"
+  private val TabMarkerClass     = "fr-tabbable-tab-marker"
+  private val MountedMarkerClass = "fr-tabbable-mounted-marker"
 
   private val ExcludeNotVisible   = ":not(.xforms-repeat-delimiter, .xforms-repeat-begin-end, .xforms-group-begin-end, .fr-tabbable-add, .xforms-hidden)"
   private val NavTabsSelector     = ".nav-tabs"
@@ -44,6 +47,13 @@ object Tabbable {
 
   XFormsXbl.declareCompanion("fr|tabbable", js.constructorOf[TabbableCompanion])
 
+  private[xbl] def unmountedTabPositionOpt(tabPane: Element): Option[String] =
+    for {
+      marker <- tabPane.querySelectorOpt(s":scope > .$TabMarkerClass")
+      tabPos <- marker.dataset.get("frTabPosition")
+      if tabPane.querySelectorOpt(s":scope > .$MountedMarkerClass").isEmpty
+    } yield tabPos
+
   private class TabbableCompanion(containerElem: html.Element) extends XBLCompanion {
 
     private case class DragState(
@@ -51,8 +61,9 @@ object Tabbable {
       currentDragStartPosition : Int
     )
 
-    private var dragState : Option[DragState] = None
-    private var drake     : Option[Drake]     = None
+    private var dragState             : Option[DragState] = None
+    private var drake                 : Option[Drake]     = None
+    private var pendingMountPositions : Set[String]       = Set.empty
     private val eventListenerSupport = new EventListenerSupport {}
 
     override def init(): Unit = {
@@ -176,6 +187,7 @@ object Tabbable {
       eventListenerSupport.clearAllListeners()
       drake foreach (_.destroy())
       drake = None
+      pendingMountPositions = Set.empty
     }
 
     def findAllTabPanes: collection.Seq[html.Element] =
@@ -203,6 +215,18 @@ object Tabbable {
     // noinspection ScalaWeakerAccess (called from `tabbable.xbl`)
     def selectTab(tabPosition: Int): Unit =
       selectTabInternal(tabPosition, notify = true)
+
+    // noinspection ScalaWeakerAccess (called from `tabbable.xbl`)
+    def selectTabById(tabId: String): Unit = {
+      val index =
+        findAllTabPanes.indexWhere { pane =>
+          pane.querySelectorOpt(s":scope > .$TabMarkerClass").flatMap(_.dataset.get("frTabId")).contains(tabId) ||
+          pane.id == tabId                                                                                      ||
+          pane.id.endsWith(s"\u2261$tabId")
+        }
+      if (index >= 0)
+        selectTab(index)
+    }
 
     private def selectTabInternal(tabPosition: Int, notify: Boolean): Unit = {
 
@@ -247,6 +271,8 @@ object Tabbable {
       newLi.classList.add(ActiveClass)
       newTabPane.classList.add(ActiveClass)
 
+      maybeMountTabPane(newTabPane)
+
       if (notify && ! wasAlreadyActive)
         dispatchCustomEvent(
           target    = containerElem,
@@ -254,6 +280,26 @@ object Tabbable {
           detailOpt = tabPosition.asInstanceOf[js.Any]
         )
     }
+
+    private def maybeMountTabPane(tabPane: Element): Unit =
+      for {
+        tabPos <- unmountedTabPositionOpt(tabPane)
+        if ! pendingMountPositions.contains(tabPos)
+        form   <- Page.findXFormsForm(containerElem)
+      } {
+        pendingMountPositions += tabPos
+        AjaxClient.fireEvent(
+          AjaxEvent(
+            eventName  = MountTabEvent,
+            targetId   = containerElem.id,
+            form       = Some(form.elem),
+            properties = Map("tab-position" -> tabPos)
+          )
+        )
+        AjaxClient.allEventsProcessedF("tabbable") foreach { _ =>
+          pendingMountPositions -= tabPos
+        }
+      }
 
     private def getDefaultTabIndex: Int =
       getAllLis.indexWhere(_.hasClass(DefaultTabClass)).max(0)

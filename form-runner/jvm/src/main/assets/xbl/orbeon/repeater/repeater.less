@@ -59,6 +59,7 @@
             box-sizing: border-box;
             width: 35px;
             flex-shrink: 0;
+            margin-right: var(--orbeon-repeat-menu-margin-right);
             padding: @frGridCellPadding + 2px @frGridCellPadding;
 
             background-color: var(--orbeon-repeat-menu-background-color);
@@ -75,8 +76,7 @@
             padding-bottom: 4px;
         }
 
-        .fr-repeat-menu + .fr-repeat-content {
-            // Padding between repeat menu and content: only when there is actually a menu (i.e. not in read-only)
+        &:not(.xforms-repeater-appearance-minimal) .fr-repeat-content {
             padding: var(--orbeon-repeater-content-padding);
         }
 

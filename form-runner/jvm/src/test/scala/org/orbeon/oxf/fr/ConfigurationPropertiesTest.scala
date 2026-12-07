@@ -1293,6 +1293,78 @@ class ConfigurationPropertiesTest
       PersistencePropertyProvider.invalidateCache()
     }
 
+    it("must enable XPath analysis, flatten RuntimeBind fan-out, and inherit scoped permissions JSON without boolean type error") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app  = "orbeon",
+            form = "configuration",
+            mode = "new"
+          )
+
+        assert(docOpt.isDefined)
+        val doc = docOpt.get
+
+        assert(doc.staticState.isXPathAnalysis == org.orbeon.oxf.common.Version.isPE)
+
+        def countRuntimeBinds(rbs: List[org.orbeon.oxf.xforms.model.RuntimeBind]): Int =
+          rbs.map { rb =>
+            1 + rb.bindNodes.collect { case it: org.orbeon.oxf.xforms.model.BindIteration => countRuntimeBinds(it.childrenBinds) }.sum
+          }.sum
+
+        val formModel        = doc.findObjectByEffectiveId("fr-form-model").collect { case m: org.orbeon.oxf.xforms.model.XFormsModel => m }.get
+        val runtimeBindCount = countRuntimeBinds(formModel.modelBindsOpt.get.topLevelBinds)
+        assert(runtimeBindCount < 1000, s"Expected < 1000 RuntimeBinds after bind flattening, got $runtimeBindCount")
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "security-tab")
+
+            // 1. Override global permissions to valid JSON
+            val globalPermJson      = """{"anyone":["read"]}"""
+            val permOverrideCtrl    = resolveObject[XFormsSingleNodeControl]("permissions-override-control").get
+            val permOverrideSelect  = ControlsIterator(permOverrideCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+            val encodedTrue         = permOverrideSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(permOverrideSelect.mustEncodeValues)
+            setControlValueWithEventSearchNested(permOverrideSelect.effectiveId, encodedTrue)
+
+            val configRoot = instance("fr-configuration-instance").get.rootElement
+            XFormsAPI.setvalue((configRoot / "curated" / "security" / "permissions").head /@ "value", globalPermJson)
+            XFormsAPI.rebuild("fr-form-model")
+            XFormsAPI.recalculate("fr-form-model")
+            XFormsAPI.refresh("fr-form-model")
+
+            // 2. Add `acme / order` scope via Add Override dialog and select it
+            activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-override-button").get.effectiveId)
+            val lvlSel   = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+            val formItem = lvlSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
+            setControlValueWithEventSearchNested(lvlSel.effectiveId, formItem.externalValue(lvlSel.mustEncodeValues))
+
+            val uiRoot = instance("fr-configuration-ui-instance").get.rootElement
+            XFormsAPI.setvalue(uiRoot / "scope-dialog" / "app",  "acme")
+            XFormsAPI.setvalue(uiRoot / "scope-dialog" / "form", "order")
+            XFormsAPI.rebuild("fr-form-model")
+            XFormsAPI.recalculate("fr-form-model")
+            XFormsAPI.refresh("fr-form-model")
+            activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert((uiRoot / "selected-scope").stringValue != "__global__")
+
+            // 3. Enable permissions override on `acme / order` (previously threw XPTY0004 on `permissions[@override = 'true']`)
+            val updatedConfigRoot = instance("fr-configuration-instance").get.rootElement
+            val acmeOrderOverride =
+              (updatedConfigRoot / "app-form-overrides" / "override")
+                .find(ov => (ov /@ "app").stringValue == "acme" && (ov /@ "form").stringValue == "order")
+                .get
+            val scopedPermElem = (acmeOrderOverride / "curated" / "security" / "permissions").head
+            assert((scopedPermElem /@ "value").stringValue == "")
+            setControlValueWithEventSearchNested(permOverrideSelect.effectiveId, encodedTrue)
+            assert((scopedPermElem /@ "override").stringValue == "true")
+            assert((scopedPermElem /@ "value").stringValue.replaceAll("\\s+", "") == globalPermJson)
+          }
+        }
+      }
+      PersistencePropertyProvider.invalidateCache()
+    }
+
     it("must save configuration via orbeon/configuration form and load properties via PersistencePropertyProvider") {
       withTempSQLite { connection =>
 

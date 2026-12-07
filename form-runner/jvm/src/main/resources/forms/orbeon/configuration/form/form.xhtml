@@ -1381,7 +1381,7 @@
                 padding-top: 0;
             }
         </xh:style>
-        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:xpath-analysis="false">
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
 
             <!-- Raw <properties> instance persisted in orbeon_form_data -->
             <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all">
@@ -1453,91 +1453,82 @@
                     value="'true'"/>
             </xf:submission>
 
+            <xf:var
+                name="normalized-filter"
+                value="lower-case(xxf:trim(instance('fr-configuration-ui-instance')/filter))"/>
+            <xf:var
+                name="selected-scope"
+                value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
+            <xf:var
+                name="active-lang-resources"
+                value="
+                    (
+                        instance('fr-form-resources')/resource[@xml:lang = xxf:get-variable('fr-resources-model', 'lang')],
+                        instance('fr-form-resources')/resource[@xml:lang = 'en']
+                    )[1]"/>
+            <xf:var
+                name="curated-settings"
+                value="instance('fr-configuration-instance')/(curated/*/* | app-form-overrides/override/curated/*/*)"/>
+
             <xf:bind id="fr-configuration-binds" ref="instance('fr-configuration-instance')">
                 <xf:bind
-                    ref="curated/*/* | app-form-overrides/override/curated/*/*"
+                    ref="$curated-settings"
                     relevant="
                         (
                             empty(ancestor::override) or
                             xxf:is-blank(ancestor::override/@profiles) or
                             @has-profiles = 'true'
                         ) and (
-                            let $f := lower-case(xxf:trim(instance('fr-configuration-ui-instance')/filter)),
-                                $sel := string(instance('fr-configuration-ui-instance')/selected-scope),
-                                $in-active-scope :=
-                                    if (empty(ancestor::override)) then
-                                        $sel = '__global__'
-                                    else
-                                        ancestor::override/@id = $sel
-                            return
-                                not($in-active-scope) or
-                                $f = '' or
-                                contains(lower-case(concat(local-name(), ' ', @name, ' ', @value)), $f) or
-                                exists(instance('fr-form-resources')/resource[@xml:lang = (xxf:get-variable('fr-resources-model', 'lang'), 'en')]/*[name() = local-name(current())]/(label | hint)[contains(lower-case(.), $f)])
+                            $normalized-filter = '' or
+                            (
+                                if (empty(ancestor::override)) then
+                                    $selected-scope != '__global__'
+                                else
+                                    ancestor::override/@id != $selected-scope
+                            ) or
+                            contains(lower-case(concat(local-name(), ' ', @name, ' ', @value)), $normalized-filter) or
+                            exists($active-lang-resources/*[name() = local-name(current())]/(label | hint)[contains(lower-case(.), $normalized-filter)])
                         )
                     ">
-                    <xf:bind ref="@override"                                                                                   type="xs:boolean"/>
-                    <xf:bind ref="@value"                                                                                      readonly="not(string(../@override) = 'true')"/>
-                    <xf:bind ref="@value[../@type = 'xs:integer']"                                                             type="xs:integer"/>
-                    <xf:bind ref="@value[../@type = 'xs:boolean']"                                                             type="xs:boolean"/>
-                    <xf:bind ref="@value[../@validation = 'xpath2']"                                                           type="xxf:XPath2"              xxf:whitespace="trim"/>
-                    <xf:bind ref="@value[../@validation = 'xpath2-avt']"                                                       type="xxf:XPath2ValueTemplate" xxf:whitespace="trim"/>
-                    <xf:bind ref="@value[../@validation = 'xpath2-or-avt' and starts-with(., '{') and ends-with(., '}')]"      type="xxf:XPath2ValueTemplate" xxf:whitespace="trim"/>
-                    <xf:bind ref="@value[../@validation = 'xpath2-or-avt' and not(starts-with(., '{') and ends-with(., '}'))]" type="xxf:XPath2"              xxf:whitespace="trim"/>
-                    <xf:bind ref="@value[local-name(..) = ('warn-when-data-unsafe', 'captcha-visible')]"                        required="string(../@override) = 'true'"/>
-                    <xf:bind ref="@value[../@validation = 'non-negative-integer']"                                             constraint=". castable as xs:integer and xs:integer(.) ge 0"/>
-                    <xf:bind ref="@value[../@validation = 'positive-integer']"                                                 constraint=". castable as xs:integer and xs:integer(.) ge 1"/>
-                    <xf:bind ref="@value[../@validation = 'percentage-1-to-100']"                                              constraint=". castable as xs:integer and xs:integer(.) ge 1 and xs:integer(.) le 100"/>
-                    <xf:bind ref="@value[../@validation = 'optional-datetime']"                                                type="xf:dateTime" xxf:whitespace="trim"/>
-                    <xf:bind ref="@value[../@validation = 'optional-integer-or-unlimited']"                                    xxf:whitespace="trim" constraint="xxf:is-blank() or (. castable as xs:integer and xs:integer(.) ge -1)"/>
-                    <xf:bind ref="@value[../@validation = 'optional-port']"                                                    xxf:whitespace="trim" constraint="xxf:is-blank() or (. castable as xs:integer and xs:integer(.) ge 1 and xs:integer(.) le 65535)"/>
-                    <xf:bind ref="@value[../@validation = 'unit-interval']"                                                    xxf:whitespace="trim" constraint=". castable as xs:decimal and xs:decimal(.) ge 0 and xs:decimal(.) le 1"/>
-                    <xf:bind ref="mode"                                                                                        readonly="not(string(../@override) = 'true')"/>
+                    <xf:bind ref="@override" type="xs:boolean"/>
+                    <xf:bind ref="@value"    readonly="not(string(../@override) = 'true')"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@type = 'xs:integer']/@value"                          type="xs:integer"/>
+                <xf:bind ref="$curated-settings[@type = 'xs:boolean']/@value"                          type="xs:boolean"/>
+                <xf:bind ref="$curated-settings[@validation = 'xpath2']/@value"                        type="xxf:XPath2"              xxf:whitespace="trim"/>
+                <xf:bind ref="$curated-settings[@validation = 'xpath2-avt']/@value"                    type="xxf:XPath2ValueTemplate" xxf:whitespace="trim"/>
+                <xf:bind ref="$curated-settings[@validation = 'xpath2-or-avt']">
+                    <xf:bind ref="@value[starts-with(., '{') and ends-with(., '}')]"                   type="xxf:XPath2ValueTemplate" xxf:whitespace="trim"/>
+                    <xf:bind ref="@value[not(starts-with(., '{') and ends-with(., '}'))]"              type="xxf:XPath2"              xxf:whitespace="trim"/>
+                </xf:bind>
+                <xf:bind ref="$curated-settings[local-name() = ('warn-when-data-unsafe', 'captcha-visible')]/@value" required="string(../@override) = 'true'"/>
+                <xf:bind ref="$curated-settings[@validation = 'non-negative-integer']/@value"          constraint=". castable as xs:integer and xs:integer(.) ge 0"/>
+                <xf:bind ref="$curated-settings[@validation = 'positive-integer']/@value"              constraint=". castable as xs:integer and xs:integer(.) ge 1"/>
+                <xf:bind ref="$curated-settings[@validation = 'percentage-1-to-100']/@value"           constraint=". castable as xs:integer and xs:integer(.) ge 1 and xs:integer(.) le 100"/>
+                <xf:bind ref="$curated-settings[@validation = 'optional-datetime']/@value"             type="xf:dateTime" xxf:whitespace="trim"/>
+                <xf:bind ref="$curated-settings[@validation = 'optional-integer-or-unlimited']/@value" xxf:whitespace="trim" constraint="xxf:is-blank() or (. castable as xs:integer and xs:integer(.) ge -1)"/>
+                <xf:bind ref="$curated-settings[@validation = 'optional-port']/@value"                 xxf:whitespace="trim" constraint="xxf:is-blank() or (. castable as xs:integer and xs:integer(.) ge 1 and xs:integer(.) le 65535)"/>
+                <xf:bind ref="$curated-settings[@validation = 'unit-interval']/@value"                 xxf:whitespace="trim" constraint=". castable as xs:decimal and xs:decimal(.) ge 0 and xs:decimal(.) le 1"/>
+                <xf:bind ref="$curated-settings/mode"                                                  readonly="not(string(../@override) = 'true')"/>
+
+                <xf:bind ref="$curated-settings[@validation = 'byte-size-or-percent']">
                     <xf:bind
-                        ref="percentage[../@validation = 'byte-size-or-percent']"
+                        ref="percentage"
                         readonly="not(string(../@override) = 'true')"
                         relevant="../mode = 'percent'"
                         type="xf:decimal"
                         required="string(../@override) = 'true' and ../mode = 'percent'"
                         constraint="string(../@override) != 'true' or ../mode != 'percent' or frf:isValidHeapPercentage(string(.))"/>
                     <xf:bind
-                        ref="quantity[../@validation = 'byte-size-or-percent']"
+                        ref="quantity"
                         readonly="not(string(../@override) = 'true')"
                         relevant="../mode = 'size'"
                         type="xf:decimal"
                         required="string(../@override) = 'true' and ../mode = 'size'"
                         constraint="string(../@override) != 'true' or ../mode != 'size' or frf:isValidPositiveByteSizeQuantity(string(.), string(@unit))"/>
                     <xf:bind
-                        ref="quantity[../@validation = 'attachment-max-size']"
-                        readonly="not(string(../@override) = 'true')"
-                        relevant="../mode = 'size'"
-                        type="xf:decimal"
-                        required="string(../@override) = 'true' and ../mode = 'size'"
-                        constraint="string(../@override) != 'true' or ../mode != 'size' or frf:isValidAttachmentSizeQuantity(string(.), string(@unit))"/>
-                    <xf:bind
-                        ref="count[../@validation = 'toc-min-sections']"
-                        readonly="not(string(../@override) = 'true')"
-                        relevant="../mode = 'min-sections'"
-                        required="string(../@override) = 'true' and ../mode = 'min-sections'"
-                        xxf:whitespace="trim"
-                        constraint="string(../@override) != 'true' or ../mode != 'min-sections' or (. castable as xs:integer and xs:integer(.) ge 0)"/>
-                    <xf:bind
-                        ref="@value[../@validation = 'toc-min-sections']"
-                        calculate="
-                            if (string(../@override) != 'true') then
-                                string(../@default)
-                            else if (../mode = 'unset') then
-                                '-2'
-                            else if (../mode = 'disabled') then
-                                '-1'
-                            else
-                                xxf:trim(string(../count))"
-                        constraint="
-                            string(../@override) != 'true' or
-                            ../mode = ('unset', 'disabled') or
-                            (xxf:trim(string(../count)) castable as xs:integer and xs:integer(xxf:trim(string(../count))) ge 0)"/>
-                    <xf:bind
-                        ref="@value[../@validation = 'byte-size-or-percent']"
+                        ref="@value"
                         calculate="
                             if (string(../@override) != 'true') then
                                 string(../@default)
@@ -1551,8 +1542,18 @@
                             string(../@override) != 'true' or
                             ../mode = 'unlimited' or
                             (if (../mode = 'percent') then frf:isValidHeapPercentage(string(../percentage)) else frf:isValidPositiveByteSizeQuantity(string(../quantity), string(../quantity/@unit)))"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'attachment-max-size']">
                     <xf:bind
-                        ref="@value[../@validation = 'attachment-max-size']"
+                        ref="quantity"
+                        readonly="not(string(../@override) = 'true')"
+                        relevant="../mode = 'size'"
+                        type="xf:decimal"
+                        required="string(../@override) = 'true' and ../mode = 'size'"
+                        constraint="string(../@override) != 'true' or ../mode != 'size' or frf:isValidAttachmentSizeQuantity(string(.), string(@unit))"/>
+                    <xf:bind
+                        ref="@value"
                         calculate="
                             if (string(../@override) != 'true') then
                                 string(../@default)
@@ -1564,15 +1565,43 @@
                             string(../@override) != 'true' or
                             ../mode = 'unlimited' or
                             frf:isValidAttachmentSizeQuantity(string(../quantity), string(../quantity/@unit))"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'toc-min-sections']">
                     <xf:bind
-                        ref="quantity[../@validation = 'autosave-delay']"
+                        ref="count"
+                        readonly="not(string(../@override) = 'true')"
+                        relevant="../mode = 'min-sections'"
+                        required="string(../@override) = 'true' and ../mode = 'min-sections'"
+                        xxf:whitespace="trim"
+                        constraint="string(../@override) != 'true' or ../mode != 'min-sections' or (. castable as xs:integer and xs:integer(.) ge 0)"/>
+                    <xf:bind
+                        ref="@value"
+                        calculate="
+                            if (string(../@override) != 'true') then
+                                string(../@default)
+                            else if (../mode = 'unset') then
+                                '-2'
+                            else if (../mode = 'disabled') then
+                                '-1'
+                            else
+                                xxf:trim(string(../count))"
+                        constraint="
+                            string(../@override) != 'true' or
+                            ../mode = ('unset', 'disabled') or
+                            (xxf:trim(string(../count)) castable as xs:integer and xs:integer(xxf:trim(string(../count))) ge 0)"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'autosave-delay']">
+                    <xf:bind
+                        ref="quantity"
                         readonly="not(string(../@override) = 'true')"
                         relevant="../mode = 'delay'"
                         type="xf:decimal"
                         required="string(../@override) = 'true' and ../mode = 'delay'"
                         constraint="string(../@override) != 'true' or ../mode != 'delay' or frf:isValidAutosaveQuantity(string(.), string(@unit))"/>
                     <xf:bind
-                        ref="@value[../@validation = 'autosave-delay']"
+                        ref="@value"
                         calculate="
                             if (string(../@override) != 'true') then
                                 string(../@default)
@@ -1584,15 +1613,18 @@
                             string(../@override) != 'true' or
                             ../mode = 'disabled' or
                             frf:isValidAutosaveQuantity(string(../quantity), string(../quantity/@unit))"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'attachment-max-files']">
                     <xf:bind
-                        ref="count[../@validation = 'attachment-max-files']"
+                        ref="count"
                         readonly="not(string(../@override) = 'true')"
                         relevant="../mode = 'max-files'"
                         required="string(../@override) = 'true' and ../mode = 'max-files'"
                         xxf:whitespace="trim"
                         constraint="string(../@override) != 'true' or ../mode != 'max-files' or (. castable as xs:integer and xs:integer(.) ge 0)"/>
                     <xf:bind
-                        ref="@value[../@validation = 'attachment-max-files']"
+                        ref="@value"
                         calculate="
                             if (string(../@override) != 'true') then
                                 string(../@default)
@@ -1604,15 +1636,18 @@
                             string(../@override) != 'true' or
                             ../mode = 'unlimited' or
                             (xxf:trim(string(../count)) castable as xs:integer and xs:integer(xxf:trim(string(../count))) ge 0)"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'duration']">
                     <xf:bind
-                        ref="quantity[../@validation = 'duration']"
+                        ref="quantity"
                         readonly="not(string(../@override) = 'true')"
                         relevant="../mode = 'timeout'"
                         type="xf:decimal"
                         required="string(../@override) = 'true' and ../mode = 'timeout'"
                         constraint="string(../@override) != 'true' or ../mode != 'timeout' or frf:isValidCacheIdleQuantity(string(.), string(@unit))"/>
                     <xf:bind
-                        ref="@value[../@validation = 'duration']"
+                        ref="@value"
                         calculate="
                             if (string(../@override) != 'true') then
                                 string(../@default)
@@ -1624,14 +1659,17 @@
                             string(../@override) != 'true' or
                             ../mode = 'unlimited' or
                             frf:isValidCacheIdleQuantity(string(../quantity), string(../quantity/@unit))"/>
+                </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'sample-interval']">
                     <xf:bind
-                        ref="quantity[../@validation = 'sample-interval']"
+                        ref="quantity"
                         readonly="not(string(../@override) = 'true')"
                         type="xf:decimal"
                         required="string(../@override) = 'true'"
                         constraint="string(../@override) != 'true' or frf:isValidSampleIntervalQuantity(string(.), string(@unit))"/>
                     <xf:bind
-                        ref="@value[../@validation = 'sample-interval']"
+                        ref="@value"
                         calculate="
                             if (string(../@override) != 'true') then
                                 string(../@default)
@@ -1640,13 +1678,14 @@
                         constraint="
                             string(../@override) != 'true' or
                             frf:isValidSampleIntervalQuantity(string(../quantity), string(../quantity/@unit))"/>
-                    <xf:bind ref="@value[../@validation = 'json']"                                                             xxf:whitespace="trim" constraint="frf:isValidJson(.)"/>
-                    <xf:bind ref="@value[../@validation = 'pdf-header-footer-json']"                                           xxf:whitespace="trim" constraint="frf:isValidPdfHeaderFooterJson(.)"/>
-                    <xf:bind ref="@value[../@validation = 'preview-devices-json']"                                             xxf:whitespace="trim" constraint="frf:isValidPreviewDevicesJson(.)"/>
-                    <xf:bind ref="@value[../@validation = 'permissions-json']"                                                 xxf:whitespace="trim" constraint="frf:isValidPermissionsJson(.)"/>
-                    <xf:bind ref="@value[../@validation = 'remote-servers-json']"                                              xxf:whitespace="trim" constraint="frf:isValidRemoteServersJson(.)"/>
-                    <xf:bind ref="@value[../@validation = 'landing-cards']"                                                    xxf:whitespace="trim" constraint="frf:isValidLandingCards(.)"/>
                 </xf:bind>
+
+                <xf:bind ref="$curated-settings[@validation = 'json']/@value"                    xxf:whitespace="trim" constraint="frf:isValidJson(.)"/>
+                <xf:bind ref="$curated-settings[@validation = 'pdf-header-footer-json']/@value"  xxf:whitespace="trim" constraint="frf:isValidPdfHeaderFooterJson(.)"/>
+                <xf:bind ref="$curated-settings[@validation = 'preview-devices-json']/@value"    xxf:whitespace="trim" constraint="frf:isValidPreviewDevicesJson(.)"/>
+                <xf:bind ref="$curated-settings[@validation = 'permissions-json']/@value"        xxf:whitespace="trim" constraint="frf:isValidPermissionsJson(.)"/>
+                <xf:bind ref="$curated-settings[@validation = 'remote-servers-json']/@value"     xxf:whitespace="trim" constraint="frf:isValidRemoteServersJson(.)"/>
+                <xf:bind ref="$curated-settings[@validation = 'landing-cards']/@value"           xxf:whitespace="trim" constraint="frf:isValidLandingCards(.)"/>
 
                 <xf:bind
                     ref="app-form-overrides/override"
@@ -1745,8 +1784,10 @@
                 </xf:bind>
             </xf:bind>
 
-            <!-- Populate UI configuration instance from <properties> on load -->
-            <xf:action event="xforms-model-construct-done fr-data-ready fr-data-reset">
+            <!-- Populate UI configuration instance from <properties> on load (skip duplicate xforms-model-construct-done when fr-data-ready already populated it) -->
+            <xf:action
+                event="xforms-model-construct-done fr-data-ready fr-data-reset"
+                if="event('xxf:type') != 'xforms-model-construct-done' or empty(instance('fr-configuration-instance')/*)">
                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/theme-editor" value="frf:isThemeEditorEnabled()"/>
                 <xf:insert
                     ref="instance('fr-configuration-instance')"
@@ -6957,10 +6998,10 @@
                                                     value="
                                                         (
                                                             if (not($is-global-scope) and $active-form != '*') then
-                                                                instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = '*' and xxf:is-blank(@profiles)]/curated/security/permissions[@override = 'true']/@value/string()
+                                                                instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = '*' and xxf:is-blank(@profiles)]/curated/security/permissions[string(@override) = 'true']/@value/string()
                                                             else (),
                                                             if (not($is-global-scope)) then
-                                                                instance('fr-configuration-instance')/curated/security/permissions[@override = 'true']/@value/string()
+                                                                instance('fr-configuration-instance')/curated/security/permissions[string(@override) = 'true']/@value/string()
                                                             else (),
                                                             if (not($is-global-scope) and $active-form != '*') then
                                                                 xxf:property(concat('oxf.fr.permissions.', $active-app, '.', $active-form))

@@ -3481,10 +3481,10 @@
                             <xf:repeat id="fr-be-extra-rules-repeat" ref="$extra-rule-buttons">
                                 <xf:var name="rbtn"  value="."/>
                                 <xf:var name="rname" value="string(@name)"/>
-                                <xh:div class="fr-be-row fr-be-extra-row {'fr-be-row-invalid'[exists((@visible | @enabled)[not(xxf:valid(.))])] }">
+                                <xh:div class="fr-be-row fr-be-extra-row {'fr-be-row-invalid'[exists($rbtn/(@visible | @enabled)[not(xxf:valid(.))])]}">
                                     <xh:div class="fr-be-row-main">
                                         <xh:code class="fr-be-token-code"><xf:output value="$rname"/></xh:code>
-                                        <xh:span class="fr-be-pill fr-be-pill-override {'xforms-hidden'[string(@visible-override) != 'true']}">
+                                        <xh:span class="fr-be-pill fr-be-pill-override {'xforms-hidden'[string($rbtn/@visible-override) != 'true']}">
                                             <xh:i class="fa fa-fw fa-eye" aria-hidden="true"/>
                                             <xf:output
                                                 value="
@@ -3494,7 +3494,7 @@
                                                         else if ($v = ('false()', 'false')) then fr:r('badge-visible-hidden')
                                                         else fr:r('badge-visible-formula')"/>
                                         </xh:span>
-                                        <xh:span class="fr-be-pill fr-be-pill-override {'xforms-hidden'[string(@enabled-override) != 'true']}">
+                                        <xh:span class="fr-be-pill fr-be-pill-override {'xforms-hidden'[string($rbtn/@enabled-override) != 'true']}">
                                             <xh:i class="fa fa-fw fa-toggle-on" aria-hidden="true"/>
                                             <xf:output
                                                 value="
@@ -3503,7 +3503,7 @@
                                                         if ($v = ('false()', 'false')) then fr:r('badge-enabled-disabled')
                                                         else fr:r('badge-enabled-formula')"/>
                                         </xh:span>
-                                        <xh:span class="fr-be-pill fr-be-pill-override {'xforms-hidden'[string(@loading-override) != 'true']}">
+                                        <xh:span class="fr-be-pill fr-be-pill-override {'xforms-hidden'[string($rbtn/@loading-override) != 'true']}">
                                             <xh:i class="fa fa-fw fa-spinner" aria-hidden="true"/>
                                             <xf:output
                                                 value="
@@ -3872,7 +3872,7 @@
                                             </xf:item>
                                         </xf:select1>
 
-                                        <xh:div class="fr-be-builtin-formula {'xforms-hidden'[@visible-mode != 'default']}">
+                                        <xh:div class="fr-be-builtin-formula {'xforms-hidden'[$active-part/@visible-mode != 'default']}">
                                             <xh:span><xf:output value="fr:r('builtin-default-prefix')"/></xh:span>
                                             <xh:code>
                                                 <xf:output value="(string($part-std-meta/@default-visible)[xxf:non-blank()], 'fr:owns-lease-or-none-required()')[1]"/>
@@ -3936,7 +3936,7 @@
                                             </xf:item>
                                         </xf:select1>
 
-                                        <xh:div class="fr-be-builtin-formula {'xforms-hidden'[@enabled-mode != 'default']}">
+                                        <xh:div class="fr-be-builtin-formula {'xforms-hidden'[$active-part/@enabled-mode != 'default']}">
                                             <xh:span><xf:output value="fr:r('builtin-default-prefix')"/></xh:span>
                                             <xh:code>
                                                 <xf:output value="(string($part-std-meta/@default-enabled)[xxf:non-blank()], fr:r('builtin-always-enabled'))[1]"/>

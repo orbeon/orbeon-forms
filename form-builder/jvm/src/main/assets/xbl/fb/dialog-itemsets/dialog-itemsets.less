@@ -17,7 +17,7 @@
     // Itemset editor dialog
     // Using a class instead of an id since the id is simply 'dialog' as it is declared in a component
     .xforms-dialog.fb-dialog-itemsets {
-        width: 800px;
+        width: min(950px, 94vw);
         max-width: none;
 
         .fb-dialog-body {
@@ -224,6 +224,7 @@
         // Compact Segmented Control (`Origin`, `HTTP Service` Yes/No pills)
         .fb-itemset-compact-segmented.xbl-fr-segmented-select1 {
             display: inline-flex;
+            flex-shrink: 0;
             margin: 0;
 
             > .xforms-label {
@@ -231,6 +232,7 @@
             }
 
             .xforms-select1-appearance-full .xforms-items {
+                flex-wrap: nowrap;
                 padding: 2px;
                 gap: 2px;
                 min-height: 0;
@@ -243,6 +245,7 @@
                     padding: 0.25em 0.6em;
                     font-size: 0.92em;
                     column-gap: 0.35em;
+                    white-space: nowrap;
                 }
             }
         }

@@ -16,7 +16,7 @@
 
         &[open] { display: flex }     // Don't override the user agent `display: none` closed
         flex-direction: column;
-        max-width: 500px;  // Keep the dialog fairly narrow to increase legibility, but allow it to be narrower on phones
+        max-width: ~"min(44em, calc(100vw - 24px))"; // Scale with font size so longer localized titles/buttons fit, while leaving margin on phones
         color: var(--orbeon-base-color); // Override user-agent `dialog { color: CanvasText }`
         background-color: rgba(0, 0, 0, 0); // For the rounded to show
         border: none;
@@ -51,9 +51,6 @@
         }
 
         .xxforms-dialog-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             background-image: none;
             background-color: var(--orbeon-dialog-title-background-color);
             border-top-left-radius: var(--orbeon-dialog-border-radius);
@@ -70,6 +67,18 @@
             overflow: hidden;
             text-overflow: ellipsis;
             min-height: fit-content; // For title height not to shrink with short window, which is an effect of the `overflow`
+
+            &:has(> .container-close) {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                > :not(.container-close) {
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+            }
         }
 
         .xxforms-dialog-body {
@@ -81,9 +90,27 @@
 
             .fr-dialog-buttons {
                 text-align: right;
-                padding: 10px 5px 0 5px; // Dialog bd already has padding so no padding-bottom
-                margin-top: 5px;         // So that content above doesn't touch us
+                padding: 5px 5px 0 5px; // + 5px button margin-top = 10px; dialog body already has padding-bottom
+                margin-top: 5px;        // So that content above doesn't touch us
                 clear: both;
+
+                .xforms-trigger, .xforms-submit, .xbl-fr-drop-trigger {
+                    button[class ~= btn]:first-of-type, input {
+                        margin-top   : 5px;
+                        margin-bottom: 5px;
+                    }
+                }
+
+                .xbl-fr-drop-trigger {
+                    .btn-group {
+                        margin-top   : 5px;
+                        margin-bottom: 5px;
+                    }
+                    .btn-group > button[class ~= btn]:first-of-type {
+                        margin-top   : 0;
+                        margin-bottom: 0;
+                    }
+                }
 
                 .xforms-trigger + .xforms-output {
                     margin-inline-start: 0.55em;

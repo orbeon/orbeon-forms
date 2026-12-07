@@ -69,6 +69,12 @@ public class FilesystemResourceManagerImpl extends ResourceManagerBase {
         }
     }
 
+    @Override
+    public boolean exists(String key) {
+        final File file = getFile(key);
+        return file.isFile() && file.canRead();
+    }
+
     /**
      * Gets the last modified timestamp for the specified resource
      * @param key A Resource Manager key

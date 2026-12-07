@@ -60,7 +60,18 @@ class CombinedPropertyNode(n1: PropertyNodeT, n2: PropertyNodeT) extends Propert
   }
 }
 
-class CombinedPropertySet(ps1: PropertySet, ps2: PropertySet) extends PropertySet {
+class CombinedPropertySet(
+  private val ps1: PropertySet,
+  private val ps2: PropertySet
+) extends PropertySet {
+
+  override def isSameSource(other: PropertySet): Boolean =
+    (this eq other) || (
+      other match {
+        case that: CombinedPropertySet => ps1.isSameSource(that.ps1) && ps2.isSameSource(that.ps2)
+        case _                         => false
+      }
+    )
 
   protected[orbeon] val propertiesByName: collection.Map[String, Property] =
     new CombinedMap(ps1.propertiesByName, ps2.propertiesByName)
@@ -82,7 +93,7 @@ class CombinedPropertySet(ps1: PropertySet, ps2: PropertySet) extends PropertySe
 
 class CombinedPropertyStore(ps1: PropertyStore, ps2: PropertyStore) extends PropertyStore {
 
-  def globalPropertySet: PropertySet =
+  val globalPropertySet: PropertySet =
     new CombinedPropertySet(ps1.globalPropertySet, ps2.globalPropertySet)
 
   // Cache of processor property sets

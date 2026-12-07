@@ -301,6 +301,9 @@ trait PropertySet extends PropertySetFunctions {
   val eTag         : api.ETag
   def allProperties: Iterable[Property]
   def allProfiles  : Set[String]
+
+  def isSameSource(other: PropertySet): Boolean =
+    this eq other
 }
 
 trait PropertySetFunctions extends PropertySetGetters {

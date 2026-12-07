@@ -14,7 +14,7 @@
 package org.orbeon.oxf.xforms.xbl
 
 import org.orbeon.dom.Document
-import org.orbeon.oxf.properties.PropertyStore
+import org.orbeon.oxf.properties.{CombinedPropertySet, CombinedPropertyStore, Property, PropertySet, PropertyStore}
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.util.IndentedLogger
 import org.orbeon.oxf.xforms.state.XFormsStateManager
@@ -114,8 +114,10 @@ class BindingLoaderTest
     def lastModifiedByPath(path: String)(implicit indentedLogger: IndentedLogger) =
       lastModified
 
-    def existsByPath(path: String)(implicit indentedLogger: IndentedLogger) =
+    def existsByPath(path: String)(implicit indentedLogger: IndentedLogger) = {
+      existsChecked += path
       Docs.contains(path)
+    }
 
     def contentAsOrbeonDom(path: String)(implicit indentedLogger: IndentedLogger) = {
       contentRead += path
@@ -124,6 +126,7 @@ class BindingLoaderTest
 
     var lastModified = 123L
     val contentRead = mutable.Set[String]()
+    val existsChecked = mutable.ListBuffer[String]()
   }
 
 
@@ -276,6 +279,8 @@ class BindingLoaderTest
 
     it("missing binding") {
 
+      Loader.existsChecked.clear()
+
       val (newIndex, newCheckedPaths, newBinding) =
         Loader.findMostSpecificBinding(
           checkedPaths = Some(checkedPaths),
@@ -287,11 +292,140 @@ class BindingLoaderTest
       currentIndex = newIndex
       checkedPaths = newCheckedPaths
 
-      // Path is still considered as checked
+      // Path is checked once and recorded in checkedPaths
+      assert(Loader.existsChecked.toList == List(TotoPath))
       assert(checkedPaths(TotoPath))
 
       // No new binding found
       assert(newBinding.isEmpty)
+
+      // Subsequent lookups with the same checkedPaths must not re-check existence
+      Loader.existsChecked.clear()
+      val (_, newCheckedPaths2, newBinding2) =
+        Loader.findMostSpecificBinding(
+          checkedPaths = Some(checkedPaths),
+          uri          = "http://orbeon.org/oxf/xml/form-runner",
+          localname    = "toto",
+          atts         = new AttributesImpl
+        )
+
+      assert(Loader.existsChecked.isEmpty)
+      assert(newCheckedPaths2(TotoPath))
+      assert(newBinding2.isEmpty)
+
+      // Lookup without checkedPaths still checks existence
+      val (_, _, newBinding3) =
+        Loader.findMostSpecificBinding(
+          checkedPaths = None,
+          uri          = "http://orbeon.org/oxf/xml/form-runner",
+          localname    = "toto",
+          atts         = new AttributesImpl
+        )
+
+      assert(Loader.existsChecked.toList == List(TotoPath))
+      assert(newBinding3.isEmpty)
+    }
+  }
+
+  describe("URL mappings cache") {
+
+    implicit val indentedLogger: IndentedLogger = XFormsStateManager.newIndentedLogger
+
+    it("must cache URL mappings across CombinedPropertySet wrappers and invalidate when underlying PropertySet changes") {
+      var startsWithCalls = 0
+
+      val basePs = newPropertySet
+
+      def makeOverridePs(acmeUri: String): PropertySet = {
+        val doc =
+          <properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            <property as="xs:string" name="oxf.xforms.xbl.mapping.acme">{acmeUri}</property>
+          </properties>.toDocument
+        PropertyStore.parse(doc, "").globalPropertySet
+      }
+
+      var overridePs = makeOverridePs("http://www.acme.com/xbl-v1")
+
+      val loader = new TestBindingLoader {
+        // Simulate a fresh CombinedPropertySet wrapper on every call (as across requests)
+        override def getPropertySet: PropertySet =
+          new CombinedPropertySet(basePs, overridePs) {
+            override def propertiesStartsWith(
+              incomingPropertyName: String,
+              matchWildcards      : Boolean,
+              namespaces          : Map[String, String]
+            ): List[String] = {
+              if (incomingPropertyName == "oxf.xforms.xbl.mapping.")
+                startsWithCalls += 1
+              super.propertiesStartsWith(incomingPropertyName, matchWildcards, namespaces)
+            }
+          }
+
+        val AcmeV1XBL: Document =
+          <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:acme="http://www.acme.com/xbl-v1">
+            <xbl:binding id="acme-widget-v1" element="acme|widget">
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>.toDocument
+
+        val AcmeV2XBL: Document =
+          <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:acme="http://www.acme.com/xbl-v2">
+            <xbl:binding id="acme-widget-v2" element="acme|widget">
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>.toDocument
+
+        override val Docs: Map[String, Document] =
+          Map(
+            "/xbl/orbeon/foo/foo.xbl"     -> FooXBL,
+            "/xbl/orbeon/bar/bar.xbl"     -> BarXBL,
+            "/xbl/orbeon/baz/baz.xbl"     -> BazXBL,
+            "/xbl/orbeon/gaga/gaga.xbl"   -> GagaXBL,
+            "/xbl/acme/widget/widget.xbl" -> AcmeV1XBL,
+            "/xbl/acme/v2/v2.xbl"         -> AcmeV2XBL
+          )
+      }
+
+      val (initialIndex, initialChecked, _) =
+        loader.getUpToDateLibraryAndBaseline(None, checkUpToDate = true)
+
+      implicit var currentIndex: BindingIndex[IndexableBinding] = initialIndex
+      var checkedPaths = initialChecked
+
+      // `propertiesStartsWith` called once on initial load
+      assert(startsWithCalls == 1)
+
+      // Multiple lookups (even across fresh CombinedPropertySet wrappers) must reuse cached mappings without rescanning
+      for (localName <- List("widget", "missing1", "missing2", "widget")) {
+        val (newIndex, newChecked, _) =
+          loader.findMostSpecificBinding(
+            checkedPaths = Some(checkedPaths),
+            uri          = "http://www.acme.com/xbl-v1",
+            localname    = localName,
+            atts         = new AttributesImpl
+          )
+        currentIndex = newIndex
+        checkedPaths = newChecked
+      }
+      assert(startsWithCalls == 1)
+
+      // Also verify CombinedPropertyStore reuses the same globalPropertySet instance
+      val store1 = PropertyStore.parse(<properties xmlns:xs="http://www.w3.org/2001/XMLSchema"/>.toDocument, "e1")
+      val store2 = PropertyStore.parse(<properties xmlns:xs="http://www.w3.org/2001/XMLSchema"/>.toDocument, "e2")
+      val combinedStore = new CombinedPropertyStore(store1, store2)
+      assert(combinedStore.globalPropertySet eq combinedStore.globalPropertySet)
+
+      // Replacing one leaf PropertySet must invalidate the cache and pick up the updated URI mapping
+      overridePs = makeOverridePs("http://www.acme.com/xbl-v2")
+      val (_, _, v2BindingOpt) =
+        loader.findMostSpecificBinding(
+          checkedPaths = Some(Set.empty),
+          uri          = "http://www.acme.com/xbl-v2",
+          localname    = "v2",
+          atts         = new AttributesImpl
+        )
+      assert(v2BindingOpt.isDefined)
+      assert(startsWithCalls == 2)
     }
   }
 }

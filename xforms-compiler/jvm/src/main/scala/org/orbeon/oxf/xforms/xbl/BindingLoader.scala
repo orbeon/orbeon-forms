@@ -223,19 +223,21 @@ trait BindingLoader extends Logging {
     }
 
     def findFromAutomaticBinding(implicit indentedLogger: IndentedLogger): Option[AbstractBinding] =
-      findBindingPathByName(uri, localname) match {
-        case Some((path, true)) =>
+      readURLMappingsCacheAgainstProperty.get(uri) flatMap { prefix =>
+        val path = bindingPathByName(prefix, localname)
+        if (checkedPaths.isDefined && currentCheckedPaths(path)) {
+          None
+        } else if (existsByPath(path)) {
           val (newIndex, newBindings) = extractAndIndexFromPaths(currentIndex, List(path))
 
           currentIndex = newIndex
           currentCheckedPaths += path
 
           newBindings.headOption
-        case Some((path, false)) =>
+        } else {
           currentCheckedPaths += path
           None
-        case None =>
-          None
+        }
       }
 
     // Since type selectors (i.e. by element name) have the lowest priority, AND attribute selectors are loaded
@@ -376,30 +378,36 @@ trait BindingLoader extends Logging {
     currentIndex
   }
 
+  private case class CachedUrlMappings(
+    propertySet: PropertySet,
+    mappings   : Map[String, String]
+  )
+
+  @volatile
+  private var cachedUrlMappingsOpt: Option[CachedUrlMappings] = None
+
   // E.g. `http://orbeon.org/oxf/xml/form-runner -> orbeon`
-  // NOTE: The caching is not optimal, as we need, to cache, to iterate all properties with propertiesStartsWith!
-  // Would need a way to cache against PropertySet.
   private def readURLMappingsCacheAgainstProperty: Map[String, String] = {
 
     val propertySet = getPropertySet
 
-    val mappingProperties = propertySet.propertiesStartsWith(XBLMappingPropertyPrefix, matchWildcards = false)
+    cachedUrlMappingsOpt match {
+      case Some(cached) if cached.propertySet.isSameSource(propertySet) =>
+        cached.mappings
+      case _ =>
+        val mappingProperties = propertySet.propertiesStartsWith(XBLMappingPropertyPrefix, matchWildcards = false)
+        val mappings =
+          (
+            for {
+              propertyName <- mappingProperties
+              uri          = propertySet.getNonBlankString(propertyName) getOrElse ""
+              prefix       = propertyName.substring(XBLMappingPropertyPrefix.length)
+            } yield
+              uri -> prefix
+          ).toMap
 
-    def evaluate(property: Property) = (
-      for {
-        propertyName <- mappingProperties
-        uri          = propertySet.getNonBlankString(propertyName) getOrElse ""
-        prefix       = propertyName.substring(XBLMappingPropertyPrefix.length)
-      } yield
-        uri -> prefix
-    ) toMap
-
-    // Associate result with the property so it won't be computed until properties are reloaded
-    mappingProperties.headOption match {
-      case Some(firstPropertyName) =>
-        propertySet.getPropertyOrThrow(firstPropertyName).associatedValue(evaluate)
-      case None =>
-        Map()
+        cachedUrlMappingsOpt = Some(CachedUrlMappings(propertySet, mappings))
+        mappings
     }
   }
 
@@ -415,9 +423,6 @@ trait BindingLoader extends Logging {
       val path = bindingPathByName(prefix, localname)
       (path, existsByPath(path))
     }
-
-  private def findBindingPathByName(uri: String, localname: String)(implicit indentedLogger: IndentedLogger) =
-    findBindingPathByNameUseMappings(readURLMappingsCacheAgainstProperty, uri, localname)
 
   private def readXBLResource(xblPath: String)(implicit indentedLogger: IndentedLogger): (Element, Long) = {
 

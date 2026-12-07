@@ -41,13 +41,17 @@ public class ClassLoaderResourceManagerImpl extends ResourceManagerBase {
     private final boolean prependSlash;
 
 
-    private URLConnection getConnection(final String key, boolean doNotThrowResourceNotFound) throws IOException {
+    private URL findResource(final String key) {
         final String keyAdjustedForPrependedSlash = prependSlash && !key.startsWith("/") ? "/" + key : key;
         final String keyAdjustedForWebjars        = keyAdjustedForPrependedSlash.startsWith("/webjars/")
             ? "/META-INF/resources" + keyAdjustedForPrependedSlash
             : keyAdjustedForPrependedSlash;
 
-        final URL u = clazz.getResource(keyAdjustedForWebjars);
+        return clazz.getResource(keyAdjustedForWebjars);
+    }
+
+    private URLConnection getConnection(final String key, boolean doNotThrowResourceNotFound) throws IOException {
+        final URL u = findResource(key);
         if (u == null) {
             if (doNotThrowResourceNotFound) return null;
             else throw new ResourceNotFoundException(key);
@@ -93,6 +97,40 @@ public class ClassLoaderResourceManagerImpl extends ResourceManagerBase {
             throw new OXFException(e);
         }
         return ret;
+    }
+
+    @Override
+    public boolean exists(String key) {
+        final URL url = findResource(key);
+        if (url == null)
+            return false;
+
+        final String protocol = url.getProtocol();
+        if ("file".equalsIgnoreCase(protocol)) {
+            final String path = url.getPath();
+            final File file = new File(path);
+            if (file.exists())
+                return file.isFile() && file.canRead();
+            try {
+                final File decodedFile = new File(URLDecoder.decode(path, CharsetNames.Utf8()));
+                return decodedFile.isFile() && decodedFile.canRead();
+            } catch (IOException e) {
+                return false;
+            }
+        }
+
+        try {
+            final URLConnection uc = url.openConnection();
+            if (uc instanceof JarURLConnection) {
+                final JarEntry je = ((JarURLConnection) uc).getJarEntry();
+                return je != null && !je.isDirectory();
+            }
+            try (InputStream is = uc.getInputStream()) {
+                return is != null;
+            }
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /**

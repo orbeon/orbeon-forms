@@ -66,6 +66,27 @@ public class WebAppResourceManagerImpl extends ResourceManagerBase {
         return result;
     }
 
+    @Override
+    public boolean exists(String key) {
+        final String fullPath = rootDirectory + key;
+        final String realPath = webAppContext.getRealPath(fullPath);
+        if (realPath != null) {
+            final File file = new File(realPath);
+            if (file.isFile() && file.canRead())
+                return true;
+            if (file.isDirectory())
+                return false;
+        }
+        final URL url = webAppContext.getResource(fullPath);
+        if (url == null || url.getPath().endsWith("/"))
+            return false;
+        try (InputStream is = webAppContext.getResourceAsStream(fullPath)) {
+            return is != null;
+        } catch (IOException e) {
+            return true;
+        }
+    }
+
     /**
      * Gets the last modified timestamp for the specified resource
      * @param key A Resource Manager key

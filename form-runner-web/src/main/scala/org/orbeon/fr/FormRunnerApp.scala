@@ -919,16 +919,19 @@ object FormRunnerApp extends App {
     val ExtraRowClass       = "fr-card-extra-row"
     val ExtraRowHiddenClass = "fr-card-extra-row-hidden"
     val AllShownClass       = "fr-card-all-shown"
+    val FlushRowsClass      = "fr-card-flush-rows"
     val RowTopTolerancePx   = 8.0
     val FitTolerancePx      = 4.0
+    val NearFooterSlackPx   = 16.0
 
     case class CardMetrics(
-      card         : html.Element,
-      top          : Double,
-      naturalHeight: Double,
-      baseRows     : List[html.Element],
-      extraRows    : List[html.Element],
-      totalCountOpt: Option[Int]
+      card              : html.Element,
+      top               : Double,
+      naturalHeight     : Double,
+      baseRows          : List[html.Element],
+      extraRows         : List[html.Element],
+      lastShownExtraOpt : Option[html.Element],
+      totalCountOpt     : Option[Int]
     )
 
     var scheduled = false
@@ -950,12 +953,13 @@ object FormRunnerApp extends App {
       if (cards.nonEmpty) {
         val metrics =
           cards.map { card =>
-            val cardRect   = card.getBoundingClientRect()
-            val borderV    = math.max(0.0, cardRect.height - card.clientHeight)
-            val headerH    = visibleHeight(card.querySelectorOpt(":scope > .card-header"))
-            val introH     = visibleHeight(card.querySelectorOpt(":scope > .fr-card-intro"))
-            val quickLinkH = visibleHeight(card.querySelectorOpt(":scope > .fr-landing-quick-links-list"))
-            val footerH    = visibleHeight(card.querySelectorOpt(":scope > .card-footer"))
+            val isCurrentlyFlush = card.hasClass(FlushRowsClass)
+            val cardRect         = card.getBoundingClientRect()
+            val borderV          = math.max(0.0, cardRect.height - card.clientHeight)
+            val headerH          = visibleHeight(card.querySelectorOpt(":scope > .card-header"))
+            val introH           = visibleHeight(card.querySelectorOpt(":scope > .fr-card-intro"))
+            val quickLinkH       = visibleHeight(card.querySelectorOpt(":scope > .fr-landing-quick-links-list"))
+            val footerH          = visibleHeight(card.querySelectorOpt(":scope > .card-footer"))
 
             val listOpt =
               card
@@ -967,16 +971,18 @@ object FormRunnerApp extends App {
                 .querySelectorOpt(":scope > .fr-card-table-slot:not(.xforms-hidden)")
                 .filter(_.getBoundingClientRect().height > 0)
 
-            val (baseListH, baseRows, extraRows) =
+            val (baseListH, baseRows, extraRows, lastShownExtraOpt) =
               listOpt match {
                 case Some(list) =>
-                  val dataRows      = list.childrenT.iterator.filter(el => el.hasClass("list-group-item") && !el.hasClass("fr-card-head")).toList
-                  val base          = dataRows.filterNot(_.hasClass(ExtraRowClass))
-                  val extra         = dataRows.filter(_.hasClass(ExtraRowClass))
-                  val shownExtraSum = extra.iterator.filterNot(_.hasClass(ExtraRowHiddenClass)).map(_.getBoundingClientRect().height).sum
-                  // Subtract 1px for `margin-block-end: -1px` on `ul.list-group`
-                  val rawBaseListH  = math.max(0.0, list.getBoundingClientRect().height - shownExtraSum - 1.0)
-                  (rawBaseListH, base, extra)
+                  val dataRows        = list.childrenT.iterator.filter(el => el.hasClass("list-group-item") && !el.hasClass("fr-card-head")).toList
+                  val base            = dataRows.filterNot(_.hasClass(ExtraRowClass))
+                  val extra           = dataRows.filter(_.hasClass(ExtraRowClass))
+                  val shownExtras     = extra.filterNot(_.hasClass(ExtraRowHiddenClass))
+                  val shownExtraSum   = shownExtras.iterator.map(_.getBoundingClientRect().height).sum
+                  // Subtract 1px for `margin-block-end: -1px` on `ul.list-group`, unless `fr-card-flush-rows` already removed the last base row's 1px border
+                  val marginEndOffset = if (isCurrentlyFlush && shownExtras.isEmpty) 0.0 else 1.0
+                  val rawBaseListH    = math.max(0.0, list.getBoundingClientRect().height - shownExtraSum - marginEndOffset)
+                  (rawBaseListH, base, extra, shownExtras.lastOption)
                 case None =>
                   tableSlotOpt match {
                     case Some(slot) =>
@@ -986,14 +992,16 @@ object FormRunnerApp extends App {
                           .iterator
                           .filterNot(_.hasAnyClass("xforms-repeat-begin-end", "xforms-repeat-delimiter", "xforms-group-begin-end", "xforms-disabled", "xforms-hidden"))
                           .toList
-                      val base          = dataRows.filterNot(_.hasClass(ExtraRowClass))
-                      val extra         = dataRows.filter(_.hasClass(ExtraRowClass))
-                      val shownExtraSum = extra.iterator.filterNot(_.hasClass(ExtraRowHiddenClass)).map(_.getBoundingClientRect().height).sum
-                      // Subtract 1px for `margin-block-end: -1px` on `.fr-card-table-slot`
-                      val rawBaseListH  = math.max(0.0, slot.getBoundingClientRect().height - shownExtraSum - 1.0)
-                      (rawBaseListH, base, extra)
+                      val base            = dataRows.filterNot(_.hasClass(ExtraRowClass))
+                      val extra           = dataRows.filter(_.hasClass(ExtraRowClass))
+                      val shownExtras     = extra.filterNot(_.hasClass(ExtraRowHiddenClass))
+                      val shownExtraSum   = shownExtras.iterator.map(_.getBoundingClientRect().height).sum
+                      // Subtract 1px for `margin-block-end: -1px` on `.fr-card-table-slot`, unless `fr-card-flush-rows` already removed the last base row's 1px border
+                      val marginEndOffset = if (isCurrentlyFlush && shownExtras.isEmpty) 0.0 else 1.0
+                      val rawBaseListH    = math.max(0.0, slot.getBoundingClientRect().height - shownExtraSum - marginEndOffset)
+                      (rawBaseListH, base, extra, shownExtras.lastOption)
                     case None =>
-                      (0.0, Nil, Nil)
+                      (0.0, Nil, Nil, None)
                   }
               }
 
@@ -1001,12 +1009,13 @@ object FormRunnerApp extends App {
             val totalCountOpt = card.attValueOpt("data-total-count").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
 
             CardMetrics(
-              card          = card,
-              top           = cardRect.top,
-              naturalHeight = naturalH,
-              baseRows      = baseRows,
-              extraRows     = extraRows,
-              totalCountOpt = totalCountOpt
+              card              = card,
+              top               = cardRect.top,
+              naturalHeight     = naturalH,
+              baseRows          = baseRows,
+              extraRows         = extraRows,
+              lastShownExtraOpt = lastShownExtraOpt,
+              totalCountOpt     = totalCountOpt
             )
           }
 
@@ -1024,18 +1033,26 @@ object FormRunnerApp extends App {
           val rowTargetHeight = rowCards.iterator.map(_.naturalHeight).max
           rowCards.foreach { cm =>
             if (cm.extraRows.nonEmpty && cm.baseRows.nonEmpty) {
-              val availableSlack = rowTargetHeight - cm.naturalHeight
-              val defaultRowH    = cm.baseRows.iterator.map(_.getBoundingClientRect().height).max
-              var usedH          = 0.0
-              var shownExtra     = 0
+              val isCurrentlyFlush = cm.card.hasClass(FlushRowsClass)
+              val availableSlack   = rowTargetHeight - cm.naturalHeight
+              val baseMaxH         = cm.baseRows.iterator.map(_.getBoundingClientRect().height).max
+              val defaultRowH      =
+                if (isCurrentlyFlush && cm.baseRows.size == 1 && cm.lastShownExtraOpt.isEmpty)
+                  baseMaxH + 1.0
+                else
+                  baseMaxH
+              var usedH            = 0.0
+              var shownExtra       = 0
 
               var anyRowToggled = false
               cm.extraRows.foreach { row =>
                 val rowH =
-                  if (!row.hasClass(ExtraRowHiddenClass))
-                    row.getBoundingClientRect().height
-                  else
+                  if (!row.hasClass(ExtraRowHiddenClass)) {
+                    val h = row.getBoundingClientRect().height
+                    if (isCurrentlyFlush && cm.lastShownExtraOpt.contains(row)) h + 1.0 else h
+                  } else {
                     defaultRowH
+                  }
                 val canFit = (usedH + rowH) <= (availableSlack + FitTolerancePx)
                 if (canFit) {
                   usedH      += rowH
@@ -1061,6 +1078,45 @@ object FormRunnerApp extends App {
               cm.card.classList.remove(AllShownClass)
             }
           }
+        }
+
+        cards.foreach { card =>
+          val activeContentAndScrollOpt =
+            card
+              .querySelectorOpt(":scope > ul.list-group:not(.xforms-hidden)")
+              .filter(_.getBoundingClientRect().height > 0)
+              .map(list => (list, list))
+              .orElse(
+                card
+                  .querySelectorOpt(":scope > .fr-card-table-slot:not(.xforms-hidden)")
+                  .filter(_.getBoundingClientRect().height > 0)
+                  .map { slot =>
+                    val scrollEl = slot.querySelectorOpt(".fr-search-results").getOrElse(slot)
+                    (slot, scrollEl)
+                  }
+              )
+
+          val shouldFlush =
+            activeContentAndScrollOpt.exists { case (contentEl, scrollEl) =>
+              val hasClassicHScrollbar = (scrollEl.offsetHeight - scrollEl.clientHeight) > 2
+              if (hasClassicHScrollbar) {
+                false
+              } else {
+                val cardRect    = card.getBoundingClientRect()
+                val footerOpt   = card.querySelectorOpt(":scope > .card-footer").filter(_.getBoundingClientRect().height > 0)
+                val boundaryTop =
+                  footerOpt match {
+                    case Some(footer) => footer.getBoundingClientRect().top
+                    case None         => cardRect.top + card.clientTop + card.clientHeight
+                  }
+                val rawGapPx    = boundaryTop - contentEl.getBoundingClientRect().bottom
+                val trueSlackPx = rawGapPx + (if (card.hasClass(FlushRowsClass)) 0.0 else 1.0)
+                trueSlackPx <= NearFooterSlackPx
+              }
+            }
+
+          if (card.hasClass(FlushRowsClass) != shouldFlush)
+            card.toggleClass(FlushRowsClass, shouldFlush)
         }
       }
     }

@@ -1177,6 +1177,7 @@
     // Dynamic Summary table slot inside Form Data cards (`<fr:card-table>`)
     .card .fr-card-table-slot {
         flex: 0 0 auto;
+        isolation: isolate; // Keep sticky column z-indexes scoped inside the table slot so they never paint over `.card-footer`
         margin-block-end: -1px; // Merge last visible row's bottom border with `.card-footer` top border when flush
 
         &.xforms-hidden {
@@ -1209,82 +1210,40 @@
                 margin: 0;
             }
 
-            thead tr th {
-                background-color: var(--orbeon-landing-card-header-background-color);
-                color: var(--orbeon-landing-card-header-color);
-                border-top: 0;
-                border-inline: 0;
-                border-bottom: 1px solid var(--orbeon-landing-card-border-color);
-                font-size: 0.92em;
-
-                button.btn-link {
-                    padding: 0.56em 0.75em;
-                    font-weight: 600;
-                }
-
-                &:first-child button.btn-link {
-                    padding-inline-start: 1.09em;
-                }
-
-                &:last-child button.btn-link {
-                    padding-inline-end: 1.09em;
-                }
-
-                span.fr-sortable-th button.btn-link:hover,
-                span.fr-sortable-th button.btn-link:focus {
-                    color: var(--orbeon-landing-card-link-hover-color);
-                    background-color: transparent;
-                }
-
-                &.fr-sticky-edge {
-                    box-shadow: inset -1px 0 0 var(--orbeon-landing-card-border-color);
-
-                    &:dir(rtl) {
-                        box-shadow: inset 1px 0 0 var(--orbeon-landing-card-border-color);
-                    }
-
-                    &[aria-sort],
-                    &:has(.caret-container.active-caret) {
-                        box-shadow:
-                            inset 0 -2px 0 var(--orbeon-table-header-sorted-border-color),
-                            inset -1px 0 0 var(--orbeon-landing-card-border-color);
-
-                        &:dir(rtl) {
-                            box-shadow:
-                                inset 0 -2px 0 var(--orbeon-table-header-sorted-border-color),
-                                inset 1px 0 0 var(--orbeon-landing-card-border-color);
-                        }
-                    }
-                }
-            }
-
-            tbody {
-                tr.fr-card-extra-row-hidden {
-                    display: none !important;
-                }
-
-                tr > td,
-                tr:nth-child(4n+3) > td {
-                    background-color: var(--orbeon-form-background-color);
-                }
-
-                tr:hover > td,
-                tr:focus-within > td {
-                    background-color: var(--orbeon-landing-card-hover-background-color);
-                }
-
-                tr > td {
-                    padding: 0.52em 0.7em;
+            table.table:not(.fr-table-no-form-data) {
+                > thead > tr > th {
+                    background-color: var(--orbeon-landing-card-header-background-color);
+                    color: var(--orbeon-landing-card-header-color);
                     border-top: 0;
                     border-inline: 0;
                     border-bottom: 1px solid var(--orbeon-landing-card-border-color);
+                    font-size: 0.92em;
+
+                    button.btn-link,
+                    .fr-summary-th-label {
+                        min-block-size: ~"calc(2.54em / 0.92)";
+                        padding: 0 0.75em;
+                        font-weight: 600;
+                    }
 
                     &:first-child {
-                        padding-inline-start: 1em;
+                        button.btn-link,
+                        .fr-summary-th-label {
+                            padding-inline-start: 1.09em;
+                        }
                     }
 
                     &:last-child {
-                        padding-inline-end: 1em;
+                        button.btn-link,
+                        .fr-summary-th-label {
+                            padding-inline-end: 1.09em;
+                        }
+                    }
+
+                    span.fr-sortable-th button.btn-link:hover,
+                    span.fr-sortable-th button.btn-link:focus {
+                        color: var(--orbeon-landing-card-link-hover-color);
+                        background-color: transparent;
                     }
 
                     &.fr-sticky-edge {
@@ -1293,16 +1252,74 @@
                         &:dir(rtl) {
                             box-shadow: inset 1px 0 0 var(--orbeon-landing-card-border-color);
                         }
-                    }
 
-                    &.fr-col-primary:has(> a.fr-summary-cell-link:not(.xforms-hidden)) .fr-summary-cell-value {
-                        color: var(--orbeon-landing-card-link-color);
-                        font-weight: 500;
+                        &[aria-sort],
+                        &:has(.caret-container.active-caret) {
+                            box-shadow:
+                                inset 0 -2px 0 var(--orbeon-table-header-sorted-border-color),
+                                inset -1px 0 0 var(--orbeon-landing-card-border-color);
+
+                            &:dir(rtl) {
+                                box-shadow:
+                                    inset 0 -2px 0 var(--orbeon-table-header-sorted-border-color),
+                                    inset 1px 0 0 var(--orbeon-landing-card-border-color);
+                            }
+                        }
                     }
                 }
 
-                tr:hover > td.fr-col-primary:has(> a.fr-summary-cell-link:not(.xforms-hidden)) .fr-summary-cell-value {
-                    color: var(--orbeon-landing-card-link-hover-color);
+                > tbody {
+                    > tr.fr-card-extra-row-hidden {
+                        display: none !important;
+                    }
+
+                    > tr > td,
+                    > tr:nth-child(4n+3) > td {
+                        background-color: var(--orbeon-form-background-color);
+                    }
+
+                    > tr:hover > td,
+                    > tr:focus-within > td {
+                        background-color: var(--orbeon-landing-card-hover-background-color);
+                    }
+
+                    > tr:not(.xforms-repeat-begin-end):not(.xforms-repeat-delimiter):not(.xforms-disabled)
+                        ~ tr:not(.xforms-repeat-begin-end):not(.xforms-repeat-delimiter):not(.xforms-disabled) > td {
+                        border-top: 0;
+                    }
+
+                    > tr > td {
+                        block-size: ~"calc(2.54em + 1px)";
+                        padding: 0.52em 0.7em;
+                        border-top: 0;
+                        border-inline: 0;
+                        border-bottom: 1px solid var(--orbeon-landing-card-border-color);
+
+                        &:first-child {
+                            padding-inline-start: 1em;
+                        }
+
+                        &:last-child {
+                            padding-inline-end: 1em;
+                        }
+
+                        &.fr-sticky-edge {
+                            box-shadow: inset -1px 0 0 var(--orbeon-landing-card-border-color);
+
+                            &:dir(rtl) {
+                                box-shadow: inset 1px 0 0 var(--orbeon-landing-card-border-color);
+                            }
+                        }
+
+                        &.fr-col-primary:has(> a.fr-summary-cell-link:not(.xforms-hidden)) .fr-summary-cell-value {
+                            color: var(--orbeon-landing-card-link-color);
+                            font-weight: 500;
+                        }
+                    }
+
+                    > tr:hover > td.fr-col-primary:has(> a.fr-summary-cell-link:not(.xforms-hidden)) .fr-summary-cell-value {
+                        color: var(--orbeon-landing-card-link-hover-color);
+                    }
                 }
             }
         }
@@ -1354,6 +1371,7 @@
 
     .card .list-group-item {
         position: relative;
+        min-block-size: ~"calc(2.54em + 1px)";
         background-color: var(--orbeon-form-background-color);
         border-top: 0;
         border-inline: 0;
@@ -1378,7 +1396,7 @@
         }
 
         &.fr-card-head {
-            min-block-size: 2.84em; // Match data row block-size (`36.5px` at `0.92em` font-size)
+            min-block-size: ~"calc(2.54em / 0.92 + 1px)"; // Match data row block-size at `0.92em` font-size
             padding-block: 0;
             font-size: 0.92em;
             font-weight: 600;
@@ -1585,6 +1603,30 @@
             .xforms-output-output {
                 display: inline;
                 min-inline-size: 0;
+            }
+        }
+    }
+
+    // Suppress the last visible row's bottom border when rows reach (or nearly reach) the card footer / bottom edge,
+    // avoiding a double border across minor sub-row height differences while keeping a closing border on short lists
+    .card.fr-card-flush-rows {
+        .fr-card-table-slot,
+        .list-group {
+            margin-block-end: 0;
+        }
+
+        .fr-card-table-slot .fr-search-results table.table:not(.fr-table-no-form-data) > tbody
+            > tr:not(.xforms-repeat-begin-end):not(.xforms-repeat-delimiter):not(.xforms-disabled):not(.xforms-hidden):not(.fr-card-extra-row-hidden):not(:has(~ tr:not(.xforms-repeat-begin-end):not(.xforms-repeat-delimiter):not(.xforms-disabled):not(.xforms-hidden):not(.fr-card-extra-row-hidden))) > td {
+            block-size: 2.54em;
+            border-bottom: 0;
+        }
+
+        .list-group > .list-group-item:not(.fr-card-extra-row-hidden):not(.xforms-hidden):not(:has(~ .list-group-item:not(.fr-card-extra-row-hidden):not(.xforms-hidden))) {
+            min-block-size: 2.54em;
+            border-bottom: 0;
+
+            &.fr-card-head {
+                min-block-size: ~"calc(2.54em / 0.92)";
             }
         }
     }

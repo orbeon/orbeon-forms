@@ -266,7 +266,7 @@
                 </xf:bind>
                 <xf:bind id="signature-and-date-bind" ref="signature-and-date" name="signature-and-date">
                     <xf:bind id="grid-12-bind" ref="grid-12" name="grid-12">
-                        <xf:bind id="signature-bind" ref="signature" name="signature" type="xs:anyURI" required="true()"/>
+                        <xf:bind id="signature-bind" ref="signature" name="signature" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="signature-date-bind" ref="signature-date" name="signature-date" type="xs:date" required="true()"/>
                         <xf:bind id="signature-printed-name-bind" ref="signature-printed-name" name="signature-printed-name" xxf:whitespace="trim" required="true()"/>
                     </xf:bind>
@@ -1909,13 +1909,13 @@
                     <xf:label ref="$form-resources/signature-and-date/label"/>
                     <fr:grid id="grid-12-grid" bind="grid-12-bind">
                         <fr:c x="1" y="1" w="4">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="signature-control" bind="signature-bind">
+                            <xf:input id="signature-control" bind="signature-bind">
                                 <xf:label ref="$form-resources/signature/label"/>
                                 <xf:hint ref="$form-resources/signature/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
                         </fr:c>
                         <fr:c x="5" y="1" w="4">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava" id="signature-date-control" bind="signature-date-bind">

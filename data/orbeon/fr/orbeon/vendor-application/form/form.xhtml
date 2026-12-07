@@ -146,7 +146,7 @@
                 <xf:bind id="certification-section-bind" ref="certification-section" name="certification-section">
                     <xf:bind id="grid-4-bind" ref="grid-4" name="grid-4">
                         <xf:bind id="certification-explanation-bind" ref="certification-explanation" name="certification-explanation" fr:persist="false()"/>
-                        <xf:bind id="applicant-signature-bind" ref="applicant-signature" name="applicant-signature" type="xs:anyURI" required="true()"/>
+                        <xf:bind id="applicant-signature-bind" ref="applicant-signature" name="applicant-signature" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="date-bind" ref="date" name="date" type="xs:date" required="true()"/>
                     </xf:bind>
                 </xf:bind>
@@ -165,12 +165,12 @@
                     <title xml:lang="en">Orbeon Demo: Vendor Application</title>
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This is an example based on the State of California DS 1890 form. It shows the use of:&lt;/div&gt;
 &lt;div&gt;
-&lt;ul&gt;&lt;li&gt;merged section templates&lt;/li&gt;&lt;li&gt;SSN and EIN form controls&lt;/li&gt;&lt;li&gt;the Handwritten Signature form control&lt;/li&gt;&lt;li&gt;a PDF template, with custom PDF template field names&lt;/li&gt;&lt;/ul&gt;
+&lt;ul&gt;&lt;li&gt;merged section templates&lt;/li&gt;&lt;li&gt;SSN and EIN form controls&lt;/li&gt;&lt;li&gt;a PDF template, with custom PDF template field names&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
                     <title xml:lang="fr">Orbeon Demo: Demande d'agrément fournisseur</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Cet exemple s'inspire du formulaire DS 1890 de l'État de Californie. Il illustre l'utilisation :&lt;/div&gt;
 &lt;div&gt;
-&lt;ul&gt;&lt;li&gt;de modèles de sections fusionnés&lt;/li&gt;&lt;li&gt;des contrôles SSN et EIN&lt;/li&gt;&lt;li&gt;du contrôle Signature manuscrite&lt;/li&gt;&lt;li&gt;d'un modèle PDF avec noms de champs personnalisés&lt;/li&gt;&lt;/ul&gt;
+&lt;ul&gt;&lt;li&gt;de modèles de sections fusionnés&lt;/li&gt;&lt;li&gt;des contrôles SSN et EIN&lt;/li&gt;&lt;li&gt;d'un modèle PDF avec noms de champs personnalisés&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description><thumbnail filename="vendor-application.webp" mediatype="image/webp" size="21062">/fr/service/persistence/crud/orbeon/vendor-application/form/c58a4c1aced33c2615916faa5fc8651d14560993.bin</thumbnail>
 
                     <library-versions>
@@ -988,14 +988,14 @@
                             </fr:explanation>
                         </fr:c>
                         <fr:c x="1" y="2" w="3">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="applicant-signature-control" bind="applicant-signature-bind">
+                            <xf:input id="applicant-signature-control" bind="applicant-signature-bind">
                                 <xf:label ref="$form-resources/applicant-signature/label"/>
                                 <xf:hint ref="$form-resources/applicant-signature/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
                         </fr:c>
                         <fr:c x="4" y="2" w="3" h="1">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava" id="date-control" bind="date-bind" fr:pdf-template-field-name="date">

@@ -221,7 +221,7 @@
                     <xf:bind id="grid-5-bind" ref="grid-5" name="grid-5">
                         <xf:bind id="certification-explanation-bind" ref="certification-explanation" name="certification-explanation" fr:persist="false()"/>
                         <xf:bind id="certification-licensed-contractor-authorized-agent-name-bind" ref="certification-licensed-contractor-authorized-agent-name" name="certification-licensed-contractor-authorized-agent-name" xxf:whitespace="trim" required="true()"/>
-                        <xf:bind id="certification-signature-bind" ref="certification-signature" name="certification-signature" type="xs:anyURI" required="true()"/>
+                        <xf:bind id="certification-signature-bind" ref="certification-signature" name="certification-signature" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="certification-date-bind" ref="certification-date" name="certification-date" type="xs:date" required="true()"/>
                     </xf:bind>
                 </xf:bind>
@@ -230,7 +230,7 @@
                         <xf:bind id="agreement-explanation-bind" ref="agreement-explanation" name="agreement-explanation" fr:persist="false()"/>
                         <xf:bind id="agreement-licensed-contractor-authorized-agent-name-bind" ref="agreement-licensed-contractor-authorized-agent-name" name="agreement-licensed-contractor-authorized-agent-name" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="agreement-date-bind" ref="agreement-date" name="agreement-date" type="xs:date" required="true()"/>
-                        <xf:bind id="agreement-signature-bind" ref="agreement-signature" name="agreement-signature" type="xs:anyURI" required="true()"/>
+                        <xf:bind id="agreement-signature-bind" ref="agreement-signature" name="agreement-signature" xxf:whitespace="trim" required="true()"/>
                     </xf:bind>
                 </xf:bind>
                 <xf:bind id="declarations-section-bind" ref="declarations-section" name="declarations-section">
@@ -238,7 +238,7 @@
                         <xf:bind id="declarations-explanation-bind" ref="declarations-explanation" name="declarations-explanation" fr:persist="false()"/>
                         <xf:bind id="declarations-licensed-contractor-authorized-agent-name-bind" ref="declarations-licensed-contractor-authorized-agent-name" name="declarations-licensed-contractor-authorized-agent-name" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="declarations-date-bind" ref="declarations-date" name="declarations-date" type="xs:date" required="true()"/>
-                        <xf:bind id="declarations-signature-bind" ref="declarations-signature" name="declarations-signature" type="xs:anyURI" required="true()"/>
+                        <xf:bind id="declarations-signature-bind" ref="declarations-signature" name="declarations-signature" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="wc-explanation-1-bind" ref="wc-explanation-1" name="wc-explanation-1" fr:persist="false()"/>
                         <xf:bind id="wc-explanation-bind" ref="wc-explanation" name="wc-explanation" fr:persist="false()"/>
                         <xf:bind id="wc-radio-1-bind" ref="wc-radio-1" name="wc-radio-1"/>
@@ -252,7 +252,7 @@
                         <xf:bind id="wc-explanation-3-bind" ref="wc-explanation-3" name="wc-explanation-3" fr:persist="false()"/>
 
                         <xf:bind id="wc-date-bind" ref="wc-date" name="wc-date" type="xs:date" required="true()"/>
-                        <xf:bind id="wc-signature-bind" ref="wc-signature" name="wc-signature" type="xs:anyURI" required="true()"/>
+                        <xf:bind id="wc-signature-bind" ref="wc-signature" name="wc-signature" xxf:whitespace="trim" required="true()"/>
                         <xf:bind id="warning-explanation-bind" ref="warning-explanation" name="warning-explanation" fr:persist="false()"/>
                         <xf:bind id="notes-bind" ref="notes" name="notes"/>
                         <xf:bind id="wc-licensed-contractor-authorized-agent-name-bind" ref="wc-licensed-contractor-authorized-agent-name" name="wc-licensed-contractor-authorized-agent-name" xxf:whitespace="trim" required="true()"/>
@@ -268,12 +268,12 @@
                     <title xml:lang="en">Orbeon Demo: Building Permit Application</title>
                     <description xml:lang="en" mediatype="text/html">&lt;div&gt;This form is inspired by real-life building permit application forms. It shows:&lt;/div&gt;
 &lt;div&gt;
-&lt;ul&gt;&lt;li&gt;a sophisticated layout of form controls on wide screens&lt;/li&gt;&lt;li&gt;an automatic vertical layout on narrow screens such as phones&lt;/li&gt;&lt;li&gt;explanatory texts&lt;/li&gt;&lt;li&gt;&lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;section templates&lt;/a&gt;&lt;/li&gt;&lt;li&gt;nested grids and sections (subsections)&lt;/li&gt;&lt;li&gt;email, date, and phone number fields&lt;/li&gt;&lt;li&gt;the &lt;a href="https://doc.orbeon.com/form-runner/component/handwritten-signature" target="_blank" rel="noopener"&gt;Handwritten Signature form control&lt;/a&gt;&lt;/li&gt;&lt;li&gt;conditional validation&lt;/li&gt;&lt;li&gt;about 80 form controls, grids and sections&lt;/li&gt;&lt;/ul&gt;
+&lt;ul&gt;&lt;li&gt;a sophisticated layout of form controls on wide screens&lt;/li&gt;&lt;li&gt;an automatic vertical layout on narrow screens such as phones&lt;/li&gt;&lt;li&gt;explanatory texts&lt;/li&gt;&lt;li&gt;&lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;section templates&lt;/a&gt;&lt;/li&gt;&lt;li&gt;nested grids and sections (subsections)&lt;/li&gt;&lt;li&gt;email, date, and phone number fields&lt;/li&gt;&lt;li&gt;conditional validation&lt;/li&gt;&lt;li&gt;about 80 form controls, grids and sections&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description>
                     <title xml:lang="fr">Orbeon Demo: Demande de permis de construire</title>
                     <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Ce formulaire s'inspire de formulaires réels de demande de permis de construire. Il illustre :&lt;/div&gt;
 &lt;div&gt;
-&lt;ul&gt;&lt;li&gt;une mise en page élaborée des contrôles sur les écrans larges&lt;/li&gt;&lt;li&gt;une disposition verticale automatique sur les écrans étroits tels que les téléphones&lt;/li&gt;&lt;li&gt;des textes explicatifs&lt;/li&gt;&lt;li&gt;des &lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;modèles de sections&lt;/a&gt;&lt;/li&gt;&lt;li&gt;des grilles et sections imbriquées (sous-sections)&lt;/li&gt;&lt;li&gt;des champs d'adresse e-mail, de date et de numéro de téléphone&lt;/li&gt;&lt;li&gt;le &lt;a href="https://doc.orbeon.com/form-runner/component/handwritten-signature" target="_blank" rel="noopener"&gt;contrôle Signature manuscrite&lt;/a&gt;&lt;/li&gt;&lt;li&gt;la validation conditionnelle&lt;/li&gt;&lt;li&gt;environ 80 contrôles, grilles et sections&lt;/li&gt;&lt;/ul&gt;
+&lt;ul&gt;&lt;li&gt;une mise en page élaborée des contrôles sur les écrans larges&lt;/li&gt;&lt;li&gt;une disposition verticale automatique sur les écrans étroits tels que les téléphones&lt;/li&gt;&lt;li&gt;des textes explicatifs&lt;/li&gt;&lt;li&gt;des &lt;a href="https://doc.orbeon.com/form-builder/advanced/section-templates" target="_blank" rel="noopener"&gt;modèles de sections&lt;/a&gt;&lt;/li&gt;&lt;li&gt;des grilles et sections imbriquées (sous-sections)&lt;/li&gt;&lt;li&gt;des champs d'adresse e-mail, de date et de numéro de téléphone&lt;/li&gt;&lt;li&gt;la validation conditionnelle&lt;/li&gt;&lt;li&gt;environ 80 contrôles, grilles et sections&lt;/li&gt;&lt;/ul&gt;
 &lt;/div&gt;</description><thumbnail filename="building-permit.webp" mediatype="image/webp" size="46792">/fr/service/persistence/crud/orbeon/building-permit/form/9dd2de9e673fa923b8cbbfb49bce6179740455a4.bin</thumbnail>
 
                     <library-versions/>
@@ -1415,13 +1415,13 @@
                             </fr:date>
                         </fr:c>
                         <fr:c x="10" y="2" w="3" h="2">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="certification-signature-control" bind="certification-signature-bind">
+                            <xf:input id="certification-signature-control" bind="certification-signature-bind">
                                 <xf:label ref="$form-resources/certification-signature/label"/>
                                 <xf:hint ref="$form-resources/certification-signature/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
                         </fr:c>
                         <fr:c x="1" y="3" w="6"/>
                     </fr:grid>
@@ -1454,13 +1454,13 @@
                             </fr:date>
                         </fr:c>
                         <fr:c x="10" y="2" w="3" h="1">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="agreement-signature-control" bind="agreement-signature-bind">
+                            <xf:input id="agreement-signature-control" bind="agreement-signature-bind">
                                 <xf:label ref="$form-resources/agreement-signature/label"/>
                                 <xf:hint ref="$form-resources/agreement-signature/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
                         </fr:c>
                     </fr:grid>
                 </fr:section>
@@ -1492,13 +1492,13 @@
                             </fr:date>
                         </fr:c>
                         <fr:c x="10" y="2" w="3" h="1">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="declarations-signature-control" bind="declarations-signature-bind">
+                            <xf:input id="declarations-signature-control" bind="declarations-signature-bind">
                                 <xf:label ref="$form-resources/declarations-signature/label"/>
                                 <xf:hint ref="$form-resources/declarations-signature/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
                         </fr:c>
                         <fr:c x="1" y="3" w="12">
                             <fr:explanation xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="wc-explanation-control" bind="wc-explanation-bind">
@@ -1647,14 +1647,14 @@
                             </fr:date>
                         </fr:c>
                         <fr:c x="10" y="9" w="3" h="1">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="wc-signature-control" bind="wc-signature-bind">
+                            <xf:input id="wc-signature-control" bind="wc-signature-bind">
                                 <xf:label ref="$form-resources/wc-signature/label"/>
                                 <xf:hint ref="$form-resources/wc-signature/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
                         </fr:c>
                         <fr:c x="1" y="10" w="12">
                             <fr:explanation xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="warning-explanation-control" bind="warning-explanation-bind">

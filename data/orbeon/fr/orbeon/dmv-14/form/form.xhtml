@@ -217,7 +217,7 @@
                 <xf:bind id="signature-section-bind" ref="signature-section" name="signature-section">
                     <xf:bind id="grid-10-bind" ref="grid-10" name="grid-10">
                         <xf:bind id="signature-date-bind" ref="signature-date" name="signature-date" type="xf:date"/>
-                        <xf:bind id="signature-bind" ref="signature" name="signature" type="xf:anyURI"/>
+                        <xf:bind id="signature-bind" ref="signature" name="signature" xxf:whitespace="trim"/>
 
                     </xf:bind>
                 </xf:bind>
@@ -1107,13 +1107,13 @@
                         </fr:c>
 
                         <fr:c x="7" y="1" w="6">
-                            <fr:handwritten-signature xmlns="http://orbeon.org/oxf/xml/form-builder" xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="signature-control" bind="signature-bind">
+                            <xf:input id="signature-control" bind="signature-bind">
                                 <xf:label ref="$form-resources/signature/label"/>
                                 <xf:hint ref="$form-resources/signature/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
 
 
-                            </fr:handwritten-signature>
+                            </xf:input>
 
                         </fr:c>
 

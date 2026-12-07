@@ -25,12 +25,14 @@ import org.orbeon.oxf.processor.generator.{DOMGenerator, KeyPairGenerator}
 import org.orbeon.oxf.processor.{DOMSerializer, SignatureProcessor, SignatureVerifierProcessor}
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.PipelineUtils.connect
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{ByteEncoding, SecureUtils}
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.io.File
+import java.net.URLClassLoader
 import java.security.{GeneralSecurityException, Provider, Security}
 import java.time.Duration
 import java.util.Base64 as JBase64
@@ -100,11 +102,21 @@ class FipsStrictModeTest
       assert(Security.getProviders.headOption.map(_.getName).contains("BCFIPS"))
       assert(! Security.getProviders.exists(p => Set("SunJCE", "SunRsaSign", "SunEC")(p.getName)))
 
-      val classpathJars =
+      val bootClasspathJars =
         sys.props.getOrElse("java.class.path", "")
-          .split(File.pathSeparatorChar)
+          .splitTo[List](File.pathSeparator)
           .map(new File(_).getName)
+
+      val classLoaderJars =
+        Iterator.iterate(getClass.getClassLoader)(_.getParent)
+          .takeWhile(_ ne null)
+          .collect { case ucl: URLClassLoader => ucl.getURLs.toList }
+          .flatten
+          .filter(_.getProtocol == "file")
+          .map(url => new File(url.toURI).getName)
           .toList
+
+      val classpathJars = (bootClasspathJars ++ classLoaderJars).distinct
 
       assert(classpathJars.exists(_.startsWith("bc-fips-")))
       assert(classpathJars.exists(_.startsWith("bcpkix-fips-")))

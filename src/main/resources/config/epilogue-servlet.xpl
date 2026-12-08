@@ -82,12 +82,11 @@
                                          href="aggregate('config', #request#xpointer(for $app in tokenize(/request/request-path, '/')[2] return
                                                     for $is-renderer in
                                                         p:get-request-attribute('oxf.xforms.renderer.deployment', 'text/plain') = ('separate', 'integrated') return
-                                                    for $app-style in concat('oxf:/apps/', $app, '/theme.xsl') return
-                                                    if (not($is-renderer) and doc-available($app-style))
-                                                        then $app-style
-                                                        else if ($is-renderer) then p:property('oxf.epilogue.theme.renderer')
-                                                             else if ($app = 'fr') then ()
-                                                             else p:property('oxf.epilogue.theme')))"/>
+                                                    if ($is-renderer) then p:property('oxf.epilogue.theme.renderer')
+                                                    else if ($app = 'fr') then ()
+                                                    else for $app-style in concat('oxf:/apps/', $app, '/theme.xsl') return
+                                                         if (doc-available($app-style)) then $app-style
+                                                         else p:property('oxf.epilogue.theme')))"/>
                                 <p:output name="data" id="theme-config"/>
                             </p:processor>
                         </p:otherwise>

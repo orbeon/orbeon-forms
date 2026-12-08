@@ -30,10 +30,10 @@
 
             <xf:var name="fb-permissions"             value="xxf:instance('fb-permissions')"/>
             <xf:var name="has-any-matching-roles"     value="not($fb-permissions/@has-roles = 'false')"/>
-            <xf:var name="is-form-builder-available"  value="doc-available('oxf:/forms/orbeon/builder/form/form.xhtml')"/>
-            <xf:var name="is-configuration-available" value="doc-available('oxf:/forms/orbeon/configuration/form/form.xhtml')"/>
-            <xf:var name="is-console-available"       value="doc-available('oxf:/apps/fr/console/console.xhtml')"/>
-            <xf:var name="is-analytics-available"     value="doc-available('oxf:/apps/fr/analytics/analytics.xhtml')"/>
+            <xf:var name="is-form-builder-available"  value="frf:isFormBuilderAvailable()"/>
+            <xf:var name="is-configuration-available" value="frf:isConfigurationAvailable()"/>
+            <xf:var name="is-console-available"       value="frf:isAdminConsoleAvailable()"/>
+            <xf:var name="is-analytics-available"     value="frf:isAnalyticsAvailable()"/>
 
             <xf:var
                 name="is-allow-form-builder"

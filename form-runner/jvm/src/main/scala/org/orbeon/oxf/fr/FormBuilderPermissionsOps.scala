@@ -96,6 +96,25 @@ trait FormBuilderPermissionsOps {
     canAccessEverything || canAccessAppForm
   }
 
+  // Memoize packaged feature availability once per JVM instead of calling runtime XPath `doc-available('oxf:...')`,
+  // which scans classpath JARs and parses the entire XHTML resource into a Saxon `TinyTree` on every evaluation.
+  private lazy val FormBuilderAvailable   = ResourceManagerWrapper.instance.exists("/forms/orbeon/builder/form/form.xhtml")
+  private lazy val ConfigurationAvailable = ResourceManagerWrapper.instance.exists("/forms/orbeon/configuration/form/form.xhtml")
+  private lazy val AdminConsoleAvailable  = ResourceManagerWrapper.instance.exists("/apps/fr/console/console.xhtml")
+  private lazy val AnalyticsAvailable     = ResourceManagerWrapper.instance.exists("/apps/fr/analytics/analytics.xhtml")
+
+  //@XPathFunction
+  def isFormBuilderAvailable: Boolean = FormBuilderAvailable
+
+  //@XPathFunction
+  def isConfigurationAvailable: Boolean = ConfigurationAvailable
+
+  //@XPathFunction
+  def isAdminConsoleAvailable: Boolean = AdminConsoleAvailable
+
+  //@XPathFunction
+  def isAnalyticsAvailable: Boolean = AnalyticsAvailable
+
   //@XPathFunction
   def isAdminAuthorized: Boolean = {
     val configurationOpt = formBuilderPermissionsConfiguration

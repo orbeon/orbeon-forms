@@ -1215,8 +1215,8 @@
             ]">
             <xf:var name="is-allow-admin"     value="frf:isAdminAuthorized()"/>
             <xf:var name="show-forms-admin"   value="$is-allow-admin"/>
-            <xf:var name="show-configuration" value="$is-allow-admin and doc-available('oxf:/forms/orbeon/configuration/form/form.xhtml')"/>
-            <xf:var name="show-console"       value="$is-allow-admin and doc-available('oxf:/apps/fr/console/console.xhtml')"/>
+            <xf:var name="show-configuration" value="{if (frf:isConfigurationAvailable()) then '$is-allow-admin' else 'false()'}"/>
+            <xf:var name="show-console"       value="{if (frf:isAdminConsoleAvailable())  then '$is-allow-admin' else 'false()'}"/>
             <xf:var name="show-analytics"     value="frf:isAnalyticsAuthorized()"/>
 
             <xh:div class="dropdown">

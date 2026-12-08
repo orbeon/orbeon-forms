@@ -89,7 +89,7 @@
                     border: 1px solid transparent;
                     border-radius: calc(var(--orbeon-control-border-radius) - 2px);
                     background-color: transparent;
-                    color: var(--orbeon-control-color);
+                    color: var(--orbeon-tab-inactive-color);
                     display: inline-flex;
                     align-items: center;
                     column-gap: 0.35em;
@@ -108,13 +108,14 @@
 
                 &:not(.is-selected) button.btn-link:hover:not(:disabled) {
                     background-color: var(--orbeon-base-muted-background-color);
+                    color: var(--orbeon-tab-inactive-hover-color);
                     text-decoration: none;
                 }
 
                 &.is-selected button.btn-link {
-                    background-color: var(--orbeon-button-primary-background-color);
-                    border-color: var(--orbeon-button-primary-background-color);
-                    color: var(--orbeon-button-primary-color);
+                    background-color: var(--orbeon-add-on-background-color);
+                    border-color: var(--orbeon-control-border-color);
+                    color: var(--orbeon-control-color);
                 }
             }
         }

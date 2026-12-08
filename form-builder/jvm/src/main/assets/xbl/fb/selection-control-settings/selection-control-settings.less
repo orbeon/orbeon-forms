@@ -119,15 +119,15 @@
                 }
 
                 &:not(.is-selected) button.btn-link:hover:not(:disabled) {
-                    border-color: var(--orbeon-focus-border-color);
+                    border-color: color-mix(in oklab, var(--orbeon-base-color) 35%, var(--orbeon-control-border-color));
                     background-color: var(--orbeon-base-muted-background-color);
                     text-decoration: none;
                 }
 
                 &.is-selected button.btn-link {
-                    border-color: var(--orbeon-focus-border-color);
-                    box-shadow: inset 0 0 0 1px var(--orbeon-focus-border-color);
-                    background-color: color-mix(in srgb, var(--orbeon-button-primary-background-color) 8%, var(--orbeon-control-background-color));
+                    border-color: color-mix(in oklab, var(--orbeon-base-color) 65%, var(--orbeon-control-border-color));
+                    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+                    background-color: var(--orbeon-add-on-background-color);
                 }
             }
 
@@ -243,7 +243,7 @@
                     border: 1px solid transparent;
                     border-radius: calc(var(--orbeon-control-border-radius) - 2px);
                     background-color: transparent;
-                    color: var(--orbeon-control-color);
+                    color: var(--orbeon-tab-inactive-color);
                     display: inline-flex;
                     align-items: center;
                     column-gap: 0.35em;
@@ -262,13 +262,14 @@
 
                 &:not(.is-selected) button.btn-link:hover:not(:disabled) {
                     background-color: var(--orbeon-base-muted-background-color);
+                    color: var(--orbeon-tab-inactive-hover-color);
                     text-decoration: none;
                 }
 
                 &.is-selected button.btn-link {
-                    background-color: var(--orbeon-button-primary-background-color);
-                    border-color: var(--orbeon-button-primary-background-color);
-                    color: var(--orbeon-button-primary-color);
+                    background-color: var(--orbeon-add-on-background-color);
+                    border-color: var(--orbeon-control-border-color);
+                    color: var(--orbeon-control-color);
                 }
             }
         }

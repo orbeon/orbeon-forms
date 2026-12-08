@@ -24,7 +24,7 @@
                 @media screen {
                     display              : grid;
                     grid-template-columns: 1fr;
-                    gap                  : 0.5rem;
+                    gap                  : 0.5em;
                     width                : 100%;
                 }
             }
@@ -42,13 +42,13 @@
                     box-sizing           : border-box;
                     display              : grid;
                     grid-template-columns: auto 1fr;
-                    column-gap           : 0.65rem;
-                    row-gap              : 0.15rem;
+                    column-gap           : 0.65em;
+                    row-gap              : 0.15em;
                     align-items          : start;
                     width                : 100%;
                     min-block-size       : var(--orbeon-control-height);
                     margin               : 0;
-                    padding              : 0.65rem 0.85rem;
+                    padding              : 0.65em 0.85em;
                     border               : 1px solid var(--orbeon-control-border-color);
                     border-radius        : var(--orbeon-control-border-radius);
                     background-color     : var(--orbeon-control-background-color);
@@ -87,7 +87,7 @@
                         grid-column: 2;
                         width      : auto;
                         clear      : none;
-                        margin-top : 0.1rem;
+                        margin-top : 0.1em;
                         font-size  : smaller;
                         font-weight: normal;
                         line-height: 1.35;
@@ -101,8 +101,8 @@
 
                 .xforms-deselected > label.radio:not(:has(> input:disabled)):hover,
                 .xforms-deselected > label.checkbox:not(:has(> input:disabled)):hover {
-                    border-color    : var(--orbeon-focus-border-color);
-                    background-color: var(--orbeon-add-on-background-color);
+                    border-color    : color-mix(in oklab, var(--orbeon-base-color) 35%, var(--orbeon-control-border-color));
+                    background-color: var(--orbeon-base-muted-background-color);
                 }
 
                 // Keep border-width, padding, and font-weight unchanged on selection so cards never jump
@@ -110,9 +110,9 @@
                 .xforms-selected > label.checkbox,
                 label.radio:has(> input:checked),
                 label.checkbox:has(> input:checked) {
-                    border-color    : var(--orbeon-focus-border-color);
-                    box-shadow      : inset 0 0 0 1px var(--orbeon-focus-border-color);
-                    background-color: color-mix(in srgb, var(--orbeon-button-primary-background-color) 8%, var(--orbeon-control-background-color));
+                    border-color    : color-mix(in oklab, var(--orbeon-base-color) 65%, var(--orbeon-control-border-color));
+                    box-shadow      : 0 1px 2px rgba(0, 0, 0, 0.08);
+                    background-color: var(--orbeon-add-on-background-color);
 
                     @media (forced-colors: active) {
                         border-color  : Highlight;
@@ -141,8 +141,8 @@
                     .xforms-deselected {
                         box-sizing      : border-box;
                         align-items     : flex-start;
-                        column-gap      : 0.65rem;
-                        padding         : 0.65rem 0.85rem;
+                        column-gap      : 0.65em;
+                        padding         : 0.65em 0.85em;
                         border          : 1px solid var(--orbeon-control-border-color);
                         border-radius   : var(--orbeon-control-border-radius);
                         background-color: var(--orbeon-control-background-color);
@@ -152,7 +152,7 @@
                         > span.checkbox {
                             display       : flex;
                             flex-direction: column;
-                            row-gap       : 0.15rem;
+                            row-gap       : 0.15em;
                             flex          : 1;
                             min-width     : 0;
                             padding-left  : 0;
@@ -180,9 +180,9 @@
                     }
 
                     .xforms-selected {
-                        border-color    : var(--orbeon-focus-border-color);
-                        box-shadow      : inset 0 0 0 1px var(--orbeon-focus-border-color);
-                        background-color: color-mix(in srgb, var(--orbeon-button-primary-background-color) 8%, var(--orbeon-control-background-color));
+                        border-color    : color-mix(in oklab, var(--orbeon-base-color) 65%, var(--orbeon-control-border-color));
+                        box-shadow      : 0 1px 2px rgba(0, 0, 0, 0.08);
+                        background-color: var(--orbeon-add-on-background-color);
 
                         @media (forced-colors: active) {
                             border-color  : Highlight;
@@ -203,7 +203,7 @@
             .xforms-select-appearance-full {
                 .xforms-items {
                     @media screen {
-                        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+                        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr));
                     }
                 }
             }
@@ -252,7 +252,10 @@
                 }
 
                 .xforms-selected {
-                    border-color: var(--orbeon-focus-border-color);
+                    border-color              : var(--orbeon-base-color);
+                    background-color          : var(--orbeon-base-strong-background-color);
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust        : exact;
                 }
 
                 label.radio,

@@ -190,9 +190,17 @@
                 <fr:grid>
                     <xh:tr>
                         <xh:td>
-                            <fr:yesno-input ref="instance()/available">
+                            <xf:select1 ref="instance()/available" appearance="segmented">
                                 <xf:label value="$form-resources/dialog-publish/available"/>
-                            </fr:yesno-input>
+                                <xf:item>
+                                    <xf:label ref="xxf:r('components.labels.yes', '|fr-fr-resources|')"/>
+                                    <xf:value>true</xf:value>
+                                </xf:item>
+                                <xf:item>
+                                    <xf:label ref="xxf:r('components.labels.no', '|fr-fr-resources|')"/>
+                                    <xf:value>false</xf:value>
+                                </xf:item>
+                            </xf:select1>
                         </xh:td>
                     </xh:tr>
                     <xh:tr>

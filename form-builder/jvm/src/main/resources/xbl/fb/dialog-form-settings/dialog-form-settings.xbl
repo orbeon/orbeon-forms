@@ -1697,7 +1697,7 @@
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="singleton" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="singleton" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/singleton/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/singleton/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -1715,7 +1715,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="data-migration" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="data-migration" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/data-migration/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/data-migration/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/data-migration/item">
@@ -1734,7 +1734,7 @@
                                             </xf:select1>
                                         </xh:td>
                                         <xh:td>
-                                            <xf:select1 ref="grid-tab-order" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="grid-tab-order" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/grid-tab-order/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/grid-tab-order/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/grid-tab-order/item">
@@ -1818,7 +1818,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="automatic-hints" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="automatic-hints" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/automatic-hints/label"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
                                                     <xf:label ref="."/>
@@ -1831,6 +1831,7 @@
                                 </fr:grid>
 
                             </fr:tab>
+
 
                             <fr:tab
                                 id="fb-control-settings-tab"
@@ -1870,7 +1871,7 @@
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="html-page-layout" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="html-page-layout" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/html-page-layout/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/html-page-layout/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/html-page-layout/item">
@@ -1883,7 +1884,7 @@
                                             </xf:select1>
                                         </xh:td>
                                         <xh:td>
-                                            <xf:select1 ref="density" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="density" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/density/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/density/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/density/item">
@@ -1899,7 +1900,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="labels" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="labels" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/labels/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/labels/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/appearances/item[@id != 2]">
@@ -1914,7 +1915,7 @@
                                             </xf:select1>
                                         </xh:td>
                                         <xh:td>
-                                            <xf:select1 ref="hints" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="hints" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/hints/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/hints/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/appearances/item">
@@ -1959,7 +1960,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="initial-focus" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="initial-focus" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/initial-focus/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/initial-focus/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -1979,7 +1980,7 @@
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="wizard" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="wizard" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/wizard/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/wizard/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -1989,7 +1990,7 @@
                                             </xf:select1>
                                         </xh:td>
                                         <xh:td>
-                                            <xf:select1 ref="wizard-mode" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="wizard-mode" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/wizard-mode/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/wizard-mode/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/wizard-mode/item">
@@ -2005,7 +2006,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="wizard-subsections-nav" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="wizard-subsections-nav" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/wizard-subsections-nav/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/wizard-subsections-nav/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -2031,7 +2032,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="wizard-toc-position" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="wizard-toc-position" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/wizard-toc-position/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/wizard-toc-position/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/wizard-toc-position/item">
@@ -2047,7 +2048,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="wizard-section-status" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="wizard-section-status" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/wizard-section-status/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/wizard-section-status/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -2078,7 +2079,7 @@
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="rendered-page-orientation" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="rendered-page-orientation" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/rendered-page-orientation/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/rendered-page-orientation/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/rendered-page-orientation/item">
@@ -2088,7 +2089,7 @@
                                             </xf:select1>
                                         </xh:td>
                                         <xh:td>
-                                            <xf:select1 ref="rendered-page-size" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="rendered-page-size" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/rendered-page-size/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/rendered-page-size/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/rendered-page-size/item">
@@ -2103,7 +2104,7 @@
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="pdf-header-footer/@mode" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="pdf-header-footer/@mode" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/pdf-header-footer/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/pdf-header-footer/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/pdf-header-footer/item">
@@ -2138,7 +2139,7 @@
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="readonly-disable-calculate" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="readonly-disable-calculate" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/readonly-disable-calculate/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/readonly-disable-calculate/hint"/>
                                                 <xf:itemset ref="$resources/dialog-form-settings/readonly-disable-calculate/item">
@@ -2150,7 +2151,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="nonrelevant" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="nonrelevant" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/nonrelevant/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/nonrelevant/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -2176,7 +2177,7 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="analysis-calculate" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="analysis-calculate" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-form-settings/analysis-calculate/label"/>
                                                 <xf:hint  ref="$resources/dialog-form-settings/analysis-calculate/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">
@@ -2220,7 +2221,7 @@
 
                                                 <xh:div class="fb-dialog-form-settings-summary-row">
                                                     <!-- Use property / Show / Hide radio buttons-->
-                                                    <xf:select1 ref="$column/@show" appearance="full xxf:horizontal" class="fb-summary-metadata-show-hide">
+                                                    <xf:select1 ref="$column/@show" appearance="segmented" class="fb-summary-metadata-show-hide">
                                                         <xf:label ref="$smc-resources/*[name() = $column-name]/label"/>
                                                         <xf:itemset ref="$smc-resources/show/item">
                                                             <xf:label ref="."/>

@@ -672,7 +672,7 @@
                                         </xf:input>
                                     </xh:td>
                                     <xh:td colspan="1">
-                                        <xf:select1 appearance="full xxf:horizontal" ref="grid-columns">
+                                        <xf:select1 appearance="segmented" ref="grid-columns">
                                             <xf:label ref="$resources/dialog-container-settings/grid-columns/label"/>
                                             <xf:hint  ref="$resources/dialog-container-settings/grid-columns/hint"/>
                                             <xf:item>
@@ -708,7 +708,7 @@
                                         </xf:trigger>
                                     </xh:td>
                                     <xh:td colspan="2">
-                                        <xf:select1 appearance="full xxf:horizontal" ref="grid-tab-order">
+                                        <xf:select1 appearance="segmented" ref="grid-tab-order">
                                             <xf:label ref="$resources/dialog-container-settings/grid-tab-order/label"/>
                                             <xf:hint  ref="$resources/dialog-container-settings/grid-tab-order/hint"/>
                                             <xf:itemset ref="$resources/dialog-container-settings/grid-tab-order/item">
@@ -717,7 +717,7 @@
                                             </xf:itemset>
                                         </xf:select1>
                                         <xf:select1
-                                            appearance="full xxf:horizontal"
+                                            appearance="segmented"
                                             ref="
                                                 grid-labels-action[
                                                     $i/container-type = 'grid' and
@@ -754,7 +754,7 @@
                                         </xf:select>
                                     </xh:td>
                                     <xh:td colspan="2">
-                                        <xf:select1 ref="collapsible" appearance="full xxf:horizontal">
+                                        <xf:select1 ref="collapsible" appearance="segmented">
                                             <xf:label ref="$resources/dialog-container-settings/collapsible/label"/>
                                             <xf:itemset ref="$resources/property-yes-no/item">
                                                 <xf:label ref="."/>
@@ -786,7 +786,7 @@
                                 </xh:tr>
                                 <xh:tr>
                                     <xh:td colspan="2">
-                                        <xf:select1 ref="nonrelevant" appearance="full xxf:horizontal">
+                                        <xf:select1 ref="nonrelevant" appearance="segmented">
                                             <xf:label ref="$resources/dialog-container-settings/nonrelevant/label"/>
                                             <xf:hint  ref="$resources/dialog-container-settings/nonrelevant/hint"/>
                                             <xf:itemset ref="$resources/dialog-control-settings/default-yes-no/item">
@@ -845,7 +845,7 @@
                                     <xh:tr>
                                         <xh:td>
                                             <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
-                                            <xf:select1 ref="$i/min-repeat" appearance="full" id="min-repeat">
+                                            <xf:select1 ref="$i/min-repeat" appearance="segmented" id="min-repeat">
                                                 <xf:label value="$resources/dialog-container-settings/min/label"/>
                                                 <xf:item>
                                                     <xf:label value="$resources/dialog-container-settings/no-minimum"/>
@@ -870,7 +870,7 @@
                                         </xh:td>
                                         <xh:td>
                                             <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
-                                            <xf:select1 ref="$i/max-repeat" appearance="full" id="max-repeat">
+                                            <xf:select1 ref="$i/max-repeat" appearance="segmented" id="max-repeat">
                                                 <xf:label value="$resources/dialog-container-settings/max/label"/>
                                                 <xf:item>
                                                     <xf:label value="$resources/dialog-container-settings/unlimited"/>
@@ -895,7 +895,7 @@
                                     <xh:tr>
                                         <xh:td>
                                             <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
-                                            <xf:select1 ref="$i/freeze" appearance="full" id="freeze">
+                                            <xf:select1 ref="$i/freeze" appearance="segmented" id="freeze">
                                                 <xf:label value="$resources/dialog-container-settings/freeze/label"/>
                                                 <xf:item>
                                                     <xf:label value="$resources/dialog-container-settings/no-freeze"/>
@@ -919,7 +919,7 @@
                                             </xf:input>
                                         </xh:td>
                                         <xh:td>
-                                            <xf:select1 ref="appearance" appearance="full xxf:horizontal">
+                                            <xf:select1 ref="appearance" appearance="segmented">
                                                 <xf:label ref="$resources/dialog-container-settings/appearance-minimal/label"/>
                                                 <xf:hint  ref="$resources/dialog-container-settings/appearance-minimal/hint"/>
                                                 <xf:itemset ref="$resources/property-yes-no/item">

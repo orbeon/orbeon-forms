@@ -2111,14 +2111,32 @@ body.orbeon {
             }
         }
 
-        // Indent all radio controls, except in open select1 / open select, which add their own padding on .fr-component-group
-        .xforms-select1-appearance-full:not(.xbl-fr-open-select1 *, .xbl-fr-open-select *) .xforms-items {
+        // Indent all radio controls, except in open select1 / open select / segmented controls
+        .xforms-select1-appearance-full:not(.xbl-fr-open-select1 *, .xbl-fr-open-select *, .xbl-fr-segmented-select1 *) .xforms-items {
             padding: 4px 6px;
         }
 
+        // Compact segmented controls inside Form Builder dialogs
+        .xbl-fr-segmented-select1 {
+            .xforms-control.xforms-select1-appearance-full .xforms-items {
+                padding: 2px;
+                gap: 2px;
+                min-height: 0;
+
+                .xforms-selected > label.radio,
+                .xforms-selected > span.radio,
+                .xforms-deselected > label.radio,
+                .xforms-deselected > span.radio {
+                    min-block-size: 0;
+                    padding: 0.25em 0.65em;
+                    font-size: 0.93em;
+                }
+            }
+        }
+
         .xbl-fr-boolean-or-formula .fr-component-group .fr-xpath-completion-wrapper {
-            margin: 4px 6px;
-            width: calc(100% - 12px);
+            margin: 4px 0;
+            width: 100%;
         }
 
         .xbl-fr-boolean-or-formula .xforms-textarea {
@@ -3802,7 +3820,7 @@ body.orbeon {
 
         .fb-validations-tab {
             .xbl-fr-boolean-or-formula .fr-component-group {
-                .xforms-items, .xforms-textarea {
+                .xforms-textarea {
                     padding: 0; // no padding here as we are within a small visible grid cell and want to look like the rest
                 }
                 .fr-xpath-completion-wrapper {
@@ -3888,16 +3906,19 @@ body.orbeon {
             & > .fb-summary-metadata-show-hide {
                 display: contents;
 
-                .xforms-label {
+                > .xforms-label {
                     grid-row: 1;
                     grid-column: 1;
                 }
 
-                .xforms-items {
+                > .xforms-control.xforms-select1-appearance-full {
                     grid-row: 2;
                     grid-column: 1;
 
-                    white-space: nowrap;
+                    .xforms-items {
+                        flex-wrap: nowrap;
+                        white-space: nowrap;
+                    }
                 }
             }
 

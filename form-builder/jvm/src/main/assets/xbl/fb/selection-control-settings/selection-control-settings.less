@@ -43,26 +43,12 @@
             flex-wrap: wrap;
         }
 
-        // Keep segmented controls inside the dialog compact so they fit cleanly in the right column
+        // Keep inline segmented controls in the right column compact and label-less
         .fb-sel-compact-segmented.xbl-fr-segmented-select1 {
             display: inline-flex;
 
             > .xforms-label {
                 display: none;
-            }
-
-            .xforms-select1-appearance-full .xforms-items {
-                padding: 2px;
-                gap: 2px;
-                min-height: 0;
-
-                .xforms-selected > label.radio,
-                .xforms-deselected > label.radio {
-                    min-block-size: 0;
-                    padding: 0.28em 0.65em;
-                    font-size: 0.93em;
-                    column-gap: 0.35em;
-                }
             }
         }
 
@@ -312,19 +298,6 @@
                     grid-column: 3;
                     grid-row: 1;
                     justify-self: end;
-
-                    .xforms-items {
-                        padding: 2px;
-                        gap: 2px;
-                        min-height: 0;
-
-                        .xforms-selected > label.radio,
-                        .xforms-deselected > label.radio {
-                            min-block-size: 0;
-                            padding: 0.28em 0.65em;
-                            font-size: 0.93em;
-                        }
-                    }
                 }
 
                 > .xforms-hint {

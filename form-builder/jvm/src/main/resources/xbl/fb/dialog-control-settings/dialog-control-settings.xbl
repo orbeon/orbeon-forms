@@ -1692,7 +1692,7 @@
                         value="exists(frf:inlineInstanceRootElem($form, 'fr-form-attachments')/pdf[xxf:non-blank()])"/>
 
                     <xsl:variable name="pdf-field-name-control">
-                        <xf:select1 ref="pdf-field-name/@type" appearance="full xxf:horizontal">
+                        <xf:select1 ref="pdf-field-name/@type" appearance="segmented">
                             <xf:label ref="$resources/dialog-control-settings/pdf-field-name/label"/>
                             <xf:itemset ref="$resources/dialog-control-settings/pdf-field-name/item">
                                 <xf:label ref="."/>
@@ -2407,7 +2407,7 @@
                                 </xh:tr>
                                 <xh:tr>
                                     <xh:td>
-                                        <xf:select1 id="fb-nonrelevant-control" ref="nonrelevant" appearance="full xxf:horizontal">
+                                        <xf:select1 id="fb-nonrelevant-control" ref="nonrelevant" appearance="segmented">
                                             <xf:label ref="$resources/dialog-control-settings/nonrelevant/label"/>
                                             <xf:hint  ref="$resources/dialog-control-settings/nonrelevant/hint"/>
                                             <xf:itemset ref="$resources/dialog-control-settings/default-yes-no/item">
@@ -2450,7 +2450,7 @@
                                 <fr:grid>
                                     <fr:c x="1" y="1" w="12">
                                         <!-- Automatic hint for now only shown for attachment controls -->
-                                        <xf:select1 ref="@automatic[$is-attachment]" appearance="full xxf:horizontal">
+                                        <xf:select1 ref="@automatic[$is-attachment]" appearance="segmented">
                                             <xf:label ref="$resources/dialog-control-settings/automatic-hint/label"/>
                                             <xf:hint  ref="$resources/dialog-control-settings/automatic-hint/hint"/>
                                             <xf:itemset ref="$resources/dialog-control-settings/default-yes-no/item">
@@ -2460,7 +2460,7 @@
                                         </xf:select1>
                                         <xf:select1
                                             ref=".[$lhh = 'label' and @position-supported = 'true' and (@can-move-left = 'true' or @position = 'separate')]/@position"
-                                            appearance="full xxf:horizontal">
+                                            appearance="segmented">
                                             <xf:label ref="$resources/dialog-control-settings/label-position/label"/>
                                             <xf:item>
                                                 <xf:label ref="$resources/dialog-control-settings/label-position/top"/>
@@ -2752,7 +2752,7 @@
                                                                     <xf:switch caseref="$current-value = 'fr-allow-bulk-edit' and $i/fr-allow-bulk-edit/@enabled = true()" class="fb-save-or-process">
                                                                         <xf:case value="true()">
                                                                             <!-- Bulk edit: save data or run process -->
-                                                                            <xf:select1 appearance="full xxf:horizontal" ref="$i/fr-allow-bulk-edit/@action">
+                                                                            <xf:select1 appearance="segmented" ref="$i/fr-allow-bulk-edit/@action">
                                                                                 <xf:item>
                                                                                     <xf:label ref="$resources/dialog-control-settings/bulk-edit-actions/save-data"/>
                                                                                     <xf:value>save-data</xf:value>
@@ -2785,7 +2785,7 @@
 
                                                                     <xf:switch caseref="$current-value = 'fr-default-sort-column' and $i/fr-default-sort-column/@enabled = true()" class="fb-direction">
                                                                         <xf:case value="true()">
-                                                                            <xf:select1 appearance="full xxf:horizontal" ref="$i/fr-default-sort-column/@direction">
+                                                                            <xf:select1 appearance="segmented" ref="$i/fr-default-sort-column/@direction">
                                                                                 <xf:item>
                                                                                     <xf:label ref="$resources/dialog-control-settings/default-sort-column/ascending"/>
                                                                                     <xf:value>asc</xf:value>

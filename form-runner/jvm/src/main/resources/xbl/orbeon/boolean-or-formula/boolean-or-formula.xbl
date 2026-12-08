@@ -88,7 +88,7 @@
                 <xf:var name="true-or-false"        value="$binding = ($true-value, $false-value)"/>
 
                 <xh:div id="fr-boolean-or-formula-elem" class="fr-component-group" xxf:control="true">
-                    <xf:select1 ref="$binding" appearance="full xxf:horizontal" id="select1">
+                    <xf:select1 ref="$binding" appearance="segmented" id="select1">
                         <xf:item>
                             <xf:label value="$yes-label"/>
                             <xf:value value="$true-value"/>

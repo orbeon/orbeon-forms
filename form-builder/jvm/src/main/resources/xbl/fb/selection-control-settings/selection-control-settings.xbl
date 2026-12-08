@@ -416,19 +416,19 @@
                     </xh:div>
                 </xf:group>
 
-                <!-- 4. Open Selection (`No | Yes | Formula` Segmented + dynamic hint + collapsible XPath editor) -->
+                <!-- 4. Open Selection (`Yes | No | Formula` Segmented + dynamic hint + collapsible XPath editor) -->
                 <xh:div class="fb-sel-open-group">
                     <xf:select1 ref="open-selection" appearance="segmented" id="fb-sel-open-selection">
                         <xf:label ref="xxf:r('dialog-control-settings.open-selection.label', '|fr-form-resources|')"/>
                         <xf:help  ref="xxf:r('dialog-control-settings.open-selection.help',  '|fr-form-resources|')"/>
                         <xf:hint  value="$open-selection-hint"/>
                         <xf:item>
-                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.no', '|fr-form-resources|')"/>
-                            <xf:value>false()</xf:value>
-                        </xf:item>
-                        <xf:item>
                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.yes', '|fr-form-resources|')"/>
                             <xf:value>true()</xf:value>
+                        </xf:item>
+                        <xf:item>
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.no', '|fr-form-resources|')"/>
+                            <xf:value>false()</xf:value>
                         </xf:item>
                         <xf:item>
                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.formula-choice', '|fr-form-resources|')"/>

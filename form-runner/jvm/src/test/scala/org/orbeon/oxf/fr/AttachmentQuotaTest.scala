@@ -257,7 +257,7 @@ class AttachmentQuotaTest
     }
 
     it("must discover fr:attachment show-quota in FormRunnerConfiguration and round-trip boolean properties") {
-      val catalog      = FormRunnerConfiguration.ControlSettingsSupport.currentCatalog()
+      val catalog      = ControlSettingsSupport.currentCatalog()
       val attachDesc   = catalog.byQName("fr:attachment")
       val showQuotaDef = attachDesc.resolveSetting("show-quota")
 

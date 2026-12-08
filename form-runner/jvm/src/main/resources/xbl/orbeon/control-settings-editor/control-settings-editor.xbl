@@ -1,0 +1,380 @@
+<!--
+  Copyright (C) 2026 Orbeon, Inc.
+
+  This program is free software; you can redistribute it and/or modify it under the terms of the
+  GNU Lesser General Public License as published by the Free Software Foundation; either version
+  2.1 of the License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  See the GNU Lesser General Public License for more details.
+
+  The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+  -->
+<xbl:xbl
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
+    xmlns:xbl="http://www.w3.org/ns/xbl"
+    xmlns:xxbl="http://orbeon.org/oxf/xml/xbl">
+
+    <xbl:binding
+        id="fr-control-settings-editor"
+        element="fr|control-settings-editor"
+        xxbl:mode="binding">
+
+        <xbl:resources>
+            <xbl:style src="/xbl/orbeon/control-settings-editor/control-settings-editor.css"/>
+        </xbl:resources>
+
+        <xbl:handlers>
+            <xbl:handler event="fr-reset" phase="target">
+                <xf:setvalue ref="instance('state')/selection" value="''"/>
+                <xf:setvalue ref="instance('state')/editing-qname" value="''"/>
+                <xf:setvalue ref="instance('state')/@valid" value="'true'"/>
+                <xf:delete ref="instance('editor-subform')/*"/>
+            </xbl:handler>
+        </xbl:handlers>
+
+        <xbl:implementation>
+            <xf:model id="control-settings-editor-model">
+                <xf:instance id="state" xxf:exclude-result-prefixes="#all">
+                    <state valid="true">
+                        <selection/>
+                        <editing-qname/>
+                    </state>
+                </xf:instance>
+
+                <xf:instance id="editor-subform" xxf:exclude-result-prefixes="#all">
+                    <_/>
+                </xf:instance>
+
+                <xf:instance id="orbeon-resources" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                    <_>
+                        <resource xml:lang="en">
+                            <select-placeholder>Choose a control to configure...</select-placeholder>
+                            <configure-button>Configure</configure-button>
+                            <edit>Edit</edit>
+                            <view>View</view>
+                            <revert>Revert</revert>
+                            <apply>Apply</apply>
+                            <cancel>Cancel</cancel>
+                            <back>Back</back>
+                            <empty>No custom control settings configured. Choose a control above to override its default settings.</empty>
+                            <none-value>(none)</none-value>
+                        </resource>
+                        <resource xml:lang="fr">
+                            <select-placeholder>Choisir un contrôle à configurer...</select-placeholder>
+                            <configure-button>Configurer</configure-button>
+                            <edit>Modifier</edit>
+                            <view>Afficher</view>
+                            <revert>Réinitialiser</revert>
+                            <apply>Appliquer</apply>
+                            <cancel>Annuler</cancel>
+                            <back>Retour</back>
+                            <empty>Aucun paramètre de contrôle personnalisé configuré. Choisissez un contrôle ci-dessus pour remplacer ses paramètres par défaut.</empty>
+                            <none-value>(aucun)</none-value>
+                        </resource>
+                        <resource xml:lang="de">
+                            <select-placeholder>Steuerelement zum Konfigurieren auswählen...</select-placeholder>
+                            <configure-button>Konfigurieren</configure-button>
+                            <edit>Bearbeiten</edit>
+                            <view>Anzeigen</view>
+                            <revert>Zurücksetzen</revert>
+                            <apply>Anwenden</apply>
+                            <cancel>Abbrechen</cancel>
+                            <back>Zurück</back>
+                            <empty>Keine benutzerdefinierten Steuerelementeinstellungen konfiguriert. Wählen Sie oben ein Steuerelement aus.</empty>
+                            <none-value>(keine)</none-value>
+                        </resource>
+                        <resource xml:lang="es">
+                            <select-placeholder>Elegir un control para configurar...</select-placeholder>
+                            <configure-button>Configurar</configure-button>
+                            <edit>Editar</edit>
+                            <view>Ver</view>
+                            <revert>Restablecer</revert>
+                            <apply>Aplicar</apply>
+                            <cancel>Cancelar</cancel>
+                            <back>Volver</back>
+                            <empty>No hay configuraciones de control personalizadas. Elija un control arriba para anular su configuración predeterminada.</empty>
+                            <none-value>(ninguno)</none-value>
+                        </resource>
+                        <resource xml:lang="it">
+                            <select-placeholder>Scegli un controllo da configurare...</select-placeholder>
+                            <configure-button>Configura</configure-button>
+                            <edit>Modifica</edit>
+                            <view>Visualizza</view>
+                            <revert>Ripristina</revert>
+                            <apply>Applica</apply>
+                            <cancel>Annulla</cancel>
+                            <back>Indietro</back>
+                            <empty>Nessuna impostazione personalizzata dei controlli configurata. Scegli un controllo sopra per sovrascrivere le impostazioni predefinite.</empty>
+                            <none-value>(nessuno)</none-value>
+                        </resource>
+                    </_>
+                </xf:instance>
+            </xf:model>
+        </xbl:implementation>
+
+        <xbl:template>
+            <xf:var name="binding"            as="element()?" value="xxf:binding('fr-control-settings-editor')"/>
+            <xf:var name="is-readonly"        as="xs:boolean" value="exists($binding) and xxf:readonly($binding)"/>
+            <xf:var name="lang"               as="xs:string?" ><xxf:value value="frf:currentLang()" xxbl:scope="outer" xbl:attr="model context value=lang-ref"/></xf:var>
+            <xf:var name="eff-lang"           as="xs:string"  value="($lang[xxf:non-blank()], 'en')[1]"/>
+            <xf:var name="filter-query"       as="xs:string?" ><xxf:value value="''"                xxbl:scope="outer" xbl:attr="model context value=filter-ref"/></xf:var>
+            <xf:var name="eff-filter"         as="xs:string"  value="lower-case(xxf:trim($filter-query))"/>
+            <xf:var name="bindings-container" as="element()?" ><xxf:value value="()"                xxbl:scope="outer" xbl:attr="model context value=component-bindings-ref"/></xf:var>
+            <xf:var name="form-resources"     as="element()?" ><xxf:value value="()"                xxbl:scope="outer" xbl:attr="model context value=form-resources-ref"/></xf:var>
+            <xf:var name="scope-app-form"     as="xs:string?" ><xxf:value value="''"                xxbl:scope="outer" xbl:attr="model context value=scope-app-form-ref"/></xf:var>
+            <xf:var name="scope-display"      as="xs:string?" ><xxf:value value="''"                xxbl:scope="outer" xbl:attr="model context value=scope-display-ref"/></xf:var>
+            <xf:var name="scope-profiles"     as="xs:string?" ><xxf:value value="''"                xxbl:scope="outer" xbl:attr="model context value=scope-profiles-ref"/></xf:var>
+            <xf:var name="scope-icon"         as="xs:string?" ><xxf:value value="''"                xxbl:scope="outer" xbl:attr="model context value=scope-icon-ref"/></xf:var>
+
+            <xf:var
+                name="all-control-components"
+                value="frf:availableControlSettingsXml($eff-lang, $bindings-container)/*/component"/>
+            <xf:var
+                name="catalog-qnames"
+                value="$all-control-components/@qname/string()"/>
+            <xf:var
+                name="configured-elems"
+                value="$binding/*[frf:controlSettingsQName(., $bindings-container) = $catalog-qnames]"/>
+            <xf:var
+                name="configured-qnames"
+                value="for $e in $configured-elems return frf:controlSettingsQName($e, $bindings-container)"/>
+            <xf:var
+                name="available-control-components"
+                value="$all-control-components[not(@qname = $configured-qnames)]"/>
+            <xf:var
+                name="is-editing"
+                value="xxf:non-blank(instance('state')/editing-qname)"/>
+
+            <!-- List View -->
+            <xf:group ref=".[not($is-editing)]" class="fr-control-settings-list-view">
+                <!-- Toolbar: Searchable Control Picker + Configure Button -->
+                <xf:group ref=".[not($is-readonly)]" class="fr-control-settings-toolbar">
+                    <xh:div class="fr-control-settings-picker-row">
+                        <fr:dropdown-select1-search
+                            id="add-control-settings-select"
+                            ref="instance('state')/selection"
+                            show-value="true"
+                            class="fr-control-settings-picker">
+                            <xf:label appearance="minimal" value="fr:r('select-placeholder')"/>
+                            <xf:itemset ref="$available-control-components">
+                                <xf:label ref="@label"/>
+                                <xf:value ref="@qname"/>
+                            </xf:itemset>
+                        </fr:dropdown-select1-search>
+                        <xf:trigger
+                            id="configure-control-settings-button"
+                            appearance="xxf:primary"
+                            ref="instance('state')/selection[xxf:non-blank()]">
+                            <xf:label>
+                                <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
+                                <xf:output value="concat(' ', fr:r('configure-button'))"/>
+                            </xf:label>
+                            <xf:action event="DOMActivate">
+                                <xf:var name="chosen"   value="string(instance('state')/selection)"/>
+                                <xf:var name="existing" value="$binding/*[frf:controlSettingsQName(., $bindings-container) = $chosen][1]"/>
+                                <xf:setvalue ref="instance('state')/editing-qname" value="$chosen"/>
+                                <xf:setvalue ref="instance('state')/@valid" value="'true'"/>
+                                <xf:setvalue ref="instance('state')/selection" value="''"/>
+                                <xf:delete ref="instance('editor-subform')/*"/>
+                                <xf:insert
+                                    context="instance('editor-subform')"
+                                    origin="frf:buildControlSettingsSubform($chosen, ($existing, ())[1], $eff-lang, $is-readonly, $bindings-container)/*"/>
+                            </xf:action>
+                        </xf:trigger>
+                    </xh:div>
+                </xf:group>
+
+                <!-- Configured Controls List -->
+                <xf:group ref=".[exists($configured-elems)]">
+                    <xh:div class="fr-control-settings-cards">
+                        <xf:repeat id="configured-control-settings-repeat" ref="$configured-elems">
+                            <xf:var name="ctrl-elem"  value="."/>
+                            <xf:var name="ctrl-qname" value="frf:controlSettingsQName(., $bindings-container)"/>
+                            <xf:var name="ctrl-label" value="frf:controlSettingsDisplayName($ctrl-qname, $eff-lang, $bindings-container)"/>
+                            <xf:var name="ctrl-icon"  value="frf:controlSettingsIconClass($ctrl-qname, $bindings-container)"/>
+                            <xf:var
+                                name="card-visible"
+                                value="
+                                    $eff-filter = '' or
+                                    contains(lower-case(concat($ctrl-label, ' ', $ctrl-qname)), $eff-filter) or
+                                    exists($all-control-components[@qname = $ctrl-qname and contains(@search-text, $eff-filter)]) or
+                                    exists(@*[contains(lower-case(concat(name(), ' ', .)), $eff-filter)])"/>
+                            <xh:div class="fr-control-settings-card {'xforms-hidden'[not($card-visible)]}">
+                                <xh:div class="fr-control-settings-card-header">
+                                    <xh:div class="fr-control-settings-card-title">
+                                        <xh:i class="{$ctrl-icon} fr-control-settings-icon" aria-hidden="true"/>
+                                        <xh:span class="fr-control-settings-display-name">
+                                            <xf:output value="$ctrl-label"/>
+                                        </xh:span>
+                                        <xh:span class="fr-control-settings-qname-badge">
+                                            <xf:output value="$ctrl-qname"/>
+                                        </xh:span>
+                                    </xh:div>
+                                    <xh:div class="fr-control-settings-card-actions">
+                                        <xf:trigger id="edit-configured-control-settings-button" appearance="xxf:mini">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw {if ($is-readonly) then 'fa-eye' else 'fa-pen'}" aria-hidden="true"/>
+                                                <xf:output value="concat(' ', if ($is-readonly) then fr:r('view') else fr:r('edit'))"/>
+                                            </xf:label>
+                                            <xf:action event="DOMActivate">
+                                                <xf:setvalue ref="instance('state')/editing-qname" value="$ctrl-qname"/>
+                                                <xf:setvalue ref="instance('state')/@valid" value="'true'"/>
+                                                <xf:delete ref="instance('editor-subform')/*"/>
+                                                <xf:insert
+                                                    context="instance('editor-subform')"
+                                                    origin="frf:buildControlSettingsSubform($ctrl-qname, $ctrl-elem, $eff-lang, $is-readonly, $bindings-container)/*"/>
+                                            </xf:action>
+                                        </xf:trigger>
+                                        <xf:trigger
+                                            id="delete-configured-control-settings-button"
+                                            appearance="xxf:mini xxf:danger"
+                                            ref=".[not($is-readonly)]">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw fa-rotate-left" aria-hidden="true"/>
+                                                <xf:output value="concat(' ', fr:r('revert'))"/>
+                                            </xf:label>
+                                            <xf:delete event="DOMActivate" ref="$ctrl-elem"/>
+                                        </xf:trigger>
+                                    </xh:div>
+                                </xh:div>
+                                <xh:div class="fr-control-settings-summary">
+                                    <xf:output
+                                        mediatype="text/html"
+                                        value="frf:formatControlSettingsSummaryHtml($ctrl-elem, $eff-lang, $form-resources, $bindings-container)"/>
+                                </xh:div>
+                            </xh:div>
+                        </xf:repeat>
+                    </xh:div>
+                </xf:group>
+
+                <!-- Empty State -->
+                <xf:group ref=".[empty($configured-elems)]">
+                    <xh:div class="fr-control-settings-empty">
+                        <xf:output value="fr:r('empty')"/>
+                    </xh:div>
+                </xf:group>
+            </xf:group>
+
+            <!-- Inline Editor View -->
+            <xf:group ref="instance('state')[$is-editing]" id="control-details-editor-group" class="fr-control-settings-inline-editor">
+                <xf:var name="editing-qname"  value="string(editing-qname)"/>
+                <xf:var name="editing-prefix" value="substring-before($editing-qname, ':')"/>
+                <xf:var name="editing-local"  value="substring-after($editing-qname, ':')"/>
+                <xf:var name="editing-label"  value="frf:controlSettingsDisplayName($editing-qname, $eff-lang, $bindings-container)"/>
+                <xf:var name="editing-icon"   value="frf:controlSettingsIconClass($editing-qname, $bindings-container)"/>
+
+                <xh:div class="fr-control-settings-editor-header">
+                    <xf:trigger id="back-control-settings-editor-button" appearance="minimal" class="fr-control-settings-back-button">
+                        <xf:label>
+                            <xh:i class="fa fa-fw fa-arrow-left" aria-hidden="true"/>
+                            <xf:output value="concat(' ', fr:r('back'))"/>
+                        </xf:label>
+                        <xf:action event="DOMActivate">
+                            <xf:setvalue ref="instance('state')/editing-qname" value="''"/>
+                            <xf:delete ref="instance('editor-subform')/*"/>
+                        </xf:action>
+                    </xf:trigger>
+                    <xh:div class="fr-control-settings-card-title">
+                        <xh:i class="{$editing-icon} fr-control-settings-icon" aria-hidden="true"/>
+                        <xh:span class="fr-control-settings-display-name">
+                            <xf:output value="$editing-label"/>
+                        </xh:span>
+                        <xh:span class="fr-control-settings-qname-badge">
+                            <xf:output value="$editing-qname"/>
+                        </xh:span>
+                    </xh:div>
+                </xh:div>
+
+                <!-- Optional Scope / Property Pattern Context Banner (used by Configuration Properties) -->
+                <xf:group ref=".[xxf:non-blank($scope-app-form)]">
+                    <xf:var
+                        name="editing-prop-pattern"
+                        value="concat('oxf.xforms.xbl.', $editing-prefix, '.', $editing-local, '.*.', $scope-app-form)"/>
+                    <xh:div class="fr-control-settings-editor-meta">
+                        <xh:span class="fr-control-settings-editor-prefix">
+                            <xf:output value="$editing-prop-pattern"/>
+                        </xh:span>
+                        <xf:group ref=".[xxf:non-blank($scope-display)]">
+                            <xh:span class="fr-control-settings-scope-pill">
+                                <xh:i class="fa fa-fw {$scope-icon}" aria-hidden="true"/>
+                                <xf:output value="$scope-display"/>
+                                <xh:span class="fr-control-settings-profile-badge {'xforms-hidden'[xxf:is-blank($scope-profiles)]}">
+                                    <xf:output value="$scope-profiles"/>
+                                </xh:span>
+                            </xh:span>
+                        </xf:group>
+                    </xh:div>
+                </xf:group>
+
+                <xf:group id="control-details-dynamic-wrapper" class="fr-control-settings-dynamic-wrapper">
+                    <xxf:dynamic
+                        id="control-details-dynamic"
+                        ref="instance('editor-subform')[exists(.//xf:instance/*)]/*[1]"/>
+                </xf:group>
+
+                <fr:error-summary
+                    id="control-details-error-summary"
+                    observer="control-details-dynamic-wrapper"
+                    valid-ref="instance('state')/@valid"
+                    lowest-level-to-show="warning">
+                    <fr:label><xf:output value="xxf:r('detail.labels.errors', '|fr-fr-resources|')"/></fr:label>
+                </fr:error-summary>
+
+                <xh:div class="fr-control-settings-editor-buttons">
+                    <xf:trigger
+                        id="confirm-control-settings-editor-button"
+                        appearance="xxf:primary"
+                        ref=".[not($is-readonly)]">
+                        <xf:label value="fr:r('apply')"/>
+                        <xf:action event="DOMActivate">
+                            <xf:action if="instance('state')/@valid = 'true'">
+                                <xf:var
+                                    name="normalized-elem"
+                                    value="frf:extractNormalizedControlSettingsElem($editing-qname, instance('editor-subform')/*[1], $bindings-container)/*/*[1]"/>
+                                <xf:delete ref="$binding/*[frf:controlSettingsQName(., $bindings-container) = $editing-qname]"/>
+                                <xf:action if="exists($normalized-elem)">
+                                    <xf:var
+                                        name="new-label-lc"
+                                        value="lower-case(frf:controlSettingsDisplayName($editing-qname, $eff-lang, $bindings-container))"/>
+                                    <xf:var
+                                        name="insert-before-elem"
+                                        value="$binding/*[frf:controlSettingsQName(., $bindings-container) = $catalog-qnames and compare(lower-case(frf:controlSettingsDisplayName(frf:controlSettingsQName(., $bindings-container), $eff-lang, $bindings-container)), $new-label-lc) gt 0][1]"/>
+                                    <xf:insert
+                                        if="exists($insert-before-elem)"
+                                        ref="$insert-before-elem"
+                                        position="before"
+                                        origin="$normalized-elem"/>
+                                    <xf:insert
+                                        if="empty($insert-before-elem)"
+                                        context="$binding"
+                                        ref="*"
+                                        origin="$normalized-elem"/>
+                                </xf:action>
+                                <xf:setvalue ref="instance('state')/editing-qname" value="''"/>
+                                <xf:delete ref="instance('editor-subform')/*"/>
+                            </xf:action>
+                            <xxf:setvisited
+                                if="not(instance('state')/@valid = 'true')"
+                                control="control-details-dynamic"
+                                recurse="true"/>
+                        </xf:action>
+                    </xf:trigger>
+                    <xf:trigger id="cancel-control-settings-editor-button" appearance="minimal">
+                        <xf:label value="fr:r('cancel')"/>
+                        <xf:action event="DOMActivate">
+                            <xf:setvalue ref="instance('state')/editing-qname" value="''"/>
+                            <xf:delete ref="instance('editor-subform')/*"/>
+                        </xf:action>
+                    </xf:trigger>
+                </xh:div>
+            </xf:group>
+        </xbl:template>
+    </xbl:binding>
+</xbl:xbl>

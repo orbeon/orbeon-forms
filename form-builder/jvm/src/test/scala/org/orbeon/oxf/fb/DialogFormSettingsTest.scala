@@ -15,7 +15,7 @@ package org.orbeon.oxf.fb
 
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
-import org.orbeon.oxf.xforms.control.controls.{XXFormsDialogControl, XXFormsDynamicControl}
+import org.orbeon.oxf.xforms.control.controls.{XFormsSelect1Control, XXFormsDialogControl, XXFormsDynamicControl}
 import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFormsValueControl}
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions
@@ -376,7 +376,7 @@ class DialogFormSettingsTest
 
           val fbTabbable = findByStaticId("fb-tabbable").get
 
-          // 2. Mount Control Settings (`fb-control-settings-tab`): builds `instance('dynamic')/*` and mounts ONLY repeat iteration 1 (`1-1`)
+          // 2. Mount Control Settings (`fb-control-settings-tab`): mounts `<fr:control-settings-editor>` in list view with 0 `<xxf:dynamic>` controls
           doc.withOutermostActionHandler {
             dispatch(
               name        = "fr-tabbable-mount-tab",
@@ -385,24 +385,32 @@ class DialogFormSettingsTest
             )
           }
 
-          assert(relevantDynamicControls.size == 1)
-          assert(findByStaticId("fb-number-decimal-sep-input").isDefined)
-          assert(findByStaticId("fb-currency-prefix-input").isEmpty)
-
-          // 3. Mount second repeated tab (`1-2`) inside `fb-control-settings-tabbable` and edit Currency prefix
-          val controlSettingsTabbable = findByStaticId("fb-control-settings-tabbable").get.asInstanceOf[XFormsComponentControl]
-          doc.withOutermostActionHandler {
-            dispatch(
-              name        = "fr-tabbable-mount-tab",
-              effectiveId = controlSettingsTabbable.effectiveId,
-              properties  = Map("tab-position" -> Some("1-2"))
-            )
+          assert(relevantDynamicControls.isEmpty)
+          val controlSettingsEditor = findByStaticId("fb-control-settings-editor").get.asInstanceOf[XFormsComponentControl]
+          val pickerComp            = findByStaticId("add-control-settings-select").get.asInstanceOf[XFormsComponentControl]
+          val pickerSelect1         = ControlsIterator(pickerComp, includeSelf = false).collectFirst { case s: XFormsSelect1Control if s.isRelevant => s }.get
+          val pickerItemValues      = pickerSelect1.getItemset(org.orbeon.oxf.xforms.event.EventCollector.Throw).allItemsIterator.collect { case v: org.orbeon.oxf.xforms.itemset.Item.ValueNode => v.externalValue(encode = false) }.filter(_.nonEmpty).toList
+          assert(pickerItemValues == List("fr:currency"))
+          val dataItemsetAvt = ControlsIterator(pickerComp, includeSelf = false).collectFirst {
+            case a: org.orbeon.oxf.xforms.control.controls.XXFormsAttributeControl
+              if a.isRelevant && a.staticControl.asInstanceOf[org.orbeon.oxf.xforms.analysis.controls.AttributeControl].attributeName == "data-itemset" =>
+              a.getValue(org.orbeon.oxf.xforms.event.EventCollector.Throw)
           }
+          assert(dataItemsetAvt.exists(_.contains("Currency")), s"Unexpected data-itemset: $dataItemsetAvt")
 
-          val dialogSettingsComp = doc.controls.getCurrentControlTree.findControl("dialog-form-settings").get.asInstanceOf[XFormsComponentControl]
-          assert(relevantDynamicControls.size == 2)
+          // 3. Configure `fr:currency` inline via `<fr:control-settings-editor>`, set prefix to "CHF", and apply
+          val editorState = controlSettingsEditor.nestedContainerOpt.get.findInstance("state").get.rootElement
+          org.orbeon.oxf.xforms.action.XFormsAPI.setvalue(editorState / "selection", "fr:currency")
+          doc.synchronizeAndRefresh()
+          activateControlWithEvent(findByStaticId("configure-control-settings-button").get.effectiveId)
+
+          assert(relevantDynamicControls.size == 1)
           val currencyPrefixInput = findByStaticId("fb-currency-prefix-input").get.asInstanceOf[XFormsValueControl]
           setControlValueWithEventSearchNested(currencyPrefixInput.effectiveId, "CHF")
+          activateControlWithEvent(findByStaticId("confirm-control-settings-editor-button").get.effectiveId)
+          assert(relevantDynamicControls.isEmpty)
+
+          val dialogSettingsComp = doc.controls.getCurrentControlTree.findControl("dialog-form-settings").get.asInstanceOf[XFormsComponentControl]
 
           // 4. Mount PDF Options (`fb-pdf-options-tab`): populates `controls-label-value-itemset` and mounts `fb-pdf-header-footer-editor`
           doc.withOutermostActionHandler {
@@ -466,6 +474,67 @@ class DialogFormSettingsTest
             activateControlWithEvent(backBtn.effectiveId)
             assert(findByStaticId("fb-template-cards-container").isDefined)
           }
+        }
+      }
+    }
+
+    it("populates the control settings picker when starting with an empty form and real toolbox bindings") {
+      withTestExternalContext { implicit ec =>
+        val doc = setupDocument(buildHostDoc)
+        withActionAndDoc(doc) {
+          def findByStaticId(staticId: String): Option[XFormsControl] =
+            ControlsIterator(doc.controls.getCurrentControlTree)
+              .find(c => c.isRelevant && c.staticControl.staticId == staticId)
+
+          val rm = org.orbeon.oxf.resources.ResourceManagerWrapper.instance
+          val realBindings =
+            List("/xbl/orbeon/number/number.xbl", "/xbl/orbeon/currency/currency.xbl").flatMap { key =>
+              val xblDoc = rm.getContentAsOrbeonDom(key, org.orbeon.oxf.xml.ParserConfiguration.XIncludeOnly, false)
+              xblDoc.getRootElement.elements(org.orbeon.xforms.XFormsNames.XBL_BINDING_QNAME).map { b =>
+                val copy = b.createCopy
+                // Strip xbl:template/resources/handlers/implementation just like `toolbox.xsl`
+                List("resources", "handlers", "implementation", "template").foreach { name =>
+                  copy.elements.filter(_.getName == name).foreach(_.detach())
+                }
+                org.orbeon.oxf.util.StaticXPath.orbeonDomToTinyTree(org.orbeon.dom.Document(copy)).rootElement
+              }
+            }
+
+          doc.withOutermostActionHandler {
+            dispatch(
+              name        = "xxforms-dialog-open",
+              effectiveId = "dialog-form-settings",
+              properties  = Map(
+                "lang"               -> Some("en"),
+                "mode"               -> Some("form-settings"),
+                "app"                -> Some("acme"),
+                "form"               -> Some("empty-form"),
+                "avail-langs"        -> Some("en"),
+                "component-bindings" -> Some(realBindings)
+              )
+            )
+          }
+
+          val fbTabbable = findByStaticId("fb-tabbable").get
+          doc.withOutermostActionHandler {
+            dispatch(
+              name        = "fr-tabbable-mount-tab",
+              effectiveId = fbTabbable.effectiveId,
+              properties  = Map("tab-id" -> Some("fb-control-settings-tab"))
+            )
+          }
+
+          val pickerComp       = findByStaticId("add-control-settings-select").get.asInstanceOf[XFormsComponentControl]
+          val pickerSelect1    = ControlsIterator(pickerComp, includeSelf = false).collectFirst { case s: XFormsSelect1Control if s.isRelevant => s }.get
+          val pickerItemValues = pickerSelect1.getItemset(org.orbeon.oxf.xforms.event.EventCollector.Throw).allItemsIterator.collect { case v: org.orbeon.oxf.xforms.itemset.Item.ValueNode => v.externalValue(encode = false) }.filter(_.nonEmpty).toList
+          assert(pickerItemValues.contains("fr:number"), s"Expected fr:number in $pickerItemValues")
+          assert(pickerItemValues.contains("fr:currency"), s"Expected fr:currency in $pickerItemValues")
+          val dataItemsetAvt = ControlsIterator(pickerComp, includeSelf = false).collectFirst {
+            case a: org.orbeon.oxf.xforms.control.controls.XXFormsAttributeControl
+              if a.isRelevant && a.staticControl.asInstanceOf[org.orbeon.oxf.xforms.analysis.controls.AttributeControl].attributeName == "data-itemset" =>
+              a.getValue(org.orbeon.oxf.xforms.event.EventCollector.Throw)
+          }
+          assert(dataItemsetAvt.exists(s => s.contains("Number") && s.contains("Currency")), s"Unexpected data-itemset: $dataItemsetAvt")
         }
       }
     }

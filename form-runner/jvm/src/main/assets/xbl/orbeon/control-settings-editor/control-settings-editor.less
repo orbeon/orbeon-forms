@@ -1,0 +1,227 @@
+// Copyright (C) 2026 Orbeon, Inc.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the
+// GNU Lesser General Public License as published by the Free Software Foundation; either version
+// 2.1 of the License, or (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU Lesser General Public License for more details.
+//
+// The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
+.orbeon {
+
+    .xbl-fr-control-settings-editor {
+        display: block;
+
+        .fr-control-settings-toolbar {
+            display: block;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: 6px;
+            background-color: var(--orbeon-control-read-only-background-color);
+        }
+
+        .fr-control-settings-picker-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .fr-control-settings-picker {
+            min-width: 260px;
+            margin-bottom: 0;
+
+            > .xforms-label {
+                display: none;
+            }
+        }
+
+        .fr-control-settings-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fr-control-settings-card {
+            padding: 12px 14px;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: 6px;
+            background-color: var(--orbeon-control-background-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .fr-control-settings-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .fr-control-settings-card-title {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .fr-control-settings-icon {
+            color: var(--orbeon-hint-color);
+        }
+
+        .fr-control-settings-display-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--orbeon-base-color);
+        }
+
+        .fr-control-settings-qname-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-family: var(--orbeon-code-font-family);
+            background-color: var(--orbeon-control-read-only-background-color);
+            border: 1px solid var(--orbeon-base-border-color);
+            color: var(--orbeon-hint-color);
+        }
+
+        .fr-control-settings-card-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .fr-control-settings-summary {
+            .xforms-output,
+            .xforms-output-output {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+        }
+
+        .fr-control-settings-prop-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background-color: var(--orbeon-control-read-only-background-color);
+            border: 1px solid var(--orbeon-base-border-color);
+            font-size: 12px;
+            color: var(--orbeon-base-color);
+        }
+
+        .fr-control-settings-prop-label {
+            color: var(--orbeon-hint-color);
+        }
+
+        .fr-control-settings-prop-value {
+            font-family: var(--orbeon-code-font-family);
+            font-size: 12px;
+            color: var(--orbeon-code-color);
+            background: none;
+            border: 0;
+            padding: 0;
+        }
+
+        .fr-control-settings-prop-empty {
+            color: var(--orbeon-hint-color);
+        }
+
+        .fr-control-settings-empty {
+            padding: 20px 16px;
+            text-align: center;
+            color: var(--orbeon-hint-color);
+            border: 1px dashed var(--orbeon-base-border-color);
+            border-radius: 6px;
+        }
+
+        // Inline Editor View
+        .fr-control-settings-inline-editor {
+            display: block;
+            padding: 14px 16px;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: 6px;
+            background-color: var(--orbeon-control-background-color);
+        }
+
+        .fr-control-settings-editor-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--orbeon-base-border-color);
+        }
+
+        .fr-control-settings-back-button button {
+            padding-left: 0;
+            padding-right: 4px;
+        }
+
+        .fr-control-settings-editor-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            background-color: var(--orbeon-control-read-only-background-color);
+            border: 1px solid var(--orbeon-base-border-color);
+            font-size: 12px;
+        }
+
+        .fr-control-settings-editor-prefix {
+            font-family: var(--orbeon-code-font-family);
+            color: var(--orbeon-hint-color);
+        }
+
+        .fr-control-settings-scope-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background-color: var(--orbeon-control-background-color);
+            border: 1px solid var(--orbeon-base-border-color);
+            font-size: 12px;
+            color: var(--orbeon-base-color);
+        }
+
+        .fr-control-settings-profile-badge {
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 11px;
+            background-color: var(--orbeon-control-read-only-background-color);
+            color: var(--orbeon-hint-color);
+        }
+
+        .fr-control-settings-dynamic-wrapper {
+            display: block;
+        }
+
+        .fr-control-settings-editor-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--orbeon-base-border-color);
+        }
+    }
+}

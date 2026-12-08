@@ -1068,7 +1068,7 @@ class ConfigurationPropertiesTest
     }
 
     it("must discover XBL custom control settings and round-trip global, app/form, and profiled overrides") {
-      val catalog = FormRunnerConfiguration.ControlSettingsSupport.currentCatalog()
+      val catalog = ControlSettingsSupport.currentCatalog()
       val qNames  = catalog.byQName.keySet
 
       assert(qNames.contains("fr:number"))
@@ -2012,16 +2012,24 @@ class ConfigurationPropertiesTest
 
             assert(! controlSettingsTabLabelHtml.contains("fr-config-tab-badge"))
 
-            XFormsAPI.setvalue(uiInstance.rootElement / "control-editor" / "selection", "fr:number")
-            XFormsAPI.rebuild("fr-form-model")
-            XFormsAPI.recalculate("fr-form-model")
-            XFormsAPI.refresh("fr-form-model")
-            activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("configure-control-settings-button").get.effectiveId)(ec)
+            val controlSettingsEditor = resolveObject[org.orbeon.oxf.xforms.control.XFormsComponentControl]("fr-config-control-settings-editor").get
+            val editorContainer       = controlSettingsEditor.nestedContainerOpt.get
+            val editorState           = editorContainer.findInstance("state").get.rootElement
 
-            val controlDialog = resolveObject[org.orbeon.oxf.xforms.control.controls.XXFormsDialogControl]("fr-config-control-settings-dialog").get
-            assert(controlDialog.isDialogVisible)
+            def findInEditor(staticId: String): Option[org.orbeon.oxf.xforms.control.XFormsControl] =
+              ControlsIterator(controlSettingsEditor, includeSelf = false)
+                .find(c => c.staticControl.staticId == staticId)
 
-            val dynamicRoot = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-config-control-details-dynamic").get
+            XFormsAPI.setvalue(editorState / "selection", "fr:number")
+            doc.synchronizeAndRefresh()
+            activateControlWithEvent(findInEditor("configure-control-settings-button").get.effectiveId)(ec)
+
+            def isInlineEditorOpen: Boolean =
+              findInEditor("control-details-editor-group").exists(_.isRelevant)
+
+            assert(isInlineEditorOpen)
+
+            val dynamicRoot = findInEditor("control-details-dynamic").get
             def findDynamicValueControl(staticId: String): XFormsValueControl =
               ControlsIterator(dynamicRoot, includeSelf = false)
                 .collectFirst { case c: XFormsValueControl if c.getId == staticId && c.isRelevant => c }
@@ -2041,15 +2049,15 @@ class ConfigurationPropertiesTest
             setControlValueWithEventSearchNested(decSelect1.effectiveId, dotDecItem.externalValue(decSelect1.mustEncodeValues))
             setControlValueWithEventSearchNested(grpSelect1.effectiveId, dotGrpItem.externalValue(grpSelect1.mustEncodeValues))
 
-            activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-control-settings-dialog-button").get.effectiveId)(ec)
-            assert(controlDialog.isDialogVisible)
+            activateControlWithEvent(findInEditor("confirm-control-settings-editor-button").get.effectiveId)(ec)
+            assert(isInlineEditorOpen)
 
             // Choose "No separator" ("&#2262;" = decimal 2262 -> "") for grouping-separator and apply
             val noneGrpItem = grpSelect1.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left(2262.toChar.toString)).get._1
             setControlValueWithEventSearchNested(grpSelect1.effectiveId, noneGrpItem.externalValue(grpSelect1.mustEncodeValues))
 
-            activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-control-settings-dialog-button").get.effectiveId)(ec)
-            assert(! controlDialog.isDialogVisible)
+            activateControlWithEvent(findInEditor("confirm-control-settings-editor-button").get.effectiveId)(ec)
+            assert(! isInlineEditorOpen)
             assert(controlSettingsTabLabelHtml.contains(">1<"))
 
             // Run save-final process

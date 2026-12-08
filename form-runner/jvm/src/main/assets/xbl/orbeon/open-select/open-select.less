@@ -104,9 +104,13 @@
             }
 
             .fr-open-select-pills,
-            .fr-open-select-static-pills,
-            .fr-open-select-static-pills .xforms-repeat-delimiter {
+            .fr-open-select-static-pills {
                 display: contents;
+            }
+
+            // Hide XForms repeat sentinel and whitespace-only spans so they don't become flex items and add extra gaps
+            .fr-open-select-static-pills > :not(.fr-open-select-pill) {
+                display: none;
             }
 
             .fr-open-select-pills.xforms-hidden,

@@ -255,9 +255,13 @@
             display: none;
         }
 
-        .fr-databound-select-static-pills,
-        .fr-databound-select-static-pills .xforms-repeat-delimiter {
+        .fr-databound-select-static-pills {
             display: contents;
+
+            // Hide XForms repeat sentinel and whitespace-only spans so they don't become flex items and add extra gaps
+            > :not(.fr-databound-select-pill) {
+                display: none;
+            }
         }
 
         .fr-databound-select-pill {

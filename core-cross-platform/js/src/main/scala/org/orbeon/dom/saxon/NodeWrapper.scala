@@ -23,6 +23,40 @@ trait NodeWrapper
   val docWrapper : DocumentWrapper
   var parent     : NodeWrapper // `null` means unknown OR detached
 
+  /**
+   * Optimistic sibling-position hint (0-based index within the parent's child or attribute list, or `-1` if unknown).
+   *
+   * History & rationale:
+   * - `NodeWrapper` originally cached its sibling `index` unconditionally (inherited from Saxon's JDOM/DOM4J wrappers,
+   *   which assume the underlying tree is immutable for the lifetime of XPath evaluation).
+   * - In Orbeon Forms, XForms keeps `NodeWrapper` (`NodeInfo`) references alive across DOM mutations (in
+   *   `BindingContext`, `Variable` values, `RuntimeBind`, repeat items, etc.) while actions (`xf:insert`, `xf:delete`,
+   *   DOM APIs) mutate the underlying `org.orbeon.dom` tree — inserting, deleting, reordering, detaching, or moving
+   *   nodes. Because `org.orbeon.dom.Node` carries no back-references to its wrappers, push-invalidation was not
+   *   possible, and stale cached indices caused recurring bugs in document-order comparisons and sibling axes.
+   * - Caching was subsequently removed in favor of linearly scanning `parent.jContent.listIterator` from index `0` on
+   *   every `getSiblingPosition` call. However, that allocated a `ContentListFacade` + `ListIterator` on every call
+   *   and degraded Saxon's `DocumentOrderIterator` quicksort (`O(N log N)` comparisons) to `O(N^2 log N)`.
+   *
+   * How this self-verifying hint works:
+   * - `siblingIndexHint` is treated strictly as a hint, never as ground truth, and `getParent` also validates its
+   *   cached `parent` wrapper against the node's live DOM parent (`getParent` / `getDocument`).
+   * - Every `getSiblingPosition` call verifies the hint in `O(1)` directly via `Branch.nodeCount` and
+   *   `Branch.node(hint)` (bypassing `ContentListFacade` and `ListIterator` allocations):
+   *     `hint >= 0 && hint < size && (adjustedChildAt(p, hint) eq node)`
+   * - Because each child `Node` instance (`Element`, `Text`, `Comment`, `ProcessingInstruction`) has unique object
+   *   identity (`eq`) within its parent's `_internalContent` `ArrayList` (and attributes have unique identity/`QName`
+   *   in `_attributes`), this `O(1)` check can never return a false positive under any sequence of insertions,
+   *   deletions, reorderings, detachments, or moves to another parent — with zero `modCount` bookkeeping and zero
+   *   extra fields on `org.orbeon.dom.Node`.
+   * - If a mutation before `node` shifted its index, verification misses and `findChildIndex` searches outward from
+   *   `hint` (`hint + 1`, `hint - 1`, `hint + 2`, `hint - 2`, ...), self-healing `siblingIndexHint` in `O(|delta|)`
+   *   (`O(1)` for single inserts/deletes, `O(N)` worst-case) and restoring `O(1)` hits for subsequent comparisons.
+   * - `ChildEnumeration` and `AttributeEnumeration` pre-seed `siblingIndexHint` while iterating by index so wrappers
+   *   produced by axis steps hit the `O(1)` fast path even on their very first `getSiblingPosition` call.
+   */
+  private[saxon] var siblingIndexHint: Int = -1
+
   override def getConfiguration: Configuration = docWrapper.getConfiguration
 
   protected def makeWrapper(
@@ -154,17 +188,9 @@ trait NodeWrapper
   def getSiblingPosition: Int =
     getNodeKind match {
       case Type.ELEMENT | Type.TEXT | Type.COMMENT | Type.PROCESSING_INSTRUCTION =>
-        val childrenIt = getAdjustedChildrenIt(getParent)
-        var ix = 0
-        while (childrenIt.hasNext) {
-          val n = childrenIt.next()
-          if (n eq node)
-            return ix
-          ix += 1
-        }
-        throw new IllegalStateException("DOM node not linked to parent node")
+        findChildIndex(getParent)
       case Type.ATTRIBUTE =>
-        getSiblingPositionForIterator(getParent.iterateAxis(om.AxisInfo.ATTRIBUTE))
+        findAttributeIndex(getParent)
       case Type.NAMESPACE =>
         getSiblingPositionForIterator(getParent.iterateAxis(om.AxisInfo.NAMESPACE))
       case Type.DOCUMENT =>
@@ -259,19 +285,26 @@ trait NodeWrapper
 
   override def getRoot: om.NodeInfo = docWrapper
 
-  final private class AttributeEnumeration private[saxon](var start: NodeWrapper)
+  final private class AttributeEnumeration private[saxon](val start: NodeWrapper)
     extends AxisIterator with LookaheadIterator {
 
-    private val attsIt = start.node.asInstanceOf[dom.Element].attributeIterator
+    private val elem     = start.node.asInstanceOf[dom.Element]
+    private val attCount = elem.attributeCount
+    private var ix       = 0
 
     def next(): om.NodeInfo =
-      if (attsIt.hasNext)
-        makeWrapper(attsIt.next(), docWrapper, start)
-      else
+      if (ix < attCount) {
+        val idx = ix
+        ix += 1
+        val w = makeWrapper(elem.attribute(idx), docWrapper, start)
+        w.siblingIndexHint = idx
+        w
+      } else {
         null
+      }
 
     def hasNext: Boolean =
-      attsIt.hasNext
+      ix < attCount
   }
 
   /**
@@ -294,56 +327,39 @@ trait NodeWrapper
       else
         start.getParent
 
-    private val childrenIt = getAdjustedChildrenIt(commonParent)
+    private val childCount =
+      if (commonParent ne null) adjustedChildCount(commonParent) else 0
 
-    if (downwards) {
-      if (! forwards) { // backwards enumeration: go to the end
-        while (childrenIt.hasNext)
-          childrenIt.next()
-      }
-    } else {
-      val ix = start.getSiblingPosition
-      // find the start node among the list of siblings
-      if (forwards) {
-        for (_ <- 0 to ix)
-          childrenIt.next()
+    private var nextIndex =
+      if (downwards) {
+        if (forwards) 0 else childCount - 1
       } else {
-        for (_ <- 0 until ix)
-          childrenIt.next()
+        val startIx = start.getSiblingPosition
+        if (forwards) startIx + 1 else startIx - 1
       }
-    }
 
     private var current: om.NodeInfo = null
 
     // Initial advance
     advance()
 
-    def advance(): Unit =
-      if (forwards) {
-        if (childrenIt.hasNext) {
-          val nextChild = childrenIt.next()
-          nextChild match {
-            case _: dom.Namespace =>
-              advance()
-              return
-            case _ =>
-          }
-          current = makeWrapper(nextChild, docWrapper, commonParent)
-        } else
-          current = null
-      } else { // backwards
-        if (childrenIt.hasPrevious) {
-          val nextChild = childrenIt.previous
-          nextChild match {
-            case _: dom.Namespace =>
-              advance()
-              return
-            case _ =>
-          }
-          current = makeWrapper(nextChild, docWrapper, commonParent)
-        } else
-          current = null
+    def advance(): Unit = {
+      val step  = if (forwards) 1 else -1
+      var found = false
+      while (! found && nextIndex >= 0 && nextIndex < childCount) {
+        val idx       = nextIndex
+        nextIndex    += step
+        val nextChild = adjustedChildAt(commonParent, idx)
+        if (! nextChild.isInstanceOf[dom.Namespace]) {
+          val w = makeWrapper(nextChild, docWrapper, commonParent)
+          w.siblingIndexHint = idx
+          current = w
+          found = true
+        }
       }
+      if (! found)
+        current = null
+    }
 
     def next(): om.NodeInfo = {
       val r = current
@@ -356,47 +372,155 @@ trait NodeWrapper
   }
 
   def getParent: NodeWrapper = {
-    if (parent eq null) {
-      parent =
-        node match {
-          case elem: dom.Element =>
-            if (elem.isRootElement)
-              makeWrapper(node.getDocument, docWrapper, null)
-            else {
-              val parentNode = node.getParent
-              // This checks the case of an element detached from a tree
-              if (parentNode ne null)
-                makeWrapper(parentNode, docWrapper, null)
-              else
-                null
-            }
-          case _: dom.Text                  => makeWrapper(node.getParent, docWrapper, null)
-          case _: dom.Comment               => makeWrapper(node.getParent, docWrapper, null)
-          case _: dom.ProcessingInstruction => makeWrapper(node.getParent, docWrapper, null)
-          case _: dom.Attribute             => makeWrapper(node.getParent, docWrapper, null)
-          case _: dom.Document              => null
-          case _: dom.Namespace             => throw new UnsupportedOperationException("Cannot find parent of a Namespace node")
-          case _                            => throw new IllegalStateException
+    node match {
+      case elem: dom.Element =>
+        val liveParent: dom.Branch = {
+          val p = elem.getParent
+          if (p ne null)
+            p
+          else if (elem.isRootElement)
+            elem.getDocument
+          else
+            null
         }
+        if (liveParent eq null)
+          parent = null
+        else if ((parent eq null) || (parent.node ne liveParent))
+          parent = makeWrapper(liveParent, docWrapper, null)
+
+      case _: dom.Text | _: dom.Comment | _: dom.ProcessingInstruction =>
+        val p = node.getParent
+        if (p ne null) {
+          if ((parent eq null) || (parent.node ne p))
+            parent = makeWrapper(p, docWrapper, null)
+        } else if ((parent ne null) && parent.node.isInstanceOf[dom.Document]) {
+          if (! parent.node.asInstanceOf[dom.Document].jContent.contains(node))
+            parent = null
+        } else if ((docWrapper ne null) && docWrapper.doc.jContent.contains(node)) {
+          parent = docWrapper
+        } else {
+          parent = null
+        }
+
+      case _: dom.Attribute =>
+        val p = node.getParent
+        if (p eq null)
+          parent = null
+        else if ((parent eq null) || (parent.node ne p))
+          parent = makeWrapper(p, docWrapper, null)
+
+      case _: dom.Document =>
+        parent = null
+
+      case _: dom.Namespace =>
+        if (parent eq null)
+          throw new UnsupportedOperationException("Cannot find parent of a Namespace node")
+
+      case _ =>
+        throw new IllegalStateException
     }
     parent
   }
 
-  private def getAdjustedChildrenIt(p: NodeWrapper): ju.ListIterator[dom.Node] =
-    if (p.getNodeKind == Type.DOCUMENT) {
-      // This is an attempt to work around an Orbeon DOM bug
-      // ORBEON: What bug was that? Can we remove this and fix the issue in org.orbeon.dom?
-      // 2020-08-31: Confirming that just removing this code causes tests to fail.
-      val document = p.node.asInstanceOf[dom.Document]
-      val content = document.jContent
-      if (content.isEmpty && (document.getRootElement ne null)) {
-        ju.Collections.singletonList(document.getRootElement: dom.Node).listIterator
-      } else {
-        content.listIterator
+  private def adjustedChildCount(p: NodeWrapper): Int =
+    p.node match {
+      case document: dom.Document =>
+        // Workaround for an Orbeon DOM quirk where `document.jContent` could be empty while `getRootElement` is non-null.
+        // 2020-08-31: Confirming that removing this check causes tests to fail.
+        val count = document.nodeCount
+        if (count == 0 && (document.getRootElement ne null)) 1 else count
+      case element: dom.Element =>
+        element.nodeCount // NOTE: content may contain `Namespace` nodes
+      case _ =>
+        0
+    }
+
+  private def adjustedChildAt(p: NodeWrapper, index: Int): dom.Node =
+    p.node match {
+      case document: dom.Document =>
+        if (document.nodeCount == 0) {
+          val root = document.getRootElement
+          if ((root ne null) && index == 0) root else null
+        } else {
+          document.node(index)
+        }
+      case element: dom.Element =>
+        element.node(index)
+      case _ =>
+        null
+    }
+
+  private def findChildIndex(p: NodeWrapper): Int = {
+    if (p eq null)
+      throw new IllegalStateException("DOM node not linked to parent node")
+
+    val size = adjustedChildCount(p)
+    val hint = siblingIndexHint
+
+    if (hint >= 0 && hint < size && (adjustedChildAt(p, hint) eq node))
+      return hint
+
+    if (hint >= 0 && size > 0) {
+      val center = if (hint < size) hint else size - 1
+      if (center != hint && (adjustedChildAt(p, center) eq node)) {
+        siblingIndexHint = center
+        return center
+      }
+      var offset = 1
+      while (center - offset >= 0 || center + offset < size) {
+        val right = center + offset
+        if (right < size && (adjustedChildAt(p, right) eq node)) {
+          siblingIndexHint = right
+          return right
+        }
+        val left = center - offset
+        if (left >= 0 && (adjustedChildAt(p, left) eq node)) {
+          siblingIndexHint = left
+          return left
+        }
+        offset += 1
       }
     } else {
-      p.node.asInstanceOf[dom.Element].jContent.listIterator // content contains Namespace nodes (which is broken)!
+      var ix = 0
+      while (ix < size) {
+        if (adjustedChildAt(p, ix) eq node) {
+          siblingIndexHint = ix
+          return ix
+        }
+        ix += 1
+      }
     }
+
+    throw new IllegalStateException("DOM node not linked to parent node")
+  }
+
+  private def findAttributeIndex(p: NodeWrapper): Int = {
+    if (p eq null)
+      throw new IllegalStateException("DOM node not linked to parent node")
+
+    val elem = p.node.asInstanceOf[dom.Element]
+    val size = elem.attributeCount
+    val hint = siblingIndexHint
+
+    if (hint >= 0 && hint < size) {
+      val candidate = elem.attribute(hint)
+      if ((candidate eq node) || ((candidate ne null) && candidate.getQName == node.asInstanceOf[dom.Attribute].getQName))
+        return hint
+    }
+
+    val targetQName = node.asInstanceOf[dom.Attribute].getQName
+    var ix = 0
+    while (ix < size) {
+      val candidate = elem.attribute(ix)
+      if ((candidate eq node) || ((candidate ne null) && candidate.getQName == targetQName)) {
+        siblingIndexHint = ix
+        return ix
+      }
+      ix += 1
+    }
+
+    throw new IllegalStateException("DOM node not linked to parent node")
+  }
 
   private def getSiblingPositionForIterator(iter: AxisIterator): Int = {
     var ix = 0

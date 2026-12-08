@@ -14,11 +14,12 @@
 package org.orbeon.oxf.util
 
 import scala.jdk.CollectionConverters.*
-import java.util.{List as JList, Map as JMap}
+import java.util as ju
+import java.util.{List as JList, Map as JMap, Objects}
 
 import org.apache.commons.pool.{BasePoolableObjectFactory, ObjectPool}
 import org.orbeon.datatypes.LocationData
-import org.orbeon.oxf.cache.InternalCacheKey
+import org.orbeon.oxf.cache.CacheKey
 import org.orbeon.oxf.cache.ObjectCache
 import org.orbeon.oxf.util.StaticXPath.makeStringExpression
 import org.orbeon.xml.NamespaceMapping
@@ -521,6 +522,69 @@ object XPathCache extends XPathCacheTrait {
       locationData
     )
 
+  private final class XPathCacheKey(
+    val xpathString          : String,
+    val hasFunctionLibrary   : Boolean,
+    val functionLibraryHash  : Int,
+    val namespaceMappingHash : String,
+    val variableNames        : ju.Set[String],
+    val isAVT                : Boolean
+  ) extends CacheKey {
+
+    private var cachedHash   : Int     = 0
+    private var hashComputed : Boolean = false
+
+    override def hashCode(): Int = {
+      if (! hashComputed) {
+        var h = Objects.hashCode(xpathString)
+        h = 31 * h + (if (hasFunctionLibrary) 1231 else 1237)
+        if (hasFunctionLibrary)
+          h = 31 * h + functionLibraryHash
+        h = 31 * h + Objects.hashCode(namespaceMappingHash)
+        h = 31 * h + variableNames.hashCode
+        h = 31 * h + (if (isAVT) 1231 else 1237)
+        cachedHash = h
+        hashComputed = true
+      }
+      cachedHash
+    }
+
+    override def equals(other: Any): Boolean = other match {
+      case that: XPathCacheKey =>
+        (this eq that) || (
+          this.isAVT == that.isAVT &&
+          this.hasFunctionLibrary == that.hasFunctionLibrary &&
+          (! this.hasFunctionLibrary || this.functionLibraryHash == that.functionLibraryHash) &&
+          Objects.equals(this.xpathString, that.xpathString) &&
+          Objects.equals(this.namespaceMappingHash, that.namespaceMappingHash) &&
+          this.variableNames.equals(that.variableNames)
+        )
+      case _ => false
+    }
+
+    // Copy variable names so the cache never retains a reference to `variableToValueMap`
+    // (whose `keySet` holds a pointer to the map and its values, e.g. an XFormsContainingDocument).
+    def detachedCopy(): XPathCacheKey =
+      if (variableNames.isEmpty) {
+        this
+      } else {
+        val detached = new XPathCacheKey(
+          xpathString          = xpathString,
+          hasFunctionLibrary   = hasFunctionLibrary,
+          functionLibraryHash  = functionLibraryHash,
+          namespaceMappingHash = namespaceMappingHash,
+          variableNames        = new ju.HashSet[String](variableNames),
+          isAVT                = isAVT
+        )
+        detached.cachedHash   = this.cachedHash
+        detached.hashComputed = this.hashComputed
+        detached
+      }
+
+    override def toString: String =
+      s"XPathCacheKey[xpath=$xpathString, isAVT=$isAVT, vars=${variableNames.size}]"
+  }
+
   private def getXPathExpression(
     configuration      : Configuration,
     contextItems       : JList[Item],
@@ -537,46 +601,34 @@ object XPathCache extends XPathCacheTrait {
       // Find pool from cache
       val validity = 0L
       val cache = ObjectCache.instance(XPathCacheName, XPathCacheDefaultSize)
-      val cacheKeyString = new StringBuilder(xpathString)
 
-      if (functionLibrary ne null) {// This is ok
-        cacheKeyString.append('|')
-        cacheKeyString.append(functionLibrary.hashCode.toString)
-      }
       // NOTE: Mike Kay confirms on 2007-07-04 that compilation depends on the namespace context, so we need
-      // to use it as part of the cache key.
-      if (namespaceMapping ne null) {
-        // NOTE: Hash is mandatory in NamespaceMapping
-        cacheKeyString.append('|')
-        cacheKeyString.append(namespaceMapping.hash)
-      }
-
-      // NOTE: Make sure to copy the values in the key set, as the set returned by the map keeps a pointer to the
-      // Map! This can cause the XPath cache to keep a reference to variable values, which in turn can keep a
-      // reference all the way to e.g. an XFormsContainingDocument.
-      val variableNames = Option(variableToValueMap) map (_.keySet.asScala.toList) getOrElse List()
-
-      if (variableNames.nonEmpty) {
-        // There are some variables in scope. They must be part of the key
-        // TODO: Put this in static state as this can be determined statically once and for all
-        for (variableName <- variableNames) {
-          cacheKeyString.append('|')
-          cacheKeyString.append(variableName)
-        }
-      }
-
-      // Add this to the key as evaluating "name" as XPath or as AVT is very different!
-      cacheKeyString.append('|')
-      cacheKeyString.append(isAVT.toString)
+      // to use it as part of the cache key. Hash is mandatory in NamespaceMapping.
+      val hasFunctionLibrary   = functionLibrary ne null
+      val functionLibraryHash  = if (hasFunctionLibrary) functionLibrary.hashCode else 0
+      val namespaceMappingHash = if (namespaceMapping ne null) namespaceMapping.hash else null
+      val variableNames =
+        if ((variableToValueMap ne null) && ! variableToValueMap.isEmpty)
+          variableToValueMap.keySet
+        else
+          ju.Collections.emptySet[String]()
 
       // TODO: Add baseURI to cache key (currently, baseURI is pretty much unused)
-
       val pooledXPathExpression = {
-        val cacheKey = new InternalCacheKey("XPath Expression2", cacheKeyString.toString)
-        var pool = cache.findValid(cacheKey, validity).asInstanceOf[ObjectPool[PooledXPathExpression]]
+        val lookupKey = new XPathCacheKey(
+          xpathString          = xpathString,
+          hasFunctionLibrary   = hasFunctionLibrary,
+          functionLibraryHash  = functionLibraryHash,
+          namespaceMappingHash = namespaceMappingHash,
+          variableNames        = variableNames,
+          isAVT                = isAVT
+        )
+        var pool = cache.findValid(lookupKey, validity).asInstanceOf[ObjectPool[PooledXPathExpression]]
         if (pool eq null) {
-          pool = createXPathPool(configuration, xpathString, namespaceMapping, variableNames, functionLibrary, baseURI, isAVT, locationData)
-          cache.add(cacheKey, validity, pool)
+          // Only copy variable names on cache miss; detachedCopy() ensures the cache key doesn't retain `variableToValueMap`.
+          val variableNamesList = if (variableNames.isEmpty) Nil else variableNames.asScala.toList
+          pool = createXPathPool(configuration, xpathString, namespaceMapping, variableNamesList, functionLibrary, baseURI, isAVT, locationData)
+          cache.add(lookupKey.detachedCopy(), validity, pool)
         }
         // Get object from pool
         pool.borrowObject

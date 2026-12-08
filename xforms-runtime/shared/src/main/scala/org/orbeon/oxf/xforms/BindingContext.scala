@@ -105,33 +105,72 @@ case class BindingContext(
   def getSingleItemOrNull: om.Item =
     singleItemOpt.orNull
 
+  private var _cachedViewVariables     : ju.Map[String, ValueRepresentationType] = null
+  private var _cachedModelVariablesRef : Map[String, ValueRepresentationType]    = null
+  private var _cachedAllVariables      : ju.Map[String, ValueRepresentationType] = null
+
+  private def getViewVariables: ju.Map[String, ValueRepresentationType] = {
+    if (_cachedViewVariables eq null) {
+      // Find nearest ancestor in the same scope
+      var ancestorInScope = parent
+      while ((ancestorInScope ne null) && ancestorInScope.scope != scope)
+        ancestorInScope = ancestorInScope.parent
+
+      val parentViewVars =
+        if (ancestorInScope ne null) ancestorInScope.getViewVariables
+        else ju.Collections.emptyMap[String, ValueRepresentationType]()
+
+      _cachedViewVariables =
+        _variable match {
+          case Some(VariableNameValue(name, value)) =>
+            val map = new ju.HashMap[String, ValueRepresentationType]((parentViewVars.size + 1) * 4 / 3 + 1)
+            if (! parentViewVars.isEmpty)
+              map.putAll(parentViewVars)
+            // Inner variable shadows any outer variable with the same name
+            map.put(name, value)
+            new BindingContext.CachedVariablesMap(map)
+          case None =>
+            parentViewVars
+        }
+    }
+    _cachedViewVariables
+  }
+
   def getInScopeVariables: ju.Map[String, ValueRepresentationType] = getInScopeVariables(scopeModelVariables = true)
 
   def getInScopeVariables(scopeModelVariables: Boolean = true): ju.Map[String, ValueRepresentationType] = {
+    if (! scopeModelVariables)
+      return getViewVariables
 
-    val tempVariablesMap = new ju.HashMap[String, ValueRepresentationType]
-
-    // Scope view variables in the same scope only
-    for {
-      bindingContext <- new AncestorIterator(includeSelf = true)
-      if bindingContext.scope == scope
-      VariableNameValue(name, value) <- bindingContext.variable
-    } locally {
-      // The binding defines a variable and there is not already a variable with that name
-      // NOTE: Put condition here to make sure we take previous variables into account
-      if (! tempVariablesMap.containsKey(name))
-        tempVariablesMap.put(name, value)
-    }
-
-    // Scope model variables at the bottom if needed
-    if (scopeModelVariables)
-      modelOpt foreach { model =>
-        for ((name, value) <- model.getTopLevelVariables)
-          if (! tempVariablesMap.containsKey(name))
-            tempVariablesMap.put(name, value)
+    val modelVars =
+      modelOpt match {
+        case Some(model) => model.getTopLevelVariables
+        case None        => null
       }
 
-    tempVariablesMap
+    if ((modelVars eq null) || modelVars.isEmpty)
+      return getViewVariables
+
+    if ((_cachedAllVariables ne null) && (_cachedModelVariablesRef eq modelVars))
+      return _cachedAllVariables
+
+    val result =
+      if (_variable.isEmpty && (parent ne null) && parent.scope == scope && parent.modelOpt == modelOpt) {
+        parent.getInScopeVariables(scopeModelVariables = true)
+      } else {
+        val viewVars = getViewVariables
+        val map = new ju.HashMap[String, ValueRepresentationType]((viewVars.size + modelVars.size) * 4 / 3 + 1)
+        if (! viewVars.isEmpty)
+          map.putAll(viewVars)
+        for ((name, value) <- modelVars)
+          if (! map.containsKey(name))
+            map.put(name, value)
+        new BindingContext.CachedVariablesMap(map)
+      }
+
+    _cachedModelVariablesRef = modelVars
+    _cachedAllVariables      = result
+    result
   }
 
   /*
@@ -293,6 +332,44 @@ case class BindingContext(
 case class VariableNameValue(name: String, value: ValueRepresentationType)
 
 object BindingContext {
+
+  // Read-only Map wrapper over a HashMap whose `keySet().hashCode()` is cached in O(1),
+  // avoiding repeated iteration over variable names on every XPath cache lookup.
+  private final class CachedVariablesMap(
+    private val underlying: ju.HashMap[String, ValueRepresentationType]
+  ) extends ju.AbstractMap[String, ValueRepresentationType] {
+
+    private val cachedKeySet: ju.Set[String] = new ju.AbstractSet[String] {
+      private val underlyingKeys = underlying.keySet
+      private var cachedHash     = 0
+      private var hashComputed   = false
+
+      override def size(): Int                     = underlyingKeys.size()
+      override def isEmpty: Boolean                = underlyingKeys.isEmpty
+      override def contains(o: Any): Boolean       = underlyingKeys.contains(o)
+      override def iterator(): ju.Iterator[String] = ju.Collections.unmodifiableSet(underlyingKeys).iterator()
+
+      override def hashCode(): Int = {
+        if (! hashComputed) {
+          cachedHash   = underlyingKeys.hashCode()
+          hashComputed = true
+        }
+        cachedHash
+      }
+
+      override def equals(o: Any): Boolean =
+        (o.asInstanceOf[AnyRef] eq this) || underlyingKeys.equals(o)
+    }
+
+    override def size(): Int                                                     = underlying.size()
+    override def isEmpty: Boolean                                                = underlying.isEmpty
+    override def containsKey(key: Any): Boolean                                  = underlying.containsKey(key)
+    override def get(key: Any): ValueRepresentationType                          = underlying.get(key)
+    override def keySet(): ju.Set[String]                                        = cachedKeySet
+    override def entrySet(): ju.Set[ju.Map.Entry[String, ValueRepresentationType]] =
+      ju.Collections.unmodifiableSet(underlying.entrySet())
+  }
+
   // NOTE: Ideally, we would like the empty context to be a constant, as nobody should use it! Or, the binding context
   // should simply be `None`.
   def empty(bindingAnalysis: ElementAnalysis, scope: Scope): BindingContext =

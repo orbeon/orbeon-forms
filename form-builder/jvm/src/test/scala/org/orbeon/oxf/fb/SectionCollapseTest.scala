@@ -139,5 +139,48 @@ class SectionCollapseTest
         assert(findStartingCell.contains(section3Cells(1)))
       }
     }
+
+    it("must expand nested collapsed ancestor sections without intermediate refreshes and skip refresh when already open") {
+      withDynamicFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+
+        selectCell((ctx.bodyElem descendant GridTest descendant CellTest).head)
+        val (section2Elem, _, _)     = ToolboxOps.insertNewSection(withGrid = true, suggestedNameOrNull = "section-2").get
+        val (subsection2aElem, _, _) = ToolboxOps.insertNewSection(withGrid = true, suggestedNameOrNull = "subsection-2a").get
+        moveSectionRight(subsection2aElem)
+        XFormsAPI.refresh("fr-form-model")
+
+        val updatedSub2aElem = findControlByName("subsection-2a").get
+        val doc              = XFormsAPI.inScopeContainingDocument
+        val outerEffId       = s"fb≡${section2Elem.id}"
+        val innerEffId       = s"fb≡${section2Elem.id}≡${updatedSub2aElem.id}"
+
+        assert(isSectionOpen(section2Elem))
+        assert(isSectionOpen(updatedSub2aElem))
+        assert(! doc.controls.isRequireRefresh)
+
+        // 1. Dispatching `fr-expand` root-to-leaf when sections are already open must NOT mark the document as requiring a refresh
+        dispatch(name = "fr-expand", effectiveId = outerEffId)
+        dispatch(name = "fr-expand", effectiveId = innerEffId)
+        assert(! doc.controls.isRequireRefresh)
+
+        // 2. Collapse inner `subsection-2a` first, then collapse outer `section-2`
+        dispatch(name = "fr-collapse", effectiveId = innerEffId)
+        dispatch(name = "fr-collapse", effectiveId = outerEffId)
+        XFormsAPI.refresh("fr-form-model")
+
+        assert(! isSectionOpen(section2Elem))
+        assert(! isSectionOpen(updatedSub2aElem))
+
+        // 3. Dispatching `fr-expand` root-to-leaf with NO intermediate `<xf:recalculate/>` or `<xf:refresh/>`
+        // (matching `fb-move-selected-cell-into-view` and `fb-select-outline-container`) must expand both sections
+        dispatch(name = "fr-expand", effectiveId = outerEffId)
+        dispatch(name = "fr-expand", effectiveId = innerEffId)
+        assert(doc.controls.isRequireRefresh)
+        XFormsAPI.refresh("fr-form-model")
+
+        assert(isSectionOpen(section2Elem))
+        assert(isSectionOpen(updatedSub2aElem))
+      }
+    }
   }
 }

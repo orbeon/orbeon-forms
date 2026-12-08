@@ -77,25 +77,24 @@ object SummaryOrderOps {
   }
 
   def controlSummaryPositionInfo(controlName: String)(implicit ctx: FormBuilderDocContext): NodeInfo = {
-    val trimmedName = controlName.trimAllToEmpty
-    val targetKey   = SummaryControlColumn(trimmedName, None)
-    val customOrder = FormRunnerSummaryOrder.readSummaryControlColumns(ctx.metadataRootElemOpt)
-    val defaultCols = findDefaultSummaryControlColumns
-    val orderedCols = FormRunnerSummaryOrder.sortBySummaryOrder(defaultCols, customOrder)(_.key)
+    val trimmedName                      = controlName.trimAllToEmpty
+    val targetKey                        = SummaryControlColumn(trimmedName, None)
+    val customOrder                      = FormRunnerSummaryOrder.readSummaryControlColumns(ctx.metadataRootElemOpt)
+    val (defaultKeys, withTargetDefault) = collectCandidateKeys(Option.when(trimmedName.nonEmpty)(trimmedName))
+    val orderedKeys                      = FormRunnerSummaryOrder.sortBySummaryOrder(defaultKeys, customOrder)(identity)
 
-    val existingIdx = orderedCols.indexWhere(_.key == targetKey)
+    val existingIdx = orderedKeys.indexOf(targetKey)
     val (initiallyEnabled, activePos, newPos, otherCount) =
       if (existingIdx >= 0) {
         val pos = existingIdx + 1
-        (true, pos, pos, orderedCols.size - 1)
+        (true, pos, pos, orderedKeys.size - 1)
       } else if (trimmedName.isEmpty) {
-        (false, 1, orderedCols.size + 1, orderedCols.size)
+        (false, 1, orderedKeys.size + 1, orderedKeys.size)
       } else {
-        val withTargetDefault = collectCandidates(includeControlNameOpt = Some(trimmedName))
-        val simulatedOrdered  = FormRunnerSummaryOrder.sortBySummaryOrder(withTargetDefault, customOrder)(_.key)
-        val simIdx            = simulatedOrdered.indexWhere(_.key == targetKey)
-        val computedNewPos    = if (simIdx >= 0) simIdx + 1 else orderedCols.size + 1
-        (false, computedNewPos, computedNewPos, orderedCols.size)
+        val simulatedOrdered = FormRunnerSummaryOrder.sortBySummaryOrder(withTargetDefault, customOrder)(identity)
+        val simIdx           = simulatedOrdered.indexOf(targetKey)
+        val computedNewPos   = if (simIdx >= 0) simIdx + 1 else orderedKeys.size + 1
+        (false, computedNewPos, computedNewPos, orderedKeys.size)
       }
 
     elemToNodeInfo(
@@ -181,6 +180,48 @@ object SummaryOrderOps {
 
         lang -> holderLabelOpt.orElse(inlineLabelOpt).getOrElse("")
       }.toList
+    }
+
+    def collectCandidateKeys(
+      includeControlNameOpt: Option[String]
+    )(implicit
+      ctx: FormBuilderDocContext
+    ): (List[SummaryControlColumn], List[SummaryControlColumn]) = {
+
+      val enabledTopBuf         = List.newBuilder[SummaryControlColumn]
+      val enabledOrTargetTopBuf = List.newBuilder[SummaryControlColumn]
+
+      (ctx.bodyElem descendant * filter IsControl).foreach { controlElem =>
+        getControlNameOpt(controlElem).foreach { controlName =>
+          val (enabled, _) = isStaticallySummaryEnabled(controlElem)
+          val isTarget     = includeControlNameOpt.contains(controlName)
+          if (enabled || isTarget) {
+            val key = SummaryControlColumn(controlName, None)
+            if (enabled)
+              enabledTopBuf += key
+            enabledOrTargetTopBuf += key
+          }
+        }
+      }
+
+      val sectionTemplateKeys: List[SummaryControlColumn] =
+        for {
+          head        <- (ctx.formDefinitionRootElem / "*:head").headOption.toList
+          sectionElem <- findSectionsWithTemplates
+          sectionName <- getControlNameOpt(sectionElem).toList
+          bindingDoc  <- xblBindingForSection(head, sectionElem).toList
+          bindingElem = bindingDoc.rootElement
+          controlElem <- (bindingElem / XBLTemplateTest descendant * filter IsControl).toList
+          controlName <- getControlNameOpt(controlElem).toList
+          (enabled, _) = isStaticallySummaryEnabled(controlElem)
+          if enabled
+        } yield
+          SummaryControlColumn(controlName, Some(sectionName))
+
+      (
+        enabledTopBuf.result()         ::: sectionTemplateKeys,
+        enabledOrTargetTopBuf.result() ::: sectionTemplateKeys
+      )
     }
 
     def collectCandidates(

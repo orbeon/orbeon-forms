@@ -135,5 +135,72 @@ class SummaryOrderFbTest
         )
       }
     }
+
+    it("must compute simulated summary position for disabled, blank, and unknown controls in a single pass, including section templates and custom order") {
+      withActionAndFBDoc(SectionTemplatesDoc) { implicit ctx =>
+        import org.orbeon.oxf.xforms.action.XFormsAPI.insert
+        import org.orbeon.scaxon.NodeConversions.elemToNodeInfo
+
+        // Enable Summary on top-level `control-2` (leaving earlier `control-1` disabled)
+        FormBuilderXPathApi.setControlSummaryShow("control-2", enabled = true)
+
+        // Also mark `control-1` inside `section-template-3` (`section-5`) as summary-enabled
+        val tmpl3Input =
+          (ctx.formDefinitionRootElem / "*:head" / "*:xbl" / "*:binding")
+            .find(_.attValue("element").endsWith("section-template-3"))
+            .toList
+            .flatMap(_ descendant "*:input")
+            .head
+        val indexElem: org.orbeon.saxon.om.NodeInfo =
+          <fr:index xmlns:fr="http://orbeon.org/oxf/xml/form-runner"><fr:summary-show/></fr:index>
+        insert(into = List(tmpl3Input), origin = List(indexElem))
+
+        // Enabled columns in default form order: `[control-2, section-5/control-1]` (count = 2)
+        // Disabled `control-1` precedes `control-2` in form order, so enabling it would place it at position 1 of 3
+        val pos1Default = SummaryOrderOps.controlSummaryPositionInfo("control-1")
+        assert(pos1Default.attValue("initially-enabled") == "false")
+        assert(pos1Default.attValue("active-pos")        == "1")
+        assert(pos1Default.attValue("new-pos")           == "1")
+        assert(pos1Default.attValue("other-count")       == "2")
+
+        // Enabled `control-2` is currently at position 1 of 2 (`other-count == 1`)
+        val pos2Default = SummaryOrderOps.controlSummaryPositionInfo("control-2")
+        assert(pos2Default.attValue("initially-enabled") == "true")
+        assert(pos2Default.attValue("active-pos")        == "1")
+        assert(pos2Default.attValue("new-pos")           == "1")
+        assert(pos2Default.attValue("other-count")       == "1")
+
+        // Blank and unknown control names fall back to appending after existing columns (`new-pos == 3`, `other-count == 2`)
+        val posBlank = SummaryOrderOps.controlSummaryPositionInfo("   ")
+        assert(posBlank.attValue("initially-enabled") == "false")
+        assert(posBlank.attValue("active-pos")        == "1")
+        assert(posBlank.attValue("new-pos")           == "3")
+        assert(posBlank.attValue("other-count")       == "2")
+
+        val posUnknown = SummaryOrderOps.controlSummaryPositionInfo("nonexistent")
+        assert(posUnknown.attValue("initially-enabled") == "false")
+        assert(posUnknown.attValue("active-pos")        == "3")
+        assert(posUnknown.attValue("new-pos")           == "3")
+        assert(posUnknown.attValue("other-count")       == "2")
+
+        // Apply custom order `[section-5/control-1, control-2]`: unmentioned `control-1` now sorts after the custom columns (position 3)
+        val customElem: org.orbeon.saxon.om.NodeInfo =
+          <summary-control-columns>
+            <column section-name="section-5" control="control-1"/>
+            <column control="control-2"/>
+          </summary-control-columns>
+        insert(into = ctx.metadataRootElemOpt.toList, origin = List(customElem))
+
+        val pos2Custom = SummaryOrderOps.controlSummaryPositionInfo("control-2")
+        assert(pos2Custom.attValue("initially-enabled") == "true")
+        assert(pos2Custom.attValue("active-pos")        == "2")
+        assert(pos2Custom.attValue("other-count")       == "1")
+
+        val pos1Custom = SummaryOrderOps.controlSummaryPositionInfo("control-1")
+        assert(pos1Custom.attValue("initially-enabled") == "false")
+        assert(pos1Custom.attValue("new-pos")           == "3")
+        assert(pos1Custom.attValue("other-count")       == "2")
+      }
+    }
   }
 }

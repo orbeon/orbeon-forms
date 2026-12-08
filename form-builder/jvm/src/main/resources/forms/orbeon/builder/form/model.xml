@@ -1155,9 +1155,6 @@
             <xf:dispatch
                 name="fr-expand"
                 targetid="{.}"/>
-            <xf:recalculate/>
-            <!-- Q: Explicit refresh needed? -->
-            <xf:refresh/>
         </xf:action>
 
         <xf:action type="javascript">
@@ -1202,8 +1199,6 @@
                 <xf:dispatch
                     name="fr-expand"
                     targetid="{.}"/>
-                <xf:recalculate/>
-                <xf:refresh/>
             </xf:action>
 
             <xf:var name="first-cell" value="($container/descendant::*:c | $container/descendant::*:td)[1]"/>

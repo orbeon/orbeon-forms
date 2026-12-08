@@ -543,6 +543,81 @@
         }
     }
 
+    // Callout banners (e.g. incomplete configuration banner)
+    .fr-callout {
+        --fr-callout-accent-color: var(--orbeon-info-color);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.7em;
+        box-sizing: border-box;
+        margin-bottom: (@fixedLineHeight / 2);
+        @media screen {
+            margin-bottom: ~"calc(@{fluidLineHeight} / 2)";
+        }
+        padding: var(--orbeon-alert-padding);
+        border-radius: var(--orbeon-alert-border-radius);
+        border: 1px solid color-mix(in oklab, var(--fr-callout-accent-color) 32%, var(--orbeon-base-border-color));
+        border-inline-start: 3px solid var(--fr-callout-accent-color);
+        background-color: color-mix(in oklab, var(--fr-callout-accent-color) 10%, var(--orbeon-form-background-color));
+        color: var(--orbeon-base-color);
+        line-height: 1.45;
+
+        &.xforms-disabled,
+        &.xforms-hidden {
+            display: none;
+        }
+
+        &.fr-callout-error {
+            --fr-callout-accent-color: var(--orbeon-error-color);
+        }
+        &.fr-callout-warning {
+            --fr-callout-accent-color: var(--orbeon-warning-color);
+        }
+        &.fr-callout-info {
+            --fr-callout-accent-color: var(--orbeon-info-color);
+        }
+        &.fr-callout-success {
+            --fr-callout-accent-color: var(--orbeon-success-color);
+        }
+
+        @media (forced-colors: active) {
+            border-color: CanvasText;
+        }
+
+        .fr-callout-icon {
+            flex-shrink: 0;
+            margin-top: 0.19em;
+            line-height: 1;
+            color: var(--fr-callout-accent-color);
+
+            &::before {
+                font-size: 1.07em;
+            }
+        }
+
+        .fr-callout-content {
+            flex: 1 1 auto;
+            min-width: 0;
+
+            a {
+                color: var(--orbeon-link-color);
+                text-decoration: underline;
+
+                &:hover {
+                    color: var(--orbeon-link-hover-color);
+                }
+            }
+        }
+    }
+
+    .dark-mode({
+        .fr-callout {
+            border-color: color-mix(in oklab, var(--fr-callout-accent-color) 38%, var(--orbeon-base-border-color));
+            border-inline-start-color: var(--fr-callout-accent-color);
+            background-color: color-mix(in oklab, var(--fr-callout-accent-color) 16%, var(--orbeon-form-background-color));
+        }
+    });
+
     // Explanation message if present
     .fr-explanation { padding: 10px }
 
@@ -1161,6 +1236,7 @@
         .xforms-upload-remove,                                         // upload remove button
         .xforms-help,                                                  // no help
         .fr-buttons,                                                   // no buttons at bottom
+        .fr-config-check,
         .fr-messages-toast-container,
         .toast-container
         { display: none }

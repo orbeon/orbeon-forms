@@ -728,14 +728,20 @@
         <xh:div class="row{if ($fluid) then '-fluid' else ''}">
             <xf:var name="config-check" value="frf:configCheckJava()"/>
             <xh:div class="span12">
-                <xf:group xxf:element="div" ref=".[$config-check = ('password.general', 'database.configuration')]" class="alert alert-danger fr-config-check">
-                    <xf:output
-                        mediatype="text/html"
-                        value="
-                            xxf:r(
-                                'common.messages.incomplete-configuration',
-                                '|fr-fr-resources|'
-                            )"/>
+                <xf:group
+                    xxf:element="div"
+                    ref=".[$config-check = ('password.general', 'database.configuration')]"
+                    class="fr-callout fr-callout-error fr-config-check">
+                    <xh:i class="fa fa-circle-exclamation fr-callout-icon" aria-hidden="true"/>
+                    <xh:div class="fr-callout-content">
+                        <xf:output
+                            mediatype="text/html"
+                            value="
+                                xxf:r(
+                                    'common.messages.incomplete-configuration',
+                                    '|fr-fr-resources|'
+                                )"/>
+                    </xh:div>
                 </xf:group>
             </xh:div>
         </xh:div>

@@ -1998,7 +1998,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Auslöser</add-trigger>
         <shared-trigger-note>Löst auch aus: {0}</shared-trigger-note>
         <steps>
             <label>Steps</label>

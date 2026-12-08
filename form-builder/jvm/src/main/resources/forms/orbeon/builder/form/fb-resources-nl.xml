@@ -2029,7 +2029,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Trigger</add-trigger>
         <shared-trigger-note>Triggert ook: {0}</shared-trigger-note>
         <steps>
             <label>Stappen</label>

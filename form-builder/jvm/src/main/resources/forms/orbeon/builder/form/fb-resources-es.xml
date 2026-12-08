@@ -2042,7 +2042,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Disparador</add-trigger>
         <shared-trigger-note>También dispara: {0}</shared-trigger-note>
         <steps>
             <label>Steps</label>

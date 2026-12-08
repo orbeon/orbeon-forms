@@ -2067,7 +2067,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Déclencheur</add-trigger>
         <shared-trigger-note>Déclenche aussi : {0}</shared-trigger-note>
         <steps>
             <label>Étapes</label>

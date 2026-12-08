@@ -2001,7 +2001,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Trigger</add-trigger>
         <shared-trigger-note>Attiva anche: {0}</shared-trigger-note>
         <steps>
             <label>Passaggi</label>

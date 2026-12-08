@@ -2076,7 +2076,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Utlösare</add-trigger>
         <shared-trigger-note>Utlöser även: {0}</shared-trigger-note>
         <steps>
             <label>Steg</label>

@@ -2042,7 +2042,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Käynnistin</add-trigger>
         <shared-trigger-note>Käynnistää myös: {0}</shared-trigger-note>
         <steps>
             <label>Vaiheet</label>

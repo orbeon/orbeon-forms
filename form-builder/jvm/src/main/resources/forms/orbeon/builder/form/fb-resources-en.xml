@@ -2066,7 +2066,6 @@
                 <value>pdf</value>
             </item>
         </trigger-modes>
-        <add-trigger>+ Trigger</add-trigger>
         <shared-trigger-note>Also triggers: {0}</shared-trigger-note>
         <steps>
             <label>Steps</label>

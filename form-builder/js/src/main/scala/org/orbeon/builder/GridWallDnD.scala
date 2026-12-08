@@ -109,7 +109,6 @@ object GridWallDnD {
 
       private val walls                            = new mutable.ListBuffer[html.Element]
       private var dropTarget: Option[html.Element] = None
-      private var mouseOnWall                      = false
 
       def show[Underlying](
         gridModel   : GridModel[Underlying],
@@ -196,15 +195,6 @@ object GridWallDnD {
             case Orientation.Vertical   => dndContainerElem.setHeight(currentCell.height)
             case Orientation.Horizontal => dndContainerElem.setWidth (currentCell.width)
           }
-          dndContainerElem.addEventListener("mouseenter", (_: dom.Event) => {
-            mouseOnWall = true
-            ControlEditor.mask()
-          })
-          dndContainerElem.addEventListener("mouseleave", (_: dom.Event) => {
-            mouseOnWall = false
-            if (! DndShadow.isDragging)
-              ControlEditor.unmask()
-          })
         }
       }
 
@@ -212,8 +202,8 @@ object GridWallDnD {
         walls.foreach(_.remove())
         walls.clear()
         dropTarget = None
-        mouseOnWall = false
-        ControlEditor.unmask()
+        if (! DndShadow.isDragging)
+          ControlEditor.unmask()
       }
 
       def wallOrientation(direction: Direction): Orientation =

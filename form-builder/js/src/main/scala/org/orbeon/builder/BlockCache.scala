@@ -51,7 +51,7 @@ object BlockCache {
   final val SectionSelector      = ".xbl-fr-section"
   final val GridSelector         = ".xbl-fr-grid"
   final val GridBodySelector     = ".fr-grid-body"
-  final val GridRightGutterWidth = 34.0
+  final val GridRightGutterWidth = 74.0
 
   val sectionGridCache = new BlockCache
   val gridBodyCache    = new BlockCache

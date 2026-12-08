@@ -122,11 +122,11 @@ object Position {
       ActiveCellEditorSelectors.iterator
         .flatMap(dom.document.querySelectorOpt)
         .find { editor =>
-          editor.isConnected &&
-          editor.isVisible   &&
-          editor.childrenT.headOption.exists { pill =>
-            pill.isVisible && isPosInsideBlock(Block(pill), top, left)
-          }
+          editor.isConnected                              &&
+          editor.isVisible                                &&
+          editor.childrenT.headOption.exists(_.isVisible) &&
+          // Use `Block(editor)` so the 4px spacing bridge between the cell border and the outside pill is included
+          isPosInsideBlock(Block(editor), top, left)
         }
 
   private[builder] def activeCellEditorCellBlockOpt(top: Double, left: Double): Option[Block] =

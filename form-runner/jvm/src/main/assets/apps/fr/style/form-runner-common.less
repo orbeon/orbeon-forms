@@ -122,14 +122,13 @@
 @frGridDensityMarginRoomyLeftRight:       26px;
 @frGridDensityMarginRoomyHelpTop:         ~"calc(@{frGridDensityMarginRoomyTopBottom} + 3px)";
 
-// At design time, editable grid cells already have horizontal padding for the left/right control icons, so we don't add
-// extra horizontal density margins.
+// At design time, cell icons float outside the cell, so use the same horizontal density margins as Form Runner.
 @fbGridDensityMarginCompactTopBottom:     0px;
-@fbGridDensityMarginCompactLeftRight:     0px;
+@fbGridDensityMarginCompactLeftRight:     @frGridDensityMarginCompactLeftRight;
 @fbGridDensityMarginComfortableTopBottom: 0.2em;
-@fbGridDensityMarginComfortableLeftRight: 0px;
+@fbGridDensityMarginComfortableLeftRight: @frGridDensityMarginComfortableLeftRight;
 @fbGridDensityMarginRoomyTopBottom:       0.5em;
-@fbGridDensityMarginRoomyLeftRight:       0px;
+@fbGridDensityMarginRoomyLeftRight:       @frGridDensityMarginRoomyLeftRight;
 
 @controlsBottomMargin: 5px;                 // 5px is the Bootstrap default
 @dropdownMenuMinWidth: 160px;

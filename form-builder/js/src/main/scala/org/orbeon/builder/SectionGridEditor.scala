@@ -31,6 +31,36 @@ object SectionGridEditor {
   def sectionGridEditorContainer : html.Element  = dom.document.querySelectorT(".fb-section-grid-editor")
   def gridMoveHandleContainer    : html.Element  = dom.document.querySelectorT(".fb-grid-move-handle")
   var currentSectionGridOpt      : Option[Block] = None
+  private var gridMoveHandleLeft : Double        = 0.0
+
+  def updateGridMoveHandlePosition(allowUnshiftInRightGutter: Boolean): Unit =
+    currentSectionGridOpt
+      .filter(_.el.matches(BlockCache.GridSelector))
+      .foreach { sectionGridBody =>
+        sectionGridBody.el.childrenT(".fr-grid").headOption.foreach { container =>
+          val handle = gridMoveHandleContainer
+          if (handle.isVisible) {
+            val containerOffset = Position.adjustedOffset(container)
+            val gridRight       = containerOffset.left + container.outerWidth
+            val targetLeft      =
+              ControlEditor.rightEditorRightEdgeAtGridTopOpt(container, handle.outerHeight) match {
+                case Some(editorRight) =>
+                  Math.max(gridRight, editorRight)
+                case None =>
+                  val pointerLeft       = Position.pointerPos.left + Position.scrollLeft
+                  val keepShiftedInGutter = ! allowUnshiftInRightGutter && pointerLeft >= gridRight && gridMoveHandleLeft > gridRight
+                  if (keepShiftedInGutter) gridMoveHandleLeft else gridRight
+              }
+            gridMoveHandleLeft = targetLeft
+            handle.setOffset(
+              DomSupport.Offset(
+                left = targetLeft          - Position.scrollLeft,
+                top  = containerOffset.top - Position.scrollTop
+              )
+            )
+          }
+        }
+      }
 
   def canContainerMove(container: html.Element): Boolean =
     ! FormRunnerUtils.isViewMode(container) &&
@@ -162,14 +192,9 @@ object SectionGridEditor {
           if (canContainerMove(container)) {
             val handle = gridMoveHandleContainer
             handle.dataset("orbeonContainerId") = sectionGridBody.el.id
+            gridMoveHandleLeft = 0.0
             handle.show()
-            val containerOffset = Position.adjustedOffset(container)
-            handle.setOffset(
-              DomSupport.Offset(
-                left = containerOffset.left - Position.scrollLeft + container.outerWidth,
-                top  = containerOffset.top  - Position.scrollTop
-              )
-            )
+            updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
           }
         }
       }

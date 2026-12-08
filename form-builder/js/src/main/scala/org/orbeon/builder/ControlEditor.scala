@@ -146,8 +146,8 @@ object ControlEditor {
     ): Unit = {
       editor.show()
       editor.setOffset(DomSupport.Offset(
-        left = cell.left + offsetLeft,
-        top  = cell.top - Position.scrollTop
+        left = cell.left - Position.scrollLeft + offsetLeft,
+        top  = cell.top  - Position.scrollTop
       ))
     }
 
@@ -157,8 +157,8 @@ object ControlEditor {
     ): Unit = {
       editor.show()
       editor.setOffset(DomSupport.Offset(
-        left = cell.left + offsetLeft,
-        top  = cell.top - Position.scrollTop - editor.contentHeightOrZero
+        left = cell.left - Position.scrollLeft + offsetLeft,
+        top  = cell.top  - Position.scrollTop - editor.contentHeightOrZero
       ))
     }
 
@@ -182,6 +182,11 @@ object ControlEditor {
     val isViewMode                  = FormRunnerUtils.isViewMode(cell.el)
 
     // Control/right editor is only shown when the cell isn't empty
+    if (firstControlElemWithNameOpt.isEmpty) {
+      controlEditorRight().hide()
+      controlEditorTop().hide()
+    }
+
     firstControlElemWithNameOpt.foreach { case (controlEl, controlName, isSepLabel) =>
 
       // Right editor: must be appended inside `controlEl` so Dragula sees `.fb-control-handle` as a descendant of `controlEl`
@@ -215,7 +220,7 @@ object ControlEditor {
         .querySelectorOpt(".fb-control-handle")
         .foreach(el => if (isViewMode) el.hide() else el.show())
 
-      showAndPositionLeftOrRightEditor(controlEditorRight(), cell.width - controlEditorRight().outerWidth)
+      showAndPositionLeftOrRightEditor(controlEditorRight(), cell.width)
 
       // Top editor: append to `cell.el` when `isSepLabel` so badge text never pollutes `<label>`'s `innerText`/`innerHTML`
       (if (isSepLabel) cell.el else controlEl).append(controlEditorTop())
@@ -245,7 +250,7 @@ object ControlEditor {
           case _                    => cell.el
         }
       leftHost.append(controlEditorLeft())
-      showAndPositionLeftOrRightEditor(controlEditorLeft(), 0)
+      showAndPositionLeftOrRightEditor(controlEditorLeft(), -controlEditorLeft().outerWidth)
 
       // Enable/disable split/merge icons
       val allowedDirections = {
@@ -257,12 +262,32 @@ object ControlEditor {
         icon.toggleClass("disabled", disableIcon)
       }
     }
+
+    SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
   }
 
   private def hideEditors(): Unit = {
     controlEditorLeft().hide()
     controlEditorRight().hide()
     controlEditorTop().hide()
+    SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = false)
+  }
+
+  private[builder] def rightEditorRightEdgeAtGridTopOpt(
+    gridContainerEl : html.Element,
+    handleHeight    : Double
+  ): Option[Double] = {
+    val editor = controlEditorRight()
+    if (editor.isConnected && editor.isVisible && gridContainerEl.contains(editor)) {
+      val editorBlock = Block(editor)
+      val gridOffset  = Position.adjustedOffset(gridContainerEl)
+      if (editorBlock.top < gridOffset.top + handleHeight)
+        Some(editorBlock.left + editorBlock.width)
+      else
+        None
+    } else {
+      None
+    }
   }
 
   def detachRightEditorIfInside(elem: html.Element): Unit =

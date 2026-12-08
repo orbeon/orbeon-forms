@@ -20,7 +20,7 @@
 @fbNavbarHeight: 44px;
 @fbBottomHeight: 54px;
 @fbControlToolbarHeight: 38px;
-@fbGridIconsGutter: 30px;
+@fbGridIconsGutter: 60px;
 @fbIconsHeight: 18px;
 @fbGridRowMinHeight: 84px;
 
@@ -520,13 +520,18 @@ body.orbeon {
             flex-grow: 1;     // So the main area takes all the space available (except for the lease banner)
 
             .container-fluid {
-                padding: 0 40px; // Additional padding on the sides, to leave space for icons
+                padding: 0 64px 0 40px; // Additional padding on the sides, to leave space for outside icons and handles
             }
         }
     }
 
     .fb-body {
         margin-bottom: 10px;
+
+        &.fr-view-appearance-full,
+        .xbl-fr-repeater .fr-repeater-repeat-iteration {
+            overflow: visible; // Don't clip cell icon palettes extending outside the section/repeater border
+        }
     }
 
     // Restore border and asterisk color
@@ -662,11 +667,13 @@ body.orbeon {
         }
     }
     .fb-control-editor-left {
-        padding-left:  3px;
+        padding-left: 0;
+        padding-right: 8px;
         padding-top: 0;
     }
     .fb-control-editor-right {
-        padding-right: 3px;
+        padding-left: 8px;
+        padding-right: 0;
         padding-top: 0;
     }
 
@@ -6004,7 +6011,7 @@ body.orbeon {
     #fr-form-group .fb-static-upload {
         background: none;
         position: absolute; // show upload UI at the bottom of the cell and remove file upload indicator
-        left: 32px;
+        left: @frGridCellPadding;
         bottom: .5em;
         .xforms-upload-info, .xforms-upload-size, .xforms-upload-remove { padding: 0 }
         .xforms-upload-info {
@@ -6147,8 +6154,7 @@ body.orbeon {
                 .fr-grid-td {
                     position: relative;
 
-                    & > .xbl-component, & > .xforms-control, & > .xforms-group:not(.fb-control-cell-badges) {
-                        // At design-time, the cells also have internal padding for the icons.
+                    & > .xbl-component, & > .xforms-control, & > .xforms-group:not(.fb-control-cell-badges), & > .xforms-label {
                         margin: @densityMarginTopBottom @densityMarginLeftRight;
 
                         & > .xforms-label, & > .xforms-hint {
@@ -6258,7 +6264,7 @@ body.orbeon {
                     & > .fb-control-cell-badges {
                         position: absolute;
                         top: 3px;
-                        right: 34px;
+                        right: @densityMarginLeftRight;
                         margin: 0;
                         display: inline-flex;
                         align-items: center;
@@ -6364,9 +6370,8 @@ body.orbeon {
                     // Space for highlights
                     padding-top: 4px;
                     padding-bottom: 4px;
-                    // Space for the icons to the left and right of the control
-                    padding-left: 34px;
-                    padding-right: 34px;
+                    padding-left: 0;
+                    padding-right: 0;
 
                     // Inputs for editing the label and hint to take the whole width of the grid content
                     .xforms-label input, .xforms-hint input {
@@ -6697,8 +6702,8 @@ body.orbeon {
         max-width: var(--orbeon-view-max-width);
         margin-left: auto;
         margin-right: auto;
-        padding-left: 40px;
-        padding-right: 40px;
+        padding-left: 64px;
+        padding-right: 64px;
         box-sizing: content-box;
     }
 

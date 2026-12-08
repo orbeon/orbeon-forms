@@ -48,9 +48,9 @@ class PositionTest extends AnyFunSpecLike {
     elem.asInstanceOf[js.Dynamic].getClientRects        = (() => js.Array[js.Dynamic]()): js.Function0[js.Array[js.Dynamic]]
   }
 
-  describe("Position.findUnderPointer with overflowing cell icon bar") {
+  describe("Position.findUnderPointer with outside and overflowing cell icon bars") {
 
-    def withTwoRowGridDom(body: (html.Element, html.Element, html.Element, html.Element, html.Element, html.Element) => Unit): Unit = {
+    def withGridDom(body: (html.Element, html.Element, html.Element, html.Element, html.Element, html.Element, html.Element, html.Element) => Unit): Unit = {
       val host = dom.document.createElementT("div")
       host.innerHTML =
         """<div class="fb-main">
@@ -61,8 +61,13 @@ class PositionTest extends AnyFunSpecLike {
           |        <div class="xbl-fr-grid" id="grid-1">
           |          <div class="fr-grid fr-editable">
           |            <div class="fr-grid-body" id="grid-1-body">
-          |              <div class="fr-grid-td fb-selected" id="cell-1">
+          |              <div class="fr-grid-td fb-selected" id="cell-1-1">
           |                <div id="control-1-control" class="xforms-control fb-itemset">
+          |                  <div class="fb-control-editor-left">
+          |                    <div class="fb-control-editor-left-pill">
+          |                      <i class="fb-x-merge fa fa-long-arrow-right"></i>
+          |                    </div>
+          |                  </div>
           |                  <div class="fb-control-editor-right">
           |                    <div class="fb-control-editor-right-pill">
           |                      <i class="fb-control-label-left fa fa-outdent"></i>
@@ -70,14 +75,16 @@ class PositionTest extends AnyFunSpecLike {
           |                  </div>
           |                </div>
           |              </div>
-          |              <div class="fr-grid-td" id="cell-2"></div>
+          |              <div class="fr-grid-td" id="cell-1-2"></div>
+          |              <div class="fr-grid-td" id="cell-2-1"></div>
+          |              <div class="fr-grid-td" id="cell-2-2"></div>
           |            </div>
           |          </div>
           |        </div>
           |        <div class="xbl-fr-grid" id="grid-2">
           |          <div class="fr-grid fr-editable">
           |            <div class="fr-grid-body" id="grid-2-body">
-          |              <div class="fr-grid-td" id="cell-3"></div>
+          |              <div class="fr-grid-td" id="cell-3-1"></div>
           |            </div>
           |          </div>
           |        </div>
@@ -92,92 +99,112 @@ class PositionTest extends AnyFunSpecLike {
         val sectionLbl  = host.querySelectorT(".fr-section-label")
         val grid1       = host.querySelectorT("#grid-1")
         val grid1Body   = host.querySelectorT("#grid-1-body")
-        val cell1       = host.querySelectorT("#cell-1")
-        val cell2       = host.querySelectorT("#cell-2")
+        val cell11      = host.querySelectorT("#cell-1-1")
+        val cell12      = host.querySelectorT("#cell-1-2")
+        val cell21      = host.querySelectorT("#cell-2-1")
+        val cell22      = host.querySelectorT("#cell-2-2")
         val grid2       = host.querySelectorT("#grid-2")
         val grid2Body   = host.querySelectorT("#grid-2-body")
-        val cell3       = host.querySelectorT("#cell-3")
+        val cell31      = host.querySelectorT("#cell-3-1")
+        val leftEditor  = host.querySelectorT(".fb-control-editor-left")
+        val leftPill    = host.querySelectorT(".fb-control-editor-left-pill")
         val rightEditor = host.querySelectorT(".fb-control-editor-right")
         val rightPill   = host.querySelectorT(".fb-control-editor-right-pill")
 
-        stubVisibleRect(fbMainInner, left = 0,   top = 0,   width = 800, height = 600)
-        stubVisibleRect(section1,    left = 40,  top = 20,  width = 720, height = 400)
-        stubVisibleRect(sectionLbl,  left = 40,  top = 20,  width = 720, height = 36)
-        // Row 1 (cell-1): top = 100..192 (92px tall); Row 2 (cell-2): top = 193..285 (1px grid-gap)
-        stubVisibleRect(grid1,       left = 70,  top = 100, width = 600, height = 185)
-        stubVisibleRect(grid1Body,   left = 70,  top = 100, width = 600, height = 185)
-        stubVisibleRect(cell1,       left = 70,  top = 100, width = 300, height = 92)
-        stubVisibleRect(cell2,       left = 70,  top = 193, width = 300, height = 92)
+        stubVisibleRect(fbMainInner, left = 0,   top = 0,   width = 900, height = 600)
+        stubVisibleRect(section1,    left = 40,  top = 20,  width = 800, height = 400)
+        stubVisibleRect(sectionLbl,  left = 40,  top = 20,  width = 800, height = 36)
+        // 2x2 grid: cols at left = 104..404 and 405..705; rows at top = 100..192 and 193..285
+        stubVisibleRect(grid1,       left = 50,  top = 100, width = 655, height = 185)
+        stubVisibleRect(grid1Body,   left = 104, top = 100, width = 601, height = 185)
+        stubVisibleRect(cell11,      left = 104, top = 100, width = 300, height = 92)
+        stubVisibleRect(cell12,      left = 405, top = 100, width = 300, height = 92)
+        stubVisibleRect(cell21,      left = 104, top = 193, width = 300, height = 92)
+        stubVisibleRect(cell22,      left = 405, top = 193, width = 300, height = 92)
         // Second grid right below grid-1
-        stubVisibleRect(grid2,       left = 70,  top = 295, width = 600, height = 92)
-        stubVisibleRect(grid2Body,   left = 70,  top = 295, width = 600, height = 92)
-        stubVisibleRect(cell3,       left = 70,  top = 295, width = 300, height = 92)
-        // 5-icon right editor pill: 28px wide (left = 339..367, 3px inset from cell-1 right = 370),
-        // 106px tall starting at top = 103 -> bottom = 209 (overflows cell-1 bottom 192 by 17px into cell-2)
-        stubVisibleRect(rightEditor, left = 339, top = 100, width = 31,  height = 109)
-        stubVisibleRect(rightPill,   left = 339, top = 103, width = 28,  height = 106)
+        stubVisibleRect(grid2,       left = 50,  top = 295, width = 655, height = 92)
+        stubVisibleRect(grid2Body,   left = 104, top = 295, width = 601, height = 92)
+        stubVisibleRect(cell31,      left = 104, top = 295, width = 300, height = 92)
+
+        // Outside left editor for cell-1-1: left = 68..104 (28px pill at 68..96 + 8px bridge at 96..104)
+        stubVisibleRect(leftEditor,  left = 68,  top = 100, width = 36,  height = 89)
+        stubVisibleRect(leftPill,    left = 68,  top = 103, width = 28,  height = 86)
+
+        // Outside 5-icon right editor for cell-1-1: left = 404..440 (8px bridge at 404..412 + 28px pill at 412..440),
+        // top = 100..209 (overflows cell-1-1 bottom 192 by 17px into cell-2-2)
+        stubVisibleRect(rightEditor, left = 404, top = 100, width = 36,  height = 109)
+        stubVisibleRect(rightPill,   left = 412, top = 103, width = 28,  height = 106)
 
         val _ = BlockCache.cellCache
         Position.notifyOffsetMayHaveChanged()
 
-        body(cell1, cell2, grid1, grid2, rightEditor, rightPill)
+        body(cell11, cell12, cell21, cell22, grid1, grid2, rightEditor, rightPill)
       } finally {
         dom.document.body.classList.remove("gu-unselectable")
         host.remove()
       }
     }
 
-    it("keeps the owning cell active when hovering an overflowing icon in the right cell icon bar") {
-      withTwoRowGridDom { (cell1, cell2, _, _, _, _) =>
-        // Pointer in the 1px gap between cell-1 (100..192) and cell-2 (193..285), inside the overflowing 5th icon
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 192.5, left = 353.0).map(_.el).contains(cell1))
+    it("keeps the owning cell active across the 8px bridge and onto both outside left and right icon bars") {
+      withGridDom { (cell11, cell12, _, _, _, _, _, _) =>
+        // Outside left palette in the left grid gutter (left = 82, top = 130) + 8px bridge (left = 100)
+        assert(Position.findInCache(BlockCache.cellCache, top = 130.0, left = 82.0).isEmpty)
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 100.0).map(_.el).contains(cell11))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 82.0).map(_.el).contains(cell11))
+        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 130.0, left = 82.0).map(_.el.id).contains("grid-1-body"))
 
-        // Pointer well inside cell-2 vertically (top = 202), horizontally on the overflowing 5th icon (left = 353)
-        assert(Position.findInCache(BlockCache.cellCache, top = 202.0, left = 353.0).map(_.el).contains(cell2))
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 353.0).map(_.el).contains(cell1))
-        assert(Position.activeCellEditorCellBlockOpt(top = 202.0, left = 353.0).map(_.el).contains(cell1))
+        // Outside right palette overlapping cell-1-2 (8px bridge at left = 408, pill at left = 424)
+        assert(Position.findInCache(BlockCache.cellCache, top = 130.0, left = 424.0).map(_.el).contains(cell12))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 408.0).map(_.el).contains(cell11))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 424.0).map(_.el).contains(cell11))
       }
     }
 
-    it("switches to the cell below as soon as the pointer leaves the overflowing icon bar pill") {
-      withTwoRowGridDom { (_, cell2, _, _, _, _) =>
-        // Left of the pill at the same vertical position (top = 202, left = 320) -> cell-2
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 320.0).map(_.el).contains(cell2))
+    it("keeps the owning cell active when hovering an overflowing bottom icon on the outside right icon bar") {
+      withGridDom { (cell11, _, _, cell22, _, _, _, _) =>
+        // Pointer at top = 202, left = 424 (geometrically inside cell-2-2, on cell-1-1's outside right 5th icon)
+        assert(Position.findInCache(BlockCache.cellCache, top = 202.0, left = 424.0).map(_.el).contains(cell22))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 424.0).map(_.el).contains(cell11))
+        assert(Position.activeCellEditorCellBlockOpt(top = 202.0, left = 424.0).map(_.el).contains(cell11))
+      }
+    }
 
-        // Below the pill (top = 215, left = 353) -> cell-2
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 215.0, left = 353.0).map(_.el).contains(cell2))
+    it("switches to the adjacent cell once the pointer moves past the outside icon bar") {
+      withGridDom { (_, cell12, cell21, cell22, _, _, _, _) =>
+        // Past the right edge of cell-1-1's outside right bar into cell-1-2 (left = 445 > 440)
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 445.0).map(_.el).contains(cell12))
 
-        // In the 3px outer spacing to the right of the pill below cell-1 (top = 202, left = 369) -> cell-2
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 369.0).map(_.el).contains(cell2))
+        // Below cell-1-1's outside right bar into cell-2-2 (top = 215 > 209)
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 215.0, left = 424.0).map(_.el).contains(cell22))
+
+        // Directly below cell-1-1 inside cell-2-1 (left = 250, top = 202)
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 250.0).map(_.el).contains(cell21))
       }
     }
 
     it("keeps the owning grid and grid body active when a bottom-row cell icon bar overflows into the next grid") {
-      withTwoRowGridDom { (_, cell2, grid1, grid2, rightEditor, rightPill) =>
-        // Move rightEditor into cell-2 (bottom row of grid-1: 193..285) so it overflows to 302 (into grid-2: 295..387)
-        cell2.appendChild(rightEditor)
-        stubVisibleRect(rightEditor, left = 339, top = 193, width = 31, height = 109)
-        stubVisibleRect(rightPill,   left = 339, top = 196, width = 28, height = 106)
+      withGridDom { (_, _, cell21, _, grid1, grid2, rightEditor, rightPill) =>
+        // Move rightEditor onto cell-2-1 (bottom row of grid-1: top = 193..285) so it overflows to 302 (into grid-2: 295..387)
+        cell21.appendChild(rightEditor)
+        stubVisibleRect(rightEditor, left = 404, top = 193, width = 36, height = 109)
+        stubVisibleRect(rightPill,   left = 412, top = 196, width = 28, height = 106)
 
-        // At top = 299 (inside grid-2 / cell-3 geometrically, but on cell-2's overflowing 5th icon):
-        assert(Position.findInCache(BlockCache.sectionGridCache, top = 299.0, left = 353.0).map(_.el).contains(grid2))
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 299.0, left = 353.0).map(_.el).contains(cell2))
-        assert(Position.findUnderPointer(BlockCache.sectionGridCache, top = 299.0, left = 353.0).map(_.el).contains(grid1))
-        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 299.0, left = 353.0).map(_.el.id).contains("grid-1-body"))
+        assert(Position.findInCache(BlockCache.sectionGridCache, top = 299.0, left = 424.0).map(_.el).contains(grid2))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 299.0, left = 424.0).map(_.el).contains(cell21))
+        assert(Position.findUnderPointer(BlockCache.sectionGridCache, top = 299.0, left = 424.0).map(_.el).contains(grid1))
+        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 299.0, left = 424.0).map(_.el.id).contains("grid-1-body"))
       }
     }
 
-    it("ignores the cell icon bar when hidden or while Dragula is dragging") {
-      withTwoRowGridDom { (_, cell2, _, _, rightEditor, rightPill) =>
-        // During Dragula drag (.gu-unselectable on body)
+    it("ignores the cell icon bars when hidden or while Dragula is dragging") {
+      withGridDom { (_, cell12, _, _, _, _, rightEditor, rightPill) =>
         dom.document.body.classList.add("gu-unselectable")
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 353.0).map(_.el).contains(cell2))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 424.0).map(_.el).contains(cell12))
         dom.document.body.classList.remove("gu-unselectable")
 
-        // When hidden
         stubHiddenRect(rightEditor)
         stubHiddenRect(rightPill)
-        assert(Position.findUnderPointer(BlockCache.cellCache, top = 202.0, left = 353.0).map(_.el).contains(cell2))
+        assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 424.0).map(_.el).contains(cell12))
       }
     }
   }

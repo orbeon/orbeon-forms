@@ -77,6 +77,30 @@ class TabbableTest extends AnyFunSpecLike {
       }
     }
 
+    it("detects unmounted vs mounted repeated lazy tab panes using compound <tabPos>-<repeatPos> tokens") {
+      val host = dom.document.createDivElement
+      host.innerHTML =
+        """
+          |<div id="repeat-pane-1" class="tab-pane active">
+          |  <span class="fr-tabbable-tab-marker xforms-hidden" data-fr-tab-position="1-1"></span>
+          |  <span class="fr-tabbable-mounted-marker xforms-hidden"></span>
+          |</div>
+          |<div id="repeat-pane-2" class="tab-pane">
+          |  <span class="fr-tabbable-tab-marker xforms-hidden" data-fr-tab-position="1-2"></span>
+          |</div>
+          |""".stripMargin
+      dom.document.body.appendChild(host)
+      try {
+        val repeatPane1 = host.querySelectorT("#repeat-pane-1")
+        val repeatPane2 = host.querySelectorT("#repeat-pane-2")
+
+        assert(Tabbable.unmountedTabPositionOpt(repeatPane1).isEmpty)
+        assert(Tabbable.unmountedTabPositionOpt(repeatPane2).contains("1-2"))
+      } finally {
+        dom.document.body.removeChild(host)
+      }
+    }
+
     it("selects visible tabs by tab-id even when earlier tabs are hidden") {
       ensureBrowserGlobals()
 

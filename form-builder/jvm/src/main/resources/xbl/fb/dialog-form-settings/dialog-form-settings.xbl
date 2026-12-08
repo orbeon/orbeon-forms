@@ -236,15 +236,11 @@
                     context="$i/summary-control-columns"
                     origin="fbf:buildSummaryControlColumnsXml()/*"/>
 
-                <!-- Load available languages, control itemset, and PDF header/footer settings (#5660) -->
+                <!-- Load available languages and PDF header/footer settings (#5660); control itemset is populated lazily when PDF Options mounts -->
                 <xf:setvalue
                     ref="$i/avail-langs"
                     value="(event('avail-langs')[xxf:non-blank()], 'en')[1]"/>
                 <xf:delete ref="instance('controls-label-value-itemset')/*"/>
-                <xf:insert
-                    if="$is-form-settings"
-                    context="instance('controls-label-value-itemset')"
-                    origin="fbf:getControlsLabelValueItemset()"/>
                 <xf:setvalue
                     ref="$i/pdf-header-footer/@mode"
                     value="if ($is-form-settings and exists(event('pdf-header-footer'))) then 'custom' else 'default'"/>
@@ -252,138 +248,48 @@
                     ref="$i/pdf-header-footer/json"
                     value="if ($is-form-settings and exists(event('pdf-header-footer'))) then phfxml:metadataXmlToJson(event('pdf-header-footer')) else ''"/>
 
-                <!-- Process `fb:control-details` -->
+                <!-- Stage `fb:control-details` bindings and incoming `xbl` settings; dynamic subforms are built lazily when Control Settings mounts -->
+                <xf:delete
+                    ref="
+                        instance('dynamic')/*                  |
+                        instance('control-details-metadata')/* |
+                        instance('control-details-bindings')/* |
+                        instance('initial-xbl')/*"/>
 
-                <!-- Initialize specific control settings -->
-                <!-- NOTE: Part of this is duplicated in `dialog-control-settings.xbl`. -->
                 <xf:action if="$is-form-settings">
-
-                    <xf:delete
-                        ref="instance('dynamic')/* | instance('control-details-metadata')/*"/>
-
                     <xf:var
-                        name="all-metadata-with-control-details"
-                        value="event('component-bindings')/fb:metadata[exists(fb:control-details) and not(fb:form-settings/@show = 'false')]"/>
+                        name="matching-bindings"
+                        value="event('component-bindings')[exists(fb:metadata/fb:control-details) and not(fb:metadata/fb:form-settings/@show = 'false')]"/>
+
+                    <xf:insert
+                        context="instance('control-details-bindings')"
+                        origin="$matching-bindings"/>
 
                     <xf:insert
                         context="instance('control-details-metadata')"
-                        origin="$all-metadata-with-control-details"/>
+                        origin="$matching-bindings/fb:metadata"/>
 
-                    <xf:action iterate="$all-metadata-with-control-details/fb:control-details">
-
-                        <xf:var
-                            name="control-details"
-                            value="."/>
-
-                        <xf:var
-                            name="mutable-control-details"
-                            value="xxf:mutable-document($control-details)/*"/>
-
-                        <!-- Process the LHHA of each details control -->
-                        <xf:action iterate="$mutable-control-details//(xf:label, xf:hint, xf:help, xf:alert)">
-                            <xf:var name="lhha" value="."/>
-                            <!-- If it has a lang attribute, only keep if matches the current language -->
-                            <xf:delete if="exists($lhha/@lang) and $lhha/@lang != $i/lang" ref="$lhha"/>
-                            <!-- If it has a `ref="$resources/..."`, evaluate it -->
-                            <xf:action if="starts-with($lhha/@ref, '$resources/')">
-                                <xf:var name="resource-path" value="substring-after($lhha/@ref, '$resources/')"/>
-                                <xf:setvalue ref="$lhha" value="$resources/xxf:evaluate($resource-path)"/>
-                                <xf:delete ref="$lhha/@ref"/>
-                            </xf:action>
-                        </xf:action>
-
-                        <!-- Complete the custom form -->
-                        <xf:insert
-                            context="instance('dynamic')"
-                            ref="*"
-                            origin="instance('dynamic-template')"/>
-
-                        <xf:var
-                            name="inserted"
-                            value="instance('dynamic')/*[last()]"/>
-
-                        <xf:insert
-                            context="$inserted//xf:model"
-                            ref="*"
-                            origin="$mutable-control-details/xf:model/*"/>
-
-                        <xf:insert
-                            if="fr:is-readonly-mode()"
-                            context="$inserted//xf:model"
-                            ref="*"
-                            origin="
-                                xf:element(
-                                    'xf:bind',
-                                    (
-                                        xf:attribute('ref', 'instance(''local'')'),
-                                        xf:attribute('readonly', 'true()')
-                                    )
-                                )"/>
-
-                        <xf:var
-                            name="control-metadata"
-                            value="$control-details/.."/>
-
-                        <xf:var
-                            name="xbl-binding"
-                            value="$control-metadata/.."/>
-
-                        <xf:var
-                            name="view-template"
-                            value="
-                                (
-                                    $control-metadata/fb:templates/fb:view/*,
-                                    $control-metadata/fb:template/*
-                                )[1]"/>
-
-                        <!-- Don't use `node-name($view-template)` as we did before as we want a uniquely identifiable
-                             name. We remove the `appearance` attribute, so we cannot use that. See
-                             https://github.com/orbeon/orbeon-forms/issues/5026 -->
-                        <xf:var
-                            name="direct-qname"
-                            as="xs:QName"
-                            value="fbf:directNameFromBinding($xbl-binding)"/>
-
-                        <xf:var
-                            name="control-settings-elem"
-                            value="(event('xbl')/*[node-name(.) = $direct-qname])[1]"/>
-
-                        <xf:insert
-                            context="$inserted//xf:instance"
-                            origin="
-                                if (exists($control-settings-elem)) then
-                                    $control-settings-elem
-                                else
-                                    xf:element(
-                                        $direct-qname,
-                                        (: Also copy attributes that are always there on the view template :)
-                                        $view-template/(@* except (@id, @appearance, @ref, @bind))
-                                    )"/>
-
-                        <xf:insert
-                            context="$inserted//xh:body"
-                            origin="$mutable-control-details/(* except xf:model)"/>
-
-                    </xf:action>
+                    <xf:insert
+                        context="instance('initial-xbl')"
+                        origin="event('xbl')/*"/>
                 </xf:action>
 
                 <xxf:show dialog="dialog"/>
 
-                <xf:dispatch
-                    if="$is-form-settings"
-                    name="fr-pdf-header-footer-reload"
-                    targetid="fb-pdf-header-footer-editor"/>
-
                 <xf:var name="form" value="xxf:instance('fb-form-instance')"/>
 
-                <!-- Tell custom settings to initialize -->
-                <xf:dispatch
-                    if="xxf:non-blank(xxf:property('oxf.fb.extension.form-settings'))"
-                    name="fb-initialize" targetid="fb-custom-form-settings">
-                    <xf:property name="form"              value="$form"/>
-                    <xf:property name="form-instance"     value="frf:formInstanceRoot($form)"/>
-                    <xf:property name="metadata-instance" value="frf:metadataInstanceRootOpt($form)"/>
-                </xf:dispatch>
+                <!-- Tell custom settings to initialize (mounting its lazy tab first if configured) -->
+                <xf:action if="xxf:non-blank(xxf:property('oxf.fb.extension.form-settings')) and not($is-new-form)">
+                    <xf:dispatch name="fr-tabbable-mount-tab" targetid="fb-tabbable">
+                        <xf:property name="tab-id"    value="'fb-custom-settings-tab'"/>
+                        <xf:property name="immediate" value="true()"/>
+                    </xf:dispatch>
+                    <xf:dispatch name="fb-initialize" targetid="fb-custom-form-settings">
+                        <xf:property name="form"              value="$form"/>
+                        <xf:property name="form-instance"     value="frf:formInstanceRoot($form)"/>
+                        <xf:property name="metadata-instance" value="frf:metadataInstanceRootOpt($form)"/>
+                    </xf:dispatch>
+                </xf:action>
 
                 <!-- Check for default template for backward compatibility -->
                 <!-- https://github.com/orbeon/orbeon-forms/issues/6782 -->
@@ -428,7 +334,7 @@
                     if="$is-new-form and $show-templates"
                     name="fr-select-tab"
                     targetid="fb-tabbable">
-                    <xf:property name="tab-index" value="1"/>
+                    <xf:property name="tab-id" value="'fb-templates-tab'"/>
                 </xf:dispatch>
                 <!-- Explicit focus is necessary or the tab might not consistently open -->
                 <xf:setfocus
@@ -451,7 +357,7 @@
                     <!-- Explicit focus is necessary or the tab might not consistently open -->
                     <xf:action if="empty($invalid-app-form) and $is-form-settings and $i/initial-tab = 'summary'">
                         <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
-                            <xf:property name="tab-index" value="8"/>
+                            <xf:property name="tab-id" value="'fb-summary-tab'"/>
                         </xf:dispatch>
                         <xf:setfocus control="fb-summary-tab"/>
                     </xf:action>
@@ -473,6 +379,109 @@
                         recurse="true"/>
                 </xf:action>
 
+            </xbl:handler>
+
+            <!-- Build `instance('dynamic')/*` subforms lazily when the Control Settings tab mounts -->
+            <!-- NOTE: Part of this is duplicated in `dialog-control-settings.xbl`. -->
+            <xbl:handler event="fb-init-control-settings" phase="target" defaultAction="cancel">
+                <xf:action if="empty(instance('dynamic')/*)">
+                    <xf:action iterate="instance('control-details-bindings')/*:binding/fb:metadata/fb:control-details">
+
+                    <xf:var
+                        name="control-details"
+                        value="."/>
+
+                    <xf:var
+                        name="mutable-control-details"
+                        value="xxf:mutable-document($control-details)/*"/>
+
+                    <!-- Process the LHHA of each details control -->
+                    <xf:action iterate="$mutable-control-details//(xf:label, xf:hint, xf:help, xf:alert)">
+                        <xf:var name="lhha" value="."/>
+                        <!-- If it has a lang attribute, only keep if matches the current language -->
+                        <xf:delete if="exists($lhha/@lang) and $lhha/@lang != $i/lang" ref="$lhha"/>
+                        <!-- If it has a `ref="$resources/..."`, evaluate it -->
+                        <xf:action if="starts-with($lhha/@ref, '$resources/')">
+                            <xf:var name="resource-path" value="substring-after($lhha/@ref, '$resources/')"/>
+                            <xf:setvalue ref="$lhha" value="$resources/xxf:evaluate($resource-path)"/>
+                            <xf:delete ref="$lhha/@ref"/>
+                        </xf:action>
+                    </xf:action>
+
+                    <!-- Complete the custom form -->
+                    <xf:insert
+                        context="instance('dynamic')"
+                        ref="*"
+                        origin="instance('dynamic-template')"/>
+
+                    <xf:var
+                        name="inserted"
+                        value="instance('dynamic')/*[last()]"/>
+
+                    <xf:insert
+                        context="$inserted//xf:model"
+                        ref="*"
+                        origin="$mutable-control-details/xf:model/*"/>
+
+                    <xf:insert
+                        if="fr:is-readonly-mode()"
+                        context="$inserted//xf:model"
+                        ref="*"
+                        origin="
+                            xf:element(
+                                'xf:bind',
+                                (
+                                    xf:attribute('ref', 'instance(''local'')'),
+                                    xf:attribute('readonly', 'true()')
+                                )
+                            )"/>
+
+                    <xf:var
+                        name="control-metadata"
+                        value="$control-details/.."/>
+
+                    <xf:var
+                        name="xbl-binding"
+                        value="$control-metadata/.."/>
+
+                    <xf:var
+                        name="view-template"
+                        value="
+                            (
+                                $control-metadata/fb:templates/fb:view/*,
+                                $control-metadata/fb:template/*
+                            )[1]"/>
+
+                    <!-- Don't use `node-name($view-template)` as we did before as we want a uniquely identifiable
+                         name. We remove the `appearance` attribute, so we cannot use that. See
+                         https://github.com/orbeon/orbeon-forms/issues/5026 -->
+                    <xf:var
+                        name="direct-qname"
+                        as="xs:QName"
+                        value="fbf:directNameFromBinding($xbl-binding)"/>
+
+                    <xf:var
+                        name="control-settings-elem"
+                        value="(instance('initial-xbl')/*[node-name(.) = $direct-qname])[1]"/>
+
+                    <xf:insert
+                        context="$inserted//xf:instance"
+                        origin="
+                            if (exists($control-settings-elem)) then
+                                $control-settings-elem
+                            else
+                                xf:element(
+                                    $direct-qname,
+                                    (: Also copy attributes that are always there on the view template :)
+                                    $view-template/(@* except (@id, @appearance, @ref, @bind))
+                                )"/>
+
+                    <xf:insert
+                        context="$inserted//xh:body"
+                        origin="$mutable-control-details/(* except xf:model)"/>
+
+                    </xf:action>
+                </xf:action>
             </xbl:handler>
 
             <!-- Save and close if valid -->
@@ -625,9 +634,12 @@
                         <xf:property
                             name="control-settings-elems"
                             value="
-                                for $subform in instance('dynamic')/*
-                                return
-                                    ($subform//xf:instance/*)[1]
+                                if (exists(instance('dynamic')/*)) then
+                                    for $subform in instance('dynamic')/*
+                                    return
+                                        ($subform//xf:instance/*)[1]
+                                else
+                                    instance('initial-xbl')/*[not(self::fr:toc)]
                         "/>
 
                         <xf:property
@@ -649,9 +661,11 @@
                     <!-- We don't need any of the templates (even builtin ones) -->
                     <xf:delete
                         ref="
-                            instance('dynamic')/* |
+                            instance('dynamic')/*                  |
                             instance('control-details-metadata')/* |
-                            instance('template-forms')/* |
+                            instance('control-details-bindings')/* |
+                            instance('initial-xbl')/*              |
+                            instance('template-forms')/*           |
                             instance('controls-label-value-itemset')/*"/>
 
                     <!-- Hide this dialog -->
@@ -674,7 +688,7 @@
                 if="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings and exists($filtered-templates)">
                 <xf:setvalue ref="instance('navigation')" value="'general'"/>
                 <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
-                    <xf:property name="tab-index" value="2"/>
+                    <xf:property name="tab-id" value="'fb-general-settings-tab'"/>
                 </xf:dispatch>
                 <xf:setfocus control="fb-general-settings-grid"/>
             </xbl:handler>
@@ -686,12 +700,19 @@
                 if="$i/mode = 'new' and instance('navigation') = 'general' and $show-templates">
                 <xf:setvalue ref="instance('navigation')" value="'templates'"/>
                 <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
-                    <xf:property name="tab-index" value="1"/>
+                    <xf:property name="tab-id" value="'fb-templates-tab'"/>
                 </xf:dispatch>
                 <xf:setfocus control="fb-continue-button"/>
             </xbl:handler>
 
             <xbl:handler observer="dialog" event="xxforms-dialog-close" phase="target">
+                <xf:delete
+                    ref="
+                        instance('dynamic')/*                  |
+                        instance('control-details-metadata')/* |
+                        instance('control-details-bindings')/* |
+                        instance('initial-xbl')/*              |
+                        instance('controls-label-value-itemset')/*"/>
                 <xf:action type="javascript">
                     ORBEON.xforms.XBL.instanceForControl(this).dialogClosing();
                 </xf:action>
@@ -926,6 +947,14 @@
                 </xf:instance>
 
                 <xf:instance id="control-details-metadata">
+                    <_/>
+                </xf:instance>
+
+                <xf:instance id="control-details-bindings">
+                    <_/>
+                </xf:instance>
+
+                <xf:instance id="initial-xbl" xxf:exclude-result-prefixes="#all">
                     <_/>
                 </xf:instance>
 
@@ -1329,8 +1358,11 @@
 
                         <fr:language-choice ref="$i/lang[not($is-new-form)]" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
 
-                        <fr:tabbable id="fb-tabbable" class="fb-dialog-form-settings-fields">
-                            <fr:tab visible="$is-new-form and $show-templates">
+                        <fr:tabbable id="fb-tabbable" lazy="true" class="fb-dialog-form-settings-fields">
+                            <fr:tab
+                                id="fb-templates-tab"
+                                visible="$is-new-form and $show-templates"
+                                active="$is-new-form and $show-templates">
 
                                 <xh:div class="fb-template-toolbar">
                                     <xh:p class="fb-template-instruction">
@@ -1512,7 +1544,13 @@
 
                             </fr:tab>
 
-                            <fr:tab visible="($is-new-form and $show-general-settings) or $is-app-form or $is-form-settings">
+                            <fr:tab
+                                id="fb-general-settings-tab"
+                                visible="($is-new-form and $show-general-settings) or $is-app-form or $is-form-settings"
+                                active="
+                                    ($is-new-form and not($show-templates)) or
+                                    $is-app-form                            or
+                                    ($is-form-settings and not(empty($i/(app, form)[not(valid())]) and $i/initial-tab = 'summary'))">
 <!--                            <fr:tab visible="$is-app-form or $is-form-settings">-->
                                 <fr:label ref="$resources/general-settings[$is-form-settings]/label"/>
 
@@ -1794,12 +1832,25 @@
 
                             </fr:tab>
 
-                            <fr:tab class="fb-dialog-form-settings-control-options" visible="$is-form-settings">
+                            <fr:tab
+                                id="fb-control-settings-tab"
+                                class="fb-dialog-form-settings-control-options"
+                                visible="$is-form-settings">
                                 <fr:label value="$resources/dialog-form-settings/control-settings"/>
+
+                                <xf:group appearance="xxf:internal">
+                                    <xf:dispatch
+                                        event="xforms-enabled"
+                                        target="#observer"
+                                        if="empty(instance('dynamic')/*)"
+                                        name="fb-init-control-settings"
+                                        targetid="fb-dialog-form-settings"/>
+                                </xf:group>
 
                                 <fr:tabbable
                                     appearance="left"
                                     readonly="true"
+                                    lazy="true"
                                     id="fb-control-settings-tabbable"
                                     ref="instance('control-details-metadata')">
                                     <fr:tab ref="instance('control-details-metadata')/*:metadata">
@@ -2009,8 +2060,20 @@
                                 </fr:grid>
                             </fr:tab>
 
-                            <fr:tab class="fb-dialog-form-settings-pdf-options" visible="$is-form-settings">
+                            <fr:tab
+                                id="fb-pdf-options-tab"
+                                class="fb-dialog-form-settings-pdf-options"
+                                visible="$is-form-settings">
                                 <fr:label value="$resources/dialog-form-settings/pdf-options"/>
+
+                                <xf:group appearance="xxf:internal">
+                                    <xf:insert
+                                        event="xforms-enabled"
+                                        target="#observer"
+                                        if="empty(instance('controls-label-value-itemset')/*)"
+                                        context="instance('controls-label-value-itemset')"
+                                        origin="fbf:getControlsLabelValueItemset()"/>
+                                </xf:group>
 
                                 <fr:grid>
                                     <xh:tr>
@@ -2127,7 +2190,11 @@
                             </fr:tab>
 
                             <!-- Summary Page tab (#7553) -->
-                            <fr:tab id="fb-summary-tab" class="fb-dialog-form-settings-summary" visible="$is-form-settings" active="$is-form-settings and $i/initial-tab = 'summary'">
+                            <fr:tab
+                                id="fb-summary-tab"
+                                class="fb-dialog-form-settings-summary"
+                                visible="$is-form-settings"
+                                active="$is-form-settings and empty($i/(app, form)[not(valid())]) and $i/initial-tab = 'summary'">
                                 <fr:label value="$resources/dialog-form-settings/summary-tab/label"/>
 
                                 <xf:var name="smc"           value="$i/summary-metadata-columns"/>
@@ -2378,7 +2445,7 @@
                             </fr:tab>
 
                             <!-- About -->
-                            <fr:tab visible="$is-form-settings">
+                            <fr:tab id="fb-about-tab" visible="$is-form-settings">
                                 <fr:label value="$resources/dialog-form-settings/about"/>
 
                                 <xh:div class="fb-dialog-form-settings-info">
@@ -2472,7 +2539,7 @@
                                     as="xs:string"
                                     select="p:property(concat('oxf.xforms.xbl.mapping.', $prefix))"/>
 
-                                <fr:tab visible="not($is-new-form)">
+                                <fr:tab id="fb-custom-settings-tab" visible="not($is-new-form)">
                                     <fr:label ref="$resources/custom-settings"/>
                                     <xsl:element name="{$custom-form-settings}" namespace="{$namespace-uri}">
                                         <xsl:attribute name="id" select="'fb-custom-form-settings'"/>

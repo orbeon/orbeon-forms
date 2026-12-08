@@ -101,7 +101,6 @@
 
                 .xforms-deselected > label.radio:not(:has(> input:disabled)):hover,
                 .xforms-deselected > label.checkbox:not(:has(> input:disabled)):hover {
-                    border-color    : color-mix(in oklab, var(--orbeon-base-color) 35%, var(--orbeon-control-border-color));
                     background-color: var(--orbeon-pill-muted-background-color);
                 }
 
@@ -110,8 +109,6 @@
                 .xforms-selected > label.checkbox,
                 label.radio:has(> input:checked),
                 label.checkbox:has(> input:checked) {
-                    border-color    : color-mix(in oklab, var(--orbeon-base-color) 65%, var(--orbeon-control-border-color));
-                    box-shadow      : 0 1px 2px rgba(0, 0, 0, 0.08);
                     background-color: var(--orbeon-add-on-background-color);
 
                     @media (forced-colors: active) {
@@ -180,8 +177,6 @@
                     }
 
                     .xforms-selected {
-                        border-color    : color-mix(in oklab, var(--orbeon-base-color) 65%, var(--orbeon-control-border-color));
-                        box-shadow      : 0 1px 2px rgba(0, 0, 0, 0.08);
                         background-color: var(--orbeon-add-on-background-color);
 
                         @media (forced-colors: active) {
@@ -252,7 +247,6 @@
                 }
 
                 .xforms-selected {
-                    border-color              : var(--orbeon-base-color);
                     background-color          : var(--orbeon-base-strong-background-color);
                     -webkit-print-color-adjust: exact;
                     print-color-adjust        : exact;

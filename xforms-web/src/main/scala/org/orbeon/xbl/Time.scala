@@ -88,7 +88,7 @@ object Time {
           }
         )
 
-        EventSupport.addListener(visibleInputElem, DomEventNames.FocusOut,
+        EventSupport.addListeners(visibleInputElem, List(DomEventNames.Change, DomEventNames.FocusOut),
           (e: dom.Event) => {
             if (! isMarkedReadonly) {
               logger.debug(s"reacting to event ${e.`type`}")
@@ -175,6 +175,10 @@ object Time {
     override def setUserValue(newValue: String): UndefOr[Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]] =
       updateStateAndSendValueToServer(_ => newValue)
 
+    override def xformsCommitCurrentValue(): Unit =
+      if (! isMarkedReadonly)
+        updateStateAndSendValueToServer(readValue)
+
     private object Private {
 
       def updateReadonly(readonly: Boolean): Unit =
@@ -226,6 +230,13 @@ object Time {
               // we still set it to whatever string value we have if it's not an ISO date. Alternatively, we could set
               // it to a blank string directly.
               state.isoOrUnrecognizedValue.fold(_.toIsoString, identity)
+            } else if (! companion.isMarkedReadonly && (visibleInputElem eq dom.document.activeElement) && ! state.format.hasSeconds) {
+              state.isoOrUnrecognizedValue match {
+                case Left(t @ IsoTime(_, _, Some(s))) if s != 0 =>
+                  IsoTime.formatTime(t, state.format.copy(hasSeconds = true))
+                case _ =>
+                  state.stringValue
+              }
             } else
               state.stringValue
           )

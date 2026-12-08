@@ -322,6 +322,10 @@ object CodeMirror {
       }
     }
 
+    override def xformsCommitCurrentValue(): Unit =
+      if (! this.isReadOnlyState)
+        flushUserChangesIfNeeded()
+
     override def xformsGetValue(): String = this.editor.getValue()
   }
 }

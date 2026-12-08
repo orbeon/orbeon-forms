@@ -189,6 +189,10 @@ object Date {
     override def setUserValue(newValue: String): UndefOr[Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]] =
       updateStateAndSendValueToServer(_ => newValue)
 
+    override def xformsCommitCurrentValue(): Unit =
+      if (! isMarkedReadonly)
+        updateStateAndSendValueToServer(readValue)
+
     private object Private {
 
       def updateReadonly(readonly: Boolean): Unit =

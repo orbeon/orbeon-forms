@@ -39,13 +39,14 @@ object KeyboardShortcuts {
     element.asInstanceOf[js.Dynamic].isContentEditable.asInstanceOf[Boolean]
 
   // Handle shortcuts with modifiers inside form fields, except for native edit commands like cut/copy/paste/undo
-  Mousetrap.asInstanceOf[js.Dynamic].prototype.stopCallback =
-    (e: dom.KeyboardEvent, element: dom.Element, _: String) => {
-      val isModifierKey   = (e.altKey || e.ctrlKey || e.metaKey)
-      val isNativeEditKey = (e.ctrlKey || e.metaKey) &&
-                            Set("x", "c", "v", "z").contains(e.key.toLowerCase)
-      isFormField(element) && (!isModifierKey || isNativeEditKey)
-    }
+  if (js.typeOf(js.Dynamic.global.Mousetrap) != "undefined")
+    Mousetrap.asInstanceOf[js.Dynamic].prototype.stopCallback =
+      (e: dom.KeyboardEvent, element: dom.Element, _: String) => {
+        val isModifierKey   = (e.altKey || e.ctrlKey || e.metaKey)
+        val isNativeEditKey = (e.ctrlKey || e.metaKey) &&
+                              Set("x", "c", "v", "z").contains(e.key.toLowerCase)
+        isFormField(element) && (!isModifierKey || isNativeEditKey)
+      }
 
   // If a single shortcut is provided, use '⌘' on Apple OS and '⌃' on other OSes
   private lazy val convertIfNotApple: Char => Char = {
@@ -74,6 +75,19 @@ object KeyboardShortcuts {
   }
 
   private val ModifiersCharacters = ModifiersMap.keys.map(_.toString).toSet
+
+  def flushActiveElementAndClick(clickElem: html.Element): Unit =
+    dom.document.activeElementOpt match {
+      case Some(activeElem) if activeElem != clickElem =>
+        // We need to tell the server about any changes to the control that currently has focus before
+        // triggering the click. Otherwise we might lose that value change, for example if the click closes
+        // the dialog containing the control.
+        XFormsXbl.commitCurrentValueIfNeeded(activeElem)
+        dispatchChange(activeElem)
+        clickElem.click()
+      case _ =>
+        clickElem.click()
+    }
 
   // Syntax for the keyboard shortcut in the `data-orbeon-keyboard-shortcut` attribute:
   // - The shortcut is a string with one or two tokens separated by a space.
@@ -125,19 +139,7 @@ object KeyboardShortcuts {
         (e: dom.KeyboardEvent, _: String) => {
           if (condition.forall(_.apply())) {
             e.preventDefault()
-            dom.document.activeElementOpt.foreach { activeElem =>
-              if (activeElem == clickElem) {
-                clickElem.click()
-              } else {
-                // We need to tell the server about any changes to the control that currently has focus before
-                // triggering the click. Otherwise we might lose that value change, for example if the click closes
-                // the dialog containing the control.
-                activeElem.dispatchEvent(new dom.Event("change", new dom.EventInit {
-                  bubbles = true
-                }))
-                clickElem.click()
-              }
-            }
+            flushActiveElementAndClick(clickElem)
           }
         }
       )

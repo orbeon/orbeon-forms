@@ -53,6 +53,13 @@ object XFormsXbl {
   def findExistingInstanceForControl(elem: html.Element): Option[XBLCompanion] =
     elem.closestOpt(".xbl-component").flatMap(existingInstance)
 
+  def commitCurrentValueIfNeeded(elem: html.Element): Unit =
+    elem
+      .ancestorOrSelfElem(".xbl-component", includeSelf = true)
+      .flatMap(existingInstance)
+      .filter(isObjectWithMethod(_, "xformsCommitCurrentValue"))
+      .foreach(_.xformsCommitCurrentValue())
+
   private def existingInstance(xblControlElem: html.Element): Option[XBLCompanion] =
     getData(xblControlElem, XblObjectKeyName).map(_.asInstanceOf[XBLCompanion])
 

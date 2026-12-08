@@ -18,5 +18,6 @@ abstract class XblDateTimeCompanionSupport(containerElem: html.Element)
     input.value
 
   protected def writeValue(input: html.Input, value: String): Unit =
-    input.value = value
+    if (input.value != value)
+      input.value = value
 }

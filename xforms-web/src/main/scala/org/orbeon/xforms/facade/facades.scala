@@ -55,6 +55,9 @@ class XBLCompanion extends js.Object {
   // https://github.com/orbeon/orbeon-forms/issues/5383
   def setUserValue(newValue: String)          : js.UndefOr[js.Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]] = ()
 
+  // Commit any pending user edits to XForms without moving focus (e.g. before a keyboard shortcut activates a trigger)
+  def xformsCommitCurrentValue()              : Unit                                         = ()
+
   // Helpers
   private def containerElem: html.Element = this.asInstanceOf[js.Dynamic].container.asInstanceOf[html.Element]
   def isMarkedReadonly: Boolean = containerElem.hasClass("xforms-readonly")

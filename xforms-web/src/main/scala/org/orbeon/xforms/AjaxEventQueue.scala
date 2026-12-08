@@ -52,6 +52,11 @@ trait AjaxEventQueue[EventType] {
   def eventsReversed : List[EventType] = state.events
   def isEmpty        : Boolean         = state.events.isEmpty
 
+  def clear(): Unit = {
+    state.schedule.foreach(s => timers.clearTimeout(s.handle))
+    state = emptyState
+  }
+
   def addEventAndUpdateQueueSchedule(event: EventType, incremental: Boolean): Unit = {
     addEvent(event, incremental)
     updateQueueSchedule()

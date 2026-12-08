@@ -208,6 +208,13 @@ object FrOpenSelect {
             }
           })
 
+          EventSupport.addListener[dom.Event](inputElem, DomEventNames.Change, _ => {
+            if (isInteractive && ! XFormsUI.modalProgressPanelShown && editingPillIndex.isEmpty) {
+              selectedPillIndex = None
+              commitPendingInput(inputElem)
+            }
+          })
+
           EventSupport.addListener[dom.FocusEvent](inputElem, DomEventNames.FocusOut, _ => {
             if (isInteractive && ! XFormsUI.modalProgressPanelShown && editingPillIndex.isEmpty) {
               selectedPillIndex = None
@@ -292,6 +299,21 @@ object FrOpenSelect {
         isEditingCustom = true
         updateInteractiveState()
         tagsInputOpt.foreach(_.focus())
+      }
+
+    override def xformsCommitCurrentValue(): Unit =
+      if (isInteractive && ! XFormsUI.modalProgressPanelShown) {
+        editingPillIndex match {
+          case Some(idx) =>
+            pillsContainerOpt
+              .flatMap(_.queryNestedElems[html.Input]("input.fr-open-select-pill-edit-input").headOption)
+              .foreach(editInput => commitEditedPill(idx, editInput.value))
+          case None =>
+            tagsInputOpt.foreach { inputElem =>
+              selectedPillIndex = None
+              commitPendingInput(inputElem)
+            }
+        }
       }
 
     private def startEditingPill(idx: Int): Unit =
@@ -474,6 +496,10 @@ object FrOpenSelect {
                     cancelEditingPill()
                   }
                 }
+              })
+
+              editInput.addEventListener(DomEventNames.Change, (_: dom.Event) => {
+                commitEditedPill(idx, editInput.value)
               })
 
               editInput.addEventListener(DomEventNames.FocusOut, (_: dom.FocusEvent) => {

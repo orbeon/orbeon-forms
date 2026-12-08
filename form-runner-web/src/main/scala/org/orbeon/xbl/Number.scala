@@ -124,6 +124,16 @@ object Number {
         }
       })
 
+      EventSupport.addListener(visibleInputElem, DomEventNames.Change, (e: dom.Event) => {
+        if (! isMarkedReadonly) {
+          logger.debug(s"reacting to event ${e.`type`}")
+          updateStateAndSendValueToServer(readValue)
+          AjaxClient.allEventsProcessedF("number") foreach { _ =>
+            updateVisibleValue()
+          }
+        }
+      })
+
       // Restore input type, send the value to the server, and updates value after server response
       EventSupport.addListener(visibleInputElem, DomEventNames.FocusOut, (e: dom.Event) => {
         if (! isMarkedReadonly) {
@@ -207,6 +217,10 @@ object Number {
 
     override def setUserValue(newValue: String): UndefOr[Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]] =
       updateStateAndSendValueToServer((_, _) => newValue)
+
+    override def xformsCommitCurrentValue(): Unit =
+      if (! isMarkedReadonly)
+        updateStateAndSendValueToServer(readValue)
 
     private object Private {
 
@@ -362,7 +376,9 @@ object Number {
 
       def writeValue(input: html.Input, decimalSeparator: Char, value: String): Unit = {
         val convertForMobile = mobileConversionNeeded(input, decimalSeparator)
-        input.value = value.pipeIf(convertForMobile, _.replace(decimalSeparator, '.'))
+        val newInputValue    = value.pipeIf(convertForMobile, _.replace(decimalSeparator, '.'))
+        if (input.value != newInputValue)
+          input.value = newInputValue
       }
     }
   }

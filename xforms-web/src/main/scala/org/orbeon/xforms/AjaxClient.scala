@@ -281,6 +281,12 @@ object AjaxClient {
   def pause(): Unit         = EventQueue.pause()
   def unpause(): Unit       = EventQueue.unpause()
 
+  private[orbeon] def drainEventsForTest(): List[AjaxEvent] = {
+    val events = EventQueue.eventsReversed.reverse
+    EventQueue.clear()
+    events
+  }
+
   def newestEventTime: Long = EventQueue.newestEventTime
 
   // Sending a heartbeat event if no event has been sent to server in the last time interval

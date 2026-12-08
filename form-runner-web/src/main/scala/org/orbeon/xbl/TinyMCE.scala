@@ -253,6 +253,10 @@ object TinyMCE {
         tinyMceObject.focus()
       }
 
+    override def xformsCommitCurrentValue(): Unit =
+      if (tinyMceInitialized && ! isMarkedReadonly)
+        clientToServer(incremental = false)
+
     override def xformsUpdateReadonly(readonly: Boolean): Unit =
       withInitializedTinyMce { tinyMceObject =>
         tinyMceObject.getBody().contentEditable = (! readonly).toString

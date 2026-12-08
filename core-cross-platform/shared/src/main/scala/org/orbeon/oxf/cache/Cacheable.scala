@@ -99,15 +99,18 @@ object DomMemorySizeEstimator {
             case _ =>
               totalBytes += (if (elem.getData ne null) 136L else 88L)
 
-              val attIt = elem.attributeIterator
-              while (attIt.hasNext) {
-                val att = attIt.next()
+              val attCount = elem.attributeCount
+              var i        = 0
+              while (i < attCount) {
+                val att = elem.attribute(i)
                 totalBytes += 48L + estimateStringBytes(att.getValue)
+                i += 1
               }
 
-              val contentIt = elem.content.iterator
-              while (contentIt.hasNext) {
-                contentIt.next() match {
+              val contentCount = elem.nodeCount
+              var j            = 0
+              while (j < contentCount) {
+                elem.node(j) match {
                   case childElem: dom.Element =>
                     stack += childElem
                   case text: dom.Text =>
@@ -117,6 +120,7 @@ object DomMemorySizeEstimator {
                   case other: dom.Node =>
                     totalBytes += 40L + estimateStringBytes(other.getText)
                 }
+                j += 1
               }
           }
         }

@@ -43,6 +43,7 @@ class XFormsControls(val containingDocument: XFormsContainingDocument) {
 
   def markDirtySinceLastRequest(bindingsAffected: Boolean): Unit = {
     dirtySinceLastRequest = true
+    containingDocument.invalidateCachedInstancesBytes()
     if (bindingsAffected)
       currentControlTree.markBindingsDirty()
   }

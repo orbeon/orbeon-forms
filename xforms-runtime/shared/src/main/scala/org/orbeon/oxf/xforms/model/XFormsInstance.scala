@@ -18,6 +18,7 @@ import org.orbeon.datatypes.{BasicLocationData, LocationData}
 import org.orbeon.dom
 import org.orbeon.dom.*
 import org.orbeon.dom.saxon.DocumentWrapper
+import org.orbeon.oxf.cache.DomMemorySizeEstimator
 import org.orbeon.oxf.http.HttpMethod
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.util.CollectionUtils.*
@@ -146,10 +147,37 @@ class XFormsInstance(
   def readonly        = _readonly
   def modified        = _modified
 
+  private var _cachedEstimatedBytes: Long = -1L
+
   // Mark the instance as modified
   // This is used so we can optimize serialization: if an instance is inline and not modified, we don't need to
   // serialize its content
-  def markModified() = _modified = true
+  def markModified(): Unit = {
+    _modified = true
+    _cachedEstimatedBytes = -1L
+    containingDocument.invalidateCachedInstancesBytes()
+  }
+
+  def estimatedMemoryBytes: Long = {
+    val cached = _cachedEstimatedBytes
+    if (cached >= 0L) {
+      cached
+    } else {
+      val isShared = _instanceCaching.isDefined || (_readonly && instance.useInlineContent && ! _modified)
+      val payloadBytes =
+        if (isShared) {
+          0L
+        } else {
+          underlyingDocumentOpt match {
+            case Some(domDoc) => DomMemorySizeEstimator.estimateOrbeonDomDocument(domDoc, maxElements = 10000)
+            case None         => 2048L // Non-cached external readonly instance (TinyTree)
+          }
+        }
+      val total = 128L + payloadBytes
+      _cachedEstimatedBytes = total
+      total
+    }
+  }
 
   // Update the instance upon submission with instance replacement
   def update(instanceCaching: Option[InstanceCaching], documentInfo: DocumentNodeInfoType, readonly: Boolean): Unit = {

@@ -357,6 +357,7 @@ trait XFormsModelInstances {
     val instancePosition = _instanceIds.indexOf(instanceId)
     _instances(instancePosition) = instance
     _instancesMap.put(instanceId, instance)
+    containingDocument.invalidateCachedInstancesBytes()
   }
 
   // Restore all the instances serialized as children of the given container element.

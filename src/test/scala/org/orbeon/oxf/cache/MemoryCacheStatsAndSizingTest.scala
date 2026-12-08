@@ -314,5 +314,51 @@ class MemoryCacheStatsAndSizingTest extends AnyFunSpecLike {
       val domBytes = MemorySizeEstimator.estimateBytes(doc)
       assert(domBytes > 2000L)
     }
+
+    it("must accurately size attributes, userData, namespaces, comments, CompactElements, and maxElements sampling") {
+      val doc  = dom.Document()
+      val root = doc.addElement("root")
+      root.addNamespace("acme", "http://www.acme.com/ns")
+      root.add(dom.Comment("header comment"))
+
+      val plainChild = root.addElement("plain")
+      plainChild.addAttribute("a", "1")
+      plainChild.addAttribute("b", "2345")
+      plainChild.addText("hello")
+
+      val dataChild = root.addElement("with-data")
+      dataChild.setData(new AnyRef)
+      dataChild.addText("world")
+
+      val compactLeaf = new org.orbeon.dom.tree.CompactElement(
+        dom.QName("leaf"),
+        Array[AnyRef](dom.QName("id"), "shared-id", dom.QName("custom"), "custom-val"),
+        null
+      )
+
+      // Exact calculation check:
+      // doc: 64
+      // root (no data): 88 + namespace(32) + comment(40 + estimateStringBytes("header comment"))
+      // plainChild (no data): 88 + att a (48 + str("1")) + att b (48 + str("2345")) + text (32 + str("hello"))
+      // dataChild (with data): 136 + text (32 + str("world"))
+      val expectedRootBytes =
+        88L + 32L + (40L + DomMemorySizeEstimator.estimateStringBytes("header comment")) +
+        88L + (48L + DomMemorySizeEstimator.estimateStringBytes("1")) + (48L + DomMemorySizeEstimator.estimateStringBytes("2345")) +
+        (32L + DomMemorySizeEstimator.estimateStringBytes("hello")) +
+        136L + (32L + DomMemorySizeEstimator.estimateStringBytes("world"))
+
+      assert(DomMemorySizeEstimator.estimateOrbeonDomElement(root) == expectedRootBytes)
+      assert(DomMemorySizeEstimator.estimateOrbeonDomDocument(doc) == 64L + expectedRootBytes)
+      assert(DomMemorySizeEstimator.estimateOrbeonDomElement(compactLeaf) == DomMemorySizeEstimator.estimateCompactElement(compactLeaf))
+
+      // Verify `maxElements` bound extrapolates cleanly when stack remains non-empty
+      val largeDoc  = dom.Document()
+      val largeRoot = largeDoc.addElement("items")
+      for (i <- 1 to 50)
+        largeRoot.addElement("item").addAttribute("idx", i.toString).addText("payload")
+
+      val sampledBytes = DomMemorySizeEstimator.estimateOrbeonDomDocument(largeDoc, maxElements = 5)
+      assert(sampledBytes > 1000L)
+    }
   }
 }

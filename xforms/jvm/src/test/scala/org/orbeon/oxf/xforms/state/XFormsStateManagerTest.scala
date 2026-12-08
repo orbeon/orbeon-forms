@@ -23,6 +23,10 @@ import org.orbeon.oxf.xforms.event.{ClientEvents, XFormsEvent, XFormsEventTarget
 import org.orbeon.oxf.xforms.*
 import org.scalatest.funspec.AnyFunSpecLike
 
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.duration.*
+import scala.concurrent.{Await, Future}
+
 
 class XFormsStateManagerTest
   extends DocumentTestBase
@@ -193,6 +197,78 @@ class XFormsStateManagerTest
       assert(set.size == 3)
       assert(! set.contains("u2"))
       assert(set.contains("u1") && set.contains("u3") && set.contains("u4"))
+    }
+  }
+
+  describe("Lazy in-flight sizing and cached instance memory estimation") {
+
+    it("must skip eager DOM estimation in `beforeUpdate`, support concurrent lock-free snapshots, and invalidate cached size on mutation") {
+      withTestExternalContext { ec =>
+
+        ec.getSession(true)
+        implicit val indentedLogger: IndentedLogger = XFormsStateManager.newIndentedLogger
+
+        val staticState = XFormsStaticStateTest.getStaticState("oxf:/org/orbeon/oxf/xforms/state/server-cache.xhtml")
+        val doc         = XFormsContainingDocumentBuilder(staticState, None, None, mustInitialize = true)
+
+        assert(doc.cachedEstimatedMemoryBytesOpt.isEmpty)
+
+        doc.afterInitialResponse()
+        // `disableDocumentCache = true` stores in `XFormsStateStore` without calling `XFormsDocumentCache.put`
+        XFormsStateManager.afterInitialResponse(doc, disableDocumentCache = true)
+        assert(doc.cachedEstimatedMemoryBytesOpt.isEmpty)
+
+        val params = RequestParameters(doc.uuid, None, None, None, None)
+
+        XFormsStateManager.acquireDocumentLock(doc.uuid, 0L) match {
+          case LockResponse.Success(lock) =>
+            try {
+              val restoredDoc = XFormsStateManager.beforeUpdate(params, disableDocumentCache = true).get
+              try {
+                // `beforeUpdate` must NOT eagerly compute `estimatedMemoryBytes`
+                assert(restoredDoc.cachedEstimatedMemoryBytesOpt.isEmpty)
+
+                // A concurrent thread (e.g. `ConsoleMetricsHistory`) querying while `lock` is held by this thread
+                // must return a positive fallback estimate immediately without blocking or racing on DOM traversal
+                val concurrentSnap =
+                  Await.result(Future(XFormsStateManager.inFlightDocumentsSnapshot), 5.seconds)
+                    .find(_.uuid == restoredDoc.uuid)
+                assert(concurrentSnap.exists(_.estimatedBytes > 0L))
+                assert(restoredDoc.cachedEstimatedMemoryBytesOpt.isEmpty)
+
+                // Same-thread `inFlightDocumentsSnapshot` (reentrant `tryLock()`) computes and caches exact size
+                val ownerSnap =
+                  XFormsStateManager.inFlightDocumentsSnapshot
+                    .find(_.uuid == restoredDoc.uuid)
+                assert(ownerSnap.isDefined)
+                val initialBytes = ownerSnap.get.estimatedBytes
+                assert(initialBytes > 2048L)
+                assert(restoredDoc.cachedEstimatedMemoryBytesOpt.contains(initialBytes))
+
+                // Mutating an instance must invalidate cached instance bytes and reflect the larger payload
+                restoredDoc.withExternalEvents(null, submissionIdOpt = None) {
+                  ClientEvents.processEvent(
+                    restoredDoc,
+                    new XXFormsValueEvent(
+                      restoredDoc.getObjectByEffectiveId("my-input").asInstanceOf[XFormsEventTarget],
+                      "x" * 4096
+                    )
+                  )
+                }
+
+                val grownBytes = restoredDoc.estimatedMemoryBytes
+                assert(grownBytes >= initialBytes + 4000L)
+                assert(restoredDoc.cachedEstimatedMemoryBytesOpt.contains(grownBytes))
+              } finally {
+                XFormsStateManager.unregisterInFlightDocument(restoredDoc.uuid)
+              }
+            } finally {
+              XFormsStateManager.releaseDocumentLock(lock)
+            }
+          case other =>
+            fail(s"Unexpected lock response: $other")
+        }
+      }
     }
   }
 

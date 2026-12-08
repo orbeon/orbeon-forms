@@ -366,13 +366,12 @@ trait BindingLoader extends Logging {
     indentedLogger: IndentedLogger
   ): BindingIndex[IndexableBinding] = {
 
-    var currentIndex = index
+    var currentIndex   = index
+    val bindingsByPath = BindingIndex.distinctBindingsByPath(currentIndex, paths)
 
-    for {
-      path    <- paths
-      binding <- BindingIndex.distinctBindingsForPath(currentIndex, path)
-    } locally {
-      currentIndex = updateBindingIfOutOfDate(currentIndex, path, binding.lastModified)
+    for ((path, bindings) <- bindingsByPath) {
+      val minLastModified = bindings.iterator.map(_.lastModified).min
+      currentIndex = updateBindingIfOutOfDate(currentIndex, path, minLastModified)
     }
 
     currentIndex

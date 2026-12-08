@@ -32,9 +32,9 @@ class BindingIndexTest
 
   case class TestBinding(
     selectors        : List[Selector],
-    namespaceMapping : NamespaceMapping
+    namespaceMapping : NamespaceMapping,
+    override val path: Option[String] = None
   ) extends IndexableBinding {
-    val path         : Option[String] = None
     val lastModified : Long           = -1L
     val datatypeOpt  : Option[QName]  = None
     val constraintOpt: Option[String] = None
@@ -165,5 +165,45 @@ class BindingIndexTest
     assertElemMatched("""<foo:bar appearance="gagaba"/>""",         appearanceStartsWithGagaBinding.some)
     assertElemMatched("""<foo:bar appearance="bagaga"/>""",         appearanceEndsWithGagaBinding.some)
     assertElemMatched("""<foo:bar appearance="bagagada"/>""",       appearanceContainsGagaBinding.some)
+  }
+
+  describe("Distinct bindings and path lookups") {
+
+    it("must deduplicate multi-selector bindings by reference identity (`eq`) and group by path in a single pass") {
+      val multiSelectorsA = CSSSelectorParser.parseSelectors("foo|bar, foo|bar[appearance ~= baz], [appearance ~= baz]")
+      val multiSelectorsB = CSSSelectorParser.parseSelectors("foo|baz, fr|grid[bind]")
+
+      val bindingA1 = TestBinding(multiSelectorsA, Namespaces, path = Some("/xbl/foo/a.xbl"))
+      // Distinct object reference with identical case-class fields: `distinctBindings` must keep both (`eq` semantics)
+      val bindingA1Clone = TestBinding(multiSelectorsA, Namespaces, path = Some("/xbl/foo/a.xbl"))
+      val bindingB1 = TestBinding(multiSelectorsB, Namespaces, path = Some("/xbl/foo/b.xbl"))
+      val bindingNoPath = TestBinding(CSSSelectorParser.parseSelectors("foo|bar[repeat]"), Namespaces, path = None)
+
+      var idx: BindingIndex[IndexableBinding] = GlobalBindingIndex.Empty
+      for (b <- List(bindingA1, bindingA1Clone, bindingB1, bindingNoPath))
+        idx = BindingIndex.indexBinding(idx, b)
+
+      val allDistinct = BindingIndex.distinctBindings(idx)
+      assert(allDistinct.size == 4)
+      assert(allDistinct.exists(_ eq bindingA1))
+      assert(allDistinct.exists(_ eq bindingA1Clone))
+      assert(allDistinct.exists(_ eq bindingB1))
+      assert(allDistinct.exists(_ eq bindingNoPath))
+
+      // `distinctBindingsBy` deduplicates using `==` on the projected key
+      val distinctByPathOpt = BindingIndex.distinctBindingsBy[IndexableBinding, Option[String]](idx, _.path)
+      assert(distinctByPathOpt.size == 3)
+
+      val forPathA = BindingIndex.distinctBindingsForPath(idx, "/xbl/foo/a.xbl")
+      assert(forPathA.size == 2)
+      assert(forPathA.exists(_ eq bindingA1) && forPathA.exists(_ eq bindingA1Clone))
+      assert(BindingIndex.distinctBindingsForPath(idx, "/xbl/foo/missing.xbl").isEmpty)
+
+      val byPaths = BindingIndex.distinctBindingsByPath(idx, Set("/xbl/foo/a.xbl", "/xbl/foo/b.xbl", "/xbl/foo/missing.xbl"))
+      assert(byPaths.keySet == Set("/xbl/foo/a.xbl", "/xbl/foo/b.xbl"))
+      assert(byPaths("/xbl/foo/a.xbl").size == 2)
+      assert(byPaths("/xbl/foo/b.xbl") == List(bindingB1))
+      assert(BindingIndex.distinctBindingsByPath(idx, Set.empty).isEmpty)
+    }
   }
 }

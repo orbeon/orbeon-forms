@@ -428,4 +428,73 @@ class BindingLoaderTest
       assert(startsWithCalls == 2)
     }
   }
+
+  describe("Multi-binding XBL up-to-date checks") {
+
+    implicit val indentedLogger: IndentedLogger = XFormsStateManager.newIndentedLogger
+
+    it("must check `lastModifiedByPath` and reload at most once per path when an XBL file defines multiple bindings") {
+      val lastModifiedChecks = mutable.ListBuffer.empty[String]
+      val contentReads       = mutable.ListBuffer.empty[String]
+
+      val MultiFooXBL: Document =
+        <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xbl:binding id="fr-foo-1" element="fr|foo">
+            <xbl:template/>
+          </xbl:binding>
+          <xbl:binding id="fr-foo-2" element="fr|foo[appearance ~= special]">
+            <xbl:template/>
+          </xbl:binding>
+          <xbl:binding id="fr-foo-3" element="[appearance ~= foo-global]">
+            <xbl:template/>
+          </xbl:binding>
+        </xbl:xbl>.toDocument
+
+      val loader = new TestBindingLoader {
+        override val Docs: Map[String, Document] =
+          Map(
+            "/xbl/orbeon/foo/foo.xbl"   -> MultiFooXBL,
+            "/xbl/orbeon/bar/bar.xbl"   -> BarXBL,
+            "/xbl/orbeon/baz/baz.xbl"   -> BazXBL,
+            "/xbl/orbeon/gaga/gaga.xbl" -> GagaXBL
+          )
+
+        override def lastModifiedByPath(path: String)(implicit indentedLogger: IndentedLogger): Long = {
+          lastModifiedChecks += path
+          super.lastModifiedByPath(path)
+        }
+
+        override def contentAsOrbeonDom(path: String)(implicit indentedLogger: IndentedLogger): Document = {
+          contentReads += path
+          super.contentAsOrbeonDom(path)
+        }
+      }
+
+      val (initialIndex, _, _) =
+        loader.getUpToDateLibraryAndBaseline(None, checkUpToDate = true)
+
+      assert(BindingIndex.distinctBindingsForPath(initialIndex, "/xbl/orbeon/foo/foo.xbl").size == 3)
+
+      // 1. Up-to-date check: `foo.xbl` has 3 distinct bindings, yet `lastModifiedByPath` must be queried once for `foo.xbl`
+      lastModifiedChecks.clear()
+      contentReads.clear()
+      val (sameIndex, _, _) =
+        loader.getUpToDateLibraryAndBaseline(Some(initialIndex), checkUpToDate = true)
+
+      assert(sameIndex eq initialIndex)
+      assert(lastModifiedChecks.count(_ == "/xbl/orbeon/foo/foo.xbl") == 1)
+      assert(contentReads.isEmpty)
+
+      // 2. Out-of-date reload: advancing `lastModified` must reload `foo.xbl` once (not 3 times)
+      loader.lastModified += 10L
+      lastModifiedChecks.clear()
+      contentReads.clear()
+      val (reloadedIndex, _, _) =
+        loader.getUpToDateLibraryAndBaseline(Some(initialIndex), checkUpToDate = true)
+
+      assert(reloadedIndex ne initialIndex)
+      assert(contentReads.count(_ == "/xbl/orbeon/foo/foo.xbl") == 1)
+      assert(BindingIndex.distinctBindingsForPath(reloadedIndex, "/xbl/orbeon/foo/foo.xbl").size == 3)
+    }
+  }
 }

@@ -22,8 +22,44 @@ final case class InFlightDocumentInfo(
 
 trait XFormsStateManagerTrait extends XFormsStateLifecycle {
 
+  private final class InFlightEntry(
+    val doc                  : XFormsContainingDocument,
+    val initialRequestPath   : String,
+    val initialSequence      : Long,
+    val initialControlCount  : Int,
+    val initialCachedBytesOpt: Option[Long],
+    val lockOpt              : Option[ReentrantLock]
+  ) {
+    def toInfo: InFlightDocumentInfo =
+      lockOpt match {
+        case Some(lock) if lock.tryLock() =>
+          try {
+            InFlightDocumentInfo(
+              uuid           = doc.uuid,
+              requestPath    = Option(doc.getRequestPath).getOrElse(initialRequestPath),
+              sequence       = doc.sequence,
+              controlCount   = doc.liveControlCount,
+              estimatedBytes = doc.estimatedMemoryBytes
+            )
+          } finally {
+            lock.unlock()
+          }
+        case _ =>
+          InFlightDocumentInfo(
+            uuid           = doc.uuid,
+            requestPath    = initialRequestPath,
+            sequence       = initialSequence,
+            controlCount   = initialControlCount,
+            estimatedBytes =
+              doc.cachedEstimatedMemoryBytesOpt
+                .orElse(initialCachedBytesOpt)
+                .getOrElse(2048L + initialControlCount.toLong * 516L)
+          )
+      }
+  }
+
   private val activeLocksCounter = new AtomicInteger(0)
-  private val inFlightDocuments  = new ConcurrentHashMap[String, InFlightDocumentInfo]()
+  private val inFlightDocuments  = new ConcurrentHashMap[String, InFlightEntry]()
 
   def activeDocumentLocksCount: Int = math.max(0, activeLocksCounter.get())
 
@@ -32,12 +68,13 @@ trait XFormsStateManagerTrait extends XFormsStateLifecycle {
         containingDocument.staticState.propertyMaybeAsExpression(XFormsProperties.NoUpdates).fold(_.toString != "true", _ => true)) {
       inFlightDocuments.put(
         containingDocument.uuid,
-        InFlightDocumentInfo(
-          uuid           = containingDocument.uuid,
-          requestPath    = Option(containingDocument.getRequestPath).getOrElse(""),
-          sequence       = containingDocument.sequence,
-          controlCount   = containingDocument.liveControlCount,
-          estimatedBytes = containingDocument.estimatedMemoryBytes
+        new InFlightEntry(
+          doc                   = containingDocument,
+          initialRequestPath    = Option(containingDocument.getRequestPath).getOrElse(""),
+          initialSequence       = containingDocument.sequence,
+          initialControlCount   = containingDocument.liveControlCount,
+          initialCachedBytesOpt = containingDocument.cachedEstimatedMemoryBytesOpt,
+          lockOpt               = scala.util.Try(getDocumentLock(containingDocument.uuid)).toOption.flatten
         )
       )
     }
@@ -46,7 +83,7 @@ trait XFormsStateManagerTrait extends XFormsStateLifecycle {
     inFlightDocuments.remove(uuid)
 
   def inFlightDocumentsSnapshot: List[InFlightDocumentInfo] =
-    inFlightDocuments.values().asScala.toList
+    inFlightDocuments.values().iterator().asScala.map(_.toInfo).toList
 
   // Require implementation
   def getDocumentLock(uuid: String): Option[ReentrantLock]

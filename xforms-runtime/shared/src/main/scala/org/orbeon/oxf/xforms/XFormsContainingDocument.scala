@@ -14,7 +14,7 @@
 package org.orbeon.oxf.xforms
 
 import cats.syntax.option.*
-import org.orbeon.oxf.cache.{DomMemorySizeEstimator, SizedCacheable}
+import org.orbeon.oxf.cache.SizedCacheable
 import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.http.HttpMethod
 import org.orbeon.oxf.util.CoreUtils.*
@@ -144,30 +144,40 @@ class XFormsContainingDocument(
   def liveControlCount: Int =
     Option(controls.getCurrentControlTree).map(_.effectiveIdsToControls.size).getOrElse(0)
 
+  private var _cachedInstancesBytes: Long = -1L
+  @volatile private var _lastEstimatedMemoryBytes: Long = -1L
+
+  def invalidateCachedInstancesBytes(): Unit =
+    _cachedInstancesBytes = -1L
+
+  def cachedEstimatedMemoryBytesOpt: Option[Long] = {
+    val last = _lastEstimatedMemoryBytes
+    if (last >= 0L) Some(last) else None
+  }
+
   // Estimate exclusive heap memory retained by this live document (excluding shared staticState and cached shared instances)
   def estimatedMemoryBytes: Long = {
     val controlTreeBytes = liveControlCount.toLong * 420L
     val ajaxBytes        = lastAjaxResponse.map(_.approximateSizeBytes).getOrElse(0L)
     val depsBytes        = if (staticState.isXPathAnalysis) liveControlCount.toLong * 96L else 128L
 
-    var instancesBytes = 0L
-    val instIt         = allModels.flatMap(_.instancesIterator)
-    while (instIt.hasNext) {
-      val inst     = instIt.next()
-      val isShared = inst.instanceCaching.isDefined || (inst.readonly && inst.instance.useInlineContent && ! inst.modified)
-      instancesBytes += 128L
-      if (! isShared) {
-        inst.underlyingDocumentOpt match {
-          case Some(domDoc) =>
-            instancesBytes += DomMemorySizeEstimator.estimateOrbeonDomDocument(domDoc, maxElements = 10000)
-          case None =>
-            // Non-cached external readonly instance (TinyTree)
-            instancesBytes += 2048L
-        }
+    val instancesBytes = {
+      val cached = _cachedInstancesBytes
+      if (cached >= 0L) {
+        cached
+      } else {
+        var sum    = 0L
+        val instIt = allModels.flatMap(_.instancesIterator)
+        while (instIt.hasNext)
+          sum += instIt.next().estimatedMemoryBytes
+        _cachedInstancesBytes = sum
+        sum
       }
     }
 
-    2048L + controlTreeBytes + ajaxBytes + depsBytes + instancesBytes
+    val total = 2048L + controlTreeBytes + ajaxBytes + depsBytes + instancesBytes
+    _lastEstimatedMemoryBytes = total
+    total
   }
 
   def initialize(

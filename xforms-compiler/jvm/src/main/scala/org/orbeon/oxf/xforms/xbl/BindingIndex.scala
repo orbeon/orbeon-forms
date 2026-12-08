@@ -17,6 +17,7 @@ import org.orbeon.dom.QName
 import org.orbeon.oxf.xforms.analysis.model.Types.StringQNames
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor.EmptySet
 
+import java.util as ju
 import scala.collection.mutable
 
 
@@ -62,34 +63,65 @@ object BindingIndex {
 
   def distinctBindingsForPath(index: BindingIndex[IndexableBinding], path: String): List[IndexableBinding] = {
     val somePath = Some(path)
-    distinctBindings(index) collect { case binding if binding.path == somePath => binding }
+    val seen     = ju.Collections.newSetFromMap(new ju.IdentityHashMap[IndexableBinding, java.lang.Boolean]())
+    val builder  = List.newBuilder[IndexableBinding]
+    val it       = index.iterateDescriptors2
+
+    while (it.hasNext) {
+      val binding = it.next()._2
+      if (binding.path == somePath && seen.add(binding))
+        builder += binding
+    }
+
+    builder.result()
   }
 
+  def distinctBindingsByPath(
+    index: BindingIndex[IndexableBinding],
+    paths: Set[String]
+  ): Map[String, List[IndexableBinding]] =
+    if (paths.isEmpty) {
+      Map.empty
+    } else {
+      val seen      = ju.Collections.newSetFromMap(new ju.IdentityHashMap[IndexableBinding, java.lang.Boolean]())
+      val byPathMap = mutable.LinkedHashMap.empty[String, mutable.ListBuffer[IndexableBinding]]
+      val it        = index.iterateDescriptors2
+
+      while (it.hasNext) {
+        val binding = it.next()._2
+        binding.path match {
+          case Some(p) if paths.contains(p) && seen.add(binding) =>
+            byPathMap.getOrElseUpdate(p, mutable.ListBuffer.empty) += binding
+          case _ =>
+        }
+      }
+
+      byPathMap.iterator.map { case (p, buf) => p -> buf.result() }.toMap
+    }
+
   def distinctBindings[T <: AnyRef](index: BindingIndex[T]): List[T] = {
+    val seen    = ju.Collections.newSetFromMap(new ju.IdentityHashMap[T, java.lang.Boolean]())
+    val builder = List.newBuilder[T]
+    val it      = index.iterateDescriptors2
 
-    val builder = mutable.ListBuffer[T]()
-
-    val allIterator = index.iterateDescriptors2
-
-    allIterator foreach {
-      case (_, binding) =>
-        if (! (builder exists (_ eq binding)))
-          builder += binding
+    while (it.hasNext) {
+      val binding = it.next()._2
+      if (seen.add(binding))
+        builder += binding
     }
 
     builder.result()
   }
 
   def distinctBindingsBy[T <: AnyRef, U <: AnyRef](index: BindingIndex[T], fn: T => U): List[T] = {
+    val seen    = mutable.HashSet.empty[U]
+    val builder = List.newBuilder[T]
+    val it      = index.iterateDescriptors2
 
-    val builder = mutable.ListBuffer[T]()
-
-    val allIterator = index.iterateDescriptors2
-
-    allIterator foreach {
-      case (_, binding) =>
-        if (! builder.exists(v => fn(v) == fn(binding)))
-          builder += binding
+    while (it.hasNext) {
+      val binding = it.next()._2
+      if (seen.add(fn(binding)))
+        builder += binding
     }
 
     builder.result()

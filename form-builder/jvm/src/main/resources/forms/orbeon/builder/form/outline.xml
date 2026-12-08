@@ -78,19 +78,6 @@
                 <xf:dispatch name="fb-update-toolbar-preferences" targetid="fr-form-model"/>
             </xf:action>
         </xf:trigger>
-
-        <xh:div class="fb-tool-window-bar-divider" aria-hidden="true"/>
-
-        <xf:trigger
-            id="rail-keyboard-shortcuts-trigger"
-            appearance="minimal"
-            class="fb-rail-keyboard-shortcuts-button">
-            <xf:label><xh:i class="fa fa-keyboard-o fa-fw"/></xf:label>
-            <xf:hint ref="$form-resources/dialog-keyboard-shortcuts/dialog-title"/>
-            <xf:action event="DOMActivate">
-                <xf:dispatch name="fb-show-dialog" targetid="dialog-keyboard-shortcuts"/>
-            </xf:action>
-        </xf:trigger>
     </xh:div>
 
     <!-- Outline tool window panel (#7857) -->

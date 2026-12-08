@@ -70,8 +70,11 @@ class XFormsLHHAHandler(
     implicit val xmlReceiver: XMLReceiver = handlerContext.controller.output
 
     // For https://github.com/orbeon/orbeon-forms/issues/3989
-    def mustOmitStaticReadonlyHint(currentControl: XFormsControl): Boolean =
-      elementAnalysis.lhhaType == LHHA.Hint && ! containingDocument.staticReadonlyHint && XFormsBaseHandler.isStaticReadonly(currentControl)
+    def mustOmitForStaticReadonly(currentControl: XFormsControl): Boolean =
+      XFormsBaseHandler.isStaticReadonly(currentControl) && (
+        elementAnalysis.lhhaType == LHHA.Help ||
+        (elementAnalysis.lhhaType == LHHA.Hint && ! containingDocument.staticReadonlyHint)
+      )
 
     lazy val currentLHHAControl =
       findControl.getOrElse(throw new IllegalStateException(s"control not found for effective id: `$lhhaEffectiveId`"))
@@ -91,7 +94,7 @@ class XFormsLHHAHandler(
         // NOTE: In this case, we don't output a `for` attribute. Instead, the repeated control will use
         // `aria-*` attributes to point to this element.
 
-        if (! mustOmitStaticReadonlyHint(currentLHHAControl)) {
+        if (! mustOmitForStaticReadonly(currentLHHAControl)) {
 
           val containerAtts =
             getContainerAttributes(uri, localname, attributes, lhhaEffectiveId, elementAnalysis, currentLHHAControl, None)
@@ -145,7 +148,7 @@ class XFormsLHHAHandler(
 
         val effectiveTargetControl = effectiveTargetControlOpt.getOrElse(throw new IllegalStateException)
 
-        if (! mustOmitStaticReadonlyHint(effectiveTargetControl)) {
+        if (! mustOmitForStaticReadonly(effectiveTargetControl)) {
 
           val staticReadonly = XFormsBaseHandler.isStaticReadonly(effectiveTargetControl)
 

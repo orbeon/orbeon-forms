@@ -152,7 +152,7 @@
                                                  <xsl:when test="$collapsible">
                                                      <xf:trigger appearance="minimal" class="fr-section-label fr-section-{{if ($open) then 'open' else 'closed'}}" id="title">
                                                          <xf:label value="xxf:label('fr-section')"><xsl:copy-of select="$root/xf:label/@mediatype"/></xf:label>
-                                                         <xf:help  value="xxf:help ('fr-section')"><xsl:copy-of select="$root/xf:help /@mediatype"/></xf:help>
+                                                         <xf:help  value="xxf:help ('fr-section')[not(xxf:is-control-static-readonly('fr-section') or fr:is-readonly-mode())]"><xsl:copy-of select="$root/xf:help /@mediatype"/></xf:help>
                                                          <xf:hint  value="xxf:hint ('fr-section')"><xsl:copy-of select="$root/xf:hint /@mediatype"/></xf:hint>
                                                      </xf:trigger>
                                                  </xsl:when>
@@ -162,7 +162,7 @@
                                                           on the review page if the section isn't collapsible) -->
                                                      <xf:output appearance="minimal" class="fr-section-label" value="xxf:label('fr-section')" id="title">
                                                          <xsl:copy-of select="$root/xf:label/@mediatype"/>
-                                                         <xf:help  value="xxf:help ('fr-section')"><xsl:copy-of select="$root/xf:help /@mediatype"/></xf:help>
+                                                         <xf:help  value="xxf:help ('fr-section')[not(xxf:is-control-static-readonly('fr-section') or fr:is-readonly-mode())]"><xsl:copy-of select="$root/xf:help /@mediatype"/></xf:help>
                                                          <xf:hint  value="xxf:hint ('fr-section')"><xsl:copy-of select="$root/xf:hint /@mediatype"/></xf:hint>
                                                      </xf:output>
                                                  </xsl:otherwise>

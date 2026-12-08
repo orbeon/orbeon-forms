@@ -580,7 +580,7 @@ body.orbeon {
     .fb-grid-move-handle,
     .fb-control-editor-left,
     .fb-control-editor-right {
-        z-index: 2;
+        z-index: 5; // Above grid wall handles (2/3) and empty-cell quick-insert button (4) when overflowing a cell
 
         &> div {
             display: flex;
@@ -653,6 +653,14 @@ body.orbeon {
     .fb-grid-move-handle {
         padding-left: 6px;  // Space between grid and move handle
     }
+    .fb-control-editor-left,
+    .fb-control-editor-right {
+        pointer-events: none; // Don't let outer spacing cover adjacent vertical grid wall handles
+
+        &> div {
+            pointer-events: auto;
+        }
+    }
     .fb-control-editor-left {
         padding-left:  3px;
         padding-top: 0;
@@ -664,7 +672,7 @@ body.orbeon {
 
     .fb-control-editor-top {
         box-sizing: border-box;
-        z-index: 1;
+        z-index: 2;
         //transform: rotate(-3deg); // experiment to visually clarify that this is overlay information
         div {
             display: block;
@@ -6020,12 +6028,23 @@ body.orbeon {
             .xbl-fr-grid .fr-grid.fr-editable {
                 .fr-grid-td {
                     &.fb-selected {
-                        box-shadow: var(--orbeon-fb-selected-box-shadow) !important;
+                        box-shadow: none !important;
                         background-color: var(--orbeon-fb-selected-background-color);
                         outline: 0;
-                        transition: box-shadow .15s ease-in-out, background-color .15s ease-in-out;
+                        transition: background-color .15s ease-in-out;
                         border-radius: var(--orbeon-fb-selected-border-radius);
-                        z-index: 1; // Highlight to show over grey background for hover cell
+
+                        // Render the highlight ring on a pseudo-element so `.fr-grid-td.fb-selected` doesn't create a
+                        // `z-index: 1` stacking context that would trap overflowing cell icon bars underneath siblings
+                        &::after {
+                            content: "";
+                            position: absolute;
+                            inset: 0;
+                            pointer-events: none;
+                            border-radius: inherit;
+                            box-shadow: var(--orbeon-fb-selected-box-shadow);
+                            z-index: 1; // Highlight to show over grey background for hover cell
+                        }
                     }
 
                     &:hover:not(.fb-selected) { // Grey background on hover on non-selected cell, to indicate it can be selected

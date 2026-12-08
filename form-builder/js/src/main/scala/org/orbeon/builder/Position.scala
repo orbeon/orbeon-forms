@@ -21,6 +21,8 @@ import org.orbeon.xforms.{AjaxClient, XFormsUI, XFormsUiEvents}
 import org.scalajs.dom
 import org.scalajs.dom.{ResizeObserver, html}
 
+import scala.scalajs.js
+
 
 object Position {
 
@@ -75,35 +77,78 @@ object Position {
       AjaxClient.ajaxResponseProcessed.add(_ => notifyOffsetMayHaveChanged())
       XFormsUiEvents.componentChangedLayoutCB.add(_ => notifyOffsetMayHaveChanged())
 
-      val ElementWhichChangeDynamically = List(
-        ".fb > *",                         // The `<xxf:dynamic id="fb">` content changes during full updates
-        "img", "video", "audio", "canvas", // Changes when the media is loaded
-        ".fb-main",               // Especially with embedding, when Form Builder is moved or resized
-        ".xbl-fr-tinymce"         // TinyMCE is rendered asynchronously
-      )
-      val resizeObserver = new ResizeObserver((_, _) => notifyOffsetMayHaveChanged())
-      DomSupport.onElementFoundOrAdded(
-        container = dom.document.body,
-        selector  = ElementWhichChangeDynamically.mkString(", "),
-        listener  = (elem: html.Element) => resizeObserver.observe(elem)
-      )
+      if (! js.isUndefined(dom.window.asInstanceOf[js.Dynamic].ResizeObserver)) {
+        val ElementWhichChangeDynamically = List(
+          ".fb > *",                         // The `<xxf:dynamic id="fb">` content changes during full updates
+          "img", "video", "audio", "canvas", // Changes when the media is loaded
+          ".fb-main",               // Especially with embedding, when Form Builder is moved or resized
+          ".xbl-fr-tinymce"         // TinyMCE is rendered asynchronously
+        )
+        val resizeObserver = new ResizeObserver((_, _) => notifyOffsetMayHaveChanged())
+        DomSupport.onElementFoundOrAdded(
+          container = dom.document.body,
+          selector  = ElementWhichChangeDynamically.mkString(", "),
+          listener  = (elem: html.Element) => resizeObserver.observe(elem)
+        )
+      }
     }
   }
 
-  // Finds the container, if any, based on a vertical position
+  private val ActiveCellEditorSelectors = List(".fb-control-editor-left", ".fb-control-editor-right")
+
+  def isPosInsideBlock(block: Block, top: Double, left: Double): Boolean = {
+    // Rounding when comparing as the offset of an element isn't always exactly the same as the offset it was set to
+    val horizontalPosInside =
+      Math.round(block.left) <= Math.round(left) &&
+      Math.round(left)       <= Math.round(block.left + block.width)
+    val verticalPosInside =
+      Math.round(block.top)  <= Math.round(top)  &&
+      Math.round(top)        <= Math.round(block.top  + block.height)
+    horizontalPosInside && verticalPosInside
+  }
+
+  // Finds the container, if any, based on a vertical and horizontal position
   def findInCache(
     containerCache : BlockCache,
     top            : Double,
     left           : Double
   ): Option[Block] =
-    containerCache.elems find { container =>
-      // Rounding when comparing as the offset of an element isn't always exactly the same as the offset it was set to
-      val horizontalPosInside = Math.round(container.left) <= Math.round(left) &&
-                                Math.round(left)           <= Math.round(container.left + container.width)
-      val verticalPosInside   = Math.round(container.top ) <= Math.round(top)  &&
-                                Math.round(top)            <= Math.round(container.top  + container.height)
-      horizontalPosInside && verticalPosInside
-    }
+    containerCache.elems.find(isPosInsideBlock(_, top, left))
+
+  private def activeCellEditorUnderPointerOpt(top: Double, left: Double): Option[html.Element] =
+    if ((dom.document.body ne null) && dom.document.body.hasClass("gu-unselectable"))
+      None
+    else
+      ActiveCellEditorSelectors.iterator
+        .flatMap(dom.document.querySelectorOpt)
+        .find { editor =>
+          editor.isConnected &&
+          editor.isVisible   &&
+          editor.childrenT.headOption.exists { pill =>
+            pill.isVisible && isPosInsideBlock(Block(pill), top, left)
+          }
+        }
+
+  private[builder] def activeCellEditorCellBlockOpt(top: Double, left: Double): Option[Block] =
+    activeCellEditorUnderPointerOpt(top, left)
+      .flatMap(_.closestOpt(".fr-grid.fr-editable .fr-grid-td"))
+      .flatMap(cellEl => BlockCache.cellCache.elems.find(_.el eq cellEl))
+
+  private[builder] def findUnderPointer(
+    containerCache : BlockCache,
+    top            : Double,
+    left           : Double
+  ): Option[Block] =
+    activeCellEditorUnderPointerOpt(top, left)
+      .flatMap { editor =>
+        if (containerCache eq BlockCache.cellCache)
+          editor
+            .closestOpt(".fr-grid.fr-editable .fr-grid-td")
+            .flatMap(cellEl => containerCache.elems.find(_.el eq cellEl))
+        else
+          containerCache.elems.find(_.el.contains(editor))
+      }
+      .orElse(findInCache(containerCache, top, left))
 
   // Container is either a section or grid; calls listeners passing old/new container
   def currentContainerChanged(
@@ -122,7 +167,7 @@ object Position {
           // Ignore container under the pointer if a dialog is visible or a container is being dragged
           None
         else
-          findInCache(containerCache, top, left)
+          findUnderPointer(containerCache, top, left)
       notifyChange(newContainer)
     })
   }

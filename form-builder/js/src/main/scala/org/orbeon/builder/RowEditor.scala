@@ -82,7 +82,16 @@ object RowEditor {
 
         // Find top/bottom of the row track the pointer is on
         val pointerRowTopBottomIndexOpt = {
-          val pointerTop = Position.pointerPos.top + Position.scrollTop
+          val rawPointerTop = Position.pointerPos.top  + Position.scrollTop
+          val pointerLeft   = Position.pointerPos.left + Position.scrollLeft
+          val pointerTop    =
+            Position.activeCellEditorCellBlockOpt(rawPointerTop, pointerLeft)
+              .filter(cellBlock => currentGridBody.el.contains(cellBlock.el))
+              .map { cellBlock =>
+                val maxTop = Math.max(cellBlock.top, cellBlock.top + cellBlock.height - 1)
+                Math.min(Math.max(rawPointerTop, cellBlock.top), maxTop)
+              }
+              .getOrElse(rawPointerTop)
           rowsTopBottom.zipWithIndex.find { case (topBottom, _) =>
             topBottom.top <= pointerTop && pointerTop <= topBottom.bottom
           }

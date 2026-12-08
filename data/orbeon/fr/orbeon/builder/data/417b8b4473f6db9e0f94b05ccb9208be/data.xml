@@ -44,7 +44,9 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             <currency>10.99</currency>
                             <currency-right>10.99</currency-right>
                             <percentage></percentage>
-                            <slider></slider><quantity-weight unit=""></quantity-weight><quantity-temperature unit=""></quantity-temperature>
+                            <slider></slider>
+                            <quantity-weight unit="lb">12.5</quantity-weight>
+                            <quantity-temperature unit="C">20</quantity-temperature>
                         </grid-11>
                     </number-controls>
                     <date-time-controls>

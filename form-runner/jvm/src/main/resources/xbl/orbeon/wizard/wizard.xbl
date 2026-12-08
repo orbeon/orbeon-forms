@@ -1102,8 +1102,15 @@
                                                     '-case'
                                                 )"/>
 
-                                        <!-- See https://github.com/orbeon/orbeon-forms/issues/3433 -->
+                                        <!--
+                                            See https://github.com/orbeon/orbeon-forms/issues/3433
+                                            Use `xxf:deferred-updates="false"` to avoid a redundant full-document refresh
+                                            triggered solely by the `$fr-wizard-local` updates right above (`<xf:toggle>`
+                                            already performs a partial refresh on the newly selected case, and the outer
+                                            action handler refreshes `$fr-wizard-local` bindings at the end).
+                                        -->
                                         <xf:toggle
+                                            xxf:deferred-updates="false"
                                             case="{{$fr-wizard-new-case-id}}"/>
 
                                         <!-- Set initial index if present -->
@@ -1113,6 +1120,7 @@
                                                 ref="$fr-wizard-local/current-index"
                                                 value="$fr-wizard-new-index"/>
                                             <xf:setindex
+                                                xxf:deferred-updates="false"
                                                 repeat="{{concat($fr-wizard-new-section-id, '-repeater-repeat')}}"
                                                 index="$fr-wizard-new-index"/>
                                         </xf:action>

@@ -737,11 +737,11 @@
 
                             <!-- B. HTTP Service Settings -->
                             <xf:group xxf:element="div" ref="$s[$is-rationalized and choices-source = 'service']" class="fb-itemset-source-panel">
-                                <xf:group xxf:element="div" ref=".[appearance != 'dropdown']" class="alert alert-info fb-itemset-notice">
-                                    <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
-                                    <xh:span>
+                                <xf:group xxf:element="div" ref=".[appearance != 'dropdown']" class="fb-validation-callout fb-validation-info fb-itemset-notice">
+                                    <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                                    <xh:div class="fb-validation-callout-content">
                                         <xf:output value="$resources/dialog-itemsets/service-switches-to-dropdown"/>
-                                    </xh:span>
+                                    </xh:div>
                                 </xf:group>
 
                                 <fr:grid markup="css-grid">
@@ -895,11 +895,11 @@
                                 <xf:var name="repeat-grids"    value="$repeats[@kind = 'grid']"/>
                                 <xf:var name="repeat-sections" value="$repeats[@kind = 'section']"/>
                                 <xf:var name="repeat-controls" value="fbf:findRepeatItemControlsAsXML($s/repeat-name, $i/lang)/control"/>
-                                <xf:group xxf:element="div" ref=".[empty($repeats)]" class="alert alert-info fb-itemset-notice">
-                                    <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
-                                    <xh:span>
+                                <xf:group xxf:element="div" ref=".[empty($repeats)]" class="fb-validation-callout fb-validation-info fb-itemset-notice">
+                                    <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                                    <xh:div class="fb-validation-callout-content">
                                         <xf:output value="xxf:r('dialog-control-settings.selection-settings.repeat.no-repeats', '|fr-form-resources|')"/>
-                                    </xh:span>
+                                    </xh:div>
                                 </xf:group>
                                 <fr:grid markup="css-grid">
                                     <fr:c x="1" y="1" w="12">

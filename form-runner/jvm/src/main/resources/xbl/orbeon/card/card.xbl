@@ -80,8 +80,11 @@
                 </xh:div>
 
                 <xh:div class="fr-card-state fr-card-state-error" xxf:control="true" ref=".[$status = 'error']">
-                    <xh:div class="alert alert-warning" role="alert">
-                        <xf:output value="xxf:r('detail.messages.database-error', '|fr-fr-resources|')"/>
+                    <xh:div class="fr-callout fr-callout-warning" role="alert">
+                        <xh:i class="fa fa-triangle-exclamation fr-callout-icon" aria-hidden="true"/>
+                        <xh:div class="fr-callout-content">
+                            <xf:output value="xxf:r('detail.messages.database-error', '|fr-fr-resources|')"/>
+                        </xh:div>
                     </xh:div>
                 </xh:div>
 

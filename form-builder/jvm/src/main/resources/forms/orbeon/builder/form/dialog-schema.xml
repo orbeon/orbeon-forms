@@ -88,8 +88,11 @@
 
         <!-- Read-only empty state -->
         <xf:group ref=".[not($has-staged) and $is-readonly]">
-            <xh:div class="alert alert-info">
-                <xf:output value="$schema-resources/messages/readonly-empty"/>
+            <xh:div class="fb-validation-callout fb-validation-info">
+                <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                <xh:div class="fb-validation-callout-content">
+                    <xf:output value="$schema-resources/messages/readonly-empty"/>
+                </xh:div>
             </xh:div>
         </xf:group>
 
@@ -198,24 +201,28 @@
 
         <!-- Pending removal informational notice -->
         <xf:group ref=".[not($has-staged) and $has-saved-schema and $instance/dirty = 'true']">
-            <xh:div class="alert alert-info">
-                <xh:i class="fa fa-fw fa-info-circle" aria-hidden="true"/>
-                <xf:output value="$schema-resources/messages/pending-removal"/>
+            <xh:div class="fb-validation-callout fb-validation-info">
+                <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                <xh:div class="fb-validation-callout-content">
+                    <xf:output value="$schema-resources/messages/pending-removal"/>
+                </xh:div>
             </xh:div>
         </xf:group>
 
         <!-- Inline upload error banner -->
         <xf:group ref=".[xxf:non-blank($instance/error-type)]">
-            <xh:div class="alert alert-error" role="alert">
-                <xh:i class="fa fa-fw fa-exclamation-circle" aria-hidden="true"/>
-                <xf:output
-                    value="
-                        if ($instance/error-type = 'malformed-xml') then
-                            $schema-resources/messages/malformed-xml
-                        else if ($instance/error-type = 'invalid-schema' and xxf:non-blank($instance/error-message)) then
-                            xxf:format-message($schema-resources/messages/invalid-schema, string($instance/error-message))
-                        else
-                            $schema-resources/messages/not-a-schema"/>
+            <xh:div class="fb-validation-callout fb-validation-error" role="alert">
+                <xh:i class="fa fa-circle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                <xh:div class="fb-validation-callout-content">
+                    <xf:output
+                        value="
+                            if ($instance/error-type = 'malformed-xml') then
+                                $schema-resources/messages/malformed-xml
+                            else if ($instance/error-type = 'invalid-schema' and xxf:non-blank($instance/error-message)) then
+                                xxf:format-message($schema-resources/messages/invalid-schema, string($instance/error-message))
+                            else
+                                $schema-resources/messages/not-a-schema"/>
+                </xh:div>
             </xh:div>
         </xf:group>
 
@@ -262,9 +269,11 @@
 
         <!-- Warning when xs:import / xs:include / xs:redefine were stripped -->
         <xf:group ref=".[$instance/has-includes = 'true']">
-            <xh:div class="alert alert-warning">
-                <xh:i class="fa fa-fw fa-exclamation-triangle" aria-hidden="true"/>
-                <xf:output value="$schema-resources/messages/has-includes"/>
+            <xh:div class="fb-validation-callout fb-validation-warning">
+                <xh:i class="fa fa-triangle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                <xh:div class="fb-validation-callout-content">
+                    <xf:output value="$schema-resources/messages/has-includes"/>
+                </xh:div>
             </xh:div>
         </xf:group>
 
@@ -317,19 +326,21 @@
             </xf:group>
 
             <xf:group ref=".[empty($simple-types)]">
-                <xh:div class="alert alert-warning">
-                    <xh:i class="fa fa-fw fa-exclamation-triangle" aria-hidden="true"/>
-                    <xf:output value="$schema-resources/messages/no-simple-types"/>
+                <xh:div class="fb-validation-callout fb-validation-warning">
+                    <xh:i class="fa fa-triangle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                    <xh:div class="fb-validation-callout-content">
+                        <xf:output value="$schema-resources/messages/no-simple-types"/>
+                    </xh:div>
                 </xh:div>
             </xf:group>
         </xf:group>
 
         <!-- Warning & optional reset-to-String checkbox when controls reference dangling XML Schema types -->
         <xf:group ref=".[exists($orphaned-usages)]">
-            <xh:div class="alert alert-warning fb-schema-orphaned-warning">
-                <xh:div class="fb-schema-orphaned-message">
-                    <xh:i class="fa fa-fw fa-exclamation-triangle" aria-hidden="true"/>
-                    <xh:span>
+            <xh:div class="fb-validation-callout fb-validation-warning fb-schema-orphaned-warning">
+                <xh:i class="fa fa-triangle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                <xh:div class="fb-validation-callout-content">
+                    <xh:div class="fb-schema-orphaned-message">
                         <xf:output
                             value="
                                 xxf:format-message(
@@ -339,13 +350,13 @@
                                         string($schema-info/@orphaned-summary)
                                     )
                                 )"/>
-                    </xh:span>
+                    </xh:div>
+                    <xf:group ref=".[not($is-readonly)]" class="fb-schema-reset-option">
+                        <fr:checkbox-input id="fb-schema-reset-orphaned-checkbox" ref="$instance/reset-orphaned-types">
+                            <xf:label ref="$schema-resources/reset-orphaned-types"/>
+                        </fr:checkbox-input>
+                    </xf:group>
                 </xh:div>
-                <xf:group ref=".[not($is-readonly)]" class="fb-schema-reset-option">
-                    <fr:checkbox-input id="fb-schema-reset-orphaned-checkbox" ref="$instance/reset-orphaned-types">
-                        <xf:label ref="$schema-resources/reset-orphaned-types"/>
-                    </fr:checkbox-input>
-                </xf:group>
             </xh:div>
         </xf:group>
 

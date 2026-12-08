@@ -133,10 +133,14 @@
                                 ref="instance()/title[xxf:non-blank()]"/>
                         </xh:h2>
 
-                        <xf:output
-                            class="alert alert-info fr-confirmation-body"
-                            mediatype="text/html"
-                            value="instance()/body"/>
+                        <xh:div class="fr-callout fr-callout-info fr-confirmation-body">
+                            <xh:i class="fa fa-circle-info fr-callout-icon" aria-hidden="true"/>
+                            <xh:div class="fr-callout-content">
+                                <xf:output
+                                    mediatype="text/html"
+                                    value="instance()/body"/>
+                            </xh:div>
+                        </xh:div>
 
                         <xf:output
                             class="btn"

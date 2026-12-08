@@ -157,7 +157,7 @@
 
                         <xf:group
                             ref="if ($lease-banner-shown) then xf:element('_') else ()"
-                            class="alert alert-info fr-top-alert"
+                            class="fr-callout fr-callout-info fr-top-alert"
                             xxf:element="div">
 
                             <xh:div class="fr-top-icon">

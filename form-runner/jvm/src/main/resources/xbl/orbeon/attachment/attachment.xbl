@@ -1142,17 +1142,19 @@
                 </xf:group>
 
                 <xf:repeat ref="instance()/error-messages/error-message">
-                    <xh:div class="alert alert-warning fr-attachment-upload-error-message" role="alert">
+                    <xh:div class="fr-callout fr-callout-warning fr-attachment-upload-error-message" role="alert">
+                        <xh:i class="fa fa-triangle-exclamation fr-callout-icon" aria-hidden="true"/>
+                        <xh:div class="fr-callout-content">
+                            <xf:output ref="."/>
+                        </xh:div>
                         <xf:trigger
                             appearance="minimal"
-                            class="close">
+                            class="close fr-callout-close">
                             <xf:label>&#215;</xf:label>
                             <xf:action event="DOMActivate">
                                 <xf:delete ref="."/>
                             </xf:action>
                         </xf:trigger>
-                        <xh:i class="fa fa-fw fa-exclamation-triangle" aria-hidden="true"/>
-                        <xf:output ref="."/>
                     </xh:div>
                 </xf:repeat>
             </xh:div>

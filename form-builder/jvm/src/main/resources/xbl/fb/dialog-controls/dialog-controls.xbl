@@ -678,9 +678,11 @@
 
                         <!-- Invalid / Duplicate Name Banner -->
                         <xf:group ref=".[$invalid-count gt 0]" class="fb-controls-error-group">
-                            <xh:div class="alert alert-error fb-controls-error-banner" role="alert">
-                                <xh:i class="fa fa-fw fa-exclamation-circle" aria-hidden="true"/>
-                                <xf:output value="xxf:format-message($dc-res/invalid-names-error, $invalid-count)"/>
+                            <xh:div class="fb-validation-callout fb-validation-error fb-controls-error-banner" role="alert">
+                                <xh:i class="fa fa-circle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fb-validation-callout-content">
+                                    <xf:output value="xxf:format-message($dc-res/invalid-names-error, $invalid-count)"/>
+                                </xh:div>
                             </xh:div>
                         </xf:group>
 

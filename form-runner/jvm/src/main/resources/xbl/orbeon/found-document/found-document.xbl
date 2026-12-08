@@ -76,7 +76,7 @@
                         <!-- Top banner (Form Runner, not Form Builder) -->
                         <xf:group
                             ref="if (not($is-fb) and $has-message) then xf:element('_') else ()"
-                            class="alert alert-info fr-top-alert"
+                            class="fr-callout fr-callout-info fr-top-alert"
                             xxf:element="div">
 
                             <xh:div class="fr-top-icon">

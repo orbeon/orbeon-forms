@@ -784,22 +784,25 @@
                             </xf:textarea>
                         </fr:c>
                         <fr:c x="1" y="4" w="12">
-                            <xf:output
-                                class="alert alert-info"
-                                value="
-                                    if (instance('fr-import-search-response')/@search-total/string() castable as xs:integer) then
-                                        xxf:format-message(
-                                            xxf:r('import.existing-records-message', '|fr-fr-resources|'),
-                                            (
-                                                instance('fr-import-search-response')/@search-total/data(.),
-                                                $app,
-                                                $form,
-                                                instance('fr-form-instance')/version/selected-version/string()
-                                            )
-                                        )
-                                    else
-                                        xxf:r('import.na', '|fr-fr-resources|')">
-                            </xf:output>
+                            <xh:div class="fr-callout fr-callout-info">
+                                <xh:i class="fa fa-circle-info fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-callout-content">
+                                    <xf:output
+                                        value="
+                                            if (instance('fr-import-search-response')/@search-total/string() castable as xs:integer) then
+                                                xxf:format-message(
+                                                    xxf:r('import.existing-records-message', '|fr-fr-resources|'),
+                                                    (
+                                                        instance('fr-import-search-response')/@search-total/data(.),
+                                                        $app,
+                                                        $form,
+                                                        instance('fr-form-instance')/version/selected-version/string()
+                                                    )
+                                                )
+                                            else
+                                                xxf:r('import.na', '|fr-fr-resources|')"/>
+                                </xh:div>
+                            </xh:div>
                         </fr:c>
                     </fr:grid>
                 </fr:section>
@@ -847,23 +850,28 @@
                             </xf:output>
                         </fr:c>
                         <fr:c x="1" y="3" w="12">
-                            <xf:output
-                                class="alert alert-info"
+                            <xf:group
+                                xxf:element="div"
                                 ref=".[not($versioning-supported-on-data-side)]"
-                                value="
-                                    if (instance('fr-import-search-response')/@search-total/string() castable as xs:integer) then
-                                        xxf:format-message(
-                                            xxf:r('import.existing-records-message', '|fr-fr-resources|'),
-                                            (
-                                                instance('fr-import-search-response')/@search-total/data(.),
-                                                $app,
-                                                $form,
-                                                instance('fr-form-instance')/version/selected-version/string()
-                                            )
-                                        )
-                                    else
-                                        xxf:r('import.na', '|fr-fr-resources|')">
-                            </xf:output>
+                                class="fr-callout fr-callout-info">
+                                <xh:i class="fa fa-circle-info fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-callout-content">
+                                    <xf:output
+                                        value="
+                                            if (instance('fr-import-search-response')/@search-total/string() castable as xs:integer) then
+                                                xxf:format-message(
+                                                    xxf:r('import.existing-records-message', '|fr-fr-resources|'),
+                                                    (
+                                                        instance('fr-import-search-response')/@search-total/data(.),
+                                                        $app,
+                                                        $form,
+                                                        instance('fr-form-instance')/version/selected-version/string()
+                                                    )
+                                                )
+                                            else
+                                                xxf:r('import.na', '|fr-fr-resources|')"/>
+                                </xh:div>
+                            </xf:group>
                         </fr:c>
                     </fr:grid>
 
@@ -1040,36 +1048,47 @@
                             ref=".[not($validation-canceled) and not(exists(invalid-rows/row/error[@level = ('error', 'warning')]) or counts/@error gt 0 or counts/@warning gt 0)]"
                             class="fr-import-validation-details">
                             <xf:group
+                                xxf:element="div"
                                 ref="."
-                                class="alert alert-success">
-                                <!-- TODO: i18n -->
-                                <xf:output value="'Data has been Validated. Press Submit to send your data.'"/>
+                                class="fr-callout fr-callout-success">
+                                <xh:i class="fa fa-circle-check fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-callout-content">
+                                    <!-- TODO: i18n -->
+                                    <xf:output value="'Data has been Validated. Press Submit to send your data.'"/>
+                                </xh:div>
                             </xf:group>
                         </xf:group>
 
                         <xf:group ref="invalid-rows[row][not($validation-canceled)]" class="fr-import-validation-details">
+                            <xf:var
+                                name="has-issues"
+                                value="bind('fr-import-invalid-count-bind') gt 0 or exists(row/error[@level = 'warning'])"/>
                             <xf:group
+                                xxf:element="div"
                                 ref="."
-                                class="alert alert-{if (bind('fr-import-invalid-count-bind') gt 0 or exists(row/error[@level = 'warning'])) then 'warning' else 'success'}">
-                                <xf:output
-                                    value="
-                                        if (bind('file-format-bind') = ('excel-named-ranges', 'xml-form-structure-and-data')) then
-                                            if ($some-invalid) then
-                                                xxf:format-message(
-                                                    xxf:r('import.invalid-document-message', '|fr-fr-resources|'),
-                                                    ()
-                                                )
+                                class="fr-callout fr-callout-{if ($has-issues) then 'warning' else 'success'}">
+                                <xh:i class="fa fa-{if ($has-issues) then 'triangle-exclamation' else 'circle-check'} fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-callout-content">
+                                    <xf:output
+                                        value="
+                                            if (bind('file-format-bind') = ('excel-named-ranges', 'xml-form-structure-and-data')) then
+                                                if ($some-invalid) then
+                                                    xxf:format-message(
+                                                        xxf:r('import.invalid-document-message', '|fr-fr-resources|'),
+                                                        ()
+                                                    )
+                                                else
+                                                    xxf:format-message(
+                                                        xxf:r('import.valid-document-message', '|fr-fr-resources|'),
+                                                        ()
+                                                    )
                                             else
                                                 xxf:format-message(
-                                                    xxf:r('import.valid-document-message', '|fr-fr-resources|'),
-                                                    ()
-                                                )
-                                        else
-                                            xxf:format-message(
-                                                xxf:r('import.issues-records-message', '|fr-fr-resources|'),
-                                                xs:integer(bind('validate-stats-processed-bind'))
-                                            )"
-                                />
+                                                    xxf:r('import.issues-records-message', '|fr-fr-resources|'),
+                                                    xs:integer(bind('validate-stats-processed-bind'))
+                                                )"
+                                    />
+                                </xh:div>
                             </xf:group>
                             <xf:group ref=".[exists(row/error[@level = ('error', 'warning')])]" class="fr-import-validation-instructions">
                                 <xh:div class="fr-import-validation-instructions-title">
@@ -1201,9 +1220,12 @@
                             </xf:output>
                             <fr:grid ref=".[$validation-canceled]">
                                 <fr:c x="1" y="1" w="12">
-                                    <xh:span class="alert alert-warning">
-                                        <xf:output value="xxf:r('import.validation-canceled', '|fr-fr-resources|')"/>
-                                    </xh:span>
+                                    <xh:div class="fr-callout fr-callout-warning">
+                                        <xh:i class="fa fa-triangle-exclamation fr-callout-icon" aria-hidden="true"/>
+                                        <xh:div class="fr-callout-content">
+                                            <xf:output value="xxf:r('import.validation-canceled', '|fr-fr-resources|')"/>
+                                        </xh:div>
+                                    </xh:div>
                                 </fr:c>
                             </fr:grid>
                         </xf:group>
@@ -1332,24 +1354,30 @@
 
                         <fr:grid ref=".[not($import-canceled)]">
                             <fr:c x="1" y="1" w="12">
-                                <xh:span class="alert alert-success">
-                                    <xf:output
-                                        value="
-                                            xxf:format-message(
-                                                xxf:r('import.import-complete-message', '|fr-fr-resources|'),
-                                                (
-                                                    data(succeeded),
-                                                    $skipped
-                                                )
-                                            )"/>
-                                </xh:span>
+                                <xh:div class="fr-callout fr-callout-success">
+                                    <xh:i class="fa fa-circle-check fr-callout-icon" aria-hidden="true"/>
+                                    <xh:div class="fr-callout-content">
+                                        <xf:output
+                                            value="
+                                                xxf:format-message(
+                                                    xxf:r('import.import-complete-message', '|fr-fr-resources|'),
+                                                    (
+                                                        data(succeeded),
+                                                        $skipped
+                                                    )
+                                                )"/>
+                                    </xh:div>
+                                </xh:div>
                             </fr:c>
                         </fr:grid>
                         <fr:grid ref=".[$import-canceled]">
                             <fr:c x="1" y="1" w="12">
-                                <xh:span class="alert alert-warning">
-                                    <xf:output value="xxf:r('import.import-canceled', '|fr-fr-resources|')"/>
-                                </xh:span>
+                                <xh:div class="fr-callout fr-callout-warning">
+                                    <xh:i class="fa fa-triangle-exclamation fr-callout-icon" aria-hidden="true"/>
+                                    <xh:div class="fr-callout-content">
+                                        <xf:output value="xxf:r('import.import-canceled', '|fr-fr-resources|')"/>
+                                    </xh:div>
+                                </xh:div>
                             </fr:c>
                         </fr:grid>
 

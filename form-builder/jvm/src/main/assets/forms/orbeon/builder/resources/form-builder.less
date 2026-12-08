@@ -2525,6 +2525,7 @@ body.orbeon {
             grid-template-columns: 1fr;
             grid-template-rows: auto auto minmax(0, 1fr) auto;
 
+            &> .fb-ie-warning,
             &> .alert-error {
                 grid-row-start: 1;
                 grid-column-start: 1;
@@ -4485,33 +4486,12 @@ body.orbeon {
             }
         }
 
-        .alert {
-            display: block;
-            margin-bottom: 0;
-            padding: 8px 12px;
-
-            > i.fa {
-                margin-right: 4px;
-            }
-        }
-
         .fb-schema-orphaned-warning {
-            .fb-schema-orphaned-message {
-                display: flex;
-                align-items: flex-start;
-                gap: 6px;
-
-                i.fa {
-                    margin-top: 3px;
-                    flex: 0 0 auto;
-                }
-            }
-
             .fb-schema-reset-option {
                 display: block;
                 margin-top: 8px;
                 padding-top: 6px;
-                border-top: 1px solid rgba(128, 128, 128, 0.25);
+                border-top: 1px solid color-mix(in oklab, var(--orbeon-warning-color) 28%, var(--orbeon-base-border-color));
 
                 .xbl-fr-checkbox-input {
                     .xforms-items {
@@ -4535,10 +4515,15 @@ body.orbeon {
         padding: 10px 12px;
         border-radius: var(--orbeon-alert-border-radius);
         border: 1px solid color-mix(in oklab, var(--fb-validation-accent-color) 32%, var(--orbeon-base-border-color));
-        border-left: 3px solid var(--fb-validation-accent-color);
-        background-color: color-mix(in oklab, var(--fb-validation-accent-color) 9%, var(--orbeon-dialog-background-color));
+        border-inline-start: 3px solid var(--fb-validation-accent-color);
+        background-color: color-mix(in oklab, var(--fb-validation-accent-color) 10%, var(--orbeon-dialog-background-color));
         color: var(--orbeon-base-color);
         line-height: 1.45;
+
+        &.xforms-disabled,
+        &.xforms-hidden {
+            display: none;
+        }
 
         &.fb-validation-error {
             --fb-validation-accent-color: var(--orbeon-error-color);
@@ -4550,7 +4535,7 @@ body.orbeon {
             --fb-validation-accent-color: var(--orbeon-info-color);
         }
         &.fb-validation-success {
-            --fb-validation-accent-color: #198754;
+            --fb-validation-accent-color: var(--orbeon-success-color);
         }
 
         @media (forced-colors: active) {
@@ -4567,6 +4552,15 @@ body.orbeon {
         .fb-validation-callout-content {
             flex: 1 1 auto;
             min-width: 0;
+
+            a {
+                color: var(--orbeon-link-color);
+                text-decoration: underline;
+
+                &:hover {
+                    color: var(--orbeon-link-hover-color);
+                }
+            }
         }
 
         .fb-validation-callout-title {
@@ -4589,6 +4583,14 @@ body.orbeon {
             }
         }
     }
+
+    .dark-mode({
+        .fb-validation-callout {
+            border-color: color-mix(in oklab, var(--fb-validation-accent-color) 38%, var(--orbeon-base-border-color));
+            border-inline-start-color: var(--fb-validation-accent-color);
+            background-color: color-mix(in oklab, var(--fb-validation-accent-color) 16%, var(--orbeon-dialog-background-color));
+        }
+    });
 
     // Control Overview & Bulk Editor Dialog (#4573)
     .fb-dialog-controls {
@@ -5115,11 +5117,13 @@ body.orbeon {
         }
 
         .fb-controls-error-banner {
-            display: flex;
             align-items: center;
-            gap: 6px;
             margin: 0;
             padding: 8px 12px;
+
+            .fb-validation-callout-icon {
+                margin-top: 0;
+            }
         }
     }
 

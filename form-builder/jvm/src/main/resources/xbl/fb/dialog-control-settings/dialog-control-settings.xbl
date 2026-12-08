@@ -1951,8 +1951,11 @@
                                                 <fr:checkbox-input ref="instance('ui-state')/show-all-conversions[exists($other-conversions)]">
                                                     <xf:label ref="$resources/dialog-control-settings/control-conversion/show-all"/>
                                                 </fr:checkbox-input>
-                                                <xf:group xxf:element="div" ref=".[$is-cross-type-conversion]" class="alert alert-info">
-                                                    <xf:output ref="$resources/dialog-control-settings/control-conversion/cross-type-warning"/>
+                                                <xf:group xxf:element="div" ref=".[$is-cross-type-conversion]" class="fb-validation-callout fb-validation-info">
+                                                    <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                                                    <xh:div class="fb-validation-callout-content">
+                                                        <xf:output ref="$resources/dialog-control-settings/control-conversion/cross-type-warning"/>
+                                                    </xh:div>
                                                 </xf:group>
                                             </xh:td>
                                         </xh:tr>

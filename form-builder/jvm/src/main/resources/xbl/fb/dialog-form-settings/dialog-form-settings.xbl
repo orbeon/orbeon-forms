@@ -1304,24 +1304,27 @@
                         <!-- IE warning -->
                         <!-- TODO: i18n -->
                         <xf:group
+                            xxf:element="div"
                             ref=".[$is-new-form and xxf:instance('fb-user-agent-instance')/is-supported-browser = 'false']"
-                            class="fb-ie-warning alert alert-error">
-
-                            It appears that you are using
-                            <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>.
-                            Form Builder is likely not working properly with this browser. We recommend you upgrade to
-                            <xf:output
-                                xmlns:BrowserVersion="java:org.orbeon.builder.BrowserVersion"
-                                value="BrowserVersion:MinimalMicrosoftBrowserNameAndVersion()"/>
-                            or newer, or use
-                            <a href="https://www.google.com/chrome">Google Chrome</a>,
-                            <a href="https://www.mozilla.com/firefox/">Firefox</a>,
-                            or
-                            <a href="https://www.apple.com/safari/">Safari</a>.
-                            If we made a mistake and you are not using
-                            <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>,
-                            please
-                            <a href="mailto:info@orbeon.com?subject=Form Builder Microsoft Browser Version">let us know</a>.
+                            class="fb-ie-warning fb-validation-callout fb-validation-error">
+                            <xh:i class="fa fa-circle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                            <xh:div class="fb-validation-callout-content">
+                                It appears that you are using
+                                <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>.
+                                Form Builder is likely not working properly with this browser. We recommend you upgrade to
+                                <xf:output
+                                    xmlns:BrowserVersion="java:org.orbeon.builder.BrowserVersion"
+                                    value="BrowserVersion:MinimalMicrosoftBrowserNameAndVersion()"/>
+                                or newer, or use
+                                <a href="https://www.google.com/chrome">Google Chrome</a>,
+                                <a href="https://www.mozilla.com/firefox/">Firefox</a>,
+                                or
+                                <a href="https://www.apple.com/safari/">Safari</a>.
+                                If we made a mistake and you are not using
+                                <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>,
+                                please
+                                <a href="mailto:info@orbeon.com?subject=Form Builder Microsoft Browser Version">let us know</a>.
+                            </xh:div>
                         </xf:group>
 
                         <fr:language-choice ref="$i/lang[not($is-new-form)]" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>

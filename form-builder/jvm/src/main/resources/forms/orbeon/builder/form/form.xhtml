@@ -823,27 +823,30 @@
                                 <xf:switch>
                                     <xf:case id="fb-ie-warning-case-on">
                                         <!-- TODO: i18n -->
-                                        <xh:div class="fb-ie-warning alert alert-error">
-                                            It appears that you are using
-                                            <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>.
-                                            Form Builder is likely not working properly with this browser. We recommend you upgrade to
-                                            <xf:output
-                                                xmlns:BrowserVersion="java:org.orbeon.builder.BrowserVersion"
-                                                value="BrowserVersion:MinimalMicrosoftBrowserNameAndVersion()"/>
-                                            or newer, or use
-                                            <a href="http://www.google.com/chrome">Google Chrome</a>,
-                                            <a href="http://www.mozilla.com/firefox/">Firefox</a>,
-                                            or
-                                            <a href="http://www.apple.com/safari/">Safari</a>.
-                                            If we made a mistake and you are not using
-                                            <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>,
-                                            please
-                                            <a href="mailto:info@orbeon.com?subject=Form Builder Microsoft Browser Version">let us know</a>.
+                                        <xh:div class="fb-ie-warning fb-validation-callout fb-validation-error">
+                                            <xh:i class="fa fa-circle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                                            <xh:div class="fb-validation-callout-content">
+                                                It appears that you are using
+                                                <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>.
+                                                Form Builder is likely not working properly with this browser. We recommend you upgrade to
+                                                <xf:output
+                                                    xmlns:BrowserVersion="java:org.orbeon.builder.BrowserVersion"
+                                                    value="BrowserVersion:MinimalMicrosoftBrowserNameAndVersion()"/>
+                                                or newer, or use
+                                                <a href="http://www.google.com/chrome">Google Chrome</a>,
+                                                <a href="http://www.mozilla.com/firefox/">Firefox</a>,
+                                                or
+                                                <a href="http://www.apple.com/safari/">Safari</a>.
+                                                If we made a mistake and you are not using
+                                                <xf:output value="xxf:instance('fb-user-agent-instance')/browser-name"/>,
+                                                please
+                                                <a href="mailto:info@orbeon.com?subject=Form Builder Microsoft Browser Version">let us know</a>.
 
-                                            <xf:trigger appearance="minimal">
-                                                <xf:label>[close]</xf:label>
-                                                <xf:toggle ev:event="DOMActivate" case="fb-ie-warning-case-off"/>
-                                            </xf:trigger>
+                                                <xf:trigger appearance="minimal">
+                                                    <xf:label>[close]</xf:label>
+                                                    <xf:toggle ev:event="DOMActivate" case="fb-ie-warning-case-off"/>
+                                                </xf:trigger>
+                                            </xh:div>
                                         </xh:div>
                                     </xf:case>
                                     <xf:case id="fb-ie-warning-case-off"/>

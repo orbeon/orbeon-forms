@@ -599,6 +599,10 @@
             flex: 1 1 auto;
             min-width: 0;
 
+            .xforms-mediatype-text-html > .xforms-output-output {
+                .richTextTypography();
+            }
+
             a {
                 color: var(--orbeon-link-color);
                 text-decoration: underline;
@@ -606,6 +610,26 @@
                 &:hover {
                     color: var(--orbeon-link-hover-color);
                 }
+            }
+        }
+
+        .fr-callout-close {
+            flex-shrink: 0;
+            margin-inline-start: auto;
+            line-height: 1;
+            opacity: 0.65;
+            color: inherit;
+
+            .btn-link {
+                padding: 0 0.15em;
+                font-size: 1.25em;
+                line-height: 1;
+                color: inherit;
+                text-decoration: none;
+            }
+
+            &:hover {
+                opacity: 1;
             }
         }
     }

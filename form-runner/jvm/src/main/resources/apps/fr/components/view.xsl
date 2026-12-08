@@ -147,7 +147,7 @@
         <!-- Time window message -->
         <xf:group
             ref=".[$_fr-document-available-too-early-or-late]"
-            class="alert alert-info fr-top-alert"
+            class="fr-callout fr-callout-info fr-top-alert"
             xxf:element="div">
 
             <xh:div class="fr-top-icon">

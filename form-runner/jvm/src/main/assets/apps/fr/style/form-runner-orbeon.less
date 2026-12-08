@@ -504,6 +504,11 @@ body.orbeon { background-color: var(--orbeon-page-background-color); }
         width: 100%;
         box-sizing: border-box;
 
+        &.xforms-disabled,
+        &.xforms-hidden {
+            display: none;
+        }
+
         .fr-top-icon, .fr-top-text {
           display: flex;
           align-items: center;
@@ -513,7 +518,17 @@ body.orbeon { background-color: var(--orbeon-page-background-color); }
           }
         }
 
-        .fr-top-text, .fr-top-alert-buttons {
+        .fr-top-icon {
+            flex-shrink: 0;
+            color: var(--fr-callout-accent-color);
+        }
+
+        .fr-top-text {
+            flex: 1 1 50%;
+            min-width: 0;
+        }
+
+        .fr-top-alert-buttons {
             width: 50%;
         }
 

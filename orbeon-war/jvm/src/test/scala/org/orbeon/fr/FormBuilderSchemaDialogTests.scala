@@ -55,13 +55,13 @@ trait FormBuilderSchemaDialogTests {
 
         // 3. Valid schema with xs:include stages cleanly with New badge, include warning, and 3-column types table
         uploadValidSchemaPayload(schemaDialog, ajaxServer, "books.xsd", BooksSchemaXml)
-        assert(! schemaDialog.locator(".alert-error").isVisible)
+        assert(! schemaDialog.locator(".fb-validation-error").isVisible)
         assert(schemaDialog.locator(".fb-schema-status-badge").textContent().trimAllToEmpty == "New")
         assert(schemaDialog.locator(".fb-schema-namespace-value").textContent().trimAllToEmpty == "http://example.org/books")
         assert(schemaDialog.locator(".fb-schema-prefix-badge").textContent().trimAllToEmpty == "bk")
 
         // Warning about stripped xs:include
-        val includeWarning = schemaDialog.locator(".alert-warning").filter(new Locator.FilterOptions().setHasText("imports or includes"))
+        val includeWarning = schemaDialog.locator(".fb-validation-warning").filter(new Locator.FilterOptions().setHasText("imports or includes"))
         assert(includeWarning.isVisible)
 
         // 3-column Simple Types table
@@ -156,7 +156,7 @@ trait FormBuilderSchemaDialogTests {
         // 4. Removing and clicking Cancel preserves the saved schema
         schemaDialog.locator("#fb-schema-remove-trigger button").click()
         ajaxServer.waitForAllEventsProcessed()
-        assert(schemaDialog.locator(".alert-info").filter(new Locator.FilterOptions().setHasText("will be removed")).isVisible)
+        assert(schemaDialog.locator(".fb-validation-info").filter(new Locator.FilterOptions().setHasText("will be removed")).isVisible)
         assert(schemaDialog.locator(".fb-schema-orphaned-warning").isVisible)
 
         schemaDialog.locator("#fb-cancel-schema-trigger button").click()
@@ -435,7 +435,7 @@ trait FormBuilderSchemaDialogTests {
       val fileInput = schemaDialog.locator("#fb-schema-attachment input[type='file']")
       fileInput.setInputFiles(new FilePayload(filename, "application/xml", xmlContent.getBytes(StandardCharsets.UTF_8)))
       eventually(200.millis, 30.seconds) {
-        val errorBanner = schemaDialog.locator(".alert-error")
+        val errorBanner = schemaDialog.locator(".fb-validation-error")
         assert(errorBanner.isVisible)
         assert(errorBanner.textContent().contains(expectedErrorSubstring))
       }

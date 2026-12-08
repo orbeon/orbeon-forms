@@ -2836,13 +2836,6 @@ body.orbeon {
             min-width: 0;
         }
 
-        .fb-action-editor-panel {
-            border: var(--orbeon-tab-border-width) solid var(--orbeon-tab-border-color);
-            border-radius: var(--orbeon-body-decorations-border-radius);
-            background-color: var(--orbeon-tab-background-color);
-            padding: var(--orbeon-tab-padding);
-        }
-
         .fb-action-xml-editor {
             position: relative;
 
@@ -2964,7 +2957,7 @@ body.orbeon {
             .fb-action-triggers-list {
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
+                gap: 10px;
 
                 .xforms-visited.xforms-invalid {
                     > select,
@@ -2973,13 +2966,6 @@ body.orbeon {
                         border-color: var(--orbeon-error-color);
                     }
                 }
-            }
-
-            .fb-action-trigger-item {
-                padding: 8px 10px;
-                border: 1px solid var(--orbeon-tab-border-color);
-                border-radius: var(--orbeon-body-decorations-border-radius);
-                background-color: var(--orbeon-tab-background-color);
             }
 
             .fb-action-trigger-main {
@@ -3037,9 +3023,7 @@ body.orbeon {
 
             .fb-action-trigger-events {
                 display: block;
-                margin-top: 6px;
-                padding-top: 6px;
-                border-top: 1px solid color-mix(in oklab, var(--orbeon-tab-border-color) 65%, transparent);
+                margin-top: 4px;
 
                 .fb-action-trigger-control-events {
                     display: block;

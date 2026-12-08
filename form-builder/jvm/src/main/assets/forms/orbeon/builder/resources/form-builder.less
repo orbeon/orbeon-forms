@@ -3028,7 +3028,7 @@ body.orbeon {
                 }
             }
 
-            .fb-action-trigger-buttons {
+            .fb-action-trigger-buttons:not(.xforms-disabled) {
                 flex: 0 0 auto;
                 display: flex;
                 align-items: center;
@@ -3078,11 +3078,6 @@ body.orbeon {
                 margin-top: 4px;
                 font-size: 0.85em;
                 color: var(--orbeon-hint-color);
-            }
-
-            .fb-action-triggers-footer {
-                display: block;
-                margin-top: 6px;
             }
         }
 

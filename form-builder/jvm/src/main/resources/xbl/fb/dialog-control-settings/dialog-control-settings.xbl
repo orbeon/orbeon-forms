@@ -42,9 +42,14 @@
                 <!-- Re-using previous language, if any (previous/next buttons) -->
                 <xf:setvalue if="$li/lang = ''" ref="$li/lang" value="fbf:currentLang()"/>
 
-                <!-- Clear all local values -->
+                <!-- Delete dynamic subtrees first so the scalar reset below does not iterate over hundreds of stale nodes -->
+                <xf:delete
+                    ref="
+                        $i/(control-elem-atts, default-alert, appearances, conversions, validations, label, hint, help, text)/node() |
+                        $i/(fr-summary-show, fr-allow-bulk-edit)/require-role |
+                        $i/selection-settings"/>
                 <xf:setvalue iterate="$i//*[not(*)] | $i/*//@*" ref="."/>
-                <xf:delete ref="$i/(control-elem-atts, label, hint, help, text)/*"/>
+                <xf:setvalue ref="instance('summary-position')/@initialized" value="'false'"/>
 
                 <xf:setvalue ref="$i/original-control-name"   value="frf:controlNameFromId(event('control-id'))"/>
                 <xf:setvalue ref="$i/control-name"            value="$i/original-control-name"/>
@@ -114,43 +119,8 @@
                         ref="$instance-element/@direction"
                         value="if (exists($control-element/@direction)) then $control-element/@direction else 'asc'"/>
                 </xf:action>
-                <xf:var name="summary-pos-info" value="fbf:controlSummaryPositionInfo($i/original-control-name)"/>
-                <xf:setvalue ref="$i/fr-summary-show/@initially-enabled" value="$summary-pos-info/@initially-enabled"/>
-                <xf:setvalue ref="$i/fr-summary-show/@active-pos"        value="$summary-pos-info/@active-pos"/>
-                <xf:setvalue ref="$i/fr-summary-show/@new-pos"           value="$summary-pos-info/@new-pos"/>
-                <xf:setvalue ref="$i/fr-summary-show/@other-count"       value="$summary-pos-info/@other-count"/>
                 <xf:setvalue ref="$i/fr-encrypt/@enabled" value="exists($control/fr:encrypt)"/>
                 <xf:setvalue ref="$i/fr-persist/@enabled" value="not(fbf:findBindByNameOrEmpty($i/control-name)/@fb:persist = 'false()')"/>
-                <!-- TODO: move this logic, also found in workflow20201, to a common component -->
-                <xf:var
-                    name="process-names"
-                    value="
-                        let $app           := $metadata-instance/application-name,
-                            $form          := $metadata-instance/form-name,
-                            $prefix        := 'oxf.fr.detail.process',
-                            $included      := xxf:split(xxf:property(string-join(('oxf.fr.summary.bulk-processes', $app, $form), '.'))),
-                            $properties    := xxf:properties-start-with($prefix),
-                            $process-names := distinct-values(for $v in $properties return tokenize($v, '\.')[5])
-                        return
-                            $process-names[. = $included and exists(xxf:property(string-join(($prefix, ., $app, $form), '.')))]
-                "/>
-
-                <xf:delete ref="instance('processes')/*"/>
-                <xf:action iterate="$process-names">
-                    <xf:var name="process-name" value="."/>
-                    <xf:var
-                        name="process-label"
-                        value="
-                            let $label := xxf:r(concat('buttons.', $process-name), '|fr-fr-resources|')
-                            return
-                                if (exists($label)) then
-                                    concat($label, ' (', $process-name, ')')
-                                else
-                                   $process-name"/>
-                    <xf:insert
-                        context="instance('processes')"
-                        origin="xf:element($process-name, xxf:trim(frf:removeHtmlTags($process-label)))"/>
-                </xf:action>
 
                 <!-- Figure which one of label, hint, help, or text the control supports -->
                 <xf:action>
@@ -347,17 +317,42 @@
                 </xf:dispatch>
 
 
+                <xf:setvalue
+                    if="not(event('is-prev-or-next'))"
+                    ref="$i/initial-tab"
+                    value="(event('initial-tab'), 0)[1]"/>
+
+                <!-- Recalculate binds (e.g. `visible-counts/@*`) and clear `modified` flags before `xxf:show` so
+                     opening the dialog does not re-dirty the model after `xxf:show` and trigger a second full refresh -->
+                <xf:rebuild/>
+                <xf:recalculate/>
+                <xf:setvalue
+                    iterate="instance('modified')/@*"
+                    ref="."
+                    value="false()"/>
+
                 <xf:action if="not(event('is-prev-or-next'))">
-                    <xf:setvalue ref="$i/initial-tab" value="(event('initial-tab'), 0)[1]"/>
                     <xxf:show dialog="dialog"/>
                     <xf:action type="javascript">
                         ORBEON.xforms.XBL.instanceForControl(this).dialogOpening();
                     </xf:action>
                     <xf:dispatch
-                        if="$i/initial-tab != '' and $i/initial-tab != '0'"
+                        if="$i/initial-tab = ('1', '2', '3', '4')"
                         name="fr-select-tab"
                         targetid="fb-tabbable">
-                        <xf:property name="tab-index" value="$i/initial-tab"/>
+                        <xf:property
+                            name="tab-id"
+                            value="
+                                if ($i/initial-tab = '1') then
+                                    'validations-tab'
+                                else if ($i/initial-tab = '2') then
+                                    'formulas-tab'
+                                else if ($i/initial-tab = '3' and exists($i/(text, label, hint, help)[@supported = 'true'])) then
+                                    'label-hint-help-tab'
+                                else if ($i/initial-tab = '4') then
+                                    'advanced-tab'
+                                else
+                                    'base-tab'"/>
                     </xf:dispatch>
                     <xf:dispatch if="$focus-formula = 'required'"  name="fb-focus-formula" targetid="fb-required-control"/>
                     <xf:dispatch if="$focus-formula = 'relevant'"  name="fb-focus-formula" targetid="fb-relevant-control"/>
@@ -368,20 +363,30 @@
                     <xf:setfocus if="empty($focus-formula) and $i/initial-tab = '2'" control="fb-calculate-control"/>
                 </xf:action>
 
-                <!-- Tell custom settings to initialize -->
-                <xf:dispatch name="fb-initialize" targetid="fb-custom-control-settings">
-                    <xf:property name="form"                  value="$form/root()"/>
-                    <xf:property name="form-instance"         value="frf:formInstanceRoot($form)"/>
-                    <xf:property name="metadata-instance"     value="$metadata-instance"/>
-                    <xf:property name="original-control-id"   value="event('control-id')"/>
-                    <xf:property name="original-control-name" value="$i/original-control-name"/>
-                    <xf:property name="data-holders"          value="fbf:findDataHolders($i/original-control-name)"/>
-                </xf:dispatch>
+                <xf:dispatch
+                    if="event('is-prev-or-next') and empty($i/(text, label, hint, help)[@supported = 'true'])"
+                    name="fr-ensure-visible-tab"
+                    targetid="fb-tabbable"/>
 
-                <xf:setvalue
-                    iterate="instance('modified')/@*"
-                    ref="."
-                    value="false()"/>
+                <!-- Tell custom settings to initialize (mounting its lazy tab first if configured) -->
+                <xf:action if="xxf:non-blank(xxf:property('oxf.fb.extension.control-settings'))">
+                    <xf:dispatch name="fr-tabbable-mount-tab" targetid="fb-tabbable">
+                        <xf:property name="tab-id"    value="'custom-settings-tab'"/>
+                        <xf:property name="immediate" value="true()"/>
+                    </xf:dispatch>
+                    <xf:dispatch name="fb-initialize" targetid="fb-custom-control-settings">
+                        <xf:property name="form"                  value="$form/root()"/>
+                        <xf:property name="form-instance"         value="frf:formInstanceRoot($form)"/>
+                        <xf:property name="metadata-instance"     value="$metadata-instance"/>
+                        <xf:property name="original-control-id"   value="event('control-id')"/>
+                        <xf:property name="original-control-name" value="$i/original-control-name"/>
+                        <xf:property name="data-holders"          value="fbf:findDataHolders($i/original-control-name)"/>
+                    </xf:dispatch>
+                    <xf:setvalue
+                        iterate="instance('modified')/@*"
+                        ref="."
+                        value="false()"/>
+                </xf:action>
 
             </xbl:handler>
 
@@ -591,7 +596,7 @@
                 event="xxforms-dialog-close"
                 observer="group-around-dialog"
                 phase="capture"
-                if="event('fb-save') and $i/@valid = 'true'">
+                if="event('fb-save') and $i/@valid = 'true' and valid($i)">
 
                 <xf:dispatch
                     name="fb-save"
@@ -801,7 +806,10 @@
                 </xf:action>
 
                 <!-- Tell custom settings to apply changes -->
-                <xf:dispatch name="fb-apply" targetid="fb-custom-control-settings">
+                <xf:dispatch
+                    if="xxf:non-blank(xxf:property('oxf.fb.extension.control-settings'))"
+                    name="fb-apply"
+                    targetid="fb-custom-control-settings">
                     <xf:property name="form"                  value="$form/root()"/>
                     <xf:property name="form-instance"         value="frf:formInstanceRoot($form)"/>
                     <xf:property name="metadata-instance"     value="frf:metadataInstanceRootOpt($form)"/>
@@ -814,7 +822,7 @@
                 event="DOMActivate"
                 observer="control-name-input control-custom-input save-button prev-button next-button control-label-input control-hint-input">
 
-                <xf:action if="$i/@valid = 'true'">
+                <xf:action if="$i/@valid = 'true' and valid($i)">
                     <xf:var
                         name="must-close"
                         value="not(event('xxf:targetid') = ('prev-button', 'next-button'))"/>
@@ -832,18 +840,23 @@
                         targetid="fb-dialog-control-settings"/>
                 </xf:action>
 
-                <!-- Mark all visited if the data is invalid -->
-                <xxf:setvisited
-                    if="not($i/@valid = 'true')"
-                    control="dialog"
-                    recurse="true"/>
+                <!-- Mount any unmounted lazy tabs if `$i` has an invalid bind, then mark all visited -->
+                <xf:action if="not($i/@valid = 'true' and valid($i))">
+                    <xf:dispatch if="not(valid($i))" name="fr-tabbable-mount-tab" targetid="fb-tabbable">
+                        <xf:property name="mount-all" value="true()"/>
+                        <xf:property name="immediate" value="true()"/>
+                    </xf:dispatch>
+                    <xxf:setvisited
+                        control="dialog"
+                        recurse="true"/>
+                </xf:action>
 
             </xbl:handler>
             <!-- Save Control Settings and jump directly to Edit Choices -->
             <xbl:handler
                 event="DOMActivate"
                 observer="apply-and-edit-choices-button">
-                <xf:action if="$i/@valid = 'true'">
+                <xf:action if="$i/@valid = 'true' and valid($i)">
                     <xxf:hide dialog="dialog">
                         <xf:property name="fb-save" value="true()"/>
                     </xxf:hide>
@@ -852,10 +865,15 @@
                         <xf:property name="control-name" value="$i/control-name/string()"/>
                     </xf:dispatch>
                 </xf:action>
-                <xxf:setvisited
-                    if="not($i/@valid = 'true')"
-                    control="dialog"
-                    recurse="true"/>
+                <xf:action if="not($i/@valid = 'true' and valid($i))">
+                    <xf:dispatch if="not(valid($i))" name="fr-tabbable-mount-tab" targetid="fb-tabbable">
+                        <xf:property name="mount-all" value="true()"/>
+                        <xf:property name="immediate" value="true()"/>
+                    </xf:dispatch>
+                    <xxf:setvisited
+                        control="dialog"
+                        recurse="true"/>
+                </xf:action>
             </xbl:handler>
             <!-- Renaming of internal control references -->
             <xbl:handler
@@ -910,7 +928,7 @@
 
             </xbl:handler>
             <!-- Prev and Next buttons -->
-            <xbl:handler event="DOMActivate" observer="prev-button next-button" if="$i/@valid = 'true'">
+            <xbl:handler event="DOMActivate" observer="prev-button next-button" if="$i/@valid = 'true' and valid($i)">
 
                 <xf:var
                     name="new-control-id"
@@ -1114,6 +1132,50 @@
                     </xf:action>
                 </xf:action>
 
+                <xf:action event="fb-init-advanced-tab">
+                    <xf:action if="instance('summary-position')/@initialized != 'true'">
+                        <xf:var name="summary-pos-info" value="fbf:controlSummaryPositionInfo($i/original-control-name)"/>
+                        <xf:setvalue ref="instance('summary-position')/@initially-enabled" value="$summary-pos-info/@initially-enabled"/>
+                        <xf:setvalue ref="instance('summary-position')/@active-pos"        value="$summary-pos-info/@active-pos"/>
+                        <xf:setvalue ref="instance('summary-position')/@new-pos"           value="$summary-pos-info/@new-pos"/>
+                        <xf:setvalue ref="instance('summary-position')/@other-count"       value="$summary-pos-info/@other-count"/>
+                        <xf:setvalue ref="instance('summary-position')/@initialized"       value="'true'"/>
+                    </xf:action>
+                    <xf:action if="instance('processes')/@initialized != 'true'">
+                        <xf:var name="metadata-instance" value="frf:metadataInstanceRootOpt(event('form'))"/>
+                        <!-- TODO: move this logic, also found in workflow20201, to a common component -->
+                        <xf:var
+                            name="process-names"
+                            value="
+                                let $app           := $metadata-instance/application-name,
+                                    $form-name     := $metadata-instance/form-name,
+                                    $prefix        := 'oxf.fr.detail.process',
+                                    $included      := xxf:split(xxf:property(string-join(('oxf.fr.summary.bulk-processes', $app, $form-name), '.'))),
+                                    $properties    := xxf:properties-start-with($prefix),
+                                    $process-names := distinct-values(for $v in $properties return tokenize($v, '\.')[5])
+                                return
+                                    $process-names[. = $included and exists(xxf:property(string-join(($prefix, ., $app, $form-name), '.')))]
+                        "/>
+                        <xf:delete ref="instance('processes')/*"/>
+                        <xf:action iterate="$process-names">
+                            <xf:var name="process-name" value="."/>
+                            <xf:var
+                                name="process-label"
+                                value="
+                                    let $label := xxf:r(concat('buttons.', $process-name), '|fr-fr-resources|')
+                                    return
+                                        if (exists($label)) then
+                                            concat($label, ' (', $process-name, ')')
+                                        else
+                                           $process-name"/>
+                            <xf:insert
+                                context="instance('processes')"
+                                origin="xf:element($process-name, xxf:trim(frf:removeHtmlTags($process-label)))"/>
+                        </xf:action>
+                        <xf:setvalue ref="instance('processes')/@initialized" value="'true'"/>
+                    </xf:action>
+                </xf:action>
+
                 <xf:instance id="i" xxf:exclude-result-prefixes="#all">
                     <_ valid="true">
                         <original-control-name/>    <!-- So we can find back the control when saving if users change the name -->
@@ -1133,7 +1195,7 @@
 
                         <fr-persist             enabled=""/>
                         <fr-index               enabled=""/>
-                        <fr-summary-show        enabled="" role-required="" require-role-constraint="" legacy="" initially-enabled="" active-pos="" new-pos="" other-count="">
+                        <fr-summary-show        enabled="" role-required="" require-role-constraint="" legacy="">
                             <!--<require-role/>-->
                         </fr-summary-show>
                         <fr-allow-bulk-edit     enabled="" role-required="" require-role-constraint="" action="" process="">
@@ -1230,12 +1292,14 @@
                 <xf:setvalue
                     event="xforms-insert xforms-delete xxforms-replace xxforms-value-changed"
                     observer="i"
+                    if="instance('modified')/@i != 'true'"
                     ref="instance('modified')/@i"
                     value="true()"/>
 
                 <xf:setvalue
                     event="xforms-insert xforms-delete xxforms-replace xxforms-value-changed"
                     observer="dynamic"
+                    if="instance('modified')/@dynamic != 'true'"
                     ref="instance('modified')/@dynamic"
                     value="true()"/>
 
@@ -1548,8 +1612,12 @@
                         not(data(.)) and (: Don't disable 'Encrypt data at rest' if checked, for backward compatibility :)
                         $selected-values = 'fr-index'"/>
 
+                <xf:instance id="summary-position">
+                    <summary-position initialized="false" initially-enabled="" active-pos="" new-pos="" other-count=""/>
+                </xf:instance>
+
                 <xf:instance id="processes">
-                    <_>
+                    <_ initialized="false">
                         <process label="" value=""/>
                     </_>
                 </xf:instance>
@@ -1660,8 +1728,12 @@
 
                     <fr:language-choice ref="$li/lang" languages-ref="frf:allLangs(fbf:resourcesRoot())" appearance="bootstrap"/>
 
-                    <fr:tabbable id="fb-tabbable">
-                        <fr:tab id="base-tab">
+                    <fr:tabbable id="fb-tabbable" lazy="true">
+                        <fr:tab
+                            id="base-tab"
+                            active="
+                                not($i/initial-tab = ('1', '2', '4')) and
+                                not($i/initial-tab = '3' and exists($i/(text, label, hint, help)[@supported = 'true']))">
                             <fr:label ref="$resources/dialog-control-settings/tab-base/label"/>
                             <xf:var
                                 name="suggestion"
@@ -1966,7 +2038,7 @@
                                 </xh:div>
                             </xh:div>
                         </fr:tab>
-                        <fr:tab id="validations-tab" context="validations" class="fb-validations-tab">
+                        <fr:tab id="validations-tab" context="validations" class="fb-validations-tab" active="$i/initial-tab = '1'">
                             <fr:label ref="$resources/dialog-control-settings/tab-validations/label"/>
                             <fr:grid>
                                 <xh:tr>
@@ -2296,7 +2368,7 @@
                                 </fr:c>
                             </fr:grid>
                         </fr:tab>
-                        <fr:tab id="formulas-tab">
+                        <fr:tab id="formulas-tab" active="$i/initial-tab = '2'">
                             <fr:label ref="$resources/dialog-control-settings/tab-formulas/label"/>
                             <fr:grid>
                                 <xh:tr>
@@ -2351,7 +2423,8 @@
                         <fr:tab
                             id="label-hint-help-tab"
                             class="fb-label-hint-help-tab"
-                            visible="exists($i/(text, label, hint, help)[@supported = 'true'])">
+                            visible="exists($i/(text, label, hint, help)[@supported = 'true'])"
+                            active="$i/initial-tab = '3' and exists($i/(text, label, hint, help)[@supported = 'true'])">
                             <fr:label
                                 value="
                                     string-join(
@@ -2427,8 +2500,17 @@
 
                         </fr:tab>
 
-                        <fr:tab id="advanced-tab">
+                        <fr:tab id="advanced-tab" active="$i/initial-tab = '4'">
                             <fr:label ref="$resources/advanced/label"/>
+                            <xf:group
+                                ref=".[instance('summary-position')/@initialized != 'true' or instance('processes')/@initialized != 'true']"
+                                appearance="xxf:internal">
+                                <xf:action event="xforms-enabled" target="#observer">
+                                    <xf:dispatch name="fb-init-advanced-tab" targetid="model">
+                                        <xf:property name="form" value="$form"/>
+                                    </xf:dispatch>
+                                </xf:action>
+                            </xf:group>
                             <xh:div class="fb-base-tab-div">
                                 <xh:div class="fb-base-tab-left">
                                     <fr:grid>
@@ -2532,16 +2614,17 @@
                                                             <xf:group
                                                                 ref="$base-binding[$current-value = 'fr-summary-show' and data(@enabled)]"
                                                                 class="fb-control-settings-summary-order">
+                                                                <xf:var name="summary-pos-state" value="instance('summary-position')"/>
                                                                 <xf:var
                                                                     name="summary-pos"
                                                                     value="
-                                                                        if (@initially-enabled = 'true') then
-                                                                            xs:integer((@active-pos[. castable as xs:integer], 1)[1])
+                                                                        if ($summary-pos-state/@initially-enabled = 'true') then
+                                                                            xs:integer(($summary-pos-state/@active-pos[. castable as xs:integer], 1)[1])
                                                                         else
-                                                                            xs:integer((@new-pos[. castable as xs:integer], 1)[1])"/>
+                                                                            xs:integer(($summary-pos-state/@new-pos[. castable as xs:integer], 1)[1])"/>
                                                                 <xf:var
                                                                     name="summary-total"
-                                                                    value="xs:integer((@other-count[. castable as xs:integer], 0)[1]) + 1"/>
+                                                                    value="xs:integer(($summary-pos-state/@other-count[. castable as xs:integer], 0)[1]) + 1"/>
 
                                                                 <xh:span class="fb-control-settings-summary-position">
                                                                     <xf:output
@@ -2559,17 +2642,22 @@
                                                                     class="fb-control-settings-summary-order-btn">
                                                                     <xf:label ref="$resources/dialog-control-settings/summary-show/change-order"/>
                                                                     <xf:action event="DOMActivate">
-                                                                        <xf:action if="$i/@valid = 'true'">
+                                                                        <xf:action if="$i/@valid = 'true' and valid($i)">
                                                                             <xxf:hide dialog="dialog">
                                                                                 <xf:property name="fb-save" value="true()"/>
                                                                             </xxf:hide>
                                                                             <xf:setvalue ref="$li/lang"/>
                                                                             <xf:dispatch name="fb-open-summary-settings" targetid="fb-dialog-control-settings"/>
                                                                         </xf:action>
-                                                                        <xxf:setvisited
-                                                                            if="not($i/@valid = 'true')"
-                                                                            control="dialog"
-                                                                            recurse="true"/>
+                                                                        <xf:action if="not($i/@valid = 'true' and valid($i))">
+                                                                            <xf:dispatch if="not(valid($i))" name="fr-tabbable-mount-tab" targetid="fb-tabbable">
+                                                                                <xf:property name="mount-all" value="true()"/>
+                                                                                <xf:property name="immediate" value="true()"/>
+                                                                            </xf:dispatch>
+                                                                            <xxf:setvisited
+                                                                                control="dialog"
+                                                                                recurse="true"/>
+                                                                        </xf:action>
                                                                     </xf:action>
                                                                 </xf:trigger>
                                                             </xf:group>
@@ -2792,7 +2880,7 @@
                                 as="xs:string"
                                 select="p:property(concat('oxf.xforms.xbl.mapping.', $prefix))"/>
 
-                            <fr:tab>
+                            <fr:tab id="custom-settings-tab">
                                 <fr:label ref="$resources/custom-settings"/>
                                 <xsl:element name="{$custom-control-settings}" namespace="{$namespace-uri}">
                                     <xsl:attribute name="id" select="'fb-custom-control-settings'"/>

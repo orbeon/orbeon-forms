@@ -131,6 +131,10 @@
                         <mount-all>false</mount-all>
                     </state>
                 </xf:instance>
+                <xf:action event="xforms-model-construct-done">
+                    <xf:setvalue ref="instance('fr-tabbable-state')/mounted"/>
+                    <xf:setvalue ref="instance('fr-tabbable-state')/mount-all" value="'false'"/>
+                </xf:action>
             </xf:model>
         </xbl:implementation>
 

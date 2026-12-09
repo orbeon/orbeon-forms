@@ -209,6 +209,21 @@
     --orbeon-checkable-disabled-background-color: var(--orbeon-checkable-background-color); /* unchecked and disabled */
     --orbeon-checkable-disabled-border-color    : var(--orbeon-checkable-border-color);     /* unchecked and disabled */
 
+    /* Segmented buttons and choice cards */
+    --orbeon-segmented-background-color      : var(--orbeon-tab-bar-background-color);
+    --orbeon-segmented-border-color          : transparent;
+    --orbeon-choice-cards-background-color   : var(--orbeon-tab-bar-background-color);
+    --orbeon-choice-cards-padding            : 4px;
+    --orbeon-choice-cards-gap                : 4px;
+    --orbeon-choice-cards-border-radius      : calc(var(--orbeon-control-border-radius) + 2px);
+    --orbeon-choice-card-background-color    : transparent;
+    --orbeon-choice-card-border-color        : transparent;
+    --orbeon-choice-card-color               : var(--orbeon-tab-inactive-color);
+    --orbeon-choice-hover-background-color   : color-mix(in oklab, var(--orbeon-tab-background-color) 45%, transparent);
+    --orbeon-choice-selected-background-color: var(--orbeon-tab-background-color);
+    --orbeon-choice-selected-border-color    : transparent;
+    --orbeon-choice-selected-box-shadow      : 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+
     /* Buttons */
     --orbeon-button-font-size                         : @text-base;
     --orbeon-button-border-radius                     : @radius-button;
@@ -228,7 +243,7 @@
     --orbeon-button-font-family                       : var(--orbeon-base-font-family);
     --orbeon-button-font-weight                       : normal;
     --orbeon-button-color                             : var(--orbeon-base-color);
-    --orbeon-button-background-color                  : color-mix(in oklab, var(--orbeon-accent-color) 10%, var(--orbeon-base-strong-background-color));
+    --orbeon-button-background-color                  : var(--orbeon-base-strong-background-color);
     --orbeon-button-highlight-background-color        : color-mix(in oklab, var(--orbeon-button-background-color) 96%, black);
     --orbeon-button-disabled-color                    : var(--orbeon-button-color);
     --orbeon-button-disabled-background-color         : var(--orbeon-button-background-color);
@@ -769,9 +784,15 @@
       --orbeon-checkable-checked-border-color                  : var(--orbeon-button-primary-background-color);
       --orbeon-checkable-disabled-background-color             : @dark-32;
       --orbeon-checkable-disabled-border-color                 : var(--orbeon-checkable-border-color);
+      --orbeon-segmented-background-color                      : var(--orbeon-tab-bar-background-color);
+      --orbeon-choice-cards-background-color                   : var(--orbeon-tab-bar-background-color);
+      --orbeon-choice-card-color                               : var(--orbeon-tab-inactive-color);
+      --orbeon-choice-hover-background-color                   : color-mix(in oklab, var(--orbeon-tab-background-color) 45%, transparent);
+      --orbeon-choice-selected-background-color                : var(--orbeon-tab-background-color);
+      --orbeon-choice-selected-box-shadow                      : 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.06);
       --orbeon-button-color                                    : var(--orbeon-base-color);
-      --orbeon-button-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 10%, @dark-38);
-      --orbeon-button-highlight-background-color               : color-mix(in oklab, var(--orbeon-accent-color) 10%, @dark-44);
+      --orbeon-button-background-color                         : @dark-38;
+      --orbeon-button-highlight-background-color               : @dark-44;
       --orbeon-buttons-bar-box-shadow                          : 0 -4px 16px rgba(0, 0, 0, 0.4);
       --orbeon-button-disabled-color                           : @dark-55;
       --orbeon-button-disabled-background-color                : @dark-28;

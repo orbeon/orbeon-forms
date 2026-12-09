@@ -24,7 +24,11 @@
                 @media screen {
                     display              : grid;
                     grid-template-columns: 1fr;
-                    gap                  : 0.5em;
+                    gap                  : var(--orbeon-choice-cards-gap);
+                    padding              : var(--orbeon-choice-cards-padding);
+                    border-radius        : var(--orbeon-choice-cards-border-radius);
+                    background-color     : var(--orbeon-choice-cards-background-color);
+                    box-sizing           : border-box;
                     width                : 100%;
                 }
             }
@@ -49,13 +53,14 @@
                     min-block-size       : var(--orbeon-control-height);
                     margin               : 0;
                     padding              : 0.65em 0.85em;
-                    border               : 1px solid var(--orbeon-control-border-color);
+                    border               : 1px solid var(--orbeon-choice-card-border-color);
                     border-radius        : var(--orbeon-control-border-radius);
-                    background-color     : var(--orbeon-control-background-color);
-                    color                : var(--orbeon-control-color);
+                    background-color     : var(--orbeon-choice-card-background-color);
+                    color                : var(--orbeon-choice-card-color);
                     cursor               : pointer;
                     transition           : background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
                                            border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                                           color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
                                            box-shadow var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
                     @media (pointer: coarse) {
@@ -101,7 +106,8 @@
 
                 .xforms-deselected > label.radio:not(:has(> input:disabled)):hover,
                 .xforms-deselected > label.checkbox:not(:has(> input:disabled)):hover {
-                    background-color: var(--orbeon-pill-muted-background-color);
+                    background-color: var(--orbeon-choice-hover-background-color);
+                    color           : var(--orbeon-control-color);
                 }
 
                 // Keep border-width, padding, and font-weight unchanged on selection so cards never jump
@@ -109,7 +115,10 @@
                 .xforms-selected > label.checkbox,
                 label.radio:has(> input:checked),
                 label.checkbox:has(> input:checked) {
-                    background-color: var(--orbeon-add-on-background-color);
+                    background-color: var(--orbeon-choice-selected-background-color);
+                    border-color    : var(--orbeon-choice-selected-border-color);
+                    color           : var(--orbeon-control-color);
+                    box-shadow      : var(--orbeon-choice-selected-box-shadow);
 
                     @media (forced-colors: active) {
                         border-color  : Highlight;
@@ -140,10 +149,10 @@
                         align-items     : flex-start;
                         column-gap      : 0.65em;
                         padding         : 0.65em 0.85em;
-                        border          : 1px solid var(--orbeon-control-border-color);
+                        border          : 1px solid var(--orbeon-choice-card-border-color);
                         border-radius   : var(--orbeon-control-border-radius);
-                        background-color: var(--orbeon-control-background-color);
-                        color           : var(--orbeon-control-color);
+                        background-color: var(--orbeon-choice-card-background-color);
+                        color           : var(--orbeon-choice-card-color);
 
                         > span.radio,
                         > span.checkbox {
@@ -177,7 +186,10 @@
                     }
 
                     .xforms-selected {
-                        background-color: var(--orbeon-add-on-background-color);
+                        background-color: var(--orbeon-choice-selected-background-color);
+                        border-color    : var(--orbeon-choice-selected-border-color);
+                        color           : var(--orbeon-control-color);
+                        box-shadow      : var(--orbeon-choice-selected-box-shadow);
 
                         @media (forced-colors: active) {
                             border-color  : Highlight;

@@ -30,9 +30,9 @@
                     min-height      : var(--orbeon-control-height);
                     max-width       : 100%;
                     box-sizing      : border-box;
-                    border          : 1px solid var(--orbeon-control-border-color);
+                    border          : 1px solid var(--orbeon-segmented-border-color);
                     border-radius   : var(--orbeon-control-border-radius);
-                    background-color: var(--orbeon-control-background-color);
+                    background-color: var(--orbeon-segmented-background-color);
                 }
             }
 
@@ -100,7 +100,7 @@
                 }
 
                 .xforms-deselected > label.radio:not(:has(> input[type="radio"]:disabled)):hover {
-                    background-color: var(--orbeon-pill-muted-background-color);
+                    background-color: var(--orbeon-choice-hover-background-color);
                     color           : var(--orbeon-tab-inactive-hover-color);
                 }
 
@@ -108,9 +108,10 @@
                 .xforms-selected > label.radio,
                 .xforms-selected > span.radio,
                 .xforms-deselected > label.radio:has(> input[type="radio"]:checked) {
-                    background-color: var(--orbeon-add-on-background-color);
-                    border-color    : var(--orbeon-control-border-color);
+                    background-color: var(--orbeon-choice-selected-background-color);
+                    border-color    : var(--orbeon-choice-selected-border-color);
                     color           : var(--orbeon-control-color);
+                    box-shadow      : var(--orbeon-choice-selected-box-shadow);
 
                     @media (forced-colors: active) {
                         background-color   : Highlight;

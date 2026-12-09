@@ -71,9 +71,9 @@
             align-items: center;
             gap: 2px;
             padding: 2px;
-            border: 1px solid var(--orbeon-control-border-color);
+            border: 1px solid var(--orbeon-segmented-border-color);
             border-radius: var(--orbeon-control-border-radius);
-            background-color: var(--orbeon-control-background-color);
+            background-color: var(--orbeon-segmented-background-color);
 
             .xforms-trigger {
                 display: inline-flex;
@@ -107,15 +107,16 @@
                 }
 
                 &:not(.is-selected) button.btn-link:hover:not(:disabled) {
-                    background-color: var(--orbeon-pill-muted-background-color);
+                    background-color: var(--orbeon-choice-hover-background-color);
                     color: var(--orbeon-tab-inactive-hover-color);
                     text-decoration: none;
                 }
 
                 &.is-selected button.btn-link {
-                    background-color: var(--orbeon-add-on-background-color);
-                    border-color: var(--orbeon-control-border-color);
+                    background-color: var(--orbeon-choice-selected-background-color);
+                    border-color: var(--orbeon-choice-selected-border-color);
                     color: var(--orbeon-control-color);
+                    box-shadow: var(--orbeon-choice-selected-box-shadow);
                 }
             }
         }

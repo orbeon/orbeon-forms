@@ -15,11 +15,14 @@ package org.orbeon.oxf.util
 
 import org.orbeon.dom.{Namespace, QName}
 import org.orbeon.oxf.common.ConfigurationException
+import org.orbeon.oxf.processor.pipeline.{PipelineFunctionLibrary, PipelineProcessor}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.test.{DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.ConfigurationSecretCrypto.*
 import org.orbeon.oxf.xml.XMLConstants
+import org.orbeon.saxon.function.{EnvironmentVariable, Property as SaxonProperty}
+import org.orbeon.xml.NamespaceMapping
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.nio.charset.StandardCharsets
@@ -369,6 +372,82 @@ class ConfigurationSecretCryptoTest
       // Malformed envelopes
       assert(ConfigurationSecretCrypto.decrypt("custom.kms.secret", "v2:local:11223344:AAAA").failed.get.isInstanceOf[MalformedEnvelopeException])
       assert(ConfigurationSecretCrypto.decrypt("custom.kms.secret", "not-an-envelope").failed.get.isInstanceOf[MalformedEnvelopeException])
+    }
+
+    it("must hard-block `ORBEON_CRYPTO_*` in `fn:environment-variable()` and `p:environment-variable()` across all XPath contexts") {
+      val nsMapping = NamespaceMapping(Map("p" -> PipelineProcessor.PIPELINE_NAMESPACE_URI))
+      val simulatedEnv = Map(
+        "ORBEON_APP_REGION"                                   -> "eu-west-1",
+        "S3_TEST_SECRETACCESSKEY"                             -> "s3-boot-secret",
+        ConfigurationPasswordEnv                              -> Kek1,
+        ConfigurationPasswordFallbackEnv                      -> Kek2,
+        ConfigurationPasswordFileEnv                          -> "/run/secrets/orbeon_kek",
+        ConfigurationPasswordFallbackFileEnv                  -> "/run/secrets/orbeon_kek_prev",
+        GeneralPasswordEnv                                    -> Kek3,
+        GeneralPasswordFileEnv                                -> "/run/secrets/orbeon_general",
+        "orbeon_crypto_configuration_password"                -> Kek1,
+        "ORBEON_CRYPTO_CUSTOM_FUTURE_SECRET"                  -> "future-secret"
+      )
+
+      val blockedQueries = List(
+        ConfigurationPasswordEnv,
+        ConfigurationPasswordFallbackEnv,
+        ConfigurationPasswordFileEnv,
+        ConfigurationPasswordFallbackFileEnv,
+        GeneralPasswordEnv,
+        GeneralPasswordFileEnv,
+        "orbeon_crypto_configuration_password",
+        "  ORBEON_CRYPTO_CONFIGURATION_PASSWORD  ",
+        "ORBEON_CRYPTO_CUSTOM_FUTURE_SECRET"
+      )
+
+      for (q <- blockedQueries)
+        assert(EnvironmentVariable.isRestrictedEnvironmentVariable(q), s"Expected `$q` to be restricted")
+
+      assert(! EnvironmentVariable.isRestrictedEnvironmentVariable("ORBEON_APP_REGION"))
+      assert(! EnvironmentVariable.isRestrictedEnvironmentVariable("S3_TEST_SECRETACCESSKEY"))
+
+      def evalPipelineXPathOpt(expr: String): Option[String] =
+        Option(
+          XPathCache.evaluateSingle(
+            contextItem        = null,
+            xpathString        = expr,
+            namespaceMapping   = nsMapping,
+            variableToValueMap = null,
+            functionLibrary    = PipelineFunctionLibrary,
+            functionContext    = null,
+            baseURI            = null,
+            locationData       = null,
+            reporter           = null
+          )
+        ).map(_.toString)
+
+      EnvironmentVariable.withTestEnvironment(simulatedEnv) {
+        // 1. `Property.evaluateAsAvt` (`EnvironmentVariableAlwaysEnabled`, active even when `oxf.xpath.environment-variable.enabled` is `false`)
+        assert(SaxonProperty.evaluateAsAvt("{environment-variable('ORBEON_APP_REGION')}", nsMapping) == "eu-west-1")
+        assert(SaxonProperty.evaluateAsAvt("{p:environment-variable('S3_TEST_SECRETACCESSKEY')}", nsMapping) == "s3-boot-secret")
+
+        for (q <- blockedQueries) {
+          assert(SaxonProperty.evaluateAsAvt(s"{environment-variable('$q')}", nsMapping) == "", s"Expected `fn:environment-variable('$q')` to be blocked in `evaluateAsAvt`")
+          assert(SaxonProperty.evaluateAsAvt(s"{p:environment-variable('$q')}", nsMapping) == "", s"Expected `p:environment-variable('$q')` to be blocked in `evaluateAsAvt`")
+        }
+
+        // 2. `EnvironmentVariableEnabledByProperty` when `oxf.xpath.environment-variable.enabled` is `false` (default) -> all return None
+        assert(evalPipelineXPathOpt("environment-variable('ORBEON_APP_REGION')").isEmpty)
+
+        // 3. `EnvironmentVariableEnabledByProperty` when `oxf.xpath.environment-variable.enabled` is `true` -> normal vars work, `ORBEON_CRYPTO_*` still return None
+        DynamicTestPropertyProvider.withOverrides(
+          "oxf.xpath.environment-variable.enabled" -> ("boolean", "true")
+        ) {
+          assert(evalPipelineXPathOpt("environment-variable('ORBEON_APP_REGION')").contains("eu-west-1"))
+          assert(evalPipelineXPathOpt("p:environment-variable('ORBEON_APP_REGION')").contains("eu-west-1"))
+
+          for (q <- blockedQueries) {
+            assert(evalPipelineXPathOpt(s"environment-variable('$q')").isEmpty, s"Expected `fn:environment-variable('$q')` to be blocked even when enabled=true")
+            assert(evalPipelineXPathOpt(s"p:environment-variable('$q')").isEmpty, s"Expected `p:environment-variable('$q')` to be blocked even when enabled=true")
+          }
+        }
+      }
     }
   }
 }

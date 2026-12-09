@@ -16,6 +16,7 @@ package org.orbeon.saxon.function
 import org.orbeon.oxf.externalcontext.UrlRewriteMode
 import org.orbeon.oxf.processor.pipeline.PipelineFunctionLibrary
 import org.orbeon.oxf.properties.PropertySet
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, XPathCache}
 import org.orbeon.oxf.xml.{DefaultFunctionSupport, RuntimeDependentFunction, SaxonUtils}
 import org.orbeon.saxon.expr.XPathContext
@@ -24,6 +25,8 @@ import org.orbeon.saxon.value.{AtomicValue, StringValue}
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.xml.NamespaceMapping
 import shapeless.syntax.typeable.*
+
+import java.util.Locale
 
 
 // 2024-11-06: Some of this code is also present in `CoreSupport`, which is currently only on the JS side. It would be
@@ -122,16 +125,44 @@ class RewriteRenderURL extends DefaultFunctionSupport {
 trait EnvironmentVariable extends DefaultFunctionSupport with RuntimeDependentFunction {
   def enabled: Boolean
 
-  override def evaluateItem(xpathContext: XPathContext): StringValue = {
-    if (enabled)
-      try
-        System.getenv(stringArgument(0)(xpathContext))
-      catch {
-        // If forbidden by the security manager, do as if the `enabled` property was set to `false`
-        case _: SecurityException => null
-      }
-    else
+  override def evaluateItem(xpathContext: XPathContext): StringValue =
+    if (enabled) {
+      val name = stringArgument(0)(xpathContext)
+      if (! EnvironmentVariable.isRestrictedEnvironmentVariable(name))
+        try
+          EnvironmentVariable.currentEnvGetter(name).map(stringToStringValue).orNull
+        catch {
+          // If forbidden by the security manager, do as if the `enabled` property was set to `false`
+          case _: SecurityException => null
+        }
+      else
+        null
+    } else
       null
+}
+
+object EnvironmentVariable {
+
+  val RestrictedCryptoPrefix: String = "ORBEON_CRYPTO_"
+
+  private val envGetterOverride: ThreadLocal[String => Option[String]] = new ThreadLocal
+
+  private[saxon] def currentEnvGetter: String => Option[String] =
+    Option(envGetterOverride.get()).getOrElse(name => Option(System.getenv(name)))
+
+  def isRestrictedEnvironmentVariable(name: String): Boolean =
+    (name ne null) && name.trimAllToEmpty.toUpperCase(Locale.ROOT).startsWith(RestrictedCryptoPrefix)
+
+  private[orbeon] def withTestEnvironment[T](envMap: Map[String, String])(body: => T): T = {
+    val previous = envGetterOverride.get()
+    envGetterOverride.set(envMap.get)
+    try body
+    finally {
+      if (previous eq null)
+        envGetterOverride.remove()
+      else
+        envGetterOverride.set(previous)
+    }
   }
 }
 

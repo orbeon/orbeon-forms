@@ -560,6 +560,12 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
   val ThemeEditorEnableProperty = "oxf.fr.configuration.theme-editor.enable"
 
+  // Types of properties, as the `as` and `type` attributes write them
+  private val XsString  = XMLConstants.XS_STRING_QNAME.qualifiedName
+  private val XsBoolean = XMLConstants.XS_BOOLEAN_QNAME.qualifiedName
+  private val XsInteger = XMLConstants.XS_INTEGER_QNAME.qualifiedName
+  private val XsAnyUri  = XMLConstants.XS_ANYURI_QNAME.qualifiedName
+
   private val StyleThemesPropertyPrefix      = StyleVariables.ThemesPropertyPrefix + "."
   private val ResourcePropertyPrefix         = "oxf.fr.resource."
   private val DetailProcessPropertyPrefix    = "oxf.fr.detail.process."
@@ -679,7 +685,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "default-language",
       category     = "system",
       baseName     = "oxf.fr.default-language",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "en"
@@ -688,7 +694,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "available-languages",
       category     = "system",
       baseName     = "oxf.fr.available-languages",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "*"
@@ -697,7 +703,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "global-available-languages",
       category     = "system",
       baseName     = "oxf.fr.available-languages",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "en es fr it de pt sv fi nl da ar"
     ),
@@ -705,7 +711,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "default-timezone",
       category     = "system",
       baseName     = "oxf.fr.default-timezone",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = ""
     ),
@@ -713,7 +719,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "session-heartbeat",
       category     = "system",
       baseName     = "oxf.xforms.session-heartbeat",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -722,7 +728,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-documents-size",
       category        = "caches",
       baseName        = "oxf.xforms.cache.live-documents.size",
-      xsType          = "xs:integer",
+      xsType          = XsInteger,
       hasAppForm      = false,
       defaultValue    = "500",
       validationOpt   = Some("non-negative-integer"),
@@ -732,7 +738,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-documents-max-size-bytes",
       category        = "caches",
       baseName        = "oxf.xforms.cache.live-documents.max-size-bytes",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "15%",
       validationOpt   = Some("byte-size-or-percent"),
@@ -742,7 +748,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-documents-max-idle",
       category        = "caches",
       baseName        = "oxf.xforms.cache.live-documents.max-idle",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "",
       validationOpt   = Some("duration"),
@@ -752,7 +758,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-static-state-size",
       category        = "caches",
       baseName        = "oxf.xforms.cache.static-states.size",
-      xsType          = "xs:integer",
+      xsType          = XsInteger,
       hasAppForm      = false,
       defaultValue    = "200",
       validationOpt   = Some("non-negative-integer"),
@@ -762,7 +768,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-static-state-max-size-bytes",
       category        = "caches",
       baseName        = "oxf.xforms.cache.static-states.max-size-bytes",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "15%",
       validationOpt   = Some("byte-size-or-percent"),
@@ -772,7 +778,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-static-state-max-idle",
       category        = "caches",
       baseName        = "oxf.xforms.cache.static-states.max-idle",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "",
       validationOpt   = Some("duration"),
@@ -782,7 +788,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-pipelines-size",
       category        = "caches",
       baseName        = "oxf.core.cache.pipelines.size",
-      xsType          = "xs:integer",
+      xsType          = XsInteger,
       hasAppForm      = false,
       defaultValue    = "2000",
       validationOpt   = Some("non-negative-integer"),
@@ -792,7 +798,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-pipelines-max-size-bytes",
       category        = "caches",
       baseName        = "oxf.core.cache.pipelines.max-size-bytes",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "10%",
       validationOpt   = Some("byte-size-or-percent"),
@@ -802,7 +808,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-pipelines-max-idle",
       category        = "caches",
       baseName        = "oxf.core.cache.pipelines.max-idle",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "",
       validationOpt   = Some("duration"),
@@ -812,7 +818,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-xpath-size",
       category        = "caches",
       baseName        = "oxf.core.cache.xpath.size",
-      xsType          = "xs:integer",
+      xsType          = XsInteger,
       hasAppForm      = false,
       defaultValue    = "20000",
       validationOpt   = Some("non-negative-integer"),
@@ -822,7 +828,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-xpath-max-size-bytes",
       category        = "caches",
       baseName        = "oxf.core.cache.xpath.max-size-bytes",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "5%",
       validationOpt   = Some("byte-size-or-percent"),
@@ -832,7 +838,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key             = "cache-xpath-max-idle",
       category        = "caches",
       baseName        = "oxf.core.cache.xpath.max-idle",
-      xsType          = "xs:string",
+      xsType          = XsString,
       hasAppForm      = false,
       defaultValue    = "",
       validationOpt   = Some("duration"),
@@ -842,7 +848,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "cache-shared-instances-size",
       category      = "caches",
       baseName      = "oxf.xforms.cache.shared-instances.size",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "200",
       validationOpt = Some("non-negative-integer")
@@ -851,7 +857,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "cache-shared-instances-max-size-bytes",
       category      = "caches",
       baseName      = "oxf.xforms.cache.shared-instances.max-size-bytes",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "5%",
       validationOpt = Some("byte-size-or-percent")
@@ -860,7 +866,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "cache-shared-instances-max-idle",
       category      = "caches",
       baseName      = "oxf.xforms.cache.shared-instances.max-idle",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "",
       validationOpt = Some("duration")
@@ -871,7 +877,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-home-link",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.home-link.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -879,7 +885,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-admin-menu",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.admin-menu.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -887,7 +893,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-language-selector",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.language-selector.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -895,7 +901,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-color-scheme-selector",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.color-scheme-selector.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -904,7 +910,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-share-button",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.share-button.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -913,7 +919,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-revision-history",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.revision-history.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -922,7 +928,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-workflow-stage",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.workflow-stage.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -931,7 +937,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-search-navigation",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.search-navigation.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -940,7 +946,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "navbar-attachment-quota",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.attachment-quota.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -951,7 +957,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "style-theme",
       category     = "appearance",
       baseName     = "oxf.fr.style.theme",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "2026"
@@ -960,7 +966,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "global-style-theme",
       category     = "appearance",
       baseName     = "oxf.fr.style.theme",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "2026"
     ),
@@ -968,7 +974,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "color-scheme",
       category     = "appearance",
       baseName     = "oxf.fr.style.color-scheme",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "light"
@@ -977,7 +983,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "html-page-layout",
       category     = "appearance",
       baseName     = "oxf.fr.detail.html-page-layout",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "fixed"
@@ -986,7 +992,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "detail-density",
       category     = "appearance",
       baseName     = "oxf.fr.detail.density",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "comfortable"
@@ -995,7 +1001,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "grid-markup",
       category     = "appearance",
       baseName     = "oxf.xforms.xbl.fr.grid.markup",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "css-grid"
@@ -1004,7 +1010,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "label-appearance",
       category     = "appearance",
       baseName     = "oxf.fr.detail.label.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "full"
@@ -1013,7 +1019,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "hint-appearance",
       category     = "appearance",
       baseName     = "oxf.fr.detail.hint.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "full"
@@ -1022,7 +1028,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "static-readonly-hint",
       category     = "appearance",
       baseName     = "oxf.fr.detail.static-readonly-hint",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1031,7 +1037,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "static-readonly-alert",
       category     = "appearance",
       baseName     = "oxf.fr.detail.static-readonly-alert",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1040,7 +1046,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "static-readonly-required",
       category     = "appearance",
       baseName     = "oxf.fr.detail.static-readonly-required",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1049,7 +1055,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "view-show-explanation",
       category     = "appearance",
       baseName     = "oxf.fr.detail.view.show-explanation",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1058,7 +1064,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "default-logo-uri",
       category     = "appearance",
       baseName     = "oxf.fr.default-logo.uri",
-      xsType       = "xs:anyURI",
+      xsType       = XsAnyUri,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "/apps/fr/style/orbeon-logo.svg"
@@ -1067,7 +1073,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "favicon-uri",
       category     = "appearance",
       baseName     = "oxf.fr.favicon.uri",
-      xsType       = "xs:anyURI",
+      xsType       = XsAnyUri,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "/ops/images/orbeon-icon-64.png"
@@ -1076,7 +1082,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "custom-css-uri",
       category     = "appearance",
       baseName     = "oxf.fr.css.custom.uri",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1085,7 +1091,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "custom-js-uri",
       category     = "appearance",
       baseName     = "oxf.fr.js.custom.uri",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1094,7 +1100,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "hide-logo",
       category     = "appearance",
       baseName     = "oxf.fr.detail.hide-logo",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1103,7 +1109,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "hide-header",
       category     = "appearance",
       baseName     = "oxf.fr.detail.hide-header",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1112,7 +1118,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "hide-footer",
       category     = "appearance",
       baseName     = "oxf.fr.detail.hide-footer",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1121,7 +1127,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "hide-buttons-bar",
       category     = "appearance",
       baseName     = "oxf.fr.detail.hide-buttons-bar",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1130,7 +1136,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "keyboard-shortcuts-show-hints",
       category     = "appearance",
       baseName     = "oxf.fr.keyboard-shortcuts.show-hints",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -1139,7 +1145,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "section-appearance",
       category     = "appearance",
       baseName     = "oxf.xforms.xbl.fr.section.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1148,7 +1154,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "grid-appearance",
       category     = "appearance",
       baseName     = "oxf.xforms.xbl.fr.grid.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1157,7 +1163,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "calculated-value-appearance",
       category     = "appearance",
       baseName     = "oxf.xforms.xbl.fr.calculated-value.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1166,7 +1172,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "detail-show-thumbnail",
       category     = "appearance",
       baseName     = "oxf.fr.detail.show-thumbnail",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1177,7 +1183,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "autosave-delay",
       category      = "detail",
       baseName      = "oxf.fr.detail.autosave-delay",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "5000",
@@ -1187,7 +1193,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "data-migration",
       category     = "detail",
       baseName     = "oxf.fr.detail.data-migration",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "enabled"
@@ -1196,7 +1202,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "grid-tab-order",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.grid.tab-order",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "rows"
@@ -1205,7 +1211,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "initial-focus",
       category     = "detail",
       baseName     = "oxf.fr.detail.initial-focus",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -1214,7 +1220,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "automatic-hints",
       category     = "detail",
       baseName     = "oxf.fr.detail.hint.automatic",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1223,7 +1229,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "error-summary",
       category     = "detail",
       baseName     = "oxf.fr.detail.error-summary",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "bottom"
@@ -1232,7 +1238,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "error-summary-page-size",
       category      = "detail",
       baseName      = "oxf.xforms.xbl.fr.error-summary.page-size",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "20",
       validationOpt = Some("positive-integer")
@@ -1241,7 +1247,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "error-summary-visit-value-changed",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.error-summary.visit-value-changed",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -1249,7 +1255,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "error-summary-visit-invalid",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.error-summary.visit-invalid",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -1257,7 +1263,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "captcha-component",
       category     = "detail",
       baseName     = "oxf.fr.detail.captcha.component",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1266,7 +1272,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "captcha-location",
       category     = "detail",
       baseName     = "oxf.fr.detail.captcha.location",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "form-bottom"
@@ -1275,7 +1281,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "captcha-visible",
       category      = "detail",
       baseName      = "oxf.fr.detail.captcha.visible",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "true",
@@ -1285,7 +1291,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "singleton-enabled",
       category     = "detail",
       baseName     = "oxf.fr.detail.singleton.enabled",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1294,7 +1300,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "singleton-if-one-exists",
       category     = "detail",
       baseName     = "oxf.fr.detail.singleton.if-one-exists",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "open"
@@ -1303,7 +1309,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "toc-min-sections",
       category      = "detail",
       baseName      = "oxf.fr.detail.toc.min-sections",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "-2",
@@ -1313,7 +1319,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "toc-position",
       category     = "detail",
       baseName     = "oxf.fr.detail.toc.position",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "top"
@@ -1322,7 +1328,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "toc-modes",
       category     = "detail",
       baseName     = "oxf.fr.detail.toc.modes",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "new edit view"
@@ -1331,7 +1337,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "messages-appearance",
       category     = "detail",
       baseName     = "oxf.fr.detail.messages.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "toast"
@@ -1340,7 +1346,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "messages-position",
       category     = "detail",
       baseName     = "oxf.fr.detail.messages.position",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "top-right"
@@ -1349,7 +1355,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "messages-delay",
       category      = "detail",
       baseName      = "oxf.fr.detail.messages.delay",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "10000",
@@ -1359,7 +1365,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "lease-enabled",
       category     = "lease",
       baseName     = "oxf.fr.detail.lease.enabled",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1368,7 +1374,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "lease-duration",
       category      = "lease",
       baseName      = "oxf.fr.detail.lease.duration.*",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "10",
@@ -1378,7 +1384,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "lease-renew-threshold",
       category      = "lease",
       baseName      = "oxf.fr.detail.lease.renew-threshold",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "1",
@@ -1388,7 +1394,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "lease-alert-threshold",
       category      = "lease",
       baseName      = "oxf.fr.detail.lease.alert-threshold",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "2",
@@ -1398,7 +1404,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "session-expiration-dialog-enabled",
       category     = "detail",
       baseName     = "oxf.fr.detail.session-expiration-dialog.enabled",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1407,7 +1413,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "session-expiration-trigger",
       category      = "detail",
       baseName      = "oxf.xforms.session-expiration.trigger",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "80",
       validationOpt = Some("percentage-1-to-100")
@@ -1416,7 +1422,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "session-expiration-margin",
       category      = "detail",
       baseName      = "oxf.xforms.session-expiration.margin",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "10",
       validationOpt = Some("non-negative-integer")
@@ -1425,7 +1431,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "available-from-datetime",
       category      = "detail",
       baseName      = "oxf.fr.detail.available-from.dateTime",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -1435,7 +1441,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "available-to-datetime",
       category      = "detail",
       baseName      = "oxf.fr.detail.available-to.dateTime",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -1445,7 +1451,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "warn-when-data-unsafe",
       category      = "detail",
       baseName      = "oxf.fr.detail.warn-when-data-unsafe",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles  = true,
       defaultValue  = "true",
@@ -1455,7 +1461,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "validate-selection-controls-choices",
       category     = "detail",
       baseName     = "oxf.fr.detail.validate-selection-controls-choices",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1464,7 +1470,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "section-collapsible",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.section.collapsible",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -1473,7 +1479,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "section-animate",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.section.animate",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -1482,7 +1488,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "section-insert",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.section.insert",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "index"
@@ -1491,7 +1497,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "grid-insert",
       category     = "detail",
       baseName     = "oxf.xforms.xbl.fr.grid.insert",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "index"
@@ -1500,7 +1506,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "attachment-max-size-per-file",
       category      = "attachments",
       baseName      = "oxf.fr.detail.attachment.max-size-per-file",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -1510,7 +1516,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "attachment-max-size-aggregate-per-control",
       category      = "attachments",
       baseName      = "oxf.fr.detail.attachment.max-size-aggregate-per-control",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -1520,7 +1526,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "attachment-max-size-aggregate-per-form",
       category      = "attachments",
       baseName      = "oxf.fr.detail.attachment.max-size-aggregate-per-form",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -1530,7 +1536,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "attachment-max-files-per-control",
       category      = "attachments",
       baseName      = "oxf.fr.detail.attachment.max-files-per-control",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -1540,7 +1546,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "attachment-mediatypes",
       category     = "attachments",
       baseName     = "oxf.fr.detail.attachment.mediatypes",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "*/*"
@@ -1549,7 +1555,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "upload-reject-empty-files",
       category     = "attachments",
       baseName     = "oxf.fr.upload.reject-empty-files",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -1559,7 +1565,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-view",
       category     = "wizard",
       baseName     = "oxf.fr.detail.view.appearance",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "full"
@@ -1568,7 +1574,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-mode",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.validate",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "free"
@@ -1577,7 +1583,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-subsections-nav",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.subsections-nav",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1586,7 +1592,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-subsections-toc",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.subsections-toc",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "active"
@@ -1595,7 +1601,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-toc-position",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.toc.position",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "left"
@@ -1604,7 +1610,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-section-status",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.section-status",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1613,7 +1619,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-allow-url-param",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.allow-url-param",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -1622,7 +1628,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-update-url-param",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.update-url-param",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -1631,7 +1637,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "wizard-visit-on-page-change",
       category     = "wizard",
       baseName     = "oxf.xforms.xbl.fr.wizard.visit-on-page-change",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "always"
@@ -1642,7 +1648,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "readonly-disable-calculate",
       category     = "formulas",
       baseName     = "oxf.fr.detail.readonly.disable-calculate",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -1651,7 +1657,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "nonrelevant",
       category     = "formulas",
       baseName     = "oxf.fr.detail.nonrelevant",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "keep"
@@ -1660,7 +1666,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "analysis-calculate",
       category     = "formulas",
       baseName     = "oxf.xforms.analysis.calculate",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -1668,7 +1674,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "formula-allowed-functions",
       category     = "formulas",
       baseName     = "oxf.fr.detail.formula.allowed-functions",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -1679,7 +1685,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "summary-page-size",
       category      = "summary",
       baseName      = "oxf.fr.summary.page-size",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       defaultValue  = "20",
       validationOpt = Some("positive-integer")
@@ -1688,7 +1694,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-buttons",
       category     = "summary",
       baseName     = "oxf.fr.summary.buttons",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       defaultValue = "home review pdf delete duplicate excel-export-with-search new"
     ),
@@ -1696,7 +1702,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-created",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-created",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "true"
     ),
@@ -1704,7 +1710,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-last-modified",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-last-modified",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "true"
     ),
@@ -1712,7 +1718,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-workflow-stage",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-workflow-stage",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1720,7 +1726,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-created-by",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-created-by",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1728,7 +1734,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-last-modified-by",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-last-modified-by",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1736,7 +1742,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-version-selector",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-version-selector",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "true"
     ),
@@ -1744,7 +1750,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-new-form-version",
       category     = "summary",
       baseName     = "oxf.fr.summary.new.form-version",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       defaultValue = "current"
     ),
@@ -1752,7 +1758,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-search-options-opened-on-load",
       category     = "summary",
       baseName     = "oxf.fr.summary.search-options-opened-on-load",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1760,7 +1766,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-show-thumbnail",
       category     = "summary",
       baseName     = "oxf.fr.summary.show-thumbnail",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1768,7 +1774,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "summary-bulk-processes",
       category     = "summary",
       baseName     = "oxf.fr.summary.bulk-processes",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       defaultValue = ""
     ),
@@ -1777,7 +1783,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "landing-page-size",
       category      = "landing",
       baseName      = "oxf.fr.landing.page-size",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "6",
       validationOpt = Some("positive-integer")
@@ -1786,7 +1792,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "landing-cards",
       category      = "landing",
       baseName      = "oxf.fr.landing.cards",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = LandingCardsJSON.serializeToJson(LandingCardsJSON.DefaultCards).spaces2,
       validationOpt = Some("landing-cards")
@@ -1797,7 +1803,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "home-page-size",
       category      = "admin",
       baseName      = "oxf.fr.home.page-size",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "20",
       validationOpt = Some("positive-integer")
@@ -1806,7 +1812,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "home-table-link-to",
       category     = "admin",
       baseName     = "oxf.fr.home.table.link-to",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "summary new"
     ),
@@ -1814,7 +1820,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "home-search-options-opened-on-load",
       category     = "admin",
       baseName     = "oxf.fr.home.search-options-opened-on-load",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -1822,7 +1828,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "home-remote-servers",
       category      = "admin",
       baseName      = "oxf.fr.home.remote-servers",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "[]",
       validationOpt = Some("remote-servers-json")
@@ -1831,7 +1837,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "analytics-enable",
       category     = "admin",
       baseName     = "oxf.fr.analytics.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -1839,7 +1845,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "analytics-roles",
       category     = "admin",
       baseName     = "oxf.fr.analytics.roles",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       defaultValue = ""
     ),
@@ -1847,7 +1853,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "analytics-show-usernames",
       category     = "admin",
       baseName     = "oxf.fr.analytics.show-usernames",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -1855,7 +1861,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "analytics-max-active-sessions",
       category      = "admin",
       baseName      = "oxf.fr.analytics.max-active-sessions",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "20000",
       validationOpt = Some("positive-integer")
@@ -1864,7 +1870,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "analytics-max-recent-sessions",
       category      = "admin",
       baseName      = "oxf.fr.analytics.max-recent-sessions",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "500",
       validationOpt = Some("non-negative-integer")
@@ -1873,7 +1879,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "console-history-enable",
       category     = "admin",
       baseName     = "oxf.fr.console.history.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -1881,7 +1887,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "console-history-sample-interval",
       category      = "admin",
       baseName      = "oxf.fr.console.history.sample-interval",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "15s",
       validationOpt = Some("sample-interval")
@@ -1892,7 +1898,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "export-page-enable",
       category     = "import",
       baseName     = "oxf.fr.export.page.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1900,7 +1906,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "import-allow-invalid-documents",
       category     = "import",
       baseName     = "oxf.fr.import.allow-invalid-documents",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1908,7 +1914,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "import-allow-delete-existing-records",
       category     = "import",
       baseName     = "oxf.fr.import.allow-delete-existing-records",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1916,7 +1922,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "import-restrict-to-latest-version",
       category     = "import",
       baseName     = "oxf.fr.import.restrict-to-latest-version",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -1924,7 +1930,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "import-allowed-formats",
       category     = "import",
       baseName     = "oxf.fr.import.allowed-formats",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       defaultValue = "excel-headings xml-form-structure-and-data"
     ),
@@ -1932,7 +1938,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "import-show-app-form-names",
       category     = "import",
       baseName     = "oxf.fr.import.show-app-form-names",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "true"
     ),
@@ -1940,7 +1946,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "import-buttons",
       category     = "import",
       baseName     = "oxf.fr.import.buttons",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       defaultValue = "home summary close"
     ),
@@ -1950,7 +1956,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "rendered-page-orientation",
       category     = "pdf",
       baseName     = "oxf.fr.detail.rendered-page-orientation",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "portrait"
@@ -1959,7 +1965,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "rendered-page-size",
       category     = "pdf",
       baseName     = "oxf.fr.detail.rendered-page-size",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "letter"
@@ -1968,7 +1974,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "pdf-filename",
       category      = "pdf",
       baseName      = "oxf.fr.detail.pdf.filename",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles  = true,
       defaultValue  = "concat(fr:form-title(), ' - ', substring(fr:document-id(), 1, 16), '.pdf')",
@@ -1978,7 +1984,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-accessibility",
       category     = "pdf",
       baseName     = "oxf.fr.pdf.accessibility",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -1986,7 +1992,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-a",
       category     = "pdf",
       baseName     = "oxf.fr.pdf.pdf/a",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "none"
     ),
@@ -1994,7 +2000,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-color-mode",
       category     = "pdf",
       baseName     = "oxf.fr.detail.pdf.color-mode",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "black-and-white"
@@ -2003,7 +2009,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-hyperlinks",
       category     = "pdf",
       baseName     = "oxf.fr.detail.pdf.hyperlinks",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -2012,7 +2018,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-barcode",
       category     = "pdf",
       baseName     = "oxf.fr.detail.pdf.barcode",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -2021,7 +2027,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-disable-if-invalid",
       category     = "pdf",
       baseName     = "oxf.fr.detail.pdf.disable-if-invalid",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -2030,7 +2036,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "pdf-long-content-threshold",
       category      = "pdf",
       baseName      = "oxf.fr.detail.pdf.long-content-threshold",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "512",
@@ -2040,7 +2046,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "pdf-jpeg-compression",
       category      = "pdf",
       baseName      = "oxf.fr.pdf.jpeg.compression",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "0.9",
       validationOpt = Some("unit-interval")
@@ -2049,7 +2055,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-font-family",
       category     = "pdf",
       baseName     = "oxf.fr.pdf.font.family.inter",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "Helvetica Neue"
     ),
@@ -2057,7 +2063,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "pdf-template-font-paths",
       category     = "pdf",
       baseName     = "oxf.fr.pdf.template.font.paths",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = ""
     ),
@@ -2065,7 +2071,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "pdf-header-footer",
       category      = "pdf",
       baseName      = "oxf.fr.detail.pdf.header-footer",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -2077,7 +2083,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-transport",
       category     = "email",
       baseName     = "oxf.fr.email.transport",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "smtp"
@@ -2086,7 +2092,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-smtp-host",
       category     = "email",
       baseName     = "oxf.fr.email.smtp.host",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2095,7 +2101,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "email-smtp-port",
       category      = "email",
       baseName      = "oxf.fr.email.smtp.port",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "",
@@ -2105,7 +2111,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-smtp-username",
       category     = "email",
       baseName     = "oxf.fr.email.smtp.username",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2114,7 +2120,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-smtp-encryption",
       category     = "email",
       baseName     = "oxf.fr.email.smtp.encryption",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2123,7 +2129,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-from",
       category     = "email",
       baseName     = "oxf.fr.email.from",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2132,7 +2138,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-reply-to",
       category     = "email",
       baseName     = "oxf.fr.email.reply-to",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2141,7 +2147,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-to",
       category     = "email",
       baseName     = "oxf.fr.email.to",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2150,7 +2156,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-cc",
       category     = "email",
       baseName     = "oxf.fr.email.cc",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2159,7 +2165,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-bcc",
       category     = "email",
       baseName     = "oxf.fr.email.bcc",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = ""
@@ -2168,7 +2174,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-attach-pdf",
       category     = "email",
       baseName     = "oxf.fr.email.attach-pdf",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -2177,7 +2183,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-attach-xml",
       category     = "email",
       baseName     = "oxf.fr.email.attach-xml",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "true"
@@ -2186,7 +2192,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-attach-tiff",
       category     = "email",
       baseName     = "oxf.fr.email.attach-tiff",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -2195,7 +2201,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-attach-excel",
       category     = "email",
       baseName     = "oxf.fr.email.attach-excel-with-named-ranges",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -2204,7 +2210,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-attach-xml-export",
       category     = "email",
       baseName     = "oxf.fr.email.attach-xml-form-structure-and-data",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "false"
@@ -2213,7 +2219,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "email-attach-files",
       category     = "email",
       baseName     = "oxf.fr.email.attach-files",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = true,
       hasProfiles = true,
       defaultValue = "all"
@@ -2224,7 +2230,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-controls",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.controls",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2232,7 +2238,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-schema",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.schema",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2240,7 +2246,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-pdf",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.pdf",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2248,7 +2254,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-check-form",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.check-form",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2256,7 +2262,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-edit-source",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.edit-source",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2264,7 +2270,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-permissions",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.permissions",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2272,7 +2278,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-email",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.email",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2280,7 +2286,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-confirmation",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.confirmation",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2288,7 +2294,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-messages",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.messages",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2296,7 +2302,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-buttons",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.buttons",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2304,7 +2310,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-processes",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.processes",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2312,7 +2318,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-services-http",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.services.http",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2320,7 +2326,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-services-database",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.services.database",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2328,7 +2334,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-actions",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.actions",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2336,7 +2342,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-form-title-required",
       category     = "form-builder",
       baseName     = "oxf.fb.form-title.required",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -2344,7 +2350,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-form-description-required",
       category     = "form-builder",
       baseName     = "oxf.fb.form-description.required",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = true,
       defaultValue = "false"
     ),
@@ -2352,7 +2358,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-publish-version",
       category     = "form-builder",
       baseName     = "oxf.fb.publish.version",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "default-to-select"
     ),
@@ -2360,7 +2366,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-metadata-logo",
       category     = "form-builder",
       baseName     = "oxf.fb.metadata.logo",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2368,7 +2374,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-permissions-token",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.permissions.token",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2376,7 +2382,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-permissions-owner-group",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.permissions.owner-group",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2384,7 +2390,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-menu-permissions-list",
       category     = "form-builder",
       baseName     = "oxf.fb.menu.permissions.list",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2392,7 +2398,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-new-form-wizard-steps",
       category     = "form-builder",
       baseName     = "oxf.fb.new-form.wizard-steps",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "templates general-settings"
     ),
@@ -2400,7 +2406,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-section-close",
       category      = "form-builder",
       baseName      = "oxf.fb.section.close",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "100",
       validationOpt = Some("non-negative-integer")
@@ -2409,7 +2415,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "preview-devices",
       category      = "form-builder",
       baseName      = "oxf.fr.preview.devices",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = DefaultPreviewDevicesJson,
       validationOpt = Some("preview-devices-json")
@@ -2418,7 +2424,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-ai-proxy-enable",
       category     = "form-builder",
       baseName     = "oxf.fb.ai.proxy.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -2426,7 +2432,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-ai-proxy-endpoint",
       category     = "form-builder",
       baseName     = "oxf.fb.ai.proxy.endpoint",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
     ),
@@ -2434,7 +2440,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-ai-proxy-model",
       category     = "form-builder",
       baseName     = "oxf.fb.ai.proxy.model",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "gemini-3.8-flash"
     ),
@@ -2442,7 +2448,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-rate-limit-per-client-hour",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.rate-limit.per-client-per-hour",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "60",
       validationOpt = Some("non-negative-integer")
@@ -2451,7 +2457,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-rate-limit-global-day",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.rate-limit.global-per-day",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "1000",
       validationOpt = Some("non-negative-integer")
@@ -2460,7 +2466,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-token-limit-per-client-hour",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.token-limit.per-client-per-hour",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "50000",
       validationOpt = Some("non-negative-integer")
@@ -2469,7 +2475,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-token-limit-global-day",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.token-limit.global-per-day",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "1000000",
       validationOpt = Some("non-negative-integer")
@@ -2478,7 +2484,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-max-request-bytes",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.max-request-bytes",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "131072",
       validationOpt = Some("positive-integer")
@@ -2487,7 +2493,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-max-messages",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.max-messages",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "80",
       validationOpt = Some("positive-integer")
@@ -2496,7 +2502,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-max-completion-tokens",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.max-completion-tokens",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "2048",
       validationOpt = Some("positive-integer")
@@ -2505,7 +2511,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-max-tool-turns",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.max-tool-turns",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "25",
       validationOpt = Some("positive-integer")
@@ -2514,7 +2520,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-ai-captcha-public-key",
       category     = "form-builder",
       baseName     = "oxf.fb.ai.proxy.friendly-captcha.public-key",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = ""
     ),
@@ -2522,7 +2528,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-ai-captcha-max-requests",
       category      = "form-builder",
       baseName      = "oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "30",
       validationOpt = Some("positive-integer")
@@ -2533,7 +2539,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-mcp-enable",
       category     = "mcp",
       baseName     = "oxf.fb.mcp.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -2541,7 +2547,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fb-mcp-token-enable",
       category     = "mcp",
       baseName     = "oxf.fb.mcp.token.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2549,7 +2555,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fb-mcp-token-validity",
       category      = "mcp",
       baseName      = "oxf.fb.mcp.token.validity",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "525600",
       validationOpt = Some("non-negative-integer")
@@ -2558,7 +2564,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fr-mcp-enable",
       category     = "mcp",
       baseName     = "oxf.fr.mcp.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -2566,7 +2572,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "fr-mcp-token-enable",
       category     = "mcp",
       baseName     = "oxf.fr.mcp.token.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "true"
     ),
@@ -2574,7 +2580,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "fr-mcp-token-validity",
       category      = "mcp",
       baseName      = "oxf.fr.mcp.token.validity",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "525600",
       validationOpt = Some("non-negative-integer")
@@ -2585,7 +2591,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "format-input-date",
       category     = "formats",
       baseName     = "oxf.xforms.format.input.date",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "[M]/[D]/[Y]"
     ),
@@ -2593,7 +2599,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "format-input-time",
       category     = "formats",
       baseName     = "oxf.xforms.format.input.time",
-      xsType       = "xs:string",
+      xsType       = XsString,
       hasAppForm   = false,
       defaultValue = "[h]:[m]:[s] [P,*-2]"
     ),
@@ -2601,7 +2607,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "format-output-date",
       category      = "formats",
       baseName      = "oxf.xforms.format.output.date",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "if (. castable as xs:date) then format-date(xs:date(.), '[M]/[D]/[Y]', xxf:lang(), (), ()) else .",
       validationOpt = Some("xpath2")
@@ -2610,7 +2616,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "format-output-datetime",
       category      = "formats",
       baseName      = "oxf.xforms.format.output.dateTime",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "if (. castable as xs:dateTime) then format-dateTime(xs:dateTime(.), '[M]/[D]/[Y] [h]:[m]:[s] [P,*-2]', xxf:lang(), (), ()) else .",
       validationOpt = Some("xpath2")
@@ -2619,7 +2625,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "format-output-time",
       category      = "formats",
       baseName      = "oxf.xforms.format.output.time",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "if (. castable as xs:time) then format-time(xs:time(.), '[h]:[m]:[s] [P,*-2]', xxf:lang(), (), ()) else .",
       validationOpt = Some("xpath2")
@@ -2628,7 +2634,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "format-output-decimal",
       category      = "formats",
       baseName      = "oxf.xforms.format.output.decimal",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "if (. castable as xs:decimal) then format-number(xs:decimal(.),'#,##0.00') else .",
       validationOpt = Some("xpath2")
@@ -2637,7 +2643,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "format-output-integer",
       category      = "formats",
       baseName      = "oxf.xforms.format.output.integer",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "if (. castable as xs:integer) then format-number(xs:integer(.),'#,##0') else .",
       validationOpt = Some("xpath2")
@@ -2648,7 +2654,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key          = "auth-user-menu-enable",
       category     = "security",
       baseName     = "oxf.fr.authentication.user-menu.enable",
-      xsType       = "xs:boolean",
+      xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
     ),
@@ -2656,7 +2662,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "auth-user-menu-uri-login",
       category      = "security",
       baseName      = "oxf.fr.authentication.user-menu.uri.login",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "/fr/auth?source={(xxf:get-request-parameter('source'), xxf:get-request-path())[1]}",
       validationOpt = Some("xpath2-avt")
@@ -2665,7 +2671,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "auth-user-menu-uri-logout",
       category      = "security",
       baseName      = "oxf.fr.authentication.user-menu.uri.logout",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "/fr/logout?source={xxf:get-request-path()}",
       validationOpt = Some("xpath2-avt")
@@ -2674,7 +2680,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "auth-user-menu-uri-register",
       category      = "security",
       baseName      = "oxf.fr.authentication.user-menu.uri.register",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = false,
       defaultValue  = "",
       validationOpt = Some("xpath2-avt")
@@ -2683,7 +2689,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "permissions",
       category      = "security",
       baseName      = "oxf.fr.permissions",
-      xsType        = "xs:string",
+      xsType        = XsString,
       hasAppForm    = true,
       defaultValue  = "",
       validationOpt = Some("permissions-json")
@@ -2692,7 +2698,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "access-token-validity",
       category      = "security",
       baseName      = "oxf.fr.access-token.validity",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "0",
@@ -2702,7 +2708,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       key           = "state-token-validity",
       category      = "security",
       baseName      = "oxf.fr.state-token.validity",
-      xsType        = "xs:integer",
+      xsType        = XsInteger,
       hasAppForm    = true,
       hasProfiles   = true,
       defaultValue  = "15",
@@ -2779,7 +2785,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
             if app.nonEmpty && form.nonEmpty && lang.nonEmpty && rest.nonEmpty &&
                AppForm(app, form) != AppForm.FormBuilder &&
                AppForm(app, form) != AppForm.FormConfiguration =>
-            if (asType == "xs:boolean" && rest.length >= 2 && rest.last == HtmlSuffix) {
+            if (asType == XsBoolean && rest.length >= 2 && rest.last == HtmlSuffix) {
               val key    = ResourceOverrideKey(lang, rest.init.mkString("."))
               val isHtml = value.trim == "true"
               if (app == "*" && form == "*") {
@@ -2792,7 +2798,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
                   htmlMap.put(key, isHtml)
               }
               true
-            } else if (asType == "xs:string" && ! (rest.length >= 2 && rest.last == HtmlSuffix)) {
+            } else if (asType == XsString && ! (rest.length >= 2 && rest.last == HtmlSuffix)) {
               val key = ResourceOverrideKey(lang, rest.mkString("."))
               if (app == "*" && form == "*") {
                 if (! globalResourceValues.contains(key)) {
@@ -2829,7 +2835,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       profiles     : String,
       processorName: String
     ): Boolean =
-      if (processorName.isEmpty && asType == "xs:string" && name.startsWith(DetailProcessPropertyPrefix)) {
+      if (processorName.isEmpty && asType == XsString && name.startsWith(DetailProcessPropertyPrefix)) {
         val suffix = name.substring(DetailProcessPropertyPrefix.length)
         suffix.splitTo[List](".") match {
           case List(procName, app, form)
@@ -2933,7 +2939,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       profiles     : String,
       processorName: String
     ): Boolean =
-      withThemes && processorName.isEmpty && profiles.isEmpty && asType == "xs:string" && name.startsWith(StyleThemesPropertyPrefix) && {
+      withThemes && processorName.isEmpty && profiles.isEmpty && asType == XsString && name.startsWith(StyleThemesPropertyPrefix) && {
 
         def theme(themeName: String): StyleThemeState =
           styleThemes.getOrElseUpdate(themeName, new StyleThemeState)
@@ -2993,14 +2999,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
       if (processorName.nonEmpty) {
         false
-      } else if (asType == "xs:string" && name.startsWith(DetailButtonsPropertyPrefix)) {
+      } else if (asType == XsString && name.startsWith(DetailButtonsPropertyPrefix)) {
         name.substring(DetailButtonsPropertyPrefix.length).splitTo[List](".") match {
           case List("view", app, form)  if isAllowedAppForm(app, form) => tryPutBar("view", app, form)
           case List("inner", app, form) if isAllowedAppForm(app, form) => tryPutBar("inner", app, form)
           case List(app, form)          if isAllowedAppForm(app, form) => tryPutBar("edit", app, form)
           case _                                                       => false
         }
-      } else if ((asType == "xs:anyURI" || asType == "xs:string") && name.startsWith(DetailCloseUriPropertyPrefix)) {
+      } else if ((asType == XsAnyUri || asType == XsString) && name.startsWith(DetailCloseUriPropertyPrefix)) {
         name.substring(DetailCloseUriPropertyPrefix.length).splitTo[List](".") match {
           case List(app, form) if isAllowedAppForm(app, form) =>
             val st = scopeStateFor(app, form)
@@ -3013,7 +3019,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           case _ =>
             false
         }
-      } else if (asType == "xs:string" && name.startsWith(DetailButtonRulePropertyPrefix)) {
+      } else if (asType == XsString && name.startsWith(DetailButtonRulePropertyPrefix)) {
         name.substring(DetailButtonRulePropertyPrefix.length).splitTo[List](".") match {
           case List(btnName, "visible", app, form)
             if ButtonsEditorUI.ButtonNameRegex.matches(btnName) && isAllowedAppForm(app, form) =>
@@ -3038,7 +3044,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           case _ =>
             false
         }
-      } else if (asType == "xs:string" && name.startsWith(DetailLoadingPropertyPrefix)) {
+      } else if (asType == XsString && name.startsWith(DetailLoadingPropertyPrefix)) {
         name.substring(DetailLoadingPropertyPrefix.length).splitTo[List](".") match {
           case List(btnName, app, form)
             if ButtonsEditorUI.ButtonNameRegex.matches(btnName) && isAllowedAppForm(app, form) =>
@@ -3065,7 +3071,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         collectNamespaces(propElem)
 
         val name          = propElem.attributeValueOpt("name").flatMap(_.trimAllToOpt).getOrElse("")
-        val asType        = propElem.attributeValueOpt("as").flatMap(_.trimAllToOpt).getOrElse("xs:string")
+        val asType        = propElem.attributeValueOpt("as").flatMap(_.trimAllToOpt).getOrElse(XsString)
         val value         = propElem.attributeValueOpt("value").getOrElse(propElem.getText)
         val profiles      = propElem.attributeValueOpt("profiles").orElse(propElem.attributeValueOpt("profile")).map(_.splitTo[List]().mkString(" ")).getOrElse("")
         val processorName = propElem.attributeValueOpt("processor-name").flatMap(_.trimAllToOpt).getOrElse("")
@@ -3190,7 +3196,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     def appendEmptyCustomProperty(parent: Element): Element = {
       val propElem = parent.addElement("property")
       propElem.addAttribute("name", "")
-      propElem.addAttribute("type", "xs:string")
+      propElem.addAttribute("type", XsString)
       propElem.addAttribute("profiles", "")
       propElem.addAttribute("processor-name", "")
       propElem
@@ -3808,13 +3814,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
         appendProperty(
           name   = fullPropName,
-          xsType = "xs:string",
+          xsType = XsString,
           value  = value
         )
         if (isHtml)
           appendProperty(
             name   = s"$fullPropName.$HtmlSuffix",
-            xsType = "xs:boolean",
+            xsType = XsBoolean,
             value  = "true"
           )
       }
@@ -3833,7 +3839,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           }
         } appendProperty(
           name     = propName,
-          xsType   = "xs:string",
+          xsType   = XsString,
           value    = barElem.attributeValueOpt("value").getOrElse(barElem.getText),
           profiles = profiles
         )
@@ -3841,7 +3847,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         if (dbElem.attributeValueOpt("close-uri-override").contains("true"))
           appendProperty(
             name     = s"$DetailCloseUriPropertyPrefix$app.$form",
-            xsType   = "xs:anyURI",
+            xsType   = XsAnyUri,
             value    = dbElem.attributeValueOpt("close-uri").getOrElse(""),
             profiles = profiles
           )
@@ -3854,21 +3860,21 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           if (btnElem.attributeValueOpt("visible-override").contains("true"))
             appendProperty(
               name     = s"$DetailButtonRulePropertyPrefix$btnName.visible.$app.$form",
-              xsType   = "xs:string",
+              xsType   = XsString,
               value    = btnElem.attributeValueOpt("visible").getOrElse(""),
               profiles = profiles
             )
           if (btnElem.attributeValueOpt("enabled-override").contains("true"))
             appendProperty(
               name     = s"$DetailButtonRulePropertyPrefix$btnName.enabled.$app.$form",
-              xsType   = "xs:string",
+              xsType   = XsString,
               value    = btnElem.attributeValueOpt("enabled").getOrElse(""),
               profiles = profiles
             )
           if (btnElem.attributeValueOpt("loading-override").contains("true"))
             appendProperty(
               name     = s"$DetailLoadingPropertyPrefix$btnName.$app.$form",
-              xsType   = "xs:string",
+              xsType   = XsString,
               value    = btnElem.attributeValueOpt("loading-indicator").getOrElse(""),
               profiles = profiles
             )
@@ -3884,7 +3890,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         val value = procElem.getText
         appendProperty(
           name     = s"$DetailProcessPropertyPrefix$procName.$app.$form",
-          xsType   = "xs:string",
+          xsType   = XsString,
           value    = value,
           profiles = profiles
         )
@@ -3915,11 +3921,11 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
             descriptorOpt
               .flatMap(_.findSettingByAttr(att.getQName))
               .map(s => (s.paramName, s.xsType))
-              .getOrElse((att.getName, "xs:string"))
+              .getOrElse((att.getName, XsString))
           val rawVal       = att.getValue
           val xsTypeToEmit =
-            if (declaredType == "xs:boolean" && (rawVal == "true" || rawVal == "false")) "xs:boolean"
-            else "xs:string"
+            if (declaredType == XsBoolean && (rawVal == "true" || rawVal == "false")) XsBoolean
+            else XsString
           appendProperty(
             name     = s"$XblPropertyPrefix$prefix.$localName.$paramName.$app.$form",
             xsType   = xsTypeToEmit,
@@ -3946,7 +3952,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
                 )
               }
           )
-      } appendProperty(name = name, xsType = "xs:string", value = value)
+      } appendProperty(name = name, xsType = XsString, value = value)
 
     configRootOpt.foreach { configRoot =>
       // 1. Global curated properties, resource overrides, processes & control settings
@@ -4003,7 +4009,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         propElem        <- customPropsElem.elements("property")
         name            <- propElem.attributeValueOpt("name").flatMap(_.trimAllToOpt)
       } {
-        val xsType        = propElem.attributeValueOpt("type").flatMap(_.trimAllToOpt).getOrElse("xs:string")
+        val xsType        = propElem.attributeValueOpt("type").flatMap(_.trimAllToOpt).getOrElse(XsString)
         val profiles      = propElem.attributeValueOpt("profiles").flatMap(_.trimAllToOpt).getOrElse("")
         val processorName = propElem.attributeValueOpt("processor-name").flatMap(_.trimAllToOpt).getOrElse("")
         val value         = propElem.getText

@@ -192,6 +192,44 @@ trait PropertyLoaderPlatform extends PropertyLoaderTrait {
       .flatMap(_.get(BootPropertyProviderClassName))
       .map(_.asInstanceOf[CacheEntry]._2)
 
+  // Returns the boot `PropertyStore` (`ResourcesPropertyProvider` only, never `PersistencePropertyProvider`),
+  // refreshing it if the boot cache entry was invalidated or if `ResourcesPropertyProvider`'s reload delay elapsed.
+  def getOrRefreshBootPropertyStoreOpt: Option[PropertyStore] =
+    if (! initialized) {
+      Some(Initialization.getInitializationPropertyStore)
+    } else {
+      val cacheOpt        = findCache
+      val cacheEntryOpt   = cacheOpt.flatMap(_.get(BootPropertyProviderClassName)).map(_.asInstanceOf[CacheEntry])
+      val bootProviderOpt =
+        propertyProvidersInIncreasingPriorityOpt
+          .flatMap(_.find(_.getClass.getName.contains(BootPropertyProviderClassName)))
+
+      bootProviderOpt match {
+        case Some(bootProvider) =>
+          bootProvider.getPropertiesIfNeeded(
+            cacheKey    = ju.Optional.empty(),
+            eTag        = cacheEntryOpt.map(_._1).toJava,
+            credentials = ju.Optional.empty(),
+            request     = ju.Optional.empty(),
+            session     = ju.Optional.empty(),
+            extension   = Map.empty.asJava
+          )
+          .toScala
+          .map { newDefsWithETag =>
+            val newStore =
+              PropertyStore.fromPropertyDefinitions(
+                newDefsWithETag.getProperties.asScala,
+                newDefsWithETag.getETag
+              )
+            cacheOpt.foreach(_.put(BootPropertyProviderClassName, newDefsWithETag.getETag -> newStore))
+            newStore
+          }
+          .orElse(cacheEntryOpt.map(_._2))
+        case None =>
+          cacheEntryOpt.map(_._2)
+      }
+    }
+
   def invalidateProviderCache(providerClassNameToInvalidate: String, requestOpt: Option[Request]): Unit = {
     requestOpt.foreach(_.getAttributesMap.remove(RequestPropertiesAttributeName))
     findCache.foreach(_.remove(providerClassNameToInvalidate))

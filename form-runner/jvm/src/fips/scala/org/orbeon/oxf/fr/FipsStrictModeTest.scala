@@ -318,6 +318,15 @@ class FipsStrictModeTest
 
         val opsEnc = FormRunnerOperationsEncryption.encryptString("choices-validation")
         assert(FormRunnerOperationsEncryption.decryptString(opsEnc).contains("choices-validation"))
+
+        // ConfigurationSecretCrypto (`v1:local:<kid>:<base64>` with policy-bound extension-attribute AAD)
+        val extAttrs = Map(
+          org.orbeon.dom.QName("secret-access", org.orbeon.dom.Namespace("fr", "http://orbeon.org/oxf/xml/form-runner")) -> "service"
+        )
+        val wrappedSecret = org.orbeon.oxf.util.ConfigurationSecretCrypto.encrypt("oxf.fr.secret.crm.hr.*", "bcfips-wrapped-token", extAttrs)
+        assert(wrappedSecret.startsWith("v1:local:"))
+        assert(org.orbeon.oxf.util.ConfigurationSecretCrypto.decrypt("oxf.fr.secret.crm.hr.*", wrappedSecret, extAttrs).map(_._1) == Success("bcfips-wrapped-token"))
+        assert(org.orbeon.oxf.util.ConfigurationSecretCrypto.decrypt("oxf.fr.secret.crm.hr.*", wrappedSecret, Map.empty).isFailure)
       }
     }
   }

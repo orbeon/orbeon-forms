@@ -1110,6 +1110,9 @@ html:has(.fr-theme-editor-window[open]) {
         box-sizing: border-box;
         padding: 1.2em;
         overflow: auto;
+        // The space of the scrollbar is always kept. Otherwise, a scrollbar makes the width smaller, so the zoom which
+        // fits the width gets smaller, the scrollbar goes away, and the zoom gets larger again, without end.
+        scrollbar-gutter: stable;
     }
 
     .fr-theme-editor[data-scheme="light"] .fr-theme-editor-viewport[data-scheme="dark"],
@@ -1130,6 +1133,7 @@ html:has(.fr-theme-editor-window[open]) {
 
         .fr-theme-editor-viewport {
             overflow: hidden;
+            scrollbar-gutter: auto;
         }
 
         .fr-theme-editor-device,

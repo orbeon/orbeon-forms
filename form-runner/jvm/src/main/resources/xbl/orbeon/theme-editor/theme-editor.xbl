@@ -183,15 +183,6 @@
                             <value>Value</value>
                             <value-alert>Invalid CSS value</value-alert>
                             <value-refused>Invalid value, not applied: {0}</value-refused>
-                            <contrast>Contrast (WCAG 2)</contrast>
-                            <contrast-button>Primary button text</contrast-button>
-                            <contrast-links>Links on the background</contrast-links>
-                            <contrast-text>Text on the background</contrast-text>
-                            <contrast-hint>AA threshold for normal text: 4.5:1. Measured in the preview, on the least favorable of the page and form backgrounds.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Below AA</aa-fail>
-                            <saved-properties>What will be saved</saved-properties>
-                            <saved-none>No property for this theme.</saved-none>
                             <preview-title>Theme preview</preview-title>
                             <preview-toolbar>Preview</preview-toolbar>
                             <responsive>Responsive</responsive>
@@ -332,15 +323,6 @@
                             <value>Valeur</value>
                             <value-alert>Valeur CSS non valide</value-alert>
                             <value-refused>Valeur non valide, non appliquée : {0}</value-refused>
-                            <contrast>Contraste (WCAG 2)</contrast>
-                            <contrast-button>Texte du bouton principal</contrast-button>
-                            <contrast-links>Liens sur le fond</contrast-links>
-                            <contrast-text>Texte sur le fond</contrast-text>
-                            <contrast-hint>Seuil AA pour le texte courant : 4,5:1. Mesuré dans l'aperçu, sur le moins favorable des fonds de la page et du formulaire.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Sous AA</aa-fail>
-                            <saved-properties>Ce qui sera enregistré</saved-properties>
-                            <saved-none>Aucune propriété pour ce thème.</saved-none>
                             <preview-title>Aperçu du thème</preview-title>
                             <preview-toolbar>Aperçu</preview-toolbar>
                             <responsive>Adaptatif</responsive>
@@ -481,15 +463,6 @@
                             <value>القيمة</value>
                             <value-alert>قيمة CSS غير صالحة</value-alert>
                             <value-refused>قيمة غير صالحة، لم تُطبَّق: {0}</value-refused>
-                            <contrast>التباين (WCAG 2)</contrast>
-                            <contrast-button>نص الزر الرئيسي</contrast-button>
-                            <contrast-links>الروابط على الخلفية</contrast-links>
-                            <contrast-text>النص على الخلفية</contrast-text>
-                            <contrast-hint>حد AA للنص العادي: 4.5:1. يُقاس في المعاينة، على الخلفية الأقل ملاءمةً بين خلفيتي الصفحة والنموذج.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>أقل من AA</aa-fail>
-                            <saved-properties>ما سيتم حفظه</saved-properties>
-                            <saved-none>لا توجد خصائص لهذه السمة.</saved-none>
                             <preview-title>معاينة السمة</preview-title>
                             <preview-toolbar>معاينة</preview-toolbar>
                             <responsive>متجاوب</responsive>
@@ -630,15 +603,6 @@
                             <value>Valor</value>
                             <value-alert>Valor CSS no vàlid</value-alert>
                             <value-refused>Valor no vàlid, no s'ha aplicat: {0}</value-refused>
-                            <contrast>Contrast (WCAG 2)</contrast>
-                            <contrast-button>Text del botó principal</contrast-button>
-                            <contrast-links>Enllaços sobre el fons</contrast-links>
-                            <contrast-text>Text sobre el fons</contrast-text>
-                            <contrast-hint>Llindar AA per al text normal: 4,5:1. Mesurat a la previsualització, sobre el menys favorable dels fons de la pàgina i del formulari.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Per sota d'AA</aa-fail>
-                            <saved-properties>El que es desarà</saved-properties>
-                            <saved-none>Cap propietat per a aquest tema.</saved-none>
                             <preview-title>Previsualització del tema</preview-title>
                             <preview-toolbar>Previsualització</preview-toolbar>
                             <responsive>Adaptatiu</responsive>
@@ -779,15 +743,6 @@
                             <value>Værdi</value>
                             <value-alert>Ugyldig CSS-værdi</value-alert>
                             <value-refused>Ugyldig værdi, ikke anvendt: {0}</value-refused>
-                            <contrast>Kontrast (WCAG 2)</contrast>
-                            <contrast-button>Tekst på primær knap</contrast-button>
-                            <contrast-links>Links på baggrunden</contrast-links>
-                            <contrast-text>Tekst på baggrunden</contrast-text>
-                            <contrast-hint>AA-grænse for normal tekst: 4,5:1. Målt i forhåndsvisningen, på den mindst gunstige baggrund (side eller blanket).</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Under AA</aa-fail>
-                            <saved-properties>Hvad der gemmes</saved-properties>
-                            <saved-none>Ingen egenskab for dette tema.</saved-none>
                             <preview-title>Forhåndsvisning af tema</preview-title>
                             <preview-toolbar>Forhåndsvisning</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -928,15 +883,6 @@
                             <value>Wert</value>
                             <value-alert>Ungültiger CSS-Wert</value-alert>
                             <value-refused>Ungültiger Wert, nicht übernommen: {0}</value-refused>
-                            <contrast>Kontrast (WCAG 2)</contrast>
-                            <contrast-button>Text der Hauptschaltfläche</contrast-button>
-                            <contrast-links>Links auf dem Hintergrund</contrast-links>
-                            <contrast-text>Text auf dem Hintergrund</contrast-text>
-                            <contrast-hint>AA-Schwelle für normalen Text: 4,5:1. Gemessen in der Vorschau, auf dem ungünstigeren Hintergrund (Seite oder Formular).</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Unter AA</aa-fail>
-                            <saved-properties>Was gespeichert wird</saved-properties>
-                            <saved-none>Keine Eigenschaft für dieses Design.</saved-none>
                             <preview-title>Designvorschau</preview-title>
                             <preview-toolbar>Vorschau</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -1077,15 +1023,6 @@
                             <value>Valor</value>
                             <value-alert>Valor CSS no válido</value-alert>
                             <value-refused>Valor no válido, no aplicado: {0}</value-refused>
-                            <contrast>Contraste (WCAG 2)</contrast>
-                            <contrast-button>Texto del botón principal</contrast-button>
-                            <contrast-links>Enlaces sobre el fondo</contrast-links>
-                            <contrast-text>Texto sobre el fondo</contrast-text>
-                            <contrast-hint>Umbral AA para texto normal: 4,5:1. Medido en la vista previa, sobre el menos favorable de los fondos de la página y del formulario.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Inferior a AA</aa-fail>
-                            <saved-properties>Lo que se guardará</saved-properties>
-                            <saved-none>Ninguna propiedad para este tema.</saved-none>
                             <preview-title>Vista previa del tema</preview-title>
                             <preview-toolbar>Vista previa</preview-toolbar>
                             <responsive>Adaptable</responsive>
@@ -1226,15 +1163,6 @@
                             <value>Arvo</value>
                             <value-alert>Virheellinen CSS-arvo</value-alert>
                             <value-refused>Virheellinen arvo, ei otettu käyttöön: {0}</value-refused>
-                            <contrast>Kontrasti (WCAG 2)</contrast>
-                            <contrast-button>Ensisijaisen painikkeen teksti</contrast-button>
-                            <contrast-links>Linkit taustalla</contrast-links>
-                            <contrast-text>Teksti taustalla</contrast-text>
-                            <contrast-hint>AA-kynnys tavalliselle tekstille: 4,5:1. Mitattu esikatselussa sivun ja lomakkeen taustoista epäedullisemmalla.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Alle AA-tason</aa-fail>
-                            <saved-properties>Mitä tallennetaan</saved-properties>
-                            <saved-none>Tällä teemalla ei ole ominaisuuksia.</saved-none>
                             <preview-title>Teeman esikatselu</preview-title>
                             <preview-toolbar>Esikatselu</preview-toolbar>
                             <responsive>Responsiivinen</responsive>
@@ -1375,15 +1303,6 @@
                             <value>Érték</value>
                             <value-alert>Érvénytelen CSS-érték</value-alert>
                             <value-refused>Érvénytelen érték, nincs alkalmazva: {0}</value-refused>
-                            <contrast>Kontraszt (WCAG 2)</contrast>
-                            <contrast-button>Elsődleges gomb szövege</contrast-button>
-                            <contrast-links>Linkek a háttéren</contrast-links>
-                            <contrast-text>Szöveg a háttéren</contrast-text>
-                            <contrast-hint>AA-küszöb normál szöveghez: 4,5:1. Az előnézetben mérve, az oldal és az űrlap háttere közül a kedvezőtlenebbiken.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>AA alatt</aa-fail>
-                            <saved-properties>Mentendő tulajdonságok</saved-properties>
-                            <saved-none>Ehhez a témához nincs tulajdonság.</saved-none>
                             <preview-title>Téma előnézete</preview-title>
                             <preview-toolbar>Előnézet</preview-toolbar>
                             <responsive>Reszponzív</responsive>
@@ -1524,15 +1443,6 @@
                             <value>Valore</value>
                             <value-alert>Valore CSS non valido</value-alert>
                             <value-refused>Valore non valido, non applicato: {0}</value-refused>
-                            <contrast>Contrasto (WCAG 2)</contrast>
-                            <contrast-button>Testo del pulsante principale</contrast-button>
-                            <contrast-links>Link sullo sfondo</contrast-links>
-                            <contrast-text>Testo sullo sfondo</contrast-text>
-                            <contrast-hint>Soglia AA per il testo normale: 4,5:1. Misurato nell'anteprima, sul meno favorevole tra lo sfondo della pagina e quello del modulo.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Sotto AA</aa-fail>
-                            <saved-properties>Cosa verrà salvato</saved-properties>
-                            <saved-none>Nessuna proprietà per questo tema.</saved-none>
                             <preview-title>Anteprima del tema</preview-title>
                             <preview-toolbar>Anteprima</preview-toolbar>
                             <responsive>Adattivo</responsive>
@@ -1673,15 +1583,6 @@
                             <value>値</value>
                             <value-alert>CSS 値が無効です</value-alert>
                             <value-refused>無効な値のため適用されませんでした: {0}</value-refused>
-                            <contrast>コントラスト (WCAG 2)</contrast>
-                            <contrast-button>プライマリボタンのテキスト</contrast-button>
-                            <contrast-links>背景上のリンク</contrast-links>
-                            <contrast-text>背景上のテキスト</contrast-text>
-                            <contrast-hint>通常のテキストの AA 基準: 4.5:1。プレビューで、ページとフォームの背景のうち、より不利な方に対して測定します。</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>AA 未満</aa-fail>
-                            <saved-properties>保存される内容</saved-properties>
-                            <saved-none>このテーマのプロパティはありません。</saved-none>
                             <preview-title>テーマプレビュー</preview-title>
                             <preview-toolbar>プレビュー</preview-toolbar>
                             <responsive>レスポンシブ</responsive>
@@ -1822,15 +1723,6 @@
                             <value>Waarde</value>
                             <value-alert>Ongeldige CSS-waarde</value-alert>
                             <value-refused>Ongeldige waarde, niet toegepast: {0}</value-refused>
-                            <contrast>Contrast (WCAG 2)</contrast>
-                            <contrast-button>Tekst van primaire knop</contrast-button>
-                            <contrast-links>Koppelingen op de achtergrond</contrast-links>
-                            <contrast-text>Tekst op de achtergrond</contrast-text>
-                            <contrast-hint>AA-drempel voor normale tekst: 4,5:1. Gemeten in de voorvertoning, op de minst gunstige achtergrond (pagina of formulier).</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Onder AA</aa-fail>
-                            <saved-properties>Wat wordt opgeslagen</saved-properties>
-                            <saved-none>Geen eigenschap voor dit thema.</saved-none>
                             <preview-title>Themavoorvertoning</preview-title>
                             <preview-toolbar>Voorvertoning</preview-toolbar>
                             <responsive>Responsief</responsive>
@@ -1971,15 +1863,6 @@
                             <value>Verdi</value>
                             <value-alert>Ugyldig CSS-verdi</value-alert>
                             <value-refused>Ugyldig verdi, ikke brukt: {0}</value-refused>
-                            <contrast>Kontrast (WCAG 2)</contrast>
-                            <contrast-button>Tekst på primærknappen</contrast-button>
-                            <contrast-links>Lenker mot bakgrunnen</contrast-links>
-                            <contrast-text>Tekst mot bakgrunnen</contrast-text>
-                            <contrast-hint>AA-terskel for normal tekst: 4,5:1. Målt i forhåndsvisningen, mot den minst gunstige av bakgrunnene til siden og skjemaet.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Under AA</aa-fail>
-                            <saved-properties>Dette blir lagret</saved-properties>
-                            <saved-none>Ingen egenskaper for dette temaet.</saved-none>
                             <preview-title>Forhåndsvisning av tema</preview-title>
                             <preview-toolbar>Forhåndsvisning</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -2120,15 +2003,6 @@
                             <value>Wartość</value>
                             <value-alert>Nieprawidłowa wartość CSS</value-alert>
                             <value-refused>Nieprawidłowa wartość, nie zastosowano: {0}</value-refused>
-                            <contrast>Kontrast (WCAG 2)</contrast>
-                            <contrast-button>Tekst przycisku głównego</contrast-button>
-                            <contrast-links>Linki na tle</contrast-links>
-                            <contrast-text>Tekst na tle</contrast-text>
-                            <contrast-hint>Próg AA dla zwykłego tekstu: 4,5:1. Mierzony w podglądzie, na mniej korzystnym z teł strony i formularza.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Poniżej AA</aa-fail>
-                            <saved-properties>Co zostanie zapisane</saved-properties>
-                            <saved-none>Brak właściwości dla tego motywu.</saved-none>
                             <preview-title>Podgląd motywu</preview-title>
                             <preview-toolbar>Podgląd</preview-toolbar>
                             <responsive>Responsywny</responsive>
@@ -2269,15 +2143,6 @@
                             <value>Valor</value>
                             <value-alert>Valor CSS inválido</value-alert>
                             <value-refused>Valor inválido, não aplicado: {0}</value-refused>
-                            <contrast>Contraste (WCAG 2)</contrast>
-                            <contrast-button>Texto do botão principal</contrast-button>
-                            <contrast-links>Ligações sobre o fundo</contrast-links>
-                            <contrast-text>Texto sobre o fundo</contrast-text>
-                            <contrast-hint>Limiar AA para texto normal: 4,5:1. Medido na pré-visualização, sobre o menos favorável dos fundos da página e do formulário.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Abaixo de AA</aa-fail>
-                            <saved-properties>O que será guardado</saved-properties>
-                            <saved-none>Nenhuma propriedade para este tema.</saved-none>
                             <preview-title>Pré-visualização do tema</preview-title>
                             <preview-toolbar>Pré-visualização</preview-toolbar>
                             <responsive>Adaptável</responsive>
@@ -2418,15 +2283,6 @@
                             <value>Значение</value>
                             <value-alert>Недопустимое значение CSS</value-alert>
                             <value-refused>Недопустимое значение не применено: {0}</value-refused>
-                            <contrast>Контраст (WCAG 2)</contrast>
-                            <contrast-button>Текст основной кнопки</contrast-button>
-                            <contrast-links>Ссылки на фоне</contrast-links>
-                            <contrast-text>Текст на фоне</contrast-text>
-                            <contrast-hint>Порог AA для обычного текста: 4,5:1. Измеряется в предпросмотре на наименее благоприятном из фонов страницы и формы.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Ниже AA</aa-fail>
-                            <saved-properties>Что будет сохранено</saved-properties>
-                            <saved-none>Нет свойств для этой темы.</saved-none>
                             <preview-title>Предпросмотр темы</preview-title>
                             <preview-toolbar>Предпросмотр</preview-toolbar>
                             <responsive>Адаптивный</responsive>
@@ -2567,15 +2423,6 @@
                             <value>Värde</value>
                             <value-alert>Ogiltigt CSS-värde</value-alert>
                             <value-refused>Ogiltigt värde, används inte: {0}</value-refused>
-                            <contrast>Kontrast (WCAG 2)</contrast>
-                            <contrast-button>Text på primärknappen</contrast-button>
-                            <contrast-links>Länkar mot bakgrunden</contrast-links>
-                            <contrast-text>Text mot bakgrunden</contrast-text>
-                            <contrast-hint>AA-gräns för normal text: 4,5:1. Mätt i förhandsvisningen, mot den minst gynnsamma av sidans och formulärets bakgrunder.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>Under AA</aa-fail>
-                            <saved-properties>Det som sparas</saved-properties>
-                            <saved-none>Inga egenskaper för detta tema.</saved-none>
                             <preview-title>Förhandsvisning av tema</preview-title>
                             <preview-toolbar>Förhandsvisning</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -2716,15 +2563,6 @@
                             <value>Değer</value>
                             <value-alert>Geçersiz CSS değeri</value-alert>
                             <value-refused>Geçersiz değer, uygulanmadı: {0}</value-refused>
-                            <contrast>Kontrast (WCAG 2)</contrast>
-                            <contrast-button>Birincil düğme metni</contrast-button>
-                            <contrast-links>Arka plandaki bağlantılar</contrast-links>
-                            <contrast-text>Arka plandaki metin</contrast-text>
-                            <contrast-hint>Normal metin için AA eşiği: 4,5:1. Önizlemede, sayfa ve form arka planlarından en elverişsiz olanı üzerinde ölçülür.</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>AA altında</aa-fail>
-                            <saved-properties>Kaydedilecekler</saved-properties>
-                            <saved-none>Bu tema için özellik yok.</saved-none>
                             <preview-title>Tema önizlemesi</preview-title>
                             <preview-toolbar>Önizleme</preview-toolbar>
                             <responsive>Duyarlı</responsive>
@@ -2865,15 +2703,6 @@
                             <value>值</value>
                             <value-alert>无效的 CSS 值</value-alert>
                             <value-refused>值无效，未应用：{0}</value-refused>
-                            <contrast>对比度 (WCAG 2)</contrast>
-                            <contrast-button>主按钮文本</contrast-button>
-                            <contrast-links>背景上的链接</contrast-links>
-                            <contrast-text>背景上的文本</contrast-text>
-                            <contrast-hint>普通文本的 AA 阈值：4.5:1。在预览中，针对页面背景和表单背景中较不利的一个进行测量。</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>低于 AA</aa-fail>
-                            <saved-properties>将保存的内容</saved-properties>
-                            <saved-none>此主题没有属性。</saved-none>
                             <preview-title>主题预览</preview-title>
                             <preview-toolbar>预览</preview-toolbar>
                             <responsive>响应式</responsive>
@@ -3014,15 +2843,6 @@
                             <value>值</value>
                             <value-alert>無效的 CSS 值</value-alert>
                             <value-refused>值無效，未套用：{0}</value-refused>
-                            <contrast>對比度 (WCAG 2)</contrast>
-                            <contrast-button>主要按鈕文字</contrast-button>
-                            <contrast-links>背景上的連結</contrast-links>
-                            <contrast-text>背景上的文字</contrast-text>
-                            <contrast-hint>一般文字的 AA 閾值：4.5:1。在預覽中，針對頁面背景與表單背景中較不利的一個進行測量。</contrast-hint>
-                            <aa-pass>AA</aa-pass>
-                            <aa-fail>低於 AA</aa-fail>
-                            <saved-properties>將儲存的內容</saved-properties>
-                            <saved-none>此主題沒有屬性。</saved-none>
                             <preview-title>主題預覽</preview-title>
                             <preview-toolbar>預覽</preview-toolbar>
                             <responsive>響應式</responsive>
@@ -4016,47 +3836,6 @@
                                     </xf:output>
                                 </xf:repeat>
                             </xh:div>
-
-                            <!-- Filled by the script from the colors computed in the preview -->
-                            <xh:details class="fr-theme-editor-contrast">
-                                <xh:summary class="fr-theme-editor-fold">
-                                    <xf:output value="fr:r('contrast')"/>
-                                    <!-- The number of pairs below AA in the color scheme of the preview, from the script -->
-                                    <xh:span class="fr-theme-editor-contrast-count" title="{fr:r('aa-fail')}" hidden="hidden">
-                                        <xh:span class="visually-hidden"><xf:output value="fr:r('aa-fail')"/></xh:span>
-                                        <xh:span class="fr-theme-editor-contrast-number"/>
-                                    </xh:span>
-                                </xh:summary>
-                                <xh:table class="fr-theme-editor-contrast-table">
-                                    <xh:tbody>
-                                        <xh:tr>
-                                            <xh:th><xf:output value="fr:r('contrast-button')"/></xh:th>
-                                            <xh:td data-contrast="light-button"/>
-                                            <xh:td data-contrast="dark-button"/>
-                                        </xh:tr>
-                                        <xh:tr>
-                                            <xh:th><xf:output value="fr:r('contrast-links')"/></xh:th>
-                                            <xh:td data-contrast="light-links"/>
-                                            <xh:td data-contrast="dark-links"/>
-                                        </xh:tr>
-                                        <xh:tr>
-                                            <xh:th><xf:output value="fr:r('contrast-text')"/></xh:th>
-                                            <xh:td data-contrast="light-text"/>
-                                            <xh:td data-contrast="dark-text"/>
-                                        </xh:tr>
-                                    </xh:tbody>
-                                </xh:table>
-                                <xh:p class="fr-theme-editor-all-hint"><xf:output value="fr:r('contrast-hint')"/></xh:p>
-                                <xh:span class="fr-theme-editor-contrast-words" hidden="hidden" data-pass="{fr:r('aa-pass')}" data-fail="{fr:r('aa-fail')}"/>
-                            </xh:details>
-
-                            <xh:details class="fr-theme-editor-saved">
-                                <xh:summary class="fr-theme-editor-fold">
-                                    <xf:output value="concat(fr:r('saved-properties'), ' (', count(($theme/@base[xxf:non-blank()], $theme/variable)), ')')"/>
-                                </xh:summary>
-                                <xh:pre class="fr-theme-editor-saved-code"><xf:output
-                                    value="(for $t in $theme return frf:styleThemePropertiesText($t)[. != ''], fr:r('saved-none'))[1]"/></xh:pre>
-                            </xh:details>
 
                         </xh:div>
 

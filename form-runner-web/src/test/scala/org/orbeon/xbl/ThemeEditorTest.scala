@@ -63,22 +63,4 @@ class ThemeEditorTest extends AnyFunSpecLike {
       assert(PreviewDevicesJSON.defaultDevice(Devices, PreviewDeviceCategory.Tablet).isEmpty)
     }
   }
-
-  describe("Contrast of two colors") {
-
-    it("must give the WCAG 2 ratio, whatever the order of the colors") {
-      assert(math.abs(ThemeEditor.contrastRatio("#000000", "#ffffff") - 21) < 1e-9)
-      assert(ThemeEditor.contrastRatio("#ffffff", "#000000") == ThemeEditor.contrastRatio("#000000", "#ffffff"))
-      assert(ThemeEditor.contrastRatio("#777777", "#777777") == 1.0)
-      // 4.54:1, the usual example of a gray which just passes AA on white
-      assert(math.abs(ThemeEditor.contrastRatio("#767676", "#ffffff") - 4.54) < 0.01)
-      assert(ThemeEditor.contrastRatio("#767676", "#ffffff") >= ThemeEditor.AA)
-      assert(ThemeEditor.contrastRatio("#777777", "#ffffff") <  ThemeEditor.AA)
-    }
-
-    it("must tell a color with an alpha from an opaque one") {
-      assert(  ThemeEditor.isOpaque("#1043a8"))
-      assert(! ThemeEditor.isOpaque("#1043a880"))
-    }
-  }
 }

@@ -498,8 +498,7 @@ html:has(.fr-theme-editor-window[open]) {
     .fr-theme-editor-text textarea,
     .fr-theme-editor-var-input input,
     .fr-theme-editor-var-name,
-    .fr-theme-editor-var-base-text,
-    .fr-theme-editor-saved-code {
+    .fr-theme-editor-var-base-text {
         direction: ltr;
     }
 
@@ -710,10 +709,8 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    .fr-theme-editor-levels,
-    .fr-theme-editor-contrast,
-    .fr-theme-editor-saved {
-        margin-top: 0.6em;
+    .fr-theme-editor-levels {
+        margin-top: 1em;
         border-top: 1px solid var(--orbeon-base-border-color);
 
         > summary {
@@ -721,107 +718,6 @@ html:has(.fr-theme-editor-window[open]) {
             padding: 0.5em 0 0.3em;
             font-weight: 600;
             cursor: pointer;
-        }
-    }
-
-    .fr-theme-editor-levels {
-        margin-top: 1em;
-    }
-
-    .fr-theme-editor-all-hint {
-        color: var(--orbeon-hint-color);
-        font-size: 0.85em;
-    }
-
-    .fr-theme-editor-contrast-table {
-        width: 100%;
-        font-size: 0.9em;
-
-        th {
-            padding: 0.2em 0.4em 0.2em 0;
-            font-weight: normal;
-            text-align: start;
-        }
-
-        td {
-            padding: 0.2em 0;
-        }
-    }
-
-    .fr-theme-editor[data-scheme="light"] [data-contrast^="dark-"],
-    .fr-theme-editor[data-scheme="dark"] [data-contrast^="light-"] {
-        display: none;
-    }
-
-    .fr-theme-editor-ratio {
-        display: flex;
-        align-items: center;
-        gap: 0.35em;
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .fr-theme-editor-ratio-sample {
-        display: inline-grid;
-        place-items: center;
-        width: 2.2em;
-        height: 1.5em;
-        font-weight: 600;
-        font-size: 0.85em;
-        border: 1px solid var(--orbeon-base-border-color);
-        border-radius: 0.3em;
-    }
-
-    .fr-theme-editor-ratio-badge {
-        padding: 0 0.35em;
-        border-radius: 0.3em;
-        font-size: 0.8em;
-        font-weight: 600;
-    }
-
-    .fr-theme-editor-ratio-pass .fr-theme-editor-ratio-badge {
-        color: var(--orbeon-alert-success-color);
-        background-color: var(--orbeon-alert-success-background-color);
-    }
-
-    .fr-theme-editor-ratio-fail .fr-theme-editor-ratio-badge {
-        color: var(--orbeon-alert-error-color);
-        background-color: var(--orbeon-alert-error-background-color);
-    }
-
-    .fr-theme-editor-contrast-count {
-        display: inline-block;
-        min-width: 1.6em;
-        margin-inline-start: 0.4em;
-        padding: 0 0.4em;
-        font-size: 0.8em;
-        text-align: center;
-        color: var(--orbeon-alert-error-color);
-        background-color: var(--orbeon-alert-error-background-color);
-        border-radius: 999px;
-
-        &[hidden] {
-            display: none;
-        }
-    }
-
-    .fr-theme-editor-saved-code {
-        margin: 0.2em 0 0;
-        padding: 0.5em 0.6em;
-        font-family: var(--orbeon-code-font-family);
-        font-size: 0.78em;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        color: inherit;
-        background-color: var(--orbeon-control-read-only-background-color);
-        border: 1px solid var(--orbeon-base-border-color);
-        border-radius: var(--orbeon-control-border-radius);
-
-        .xforms-field {
-            .fr-theme-editor-plain-output();
-            box-shadow: none;
-            font: inherit;
-            white-space: inherit;
         }
     }
 

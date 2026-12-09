@@ -283,13 +283,6 @@ trait FormRunnerConfiguration {
     )
   }
 
-  // The properties which the page will write for a theme, for the theme editor to show
-  //@XPathFunction
-  def styleThemePropertiesText(theme: NodeInfo): String =
-    themeProperties(theme)
-      .map { case (name, value) => <property as="xs:string" name={name} value={value}/>.toString }
-      .mkString("\n")
-
   // The CSS file and the values of the theme of the Configuration page: when a save changes them, the page is loaded again
   //@XPathFunction
   def configurationPageThemeStyle(): String =

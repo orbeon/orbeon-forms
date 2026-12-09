@@ -470,26 +470,22 @@ class ConfigurationPropertiesTest
       assert(style("2025", "#111111", "#333333") != style("2026", "#111111", "#333333"))
     }
 
-    it("must give the properties which the page writes for a theme, as the theme editor shows them") {
+    it("must give the properties which the page writes for a theme, the same as the preview uses") {
       val theme =
-        NodeConversions.elemToNodeInfo(
-          <theme name="acme" base="2026">
-            <variable name="accent-color" variant="">#b3003b</variable>
-            <variable name="base-font-family" variant="dark">"A &amp; B", sans-serif</variable>
-            <variable name="Bad_Name" variant="">red</variable>
-          </theme>
-        )
-      val written = {
-        val root = IOSupport.readOrbeonDom(
-          s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">${FormRunnerConfiguration.styleThemePropertiesText(theme)}</properties>"""
-        ).getRootElement
-        root.elements("property").map(p => (p.attributeValue("as"), p.attributeValue("name"), p.attributeValue("value"))).toList
-      }
+        <theme name="acme" base="2026">
+          <variable name="accent-color" variant="">#b3003b</variable>
+          <variable name="base-font-family" variant="dark">"A &amp; B", sans-serif</variable>
+          <variable name="Bad_Name" variant="">red</variable>
+        </theme>
+      val written =
+        FormRunnerConfiguration.configurationDomToPropertiesDom(IOSupport.readOrbeonDom(s"<configuration><themes>$theme</themes></configuration>"))
+          .getRootElement.elements("property").map(p => (p.attributeValue("as"), p.attributeValue("name"), p.attributeValue("value"))).toList
       assert(written == List(
         ("xs:string", "oxf.fr.style.themes.acme.base",                  "2026"),
         ("xs:string", "oxf.fr.style.themes.acme.default.accent-color",  "#b3003b"),
         ("xs:string", "oxf.fr.style.themes.acme.dark.base-font-family", "\"A & B\", sans-serif")
       ))
+      assert(FormRunnerConfiguration.themeProperties(NodeConversions.elemToNodeInfo(theme)) == written.map { case (_, name, value) => name -> value })
     }
 
     it("must follow the bases of a theme from the theme elements, and stop at a loop or at a theme with a CSS file") {
@@ -3062,7 +3058,6 @@ class ConfigurationPropertiesTest
             assert((instance("fr-configuration-ui-instance").get.rootElement / "theme-edited").stringValue == "2026")
             assert(control("fr-theme-editor-action-rename").isEmpty && control("fr-theme-editor-action-delete").isEmpty)
             assert(texts.exists(_.startsWith("Built-in theme:")))
-            assert(texts.contains("No property for this theme."))
 
             // A copy starts from the built-in theme, without these values
             activate("fr-theme-editor-action-duplicate")

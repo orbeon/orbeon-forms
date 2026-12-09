@@ -42,7 +42,6 @@ object ThemeEditor {
   val Schemes       = List("light", "dark")
   val Zooms         = List(Fit, "0.5", "0.75", "1", "1.25")
   val DefaultDevice = "laptop"
-  val AA            = 4.5
 
   case class Options(scheme: String, device: String, zoom: String)
 
@@ -72,28 +71,7 @@ object ThemeEditor {
     )
   }
 
-  def luminance(hex: String): Double = {
-    def linear(channel: Int): Double = {
-      val v = channel / 255.0
-      if (v <= 0.04045) v / 12.92 else math.pow((v + 0.055) / 1.055, 2.4)
-    }
-    val List(r, g, b) = channels(hex).map(linear)
-    0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-
-  // WCAG 2 contrast ratio of two opaque colors, as #rrggbb
-  def contrastRatio(hex1: String, hex2: String): Double = {
-    val (l1, l2) = (luminance(hex1), luminance(hex2))
-    (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05)
-  }
-
-  def isOpaque(hex: String): Boolean =
-    hex.length == 7
-
   private object Private {
-
-    def channels(hex: String): List[Int] =
-      List(1, 3, 5).map(i => Integer.parseInt(hex.substring(i, i + 2), 16))
 
     val VariableHosts = ".orbeon, .orbeon .fr-color-scheme-light, .orbeon .fr-color-scheme-dark, .orbeon .fr-color-scheme-system"
     val SwatchVar     = "--fr-theme-editor-swatch"
@@ -336,7 +314,6 @@ object ThemeEditor {
         r.querySelectorAllT("select[data-key]").foreach { select =>
           setValue(select, data(select, "key") match { case "device" => options.device; case _ => options.zoom })
         }
-        contrastCount()
 
         // The server shows the values of the color scheme of the preview
         r.querySelectorOpt(".fr-theme-editor-scheme-value").foreach { input =>
@@ -657,7 +634,6 @@ object ThemeEditor {
               host.style.setProperty(s"--orbeon-$name", value)
               frameStates(frame).live += host
             }
-            contrast(frame)
             schedulePaint()
           }
         }
@@ -666,7 +642,6 @@ object ThemeEditor {
         if (name.nonEmpty)
           currentFrame.foreach { frame =>
             frameStates(frame).live.foreach(_.style.removeProperty(s"--orbeon-$name"))
-            contrast(frame)
             schedulePaint()
           }
 
@@ -688,7 +663,6 @@ object ThemeEditor {
           }
           state.live.clear()
           state.sheet.replaceSync(css)
-          dom.window.requestAnimationFrame(_ => contrast(frame))
           // The CSS file of a theme can be on another site
           val href = if (themeUri.startsWith("/") && ! themeUri.startsWith("//")) win.location.pathname.split("/fr/").head + themeUri else themeUri
           if (href.nonEmpty && href != state.href) {
@@ -702,7 +676,6 @@ object ThemeEditor {
             val loaded: js.Function1[dom.Event, Unit] = _ => {
               previous.foreach(_.remove())
               frame.setAttribute("data-themed", "true")
-              contrast(frame)
               schedulePaint()
             }
             link.addEventListener("load",  loaded)
@@ -757,80 +730,6 @@ object ThemeEditor {
             val isCurrent = win.getComputedStyle(probe).getPropertyValue("--fr-theme-editor-check").toLowerCase.contains("currentcolor")
             if (colors.distinct.size == 1 || isCurrent) toHex(state, win.getComputedStyle(probe).color) else ""
           }.getOrElse("")
-
-      // WCAG 2 contrast of the colors in effect in a preview: the primary button, and links and text on the less favorable
-      // of the page and form backgrounds
-      private def contrast(frame: html.IFrame): Unit =
-        withProbe(frame) { (state, _, probe, win) =>
-
-          def color(variable: String): String = {
-            probe.style.color = s"var(--orbeon-$variable)"
-            toHex(state, win.getComputedStyle(probe).color)
-          }
-
-          val buttonPair =
-            Option(state.doc.querySelector(".fr-buttons .btn-primary")) match {
-              case Some(button) =>
-                val style = win.getComputedStyle(button)
-                toHex(state, style.color) -> toHex(state, style.backgroundColor)
-              case None =>
-                color("button-primary-color") -> color("button-primary-background-color")
-            }
-
-          val backgrounds = List("form-background-color", "page-background-color")
-          val pairs =
-            List(
-              "button" -> List(buttonPair),
-              "links"  -> backgrounds.map(color("link-color") -> color(_)),
-              "text"   -> backgrounds.map(color("base-color") -> color(_))
-            )
-
-          val scheme   = data(frame, "scheme")
-          val wordsOpt = root.querySelectorOpt(".fr-theme-editor-contrast-words")
-
-          def span(cls: String, text: String): html.Element = {
-            val e = dom.document.createElementT("span")
-            e.className   = cls
-            e.textContent = text
-            e
-          }
-
-          pairs.foreach { case (key, candidates) =>
-            root.querySelectorOpt(s"[data-contrast='$scheme-$key']").foreach { cell =>
-              cell.asInstanceOf[js.Dynamic].replaceChildren()
-              candidates.find { case (fg, bg) => ! isOpaque(fg) || ! isOpaque(bg) } match {
-                case Some((fg, bg)) =>
-                  // A translucent color depends on what is below it: no ratio rather than a wrong one
-                  val none = span("", "-")
-                  none.title = s"$fg / $bg"
-                  cell.setAttribute("data-ratio", "")
-                  cell.appendChild(none)
-                case None =>
-                  val (fg, bg, ratio) = candidates.map { case (fg, bg) => (fg, bg, contrastRatio(fg, bg)) }.minBy(_._3)
-                  val passes = ratio >= AA
-                  val box    = span(s"fr-theme-editor-ratio fr-theme-editor-ratio-${if (passes) "pass" else "fail"}", "")
-                  box.title = s"$fg / $bg"
-                  cell.setAttribute("data-ratio", f"$ratio%.2f")
-                  val sample = span("fr-theme-editor-ratio-sample", "Aa")
-                  sample.style.color           = fg
-                  sample.style.backgroundColor = bg
-                  box.appendChild(sample)
-                  box.appendChild(span("", (if (ratio >= 10) f"$ratio%.1f" else f"$ratio%.2f") + ":1"))
-                  box.appendChild(span("fr-theme-editor-ratio-badge", wordsOpt.map(data(_, if (passes) "pass" else "fail")).getOrElse(if (passes) "AA" else "!")))
-                  cell.appendChild(box)
-              }
-            }
-          }
-          contrastCount()
-        }
-
-      // The number of pairs below AA in the color scheme of the preview, in the title of the folded table
-      private def contrastCount(): Unit =
-        root.querySelectorOpt(".fr-theme-editor-contrast-count").foreach { count =>
-          val fails = root.querySelectorAllT(s"[data-contrast^='${options.scheme}-'] .fr-theme-editor-ratio-fail").size
-          count.asInstanceOf[js.Dynamic].hidden = fails == 0
-          count.querySelectorOpt(".fr-theme-editor-contrast-number").foreach(_.textContent = fails.toString)
-        }
 
       // Painting: what the rows show from the preview
 

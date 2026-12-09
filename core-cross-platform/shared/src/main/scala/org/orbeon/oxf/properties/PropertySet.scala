@@ -43,7 +43,8 @@ case class Property(
   name               : String,
   profiles           : List[String]       = Nil,
   encrypted          : Boolean            = false,
-  extensionAttributes: Map[QName, String] = Map.empty
+  extensionAttributes: Map[QName, String] = Map.empty,
+  fromBootProvider   : Boolean            = false
 ) {
 
   private var _associatedValue: Option[Any] = None
@@ -170,7 +171,8 @@ object PropertySet {
     stringValue        : String,
     profiles           : List[String]       = Nil, // default param because there are many calls in tests
     encrypted          : Boolean            = false,
-    extensionAttributes: Map[QName, String] = Map.empty
+    extensionAttributes: Map[QName, String] = Map.empty,
+    fromBootProvider   : Boolean            = false
   )
 
   def forTests(globalProperties: Iterable[PropertyParams]): PropertySet =
@@ -196,7 +198,8 @@ object PropertySet {
       value              : AnyRef,
       profiles           : List[String],
       encrypted          : Boolean,
-      extensionAttributes: Map[QName, String]
+      extensionAttributes: Map[QName, String],
+      fromBootProvider   : Boolean
     ): Unit = {
 
       val property =
@@ -207,7 +210,8 @@ object PropertySet {
           name                = name,
           profiles            = profiles,
           encrypted           = encrypted,
-          extensionAttributes = if (extensionAttributes eq null) Map.empty else extensionAttributes
+          extensionAttributes = if (extensionAttributes eq null) Map.empty else extensionAttributes,
+          fromBootProvider    = fromBootProvider
         )
 
       allPropertiesBuffer += property
@@ -230,8 +234,8 @@ object PropertySet {
           currentNode.profileProperties += (profile -> property)
     }
 
-    globalProperties.foreach { case PropertyParams(namespaces, name, typ, stringValue, profiles, encrypted, extensionAttributes) =>
-      setProperty(namespaces, name, typ, getObjectFromStringValue(name, stringValue, typ, namespaces), profiles, encrypted, extensionAttributes)
+    globalProperties.foreach { case PropertyParams(namespaces, name, typ, stringValue, profiles, encrypted, extensionAttributes, fromBootProvider) =>
+      setProperty(namespaces, name, typ, getObjectFromStringValue(name, stringValue, typ, namespaces), profiles, encrypted, extensionAttributes, fromBootProvider)
     }
 
     val allProperties = allPropertiesBuffer.toList
@@ -367,7 +371,7 @@ trait PropertySetFunctions extends PropertySetGetters {
         }
       }
 
-      PropertyParams(prop.namespaces, prop.name, prop.typ, stringValue, prop.profiles, prop.encrypted, prop.extensionAttributes)
+      PropertyParams(prop.namespaces, prop.name, prop.typ, stringValue, prop.profiles, prop.encrypted, prop.extensionAttributes, prop.fromBootProvider)
     }
 
   def allPropertiesAsJson: String = {

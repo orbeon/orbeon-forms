@@ -35,7 +35,7 @@ object EvaluateSupport {
       xpathString        = expr,
       namespaceMapping   = contextObject.elementAnalysis.namespaceMapping,
       variableToValueMap = newXPc.bindingContext.getInScopeVariables,
-      functionLibrary    = xfcd.functionLibrary,
+      functionLibrary    = xfcd.functionLibrary(isRestricted = xfc.isFunctionsRestricted || contextObject.elementAnalysis.isFunctionsRestricted),
       functionContext    = newXPc,
       baseURI            = null,
       locationData       = contextObject.elementAnalysis.locationData,

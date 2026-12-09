@@ -109,7 +109,11 @@ object PropertyStore {
       )
   }
 
-  def fromPropertyDefinitions(propertyDefinitions: Iterable[PropertyDefinition], eTag: api.ETag): PropertyStore = {
+  def fromPropertyDefinitions(
+    propertyDefinitions: Iterable[PropertyDefinition],
+    eTag               : api.ETag,
+    fromBootProvider   : Boolean = false
+  ): PropertyStore = {
 
     def makePropertyParams(pp: PropertyDefinition) =
       PropertyParams(
@@ -119,7 +123,8 @@ object PropertyStore {
         stringValue         = pp.getValue,
         profiles            = Option(pp.getProfiles).map(_.asScala.toList.distinct).getOrElse(Nil),
         encrypted           = pp.isEncrypted,
-        extensionAttributes = extensionAttributesFromDefinition(pp)
+        extensionAttributes = extensionAttributesFromDefinition(pp),
+        fromBootProvider    = fromBootProvider
       )
 
     val globalPropertySet =

@@ -53,6 +53,8 @@ trait ProcessInterpreter extends Logging {
 
   // Must be overridden by implementation
   def findProcessByName(scope: String, name: String): Option[String]
+  def findResolvedProcessByName(scope: String, name: String): Option[ResolvedProcess] =
+    findProcessByName(scope, name).map(ResolvedProcess(_, isRestricted = false))
   def processError(t: Throwable): Unit
   def xpathContext: om.Item
   implicit def xpathFunctionLibrary: FunctionLibrary
@@ -131,20 +133,21 @@ trait ProcessInterpreter extends Logging {
     val AllAllowedActions = StandardActions ++ extensionActions
 
     // Keep stack frames for the execution of action. They can nest with sub-processes.
-    val processStackDyn = new DynamicVariable[Process]
+    val processStackDyn        = new DynamicVariable[Process]
+    val explicitRestrictionDyn = new DynamicVariable[Boolean]
+
+    // Push a stack frame, run the body, and pop the frame
+    private def withStackFrame[T](group: GroupNode, programCounter: Int, isRestricted: Boolean)(body: => T): T = {
+      processStackDyn.value.get.frames = StackFrame(group, programCounter, isRestricted) :: processStackDyn.value.get.frames
+      try body
+      finally processStackDyn.value.get.frames = processStackDyn.value.get.frames.tail
+    }
 
     // Scope an empty stack around a process execution
     def withEmptyStack[T](scope: String)(body: => T): T = {
       processStackDyn.withValue(Process(scope, createUniqueProcessId, Nil, Instant.now())) {
         body
       }
-    }
-
-    // Push a stack frame, run the body, and pop the frame
-    private def withStackFrame[T](group: GroupNode, programCounter: Int)(body: => T): T = {
-      processStackDyn.value.get.frames = StackFrame(group, programCounter) :: processStackDyn.value.get.frames
-      try body
-      finally processStackDyn.value.get.frames = processStackDyn.value.get.frames.tail
     }
 
     // Return a process string which contains the continuation of the process after the current action
@@ -156,7 +159,7 @@ trait ProcessInterpreter extends Logging {
       // top-level process.
       val continuation =
         process.frames flatMap {
-          case StackFrame(group, pos) =>
+          case StackFrame(group, pos, _) =>
             group.rest drop pos flatMap { case (combinator, expr) =>
               List(combinator.name, expr.serialize)
             }
@@ -166,13 +169,19 @@ trait ProcessInterpreter extends Logging {
       // Don't add parentheses around the continuation: adding parentheses changes the meaning of the expression:
       // https://github.com/orbeon/orbeon-forms/issues/6639
       val serializedContinuation = ("nop" :: continuation).mkString(" ")
-      (process.processId, serializedContinuation)
+      val anyRestricted          = process.frames.exists(_.isRestricted)
+      val persistedProcessId     =
+        if (anyRestricted && ! process.processId.startsWith(RestrictedProcessIdPrefix))
+          RestrictedProcessIdPrefix + process.processId
+        else
+          process.processId
+      (persistedProcessId, serializedContinuation)
     }
 
     case class Process(scope: String, processId: String, var frames: List[StackFrame], dateTime: Instant)
-    case class StackFrame(group: GroupNode, actionCounter: Int)
+    case class StackFrame(group: GroupNode, actionCounter: Int, isRestricted: Boolean)
 
-    def runSubProcess(process: String, initialTry: Try[Any]): InternalActionResult = {
+    def runSubProcess(process: String, initialTry: Try[Any], isRestricted: Boolean): InternalActionResult = {
 
       def runAction(action: ActionNode): InternalActionResult =
         withDebug("process: running action", List("action" -> action.toString)) {
@@ -195,8 +204,8 @@ trait ProcessInterpreter extends Logging {
               debugResults(List("result" -> s"failed action: ${pe.getMessage}"))
               logUnexpectedError(pe)
               ActionResult.Sync(Failure(pe))
-            case ActionResult.SubProcess(Success((subProcess, subInitialTry))) =>
-              runSubProcess(subProcess, subInitialTry)
+            case ActionResult.SubProcess(Success((subProcess, subInitialTry, subIsRestricted))) =>
+              runSubProcess(subProcess, subInitialTry, subIsRestricted)
             case ActionResult.SubProcess(Failure(e)) =>
               val pe = ProcessError.fromThrowable(e, actionOpt = Some(action.serialize))
               debugResults(List("result" -> s"failed action: ${pe.getMessage}"))
@@ -210,6 +219,7 @@ trait ProcessInterpreter extends Logging {
             case ActionResult.Async(Success((computation, continuation))) =>
               debugResults(List("result" -> "suspended asynchronous action"))
               val serializedContinuation = serializeContinuation
+              val continuationRestricted = serializedContinuation._1.startsWith(RestrictedProcessIdPrefix)
               // TODO: we don't support concurrent processes yet so if someone starts another process in the meanwhile,
               //  some state will be lost.
               val processScope = processStackDyn.value.get.scope
@@ -232,7 +242,8 @@ trait ProcessInterpreter extends Logging {
                         processScope,
                         serializedContinuation._2,
                         tried,
-                        isContinuation = true
+                        isContinuation = true,
+                        isRestricted   = continuationRestricted
                       )
                     }
                   )
@@ -246,7 +257,7 @@ trait ProcessInterpreter extends Logging {
 
       def runGroup(group: GroupNode): InternalActionResult = {
         val GroupNode(expr, rest) = group
-        runGroupRest(group, 1, withStackFrame(group, 0) { runExpr(expr) }, rest)
+        runGroupRest(group, 1, withStackFrame(group, 0, isRestricted) { runExpr(expr) }, rest)
       }
 
       @tailrec def runGroupRest(
@@ -259,7 +270,7 @@ trait ProcessInterpreter extends Logging {
           case (ActionResult.Sync(tried), (nextCombinator, nextExpr) :: tail) =>
 
             val newActionResult =
-              withStackFrame(group, pos) {
+              withStackFrame(group, pos, isRestricted) {
                 nextCombinator match {
                   case Combinator.Then =>
                     debug("process: combining with then", List("action" -> nextExpr.toString))
@@ -327,26 +338,43 @@ trait ProcessInterpreter extends Logging {
 
   import ProcessRuntime.*
 
-  private def rawProcessByName(scope: String, name: String): String =
-    findProcessByName(scope, name) getOrElse
-    (throw new IllegalArgumentException(s"Non-existing process: $name in scope $scope"))
+  def withRestrictedEvaluation[T](isRestricted: Boolean)(body: => T): T =
+    if (! isRestricted)
+      body
+    else
+      explicitRestrictionDyn.withValue(true)(body)
+
+  def isCurrentProcessRestricted: Boolean =
+    explicitRestrictionDyn.value.contains(true) ||
+      processStackDyn.value.exists(_.frames.headOption.exists(_.isRestricted))
+
+  private def resolvedProcessByName(scope: String, name: String): ResolvedProcess =
+    findResolvedProcessByName(scope, name) getOrElse
+      (throw new IllegalArgumentException(s"Non-existing process: $name in scope $scope"))
 
   // Main entry point for starting a process associated with a named button
   def runProcessByName(scope: String, name: String): ProcessResult =
     withRunProcess(scope, name) {
-      runProcess(scope, rawProcessByName(scope, name))
+      val resolved = resolvedProcessByName(scope, name)
+      runProcess(scope, resolved.source, isRestricted = resolved.isRestricted)
     }
 
   type ProcessResult = Either[Try[Any], Future[Any]]
 
   // Main entry point for starting a literal process
-  def runProcess(scope: String, process: String, initialTry: Try[Any] = Success(()), isContinuation: Boolean = false): ProcessResult =
+  def runProcess(
+    scope         : String,
+    process       : String,
+    initialTry    : Try[Any] = Success(()),
+    isContinuation: Boolean  = false,
+    isRestricted  : Boolean  = false
+  ): ProcessResult =
     withDebug("process: running", List("process" -> process)) {
       transactionStart()
       // Scope the process (for suspend/resume)
       withEmptyStack(scope) {
         beforeProcess(isContinuation)
-          .map(_ => runSubProcess(process, initialTry))
+          .map(_ => runSubProcess(process, initialTry, isRestricted))
           .recoverWith { case t =>
             // Log and send a user error if there is one
             // NOTE: In the future, it would be good to provide the user with an error id.
@@ -390,8 +418,9 @@ trait ProcessInterpreter extends Logging {
   // Run a sub-process
   private def tryProcess(params: ActionParams): ActionResult =
     ActionResult.trySubProcess() {
-      val name = paramByNameOrDefaultUseAvt(params, "name").get
-      rawProcessByName(processStackDyn.value.get.scope, name)
+      val name     = paramByNameOrDefaultUseAvt(params, "name").get
+      val resolved = resolvedProcessByName(processStackDyn.value.get.scope, name)
+      (resolved.source, resolved.isRestricted)
     }
 
   // Suspend the process
@@ -416,7 +445,7 @@ trait ProcessInterpreter extends Logging {
       val (processId, continuation) = readSuspendedProcess.get
       // TODO: Restore processId
       clearSuspendedProcess()
-      continuation
+      (continuation, processId.startsWith(RestrictedProcessIdPrefix))
     }
 
   // Abort a suspended process
@@ -510,6 +539,13 @@ trait ProcessInterpreter extends Logging {
 }
 
 object ProcessInterpreter {
+
+  private val RestrictedProcessIdPrefix = "r:"
+
+  final case class ResolvedProcess(
+    source      : String,
+    isRestricted: Boolean
+  )
 
   val StandardNamespaceMapping =
     NamespaceMapping(
@@ -620,12 +656,13 @@ object ProcessInterpreter {
   sealed trait InternalActionResult extends ActionResult
   object ActionResult {
     case class Sync(value: Try[Any])                                                         extends InternalActionResult
-    case class SubProcess(value: Try[(String, Try[Any])])                                    extends ActionResult
+    case class SubProcess(value: Try[(String, Try[Any], Boolean)])                           extends ActionResult
     case class Async[T](value: Try[(IO[T], (XFormsContainingDocument, Try[T]) => Try[Any])]) extends ActionResult
     case class Interrupt(message: Option[String], value: Either[Try[Any], Future[Any]])      extends InternalActionResult
 
     def trySync(body: => Any): ActionResult = ActionResult.Sync(Try(body))
-    def trySubProcess(initialTry: Try[Any] = Success(()))(body: => String): ActionResult = ActionResult.SubProcess(Try(body -> initialTry))
+    def trySubProcess(initialTry: Try[Any] = Success(()))(body: => (String, Boolean)): ActionResult =
+      ActionResult.SubProcess(Try { val (src, restricted) = body; (src, initialTry, restricted) })
     def tryAsync[T](body: => (IO[T], (XFormsContainingDocument, Try[T]) => Try[Any])): ActionResult = ActionResult.Async(Try(body))
   }
 

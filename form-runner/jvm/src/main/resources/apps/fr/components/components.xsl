@@ -495,11 +495,14 @@
         select="
             (
                 frf:replaceVarReferencesWithFunctionCallsFromPropertyAsString(
-                    (: propertyName :) string-join(('oxf.fr.detail.captcha.visible', $app, $form), '.'),
-                    (: avt          :) true(),
-                    (: libraryName  :) (), (: Ok to be empty since this the XPath is not used inside a section template :)
-                    (: norewrite    :) (),
-                    (: profileOpt   :) $property-profile-opt
+                    (: propertyName     :) string-join(('oxf.fr.detail.captcha.visible', $app, $form), '.'),
+                    (: avt              :) true(),
+                    (: libraryName      :) (), (: Ok to be empty since this the XPath is not used inside a section template :)
+                    (: norewrite        :) (),
+                    (: profileOpt       :) $property-profile-opt,
+                    (: app              :) $app,
+                    (: form             :) $form,
+                    (: isRestrictedForm :) $is-restricted-form
                 ),
                 true()
             )[1]"/>

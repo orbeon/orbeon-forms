@@ -54,7 +54,17 @@ object FormRunnerAllowedFunctions {
 
     rawPropertyOpt(AllowedFunctionsPropertyName, appForm, propertyProfileOpt, propertySet) match {
       case Some(prop: Property) if prop.stringValue.nonAllBlank =>
-        AllowedFunctions.parse(prop.stringValue, prop.namespaceMapping, base = Some(base))
+        val parsed = AllowedFunctions.parse(prop.stringValue, prop.namespaceMapping, base = Some(base))
+        if (prop.fromBootProvider)
+          parsed
+        else {
+          // Trigger warning logging for any positive host-escape tokens in non-boot configuration
+          AllowedFunctions.sanitizeNonBootUriQualifiedNames(
+            AllowedFunctions.convertToUriQualifiedNames(prop.stringValue, prop.namespaceMapping),
+            prop.name
+          )
+          parsed.withoutNonBootHostFunctions
+        }
       case _ =>
         base
     }
@@ -75,7 +85,11 @@ object FormRunnerAllowedFunctions {
       List(AllowedFunctionsPrivatePropertyName, AllowedFunctionsPropertyName).flatMap { propName =>
         rawPropertyOpt(propName, appForm, propertyProfileOpt, propertySet).flatMap { property =>
           property.stringValue.trimAllToOpt.map { spec =>
-            AllowedFunctions.convertToUriQualifiedNames(spec, property.namespaceMapping)
+            val converted = AllowedFunctions.convertToUriQualifiedNames(spec, property.namespaceMapping)
+            if (propName == AllowedFunctionsPropertyName && ! property.fromBootProvider)
+              AllowedFunctions.sanitizeNonBootUriQualifiedNames(converted, property.name)
+            else
+              converted
           }
         }
       }

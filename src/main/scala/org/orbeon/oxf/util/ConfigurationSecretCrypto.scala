@@ -105,7 +105,7 @@ object ConfigurationSecretCrypto {
   )
 
   final class ForbiddenDatabasePropertyException(val propertyName: String)
-    extends SecretCryptoException(s"Property `$propertyName` is a boot crypto property and cannot be stored in or loaded from the database")
+    extends SecretCryptoException(s"Property `$propertyName` is a boot-only property and cannot be stored in or loaded from the database")
 
   trait KekProvider {
     def scheme      : String
@@ -127,13 +127,28 @@ object ConfigurationSecretCrypto {
     ): Try[(Array[Byte], KekStatus)]
   }
 
-  // Blocks all `oxf.crypto.*` boot settings (KEKs, FIPS mode, KDF iterations, strength check, preferred provider)
-  // and legacy `oxf.xforms.password` from ever being overridden via database-backed configuration.
+  private val DeprecatedEnvVarEnabledProperty     : String = "oxf.xpath.environment-variable.enabled"
+  private val XFormsAllowedFunctionsProperty      : String = "oxf.xforms.allowed-functions"
+  private val XFormsFunctionLibraryProperty       : String = "oxf.xforms.function-library"
+  private val XFormsXblSupportProperty            : String = "oxf.xforms.xbl-support"
+  private val FrAllowedFunctionsPrivateProperty   : String = "oxf.fr.detail.formula.allowed-functions.private"
+
+  private def matchesExactOrPrefix(trimmedName: String, baseName: String): Boolean =
+    trimmedName == baseName || trimmedName.startsWith(baseName + ".")
+
+  // Blocks all `oxf.crypto.*` boot settings (KEKs, FIPS mode, KDF iterations, strength check, preferred provider),
+  // legacy `oxf.xforms.password`, and low-level XPath sandbox / baseline properties from ever being overridden via
+  // database-backed configuration.
   def isForbiddenDatabaseProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
-    trimmed == DeprecatedXFormsPasswordProperty ||
-      trimmed == GeneralPasswordProperty        ||
-      trimmed.startsWith(CryptoPropertyPrefix)
+    trimmed == DeprecatedXFormsPasswordProperty                         ||
+      trimmed == GeneralPasswordProperty                                ||
+      trimmed.startsWith(CryptoPropertyPrefix)                          ||
+      matchesExactOrPrefix(trimmed, DeprecatedEnvVarEnabledProperty)    ||
+      matchesExactOrPrefix(trimmed, XFormsAllowedFunctionsProperty)     ||
+      matchesExactOrPrefix(trimmed, XFormsFunctionLibraryProperty)      ||
+      matchesExactOrPrefix(trimmed, XFormsXblSupportProperty)           ||
+      matchesExactOrPrefix(trimmed, FrAllowedFunctionsPrivateProperty)
   }
 
   def canonicalAadString(

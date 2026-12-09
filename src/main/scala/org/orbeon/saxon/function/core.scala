@@ -14,11 +14,11 @@
 package org.orbeon.saxon.function
 
 import org.orbeon.oxf.externalcontext.UrlRewriteMode
-import org.orbeon.oxf.processor.pipeline.PipelineFunctionLibrary
-import org.orbeon.oxf.properties.PropertySet
+import org.orbeon.oxf.processor.pipeline.{PipelineFunctionLibrary, PipelineProcessor}
+import org.orbeon.oxf.properties.{Property as OrbeonProperty, PropertySet}
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{CoreCrossPlatformSupport, XPathCache}
-import org.orbeon.oxf.xml.{DefaultFunctionSupport, RuntimeDependentFunction, SaxonUtils}
+import org.orbeon.oxf.util.{CoreCrossPlatformSupport, LoggerFactory, XPathCache}
+import org.orbeon.oxf.xml.{AllowedFunctions, DefaultFunctionSupport, RuntimeDependentFunction, SaxonUtils, WhitelistedFunctionLibrary}
 import org.orbeon.saxon.expr.XPathContext
 import org.orbeon.saxon.om.SequenceIterator
 import org.orbeon.saxon.value.{AtomicValue, StringValue}
@@ -27,6 +27,7 @@ import org.orbeon.xml.NamespaceMapping
 import shapeless.syntax.typeable.*
 
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 // 2024-11-06: Some of this code is also present in `CoreSupport`, which is currently only on the JS side. It would be
@@ -58,18 +59,44 @@ object Property {
   def propertyAsString(propertyName: String, profileOpt: Option[String]): Option[String] =
     property(propertyName, profileOpt).map(_.getStringValue)
 
-  private object FunctionLibrary extends PipelineFunctionLibrary {
+  private object BootPipelineFunctionLibrary extends PipelineFunctionLibrary {
     override protected lazy val environmentVariableClass: Class[? <: EnvironmentVariable] = classOf[EnvironmentVariableAlwaysEnabled]
   }
 
+  private lazy val NonBootAvtFunctionLibrary =
+    WhitelistedFunctionLibrary(
+      delegate         = PipelineFunctionLibrary,
+      allowedFunctions = AllowedFunctions.Default
+    )
+
+  private lazy val BootAvtFunctionLibrary =
+    WhitelistedFunctionLibrary(
+      delegate         = BootPipelineFunctionLibrary,
+      allowedFunctions = AllowedFunctions.Default.update(
+        s"+Q{${AllowedFunctions.DefaultFunctionNamespace}}environment-variable " +
+        s"+Q{${PipelineProcessor.PIPELINE_NAMESPACE_URI}}environment-variable"
+      )
+    )
+
+  def evaluatePropertyAsAvt(property: OrbeonProperty): String =
+    evaluateAsAvt(
+      value                     = property.stringValue,
+      namespaceMapping          = property.namespaceMapping,
+      allowEnvironmentVariables = property.fromBootProvider
+    )
+
   // TODO: is there a better place for this method?
-  def evaluateAsAvt(value: String, namespaceMapping: NamespaceMapping): String =
+  def evaluateAsAvt(
+    value                    : String,
+    namespaceMapping         : NamespaceMapping,
+    allowEnvironmentVariables: Boolean = false
+  ): String =
     XPathCache.evaluateAsAvt(
       contextItem        = null,
       xpathString        = value,
       namespaceMapping   = namespaceMapping,
       variableToValueMap = null,
-      functionLibrary    = FunctionLibrary,
+      functionLibrary    = if (allowEnvironmentVariables) BootAvtFunctionLibrary else NonBootAvtFunctionLibrary,
       functionContext    = null,
       baseURI            = null,
       locationData       = null,
@@ -143,7 +170,18 @@ trait EnvironmentVariable extends DefaultFunctionSupport with RuntimeDependentFu
 
 object EnvironmentVariable {
 
-  val RestrictedCryptoPrefix: String = "ORBEON_CRYPTO_"
+  val RestrictedCryptoPrefix   : String = "ORBEON_CRYPTO_"
+  val DeprecatedEnabledProperty: String = "oxf.xpath.environment-variable.enabled"
+
+  private val Logger                   = LoggerFactory.createLogger("org.orbeon.properties")
+  private val loggedDeprecationWarning = new AtomicBoolean(false)
+
+  private[function] def logDeprecationWarningOnce(): Unit =
+    if (loggedDeprecationWarning.compareAndSet(false, true))
+      Logger.warn(
+        s"Property `$DeprecatedEnabledProperty` is deprecated; use `oxf.fr.detail.formula.allowed-functions.*.*` " +
+        s"or `oxf.xforms.allowed-functions` instead."
+      )
 
   private val envGetterOverride: ThreadLocal[String => Option[String]] = new ThreadLocal
 
@@ -168,7 +206,13 @@ object EnvironmentVariable {
 
 class EnvironmentVariableEnabledByProperty extends EnvironmentVariable {
   override def enabled: Boolean =
-    CoreCrossPlatformSupport.properties.getBooleanOpt("oxf.xpath.environment-variable.enabled").contains(true)
+    CoreCrossPlatformSupport.properties.getBooleanOpt(EnvironmentVariable.DeprecatedEnabledProperty) match {
+      case Some(explicitValue) =>
+        EnvironmentVariable.logDeprecationWarningOnce()
+        explicitValue
+      case None =>
+        true
+    }
 }
 
 class EnvironmentVariableAlwaysEnabled extends EnvironmentVariable {

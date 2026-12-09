@@ -152,7 +152,8 @@ trait PropertyLoaderPlatform extends PropertyLoaderTrait {
                 val newPropertyStore =
                   PropertyStore.fromPropertyDefinitions(
                     newPropertyDefinitionsWithEtag.getProperties.asScala,
-                    newPropertyDefinitionsWithEtag.getETag
+                    newPropertyDefinitionsWithEtag.getETag,
+                    fromBootProvider = true
                   )
                 bootPropertyStoreCacheEntryOpt =
                   Some(newPropertyDefinitionsWithEtag.getETag -> newPropertyStore)
@@ -219,7 +220,8 @@ trait PropertyLoaderPlatform extends PropertyLoaderTrait {
             val newStore =
               PropertyStore.fromPropertyDefinitions(
                 newDefsWithETag.getProperties.asScala,
-                newDefsWithETag.getETag
+                newDefsWithETag.getETag,
+                fromBootProvider = true
               )
             cacheOpt.foreach(_.put(BootPropertyProviderClassName, newDefsWithETag.getETag -> newStore))
             newStore
@@ -337,7 +339,8 @@ trait PropertyLoaderPlatform extends PropertyLoaderTrait {
               val newPropertyStore =
                 PropertyStore.fromPropertyDefinitions(
                   newPropertyDefinitionsWithEtag.getProperties.asScala,
-                  newETag
+                  newETag,
+                  fromBootProvider = pcn.contains(BootPropertyProviderClassName)
                 )
               findCache
                 .foreach(_.put(cacheKey, newETag -> newPropertyStore))

@@ -147,7 +147,7 @@ object PersistencePropertyProvider {
 
         if (ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name)) {
           PropertyLoader.logger.error(
-            s"Ignoring forbidden boot crypto property `$name` in database configuration"
+            s"Ignoring forbidden boot-only property `$name` in database configuration"
           )
           None
         } else if (! defn.isEncrypted) {

@@ -34,6 +34,8 @@ class FormRunnerAllowedFunctionsTest extends AnyFunSpecLike with ResourceManager
       assert(af.isAllowed(FnUri, "concat"))
       assert(af.isAllowed("http://www.w3.org/2002/xforms", "parse"))
       assert(!af.isAllowed(FnUri, "doc"))
+      assert(!af.isAllowed(FnUri, "environment-variable"))
+      assert(!af.isAllowed(FnUri, "available-environment-variables"))
       assert(!af.isAllowed(XxfUri, "call-xpl"))
       assert(!af.isAllowed(XxfUri, "doc"))
       assert(!af.isAllowed("java:java.lang.System", "currentTimeMillis"))
@@ -49,28 +51,30 @@ class FormRunnerAllowedFunctionsTest extends AnyFunSpecLike with ResourceManager
       assert(converted.contains("-Q{http://orbeon.org/oxf/xml/xforms}call-xpl"))
     }
 
-    it("should apply user-defined oxf.fr.detail.formula.allowed-functions updates on top of the private baseline") {
+    it("should apply boot user-defined oxf.fr.detail.formula.allowed-functions updates on top of the private baseline") {
       val customNsUri = "http://example.com/custom-functions"
       val baseNs = Map("fn" -> FnUri, "math" -> MathUri, "xxf" -> XxfUri)
       val propertySet = PropertySet.forTests(List(
         PropertyParams(
-          namespaces  = baseNs,
-          name        = "oxf.fr.detail.formula.allowed-functions.private",
-          typeQName   = XMLConstants.XS_STRING_QNAME,
-          stringValue = "math:* fn:* -fn:doc -xxf:call-xpl"
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.private",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "math:* fn:* -fn:doc -xxf:call-xpl",
+          fromBootProvider = true
         ),
         PropertyParams(
-          namespaces  = baseNs + ("custom" -> customNsUri),
-          name        = "oxf.fr.detail.formula.allowed-functions.my-app.my-form",
-          typeQName   = XMLConstants.XS_STRING_QNAME,
-          stringValue = "+custom:my-func +fn:doc -math:*"
+          namespaces       = baseNs + ("custom" -> customNsUri),
+          name             = "oxf.fr.detail.formula.allowed-functions.my-app.my-form",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "+custom:my-func +fn:doc -math:*",
+          fromBootProvider = true
         )
       ))
 
       // 1. Direct resolution via allowedFunctions
       val af = FormRunnerAllowedFunctions.allowedFunctions("my-app", "my-form", None, propertySet)
       assert(af.isAllowed(FnUri, "concat"))
-      assert(af.isAllowed(FnUri, "doc")) // re-allowed by user property
+      assert(af.isAllowed(FnUri, "doc")) // re-allowed by boot user property
       assert(af.isAllowed(customNsUri, "my-func")) // added by user property with custom namespace
       assert(!af.isAllowed(MathUri, "sqrt")) // denied by user property
       assert(!af.isAllowed(XxfUri, "call-xpl")) // still denied from baseline
@@ -93,26 +97,29 @@ class FormRunnerAllowedFunctionsTest extends AnyFunSpecLike with ResourceManager
       assert(!afFromConverted.isAllowed(XxfUri, "call-xpl"))
     }
 
-    it("should allow user property to reset baseline with -*") {
+    it("should allow boot user property to reset baseline with -*") {
       val baseNs = Map("fn" -> FnUri, "math" -> MathUri, "xxf" -> XxfUri)
       val propertySet = PropertySet.forTests(List(
         PropertyParams(
-          namespaces  = baseNs,
-          name        = "oxf.fr.detail.formula.allowed-functions.private",
-          typeQName   = XMLConstants.XS_STRING_QNAME,
-          stringValue = "math:* fn:* -fn:doc -xxf:call-xpl"
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.private",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "math:* fn:* -fn:doc -xxf:call-xpl",
+          fromBootProvider = true
         ),
         PropertyParams(
-          namespaces  = baseNs,
-          name        = "oxf.fr.detail.formula.allowed-functions.app-all.form-all",
-          typeQName   = XMLConstants.XS_STRING_QNAME,
-          stringValue = "-* *"
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.app-all.form-all",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "-* *",
+          fromBootProvider = true
         ),
         PropertyParams(
-          namespaces  = baseNs,
-          name        = "oxf.fr.detail.formula.allowed-functions.app-reset.form-reset",
-          typeQName   = XMLConstants.XS_STRING_QNAME,
-          stringValue = "-* fn:concat"
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.app-reset.form-reset",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "-* fn:concat",
+          fromBootProvider = true
         )
       ))
 
@@ -125,6 +132,66 @@ class FormRunnerAllowedFunctionsTest extends AnyFunSpecLike with ResourceManager
       assert(afReset.isAllowed(FnUri, "concat"))
       assert(!afReset.isAllowed(FnUri, "string-length"))
       assert(!afReset.isAllowed(MathUri, "sqrt"))
+    }
+
+    it("should allow non-host-escape tokens in non-boot overrides while clamping java:*, *, file/URI readers, and call-xpl/transform") {
+      val baseNs = Map(
+        "fn"   -> FnUri,
+        "math" -> MathUri,
+        "xxf"  -> XxfUri,
+        "fr"   -> FrUri,
+        "sys"  -> "java:java.lang.System"
+      )
+
+      val propertySet = PropertySet.forTests(List(
+        PropertyParams(
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.private",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "math:* fn:* xxf:* fr:* -fn:doc -fn:unparsed-text -fn:environment-variable -xxf:instance -xxf:call-xpl -xxf:doc -fr:run-process",
+          fromBootProvider = true
+        ),
+        // Non-boot (database / Config UI) override mixing allowed form-level functions with host-escape attempts
+        PropertyParams(
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.db-app.db-form",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "+fn:environment-variable +xxf:instance +fr:run-process -math:* +fn:doc +fn:unparsed-text +xxf:doc +xxf:call-xpl +fn:transform +fn:load-xquery-module +java:* +java:java.lang.System:getenv +sys:getenv",
+          fromBootProvider = false
+        ),
+        // Non-boot `-* fn:* xxf:* *` attempt to clear denials via `-*` and re-open namespaces / `*`
+        PropertyParams(
+          namespaces       = baseNs,
+          name             = "oxf.fr.detail.formula.allowed-functions.db-app.wildcard-attempt",
+          typeQName        = XMLConstants.XS_STRING_QNAME,
+          stringValue      = "-* fn:* xxf:* *",
+          fromBootProvider = false
+        )
+      ))
+
+      for (formName <- List("db-form", "wildcard-attempt")) {
+        val afDirect    = FormRunnerAllowedFunctions.allowedFunctions("db-app", formName, None, propertySet)
+        val converted   = FormRunnerAllowedFunctions.allowedFunctionsPropertyAsUriQualifiedNames("db-app", formName, None, propertySet).get
+        val afConverted = AllowedFunctions.parse(converted)
+
+        for (af <- List(afDirect, afConverted)) {
+          // Safe & form-level functions allowed by the non-boot override work in both paths
+          assert(af.isAllowed(FnUri, "concat"))
+          assert(af.isAllowed(FnUri, "environment-variable"))
+          assert(af.isAllowed(XxfUri, "instance"))
+          if (formName == "db-form") {
+            assert(af.isAllowed(FrUri, "run-process"))
+            assert(!af.isAllowed(MathUri, "sqrt"))
+          }
+
+          // Every host-escape function and `java:*` call remains strictly denied
+          for ((uri, local) <- AllowedFunctions.NonBootDisallowedQNames)
+            assert(!af.isAllowed(uri, local), s"Expected Q{$uri}$local to remain disallowed for `$formName`")
+
+          assert(!af.isAllowed("java:java.lang.System", "getenv"))
+          assert(!af.isAllowed("java:java.lang.System", "currentTimeMillis"))
+        }
+      }
     }
   }
 }

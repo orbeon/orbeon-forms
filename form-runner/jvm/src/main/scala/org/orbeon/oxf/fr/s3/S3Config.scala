@@ -19,8 +19,7 @@ import org.orbeon.oxf.util.CoreCrossPlatformSupport
 import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.LoggerFactory
 import org.orbeon.oxf.util.StringUtils.OrbeonStringOps
-import org.orbeon.saxon.function.Property.evaluateAsAvt
-import org.orbeon.xml.NamespaceMapping
+import org.orbeon.saxon.function.Property.evaluatePropertyAsAvt
 import software.amazon.awssdk.regions.Region
 
 import scala.jdk.CollectionConverters.CollectionHasAsScala
@@ -45,7 +44,7 @@ object S3Config {
       CoreCrossPlatformSupport
         .properties
         .getPropertyOpt(propertyName(valueName), profileOpt = None) // TODO: profile not supported yet
-        .map(property => evaluateAsAvt(property.stringValue, NamespaceMapping(property.namespaces)))
+        .map(evaluatePropertyAsAvt)
 
     config(
       valueFromName     = valueFromProperties,

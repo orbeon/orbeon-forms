@@ -445,8 +445,14 @@ private object FormRunnerFunctions {
   }
 
   class FRRunProcess extends FunctionSupport with RuntimeDependentFunction {
-    override def evaluateItem(context: XPathContext): BooleanValue =
-      SimpleProcess.runProcess(stringArgument(0)(context), stringArgument(1)(context)).left.toOption.map(_.isSuccess)
+    override def evaluateItem(context: XPathContext): BooleanValue = {
+      val isCallerRestricted = Option(XFormsFunction.context).exists(_.isFunctionsRestricted)
+      SimpleProcess.runProcess(
+        scope        = stringArgument(0)(context),
+        process      = stringArgument(1)(context),
+        isRestricted = isCallerRestricted
+      ).left.toOption.map(_.isSuccess)
+    }
   }
 
   class FRDataset extends SystemFunction {
@@ -755,13 +761,31 @@ private object FormRunnerFunctions {
       implicit val xfc   : XFormsFunction.Context = XFormsFunction.context
       implicit val logger: IndentedLogger         = FormRunner.newIndentedLogger
 
+      val profileOpt                 = xfc.containingDocument.staticState.propertyProfileOpt
+      val paramsOpt                  = FormRunnerParamsOpt()
+      val isInternalUnrestrictedForm = paramsOpt.exists(p => FormRunner.isFormBuilder(p) || FormRunner.isFormConfiguration(p))
+      val nonBootLibOpt =
+        if (isInternalUnrestrictedForm)
+          None
+        else {
+          val allowed =
+            paramsOpt match {
+              case Some(params) if params.app != "*" && params.form != "*" =>
+                FormRunnerAllowedFunctions.allowedFunctions(params.app, params.form, profileOpt).withCompilerHelpers
+              case _ =>
+                AllowedFunctions.Default.withCompilerHelpers
+            }
+          Some(WhitelistedFunctionLibrary(FormRunner.componentsFunctionLibrary, allowed))
+        }
+
       FormRunnerRename.replaceVarReferencesWithFunctionCallsFromPropertyAsExpr(
-        propertyName    = stringArgument(1),
-        avt             = false,
-        libraryName     = None,
-        norewrite       = Set.empty,
-        profileOpt      = xfc.containingDocument.staticState.propertyProfileOpt,
-        functionLibrary = FormRunner.componentsFunctionLibrary
+        propertyName              = stringArgument(1),
+        avt                       = false,
+        libraryName               = None,
+        norewrite                 = Set.empty,
+        profileOpt                = profileOpt,
+        functionLibrary           = FormRunner.componentsFunctionLibrary,
+        nonBootFunctionLibraryOpt = nonBootLibOpt
       )
       .map { rewrittenXPathExpr =>
         try

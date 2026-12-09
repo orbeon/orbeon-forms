@@ -288,10 +288,14 @@ object Attachment {
       case functionContext                 => functionContext
     }
 
+    val isInternalUnrestrictedForm = frc.isFormBuilder || frc.isFormConfiguration
     for {
-      (expr, mapping) <- formRunnerPropertyWithNs(s"oxf.fr.email.$attachmentType.filename")
-      trimmedExpr     <- expr.trimAllToOpt
-      name            = process.SimpleProcess.evaluateString(trimmedExpr, data, mapping, functionContext)
+      prop        <- formRunnerRawProperty(s"oxf.fr.email.$attachmentType.filename")
+      trimmedExpr <- prop.stringValue.trimAllToOpt
+      name         =
+        process.SimpleProcess.withRestrictedEvaluation(! prop.fromBootProvider && ! isInternalUnrestrictedForm) {
+          process.SimpleProcess.evaluateString(trimmedExpr, data, prop.namespaceMapping, functionContext)
+        }
     } yield {
       // This appears necessary for non-ASCII characters to make it through.
       // Verified that this works with GMail.

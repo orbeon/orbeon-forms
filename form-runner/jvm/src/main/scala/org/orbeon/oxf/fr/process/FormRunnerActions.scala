@@ -348,11 +348,17 @@ trait FormRunnerActions
     defaultNamespaces: NamespaceMapping = ProcessInterpreter.StandardNamespaceMapping
   )(implicit
     formRunnerParams : FormRunnerParams
-  ): (String, NamespaceMapping) =
+  ): (String, NamespaceMapping, Boolean) = {
+    val isInternalUnrestrictedForm = frc.isFormBuilder || frc.isFormConfiguration
     paramByNameUseAvt(params, name)
-      .map((_, defaultNamespaces))
-      .orElse(formRunnerPropertyWithNs(s"oxf.fr.$propertyPrefix.$name"))
-      .getOrElse((default, defaultNamespaces))
+      .map((_, defaultNamespaces, false))
+      .orElse(
+        formRunnerRawProperty(s"oxf.fr.$propertyPrefix.$name").map { p =>
+          (p.stringValue, p.namespaceMapping, ! p.fromBootProvider && ! isInternalUnrestrictedForm)
+        }
+      )
+      .getOrElse((default, defaultNamespaces, false))
+  }
 
   private def withS3FromProperties[T](s3ConfigName: String)(body: (S3Config, S3Client) => Try[T]): Try[T] =
     for {
@@ -393,14 +399,18 @@ trait FormRunnerActions
 
     val formData = frc.formInstance.root
 
-    val (s3ConfigName, _               ) = paramFromParamsOrProperties(params, propertyPrefix = "email", name = "s3-config", default = "default")
-    val (s3Path      , s3PathNamespaces) = paramFromParamsOrProperties(params, propertyPrefix = "email", name = "s3-path"  , default = "")
+    val (s3ConfigName, _, _                             ) = paramFromParamsOrProperties(params, propertyPrefix = "email", name = "s3-config", default = "default")
+    val (s3Path      , s3PathNamespaces, s3PathRestricted) = paramFromParamsOrProperties(params, propertyPrefix = "email", name = "s3-path"  , default = "")
 
     def s3PathPrefixTry: Try[String] = Try {
       // Evaluate S3 path prefix
       s3Path
         .trimAllToOpt
-        .flatMap(process.SimpleProcess.evaluateString(_, formData, s3PathNamespaces).trimAllToOpt)
+        .flatMap { expr =>
+          process.SimpleProcess.withRestrictedEvaluation(s3PathRestricted) {
+            process.SimpleProcess.evaluateString(expr, formData, s3PathNamespaces)
+          }.trimAllToOpt
+        }
         .map(_.appendSlash)
         .getOrElse("")
     }
@@ -430,8 +440,8 @@ trait FormRunnerActions
         throw new IllegalArgumentException(s"content parameter only supports 'xml', got '$contentToSend'")
 
       // S3 parameters
-      val (s3ConfigName , _               ) = paramFromParamsOrProperties(params, propertyPrefix = "send-s3"                , name = "s3-config"      , default = "default")
-      val (s3Path       , s3PathNamespaces) = paramFromParamsOrProperties(params, propertyPrefix = s"send-s3.$contentToSend", name = "s3-path"        , default = "")
+      val (s3ConfigName , _, _                              ) = paramFromParamsOrProperties(params, propertyPrefix = "send-s3"                , name = "s3-config", default = "default")
+      val (s3Path       , s3PathNamespaces, s3PathRestricted) = paramFromParamsOrProperties(params, propertyPrefix = s"send-s3.$contentToSend", name = "s3-path"  , default = "")
 
       // Data format version for migration
       val dataFormatVersion =
@@ -458,7 +468,11 @@ trait FormRunnerActions
       val s3Key =
         s3Path
           .trimAllToOpt
-          .flatMap(process.SimpleProcess.evaluateString(_, frc.formInstance.root, s3PathNamespaces).trimAllToOpt)
+          .flatMap { expr =>
+            process.SimpleProcess.withRestrictedEvaluation(s3PathRestricted) {
+              process.SimpleProcess.evaluateString(expr, frc.formInstance.root, s3PathNamespaces)
+            }.trimAllToOpt
+          }
           .getOrElse(throw new IllegalArgumentException("s3-path parameter or property is required"))
 
       // Serialize XML data

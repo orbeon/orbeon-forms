@@ -246,13 +246,17 @@ object FRComponentParamSupport {
       }
 
     def findInProperties(appFormOpt: Option[AppForm]): Option[AtomicValue] = {
+      val isInternalUnrestrictedForm =
+        appFormOpt.exists(af => af == AppForm.FormBuilder || af == AppForm("orbeon", "configuration")) ||
+          FormRunnerParamsOpt().exists(p => frc.isFormBuilder(p) || frc.isFormConfiguration(p))
       FormRunnerRename.replaceVarReferencesWithFunctionCallsFromPropertyAsExpr(
-        propertyName    = buildPropertyName(appFormOpt),
-        avt             = true,
-        libraryName     = None,
-        norewrite       = Set.empty,
-        profileOpt      = xfcd.staticState.propertyProfileOpt,
-        functionLibrary = xfcd.functionLibrary
+        propertyName              = buildPropertyName(appFormOpt),
+        avt                       = true,
+        libraryName               = None,
+        norewrite                 = Set.empty,
+        profileOpt                = xfcd.staticState.propertyProfileOpt,
+        functionLibrary           = xfcd.functionLibrary,
+        nonBootFunctionLibraryOpt = Option.when(! isInternalUnrestrictedForm)(xfcd.whitelistedFunctionLibrary)
       )
       .map { rewrittenXPathExpr =>
         EvaluateSupport.evaluateInContextFromXPathExpr(

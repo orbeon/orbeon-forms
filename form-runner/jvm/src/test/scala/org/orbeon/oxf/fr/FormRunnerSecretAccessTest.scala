@@ -17,6 +17,8 @@ import com.sun.net.httpserver.{HttpExchange, HttpServer}
 import org.orbeon.dom.QName
 import org.orbeon.io.CharsetNames
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
+import org.orbeon.oxf.fr.persistence.attachments.FilesystemCRUD
+import org.orbeon.oxf.fr.s3.S3Config
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.properties.{PropertySet, PropertyStore}
 import org.orbeon.oxf.test.*
@@ -24,7 +26,7 @@ import org.orbeon.oxf.util.{ConfigurationSecretCrypto, CoreCrossPlatformSupport}
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
 import org.orbeon.oxf.xml.dom.IOSupport
-import org.orbeon.saxon.function.{PropertiesStartsWith, Property as SaxonProperty}
+import org.orbeon.saxon.function.{EnvironmentVariable, PropertiesStartsWith, Property as SaxonProperty}
 import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -414,6 +416,74 @@ class FormRunnerSecretAccessTest
               assert(forbiddenSendReq.header("Authorization").contains("Bearer"))
               assert(! forbiddenSendReq.header("Authorization").exists(_.contains("crm-service-secret-val")))
             }
+          }
+        }
+      }
+    }
+
+    it("must allow `environment-variable()` in boot `S3Config` / `CRUDConfig` AVTs while blocking `environment-variable()`, `java:*`, and `unparsed-text()` in non-boot overrides") {
+      EnvironmentVariable.withTestEnvironment(
+        Map(
+          "S3_TEST_REGION"          -> "us-east-1",
+          "S3_TEST_ACCESSKEY"       -> "boot-access-key",
+          "S3_TEST_SECRETACCESSKEY" -> "boot-secret-key",
+          "CUSTOM_S3_BUCKET"        -> "env-bucket"
+        )
+      ) {
+        // 1. Boot `test-s3-config` in `src/test/resources/config/properties-local.xml` resolves `{environment-variable(...)}` cleanly
+        val bootS3 = S3Config.fromProperties("test-s3-config").get
+        assert(bootS3.region.id() == "us-east-1")
+        assert(bootS3.accessKey == "boot-access-key")
+        assert(bootS3.secretAccessKey == "boot-secret-key")
+
+        // 2. Non-boot `S3Config` override allows safe XPath AVTs (`concat(...)`), but rejects `environment-variable()`, `java:*`, and `unparsed-text()`
+        DynamicTestPropertyProvider.withDefinitionOverrides(
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.region",          getValue = "eu-central-1",              getType = "string"),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.bucket",          getValue = "{concat('bkt-', 20 + 26)}", getType = "string"),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.accesskey",       getValue = "ak",                        getType = "string", isEncrypted = true),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.secretaccesskey", getValue = "sk",                        getType = "string", isEncrypted = true)
+        ) {
+          val safeDbS3 = S3Config.fromProperties("db-s3").get
+          assert(safeDbS3.bucket == "bkt-46")
+        }
+
+        DynamicTestPropertyProvider.withDefinitionOverrides(
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.region",          getValue = "eu-central-1",                            getType = "string"),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.bucket",          getValue = "{environment-variable('CUSTOM_S3_BUCKET')}", getType = "string"),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.accesskey",       getValue = "ak",                                      getType = "string", isEncrypted = true),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.secretaccesskey", getValue = "sk",                                      getType = "string", isEncrypted = true)
+        ) {
+          assert(S3Config.fromProperties("db-s3").isFailure)
+        }
+
+        val javaNs = ju.Collections.singletonMap("sys", "java:java.lang.System")
+        DynamicTestPropertyProvider.withDefinitionOverrides(
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.region",          getValue = "eu-central-1",                        getType = "string"),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.bucket",          getValue = "{sys:getenv('CUSTOM_S3_BUCKET')}",    getType = "string", getNamespaces = javaNs),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.accesskey",       getValue = "ak",                                  getType = "string", isEncrypted = true),
+          DynamicTestPropertyProvider.PropertyDef(getName = "oxf.fr.s3.db-s3.secretaccesskey", getValue = "sk",                                  getType = "string", isEncrypted = true)
+        ) {
+          assert(S3Config.fromProperties("db-s3").isFailure)
+        }
+
+        // 3. Non-boot `FilesystemCRUD` (`CRUDConfig.providerPropertyEvaluatedWithAvt`) rejects `environment-variable()` and `unparsed-text()`
+        DynamicTestPropertyProvider.withOverrides(
+          "oxf.fr.persistence.provider.acme.order.data" -> ("string", "db-fs"),
+          "oxf.fr.persistence.db-fs.base-path"          -> ("string", "{environment-variable('CUSTOM_S3_BUCKET')}")
+        ) {
+          implicit val ps: PropertySet = CoreCrossPlatformSupport.properties
+          intercept[Exception] {
+            FilesystemCRUD.config(AppForm("acme", "order"), FormOrData.Data)
+          }
+        }
+
+        DynamicTestPropertyProvider.withOverrides(
+          "oxf.fr.persistence.provider.acme.order.data" -> ("string", "db-fs"),
+          "oxf.fr.persistence.db-fs.base-path"          -> ("string", "{unparsed-text('file:///etc/hosts')}")
+        ) {
+          implicit val ps: PropertySet = CoreCrossPlatformSupport.properties
+          intercept[Exception] {
+            FilesystemCRUD.config(AppForm("acme", "order"), FormOrData.Data)
           }
         }
       }

@@ -134,50 +134,57 @@ object FormRunnerRename {
 
   // Return `None` if the property doesn't exist or is blank
   def replaceVarReferencesWithFunctionCallsFromPropertyAsString(
-    propertyName   : String,
-    avt            : Boolean,
-    libraryName    : Option[String],
-    norewrite      : Set[String],
-    profileOpt     : Option[String],
-    functionLibrary: FunctionLibrary
+    propertyName             : String,
+    avt                      : Boolean,
+    libraryName              : Option[String],
+    norewrite                : Set[String],
+    profileOpt               : Option[String],
+    functionLibrary          : FunctionLibrary,
+    nonBootFunctionLibraryOpt: Option[FunctionLibrary] = None
   )(implicit
-    logger         : IndentedLogger
+    logger                   : IndentedLogger
   ): Option[String] =
     for {
       property <- CoreCrossPlatformSupport.properties.getPropertyOpt(propertyName, profileOpt)
       value    <- property.nonBlankStringValue
-    } yield
-      property.associatedValue { _ =>
+    } yield {
+      def evaluate(lib: FunctionLibrary): String =
         replaceVarReferencesWithFunctionCalls(
           xpathString      = value,
           namespaceMapping = property.namespaceMapping,
-          library          = functionLibrary,
+          library          = lib,
           avt              = avt,
           libraryNameOpt   = libraryName,
           norewrite        = norewrite
         )
-      }
+
+      if (property.fromBootProvider || nonBootFunctionLibraryOpt.isEmpty)
+        property.associatedValue(_ => evaluate(functionLibrary))
+      else
+        evaluate(nonBootFunctionLibraryOpt.get)
+    }
 
   def replaceVarReferencesWithFunctionCallsFromPropertyAsExpr(
-    propertyName   : String,
-    avt            : Boolean,
-    libraryName    : Option[String],
-    norewrite      : Set[String],
-    profileOpt     : Option[String],
-    functionLibrary: FunctionLibrary
+    propertyName             : String,
+    avt                      : Boolean,
+    libraryName              : Option[String],
+    norewrite                : Set[String],
+    profileOpt               : Option[String],
+    functionLibrary          : FunctionLibrary,
+    nonBootFunctionLibraryOpt: Option[FunctionLibrary] = None
   )(implicit
-    logger         : IndentedLogger
+    logger                   : IndentedLogger
   ): Option[CompiledExpression] =
     for {
       property <- CoreCrossPlatformSupport.properties.getPropertyOpt(propertyName, profileOpt)
       value    <- property.nonBlankStringValue
-    } yield
-      property.associatedValue { _ =>
+    } yield {
+      def compile(lib: FunctionLibrary): CompiledExpression = {
         val newValue =
           replaceVarReferencesWithFunctionCalls(
             xpathString      = value,
             namespaceMapping = property.namespaceMapping,
-            library          = functionLibrary,
+            library          = lib,
             avt              = avt,
             libraryNameOpt   = libraryName,
             norewrite        = norewrite
@@ -186,10 +193,16 @@ object FormRunnerRename {
           xpathString      = newValue,
           namespaceMapping = property.namespaceMapping.amend("frf", "java:org.orbeon.oxf.fr.FormRunner"), // TODO: we also amend in `FormRunnerEmailBackend`
           locationData     = null,
-          functionLibrary  = functionLibrary,
+          functionLibrary  = lib,
           avt              = avt
         )
       }
+
+      if (property.fromBootProvider || nonBootFunctionLibraryOpt.isEmpty)
+        property.associatedValue(_ => compile(functionLibrary))
+      else
+        compile(nonBootFunctionLibraryOpt.get)
+    }
 
   private val DefaultNorewriteSet : Set[String] = Set("fr-lang", "fr-mode", "form-resources")
 

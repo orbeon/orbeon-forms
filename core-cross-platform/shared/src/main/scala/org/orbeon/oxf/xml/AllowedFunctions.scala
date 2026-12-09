@@ -77,13 +77,56 @@ case class AllowedFunctions(
    */
   def update(updatesSpec: String, ns: NamespaceMapping = NamespaceMapping.EmptyMapping): AllowedFunctions =
     AllowedFunctions.parse(updatesSpec, ns, base = Some(this))
+
+  /**
+   * Clamp this `AllowedFunctions` so that host-escape capabilities (`java:*`, blanket `*`,
+   * server file/URI readers, and pipeline/stylesheet execution) remain disallowed when an
+   * override originates from a non-boot property provider (such as the database).
+   */
+  def withoutNonBootHostFunctions: AllowedFunctions =
+    copy(
+      allowAll          = false,
+      allowedNamespaces = allowedNamespaces.filterNot(AllowedFunctions.isJavaUri),
+      allowedQNames     = allowedQNames.filterNot { case (uri, _) => AllowedFunctions.isJavaUri(uri) } -- AllowedFunctions.NonBootDisallowedQNames,
+      deniedQNames      = deniedQNames ++ AllowedFunctions.NonBootDisallowedQNames,
+      denyJava          = true,
+      allowJava         = false
+    )
 }
 
 object AllowedFunctions {
 
   private val Logger = LoggerFactory.createLogger(getClass)
 
-  val DefaultFunctionNamespace = "http://www.w3.org/2005/xpath-functions"
+  val DefaultFunctionNamespace  = "http://www.w3.org/2005/xpath-functions"
+  val XFormsExtensionsNamespace = "http://orbeon.org/oxf/xml/xforms"
+
+  /**
+   * Host-escape QNames that cannot be re-allowed by non-boot (e.g. database / Configuration UI)
+   * `allowed-functions` overrides (in addition to `java:*` and blanket `*` / `*:*`).
+   */
+  val NonBootDisallowedQNames: Set[(String, String)] = Set(
+    (DefaultFunctionNamespace,  "doc"),
+    (DefaultFunctionNamespace,  "doc-available"),
+    (DefaultFunctionNamespace,  "collection"),
+    (DefaultFunctionNamespace,  "unparsed-text"),
+    (DefaultFunctionNamespace,  "unparsed-text-available"),
+    (DefaultFunctionNamespace,  "unparsed-text-lines"),
+    (DefaultFunctionNamespace,  "uri-collection"),
+    (DefaultFunctionNamespace,  "load-xquery-module"),
+    (DefaultFunctionNamespace,  "transform"),
+    (XFormsExtensionsNamespace, "doc"),
+    (XFormsExtensionsNamespace, "doc-base64"),
+    (XFormsExtensionsNamespace, "doc-base64-available"),
+    (XFormsExtensionsNamespace, "call-xpl")
+  )
+
+  private lazy val NonBootDisallowedUriQualifiedDenialTokens: List[String] =
+    "-java:*" ::
+      NonBootDisallowedQNames
+        .toList
+        .sortBy { case (uri, local) => (uri, local) }
+        .map { case (uri, local) => s"-Q{$uri}$local" }
 
   val CompilerHelperFunctions: Set[(String, String)] = Set(
     ("java:org.orbeon.oxf.fr.FormRunner", "controlVariableValue"),          // safe, internal
@@ -385,5 +428,61 @@ object AllowedFunctions {
       }
     }
     converted.mkString(" ")
+  }
+
+  /**
+   * Sanitize a URI-qualified `allowed-functions` specification coming from a non-boot property
+   * provider (such as the database / Configuration UI), stripping positive host-escape tokens
+   * (`*`, `java:*`, file/URI readers, and pipeline/stylesheet execution) and appending explicit
+   * denials so `-* fn:*` or `-* xxf:*` cannot re-enable host-escape functions either.
+   */
+  def sanitizeNonBootUriQualifiedNames(uriQualifiedSpec: String, propertyName: String): String = {
+    val tokens = Option(uriQualifiedSpec).map(_.splitTo[List]()).getOrElse(Nil)
+
+    def isPositiveHostEscapeToken(token: String): Boolean = {
+      val (sign, rawName) =
+        if (token.startsWith("+"))
+          ('+', token.substring(1))
+        else if (token.startsWith("-"))
+          ('-', token.substring(1))
+        else
+          ('+', token)
+
+      if (sign == '-') {
+        false
+      } else if (
+        rawName == "*"            ||
+        rawName == "*:*"          ||
+        rawName == "java"         ||
+        rawName == "java:*"       ||
+        rawName.startsWith("java:")
+      ) {
+        true
+      } else if (rawName.startsWith("Q{")) {
+        val closingBraceIdx = rawName.indexOf('}')
+        if (closingBraceIdx >= 2) {
+          val uri       = rawName.substring(2, closingBraceIdx)
+          val localName = rawName.substring(closingBraceIdx + 1)
+          val effUri    = if (uri.isEmpty) DefaultFunctionNamespace else uri
+          isJavaUri(effUri) || NonBootDisallowedQNames.contains((effUri, localName))
+        } else {
+          false
+        }
+      } else if (rawName.indexOf(':') < 0) {
+        NonBootDisallowedQNames.contains((DefaultFunctionNamespace, rawName))
+      } else {
+        false
+      }
+    }
+
+    val keptTokens =
+      tokens.filterNot { token =>
+        val blocked = isPositiveHostEscapeToken(token)
+        if (blocked)
+          Logger.warn(s"Ignoring disallowed non-boot host-escape token `$token` in property `$propertyName` (`properties-local.xml` is required)")
+        blocked
+      }
+
+    (keptTokens ::: NonBootDisallowedUriQualifiedDenialTokens).mkString(" ")
   }
 }

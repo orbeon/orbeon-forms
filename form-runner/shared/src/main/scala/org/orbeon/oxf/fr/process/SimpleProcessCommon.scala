@@ -68,7 +68,10 @@ trait SimpleProcessCommon
   def xpathContext: Item = formInstance.rootElement
 
   def xpathFunctionLibrary: FunctionLibrary =
-    inScopeContainingDocumentOpt map (_.functionLibrary) getOrElse XFormsFunctionLibrary // don't depend on in-scope document for tests
+    inScopeContainingDocumentOpt match {
+      case Some(xfcd) => xfcd.functionLibrary(isRestricted = isCurrentProcessRestricted)
+      case None       => XFormsFunctionLibrary // don't depend on in-scope document for tests
+    }
 
   // Use the in-scope context if present. This is the case if the process is called from XPath. If not, use a top-level
   // context. This is the case if the process is called from an async continuation. It is a unclear whether any
@@ -164,13 +167,26 @@ trait SimpleProcessCommon
 
   // Search first in metadata instance, then in properties, then try legacy workflow-send
   // The scope is interpreted as a property prefix.
-  def findProcessByName(scope: String, name: String): Option[String] = {
+  override def findResolvedProcessByName(scope: String, name: String): Option[ProcessInterpreter.ResolvedProcess] = {
     implicit val formRunnerParams: FormRunnerParams = FormRunnerParams()
-    findProcessInMetadata(name)                                                                                orElse
-    formRunnerProperty(scope + '.' + name)                                                                     orElse
-    Option.when(scope == "oxf.fr.import.process")(formRunnerProperty("oxf.fr.detail.process." + name)).flatten orElse
-    buildProcessFromLegacyProperties(name)
+    val isInternalUnrestrictedForm = isFormBuilder || isFormConfiguration
+
+    def fromRawProperty(propPrefix: String): Option[ProcessInterpreter.ResolvedProcess] =
+      formRunnerRawProperty(propPrefix).map { prop =>
+        ProcessInterpreter.ResolvedProcess(
+          source       = prop.stringValue,
+          isRestricted = ! prop.fromBootProvider && ! isInternalUnrestrictedForm
+        )
+      }
+
+    findProcessInMetadata(name).map(ProcessInterpreter.ResolvedProcess(_, isRestricted = ! isInternalUnrestrictedForm)) orElse
+    fromRawProperty(scope + '.' + name)                                                                                 orElse
+    Option.when(scope == "oxf.fr.import.process")(fromRawProperty("oxf.fr.detail.process." + name)).flatten             orElse
+    buildProcessFromLegacyProperties(name).map(ProcessInterpreter.ResolvedProcess(_, isRestricted = false))
   }
+
+  def findProcessByName(scope: String, name: String): Option[String] =
+    findResolvedProcessByName(scope, name).map(_.source)
 
   def withRunProcess[T](scope: String, name: String)(body: => T): T = {
     implicit val ec: ExternalContext = CoreCrossPlatformSupport.externalContext

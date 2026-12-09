@@ -59,6 +59,18 @@ trait CommonFunctionSupport {
         // Unclear which cases reach here!
         throw new IllegalArgumentException("cannot find namespace mapping")
     }
+
+    def isFunctionsRestricted: Boolean =
+      bindNodeOpt match {
+        case Some(bindNode: BindNode) =>
+          bindNode.parentBind.staticBind.isFunctionsRestricted
+        case None if bindingContext.controlAnalysis ne null =>
+          bindingContext.controlAnalysis.isFunctionsRestricted
+        case None =>
+          Option(sourceEffectiveId)
+            .flatMap(containingDocument.findObjectByEffectiveId)
+            .exists(_.elementAnalysis.isFunctionsRestricted)
+      }
   }
 
   object Context {

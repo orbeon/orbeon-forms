@@ -16,7 +16,7 @@ package org.orbeon.oxf.fr.persistence.attachments
 import org.orbeon.oxf.common.OXFException
 import org.orbeon.oxf.fr.{AppForm, FormOrData, FormRunnerPersistence}
 import org.orbeon.oxf.properties.PropertySet
-import org.orbeon.saxon.function.Property.evaluateAsAvt
+import org.orbeon.saxon.function.Property.{evaluateAsAvt, evaluatePropertyAsAvt}
 import org.orbeon.xml.NamespaceMapping
 
 
@@ -63,10 +63,16 @@ trait CRUDConfig {
     defaultOpt : Option[String]
   )(implicit
     propertySet: PropertySet
-  ): String = {
-    val (rawPropertyValue, namespaceMapping) = providerPropertyWithNs(provider, property, defaultOpt)
-    evaluateAsAvt(rawPropertyValue, namespaceMapping)
-  }
+  ): String =
+    FormRunnerPersistence.providerPropertyOpt(provider, property) match {
+      case Some(prop) =>
+        evaluatePropertyAsAvt(prop)
+      case None =>
+        defaultOpt match {
+          case Some(default) => evaluateAsAvt(default, NamespaceMapping.EmptyMapping)
+          case None          => throw new OXFException(s"Could not find $property property for provider `$provider`")
+        }
+    }
 
   def providerProperty(
     provider   : String,

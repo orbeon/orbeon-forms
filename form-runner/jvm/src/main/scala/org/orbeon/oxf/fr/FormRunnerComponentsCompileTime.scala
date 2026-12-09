@@ -10,7 +10,7 @@ import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger, LoggerFact
 import org.orbeon.oxf.xforms.library.XFormsFunctionLibrary
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor.EmptySet
-import org.orbeon.oxf.xml.XMLConstants
+import org.orbeon.oxf.xml.{WhitelistedFunctionLibrary, XMLConstants}
 import org.orbeon.saxon.functions.{FunctionLibrary, FunctionLibraryList}
 import org.orbeon.saxon.om
 import org.orbeon.saxon.om.NodeInfo
@@ -168,14 +168,47 @@ trait FormRunnerComponentsCompileTime {
     norewrite    : Array[String],
     profileOrNull: String
   ): String =
-  FormRunnerRename.replaceVarReferencesWithFunctionCallsFromPropertyAsString(
-    propertyName    = propertyName,
-    avt             = avt,
-    libraryName     = libraryName.trimAllToOpt,
-    norewrite       = norewrite.toSet,
-    profileOpt      = profileOrNull.trimAllToOpt,
-    functionLibrary = componentsFunctionLibrary
-  )(newIndentedLogger).getOrElse("") // xxx should be null, so result is empty sequence, right?
+    replaceVarReferencesWithFunctionCallsFromPropertyAsString(
+      propertyName     = propertyName,
+      avt              = avt,
+      libraryName      = libraryName,
+      norewrite        = norewrite,
+      profileOrNull    = profileOrNull,
+      app              = "",
+      form             = "",
+      isRestrictedForm = false
+    )
+
+  // Called from XSLT only
+  //@XPathFunction
+  def replaceVarReferencesWithFunctionCallsFromPropertyAsString(
+    propertyName    : String,
+    avt             : Boolean,
+    libraryName     : String,
+    norewrite       : Array[String],
+    profileOrNull   : String,
+    app             : String,
+    form            : String,
+    isRestrictedForm: Boolean
+  ): String = {
+    val profileOpt = profileOrNull.trimAllToOpt
+    val nonBootLibOpt =
+      Option.when(isRestrictedForm && app.nonAllBlank && form.nonAllBlank)(
+        WhitelistedFunctionLibrary(
+          componentsFunctionLibrary,
+          FormRunnerAllowedFunctions.allowedFunctions(app, form, profileOpt).withCompilerHelpers
+        )
+      )
+    FormRunnerRename.replaceVarReferencesWithFunctionCallsFromPropertyAsString(
+      propertyName              = propertyName,
+      avt                       = avt,
+      libraryName               = libraryName.trimAllToOpt,
+      norewrite                 = norewrite.toSet,
+      profileOpt                = profileOpt,
+      functionLibrary           = componentsFunctionLibrary,
+      nonBootFunctionLibraryOpt = nonBootLibOpt
+    )(newIndentedLogger).getOrElse("") // xxx should be null, so result is empty sequence, right?
+  }
 
   // Used by:
   //

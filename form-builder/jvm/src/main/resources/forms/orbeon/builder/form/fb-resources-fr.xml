@@ -103,6 +103,7 @@
         <control-settings-batch>aperçu des contrôles</control-settings-batch>
         <move-control-label>déplacer le libellé</move-control-label>
         <move-separate-lhha>déplacer le libellé</move-separate-lhha>
+        <cell-vertical-align>aligner la cellule</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Intégrer modèle de section</label>
@@ -327,6 +328,11 @@
     <separate-label-suffix>
         <label>libellé</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Alignement vertical : Haut (cliquer pour changer)</top>
+        <middle>Alignement vertical : Milieu (cliquer pour changer)</middle>
+        <bottom>Alignement vertical : Bas (cliquer pour changer)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Déplacer vers le haut</label>
     </move-up-icon>
@@ -1077,6 +1083,12 @@
             <top>Au-dessus du contrôle</top>
             <separate>Cellule séparée</separate>
         </label-position>
+        <vertical-align>
+            <label>Alignement vertical</label>
+            <top>Haut</top>
+            <middle>Milieu</middle>
+            <bottom>Bas</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Sélection multiple</label>
             <hint>Si cette option est activée, les utilisateurs peuvent sélectionner plusieurs valeurs</hint>

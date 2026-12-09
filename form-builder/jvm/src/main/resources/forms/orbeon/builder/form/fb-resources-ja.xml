@@ -105,6 +105,7 @@
         <control-settings-batch>コントロール一覧</control-settings-batch>
         <move-control-label>ラベルの移動</move-control-label>
         <move-separate-lhha>ラベルの移動</move-separate-lhha>
+        <cell-vertical-align>セルの配置</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>セクションテンプレートを統合</label>
@@ -329,6 +330,11 @@
     <separate-label-suffix>
         <label>ラベル</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>垂直方向の配置: 上揃え（クリックして変更）</top>
+        <middle>垂直方向の配置: 中央揃え（クリックして変更）</middle>
+        <bottom>垂直方向の配置: 下揃え（クリックして変更）</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>上に移動</label>
     </move-up-icon>
@@ -1056,6 +1062,12 @@
             <top>コントロールの上</top>
             <separate>別のセル</separate>
         </label-position>
+        <vertical-align>
+            <label>垂直方向の配置</label>
+            <top>上揃え</top>
+            <middle>中央揃え</middle>
+            <bottom>下揃え</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>複数選択</label>
             <hint>有効にすると、ユーザーは複数の値を選択できます</hint>

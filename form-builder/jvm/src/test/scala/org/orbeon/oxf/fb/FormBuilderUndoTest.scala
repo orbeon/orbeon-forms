@@ -336,4 +336,37 @@ class FormBuilderUndoTest
       }
     }
   }
+
+  describe("Undo/redo for cell vertical alignment") {
+    it("must undo and redo CellVerticalAlign and ControlSettings vertical-align changes") {
+      withActionAndFBDoc(SectionsGridsRepeatsDoc) { implicit ctx =>
+        implicit val formRunnerParams = FormRunnerParams()
+        val cellElem    = (ctx.bodyElem descendant NodeInfoCell.CellTest filter (_.hasChildElement)).head
+        val controlName = FormRunner.controlNameFromId((cellElem / *).head.id)
+
+        assert(FormBuilder.cellVerticalAlign(cellElem).isEmpty)
+
+        // Direct cell vertical-align change (hover toolbar)
+        FormBuilder.setCellVerticalAlign(cellElem, Some("middle")).foreach(Undo.pushUserUndoAction)
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("middle"))
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.cellVerticalAlign(cellElem).isEmpty)
+
+        FormBuilderXPathApi.redoActionImpl()
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("middle"))
+
+        // Control Settings change (saves ControlSettings undo action including cellVerticalAlign)
+        FormBuilderXPathApi.saveControlToUndoStack(controlName, controlName)
+        FormBuilderXPathApi.setControlCellVerticalAlign(controlName, "bottom")
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("bottom"))
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("middle"))
+
+        FormBuilderXPathApi.redoActionImpl()
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("bottom"))
+      }
+    }
+  }
 }

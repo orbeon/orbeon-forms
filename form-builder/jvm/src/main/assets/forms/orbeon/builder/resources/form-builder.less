@@ -599,7 +599,8 @@ body.orbeon {
             border-radius: var(--orbeon-body-decorations-border-radius);
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
-            .fa {
+            .fa,
+            .fb-cell-valign {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -636,6 +637,17 @@ body.orbeon {
                     color: var(--orbeon-base-color);
                     background-color: var(--orbeon-fb-hover-background-color);
                 }
+            }
+
+            .fb-cell-valign {
+                cursor: pointer;
+
+                svg {
+                    display: none;
+                }
+                &[data-valign = 'top']    .fb-valign-icon-top    { display: block; }
+                &[data-valign = 'middle'] .fb-valign-icon-middle { display: block; }
+                &[data-valign = 'bottom'] .fb-valign-icon-bottom { display: block; }
             }
         }
     }

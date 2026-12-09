@@ -23,6 +23,7 @@ import org.orbeon.oxf.fr.{Cell, FormRunner, FormRunnerDocContext, GridModel}
 import org.orbeon.oxf.util.CollectionUtils.*
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.oxf.xforms.NodeInfoFactory.attributeInfo
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.Implicits.*
@@ -36,6 +37,34 @@ import scala.util.Try
  * Form Builder: operations on grids.
  */
 trait GridOps extends ContainerOps {
+
+  val AllowedVerticalAlignValues: Set[String] = Set("top", "middle", "bottom")
+
+  def cellVerticalAlign(cellElem: NodeInfo): Option[String] =
+    cellElem.attValueOpt("vertical-align").flatMap(_.trimAllToOpt).filter(_ != "top").filter(AllowedVerticalAlignValues)
+
+  def setCellVerticalAlign(
+    cellElem        : NodeInfo,
+    verticalAlignOpt: Option[String]
+  )(implicit
+    ctx             : FormBuilderDocContext
+  ): Option[UndoAction] = {
+    val normalizedOpt =
+      verticalAlignOpt.flatMap(_.trimAllToOpt).filter(_ != "top").filter(AllowedVerticalAlignValues)
+    val previousOpt = cellVerticalAlign(cellElem)
+
+    if (normalizedOpt == previousOpt) {
+      None
+    } else {
+      normalizedOpt match {
+        case Some(v) =>
+          insert(into = cellElem, origin = attributeInfo("vertical-align", v))
+        case None =>
+          delete(cellElem /@ "vertical-align")
+      }
+      Some(CellVerticalAlign(cellElem.id, previousOpt))
+    }
+  }
 
   def canDeleteGrid(gridElem: NodeInfo): Boolean =
     canDeleteContainer(gridElem)

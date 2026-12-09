@@ -62,6 +62,7 @@
 
                 <xf:setvalue ref="$i/pdf-field-name/@type"    value="if (xxf:non-blank($control/@fr:pdf-template-field-name)) then 'custom' else 'automatic'"/>
                 <xf:setvalue ref="$i/pdf-field-name"          value="$control/@fr:pdf-template-field-name"/>
+                <xf:setvalue ref="$i/vertical-align"          value="fbf:getControlCellVerticalAlign($control)"/>
 
                 <!-- Split out classes -->
                 <xf:var name="standard-classes"               value="'fr-attachment', 'fr-static-attachment'"/>
@@ -800,7 +801,8 @@
                                 else
                                     fbf:moveControlLabelToTop($i/control-name)
                             else
-                                ()
+                                (),
+                            fbf:setControlCellVerticalAlign($i/control-name, $i/vertical-align)
                         </xf:action>
                     </xf:action>
                 </xf:action>
@@ -1190,6 +1192,7 @@
                         <control-mediatype/>
                         <control-names/>            <!-- All used control names in the form, to check that new name doesn't conflict with existing id -->
                         <pdf-field-name type="automatic"/>
+                        <vertical-align/>
 
                         <visible-counts alert="" error="" warning="" info=""/>
 
@@ -1784,6 +1787,25 @@
                                                     <xf:label ref="$resources/dialog-control-settings/required/label"/>
                                                     <xf:hint  ref="$resources/dialog-control-settings/required/hint"/>
                                                 </fr:boolean-or-formula>
+                                            </xh:td>
+                                        </xh:tr>
+                                        <xh:tr>
+                                            <xh:td>
+                                                <xf:select1 ref="$i/vertical-align" appearance="segmented" id="fb-vertical-align-control">
+                                                    <xf:label ref="$resources/dialog-control-settings/vertical-align/label"/>
+                                                    <xf:item>
+                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/top"/>
+                                                        <xf:value>top</xf:value>
+                                                    </xf:item>
+                                                    <xf:item>
+                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/middle"/>
+                                                        <xf:value>middle</xf:value>
+                                                    </xf:item>
+                                                    <xf:item>
+                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/bottom"/>
+                                                        <xf:value>bottom</xf:value>
+                                                    </xf:item>
+                                                </xf:select1>
                                             </xh:td>
                                         </xh:tr>
                                         <xh:tr>

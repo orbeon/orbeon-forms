@@ -40,6 +40,10 @@
             display: table-cell;
             vertical-align: top;
             position: relative;
+
+            &.fr-vertical-align-top    { vertical-align: top;    }
+            &.fr-vertical-align-middle { vertical-align: middle; }
+            &.fr-vertical-align-bottom { vertical-align: bottom; }
         }
 
         .fr-grid-head .fr-grid-th {
@@ -113,6 +117,15 @@
 
             .fr-grid-td > .xforms-label {
                 padding-top: var(--orbeon-cell-label-padding-top);
+            }
+
+            .fr-grid-td {
+                &.fr-vertical-align-middle,
+                &.fr-vertical-align-bottom {
+                    & > .xforms-label {
+                        padding-top: 0;
+                    }
+                }
             }
 
             .fr-table {
@@ -559,8 +572,11 @@
 
                     .fr-grid-td {
                         grid-column-end: span 1;
-                        grid-column-end: span 1;
                         grid-row-end: span 1;
+
+                        &.fr-vertical-align-top    { align-content: start;  }
+                        &.fr-vertical-align-middle { align-content: center; }
+                        &.fr-vertical-align-bottom { align-content: end;    }
                     }
 
                     .generateRowStart(20);

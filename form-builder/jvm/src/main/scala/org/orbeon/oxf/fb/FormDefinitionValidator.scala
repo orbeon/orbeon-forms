@@ -2480,6 +2480,16 @@ object FormDefinitionValidator {
       for (cell <- cCells) {
         validateCellContent(cell, gridNameOpt)
 
+        cell.attValueOpt("vertical-align").foreach { rawVal =>
+          val trimmed = rawVal.trimAllToEmpty
+          if (! FormBuilder.AllowedVerticalAlignValues.contains(trimmed))
+            errors += StructuralValidationError(
+              message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} has invalid vertical-align=\"$rawVal\" (expected \"top\", \"middle\", or \"bottom\").",
+              code        = "invalid-cell-vertical-align",
+              controlName = gridNameOpt
+            )
+        }
+
         val xOpt = cell.attValueOpt("x").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
         val yOpt = cell.attValueOpt("y").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
         val wOpt = cell.attValueOpt("w").flatMap(_.trimAllToOpt) match {

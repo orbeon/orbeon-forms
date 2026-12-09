@@ -105,6 +105,7 @@
         <control-settings-batch>przegląd kontrolek</control-settings-batch>
         <move-control-label>przenieś etykietę</move-control-label>
         <move-separate-lhha>przenieś etykietę</move-separate-lhha>
+        <cell-vertical-align>wyrównaj komórkę</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Scal szablon sekcji</label>
@@ -329,6 +330,11 @@
     <separate-label-suffix>
         <label>etykieta</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Wyrównanie w pionie: Góra (kliknij, aby zmienić)</top>
+        <middle>Wyrównanie w pionie: Środek (kliknij, aby zmienić)</middle>
+        <bottom>Wyrównanie w pionie: Dół (kliknij, aby zmienić)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Przenieś w górę</label>
     </move-up-icon>
@@ -1058,6 +1064,12 @@
             <top>Nad kontrolką</top>
             <separate>Osobna komórka</separate>
         </label-position>
+        <vertical-align>
+            <label>Wyrównanie w pionie</label>
+            <top>Góra</top>
+            <middle>Środek</middle>
+            <bottom>Dół</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Wybór wielokrotny</label>
             <hint>Jeśli włączone, użytkownicy mogą wybrać wiele wartości</hint>

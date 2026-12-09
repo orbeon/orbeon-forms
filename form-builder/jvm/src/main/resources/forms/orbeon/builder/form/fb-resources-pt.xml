@@ -86,6 +86,7 @@
         <control-settings-batch>visão geral dos controlos</control-settings-batch>
         <move-control-label>mover rótulo</move-control-label>
         <move-separate-lhha>mover rótulo</move-separate-lhha>
+        <cell-vertical-align>alinhar célula</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Fundir Modelo de Secção</label>
@@ -310,6 +311,11 @@
     <separate-label-suffix>
         <label>rótulo</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Alinhamento vertical: Superior (clique para alterar)</top>
+        <middle>Alinhamento vertical: Meio (clique para alterar)</middle>
+        <bottom>Alinhamento vertical: Inferior (clique para alterar)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Mover para Cima</label>
     </move-up-icon>
@@ -1040,6 +1046,12 @@
             <top>Acima do controle</top>
             <separate>Célula separada</separate>
         </label-position>
+        <vertical-align>
+            <label>Alinhamento vertical</label>
+            <top>Superior</top>
+            <middle>Meio</middle>
+            <bottom>Inferior</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Selecção múltipla</label>
             <hint>Se activado, os utilizadores podem seleccionar múltiplos valores</hint>

@@ -85,6 +85,7 @@
         <control-settings-batch>vista general de controles</control-settings-batch>
         <move-control-label>mover etiqueta</move-control-label>
         <move-separate-lhha>mover etiqueta</move-separate-lhha>
+        <cell-vertical-align>alinear celda</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Combinar plantilla de sección</label>
@@ -309,6 +310,11 @@
     <separate-label-suffix>
         <label>etiqueta</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Alineación vertical: Arriba (haga clic para cambiar)</top>
+        <middle>Alineación vertical: Medio (haga clic para cambiar)</middle>
+        <bottom>Alineación vertical: Abajo (haga clic para cambiar)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Mover Arriba</label>
     </move-up-icon>
@@ -1032,6 +1038,12 @@
             <top>Encima del control</top>
             <separate>Celda separada</separate>
         </label-position>
+        <vertical-align>
+            <label>Alineación vertical</label>
+            <top>Arriba</top>
+            <middle>Medio</middle>
+            <bottom>Abajo</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Selección múltiple</label>
             <hint>Si está habilitado, los usuarios pueden seleccionar múltiples valores</hint>

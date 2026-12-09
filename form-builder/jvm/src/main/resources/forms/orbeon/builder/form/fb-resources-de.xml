@@ -97,6 +97,7 @@
         <control-settings-batch>Steuerelemente-Übersicht</control-settings-batch>
         <move-control-label>Beschriftung verschieben</move-control-label>
         <move-separate-lhha>Beschriftung verschieben</move-separate-lhha>
+        <cell-vertical-align>Zelle ausrichten</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Abschnittsvorlage zusammenführen</label>
@@ -321,6 +322,11 @@
     <separate-label-suffix>
         <label>Beschriftung</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Vertikale Ausrichtung: Oben (zum Ändern klicken)</top>
+        <middle>Vertikale Ausrichtung: Mitte (zum Ändern klicken)</middle>
+        <bottom>Vertikale Ausrichtung: Unten (zum Ändern klicken)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Nach oben verschieben</label>
     </move-up-icon>
@@ -1016,6 +1022,12 @@
             <top>Über dem Steuerelement</top>
             <separate>Separate Zelle</separate>
         </label-position>
+        <vertical-align>
+            <label>Vertikale Ausrichtung</label>
+            <top>Oben</top>
+            <middle>Mitte</middle>
+            <bottom>Unten</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Mehrfachauswahl</label>
             <hint>Wenn aktiviert, können Benutzer mehrere Werte auswählen</hint>

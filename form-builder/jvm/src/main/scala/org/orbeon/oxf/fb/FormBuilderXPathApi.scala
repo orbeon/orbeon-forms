@@ -1601,7 +1601,10 @@ object FormBuilderXPathApi {
       control <- FormRunner.findControlByName(oldName)
       xcv     <- ToolboxOps.controlOrContainerElemToXcv(control)
     } locally {
-      Undo.pushUserUndoAction(ControlSettings(oldName, newName, xcv))
+      val cellVerticalAlignOpt =
+        if (FormRunner.IsContainer(control)) None
+        else control.parentOption.flatMap(FormBuilder.cellVerticalAlign)
+      Undo.pushUserUndoAction(ControlSettings(oldName, newName, xcv, cellVerticalAlignOpt))
     }
   }
 
@@ -2119,11 +2122,15 @@ object FormBuilderXPathApi {
         Some(UnmergeSectionTemplate(sectionId, prefix, suffix))
       case UnmergeSectionTemplate(sectionId, prefix, suffix) =>
         ToolboxOps.containerMerge(sectionId, prefix, suffix)
-      case ControlSettings(oldName, newName, xcvElem) =>
+      case ControlSettings(oldName, newName, xcvElem, cellVerticalAlignOpt) =>
         for {
           controlElem <- FormRunner.findControlByName(newName)
           newXcvElem  <- ToolboxOps.controlOrContainerElemToXcv(controlElem)
         } yield {
+
+          val currentCellVerticalAlignOpt =
+            if (FormRunner.IsContainer(controlElem)) None
+            else controlElem.parentOption.flatMap(FormBuilder.cellVerticalAlign)
 
           if (FormRunner.IsContainer(controlElem)) {
             // NOTE: It is a bit costly to do this for entire sections or grids. We could do
@@ -2157,9 +2164,11 @@ object FormBuilderXPathApi {
               Some(deletedPos),
               copyAttachments = false
             )
+
+            FormBuilder.setCellVerticalAlign(cellElem, cellVerticalAlignOpt)
           }
 
-          ControlSettings(newName, oldName, newXcvElem)
+          ControlSettings(newName, oldName, newXcvElem, currentCellVerticalAlignOpt)
         }
       case MoveWall(cellId, startSide, target) =>
         FormBuilder.moveWall(FormBuilderRpcApiImpl.resolveId(cellId).get, startSide, target)
@@ -2187,10 +2196,30 @@ object FormBuilderXPathApi {
         FormBuilder.applyMoveControlLabelUndo(action)
       case action: MoveSeparateLhha =>
         FormBuilder.applyMoveSeparateLhhaUndo(action)
+      case CellVerticalAlign(cellId, verticalAlignOpt) =>
+        FormBuilderRpcApiImpl.resolveId(cellId).flatMap(FormBuilder.setCellVerticalAlign(_, verticalAlignOpt))
       case ControlSettingsBatch(actions) =>
         val redoActions = actions.reverse.flatMap(processUndoRedoAction)
         if (redoActions.nonEmpty) Some(ControlSettingsBatch(redoActions)) else None
     }
+
+  //@XPathFunction
+  def getControlCellVerticalAlign(controlElem: NodeInfo): String =
+    if (controlElem ne null)
+      controlElem.parentOption.flatMap(FormBuilder.cellVerticalAlign).getOrElse("top")
+    else
+      "top"
+
+  //@XPathFunction
+  def setControlCellVerticalAlign(controlName: String, verticalAlign: String): Unit = {
+    implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
+    for {
+      controlElem <- FormRunner.findControlByName(controlName)
+      cellElem    <- controlElem.parentOption
+    } locally {
+      FormBuilder.setCellVerticalAlign(cellElem, Option(verticalAlign).flatMap(_.trimAllToOpt))
+    }
+  }
 
   //@XPathFunction
   def canHaveSeparateLabel(controlElem: NodeInfo): Boolean =

@@ -918,7 +918,29 @@
                                         class="fb-y-split fa fa-unlink fa-fw"
                                         role="button"
                                         title="{$fb-resources/split-vertically-icon/label}"/>
+                                    <xh:span
+                                        class="fb-cell-valign"
+                                        role="button"
+                                        data-valign="top"
+                                        title="{$fb-resources/cell-vertical-align-icon/top}">
+                                        <xh:svg class="fb-valign-icon-top" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1" y="1" width="10" height="1.5" rx="0.5" fill="currentColor"/>
+                                            <xh:path d="M6 3.5L3.25 6.5H5.25V11H6.75V6.5H8.75L6 3.5Z" fill="currentColor"/>
+                                        </xh:svg>
+                                        <xh:svg class="fb-valign-icon-middle" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1" y="5.25" width="10" height="1.5" rx="0.5" fill="currentColor"/>
+                                            <xh:path d="M6 4.5L3.75 2H5.25V0.5H6.75V2H8.25L6 4.5Z" fill="currentColor"/>
+                                            <xh:path d="M6 7.5L3.75 10H5.25V11.5H6.75V10H8.25L6 7.5Z" fill="currentColor"/>
+                                        </xh:svg>
+                                        <xh:svg class="fb-valign-icon-bottom" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1" y="9.5" width="10" height="1.5" rx="0.5" fill="currentColor"/>
+                                            <xh:path d="M6 8.5L3.25 5.5H5.25V1H6.75V5.5H8.75L6 8.5Z" fill="currentColor"/>
+                                        </xh:svg>
+                                    </xh:span>
                                 </xh:div>
+                                <xf:output class="fb-cell-valign-label-top xforms-hidden"    ref="$fb-resources/cell-vertical-align-icon/top"/>
+                                <xf:output class="fb-cell-valign-label-middle xforms-hidden" ref="$fb-resources/cell-vertical-align-icon/middle"/>
+                                <xf:output class="fb-cell-valign-label-bottom xforms-hidden" ref="$fb-resources/cell-vertical-align-icon/bottom"/>
                             </xh:div>
 
                             <xh:div class="fb-control-editor-right">

@@ -105,6 +105,7 @@
         <control-settings-batch>översikt över kontroller</control-settings-batch>
         <move-control-label>flytta etikett</move-control-label>
         <move-separate-lhha>flytta etikett</move-separate-lhha>
+        <cell-vertical-align>justera cell</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Sammanfoga sektionsmall</label>
@@ -329,6 +330,11 @@
     <separate-label-suffix>
         <label>etikett</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Vertikal justering: Överst (klicka för att ändra)</top>
+        <middle>Vertikal justering: Mitten (klicka för att ändra)</middle>
+        <bottom>Vertikal justering: Nederst (klicka för att ändra)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Flytta uppåt</label>
     </move-up-icon>
@@ -1059,6 +1065,12 @@
             <top>Ovanför kontrollen</top>
             <separate>Separat cell</separate>
         </label-position>
+        <vertical-align>
+            <label>Vertikal justering</label>
+            <top>Överst</top>
+            <middle>Mitten</middle>
+            <bottom>Nederst</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Flerval</label>
             <hint>Om aktiverat kan användare välja flera värden</hint>

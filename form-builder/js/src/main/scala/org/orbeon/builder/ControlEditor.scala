@@ -261,10 +261,40 @@ object ControlEditor {
         val icon = controlEditorLeft().querySelectorT(s".$cssClass")
         icon.toggleClass("disabled", disableIcon)
       }
+
+      // Update vertical-align button state
+      updateVerticalAlignButton(cell.el)
     }
 
     SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
   }
+
+  private def cellVerticalAlign(cellEl: html.Element): String =
+    if (cellEl.hasClass("fr-vertical-align-middle"))
+      "middle"
+    else if (cellEl.hasClass("fr-vertical-align-bottom"))
+      "bottom"
+    else
+      "top"
+
+  private def nextVerticalAlign(current: String): String =
+    current match {
+      case "top"    => "middle"
+      case "middle" => "bottom"
+      case _        => "top"
+    }
+
+  private def updateVerticalAlignButton(cellEl: html.Element): Unit =
+    controlEditorLeft().querySelectorOpt(".fb-cell-valign").foreach { btn =>
+      val align = cellVerticalAlign(cellEl)
+      btn.setAttribute("data-valign", align)
+      btn.toggleClass("active", align != "top")
+      controlEditorLeft()
+        .querySelectorOpt(s".fb-cell-valign-label-$align")
+        .flatMap(XFormsUI.getCurrentValue(_).toOption)
+        .filter(_.nonEmpty)
+        .foreach(btn.title = _)
+    }
 
   private def hideEditors(): Unit = {
     controlEditorLeft().hide()
@@ -338,6 +368,20 @@ object ControlEditor {
       }
       )
     }
+  }
+
+  // Cell vertical alignment action
+  controlEditorLeft().querySelectorOpt(".fb-cell-valign").foreach { btnEl =>
+    btnEl.addEventListener("click", (event: dom.Event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      currentCellOpt.foreach { currentCell =>
+        val next = nextVerticalAlign(cellVerticalAlign(currentCell.el))
+        FormBuilderRpcClient.api.cellSetVerticalAlign(currentCell.el.id, next).foreach { _ =>
+          currentCellOpt.foreach(c => updateVerticalAlignButton(c.el))
+        }
+      }
+    })
   }
 
   // Keep a reference when found, as elements can be removed from the DOM, for instance by full updates

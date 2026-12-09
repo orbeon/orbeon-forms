@@ -105,6 +105,7 @@
         <control-settings-batch>نظرة عامة على عناصر التحكم</control-settings-batch>
         <move-control-label>نقل التسمية</move-control-label>
         <move-separate-lhha>نقل التسمية</move-separate-lhha>
+        <cell-vertical-align>محاذاة الخلية</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>دمج قالب القسم</label>
@@ -329,6 +330,11 @@
     <separate-label-suffix>
         <label>تسمية</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>المحاذاة العمودية: أعلى (انقر للتغيير)</top>
+        <middle>المحاذاة العمودية: وسط (انقر للتغيير)</middle>
+        <bottom>المحاذاة العمودية: أسفل (انقر للتغيير)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>نقل لأعلى</label>
     </move-up-icon>
@@ -1059,6 +1065,12 @@
             <top>أعلى عنصر التحكم</top>
             <separate>خلية منفصلة</separate>
         </label-position>
+        <vertical-align>
+            <label>المحاذاة العمودية</label>
+            <top>أعلى</top>
+            <middle>وسط</middle>
+            <bottom>أسفل</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>تحديد متعدد</label>
             <hint>إذا تم تمكينه، يمكن للمستخدمين تحديد قيم متعددة</hint>

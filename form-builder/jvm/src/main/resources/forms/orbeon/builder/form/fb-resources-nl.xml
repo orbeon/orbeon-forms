@@ -86,6 +86,7 @@
         <control-settings-batch>overzicht van controls</control-settings-batch>
         <move-control-label>label verplaatsen</move-control-label>
         <move-separate-lhha>label verplaatsen</move-separate-lhha>
+        <cell-vertical-align>cel uitlijnen</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Voeg sectietemplate samen</label>
@@ -310,6 +311,11 @@
     <separate-label-suffix>
         <label>label</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Verticale uitlijning: Boven (klik om te wijzigen)</top>
+        <middle>Verticale uitlijning: Midden (klik om te wijzigen)</middle>
+        <bottom>Verticale uitlijning: Onder (klik om te wijzigen)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Naar boven</label>
     </move-up-icon>
@@ -1040,6 +1046,12 @@
             <top>Boven besturingselement</top>
             <separate>Afzonderlijke cel</separate>
         </label-position>
+        <vertical-align>
+            <label>Verticale uitlijning</label>
+            <top>Boven</top>
+            <middle>Midden</middle>
+            <bottom>Onder</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Meervoudige selectie</label>
             <hint>Indien ingeschakeld, kunnen gebruikers meerdere waarden selecteren</hint>

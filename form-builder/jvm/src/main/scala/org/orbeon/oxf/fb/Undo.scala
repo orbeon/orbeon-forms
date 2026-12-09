@@ -65,9 +65,10 @@ object UndoAction {
                                     prefix     : String,
                                     suffix     : String)                                  extends UndoAction
 
-  case class ControlSettings       (oldName    : String,
-                                    newName    : String,
-                                    xcv        : NodeInfo)                                extends UndoAction
+  case class ControlSettings       (oldName          : String,
+                                    newName          : String,
+                                    xcv              : NodeInfo,
+                                    cellVerticalAlign: Option[String] = None)             extends UndoAction
 
   case class MoveWall              (cellId     : String,
                                     startSide  : Direction,
@@ -101,6 +102,9 @@ object UndoAction {
                                     gridName       : String,
                                     fromCoord      : Coordinate1,
                                     toCoord        : Coordinate1)                       extends UndoAction
+
+  case class CellVerticalAlign     (cellId         : String,
+                                    verticalAlign  : Option[String])                    extends UndoAction
 
   // From https://github.com/lloydmeta/enumeratum/blob/92b28ca1ceb72cebd58c1b3b1b763a6add875be3/enumeratum-core/src/main/scala/enumeratum/EnumEntry.scala#L34
   import java.util.regex.Pattern

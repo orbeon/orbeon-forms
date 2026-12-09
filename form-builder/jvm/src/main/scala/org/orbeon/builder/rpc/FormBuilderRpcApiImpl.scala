@@ -19,6 +19,7 @@ import org.orbeon.oxf.fb.*
 import org.orbeon.oxf.fr.FormRunnerCommon.*
 import org.orbeon.oxf.fr.{FormRunner, FormRunnerParams}
 import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.analysis.controls.LHHA
 import org.orbeon.saxon.om.NodeInfo
@@ -188,6 +189,13 @@ object FormBuilderRpcApiImpl extends FormBuilderRpcApi {
   def splitY(cellId: String): Future[Unit] = Future.successful {
     implicit val ctx = FormBuilderDocContext()
     FormBuilder.split(resolveId(cellId).get, Direction.Up, None) foreach Undo.pushUserUndoAction
+  }
+
+  def cellSetVerticalAlign(cellId: String, verticalAlign: String): Future[Unit] = Future.successful {
+    implicit val ctx = FormBuilderDocContext()
+    resolveId(cellId)
+      .flatMap(FormBuilder.setCellVerticalAlign(_, verticalAlign.trimAllToOpt))
+      .foreach(Undo.pushUserUndoAction)
   }
 
   def sectionUpdateLabel(sectionId: String, label: String): Future[Unit] = Future.successful {

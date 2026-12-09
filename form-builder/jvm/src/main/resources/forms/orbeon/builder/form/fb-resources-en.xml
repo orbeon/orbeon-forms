@@ -105,6 +105,7 @@
         <control-settings-batch>controls overview</control-settings-batch>
         <move-control-label>move label</move-control-label>
         <move-separate-lhha>move label</move-separate-lhha>
+        <cell-vertical-align>align cell</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Merge Section Template</label>
@@ -329,6 +330,11 @@
     <separate-label-suffix>
         <label>label</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Vertical alignment: Top (click to change)</top>
+        <middle>Vertical alignment: Middle (click to change)</middle>
+        <bottom>Vertical alignment: Bottom (click to change)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Move Up</label>
     </move-up-icon>
@@ -1077,6 +1083,12 @@
             <top>Above control</top>
             <separate>Separate cell</separate>
         </label-position>
+        <vertical-align>
+            <label>Vertical alignment</label>
+            <top>Top</top>
+            <middle>Middle</middle>
+            <bottom>Bottom</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Multiple selection</label>
             <hint>If enabled, users can select multiple values</hint>

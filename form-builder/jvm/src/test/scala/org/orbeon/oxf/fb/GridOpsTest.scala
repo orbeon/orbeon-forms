@@ -402,4 +402,46 @@ class GridOpsTest
       }
     }
   }
+
+  describe("Cell vertical alignment") {
+    it("must set, omit default top, and preserve vertical-align across grid operations") {
+      withActionAndFBDoc(LinesDoc) { implicit ctx =>
+        val gridElem = ctx.bodyElem descendant NodeInfoCell.GridTest head
+        val cellElem = gridElem descendant NodeInfoCell.CellTest head
+
+        // Default is None (top)
+        assert(FormBuilder.cellVerticalAlign(cellElem).isEmpty)
+        assert(cellElem.attValueOpt("vertical-align").isEmpty)
+
+        // Setting top when already top is a no-op
+        assert(FormBuilder.setCellVerticalAlign(cellElem, Some("top")).isEmpty)
+        assert(cellElem.attValueOpt("vertical-align").isEmpty)
+
+        // Set middle
+        val undoMiddle = FormBuilder.setCellVerticalAlign(cellElem, Some("middle"))
+        assert(undoMiddle.contains(UndoAction.CellVerticalAlign(cellElem.id, None)))
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("middle"))
+        assert(cellElem.attValueOpt("vertical-align").contains("middle"))
+
+        // Setting middle again is a no-op
+        assert(FormBuilder.setCellVerticalAlign(cellElem, Some("middle")).isEmpty)
+
+        // Set bottom
+        val undoBottom = FormBuilder.setCellVerticalAlign(cellElem, Some("bottom"))
+        assert(undoBottom.contains(UndoAction.CellVerticalAlign(cellElem.id, Some("middle"))))
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("bottom"))
+        assert(cellElem.attValueOpt("vertical-align").contains("bottom"))
+
+        // Migrating grid columns preserves vertical-align
+        FormBuilder.migrateGridColumns(gridElem, from = 12, to = 24)
+        assert(FormBuilder.cellVerticalAlign(cellElem).contains("bottom"))
+
+        // Setting back to top removes the attribute
+        val undoTop = FormBuilder.setCellVerticalAlign(cellElem, Some("top"))
+        assert(undoTop.contains(UndoAction.CellVerticalAlign(cellElem.id, Some("bottom"))))
+        assert(FormBuilder.cellVerticalAlign(cellElem).isEmpty)
+        assert(cellElem.attValueOpt("vertical-align").isEmpty)
+      }
+    }
+  }
 }

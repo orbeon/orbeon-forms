@@ -93,6 +93,7 @@
         <control-settings-batch>panoramica dei controlli</control-settings-batch>
         <move-control-label>sposta etichetta</move-control-label>
         <move-separate-lhha>sposta etichetta</move-separate-lhha>
+        <cell-vertical-align>allinea cella</cell-vertical-align>
     </undo-redo>
     <merge-section>
         <label>Unisci modello di sezione</label>
@@ -317,6 +318,11 @@
     <separate-label-suffix>
         <label>etichetta</label>
     </separate-label-suffix>
+    <cell-vertical-align-icon>
+        <top>Allineamento verticale: In alto (clicca per cambiare)</top>
+        <middle>Allineamento verticale: Al centro (clicca per cambiare)</middle>
+        <bottom>Allineamento verticale: In basso (clicca per cambiare)</bottom>
+    </cell-vertical-align-icon>
     <move-up-icon>
         <label>Sposta in sù</label>
     </move-up-icon>
@@ -1020,6 +1026,12 @@
             <top>Sopra il controllo</top>
             <separate>Cella separata</separate>
         </label-position>
+        <vertical-align>
+            <label>Allineamento verticale</label>
+            <top>In alto</top>
+            <middle>Al centro</middle>
+            <bottom>In basso</bottom>
+        </vertical-align>
         <multiple-selection>
             <label>Selezione multipla</label>
             <hint>Se abilitato, gli utenti possono selezionare più valori</hint>

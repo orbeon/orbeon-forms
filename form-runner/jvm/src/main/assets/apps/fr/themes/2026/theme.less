@@ -152,7 +152,7 @@
 
     /* Specific controls */
     --orbeon-add-on-color                                    : var(--orbeon-base-color);
-    --orbeon-add-on-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+    --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
     --orbeon-add-on-text-shadow-color                        : transparent;
     --orbeon-add-on-border-radius                            : var(--orbeon-control-border-radius);
     --orbeon-add-on-gap                                      : -1px; /* fused with the field */
@@ -219,6 +219,7 @@
     --orbeon-choice-card-background-color    : transparent;
     --orbeon-choice-card-border-color        : transparent;
     --orbeon-choice-card-color               : var(--orbeon-tab-inactive-color);
+    --orbeon-choice-card-hint-color          : var(--orbeon-hint-color);
     --orbeon-choice-hover-background-color   : color-mix(in oklab, var(--orbeon-tab-background-color) 45%, transparent);
     --orbeon-choice-selected-background-color: var(--orbeon-tab-background-color);
     --orbeon-choice-selected-border-color    : transparent;
@@ -229,6 +230,8 @@
     --orbeon-field-pill-background-color               : var(--orbeon-base-strong-background-color);
     --orbeon-field-pill-border-color                   : transparent;
     --orbeon-field-pill-border-radius                  : calc(var(--orbeon-control-border-radius) - 2px);
+    --orbeon-field-pill-badge-color                    : var(--orbeon-hint-color);
+    --orbeon-field-pill-badge-background-color         : var(--orbeon-control-background-color);
     --orbeon-picker-background-color                   : var(--orbeon-floating-background-color);
     --orbeon-picker-border-radius                      : var(--orbeon-control-border-radius);
     --orbeon-picker-search-background-color            : transparent;
@@ -734,6 +737,7 @@
       @dark-55 : oklch(55% 0.0090 260); // disabled text
       @dark-62 : oklch(62% 0.0090 260); // muted text
       @dark-70 : oklch(70% 0.0083 260); // muted text on bands
+      @dark-76 : oklch(76% 0.0075 260); // inactive tab and tray item text
       @dark-84 : oklch(84% 0.0063 260); // signature read-only
       @dark-96 : oklch(96% 0.0046 260); // text
 
@@ -778,7 +782,7 @@
       --orbeon-control-read-only-background-color              : @dark-32;
       --orbeon-control-border-color                            : @dark-38;
       --orbeon-add-on-color                                    : var(--orbeon-base-color);
-      --orbeon-add-on-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));
+      --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
       --orbeon-attachment-drop-color                           : var(--orbeon-base-muted-color);
       --orbeon-attachment-drop-hover-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
       --orbeon-attachment-dragover-color                       : var(--orbeon-accent-contrast-color);
@@ -809,11 +813,14 @@
       --orbeon-segmented-background-color                      : var(--orbeon-tab-bar-background-color);
       --orbeon-choice-cards-background-color                   : var(--orbeon-tab-bar-background-color);
       --orbeon-choice-card-color                               : var(--orbeon-tab-inactive-color);
+      --orbeon-choice-card-hint-color                          : @dark-70;
       --orbeon-choice-hover-background-color                   : color-mix(in oklab, var(--orbeon-tab-background-color) 45%, transparent);
       --orbeon-choice-selected-background-color                : var(--orbeon-tab-background-color);
       --orbeon-choice-selected-box-shadow                      : 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.06);
       --orbeon-field-pill-color                                : var(--orbeon-control-color);
       --orbeon-field-pill-background-color                     : var(--orbeon-base-strong-background-color);
+      --orbeon-field-pill-badge-color                          : @dark-70;
+      --orbeon-field-pill-badge-background-color               : var(--orbeon-control-background-color);
       --orbeon-picker-background-color                         : var(--orbeon-floating-background-color);
       --orbeon-picker-item-active-background-color             : var(--orbeon-pill-muted-background-color);
       --orbeon-picker-filter-pill-color                        : var(--orbeon-tab-inactive-color);
@@ -972,7 +979,7 @@
       --orbeon-table-header-sorted-border-color                : var(--orbeon-accent-color);
       --orbeon-tab-background-color                            : var(--orbeon-form-background-color);
       --orbeon-tab-bar-background-color                        : var(--orbeon-base-strong-background-color);
-      --orbeon-tab-inactive-color                              : var(--orbeon-base-muted-color);
+      --orbeon-tab-inactive-color                              : @dark-76;
       --orbeon-tab-inactive-hover-color                        : var(--orbeon-base-strong-color);
       --orbeon-tab-border-color                                : var(--orbeon-base-border-color);
       --orbeon-search-free-input-read-only-background-color    : var(--orbeon-control-read-only-background-color);

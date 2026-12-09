@@ -96,7 +96,7 @@
                         font-size  : smaller;
                         font-weight: normal;
                         line-height: 1.35;
-                        color      : var(--orbeon-hint-color);
+                        color      : var(--orbeon-choice-card-hint-color);
                     }
 
                     > span.xforms-hint:empty {
@@ -119,6 +119,10 @@
                     border-color    : var(--orbeon-choice-selected-border-color);
                     color           : var(--orbeon-control-color);
                     box-shadow      : var(--orbeon-choice-selected-box-shadow);
+
+                    > span.xforms-hint {
+                        color: var(--orbeon-hint-color);
+                    }
 
                     @media (forced-colors: active) {
                         border-color  : Highlight;
@@ -176,7 +180,7 @@
                                 font-size  : smaller;
                                 font-weight: normal;
                                 line-height: 1.35;
-                                color      : var(--orbeon-hint-color);
+                                color      : var(--orbeon-choice-card-hint-color);
                             }
 
                             > span.xforms-hint:empty {
@@ -190,6 +194,11 @@
                         border-color    : var(--orbeon-choice-selected-border-color);
                         color           : var(--orbeon-control-color);
                         box-shadow      : var(--orbeon-choice-selected-box-shadow);
+
+                        > span.radio > span.xforms-hint,
+                        > span.checkbox > span.xforms-hint {
+                            color: var(--orbeon-hint-color);
+                        }
 
                         @media (forced-colors: active) {
                             border-color  : Highlight;

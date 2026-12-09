@@ -866,7 +866,7 @@ object XFormsUI {
     dialogElem.showModal()
     dialogElem.addEventListener("cancel" , dialogCancelListener )
     dialogElem.addEventListener("keydown", dialogKeydownListener)
-    dom.document.getElementByIdOpt("orbeon-inspector").foreach(dialogElem.appendChild)
+    moveInspectorInto(dialogElem)
   }
 
   // Server telling us to hide the dialog
@@ -876,10 +876,25 @@ object XFormsUI {
     dialogElem.removeEventListener("keydown", dialogKeydownListener)
     Help.hideHelpPopoversIn(dialogElem)
     dialogElem.close()
+    moveInspectorOutOf(dialogElem, dom.document.getElementByIdOpt(formId))
+  }
 
-    val inspectorElemOpt = dialogElem.querySelectorOpt("#orbeon-inspector")
-    val formElemOpt      = dom.document.getElementByIdOpt(formId)
-    inspectorElemOpt.foreach(inspectorElem => formElemOpt.foreach(_.appendChild(inspectorElem)))
+  // Nothing of the page shows above a modal dialog: the inspector goes into the dialog which opens, and back where it
+  // was, which can be another dialog, when that dialog closes
+  def moveInspectorInto(dialogElem: dom.Element): Unit =
+    dom.document.getElementByIdOpt(InspectorId).foreach { inspectorElem =>
+      inspectorElem.parentElementOpt.filter(_ ne dialogElem).foreach { placeElem =>
+        inspectorPlaces ::= dialogElem -> placeElem
+        dialogElem.appendChild(inspectorElem)
+      }
+    }
+
+  def moveInspectorOutOf(dialogElem: dom.Element, defaultPlaceElemOpt: => Option[dom.Element]): Unit = {
+    val (places, otherPlaces) = inspectorPlaces.partition(_._1 eq dialogElem)
+    inspectorPlaces = otherPlaces
+    dialogElem.querySelectorOpt(s"#$InspectorId").foreach { inspectorElem =>
+      places.headOption.map(_._2).filter(_.isConnected).orElse(defaultPlaceElemOpt).foreach(_.appendChild(inspectorElem))
+    }
   }
 
   def showModalProgressPanelImmediate(): Unit =
@@ -929,6 +944,11 @@ object XFormsUI {
       startPadBotOpt  : Option[String],
       alreadyDisabled : Set[html.Element]
     )
+
+    val InspectorId = "orbeon-inspector"
+
+    // Each open dialog which took the inspector, last first, with the element which had it
+    var inspectorPlaces: List[(dom.Element, dom.Element)] = Nil
 
     var inControlDetailsBatch : Boolean                               = false
     var pendingCaseAnimations : List[PendingCaseAnimation]            = Nil

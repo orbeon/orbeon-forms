@@ -18,7 +18,7 @@ import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.web.DomSupport.*
 import org.orbeon.xforms.facade.XBLCompanion
-import org.orbeon.xforms.{AjaxClient, AjaxEvent, DocumentAPI, EventListenerSupport, XFormsXbl}
+import org.orbeon.xforms.{AjaxClient, AjaxEvent, DocumentAPI, EventListenerSupport, XFormsUI, XFormsXbl}
 import org.scalajs.dom
 import org.scalajs.dom.html
 
@@ -196,6 +196,7 @@ object ThemeEditor {
           if (! closing)
             cancel()
           closing = false
+          XFormsUI.moveInspectorOutOf(dialog, dialog.closestOpt("form"))
           render()
         })
 
@@ -231,6 +232,7 @@ object ThemeEditor {
         if (! isOpen) {
           setTop()
           dialog.asInstanceOf[js.Dynamic].showModal()
+          XFormsUI.moveInspectorInto(dialog)
           // The previews load the first time the editor is opened, the hidden one too, for the colors of its color scheme
           frames.filterNot(_.hasAttribute("src")).foreach(frame => frame.src = data(frame, "src"))
           render()

@@ -12,12 +12,15 @@
   The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
   -->
 <!--
-    Theme editor of the Configuration page: edits the `themes` block, that is the `oxf.fr.style.themes.<theme>.*`
-    properties, one theme at a time, and shows the values in the `orbeon/theme-preview` form, rendered at the width of a
-    device and scaled to the space available, in the color scheme whose values are edited. It shows nothing until
-    `fr-open` opens it over the page. Apply closes it and leaves the themes as edited, for the page to save. Cancel
-    closes it and puts the themes back as they were when it opened. The page keeps which theme is edited, and changes
-    the scopes which select a theme on `fr-theme-editor-rename`.
+    Theme editor of the Configuration page. It edits the `themes` block (the `oxf.fr.style.themes.<theme>.*`
+    properties), one theme at a time. It shows the values in the `orbeon/theme-preview` form, at the width of a device,
+    scaled to the available space, in the color scheme being edited.
+
+    The editor shows nothing until `fr-open` opens it over the page. Apply closes it and keeps the themes as edited: the
+    page saves them. Cancel closes it and puts the themes back as they were when it opened.
+
+    The page keeps the name of the edited theme. On `fr-theme-editor-rename`, the page changes the scopes which select
+    the renamed theme.
 -->
 <xbl:xbl
     xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -47,7 +50,7 @@
             <xbl:handler event="fr-close" phase="target">
                 <xf:action type="javascript">ORBEON.xforms.XBL.instanceForControl(this).close()</xf:action>
             </xbl:handler>
-            <!-- A value which isn't kept leaves the preview, which showed it while it was typed -->
+            <!-- A refused value: the script removes it from the preview, which showed it while it was typed -->
             <xbl:handler event="fr-theme-editor-refused" phase="target">
                 <xf:action type="javascript">
                     <xf:param name="name" value="string(event('name'))"/>
@@ -72,10 +75,14 @@
                     <_/>
                 </xf:instance>
 
-                <!-- `ask`: what the dialog of a name or of a confirmation is for. `opened`: the themes and the theme edited
-                     when the editor opened, and `renames` the themes renamed since, for Cancel. `scheme`: color scheme of
-                     the preview, set by the script. `main` and `families`, with the values of the CSS file, are inserted
-                     when the CSS file changes. -->
+                <!--
+                    - `ask`: the action of the dialog of a name or of a confirmation.
+                    - `opened` and `renames`: for Cancel, the themes and the edited theme when the editor opened, and
+                      the renames since then.
+                    - `scheme`: the color scheme of the preview, set by the script.
+                    - `main` and `families`: the variables of the CSS file, with their values. They are inserted when
+                      the CSS file changes.
+                -->
                 <xf:instance id="ui" xxf:exclude-result-prefixes="#all">
                     <_>
                         <ask action="" from="">
@@ -2917,7 +2924,6 @@
 
                 <xf:var name="i"        value="instance('i')"/>
                 <xf:var name="ui"       value="instance('ui')"/>
-                <!-- The themes with a CSS file -->
                 <xf:var name="builtins" value="frf:styleThemesWithCssFile()"/>
 
                 <xf:bind
@@ -2927,8 +2933,8 @@
                         xxf:readonly(xxf:binding('fr-theme-editor')) or
                         ancestor-or-self::theme[1]/@name = $builtins"/>
 
-                <!-- The Configuration page has the same binds on its own copy of the themes, which this one mirrors: they
-                     are here for the alerts of the editor -->
+                <!-- The Configuration page has the same binds on its copy of the themes. They are here too, so that the
+                     editor shows the alerts. -->
                 <xf:bind ref="$i/theme">
                     <xf:bind
                         ref="@base"
@@ -2950,7 +2956,7 @@
                     </xf:bind>
                 </xf:bind>
 
-                <!-- The fields of the main variables, which the template gives the values in effect -->
+                <!-- The fields of the main variables. The template sets them to the values in effect. -->
                 <xf:bind ref="$ui/main/domain/variable/(@text | @number | @choice)" readonly="$ui/locked = 'true'"/>
 
                 <xf:bind ref="$ui/ask">
@@ -2971,8 +2977,8 @@
                     <xf:bind ref="ok" readonly="../error != ''"/>
                 </xf:bind>
 
-                <!-- An invalid value typed in All variables is not kept. Its field puts back the value it had, as setting
-                     it here would happen while the value is still being mirrored to the page. -->
+                <!-- An invalid value typed in All variables is not kept. This keeps the value it had, and the field
+                     puts it back: here, it would happen while the value is still being copied to the page. -->
                 <xf:action
                     event="xxforms-value-changed"
                     observer="i"
@@ -3006,7 +3012,7 @@
                 <xf:var name="ui"          value="instance('ui')"/>
                 <xf:var name="is-readonly" value="fr:is-readonly-mode() or xxf:readonly(xxf:binding('fr-theme-editor'))"/>
 
-                <!-- Node of the page which has the name of the theme being edited -->
+                <!-- Node of the page with the name of the edited theme -->
                 <xf:var name="edited" as="node()?">
                     <xxf:value xxbl:scope="outer" xbl:attr="model context value=edited-ref"/>
                 </xf:var>
@@ -3015,14 +3021,14 @@
                 <xf:var name="scope-theme" as="xs:string?">
                     <xxf:value xxbl:scope="outer" xbl:attr="model context value=scope-theme-ref"/>
                 </xf:var>
-                <!-- One `usage` element for each scope which selects a theme, with its `theme`, and the name of the scope as
-                     its text -->
+                <!-- One `usage` element for each scope which selects a theme: the theme in `@theme`, and the name of
+                     the scope as text -->
                 <xf:var name="usage" as="node()*">
                     <xxf:value xxbl:scope="outer" xbl:attr="model context value=usage-ref"/>
                 </xf:var>
 
-                <!-- The theme in effect for the scope is edited, until another one is picked. The editor opens on the
-                     theme which was edited last, if it still exists. -->
+                <!-- By default, the editor edits the theme in effect for the scope, until another theme is chosen. It
+                     opens on the theme edited last, if this theme still exists. -->
                 <xf:var name="scope-theme-watch" id="fr-theme-editor-scope-theme" value="string($scope-theme)">
                     <xf:setvalue event="xforms-enabled" if="xxf:is-blank($edited)" ref="$edited" value="$scope-theme"/>
                     <xf:setvalue event="xforms-value-changed" if="xxf:non-blank($scope-theme)" ref="$edited" value="$scope-theme"/>
@@ -3052,8 +3058,8 @@
                 <xf:var name="base-variables" value="$resolution/theme/variable"/>
                 <xf:var name="used"          value="$usage[@theme = $edited-name]/string()"/>
                 <xf:var name="derived"       value="$i/theme[@base = $edited-name]/@name/string()"/>
-                <!-- The theme at the end of the chain of bases, if no theme has that name: a base which doesn't exist.
-                     Blank if the theme has no base. -->
+                <!-- A base which doesn't exist: the last theme of the chain of bases, if no theme has that name. Blank
+                     if the theme has no base. -->
                 <xf:var
                     name="missing-base"
                     value="
@@ -3064,17 +3070,17 @@
                         else
                             $chain[last()][not(. = ($builtins, $i/theme/@name))]"/>
 
-                <!-- Color scheme which the preview shows and which the values are for: the default values in light mode,
-                     the dark values in dark mode -->
+                <!-- Color scheme of the preview, and of the edited values: the default values in light mode, the dark
+                     values in dark mode -->
                 <xf:var name="scheme" value="if ($ui/scheme = 'dark') then 'dark' else 'light'"/>
 
-                <!-- The preview form has no theme of its own: it gets the CSS file of the theme being edited, else of the
-                     theme which forms use -->
+                <!-- The preview form has no theme of its own. It gets the CSS file of the first theme of the chain
+                     which has one, else of the last theme of the chain, else of the theme set for the preview form. -->
                 <xf:var name="css-theme-name" value="($chain[. = $builtins], $chain[last()], string(xxf:property('oxf.fr.style.theme.orbeon.theme-preview')))[1]"/>
                 <xf:var name="theme-css-uri"  value="frf:styleThemeCssUri($css-theme-name)"/>
 
-                <!-- The main variables, then the variables which the CSS file declares, by family, read again only when
-                     the file changes -->
+                <!-- The main variables, then the variables declared by the CSS file, by family. They are read again
+                     only when the CSS file changes. -->
                 <xf:var name="families-watch" value="$theme-css-uri">
                     <xf:action event="xforms-enabled xforms-value-changed">
                         <xf:delete ref="$ui/(main | families)"/>
@@ -3091,11 +3097,11 @@
                 <xf:var name="only-set"     value="$ui/levels/@only-set = 'true'"/>
                 <xf:var name="declared"     value="$families/variable/@name/string()"/>
                 <xf:var name="set-names"    value="distinct-values($theme/variable/@name/string())"/>
-                <!-- A list of variables, from the search, instead of the families: only the first ones are shown -->
+                <!-- With a search, or with only the variables set, a list of variables replaces the families. Only the
+                     first ones are shown. -->
                 <xf:var name="flat"         value="$search != '' or $only-set"/>
                 <xf:var name="open"         value="string($ui/levels/@open)"/>
-                <!-- Position of the open family: its variables are shown after its line and the lines of the families
-                     before it -->
+                <!-- Position of the open family. Its variables are shown just after its line. -->
                 <xf:var name="open-position" value="for $f in $families[@name = $open] return count($f/preceding-sibling::family) + 1"/>
                 <xf:var
                     name="matching"
@@ -3114,8 +3120,8 @@
                             $families[@name = $open]/variable/@name/string()"/>
 
                 <xf:var name="preview-css" value="string($resolution/@css)"/>
-                <!-- The address of the CSS file which the previews load: the server rewrites a path, as for the pages. An
-                     address on another site, or a relative one, stays as it is. -->
+                <!-- Address of the CSS file which the previews load. The server rewrites an absolute path, like it does
+                     for pages. An address on another site, or a relative one, is not changed. -->
                 <xf:var
                     name="theme-css-href"
                     value="
@@ -3123,7 +3129,7 @@
                             xxf:rewrite-resource-uri($theme-css-uri)
                         else
                             $theme-css-uri"/>
-                <!-- Hidden: it is a control so that its action has an element to find the companion from -->
+                <!-- Hidden. It is a control only so that its action has an element to find the companion from. -->
                 <xf:output class="fr-theme-editor-preview-state" value="string-join(($theme-css-uri, $preview-css), '&#10;')">
                     <xf:action event="xforms-enabled xforms-value-changed" type="javascript">
                         <xf:param name="themeUri" value="$theme-css-href"/>
@@ -3152,9 +3158,9 @@
                     data-label-custom-color="{fr:r('custom-color')}"
                     data-label-theme-colors="{fr:r('theme-colors')}"
                     data-color-palette="{xxf:property('oxf.fr.color-palette')}">
-                  <!-- The window of the editor, which the script opens as a modal dialog. Not an `xxf:dialog`: its content
-                       is non-relevant while it is closed, and the alerts of the theme being edited, which are here, must
-                       still block the Save of the page. -->
+                  <!-- The window of the editor. The script opens it as a modal dialog. It is not an `xxf:dialog`, whose
+                       content is non-relevant while it is closed: the alerts of the edited theme are in it, and they
+                       must block the Save of the page even when it is closed. -->
                   <xh:dialog class="fr-theme-editor-window" aria-label="{fr:r('editor')}">
 
                     <xh:div class="fr-theme-editor-bar">
@@ -3232,8 +3238,8 @@
                                                 <xh:i class="fa fa-fw fa-trash-can" aria-hidden="true"/>
                                                 <xf:output value="concat(' ', fr:r('delete'))"/>
                                             </xf:label>
-                                            <!-- Refused while a scope or a theme uses it, as it would then use a theme which
-                                                 doesn't exist, else confirmed -->
+                                            <!-- Refused while a scope or another theme uses it, because they would then
+                                                 use a theme which doesn't exist. Otherwise, asks for confirmation. -->
                                             <xf:action event="DOMActivate">
                                                 <xf:setvalue
                                                     ref="$ui/ask/@action"
@@ -3276,8 +3282,8 @@
                         </xh:div>
 
                         <xh:div class="fr-theme-editor-bar-group fr-theme-editor-bar-end">
-                            <!-- Cancel puts the themes back as they were when the editor opened, and asks first if they have
-                                 changed. Apply leaves them as edited: the page saves them. -->
+                            <!-- Cancel puts the themes back as they were when the editor opened. If they have changed,
+                                 it asks first. Apply keeps them as edited: the page saves them. -->
                             <xf:trigger id="fr-theme-editor-cancel" class="fr-theme-editor-cancel" ref="$i[not($is-readonly)]">
                                 <xf:label value="fr:r('cancel')"/>
                                 <xf:action event="DOMActivate">
@@ -3290,14 +3296,14 @@
                                 <xf:label value="fr:r('apply')"/>
                                 <xf:dispatch event="DOMActivate" name="fr-close" targetid="fr-theme-editor"/>
                             </xf:trigger>
-                            <!-- Nothing to apply when nothing can be changed -->
+                            <!-- In read-only mode, there is nothing to apply: Close replaces Cancel and Apply -->
                             <xf:trigger id="fr-theme-editor-close" class="fr-theme-editor-close" ref="$i[$is-readonly]">
                                 <xf:label value="fr:r('close')"/>
                                 <xf:dispatch event="DOMActivate" name="fr-close" targetid="fr-theme-editor"/>
                             </xf:trigger>
                         </xh:div>
 
-                        <!-- Set by the script -->
+                        <!-- The color scheme of the preview, set by the script -->
                         <xf:input ref="$ui/scheme" id="fr-theme-editor-scheme" class="fr-theme-editor-scheme-value"/>
 
                         <xh:div class="fr-theme-editor-notes">
@@ -3309,9 +3315,9 @@
 
                         <xh:div class="fr-theme-editor-settings">
 
-                            <!-- The base of the theme, among the themes which don't start from it. A theme without a
-                                 CSS file of its own must have a base: the empty choice is only there while it has none,
-                                 as when properties give it values without a base. -->
+                            <!-- The base of the theme, chosen among the themes which don't start from it. A theme
+                                 without its own CSS file must have a base. The empty choice is only there while it has
+                                 none, for example when properties give it values without a base. -->
                             <xf:select1 ref="$theme[not($is-builtin)]/@base" appearance="minimal" class="fr-theme-editor-base">
                                 <xf:label value="fr:r('base')"/>
                                 <xf:itemset ref="(''[xxf:is-blank($theme/@base)], $names[not(. = $descendants)])">
@@ -3334,8 +3340,8 @@
                                 <xf:output value="fr:r(if ($is-builtin) then 'locked' else 'undefined')"/>
                             </xf:group>
 
-                            <!-- A note on what the values change. In light mode, a color keeps its dark value, which
-                                 comes from the CSS file, a base or this theme: the note says how to change it, or that
+                            <!-- A note on what the values change. In light mode, a color keeps its dark value, from the
+                                 CSS file, a base or this theme. The note says how to change the dark value, or that
                                  there is none. -->
                             <xf:var
                                 name="has-dark-values"
@@ -3351,8 +3357,9 @@
                                 </xh:span>
                             </xh:p>
 
-                            <!-- The main variables, by domain, one line each: the value in effect in the color scheme of the
-                                 preview, which a change gives to the theme, and where it comes from on hover -->
+                            <!-- The main variables, by domain, one line each. A line shows the value in effect in the
+                                 color scheme of the preview, and where it comes from on hover. A change sets the value
+                                 in the theme. -->
                             <xh:div class="fr-theme-editor-groups">
                                 <xf:repeat ref="$ui/main/domain" id="fr-theme-editor-groups-repeat">
                                     <xf:var name="group" value="."/>
@@ -3370,8 +3377,8 @@
                                             <!-- Only colors have a dark value: the other values are the same in both schemes -->
                                             <xf:var name="variant"     value="if ($scheme = 'dark' and $is-color) then 'dark' else ''"/>
                                             <xf:var name="css-light"   value="string($setting/@value)"/>
-                                            <!-- Value of the theme, else of its closest base which has one; an empty value is that
-                                                 of the CSS file -->
+                                            <!-- Value of the theme, else of its closest base which has one. A blank
+                                                 value gives the value of the CSS file. -->
                                             <xf:var name="light-own"   value="$theme/variable[@name = $name and @variant = ''][1]"/>
                                             <xf:var name="light-base"  value="$base-variables[@name = $name and @variant = ''][1]"/>
                                             <xf:var name="light-value" value="(normalize-space(($light-own, $light-base)[1])[. != ''], $css-light)[1]"/>
@@ -3416,7 +3423,8 @@
                                                         fr:r('followers-one')
                                                     else
                                                         replace(fr:r('followers'), '\{0\}', $setting/@followers)"/>
-                                            <!-- A length as a number and its unit, which a change keeps, else as written -->
+                                            <!-- A length is shown as a number and a unit, and a change keeps the unit.
+                                                 Other values are shown as written. -->
                                             <xf:var
                                                 name="number"
                                                 value="
@@ -3434,9 +3442,9 @@
                                                         return replace($part, '^([a-z0-9-]+).*$', '$1', 's')
                                                     )"/>
                                             <xf:var name="follows" value="string-join($refs, ', ')"/>
-                                            <!-- A value which refers to a single variable shows the name of that
-                                                 variable instead of the value. So does the value of the other color
-                                                 scheme, which then takes no room in the field. -->
+                                            <!-- A value which refers to only one variable shows the name of that
+                                                 variable instead of the value. The same for the value of the other
+                                                 color scheme: then it doesn't count for the width of the field. -->
                                             <xf:var name="follow" value="$refs[count($refs) = 1]"/>
                                             <xf:var
                                                 name="follow-text"
@@ -3456,13 +3464,13 @@
                                                         )
                                                     ) = 1"/>
 
-                                            <!-- A font or a weight shows as the option of its first family, else as an option
-                                                 of its own -->
+                                            <!-- A font or a weight shows as the option of its first family. Without
+                                                 such an option, the value gets an option of its own. -->
                                             <xf:var name="choices"          value="$ui/choices/*[local-name() = $kind]/item"/>
                                             <xf:var name="value-family"     value="lower-case(replace(tokenize($value, ',')[1], '[\s&quot;'']', ''))"/>
                                             <xf:var name="inherited-family" value="lower-case(replace(tokenize((normalize-space($light-base)[. != ''], $css-light)[1], ',')[1], '[\s&quot;'']', ''))"/>
                                             <xf:var name="choice"           value="if (exists($choices)) then ($choices[@family = $value-family][1]/@value/string(), $value)[1] else ''"/>
-                                            <!-- The fields show the value in effect, also after a value which isn't kept -->
+                                            <!-- The fields show the value in effect, also after a refused value -->
                                             <xf:var name="fields" value="string-join(($value, string($number), $choice), '&#10;')">
                                                 <xf:action event="xforms-enabled xforms-value-changed">
                                                     <xf:setvalue ref="$setting/@text"   value="$value"/>
@@ -3487,7 +3495,7 @@
                                                     <xf:output value="$label"/>
                                                 </xh:span>
                                                 <xh:span class="fr-theme-editor-setting-control {'fr-theme-editor-other'[$setting/@other = 'true']}" title="{$value}">
-                                                    <!-- Opens the palette of Orbeon -->
+                                                    <!-- Opens the color palette -->
                                                     <xf:group ref=".[$is-color]" class="fr-theme-editor-control-group">
                                                         <xh:button
                                                             type="button"
@@ -3551,8 +3559,9 @@
                                                         </xf:input>
                                                         <xh:span class="fr-theme-editor-length-unit" aria-hidden="true"><xf:output value="$unit"/></xh:span>
                                                     </xh:span>
-                                                    <!-- The value as written, for a font or a weight once Other… is chosen too. An
-                                                         empty one gives back the inherited value. -->
+                                                    <!-- The value as written. For a font or a weight, it is shown once
+                                                         Other… is chosen. An empty value gives back the inherited
+                                                         value. -->
                                                     <xf:textarea ref="$setting/@text" id="fr-theme-editor-text" class="fr-theme-editor-text {'xforms-hidden'[exists($number)]}" xxf:rows="1">
                                                         <xf:label value="$label"/>
                                                         <xf:action event="xforms-value-changed">
@@ -3572,7 +3581,7 @@
                                                             <xf:setvalue ref="$setting/@choice" value="$choice"/>
                                                         </xf:action>
                                                     </xf:textarea>
-                                                    <!-- The word, with the value on hover, which gives the field on a click -->
+                                                    <!-- The word, with the value on hover. A click shows the field. -->
                                                     <xh:button
                                                         type="button"
                                                         class="fr-theme-editor-word"
@@ -3581,12 +3590,14 @@
                                                         aria-label="{$label}, {$word}">
                                                         <xf:output value="$word"/>
                                                     </xh:button>
-                                                    <!-- Shown by the script, with its text below, when the preview doesn't read the value as a color -->
+                                                    <!-- Shown by the script, with its text below, when the preview
+                                                         doesn't compute the value as a color -->
                                                     <xh:i
                                                         class="fa fa-fw fa-triangle-exclamation fr-theme-editor-warning fr-theme-editor-warning-not-color"
                                                         aria-hidden="true"
                                                         hidden="hidden"/>
-                                                    <!-- PDF files only get the values which aren't dark ones -->
+                                                    <!-- A color which PDF files can't show. PDF files only get the
+                                                         values which aren't dark ones. -->
                                                     <xh:i
                                                         class="fa fa-fw fa-triangle-exclamation fr-theme-editor-warning fr-theme-editor-warning-pdf {'xforms-hidden'[not($is-color and $variant = '' and matches($value, $not-in-pdf, 'i'))]}"
                                                         aria-hidden="true"/>
@@ -3599,9 +3610,6 @@
                                                         <xf:delete ref="."/>
                                                     </xf:action>
                                                 </xf:trigger>
-                                                <!-- Why the value isn't the one typed, or why the value of the theme
-                                                     keeps the page from being saved. The value typed stays written from
-                                                     left to right in a right-to-left language. -->
                                                 <xh:span class="fr-theme-editor-setting-warning fr-theme-editor-warning-not-color" role="status" hidden="hidden">
                                                     <xf:output value="fr:r('warning-not-color')"/>
                                                 </xh:span>
@@ -3610,6 +3618,9 @@
                                                     role="status">
                                                     <xf:output value="fr:r('warning-pdf')"/>
                                                 </xh:span>
+                                                <!-- Why the value isn't the one typed, or why the value of the theme
+                                                     blocks the Save of the page. The typed value stays left to right in
+                                                     a right-to-left language. -->
                                                 <xf:var name="refused" value="$ui/refused[@name = $name and @variant = $variant][1]"/>
                                                 <xf:output
                                                     class="fr-theme-editor-setting-message"
@@ -3626,8 +3637,9 @@
                                 </xf:repeat>
                             </xh:div>
 
-                            <!-- All the variables of the CSS file, by family, folded: only the open family, or the first
-                                 variables found, have controls, for the color scheme of the preview -->
+                            <!-- All the variables of the CSS file, by family, folded. Only the open family, or the
+                                 first variables found, have controls. The controls are for the color scheme of the
+                                 preview. -->
                             <xh:details class="fr-theme-editor-levels {'fr-theme-editor-flat'[$flat]}">
                                 <xh:summary class="fr-theme-editor-fold">
                                     <xf:output value="fr:r('all-variables')"/>
@@ -3644,8 +3656,9 @@
                                             <xf:value>true</xf:value>
                                         </xf:item>
                                     </xf:select>
-                                    <!-- A variable which the CSS file doesn't declare, as one of a custom CSS file, when the
-                                         search isn't part of the name of a variable -->
+                                    <!-- Adds a variable which the CSS file doesn't declare, for example for a custom
+                                         CSS file. Shown when the search is a valid name, and is not part of the name of
+                                         a variable. -->
                                     <xf:trigger
                                         appearance="minimal"
                                         id="fr-theme-editor-add-custom"
@@ -3673,7 +3686,8 @@
                                             <xf:trigger appearance="minimal" id="fr-theme-editor-family-head" class="fr-theme-editor-family-head">
                                                 <xf:label>
                                                     <xh:i class="fa fa-fw fa-chevron-right fr-theme-editor-family-chevron" aria-hidden="true"/>
-                                                    <!-- The prefix of the names of a family which the resources don't have, as written -->
+                                                    <!-- A family without a resource shows the prefix of its names, as
+                                                         written -->
                                                     <xh:span class="fr-theme-editor-family-label {'fr-theme-editor-family-prefix'[$family/@label != '']}"><xf:output value="if ($family/@label != '') then $family/@label else fr:r(concat('family-', $family/@name))"/></xh:span>
                                                     <xh:span class="fr-theme-editor-family-count"><xf:output value="count($family/variable)"/></xh:span>
                                                     <xh:span class="fr-theme-editor-family-set {'xforms-hidden'[$set = 0]}" title="{fr:r('set-title')}"><xf:output value="$set"/></xh:span>
@@ -3690,15 +3704,16 @@
                                         <xf:repeat ref="$shown" id="fr-theme-editor-vars-repeat">
                                             <xf:var name="n"          value="string(.)"/>
                                             <xf:var name="variant"    value="if ($scheme = 'dark') then 'dark' else ''"/>
-                                            <!-- The value of this theme for the color scheme of the preview, and a value for PDF
-                                                 files in light mode -->
+                                            <!-- The values of this theme for the color scheme of the preview. In light
+                                                 mode, also the value for PDF files. -->
                                             <xf:var name="values"     value="$theme/variable[@name = $n and (@variant = $variant or ($scheme = 'light' and @variant = 'print'))]"/>
                                             <xf:var name="css-variable" value="$families/variable[@name = $n][1]"/>
                                             <!-- Value of the closest base: a blank one gives back the value of the CSS file -->
                                             <xf:var name="from-value"   value="$base-variables[@name = $n and @variant = $variant][1][normalize-space() != '']"/>
                                             <xf:var name="light-value"  value="(normalize-space(($theme/variable, $base-variables)[@name = $n and @variant = ''][1])[. != ''], string($css-variable/@value))[1]"/>
-                                            <!-- Value without a value of this theme for the color scheme of the preview. In dark mode, a
-                                                 light value applies only where there is no dark value. -->
+                                            <!-- The value in effect without the value of this theme, for the color
+                                                 scheme of the preview. In dark mode, a light value applies only where
+                                                 there is no dark value. -->
                                             <xf:var
                                                 name="inherited"
                                                 value="
@@ -3706,8 +3721,8 @@
                                                         normalize-space($from-value)[. != ''],
                                                         if ($variant = 'dark') then ($css-variable/@dark-value/string(), $light-value)[1] else string($css-variable/@value)
                                                     )[1]"/>
-                                            <!-- The variables which its value in the CSS file refers to, which a value of this theme
-                                                 doesn't follow any more -->
+                                            <!-- The variables which its value in the CSS file refers to. A value of
+                                                 this theme cuts the link to them. -->
                                             <xf:var name="follows"    value="string-join(tokenize($css-variable/@follows, '\s+'), ', ')"/>
                                             <xf:var name="is-set"     value="exists($theme/variable[@name = $n and @variant = $variant])"/>
                                             <xh:div class="fr-theme-editor-var {'fr-theme-editor-customized'[$is-set]}" data-name="{$n}">
@@ -3724,7 +3739,8 @@
                                                         <xh:span class="fr-theme-editor-var-base-text"><xf:output value="$inherited"/></xh:span>
                                                     </xh:span>
                                                     <xh:span class="fr-theme-editor-tag fr-theme-editor-source-base {'xforms-hidden'[empty($from-value)]}"><xf:output value="concat(fr:r('source-base'), ' ', $from-value/../@name)"/></xh:span>
-                                                    <!-- The theme starts from the value in effect, so that the preview doesn't change -->
+                                                    <!-- Adds a value to the theme. It starts from the value in effect,
+                                                         so that the preview doesn't change. -->
                                                     <xf:trigger appearance="minimal" id="fr-theme-editor-var-set" class="fr-theme-editor-var-set" ref="$i[not($is-values-readonly or $is-set)]">
                                                         <xf:label><xh:i class="fa fa-fw fa-plus" aria-hidden="true"/></xf:label>
                                                         <xf:hint value="fr:r('var-set')"/>
@@ -3735,7 +3751,6 @@
                                                             origin="xf:element('variable', (xf:attribute('name', $n), xf:attribute('variant', $variant), $inherited))"/>
                                                     </xf:trigger>
                                                 </xh:div>
-                                                <!-- Values of this theme -->
                                                 <xf:repeat ref="$values">
                                                     <xf:var name="value" value="."/>
                                                     <xh:div class="fr-theme-editor-var-value">
@@ -3744,7 +3759,7 @@
                                                         <xf:input ref="." id="fr-theme-editor-var-input" class="fr-theme-editor-var-input">
                                                             <xf:label value="concat($n, ', ', fr:r('value'))"/>
                                                             <xf:alert value="fr:r('value-alert')"/>
-                                                            <!-- The value it had, instead of one which is refused -->
+                                                            <!-- Puts back the old value if the new one is refused -->
                                                             <xf:action event="xforms-value-changed">
                                                                 <xf:var name="refused" value="$ui/refused[@name = $value/@name and @variant = $value/@variant and exists(@back)][1]"/>
                                                                 <xf:action if="exists($refused) and string($value) = string($refused)">
@@ -3797,10 +3812,10 @@
                                 </xh:div>
                             </xh:details>
 
-                            <!-- The script sends one event for each value which it gives to a variable of the theme, or
-                                 removes, so that none is lost while a request is in progress. A value which the
-                                 properties can't take, or which the script refuses, isn't kept: its line says so, and
-                                 the preview goes back to the value in effect. -->
+                            <!-- Sets, removes or refuses a value of a variable of the theme. The fields above and the
+                                 script send these commands. A value which the properties can't take, or which a field
+                                 refuses, isn't kept: its line says so, and the preview goes back to the value in
+                                 effect. -->
                             <xf:var name="commands" id="fr-theme-editor-commands" value="()">
                                 <xf:action event="fr-theme-editor-command" if="not($is-values-readonly)">
                                     <xf:var name="op"       value="event('op')"/>
@@ -3830,8 +3845,8 @@
                                 </xf:action>
                             </xf:var>
 
-                            <!-- The values of this theme which no field above shows, such as those of a closed family or
-                                 of the other color scheme: an invalid one must still keep the page from being saved -->
+                            <!-- The values of this theme which no field above shows, such as those of a closed family
+                                 or of the other color scheme. An invalid one must still block the Save of the page. -->
                             <xf:var
                                 name="with-field"
                                 value="
@@ -3874,7 +3889,7 @@
                                     title="{fr:r('device')}"/>
                                 <xh:span class="fr-theme-editor-toolbar-separator" role="separator" aria-orientation="vertical"/>
                                 <xh:select class="fr-theme-editor-toolbar-select" data-key="zoom" aria-label="{fr:r('zoom')}" title="{fr:r('zoom')}">
-                                    <!-- Label from the script, with the scale -->
+                                    <!-- The script sets the label, with the scale -->
                                     <xh:option value="fit"/>
                                     <xh:option value="0.5">50%</xh:option>
                                     <xh:option value="0.75">75%</xh:option>
@@ -3882,7 +3897,8 @@
                                     <xh:option value="1.25">125%</xh:option>
                                 </xh:select>
                             </xh:div>
-                            <!-- The frames get their address the first time the editor is opened: nothing loads before -->
+                            <!-- The script sets the address of the frames the first time the editor opens: nothing
+                                 loads before -->
                             <xh:div class="fr-theme-editor-stage">
                                 <xh:div class="fr-theme-editor-viewport" data-scheme="light">
                                     <xh:div class="fr-theme-editor-device">
@@ -4020,7 +4036,9 @@
                               </xf:action>
                               <xf:delete ref="$i/*"/>
                               <xf:insert context="$i" origin="$ui/opened/*[1]/*"/>
-                              <!-- The theme edited first follows the theme of the scope, if that theme got its name back -->
+                              <!-- The refresh first lets the edited theme follow the theme of the scope, if that theme
+                                   got its name back. Then the edited theme is set back to the one of when the editor
+                                   opened. -->
                               <xf:refresh/>
                               <xf:setvalue ref="$edited" value="$ui/opened/@edited"/>
                               <xf:dispatch name="fr-close" targetid="fr-theme-editor"/>

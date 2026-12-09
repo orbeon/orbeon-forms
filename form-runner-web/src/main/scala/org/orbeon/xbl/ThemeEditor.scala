@@ -28,9 +28,9 @@ import scala.scalajs.js
 import scala.util.Try
 
 
-// Client side of `fr:theme-editor`. The server has the themes and their values. This does what needs a browser: the
-// dialog, the layout of the preview, the CSS of the theme in the preview, the colors which the preview computes, the
-// palette, and the options of the preview kept in the browser.
+// Client side of `fr:theme-editor`. The server keeps the themes and their values. This code does what needs a browser:
+// the dialog, the layout of the preview, the CSS of the theme in the preview, the colors computed by the preview, the
+// palette, and the options of the preview stored in the browser.
 object ThemeEditor {
 
   import Private.*
@@ -46,7 +46,8 @@ object ThemeEditor {
 
   case class Options(scheme: String, device: String, zoom: String)
 
-  // What is stored is only kept if it is still a choice: a device can leave the list
+  // A stored option is used only if it is still valid (for example, a device can be removed from the list). Otherwise,
+  // the default is used.
   def validOptions(stored: Map[String, String], devices: List[PreviewDevice], pageScheme: String): Options =
     Options(
       scheme = stored.get("scheme").filter(Schemes.contains).getOrElse(pageScheme),
@@ -59,7 +60,7 @@ object ThemeEditor {
 
   case class FrameLayout(width: Int, height: Int, scale: Double, fit: Double)
 
-  // A desktop has no height of its own: its page takes the height of the space. A tablet or a phone keeps its height.
+  // A desktop fills the available height, and is at least as high as the device. A tablet or a phone keeps its height.
   def frameLayout(device: PreviewDevice, zoom: String, availWidth: Double, availHeight: Double): FrameLayout = {
     val isDesktop = device.category == PreviewDeviceCategory.Desktop
     val fit       = PreviewDevicesJSON.computeFitScale(device.width, device.height, availWidth, if (isDesktop) device.height.toDouble else availHeight)
@@ -96,7 +97,7 @@ object ThemeEditor {
       private val frameStates = mutable.Map[html.IFrame, FrameState]()
       private val textWidths  = mutable.Map[(String, String, String, String), Double]()
 
-      // The server changes the rows and their values: their swatches and what the fields get from the browser follow
+      // The server can change the rows and their values: paint them again after each Ajax response
       private val onAjaxResponse: Any => Unit = _ => if (isOpen) schedulePaint()
 
       private var devices       : List[PreviewDevice]                  = Nil
@@ -156,7 +157,7 @@ object ThemeEditor {
         listeners.addListener(r, "input",    (e: dom.Event) => onInput(e))
         listeners.addListener(r, "focusout", (e: dom.FocusEvent) => onFocusOut(e))
         listeners.addListener(r, "focusin",  (e: dom.Event) => onFocusIn(e))
-        // Enter leaves the field of a value, as Tab does: a word, if the value has one, is shown again
+        // Enter leaves the field of a value, like Tab. If the value has a word, the word is shown again.
         listeners.addListener(r, "keydown",  (e: dom.KeyboardEvent) =>
           if (e.key == "Enter" && e.targetT.matches(s"$TextField, $NumberField, $VariableField")) {
             e.preventDefault()
@@ -164,13 +165,13 @@ object ThemeEditor {
           }
         )
 
-        // Escape first cancels a value being typed. Else it does what Cancel does: the server closes the dialog. With
-        // nothing to cancel, in an editor which changes nothing, the browser closes it.
+        // Escape first cancels a value being typed. Otherwise it clicks Cancel, and the server handles it. Without a
+        // Cancel button (read-only editor), the browser closes the dialog.
         listeners.addListener(dialog, "cancel", (e: dom.Event) =>
           if (dom.document.activeElementOpt.exists(cancelTyping) || cancel())
             e.preventDefault()
         )
-        // On a second Escape, a browser closes the dialog itself, without the event above: this does what Cancel does
+        // On a second Escape, the browser closes the dialog itself, without the event above. Then this clicks Cancel.
         listeners.addListener(dialog, "close", (_: dom.Event) => {
           if (! closing)
             cancel()
@@ -192,7 +193,7 @@ object ThemeEditor {
 
         AjaxClient.ajaxResponseProcessed.add(onAjaxResponse)
 
-        // Texts are measured in the font of the fields, once it has loaded
+        // Once the fonts have loaded, measure the texts again in the font of the fields
         dom.document.asInstanceOf[js.Dynamic].fonts.ready.`then`((() => { textWidths.clear(); schedulePaint() }): js.Function0[Unit])
 
         render()
@@ -212,7 +213,8 @@ object ThemeEditor {
           setTop()
           dialog.showModal()
           XFormsUI.moveInspectorInto(dialog)
-          // The previews load the first time the editor is opened, the hidden one too, for the colors of its color scheme
+          // The previews load the first time the editor opens. The hidden one loads too, so that switching between
+          // light and dark is instant.
           frames.filterNot(_.hasAttribute("src")).foreach(frame => frame.src = data(frame, "src"))
           render()
         }
@@ -223,18 +225,18 @@ object ThemeEditor {
           dialog.close()
         }
 
-      // The address of the CSS file is the one which the page uses: the server rewrites it
+      // The server has already rewritten the address of the CSS file for this page
       def update(newThemeUri: String, newCss: String): Unit = {
         themeUri = newThemeUri
         css      = newCss
         frames.foreach(applyTheme)
       }
 
-      // A value which the server doesn't keep leaves the preview, which showed it while it was typed
+      // The server refused a value: remove it from the preview, which showed it while it was typed
       def refused(name: String): Unit =
         clearLive(name)
 
-      // Options kept in the browser
+      // Options stored in the browser
 
       private def readStored(): Map[String, String] =
         Try {
@@ -272,7 +274,7 @@ object ThemeEditor {
 
       // Layout
 
-      // The dialog starts below the fixed navigation bar of the page, which stays in view
+      // The dialog starts below the navigation bar of the page, if the bar is fixed or sticky
       private def setTop(): Unit = {
         val top =
           dom.document.querySelectorAllT(".navbar")
@@ -296,7 +298,7 @@ object ThemeEditor {
           PreviewDeviceCategory.values.foreach { category =>
             val group = dom.document.createElementT("optgroup")
             group.setAttribute("label", data(root, s"label-${category.entryName}"))
-            // The size stays from left to right in a language written from right to left
+            // The size stays left to right in a right-to-left language
             devices.filter(_.category == category).foreach(d => group.appendChild(option(d.id, s"${d.name} ($LeftToRight${d.width}×${d.height}$EndIsolate)")))
             if (group.children.length > 0)
               select.appendChild(group)
@@ -317,7 +319,7 @@ object ThemeEditor {
           setValue(select, data(select, "key") match { case "device" => options.device; case _ => options.zoom })
         }
 
-        // The server shows the values of the color scheme of the preview
+        // Tell the server the color scheme of the preview: the server shows the values of that scheme
         r.querySelectorOpt(".fr-theme-editor-scheme-value").foreach { input =>
           if (! DocumentAPI.getValue(input.id).toOption.contains(options.scheme))
             DocumentAPI.setValue(input.id, options.scheme)
@@ -334,11 +336,11 @@ object ThemeEditor {
           val frame = viewport.querySelectorT("iframe")
           device match {
             case None =>
-              // Without a device, CSS makes the preview fill the space
+              // Without a device, the CSS makes the preview fill the space
               List(box, frame).foreach { e => e.style.width = ""; e.style.height = "" }
               frame.style.transform = ""
             case Some(d) if viewport.clientWidth > 0 && viewport.clientHeight > 0 =>
-              // The space of the device is inside the padding of the viewport
+              // The space for the device is the viewport without its padding
               val style  = dom.window.getComputedStyle(viewport)
               def px(value: String): Double = value.stripSuffix("px").toDoubleOption.getOrElse(0d)
               val layout =
@@ -392,23 +394,23 @@ object ThemeEditor {
       private def onFocusIn(e: dom.Event): Unit = {
         val target = e.targetT
         focusRowOpt = target.closestOpt(".fr-theme-editor-setting, .fr-theme-editor-var")
-        // A name, and the field which Other… shows, are there to be replaced
+        // Select the text of a theme name, and of the field shown by Other…, so that typing replaces it
         if (target.matches(s".fr-theme-editor-name-dialog input[type='text'], .fr-theme-editor-other $TextField"))
           target.asInstanceOf[js.Dynamic].select()
-        // What the field had, which Escape puts back
+        // Keep the value of the field, so that Escape can put it back
         if (target.matches(s".fr-theme-editor-setting input, .fr-theme-editor-setting textarea, $VariableField"))
           typingOpt = Some(target -> value(target))
       }
 
-      // The lists of the options of the preview are not XForms controls: XForms would take their change for a change of the value
-      // of the component
+      // The lists of the options of the preview are not XForms controls. Stop their change event: XForms would take it
+      // for a change of the value of the component.
       private def onChange(e: dom.Event): Unit =
         e.targetT.closestOpt("select[data-key]").filter(root.contains).foreach { select =>
           e.stopPropagation()
           setOption(data(select, "key"), value(select))
         }
 
-      // The preview follows a color while it is typed or picked, before its value reaches the server
+      // The preview shows a color while it is typed, before its value reaches the server
       private def onInput(e: dom.Event): Unit = {
         val target = e.targetT
         if (target.matches(TextField))
@@ -423,14 +425,15 @@ object ThemeEditor {
       private def onFocusOut(e: dom.FocusEvent): Unit = {
         val target = e.targetT
         target.closestOpt(".fr-theme-editor-setting").foreach { setting =>
-          // The word comes back when its field is left as it was
+          // Show the word again when its field is left unchanged
           if (isFieldUnchanged(setting, target))
             showWord(setting)
-          // A color typed and then put back leaves the preview with the field
+          // A color typed and then changed back: remove it from the preview when the field is left
           if (data(setting, "kind") == "color" && target.matches(TextField) && value(target).trim == data(setting, "value"))
             clearLive(data(setting, "name"))
         }
-        // When the control which has the focus goes away, as a button which removes a value, the focus stays on its row
+        // When the focused control disappears (for example, a button which removes a value), the focus moves to its
+        // row, or else to the dialog
         if (e.relatedTarget == null) {
           val rowOpt = focusRowOpt
           js.timers.setTimeout(0) {
@@ -448,8 +451,8 @@ object ThemeEditor {
       private def focusable(within: html.Element): Option[html.Element] =
         within.querySelectorAllT("button, input, select, textarea").find(e => ! e.asInstanceOf[js.Dynamic].disabled.asInstanceOf[Boolean] && isVisibleElem(e))
 
-      // The server gives the value to the theme, or removes it. One event each, as the values of a field would replace
-      // each other while a request is in progress.
+      // Asks the server to change a value of the theme. Each command is a separate event: for a field, the client
+      // merges the value changes which wait to be sent, and keeps only the last one.
       private def command(op: String, name: String, variant: String, value: String): Unit =
         AjaxClient.fireEvent(
           AjaxEvent(
@@ -459,11 +462,11 @@ object ThemeEditor {
           )
         )
 
-      // The field of a value, a number for a length, in the place of its word
+      // Shows the field of a value in the place of its word, and focuses it. For a length, this is the number field.
       private def editValue(setting: html.Element): Unit = {
         val field = setting.querySelectorOpt(s".fr-theme-editor-length:not(.xforms-hidden) $NumberField").getOrElse(setting.querySelectorT(TextField))
         setting.setAttribute("data-editing", "")
-        // The field of a long value is on the line below before it has the focus
+        // A long value goes on the line below. Do it before focus(): paintLong skips a field which has the focus.
         if (field.matches(TextField))
           paintLong(setting, field)
         field.focus()
@@ -475,14 +478,15 @@ object ThemeEditor {
         setting.removeAttribute("data-long")
       }
 
-      // Activates Cancel, if the editor has it
+      // Clicks Cancel, if the editor has it. Returns false if it doesn't.
       private def cancel(): Boolean =
         root.querySelectorOpt(".fr-theme-editor-cancel:not(.xforms-disabled) button").exists { button =>
           button.click()
           true
         }
 
-      // Puts back what the field had when it got the focus, and leaves a field shown for a word or for Other…
+      // Puts back the value which the field had when it got the focus. A field shown for a word or for Other… is also
+      // left. Returns false if there is nothing to cancel.
       private def cancelTyping(field: html.Element): Boolean =
         typingOpt.filter(_._1 eq field).exists { case (_, before) =>
           val settingOpt = field.closestOpt(".fr-theme-editor-setting")
@@ -511,8 +515,8 @@ object ThemeEditor {
 
       // Palette
 
-      // The palette of Orbeon under the swatch of a main variable: first the other colors of the theme, one of which the
-      // variable then follows, then the colors of the palette, and a custom color
+      // Opens or closes the palette under the swatch of a main variable. The palette shows first the other colors of
+      // the theme (choosing one makes the variable follow it), then the colors of the palette, and a custom color.
       private def togglePalette(swatch: html.Button): Unit =
         paletteOpt match {
           case Some(palette) =>
@@ -530,8 +534,8 @@ object ThemeEditor {
 
               val current = Some(swatch.style.getPropertyValue(SwatchVar).take(7)).map(Color.normalizeHexValue).filter(Color.isValidHexColor)
               val header  = themeColors(setting, chosen => { pending = None; set(chosen); paletteOpt.foreach(_.close(restoreFocus = true)) })
-              // For a variable which follows a color of the theme, only that color is marked as chosen, not its value
-              // too
+              // If the variable follows another color of the theme, only that color is marked as chosen, not the color
+              // of the palette which has the same value
               val follows = header.exists(_.querySelectorOpt(".fr-theme-editor-palette-entry[aria-pressed='true']").nonEmpty)
 
               val palette =
@@ -551,8 +555,9 @@ object ThemeEditor {
                 )
               paletteOpt = Some(palette)
 
-              // The focus goes to the color of the theme which the variable follows, in view in its list. Else the palette
-              // focuses its own color, or gets the focus itself, where Enter changes nothing.
+              // If the variable follows a color of the theme, focus that color and scroll it to the middle of its list.
+              // Else, if no color of the palette is chosen, focus the palette itself, so that Enter changes nothing.
+              // Else the palette focuses the chosen color itself.
               val popover = palette.popoverEl
               popover.querySelectorOpt(".fr-theme-editor-palette-entry[aria-pressed='true']") match {
                 case Some(entry) =>
@@ -567,7 +572,7 @@ object ThemeEditor {
             }
         }
 
-      // The colors of the other main variables, by name, except those which follow this one
+      // The list of the other main colors of the theme, with their labels, except the colors which follow this one
       private def themeColors(setting: html.Element, choose: String => Unit): Option[html.Element] = {
 
         val name   = data(setting, "name")
@@ -606,7 +611,7 @@ object ThemeEditor {
             button
           }
 
-        // One stop of Tab for the list, then the arrows
+        // Tab stops once on the list. The arrow keys, Home and End move in it.
         entries.find(_.getAttribute("aria-pressed") == "true").orElse(entries.headOption).foreach(_.tabIndex = 0)
         list.addEventListener("keydown", (e: dom.KeyboardEvent) => {
           val index = entries.indexWhere(isActive)
@@ -647,7 +652,7 @@ object ThemeEditor {
             schedulePaint()
           }
 
-      // The preview form has no theme: it gets the CSS file of the theme shown, and the CSS of its values
+      // The preview form has no theme of its own. It gets the CSS file of the theme, and a style sheet with its values.
       private def applyTheme(frame: html.IFrame): Unit = {
         val win = frame.contentWindow
         val doc = frame.contentDocument.asInstanceOf[html.Document]
@@ -659,7 +664,7 @@ object ThemeEditor {
             frame.removeAttribute("data-themed")
           }
           val state = frameStates(frame)
-          // The values of the server replace those of a color being picked
+          // The values from the server replace the colors shown while typing or picking
           state.live.foreach { host =>
             (0 until host.style.length).map(host.style.item).filter(_.startsWith("--orbeon-")).foreach(host.style.removeProperty)
           }
@@ -686,7 +691,7 @@ object ThemeEditor {
         }
       }
 
-      // Hex of a color, with its alpha if it isn't opaque
+      // The hex value of a color, with its alpha if it isn't opaque
       private def toHex(state: FrameState, color: String): String = {
         val context = state.canvas
         context.clearRect(0, 0, 1, 1)
@@ -712,8 +717,9 @@ object ThemeEditor {
           finally parent.remove()
         }
 
-      // Hex of a color as a preview computes it, or nothing if the value isn't a color once its variables are replaced.
-      // Such a value gives the color of the parent, which two parents of different colors reveal, as currentColor does.
+      // The hex value of a color as a preview computes it, or an empty string if the value isn't a color once its
+      // variables are replaced. A value which isn't a color makes the probe take the color of its parent: trying two
+      // parents of different colors detects it. A value with currentColor also follows the parent, but is a color.
       private def colorIn(frame: html.IFrame, value: String): String =
         if (value.isEmpty)
           ""
@@ -743,14 +749,15 @@ object ThemeEditor {
           }
         }
 
-      // A color over a checkerboard, or a line across the box for a variable which should have a color and has none
+      // Sets the color of a swatch. The CSS shows it over a checkerboard, or draws a line across the box when a color
+      // is expected and there is none.
       private def paintSwatch(swatch: html.Element, hex: String, isColor: Boolean): Unit = {
         if (swatch.style.getPropertyValue(SwatchVar) != hex)
           swatch.style.setProperty(SwatchVar, hex)
         swatch.toggleClass("fr-theme-editor-not-color", hex.isEmpty && isColor)
       }
 
-      // XForms gives the fields of the main variables their values. This adds what the fields get from the browser only.
+      // XForms gives the fields of the main variables their values. This adds what only the browser can give them.
       private def paintSettings(): Unit = {
         val locked = data(root, "locked") == "true"
         root.querySelectorAllT(".fr-theme-editor-setting[data-name]").foreach { setting =>
@@ -758,13 +765,13 @@ object ThemeEditor {
           setting.querySelectorAllT("button.fr-theme-editor-color-picker, button.fr-theme-editor-word")
             .foreach(_.asInstanceOf[js.Dynamic].disabled = locked)
 
-          // A CSS value is not a text to check, and a number has the keyboard of a number. Its field stays a text field:
-          // a number field gives an empty value for a text which is not a number, and an empty value removes the value
-          // of the theme.
+          // No spell check for a CSS value, and a numeric keyboard for a number. The number field stays a text field: a
+          // number field gives an empty value for a text which is not a number, and an empty value removes the value
+          // from the theme.
           setting.querySelectorOpt(TextField).foreach(_.setAttribute("spellcheck", "false"))
           setting.querySelectorOpt(NumberField).foreach(_.setAttribute("inputmode", "decimal"))
 
-          // The word comes back once its field is left and the server has its value
+          // Show the word again once its field is left and the server has its value
           val hasFocus = dom.document.activeElementOpt.exists(setting.contains)
           val fieldOpt = setting.querySelectorAllT(s"$TextField, $NumberField").find(isVisibleElem)
           if (! hasFocus && (! setting.hasClass("fr-theme-editor-worded") || fieldOpt.forall(isFieldUnchanged(setting, _))))
@@ -784,8 +791,9 @@ object ThemeEditor {
         }
       }
 
-      // A value which doesn't fit in the field of its line, in light or dark mode so that the line doesn't change between
-      // them, gets a field on the line below, where it wraps. Not while it is typed.
+      // A value which doesn't fit in the field on its line gets a field on the line below, where it wraps. Both the
+      // light and the dark values are checked, so that the line doesn't change when switching. Nothing changes while
+      // the field has the focus.
       private def paintLong(setting: html.Element, text: html.Element): Unit = {
         val isShown = isVisibleElem(text)
         if (! isShown)
@@ -806,8 +814,8 @@ object ThemeEditor {
         fitHeight(text)
       }
 
-      // Measured outside of the editor, in an element which the page can't scroll to. A width is measured once: each
-      // measure lays out the page again.
+      // Measures a text in a hidden element outside of the editor, which the page can't scroll to. Each width is
+      // measured only once, because each measure lays out the page again.
       private def textWidth(field: html.Element, fieldStyle: dom.CSSStyleDeclaration, text: String): Double = {
         val font         = fieldStyle.font
         val spacing      = fieldStyle.letterSpacing
@@ -837,8 +845,8 @@ object ThemeEditor {
           text.style.height = s"${text.scrollHeight + text.offsetHeight - text.clientHeight}px"
       }
 
-      // In All variables, the swatches show the colors as the preview of their color scheme computes them. A variable whose
-      // value without this theme is a color should have one: a warning says when a value of this theme isn't.
+      // In All variables, a swatch shows its color as computed by the preview of its color scheme. If a variable is a
+      // color without this theme, its value in this theme must be a color too: else a warning shows.
       private def paintSwatches(): Unit = {
         val ready = readyFrames
 

@@ -116,9 +116,9 @@ object StyleVariables {
     value.nonEmpty && ForbiddenRE.findFirstIn(value).isEmpty && scan(0, 0, inUnquotedUrl = false)
   }
 
-  // Names are without their `--orbeon-` prefix. `follows` has, for each variable whose value refers to other variables
-  // outside of print, these variables. `light` and `dark` have the values as the file writes them: `light` for the screen
-  // whatever the preferences of the user, `dark` for the variables with a value of their own in the dark color scheme.
+  // Names are without their `--orbeon-` prefix. `follows` gives, for each variable, the other variables which its value
+  // refers to, print excluded. `light` and `dark` have the values as written in the file. `light` has the values for
+  // the screen, whatever the preferences of the user. `dark` has the variables with their own dark value.
   case class ThemeVariables(
     all           : Set[String],
     hasLightLayer : Boolean,
@@ -136,7 +136,7 @@ object StyleVariables {
   // `blocks` has the headers of the blocks the declaration is in, the innermost first
   private case class Declaration(name: String, value: String, blocks: List[String])
 
-  // Not a CSS parser: it expects no `;`, `{` or `}` in the values, which is how the themes are written
+  // Not a real CSS parser: it expects no `;`, `{` or `}` in the values. The themes are written this way.
   private def declarations(cssWithoutComments: String): List[Declaration] = {
 
     val result  = collection.mutable.ListBuffer[Declaration]()
@@ -192,7 +192,7 @@ object StyleVariables {
     )
   }
 
-  // Directly or through other variables
+  // The variables which follow this one, directly or through other variables
   def followers(follows: Map[String, List[String]], name: String): Set[String] = {
 
     val followedBy =
@@ -211,7 +211,7 @@ object StyleVariables {
   }
 
   // The variables from which the built-in themes derive most of the others. The theme editor shows them first, with
-  // labels from its resources. The names of the variables added in 2026 may still change: this is their only list.
+  // labels from its resources. The names of the variables added in 2026 may still change: they are listed only here.
   case class MainVariable(name: String, domain: String, kind: String)
 
   val ColorKind  = "color"
@@ -250,10 +250,10 @@ object StyleVariables {
     MainVariable("floating-border-radius",             "corners",    LengthKind)
   )
 
-  // Families of variables, for the theme editor. A name belongs to the first known family which has a prefix that is the
-  // name or its start before a `-`. The other names, as those of a custom CSS file, go by their first word when enough of
-  // them share it, else to `other`. Only a family of a first word has a label, the prefix of its names: the theme editor
-  // has the labels of the known families in its resources.
+  // Families of variables, for the theme editor. A name belongs to the first known family with a prefix which is the
+  // name, or the start of the name before a `-`. The other names (for example, those of a custom CSS file) are grouped
+  // by their first word when at least `MinFamilySize` names share it, else they go to `other`. Only a family of a first
+  // word has a label: the prefix of its names. The theme editor has the labels of the known families in its resources.
   case class Family(name: String, label: String, variables: List[String])
 
   val OtherFamily   = "other"
@@ -448,7 +448,7 @@ object StyleVariables {
     def isEmpty: Boolean = light.isEmpty && dark.isEmpty && print.isEmpty
   }
 
-  // The theme, then its bases, and the base which was not followed, as it would loop or go too deep
+  // The theme, then its bases. Also the base which was not followed, because it would make a loop or go too deep.
   def themeChain(theme: String, baseOf: String => Option[String]): (List[String], Option[String]) = {
 
     @annotation.tailrec

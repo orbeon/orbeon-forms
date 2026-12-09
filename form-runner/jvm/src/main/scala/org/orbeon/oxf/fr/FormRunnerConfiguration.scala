@@ -152,13 +152,12 @@ trait FormRunnerConfiguration {
   def isValidStyleThemeName(name: String): Boolean =
     StyleVariables.isValidThemeName(name)
 
-  // The theme editor shows the themes with a CSS file as built-in themes, which it can't change
+  // The themes with a CSS file. The theme editor shows them as built-in themes, which can't be changed.
   //@XPathFunction
   def styleThemesWithCssFile(): Array[String] =
     StyleVariables.themesWithCssFile(None)(Properties.instance.getPropertySet).toArray
 
-  // What a `theme` element of the page becomes in the properties. A blank value is kept, as it removes the value of a
-  // base.
+  // The properties for a `theme` element of the page. A blank value is kept, because it removes the value of a base.
   private[fr] def themeProperties(
     name     : String,
     base     : Option[String],
@@ -183,9 +182,9 @@ trait FormRunnerConfiguration {
   private def themeNodes(themes: SequenceIterator): List[NodeInfo] =
     asScalaIterator(themes).collect { case theme: NodeInfo => theme }.toList
 
-  // The properties of the themes as they will be once the page is saved: those of the `theme` elements of the page, and
-  // those of the property set for the other themes, such as a base which only a properties file defines. The CSS files
-  // always come from the property set.
+  // The properties of the themes as they will be once the page is saved. They come from the `theme` elements of the
+  // page, and from the property set for the other themes (for example, a base which only a properties file defines).
+  // The CSS files always come from the property set.
   private def themesPropertySet(themes: List[NodeInfo])(implicit propertySet: PropertySet): PropertySet = {
 
     val onPage   = themes.map(_.attValue("name").trimAllToEmpty).toSet
@@ -206,13 +205,13 @@ trait FormRunnerConfiguration {
     PropertySet(fromPropertySet ::: fromPage, eTag = "")
   }
 
-  // The theme, then its bases. The last one can have no element, as a built-in theme.
+  // The theme, then its bases. The last one can have no `theme` element, for example a built-in theme.
   //@XPathFunction
   def styleThemeChain(themes: SequenceIterator, name: String): Array[String] =
     themeChain(themeNodes(themes), name)(Properties.instance.getPropertySet).toArray
 
-  // The same bases as `themesPropertySet` gives, without building it: the page calls this for each theme. A theme of
-  // the page hides the base which the property set gives it, and takes the base of its last element with a valid base.
+  // Gives the same bases as `themesPropertySet`, without building it, because the page calls this for each theme. For a
+  // theme of the page, the base from the property set is ignored: its last element with a valid base gives the base.
   private[fr] def themeChain(themes: List[NodeInfo], name: String)(implicit propertySet: PropertySet): List[String] = {
 
     val onPage = themes.groupBy(_.attValue("name").trimAllToEmpty)
@@ -237,7 +236,7 @@ trait FormRunnerConfiguration {
     propertySet.getPropertyOpt(cssUri).flatMap(_.nonBlankStringValue).isDefined
   }
 
-  // A theme starts from a theme which doesn't start from it. A blank base is left to `required`.
+  // A valid base doesn't start from the theme itself, so that there is no loop. A blank base is left to `required`.
   //@XPathFunction
   def isValidStyleThemeBase(themes: SequenceIterator, name: String, base: String): Boolean = {
 
@@ -249,8 +248,8 @@ trait FormRunnerConfiguration {
     }
   }
 
-  // For the theme editor, the bases of a theme with their values, the closest base first, and in `css` what the pages will
-  // get for the theme once the page is saved
+  // For the theme editor: the bases of a theme with their values, the closest base first. `css` has what pages will get
+  // for the theme once the page is saved.
   //@XPathFunction
   def styleThemeResolution(themes: SequenceIterator, name: String): NodeInfo =
     themeResolution(themeNodes(themes), name)(Properties.instance.getPropertySet)
@@ -283,7 +282,7 @@ trait FormRunnerConfiguration {
     )
   }
 
-  // The CSS file and the values of the theme of the Configuration page: when a save changes them, the page is loaded again
+  // The CSS file and the values of the theme of the Configuration page. When a save changes them, the page reloads.
   //@XPathFunction
   def configurationPageThemeStyle(): String =
     configurationThemeStyle(Properties.instance.getPropertySet)
@@ -297,18 +296,18 @@ trait FormRunnerConfiguration {
       .mkString("\n")
   }
 
-  // Without the warnings which pages log: the theme editor asks at each change
+  // Doesn't log the warnings which pages log, because the theme editor calls this at each change
   //@XPathFunction
   def styleThemeCssUri(theme: String): String =
     StyleVariables.themeCssUri(theme, None)(Properties.instance.getPropertySet).getOrElse("")
 
-  // From the name of a theme, so that the caller can't read any resource
+  // Takes the name of a theme, not a path, so that the caller can't read any resource
   private def themeVariables(theme: String): Option[StyleVariables.ThemeVariables] =
     StyleVariables.themeVariablesForPath(styleThemeCssUri(theme))
 
-  // For the theme editor, the variables of the CSS file of a theme. `main` has the main variables by domain, with how many
-  // variables follow each of them, directly or not. `families` has all the variables, with the variables which each of
-  // them follows. Both have the values as the file writes them: only a variable with a value of its own in the dark color
+  // For the theme editor, the variables of the CSS file of a theme. `main` has the main variables by domain, each with
+  // the number of variables which follow it, directly or not. `families` has all the variables, each with the variables
+  // which it follows. Both have the values as written in the file. Only a variable with its own value in the dark color
   // scheme has a `dark-value`.
   //@XPathFunction
   def styleThemeVariables(theme: String): NodeInfo = {
@@ -352,12 +351,12 @@ trait FormRunnerConfiguration {
     )
   }
 
-  // Besides the default variant, which is blank in the `variable` elements
+  // The variants other than the default one, which is blank in the `variable` elements
   //@XPathFunction
   def styleVariableVariants(): Array[String] =
     StyleVariables.Variants.toArray.sorted
 
-  // A blank value is allowed, as it cancels the value of a base
+  // A blank value is allowed, because it cancels the value of a base
   //@XPathFunction
   def isValidStyleVariableValue(value: String): Boolean =
     value.trimAllToOpt.forall(StyleVariables.isValidValue)
@@ -2739,7 +2738,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     "saxon" -> "http://saxon.sf.net/"
   )
 
-  // Without the theme editor, the properties of the themes stay custom properties, which the page shows
+  // Without the theme editor, the properties of the themes stay custom properties, and the page shows them as such
   def propertiesDomToConfigurationDom(propertiesDoc: Document, withThemes: Boolean = isThemeEditorEnabled()): Document = {
     val rootOpt = Option(propertiesDoc.getRootElement)
     val catalog = ControlSettingsSupport.currentCatalog()

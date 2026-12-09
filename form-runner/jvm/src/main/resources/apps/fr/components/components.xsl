@@ -277,7 +277,7 @@
                 ),
                 '2025'
             )[1]"/>
-    <!-- The preview of the theme editor gets from the editor the CSS file and the values of the theme which it shows -->
+    <!-- The preview of the theme editor gets the CSS file and the values of the theme from the editor -->
     <xsl:variable
         name="theme-style"
         as="element()?"

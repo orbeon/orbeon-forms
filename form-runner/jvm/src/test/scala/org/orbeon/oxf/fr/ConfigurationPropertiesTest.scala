@@ -636,7 +636,7 @@ class ConfigurationPropertiesTest
           (p.attributeValue("name"), Option(p.attributeValue("profiles")).getOrElse(""), Option(p.attributeValue("value")).getOrElse(p.getText))
         }.toSet
 
-      // Without the theme editor, which shows them, they all stay custom properties
+      // Without the theme editor, all the properties of the themes stay custom properties
       val withoutEditor = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inputXml), withThemes = false).getRootElement
       assert(withoutEditor.element("themes").elements("theme").isEmpty)
       assert(withoutEditor.element("custom-properties").elements("property").size == 15)
@@ -2645,7 +2645,7 @@ class ConfigurationPropertiesTest
               activate("fr-theme-editor-ask-ok")
             }
 
-            // The buttons of a confirmation dialog, the one which confirms last, are there while it is open
+            // The relevant buttons of a confirmation dialog, while it is open. The last one confirms.
             def dialogButtons(staticId: String): List[XFormsControl] =
               ControlsIterator(control(staticId).get.asInstanceOf[XFormsComponentControl], includeSelf = false)
                 .collect { case c: XFormsTriggerControl if c.isRelevant => c }.toList
@@ -2690,12 +2690,13 @@ class ConfigurationPropertiesTest
                 XFormsAPI.setvalue(node /@ "value",     theme)
               }
 
-            // The global scope uses the default theme, a built-in theme: new theme or copy, nothing else
+            // The global scope uses the default theme, which is built-in: only New and Duplicate are available
             assert(edited == "2026")
             assert(relevant("fr-theme-editor-new") && relevant("fr-theme-editor-action-duplicate"))
             assert(! relevant("fr-theme-editor-action-rename") && ! relevant("fr-theme-editor-action-delete"))
 
-            // A new theme starts from the theme shown, once its name is given: the one proposed isn't used yet
+            // A new theme starts from the edited theme. It is created only once its name is given: the proposed name
+            // isn't used yet.
             activate("fr-theme-editor-new")
             assert(themes.isEmpty)
             assert(edited == "2026")
@@ -2703,7 +2704,7 @@ class ConfigurationPropertiesTest
             assert(! appearanceLabel.contains("fr-config-tab-badge"))
             answer("acme")
             assert(themes == List("acme" -> "2026"))
-            // A theme counts in the badge of its category, as it does in the badge of the global scope
+            // A theme counts in the badge of its category, like in the badge of the global scope
             assert(appearanceLabel.contains("fr-config-tab-badge\">1<"))
             assert(edited == "acme")
             assert(! relevant("fr-theme-editor-ask-name"))
@@ -2741,7 +2742,7 @@ class ConfigurationPropertiesTest
                 case v: XFormsVariableControl if v.getVariableName == name && v.isRelevant => v.valueOpt.map(_.getStringValue).getOrElse("")
               }.get
 
-            // The CSS of the preview, as the XPath of the component computes it, in the layers of the 2026 theme
+            // The CSS of the preview, computed by the XPath of the component, in the layers of the 2026 theme
             doc.withOutermostActionHandler {
               XFormsAPI.insert(
                 into   = configRoot / "themes" / "theme",
@@ -2758,7 +2759,8 @@ class ConfigurationPropertiesTest
             // The CSS file of the 2026 theme, at the address which the server gives it, with the context path
             assert(variable("theme-css-href") == "/orbeon/apps/fr/themes/2026/theme.css")
 
-            // The Configuration page, not the editor, chooses the theme of a scope
+            // The Configuration page, not the editor, chooses the theme of a scope.
+            // A theme used by a scope can't be deleted.
             setScopeTheme(configRoot, "style-theme",        "acme")
             setScopeTheme(configRoot, "global-style-theme", "acme")
 
@@ -2798,7 +2800,7 @@ class ConfigurationPropertiesTest
             }
             assert(! relevant("fr-theme-editor-base-missing"))
 
-            // In an app/form scope, only the theme of that scope
+            // In an app/form scope, the editor follows the theme in effect for that scope
             activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
             val levelSelect = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
             val appFormItem = levelSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
@@ -2907,7 +2909,7 @@ class ConfigurationPropertiesTest
                     .toList
               }.get
 
-            // Chooses the theme of a setting of a scope, as the page does
+            // Chooses the theme of a setting of a scope, like the page does
             def setTheme(scope: NodeInfo, setting: String, theme: String): Unit = {
               val node = (scope / "curated" / "appearance" / setting).head
               XFormsAPI.setvalue(node /@ "selection", theme)
@@ -2974,7 +2976,7 @@ class ConfigurationPropertiesTest
           "oxf.fr.style.themes.2026.default.link-color" -> "#0b6e4f"
         )
 
-        // The properties of the themes, as the page was saved last
+        // The properties of the themes in the last saved version of the page
         def savedThemeProperties: Set[(String, String)] = {
           val sql =
             """SELECT xml
@@ -3054,7 +3056,7 @@ class ConfigurationPropertiesTest
                 case v: XFormsVariableControl if v.getVariableName == "preview-css" && v.isRelevant => v.valueOpt.map(_.toString).getOrElse("")
               }.get
 
-            // They stay custom properties, which the preview ignores, as pages do
+            // These properties of a built-in theme stay custom properties. The preview ignores them, like pages do.
             assert(themes.isEmpty)
             assert((configRoot / "custom-properties" / "property").map(p => p.attValue("name") -> p.stringValue).toSet == builtinProperties)
             assert(! previewCss.contains("#0b6e4f"))
@@ -3126,7 +3128,7 @@ class ConfigurationPropertiesTest
                 XFormsAPI.setvalue(path(uiRoot), value)
               }
 
-            // As the script sends it
+            // Sends a command like the script does
             def command(op: String, name: String, variant: String, value: String): Unit = {
               doc.withExternalEvents(ec.getResponse, None) {
                 ClientEvents.processEvent(
@@ -3166,7 +3168,8 @@ class ConfigurationPropertiesTest
             assert(shown.size == 40)
             assert(shown.forall(_.contains("color")))
 
-            // A built-in theme has no value: the script gives values to a new theme, for a variant, and removes them
+            // A built-in theme has no value. Commands set and remove the values of a new theme, for each variant. An
+            // unknown variant is ignored.
             assert(editor.allowExternalEvent("fr-theme-editor-command"))
             activate("fr-theme-editor-new")
             setValue("fr-theme-editor-ask-name", "acme")
@@ -3180,7 +3183,8 @@ class ConfigurationPropertiesTest
             command("set", "accent-color", "nope", "#000000")
             assert(variables == List(("accent-color", "", "#654321"), ("accent-color", "dark", "#abcdef"), ("button-padding", "", "0.4em|1em")))
 
-            // A variable of the iteration of a repeat, found by the variable which has the name of its variable of the theme
+            // The value of an XForms variable in a repeat iteration: the iteration where the variable `nameVariable`
+            // has the name of the variable of the theme
             def iterationVariable(nameVariable: String)(name: String, variable: String): String = {
               val vars      = ControlsIterator(editor, includeSelf = false).collect { case v: XFormsVariableControl if v.isRelevant => v }.toList
               def string(v: XFormsVariableControl) = v.valueOpt.map(_.getStringValue).getOrElse("")
@@ -3233,7 +3237,7 @@ class ConfigurationPropertiesTest
             typeIn("fr-theme-editor-number", "control-border-radius", "-2")
             assert(variables.contains(("control-border-radius", "", "3.5px")))
             assert(fieldValue("fr-theme-editor-number", "control-border-radius") == "3.5")
-            // A text which is not a number is refused as any other value, and the theme keeps its value
+            // A text which is not a number is refused like any other invalid value, and the theme keeps its value
             typeIn("fr-theme-editor-number", "control-border-radius", "8px")
             assert(variables.contains(("control-border-radius", "", "3.5px")))
             assert(fieldValue("fr-theme-editor-number", "control-border-radius") == "3.5")
@@ -3245,7 +3249,7 @@ class ConfigurationPropertiesTest
             // The first list is the font. The font of the inherited value removes the value of the theme.
             def font = controls("fr-theme-editor-choice").head.asInstanceOf[XFormsValueControl]
             assert(font.getValue(EventCollector.Throw) == "Inter, system-ui, sans-serif")
-            // The value of a list goes to its node, as the client only has the positions of the items
+            // The value of a list goes to its node, because the client only has the positions of the items
             def choose(value: String): Unit =
               setUi(ui => (ui / "main" / "domain" / "variable").filter(_.attValue("name") == "base-font-family") /@ "choice", value)
             choose("Georgia, 'Times New Roman', serif")
@@ -3282,7 +3286,7 @@ class ConfigurationPropertiesTest
             assert(mainVariable("base-font-size", "word") == "")
             command("remove", "base-font-size", "", "")
 
-            // A value which the properties can't take, or which the script refuses, isn't kept, and its line says why
+            // A value which the properties can't take, or which a field refuses, isn't kept, and its line says why
             def refused = (uiRoot / "refused").map(r => (r.attValue("name"), r.attValue("variant"), r.stringValue)).toList
             val beforeRefused = variables
             command("set", "warning-color", "", "red; } body { display:none")
@@ -3296,8 +3300,8 @@ class ConfigurationPropertiesTest
             command("remove", "base-font-size", "", "")
             assert(refused.isEmpty)
 
-            // In All variables, a variable shows the value it has without a value of this theme, which a value of this theme
-            // starts from: that of the CSS file, in dark mode its dark value, or else the light value in effect
+            // In All variables, a variable shows its value without this theme. A new value of this theme starts from
+            // it. It is the value of the CSS file (its dark value in dark mode), or else the light value in effect.
             setValue("fr-theme-editor-search", "hint-color")
             assert(rowVariable("hint-color", "inherited") == css.light("hint-color"))
             activate("fr-theme-editor-var-set", shown.indexOf("hint-color"))
@@ -3321,8 +3325,8 @@ class ConfigurationPropertiesTest
             assert(shown == List("accent-color", "button-padding"))
             setUi(_ / "levels" /@ "only-set", "")
 
-            // A value without a field, as in a family which isn't open or in the other color scheme, still has a control,
-            // so that an invalid one keeps the page from being saved
+            // A value without a field, for example in a family which isn't open or in the other color scheme, still has
+            // a control, so that an invalid one blocks the Save of the page
             def invalidWithoutField = controls("fr-theme-editor-value-validator").count {
               case c: XFormsSingleNodeControl => ! c.isValid
               case _                          => false
@@ -3345,7 +3349,7 @@ class ConfigurationPropertiesTest
             command("remove", "link-color", "", "")
             assert(invalidWithoutField == 0)
 
-            // A variable which the CSS file doesn't declare, unless the search is part of the name of a variable
+            // A variable which the CSS file doesn't declare can be added, unless the search is part of a variable name
             setValue("fr-theme-editor-search", "color")
             assert(controls("fr-theme-editor-add-custom").isEmpty)
             setValue("fr-theme-editor-search", "accent-color")
@@ -3389,7 +3393,7 @@ class ConfigurationPropertiesTest
         def variables  = (theme / "variable").map(v => (v.attValue("name"), v.attValue("variant"), v.stringValue)).toList
         def refused    = (uiRoot / "refused").map(r => (r.attValue("name"), r.attValue("variant"), r.stringValue)).toList
 
-        // The page as saved, once the document has done its work
+        // The page as saved in the database
         def savedXml: Option[String] = {
           val sql =
             """SELECT xml
@@ -3418,7 +3422,7 @@ class ConfigurationPropertiesTest
               )
             }
 
-            // Typed in its field, the value isn't kept, and the line says why
+            // An invalid value typed in its field isn't kept, and the line says why
             setValue("fr-theme-editor-search", "button-padding")
             setValue("fr-theme-editor-var-input", "x; } body { display: none")
             assert(variables == List(("button-padding", "", "0.4em")))
@@ -3433,8 +3437,8 @@ class ConfigurationPropertiesTest
           val firstSave = savedXml
           assert(firstSave.exists(_.contains("oxf.fr.style.themes.acme.default.button-padding")))
 
-          // An invalid value which the page has, as properties can give it, keeps the page from being saved, so that it
-          // doesn't reach the properties
+          // An invalid value in the page (properties can give one) blocks the Save of the page, so that it doesn't
+          // reach the properties
           withFormRunnerDocument(processorService, doc) {
             doc.withOutermostActionHandler {
               XFormsAPI.insert(

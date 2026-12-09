@@ -15,13 +15,13 @@
 // Bar: every item as high as a button
 @fr-theme-editor-bar-height: 2.3em;
 
-// Toolbars: a group of buttons is as high as its buttons, its padding and its border, and so is a list
+// Toolbars: a group of buttons is as high as its buttons, plus its padding and its border. A list has the same height.
 @fr-theme-editor-toolbar-button : 2.1em;
 @fr-theme-editor-toolbar-padding: 2px;
 @fr-theme-editor-toolbar-height : ~"calc(@{fr-theme-editor-toolbar-button} + 2 * (@{fr-theme-editor-toolbar-padding} + 1px))";
 
-// Columns of the main variables and of the base: a label, a swatch and a field, which the other controls span, and the
-// button which removes a value
+// Columns of the main variables and of the base: a label, a swatch, a field, and the button which removes a value. The
+// other controls span the swatch and the field.
 .fr-theme-editor-columns() {
     display: grid;
     grid-template-columns: minmax(7em, 1fr) 2.2em minmax(7em, 12.8em) 1.8em;
@@ -63,14 +63,14 @@ html:has(.fr-theme-editor-window[open]) {
         display: none;
     }
 
-    // Markers of the repeats, which would take a place in the lists
+    // Hide the markers of the repeats: they would take a place in the lists
     .fr-theme-editor-groups > :not(.fr-theme-editor-group),
     .fr-theme-editor-group > :not(.fr-theme-editor-setting, .fr-theme-editor-group-title) {
         display: none;
     }
 
-    // The field through which the script gives the color scheme of the preview to the server: neither focusable nor
-    // announced
+    // The field which the script uses to give the color scheme of the preview to the server. It must not be focusable
+    // or announced.
     .fr-theme-editor-scheme-value {
         display: none;
     }
@@ -244,8 +244,8 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // Why the value of a main variable isn't the one typed, on a line of its own below it, in the colors of an error
-    // message, which keep a contrast of 4.5:1 in both color schemes
+    // Why the value of a main variable isn't the one typed. On its own line below the value, in the colors of an error
+    // message. These colors keep a contrast of 4.5:1 in both color schemes.
     .fr-theme-editor-setting-message {
         grid-column: 1 / -1;
         margin: 0.1em 0 0.3em;
@@ -266,7 +266,7 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // What the warning sign of a field says, on a line of its own below it
+    // The text of the warning sign of a field, on its own line below the field
     .fr-theme-editor-setting-warning {
         grid-column: 1 / -1;
         margin: 0.1em 0 0.3em;
@@ -276,7 +276,7 @@ html:has(.fr-theme-editor-window[open]) {
 
         &[hidden],
         &.xforms-hidden,
-        // A value which isn't a color only says so
+        // When the value isn't a color, only that warning shows, not the one for PDF files
         &:not([hidden]) + .fr-theme-editor-setting-warning {
             display: none;
         }
@@ -326,8 +326,8 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // The controls show and change the values of the color scheme of the preview: only the note of that color scheme is
-    // shown
+    // The controls show and change the values of the color scheme of the preview. Only the note of that color scheme is
+    // shown.
     .fr-theme-editor-scheme-note {
         margin-bottom: 0.4em;
 
@@ -372,8 +372,8 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // A label on one or more lines, in the room of its version for a value of the theme, so that its line keeps its
-    // height in light and dark mode
+    // A label on one or more lines. It takes the room of its bold version with a dot, which shows when the theme has a
+    // value, so that its line keeps its height in light and dark mode.
     .fr-theme-editor-setting-label {
         grid-area: 1 / 1;
         display: grid;
@@ -471,8 +471,8 @@ html:has(.fr-theme-editor-window[open]) {
     .fr-theme-editor-text textarea,
     .fr-theme-editor-word,
     .fr-theme-editor-length-input input,
-    // Room on the right for the arrow of the lists of Form Runner, which is there in either direction, so that the text
-    // doesn't run under it
+    // Room on the right for the arrow of the Form Runner lists, so that the text doesn't run under it. The arrow is on
+    // the right in both directions.
     .fr-theme-editor-choice select {
         box-sizing: border-box;
         height: 2em;
@@ -494,7 +494,7 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // CSS, written from left to right in any language
+    // CSS stays left to right in all languages
     .fr-theme-editor-text textarea,
     .fr-theme-editor-var-input input,
     .fr-theme-editor-var-name,
@@ -507,7 +507,7 @@ html:has(.fr-theme-editor-window[open]) {
         min-width: 0;
         padding-block: calc(0.3em - 1px);
         padding-inline: 0.4em;
-        // A selection scrolls the text of a field of one line, which shows no scrollbar
+        // A selection can scroll the text of a one-line field. The field shows no scrollbar.
         overflow: auto hidden;
         scrollbar-width: none;
         line-height: 1.4;
@@ -557,7 +557,7 @@ html:has(.fr-theme-editor-window[open]) {
             display: none;
         }
 
-        // A value which isn't a color only says so
+        // When the value isn't a color, only that warning shows, not the one for PDF files
         &:not([hidden]) ~ .fr-theme-editor-warning-pdf {
             display: none;
         }
@@ -576,7 +576,7 @@ html:has(.fr-theme-editor-window[open]) {
     }
 
     // A color over a checkerboard, which shows its transparency, or a line across the box for a variable which has no
-    // color. The swatch of a main variable shows the color which its palette starts from.
+    // color. The swatch of a main variable is also the button of its palette, which starts from this color.
     .fr-theme-editor-color-picker,
     .fr-theme-editor-swatch {
         --fr-theme-editor-swatch: transparent;
@@ -659,7 +659,7 @@ html:has(.fr-theme-editor-window[open]) {
             white-space: nowrap;
         }
 
-        // Round, as the colors of the palette, rather than square, as a checkbox
+        // Round like the colors of the palette, not square like a checkbox
         .fr-theme-editor-swatch {
             border-radius: 50%;
         }
@@ -684,7 +684,7 @@ html:has(.fr-theme-editor-window[open]) {
         align-items: center;
     }
 
-    // A number starts where the other values start, and its unit is at the end, as the arrow of a list is
+    // A number starts where the other values start. Its unit is at the end, like the arrow of a list.
     .fr-theme-editor-length-input input {
         flex: 1;
         min-width: 0;
@@ -815,8 +815,8 @@ html:has(.fr-theme-editor-window[open]) {
         min-width: 0;
     }
 
-    // From left to right, next to the chevron in either direction: the languages written from right to left are those
-    // of Form Runner, which sets the direction in CSS rather than with a dir attribute
+    // Left to right, but next to the chevron in both directions. Form Runner sets the direction of right-to-left
+    // languages in CSS, not with a dir attribute: the rule checks their lang attribute.
     .fr-theme-editor-family-prefix {
         font-family: var(--orbeon-code-font-family);
         font-size: 0.9em;
@@ -1088,7 +1088,7 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // As wide as its longest option, with room on the right for the arrow, which is there in either direction
+    // As wide as its longest option, with room for the arrow, which is on the right in both directions
     .fr-theme-editor-toolbar-select {
         box-sizing: border-box;
         width: auto;
@@ -1113,7 +1113,7 @@ html:has(.fr-theme-editor-window[open]) {
         background-color: var(--orbeon-base-muted-background-color);
     }
 
-    // The preview is a screen inside the editor, away from its edges: its buttons aren't taken for those of the editor
+    // The preview is a screen inside the editor, away from its edges: its buttons don't look like those of the editor
     .fr-theme-editor-viewport {
         position: absolute;
         inset: 0;
@@ -1157,15 +1157,14 @@ html:has(.fr-theme-editor-window[open]) {
         display: block;
         border: 0;
 
-        // Until the script has given it the CSS file of the theme
+        // Hidden until the script has given it the CSS file of the theme
         &:not([data-themed]) {
             visibility: hidden;
         }
         transform-origin: 0 0;
     }
 
-    // A modal dialog which looks like a part of the page: below the navigation bar, which stays in view, without a
-    // border or a backdrop
+    // A modal dialog which looks like a part of the page: below the navigation bar, without a border or a backdrop
     .fr-theme-editor-window {
         position: fixed;
         inset: var(--fr-theme-editor-top) 0 0;
@@ -1205,8 +1204,8 @@ html:has(.fr-theme-editor-window[open]) {
             min-height: 0;
         }
 
-        // Room for the focus indicators of the controls, which the column hides beyond its padding: on every side without
-        // moving the controls, and around a control it scrolls into view
+        // Room for the focus indicators of the controls: the column hides what is outside its padding. The negative
+        // margins keep the controls in place, and the scroll padding keeps room around a control scrolled into view.
         .fr-theme-editor-settings {
             // The hidden labels of its controls are positioned in it, and scroll with it
             position: relative;

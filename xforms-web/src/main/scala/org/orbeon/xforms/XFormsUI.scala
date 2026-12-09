@@ -879,8 +879,8 @@ object XFormsUI {
     moveInspectorOutOf(dialogElem, dom.document.getElementByIdOpt(formId))
   }
 
-  // Nothing of the page shows above a modal dialog: the inspector goes into the dialog which opens, and back where it
-  // was, which can be another dialog, when that dialog closes
+  // Nothing of the page shows above a modal dialog. So the inspector moves into a dialog when it opens, and back to its
+  // previous place when the dialog closes. That place can be another dialog.
   def moveInspectorInto(dialogElem: dom.Element): Unit =
     dom.document.getElementByIdOpt(InspectorId).foreach { inspectorElem =>
       inspectorElem.parentElementOpt.filter(_ ne dialogElem).foreach { placeElem =>
@@ -947,7 +947,7 @@ object XFormsUI {
 
     val InspectorId = "orbeon-inspector"
 
-    // Each open dialog which took the inspector, last first, with the element which had it
+    // For each open dialog which took the inspector, the element which had it before. The last dialog comes first.
     var inspectorPlaces: List[(dom.Element, dom.Element)] = Nil
 
     var inControlDetailsBatch : Boolean                               = false

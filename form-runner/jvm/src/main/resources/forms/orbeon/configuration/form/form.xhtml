@@ -1420,7 +1420,8 @@
                         <editing-qname/>
                     </control-editor>
                     <buttons-editor valid="true"/>
-                    <!-- For the theme editor. `theme-page-style` has what the theme of this page gave it when it was loaded. -->
+                    <!-- For the theme editor. `theme-page-style` keeps the CSS file and the values of the theme of this
+                         page, from when the page was loaded. -->
                     <theme-editor/>
                     <theme-edited/>
                     <theme-page-style/>
@@ -1783,9 +1784,9 @@
             <xf:action event="fr-data-save-done fr-configuration-saved">
                 <xf:action type="xpath">frf:invalidatePersistencePropertiesCache()</xf:action>
                 <xxf:invalidate-instances/>
-                <!-- The page is only loaded again if its own theme, or what that theme gives it, has changed. The data is
-                     saved, but the browser only learns it at the end of this request: without telling it first, it
-                     asks whether to leave the page. -->
+                <!-- Reload the page only if its own theme, or what this theme gives it, has changed. The data is saved,
+                     but the browser learns it only at the end of this request. So tell the browser first: else it asks
+                     whether to leave the page. -->
                 <xf:action
                     if="
                         instance('fr-configuration-ui-instance')/theme-editor = 'true' and
@@ -2558,8 +2559,9 @@
                                                 <xf:dispatch event="DOMActivate" name="fr-open" targetid="fr-config-theme-editor"/>
                                             </xf:trigger>
                                         </xh:div>
-                                        <!-- The two lists of themes also have the themes of the theme editor, and the selected theme when
-                                             it is defined elsewhere, as in a properties file -->
+                                        <!-- The two lists of themes also offer the themes of the theme editor, and the
+                                             selected theme if it is defined elsewhere, for example in a properties
+                                             file -->
                                         <xf:var
                                             name="editor-themes"
                                             value="instance('fr-configuration-instance')/themes/theme/@name[frf:isValidStyleThemeName(.)]/string()"/>

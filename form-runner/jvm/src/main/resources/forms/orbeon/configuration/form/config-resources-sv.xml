@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Ogiltig JSON-konfiguration för PDF-sidhuvud/-sidfot</pdf-header-footer-json>
         <preview-devices-json>Ogiltig JSON-konfiguration för förhandsgranskningsenheter</preview-devices-json>
         <positive-duration>Ange en positiv varaktighet</positive-duration>
+        <sensitive-custom-property>Känsliga egenskaper och hemligheter får inte sparas i klartext under Anpassade egenskaper. Konfigurera dem i stället under Kryptering och hemligheter.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Obegränsat</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Autentisering och säkerhet</label>
     </security-section>
+    <encryption-section>
+        <label>Kryptering och hemligheter</label>
+        <kek-missing-title>Nyckelkrypteringsnyckel (KEK) är inte konfigurerad</kek-missing-title>
+        <kek-missing-body>Konfigurera &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) för att lagra driftlösenord och hemligheter krypterade i databasen. Befintliga inställningar i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsätter att fungera oförändrat.</kek-missing-body>
+        <kek-missing-inline>Konfigurera &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; för att ange eller åsidosätta detta lösenord i databasen.</kek-missing-inline>
+        <kek-fallback-title>KEK-rotation väntar</kek-fallback-title>
+        <kek-fallback-body-prefix>Hemligheter krypterade med en reserv-KEK: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Kryptera om dem med den aktiva KEK-nyckeln och klicka på Spara för att slutföra rotationen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Kryptera om hemligheter med aktiv KEK</kek-rewrap-button>
+        <kek-unreadable-title>Hemligheter kan inte dekrypteras</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Oläsbara databashemligheter: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Återställ föregående KEK i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; eller ersätt de berörda hemligheterna.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiv KEK:</active-kek-label>
+        <status-encrypted-db>Krypterad i databasen</status-encrypted-db>
+        <status-fallback-kek>Reserv-KEK</status-fallback-kek>
+        <status-unreadable>Kan inte dekryptera</status-unreadable>
+        <status-boot>Konfigurerad i properties-local.xml</status-boot>
+        <status-overrides-boot>Åsidosätter properties-local.xml</status-overrides-boot>
+        <status-external>Konfigurerad externt</status-external>
+        <status-not-configured>Inte konfigurerad</status-not-configured>
+        <access-none>Endast server</access-none>
+        <access-service>Endast HTTP-tjänster</access-service>
+        <access-xpath>Formulär-XPath</access-xpath>
+        <field-encryption-group>Kryptering på fältnivå</field-encryption-group>
+        <field-encryption-password-label>Lösenord för fältkryptering</field-encryption-password-label>
+        <field-encryption-password-hint>Lösenord som används för att kryptera markerade formulärfält i vila &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Föregående lösenord för fältkryptering (läsreserv)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Skrivskyddat reservlösenord för att dekryptera befintliga formulärdata innan de sparas om med det aktiva lösenordet &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Ange lösenord</set-password>
+        <change-password>Byt lösenord</change-password>
+        <rotate-password>Rotera lösenord</rotate-password>
+        <set-fallback-password>Ange läsreserv-lösenord…</set-fallback-password>
+        <replace-fallback>Ersätt</replace-fallback>
+        <clear-fallback>Rensa reserv</clear-fallback>
+        <remove-password>Ta bort</remove-password>
+        <kek-required-hint>Konfigurera först en nyckelkrypteringsnyckel (KEK) för att lagra krypterade hemligheter i databasen</kek-required-hint>
+        <user-secrets-group>Användardefinierade hemligheter</user-secrets-group>
+        <user-secrets-intro>Lagra krypterade API-token, inloggningsuppgifter för HTTP-tjänster och serveregenskaper. Hemligheter med åtkomst för HTTP-tjänster eller formulär-XPath läses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Lägg till hemlighet</add-secret>
+        <edit-secret>Redigera</edit-secret>
+        <delete-secret>Ta bort</delete-secret>
+        <empty-secrets>Inga användardefinierade hemligheter konfigurerade för detta omfång.</empty-secrets>
+        <any-outbound-url>Valfri utgående HTTP/HTTPS-URL</any-outbound-url>
+        <allowed-urls-prefix>Tillåtna URL:er:</allowed-urls-prefix>
+        <password-dialog-set-title>Ange driftlösenord</password-dialog-set-title>
+        <password-dialog-rotate-title>Rotera lösenord för fältkryptering</password-dialog-rotate-title>
+        <password-dialog-change-title>Byt driftlösenord</password-dialog-change-title>
+        <password-label>Nytt lösenord</password-label>
+        <password-hint>Minst 15 UTF-8-byte och hög entropi krävs</password-hint>
+        <show>Visa</show>
+        <hide>Dölj</hide>
+        <generate>Generera</generate>
+        <copy>Kopiera</copy>
+        <strength-too-short>För kort (minst 15 byte)</strength-too-short>
+        <strength-weak>Svagt</strength-weak>
+        <strength-fair>Godtagbart</strength-fair>
+        <strength-good>Bra</strength-good>
+        <strength-strong>Starkt</strength-strong>
+        <bytes-unit>byte</bytes-unit>
+        <move-to-fallback-label>Behåll föregående lösenord som skrivskyddad reserv så att befintliga krypterade formulärdata förblir läsbara</move-to-fallback-label>
+        <encryption-loss-warning>Spara en kopia av detta lösenord i en säker lösenordshanterare eller ett valv. Om lösenordet förloras kan krypterade fält i sparade formulärdata inte dekrypteras.</encryption-loss-warning>
+        <saved-confirmed-label>Jag har sparat detta lösenord på en säker plats</saved-confirmed-label>
+        <error-password-weak>Ange eller generera ett starkt lösenord (minst 15 UTF-8-byte och tillräcklig entropi)</error-password-weak>
+        <error-saved-unconfirmed>Bekräfta att du har sparat lösenordet innan du verkställer</error-saved-unconfirmed>
+        <apply>Verkställ</apply>
+        <cancel>Avbryt</cancel>
+        <delete-encryption-dialog-title>Ta bort lösenord för fältkryptering</delete-encryption-dialog-title>
+        <delete-encryption-warning>Om databasens lösenord för fältkryptering tas bort går det inte att dekryptera krypterade fält i sparade formulärdata, såvida inte motsvarande lösenord fortfarande finns i &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Skriv DELETE för att bekräfta borttagningen</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Ta bort lösenord</delete-encryption-confirm-button>
+        <clear-access-token-title>Ta bort lösenord för åtkomsttoken</clear-access-token-title>
+        <clear-access-token-body>Ta bort databasåsidosättningen för &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Befintliga delade länkar som signerats med detta lösenord slutar fungera.</clear-access-token-body>
+        <clear-fallback-title>Rensa läsreserv-lösenord</clear-fallback-title>
+        <clear-fallback-body>Rensa &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Gör detta först när alla befintliga krypterade formulärposter har sparats om med det aktiva lösenordet.</clear-fallback-body>
+        <clear-user-secret-title>Ta bort hemlighet</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Ta bort den krypterade hemligheten </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> från detta omfång?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Lägg till krypterad hemlighet</secret-dialog-add-title>
+        <secret-dialog-edit-title>Redigera krypterad hemlighet</secret-dialog-edit-title>
+        <secret-kind-label>Typ av hemlighet</secret-kind-label>
+        <secret-kind-user>Formulär- / integrationshemlighet (fr:secret)</secret-kind-user>
+        <secret-kind-property>Krypterad serveregenskap (oxf.*)</secret-kind-property>
+        <secret-name-label>Namn på hemlighet</secret-name-label>
+        <secret-name-hint>Identifierare som skickas till fr:secret('name'), t.ex. crm-token</secret-name-hint>
+        <secret-property-name-label>Egenskapsnamn</secret-property-name-label>
+        <secret-property-name-hint>Fullständigt namn på serveregenskap, t.ex. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Formuläråtkomst</secret-access-label>
+        <secret-access-none-item>Endast server — Inte tillgänglig för formulär (endast JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Endast HTTP-tjänster — Utgående HTTP/HTTPS-sändningar och send()-huvuden via fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>Formulär-XPath — Alla XPath-uttryck på serversidan i matchande formulär via fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Formulärförfattare i matchande omfång kan läsa denna hemlighet i XPath-formler på serversidan (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), vilket kan kopiera in den i formulärdata. Föredra &lt;strong&gt;Endast HTTP-tjänster&lt;/strong&gt; när hemligheten bara används i utgående HTTP-huvuden eller autentisering.</secret-xpath-warning>
+        <secret-allowed-urls-label>Tillåtna URL-prefix (valfritt)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Begränsa utgående HTTP/HTTPS-mål (t.ex. https://api.example.com/v1/). Lämna tomt för att tillåta alla utgående HTTP/HTTPS-URL:er.</secret-allowed-urls-hint>
+        <secret-value-label>Hemligt värde</secret-value-label>
+        <secret-value-add-hint>Endast skrivbart värde; krypteras omedelbart med aktiv KEK</secret-value-add-hint>
+        <secret-value-edit-hint>Lämna tomt för att behålla det nuvarande krypterade värdet, eller ange ett nytt värde för att ersätta det</secret-value-edit-hint>
+        <error-secret-name>Ange ett giltigt namn på hemligheten (bokstäver, siffror, bindestreck, understreck, som börjar med bokstav eller siffra)</error-secret-name>
+        <error-secret-property-name>Ange ett giltigt serveregenskapsnamn (KEK-egenskaper och dedikerade driftlösenord kan inte anges här)</error-secret-property-name>
+        <error-secret-duplicate>En hemlighet med detta namn och denna profiluppsättning finns redan i detta omfång</error-secret-duplicate>
+        <error-secret-urls>Ange giltiga http://- eller https://-URL-prefix utan frågesträngar, fragment, inloggningsuppgifter eller ".."-segment</error-secret-urls>
+        <error-secret-value-required>Ange ett hemligt värde</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Resurser</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Giltighetstid för tillståndsnyckel (minuter)</label>
         <hint>Giltighetstid i minuter för tillståndsnycklar &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Lösenord för åtkomsttoken</label>
+        <hint>Lösenord som används för att signera och verifiera externa åtkomsttoken &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Redigerbara lägen</editable>
         <review>Granskningsläge</review>

@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Érvénytelen PDF fejléc/lábléc JSON-konfiguráció</pdf-header-footer-json>
         <preview-devices-json>Érvénytelen előnézeti eszközök JSON-konfiguráció</preview-devices-json>
         <positive-duration>Adjon meg pozitív időtartamot</positive-duration>
+        <sensitive-custom-property>Érzékeny tulajdonságok és titkok nem tárolhatók egyszerű szövegként az Egyéni tulajdonságok között. Állítsa be őket inkább a Titkosítás és titkok lapon.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Korlátlan</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Hitelesítés és biztonság</label>
     </security-section>
+    <encryption-section>
+        <label>Titkosítás és titkok</label>
+        <kek-missing-title>Kulcstitkosító kulcs (KEK) nincs beállítva</kek-missing-title>
+        <kek-missing-body>Állítsa be az &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; tulajdonságot a &lt;code&gt;properties-local.xml&lt;/code&gt; fájlban (vagy az &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt; változót), hogy az üzemi jelszavakat és titkokat titkosítva tárolja az adatbázisban. A &lt;code&gt;properties-local.xml&lt;/code&gt; meglévő beállításai változatlanul működnek tovább.</kek-missing-body>
+        <kek-missing-inline>Állítsa be az &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; vagy &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; értéket a jelszó adatbázisbeli megadásához vagy felülbírálásához.</kek-missing-inline>
+        <kek-fallback-title>KEK-kulcsforgatás folyamatban</kek-fallback-title>
+        <kek-fallback-body-prefix>Tartalék KEK-kel titkosított titkok: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Titkosítsa újra őket az aktív KEK-kel, majd kattintson a Mentés gombra a forgatás befejezéséhez.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Titkok újratitkosítása az aktív KEK-kel</kek-rewrap-button>
+        <kek-unreadable-title>Egyes titkok nem fejthetők vissza</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Olvashatatlan adatbázis-titkok: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Állítsa vissza az előző KEK-et az &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; tulajdonságban, vagy cserélje le az érintett titkokat.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktív KEK:</active-kek-label>
+        <status-encrypted-db>Adatbázisban titkosítva</status-encrypted-db>
+        <status-fallback-kek>Tartalék KEK</status-fallback-kek>
+        <status-unreadable>Nem fejthető vissza</status-unreadable>
+        <status-boot>Beállítva a properties-local.xml fájlban</status-boot>
+        <status-overrides-boot>Felülírja a properties-local.xml fájlt</status-overrides-boot>
+        <status-external>Külsőleg beállítva</status-external>
+        <status-not-configured>Nincs beállítva</status-not-configured>
+        <access-none>Csak szerver</access-none>
+        <access-service>Csak HTTP-szolgáltatások</access-service>
+        <access-xpath>Űrlap XPath</access-xpath>
+        <field-encryption-group>Mezőszintű titkosítás</field-encryption-group>
+        <field-encryption-password-label>Mezőszintű titkosítási jelszó</field-encryption-password-label>
+        <field-encryption-password-hint>A titkosításra kijelölt űrlapmezők nyugalmi titkosításához használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Előző mezőszintű titkosítási jelszó (olvasási tartalék)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Csak olvasható tartalék jelszó a meglévő űrlapadatok visszafejtéséhez, mielőtt az aktív jelszóval újra mentésre kerülnek &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Jelszó beállítása</set-password>
+        <change-password>Jelszó módosítása</change-password>
+        <rotate-password>Jelszó forgatása</rotate-password>
+        <set-fallback-password>Olvasási tartalék jelszó beállítása…</set-fallback-password>
+        <replace-fallback>Csere</replace-fallback>
+        <clear-fallback>Tartalék törlése</clear-fallback>
+        <remove-password>Eltávolítás</remove-password>
+        <kek-required-hint>Először állítson be egy kulcstitkosító kulcsot (KEK) a titkosított titkok adatbázisban történő tárolásához</kek-required-hint>
+        <user-secrets-group>Felhasználó által meghatározott titkok</user-secrets-group>
+        <user-secrets-intro>Tároljon titkosított API-tokeneket, HTTP-szolgáltatási hitelesítő adatokat és szervertulajdonságokat. A HTTP-szolgáltatások vagy az űrlap XPath számára engedélyezett titkok az &lt;code&gt;fr:secret('name')&lt;/code&gt; függvénnyel olvashatók.</user-secrets-intro>
+        <add-secret>Titok hozzáadása</add-secret>
+        <edit-secret>Szerkesztés</edit-secret>
+        <delete-secret>Törlés</delete-secret>
+        <empty-secrets>Ehhez a hatókörhöz nincs beállítva felhasználói titok.</empty-secrets>
+        <any-outbound-url>Bármely kimenő HTTP/HTTPS URL</any-outbound-url>
+        <allowed-urls-prefix>Engedélyezett URL-ek:</allowed-urls-prefix>
+        <password-dialog-set-title>Üzemi jelszó beállítása</password-dialog-set-title>
+        <password-dialog-rotate-title>Mezőszintű titkosítási jelszó forgatása</password-dialog-rotate-title>
+        <password-dialog-change-title>Üzemi jelszó módosítása</password-dialog-change-title>
+        <password-label>Új jelszó</password-label>
+        <password-hint>Legalább 15 UTF-8 bájt és magas entrópia szükséges</password-hint>
+        <show>Megjelenítés</show>
+        <hide>Elrejtés</hide>
+        <generate>Generálás</generate>
+        <copy>Másolás</copy>
+        <strength-too-short>Túl rövid (legalább 15 bájt)</strength-too-short>
+        <strength-weak>Gyenge</strength-weak>
+        <strength-fair>Közepes</strength-fair>
+        <strength-good>Jó</strength-good>
+        <strength-strong>Erős</strength-strong>
+        <bytes-unit>bájt</bytes-unit>
+        <move-to-fallback-label>Az előző jelszó megtartása csak olvasható tartalékként, hogy a meglévő titkosított űrlapadatok olvashatók maradjanak</move-to-fallback-label>
+        <encryption-loss-warning>Mentse el e jelszó másolatát biztonságos jelszókezelőbe vagy széfbe. Ha a jelszó elvész, a mentett űrlapadatok titkosított mezői nem fejthetők vissza.</encryption-loss-warning>
+        <saved-confirmed-label>Elmentettem ezt a jelszót egy biztonságos helyre</saved-confirmed-label>
+        <error-password-weak>Adjon meg vagy generáljon erős jelszót (legalább 15 UTF-8 bájt és elegendő entrópia)</error-password-weak>
+        <error-saved-unconfirmed>Alkalmazás előtt erősítse meg, hogy elmentette a jelszót</error-saved-unconfirmed>
+        <apply>Alkalmaz</apply>
+        <cancel>Mégse</cancel>
+        <delete-encryption-dialog-title>Mezőszintű titkosítási jelszó eltávolítása</delete-encryption-dialog-title>
+        <delete-encryption-warning>Az adatbázisbeli mezőszintű titkosítási jelszó eltávolítása megakadályozza a mentett űrlapadatok titkosított mezőinek visszafejtését, kivéve, ha a megfelelő jelszó továbbra is szerepel a &lt;code&gt;properties-local.xml&lt;/code&gt; fájlban.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Írja be a DELETE szót az eltávolítás megerősítéséhez</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Jelszó eltávolítása</delete-encryption-confirm-button>
+        <clear-access-token-title>Hozzáférési tokenek jelszavának eltávolítása</clear-access-token-title>
+        <clear-access-token-body>Eltávolítja az &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; adatbázisbeli felülbírálását? Az ezzel a jelszóval aláírt megosztott hivatkozások többé nem fognak működni.</clear-access-token-body>
+        <clear-fallback-title>Olvasási tartalék jelszó törlése</clear-fallback-title>
+        <clear-fallback-body>Törli az &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt; értéket? Csak akkor tegye ezt, ha minden meglévő titkosított űrlaprekord újra mentésre került az aktív jelszóval.</clear-fallback-body>
+        <clear-user-secret-title>Titok törlése</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Törli a(z) </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> titkosított titkot ebből a hatókörből?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Titkosított titok hozzáadása</secret-dialog-add-title>
+        <secret-dialog-edit-title>Titkosított titok szerkesztése</secret-dialog-edit-title>
+        <secret-kind-label>Titok típusa</secret-kind-label>
+        <secret-kind-user>Űrlap- / integrációs titok (fr:secret)</secret-kind-user>
+        <secret-kind-property>Titkosított szervertulajdonság (oxf.*)</secret-kind-property>
+        <secret-name-label>Titok neve</secret-name-label>
+        <secret-name-hint>Az fr:secret('name') részére átadott azonosító, pl. crm-token</secret-name-hint>
+        <secret-property-name-label>Tulajdonság neve</secret-property-name-label>
+        <secret-property-name-hint>Teljes szervertulajdonság-név, pl. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Űrlaphozzáférés</secret-access-label>
+        <secret-access-none-item>Csak szerver — Űrlapok számára nem érhető el (csak JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Csak HTTP-szolgáltatások — Kimenő HTTP/HTTPS-küldések és send() fejlécek az fr:secret() segítségével</secret-access-service-item>
+        <secret-access-xpath-item>Űrlap XPath — Bármely szerveroldali XPath-kifejezés az illeszkedő űrlapokban az fr:secret() segítségével</secret-access-xpath-item>
+        <secret-xpath-warning>Az illeszkedő hatókörök űrlapszerzői kiolvashatják ezt a titkot szerveroldali XPath-képletekben (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), ami átmásolhatja azt az űrlapadatokba. Részesítse előnyben a &lt;strong&gt;Csak HTTP-szolgáltatások&lt;/strong&gt; beállítást, ha a titok csak kimenő HTTP-fejlécekhez vagy hitelesítéshez szükséges.</secret-xpath-warning>
+        <secret-allowed-urls-label>Engedélyezett URL-előtagok (opcionális)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Korlátozza a kimenő HTTP/HTTPS célállomásokat (pl. https://api.example.com/v1/). Hagyja üresen bármely kimenő HTTP/HTTPS URL engedélyezéséhez.</secret-allowed-urls-hint>
+        <secret-value-label>Titok értéke</secret-value-label>
+        <secret-value-add-hint>Csak írható érték; azonnal titkosításra kerül az aktív KEK-kel</secret-value-add-hint>
+        <secret-value-edit-hint>Hagyja üresen a jelenlegi titkosított érték megtartásához, vagy adjon meg új értéket a cseréhez</secret-value-edit-hint>
+        <error-secret-name>Adjon meg érvényes titoknevet (betűk, számjegyek, kötőjelek, aláhúzások, betűvel vagy számjeggyel kezdve)</error-secret-name>
+        <error-secret-property-name>Adjon meg érvényes szervertulajdonság-nevet (KEK-tulajdonságok és kiemelt üzemi jelszavak itt nem adhatók meg)</error-secret-property-name>
+        <error-secret-duplicate>Ebben a hatókörben már létezik ilyen nevű és profilkészletű titok</error-secret-duplicate>
+        <error-secret-urls>Adjon meg érvényes http:// vagy https:// URL-előtagokat lekérdezési karakterlánc, töredék, hitelesítő adatok és ".." szegmensek nélkül</error-secret-urls>
+        <error-secret-value-required>Adja meg a titok értékét</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Erőforrások</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Állapottoken érvényessége (perc)</label>
         <hint>Állapottokenek érvényességi időtartama percben &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Hozzáférési tokenek jelszava</label>
+        <hint>Külső hozzáférési tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Szerkeszthető módok</editable>
         <review>Áttekintő mód</review>

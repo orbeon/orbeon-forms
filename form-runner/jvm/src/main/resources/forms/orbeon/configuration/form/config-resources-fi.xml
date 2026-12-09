@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Virheellinen PDF-ylä-/alatunnisteen JSON-määritys</pdf-header-footer-json>
         <preview-devices-json>Virheellinen esikatselulaitteiden JSON-määritys</preview-devices-json>
         <positive-duration>Anna positiivinen kesto</positive-duration>
+        <sensitive-custom-property>Arkaluonteisia ominaisuuksia ja salaisuuksia ei voi tallentaa selkokielisinä Mukautettuihin ominaisuuksiin. Määritä ne sen sijaan kohdassa Salaus ja salaisuudet.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Rajoittamaton</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Todennus ja tietoturva</label>
     </security-section>
+    <encryption-section>
+        <label>Salaus ja salaisuudet</label>
+        <kek-missing-title>Avainten salausavainta (KEK) ei ole määritetty</kek-missing-title>
+        <kek-missing-body>Määritä &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; tiedostossa &lt;code&gt;properties-local.xml&lt;/code&gt; (tai &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), jotta käyttösalasanat ja salaisuudet voidaan tallentaa salattuina tietokantaan. Tiedoston &lt;code&gt;properties-local.xml&lt;/code&gt; nykyiset asetukset toimivat edelleen ennallaan.</kek-missing-body>
+        <kek-missing-inline>Määritä &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; tai &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; asettaaksesi tai korvataksesi tämän salasanan tietokannassa.</kek-missing-inline>
+        <kek-fallback-title>KEK-avaimen vaihto odottaa</kek-fallback-title>
+        <kek-fallback-body-prefix>Vara-KEK-avaimella salatut salaisuudet: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Salaa ne uudelleen aktiivisella KEK-avaimella ja viimeistele vaihto napsauttamalla Tallenna.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Salaa salaisuudet uudelleen aktiivisella KEK-avaimella</kek-rewrap-button>
+        <kek-unreadable-title>Salaisuuksia ei voida purkaa</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Lukukelvottomat tietokantasalaisuudet: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Palauta aiempi KEK ominaisuuteen &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; tai korvaa kyseiset salaisuudet.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiivinen KEK:</active-kek-label>
+        <status-encrypted-db>Salattu tietokantaan</status-encrypted-db>
+        <status-fallback-kek>Vara-KEK</status-fallback-kek>
+        <status-unreadable>Ei voida purkaa</status-unreadable>
+        <status-boot>Määritetty tiedostossa properties-local.xml</status-boot>
+        <status-overrides-boot>Korvaa tiedoston properties-local.xml</status-overrides-boot>
+        <status-external>Määritetty ulkoisesti</status-external>
+        <status-not-configured>Ei määritetty</status-not-configured>
+        <access-none>Vain palvelin</access-none>
+        <access-service>Vain HTTP-palvelut</access-service>
+        <access-xpath>Lomakkeen XPath</access-xpath>
+        <field-encryption-group>Kenttätason salaus</field-encryption-group>
+        <field-encryption-password-label>Kenttätason salauksen salasana</field-encryption-password-label>
+        <field-encryption-password-hint>Salattavaksi merkittyjen lomakekenttien leposalaukseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Edellinen kenttätason salauksen salasana (lukuvara)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Vain luku -varasalasana aiemmin tallennettujen lomaketietojen purkamiseen ennen uudelleentallennusta aktiivisella salasanalla &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Aseta salasana</set-password>
+        <change-password>Vaihda salasana</change-password>
+        <rotate-password>Kierrätä salasana</rotate-password>
+        <set-fallback-password>Aseta lukuvarasalasana…</set-fallback-password>
+        <replace-fallback>Korvaa</replace-fallback>
+        <clear-fallback>Tyhjennä varasalasana</clear-fallback>
+        <remove-password>Poista</remove-password>
+        <kek-required-hint>Määritä ensin avainten salausavain (KEK), jotta salattuja salaisuuksia voidaan tallentaa tietokantaan</kek-required-hint>
+        <user-secrets-group>Käyttäjän määrittämät salaisuudet</user-secrets-group>
+        <user-secrets-intro>Tallenna salattuja API-tunnisteita, HTTP-palveluiden tunnistetietoja ja palvelinominaisuuksia. HTTP-palveluille tai lomakkeen XPathille sallitut salaisuudet luetaan funktiolla &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Lisää salaisuus</add-secret>
+        <edit-secret>Muokkaa</edit-secret>
+        <delete-secret>Poista</delete-secret>
+        <empty-secrets>Tälle laajuudelle ei ole määritetty käyttäjän salaisuuksia.</empty-secrets>
+        <any-outbound-url>Mikä tahansa lähtevä HTTP/HTTPS-osoite</any-outbound-url>
+        <allowed-urls-prefix>Sallitut osoitteet:</allowed-urls-prefix>
+        <password-dialog-set-title>Aseta käyttösalasana</password-dialog-set-title>
+        <password-dialog-rotate-title>Kierrätä kenttätason salauksen salasana</password-dialog-rotate-title>
+        <password-dialog-change-title>Vaihda käyttösalasana</password-dialog-change-title>
+        <password-label>Uusi salasana</password-label>
+        <password-hint>Vähintään 15 UTF-8-tavua ja vahva entropia vaaditaan</password-hint>
+        <show>Näytä</show>
+        <hide>Piilota</hide>
+        <generate>Luo</generate>
+        <copy>Kopioi</copy>
+        <strength-too-short>Liian lyhyt (vähintään 15 tavua)</strength-too-short>
+        <strength-weak>Heikko</strength-weak>
+        <strength-fair>Kohtalainen</strength-fair>
+        <strength-good>Hyvä</strength-good>
+        <strength-strong>Vahva</strength-strong>
+        <bytes-unit>tavua</bytes-unit>
+        <move-to-fallback-label>Säilytä edellinen salasana vain luku -varasalasanana, jotta aiemmat salatut lomaketiedot pysyvät luettavina</move-to-fallback-label>
+        <encryption-loss-warning>Tallenna kopio tästä salasanasta turvalliseen salasanojen hallintaan tai holviin. Jos salasana katoaa, tallennettujen lomaketietojen salattuja kenttiä ei voi purkaa.</encryption-loss-warning>
+        <saved-confirmed-label>Olen tallentanut tämän salasanan turvalliseen paikkaan</saved-confirmed-label>
+        <error-password-weak>Syötä tai luo vahva salasana (vähintään 15 UTF-8-tavua ja riittävä entropia)</error-password-weak>
+        <error-saved-unconfirmed>Vahvista tallentaneesi tämän salasanan ennen käyttöönottoa</error-saved-unconfirmed>
+        <apply>Käytä</apply>
+        <cancel>Peruuta</cancel>
+        <delete-encryption-dialog-title>Poista kenttätason salauksen salasana</delete-encryption-dialog-title>
+        <delete-encryption-warning>Kenttätason salauksen salasanan poistaminen tietokannasta estää tallennettujen lomaketietojen salattujen kenttien purkamisen, ellei vastaava salasana ole yhä määritettynä tiedostossa &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Kirjoita DELETE vahvistaaksesi poiston</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Poista salasana</delete-encryption-confirm-button>
+        <clear-access-token-title>Poista käyttöoikeustunnisteiden salasana</clear-access-token-title>
+        <clear-access-token-body>Poistetaanko ominaisuuden &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; tietokantakorvaus? Tällä salasanalla allekirjoitetut jaetut linkit lakkaavat toimimasta.</clear-access-token-body>
+        <clear-fallback-title>Tyhjennä lukuvarasalasana</clear-fallback-title>
+        <clear-fallback-body>Tyhjennetäänkö &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Tee tämä vasta, kun kaikki aiemmat salatut lomaketietueet on tallennettu uudelleen aktiivisella salasanalla.</clear-fallback-body>
+        <clear-user-secret-title>Poista salaisuus</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Poistetaanko salattu salaisuus </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> tästä laajuudesta?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Lisää salattu salaisuus</secret-dialog-add-title>
+        <secret-dialog-edit-title>Muokkaa salattua salaisuutta</secret-dialog-edit-title>
+        <secret-kind-label>Salaisuuden tyyppi</secret-kind-label>
+        <secret-kind-user>Lomake- / integraatiosalaisuus (fr:secret)</secret-kind-user>
+        <secret-kind-property>Salattu palvelinominaisuus (oxf.*)</secret-kind-property>
+        <secret-name-label>Salaisuuden nimi</secret-name-label>
+        <secret-name-hint>Funktiolle fr:secret('name') annettava tunniste, esim. crm-token</secret-name-hint>
+        <secret-property-name-label>Ominaisuuden nimi</secret-property-name-label>
+        <secret-property-name-hint>Palvelinominaisuuden koko nimi, esim. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Käyttö lomakkeista</secret-access-label>
+        <secret-access-none-item>Vain palvelin — Ei lomakkeiden käytettävissä (vain JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Vain HTTP-palvelut — Lähtevät HTTP/HTTPS-lähetykset ja send()-otsakkeet fr:secret()-funktiolla</secret-access-service-item>
+        <secret-access-xpath-item>Lomakkeen XPath — Mikä tahansa palvelinpuolen XPath-lauseke vastaavissa lomakkeissa fr:secret()-funktiolla</secret-access-xpath-item>
+        <secret-xpath-warning>Vastaavien laajuuksien lomakesuunnittelijat voivat lukea tämän salaisuuden palvelinpuolen XPath-kaavoissa (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), mikä voi kopioida sen lomaketietoihin. Suosi vaihtoehtoa &lt;strong&gt;Vain HTTP-palvelut&lt;/strong&gt;, kun salaisuutta käytetään vain lähtevissä HTTP-otsakkeissa tai todennuksessa.</secret-xpath-warning>
+        <secret-allowed-urls-label>Sallitut URL-etuliitteet (valinnainen)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Rajoita lähteviä HTTP/HTTPS-kohteita (esim. https://api.example.com/v1/). Jätä tyhjäksi salliaksesi kaikki lähtevät HTTP/HTTPS-osoitteet.</secret-allowed-urls-hint>
+        <secret-value-label>Salaisuuden arvo</secret-value-label>
+        <secret-value-add-hint>Vain kirjoitettava arvo; salataan välittömästi aktiivisella KEK-avaimella</secret-value-add-hint>
+        <secret-value-edit-hint>Jätä tyhjäksi säilyttääksesi nykyisen salatun arvon tai syötä uusi arvo korvataksesi sen</secret-value-edit-hint>
+        <error-secret-name>Syötä kelvollinen salaisuuden nimi (kirjaimia, numeroita, yhdysmerkkejä, alaviivoja; alkaa kirjaimella tai numerolla)</error-secret-name>
+        <error-secret-property-name>Syötä kelvollinen palvelinominaisuuden nimi (KEK-ominaisuuksia ja erillisiä käyttösalasanoja ei voi syöttää tähän)</error-secret-property-name>
+        <error-secret-duplicate>Salaisuus tällä nimellä ja profiilijoukolla on jo olemassa tässä laajuudessa</error-secret-duplicate>
+        <error-secret-urls>Syötä kelvollisia http://- tai https://-URL-etuliitteitä ilman kyselymerkkijonoja, fragmentteja, tunnistetietoja tai ".."-osia</error-secret-urls>
+        <error-secret-value-required>Syötä salaisuuden arvo</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Resurssit</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Tilatunnuksen voimassaoloaika (minuuttia)</label>
         <hint>Tilatunnusten voimassaoloaika minuutteina &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Käyttöoikeustunnisteiden salasana</label>
+        <hint>Ulkoisten käyttöoikeustunnisteiden allekirjoittamiseen ja tarkistamiseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Muokattavat tilat</editable>
         <review>Katselutila</review>

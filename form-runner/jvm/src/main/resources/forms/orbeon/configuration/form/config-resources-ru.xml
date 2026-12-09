@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Некорректная JSON-конфигурация верхнего/нижнего колонтитула PDF</pdf-header-footer-json>
         <preview-devices-json>Недопустимая конфигурация JSON устройств предпросмотра</preview-devices-json>
         <positive-duration>Введите положительную длительность</positive-duration>
+        <sensitive-custom-property>Конфиденциальные свойства и секреты нельзя хранить в открытом виде в разделе «Пользовательские свойства». Настройте их в разделе «Шифрование и секреты».</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Без ограничений</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Аутентификация и безопасность</label>
     </security-section>
+    <encryption-section>
+        <label>Шифрование и секреты</label>
+        <kek-missing-title>Ключ шифрования ключей (KEK) не настроен</kek-missing-title>
+        <kek-missing-body>Настройте &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; в &lt;code&gt;properties-local.xml&lt;/code&gt; (или &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), чтобы хранить рабочие пароли и секреты в базе данных в зашифрованном виде. Существующие параметры в &lt;code&gt;properties-local.xml&lt;/code&gt; продолжают работать без изменений.</kek-missing-body>
+        <kek-missing-inline>Настройте &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; или &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt;, чтобы задать или переопределить этот пароль в базе данных.</kek-missing-inline>
+        <kek-fallback-title>Ожидается ротация KEK</kek-fallback-title>
+        <kek-fallback-body-prefix>Секреты, зашифрованные резервным KEK: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Перешифруйте их активным KEK и нажмите «Сохранить», чтобы завершить ротацию.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Перешифровать секреты активным KEK</kek-rewrap-button>
+        <kek-unreadable-title>Не удаётся расшифровать секреты</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Нечитаемые секреты в базе данных: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Восстановите предыдущий KEK в &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; или замените затронутые секреты.</kek-unreadable-body-suffix>
+        <active-kek-label>Активный KEK:</active-kek-label>
+        <status-encrypted-db>Зашифровано в БД</status-encrypted-db>
+        <status-fallback-kek>Резервный KEK</status-fallback-kek>
+        <status-unreadable>Невозможно расшифровать</status-unreadable>
+        <status-boot>Настроено в properties-local.xml</status-boot>
+        <status-overrides-boot>Переопределяет properties-local.xml</status-overrides-boot>
+        <status-external>Настроено извне</status-external>
+        <status-not-configured>Не настроено</status-not-configured>
+        <access-none>Только сервер</access-none>
+        <access-service>Только HTTP-сервисы</access-service>
+        <access-xpath>XPath формы</access-xpath>
+        <field-encryption-group>Шифрование на уровне полей</field-encryption-group>
+        <field-encryption-password-label>Пароль шифрования полей</field-encryption-password-label>
+        <field-encryption-password-hint>Пароль для шифрования при хранении полей формы, отмеченных для шифрования &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Предыдущий пароль шифрования полей (резервный для чтения)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Резервный пароль только для чтения, используемый для расшифровки существующих данных форм перед их пересохранением с активным паролем &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Задать пароль</set-password>
+        <change-password>Изменить пароль</change-password>
+        <rotate-password>Ротировать пароль</rotate-password>
+        <set-fallback-password>Задать резервный пароль для чтения…</set-fallback-password>
+        <replace-fallback>Заменить</replace-fallback>
+        <clear-fallback>Очистить резервный</clear-fallback>
+        <remove-password>Удалить</remove-password>
+        <kek-required-hint>Сначала настройте ключ шифрования ключей (KEK), чтобы хранить зашифрованные секреты в базе данных</kek-required-hint>
+        <user-secrets-group>Пользовательские секреты</user-secrets-group>
+        <user-secrets-intro>Храните зашифрованные API-токены, учётные данные HTTP-сервисов и серверные свойства. Секреты с доступом для HTTP-сервисов или XPath формы читаются с помощью &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Добавить секрет</add-secret>
+        <edit-secret>Изменить</edit-secret>
+        <delete-secret>Удалить</delete-secret>
+        <empty-secrets>Для этой области пользовательские секреты не настроены.</empty-secrets>
+        <any-outbound-url>Любой исходящий URL HTTP/HTTPS</any-outbound-url>
+        <allowed-urls-prefix>Разрешённые URL:</allowed-urls-prefix>
+        <password-dialog-set-title>Задать рабочий пароль</password-dialog-set-title>
+        <password-dialog-rotate-title>Ротировать пароль шифрования полей</password-dialog-rotate-title>
+        <password-dialog-change-title>Изменить рабочий пароль</password-dialog-change-title>
+        <password-label>Новый пароль</password-label>
+        <password-hint>Требуется не менее 15 байт UTF-8 и высокая энтропия</password-hint>
+        <show>Показать</show>
+        <hide>Скрыть</hide>
+        <generate>Сгенерировать</generate>
+        <copy>Копировать</copy>
+        <strength-too-short>Слишком короткий (минимум 15 байт)</strength-too-short>
+        <strength-weak>Слабый</strength-weak>
+        <strength-fair>Средний</strength-fair>
+        <strength-good>Хороший</strength-good>
+        <strength-strong>Надёжный</strength-strong>
+        <bytes-unit>байт</bytes-unit>
+        <move-to-fallback-label>Сохранить предыдущий пароль как резервный только для чтения, чтобы существующие зашифрованные данные форм оставались читаемыми</move-to-fallback-label>
+        <encryption-loss-warning>Сохраните копию этого пароля в надёжном менеджере паролей или хранилище. При утере пароля зашифрованные поля в сохранённых данных форм невозможно будет расшифровать.</encryption-loss-warning>
+        <saved-confirmed-label>Я сохранил(а) этот пароль в надёжном месте</saved-confirmed-label>
+        <error-password-weak>Введите или сгенерируйте надёжный пароль (не менее 15 байт UTF-8 и достаточная энтропия)</error-password-weak>
+        <error-saved-unconfirmed>Подтвердите, что вы сохранили пароль, прежде чем применить изменения</error-saved-unconfirmed>
+        <apply>Применить</apply>
+        <cancel>Отмена</cancel>
+        <delete-encryption-dialog-title>Удалить пароль шифрования полей</delete-encryption-dialog-title>
+        <delete-encryption-warning>Удаление пароля шифрования полей из базы данных сделает невозможной расшифровку зашифрованных полей в сохранённых данных форм, если соответствующий пароль не остаётся настроенным в &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Введите DELETE для подтверждения удаления</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Удалить пароль</delete-encryption-confirm-button>
+        <clear-access-token-title>Удалить пароль токенов доступа</clear-access-token-title>
+        <clear-access-token-body>Удалить переопределение в базе данных для &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Существующие общие ссылки, подписанные этим паролем, перестанут работать.</clear-access-token-body>
+        <clear-fallback-title>Очистить резервный пароль для чтения</clear-fallback-title>
+        <clear-fallback-body>Очистить &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Делайте это только после того, как все существующие зашифрованные записи форм будут пересохранены с активным паролем.</clear-fallback-body>
+        <clear-user-secret-title>Удалить секрет</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Удалить зашифрованный секрет </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> из этой области?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Добавить зашифрованный секрет</secret-dialog-add-title>
+        <secret-dialog-edit-title>Изменить зашифрованный секрет</secret-dialog-edit-title>
+        <secret-kind-label>Тип секрета</secret-kind-label>
+        <secret-kind-user>Секрет формы / интеграции (fr:secret)</secret-kind-user>
+        <secret-kind-property>Зашифрованное свойство сервера (oxf.*)</secret-kind-property>
+        <secret-name-label>Имя секрета</secret-name-label>
+        <secret-name-hint>Идентификатор, передаваемый в fr:secret('name'), напр. crm-token</secret-name-hint>
+        <secret-property-name-label>Имя свойства</secret-property-name-label>
+        <secret-property-name-hint>Полное имя серверного свойства, напр. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Доступ из форм</secret-access-label>
+        <secret-access-none-item>Только сервер — Недоступно формам (только JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Только HTTP-сервисы — Исходящие HTTP/HTTPS-запросы и заголовки send() через fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>XPath формы — Любое серверное выражение XPath в соответствующих формах через fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Авторы форм в соответствующих областях могут прочитать этот секрет в серверных формулах XPath (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), что может привести к его копированию в данные формы. Предпочитайте вариант &lt;strong&gt;Только HTTP-сервисы&lt;/strong&gt;, когда секрет используется только в исходящих HTTP-заголовках или аутентификации.</secret-xpath-warning>
+        <secret-allowed-urls-label>Разрешённые префиксы URL (необязательно)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Ограничьте исходящие адреса HTTP/HTTPS (напр. https://api.example.com/v1/). Оставьте пустым, чтобы разрешить любой исходящий URL HTTP/HTTPS.</secret-allowed-urls-hint>
+        <secret-value-label>Значение секрета</secret-value-label>
+        <secret-value-add-hint>Значение только для записи; немедленно шифруется активным KEK</secret-value-add-hint>
+        <secret-value-edit-hint>Оставьте пустым, чтобы сохранить текущее зашифрованное значение, или введите новое значение для замены</secret-value-edit-hint>
+        <error-secret-name>Введите допустимое имя секрета (буквы, цифры, дефисы, подчёркивания; начинается с буквы или цифры)</error-secret-name>
+        <error-secret-property-name>Введите допустимое имя свойства сервера (свойства KEK и выделенные рабочие пароли нельзя указывать здесь)</error-secret-property-name>
+        <error-secret-duplicate>Секрет с таким именем и набором профилей уже существует в этой области</error-secret-duplicate>
+        <error-secret-urls>Введите допустимые префиксы URL http:// или https:// без строк запроса, фрагментов, учётных данных и сегментов ".."</error-secret-urls>
+        <error-secret-value-required>Введите значение секрета</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Ресурсы</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Срок действия токена состояния (минуты)</label>
         <hint>Срок действия в минутах для токенов состояния &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Пароль токенов доступа</label>
+        <hint>Пароль для подписи и проверки внешних токенов доступа &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Редактируемые режимы</editable>
         <review>Режим просмотра</review>

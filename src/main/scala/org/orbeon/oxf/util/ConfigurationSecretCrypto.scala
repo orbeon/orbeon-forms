@@ -265,6 +265,12 @@ object ConfigurationSecretCrypto {
     }
   }
 
+  def bootPropertyStringOpt(propertyName: String): Option[String] =
+    Try(bootPropertySet)
+      .toOption
+      .flatMap(_.getPropertyOpt(propertyName))
+      .flatMap(_.nonBlankStringValue)
+
   private object Private {
 
     implicit val logger: Logger = LoggerFactory.createLogger("org.orbeon.crypto")

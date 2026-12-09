@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Configuração JSON de cabeçalho/rodapé PDF inválida</pdf-header-footer-json>
         <preview-devices-json>Configuração JSON de dispositivos de pré-visualização inválida</preview-devices-json>
         <positive-duration>Introduza uma duração positiva</positive-duration>
+        <sensitive-custom-property>Propriedades sensíveis e segredos não podem ser guardados em texto simples nas Propriedades personalizadas. Configure-os em Encriptação e segredos.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ilimitado</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Autenticação e segurança</label>
     </security-section>
+    <encryption-section>
+        <label>Encriptação e segredos</label>
+        <kek-missing-title>Chave de encriptação de chaves (KEK) não configurada</kek-missing-title>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; em &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) para guardar palavras-passe operacionais e segredos encriptados na base de dados. As definições existentes em &lt;code&gt;properties-local.xml&lt;/code&gt; continuam a funcionar sem alterações.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; para definir ou substituir esta palavra-passe na base de dados.</kek-missing-inline>
+        <kek-fallback-title>Rotação de KEK pendente</kek-fallback-title>
+        <kek-fallback-body-prefix>Segredos encriptados com uma KEK de recurso: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Volte a encriptá-los com a KEK ativa e clique em Guardar para concluir a rotação.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Reencriptar segredos com a KEK ativa</kek-rewrap-button>
+        <kek-unreadable-title>Não é possível desencriptar alguns segredos</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Segredos ilegíveis na base de dados: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Restaure a KEK anterior em &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; ou substitua os segredos afetados.</kek-unreadable-body-suffix>
+        <active-kek-label>KEK ativa:</active-kek-label>
+        <status-encrypted-db>Encriptado na base de dados</status-encrypted-db>
+        <status-fallback-kek>KEK de recurso</status-fallback-kek>
+        <status-unreadable>Não é possível desencriptar</status-unreadable>
+        <status-boot>Configurado em properties-local.xml</status-boot>
+        <status-overrides-boot>Substitui properties-local.xml</status-overrides-boot>
+        <status-external>Configurado externamente</status-external>
+        <status-not-configured>Não configurado</status-not-configured>
+        <access-none>Apenas servidor</access-none>
+        <access-service>Apenas serviços HTTP</access-service>
+        <access-xpath>XPath do formulário</access-xpath>
+        <field-encryption-group>Encriptação ao nível do campo</field-encryption-group>
+        <field-encryption-password-label>Palavra-passe de encriptação de campos</field-encryption-password-label>
+        <field-encryption-password-hint>Palavra-passe usada para encriptar em repouso os campos marcados para encriptação &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Palavra-passe anterior de encriptação de campos (recurso de leitura)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Palavra-passe de recurso só de leitura usada para desencriptar dados existentes antes de serem novamente guardados com a palavra-passe ativa &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Definir palavra-passe</set-password>
+        <change-password>Alterar palavra-passe</change-password>
+        <rotate-password>Rodar palavra-passe</rotate-password>
+        <set-fallback-password>Definir palavra-passe de recurso de leitura…</set-fallback-password>
+        <replace-fallback>Substituir</replace-fallback>
+        <clear-fallback>Limpar recurso</clear-fallback>
+        <remove-password>Remover</remove-password>
+        <kek-required-hint>Configure primeiro uma chave de encriptação de chaves (KEK) para guardar segredos encriptados na base de dados</kek-required-hint>
+        <user-secrets-group>Segredos definidos pelo utilizador</user-secrets-group>
+        <user-secrets-intro>Guarde tokens de API, credenciais de serviços HTTP e propriedades de servidor encriptados. Os segredos com acesso a serviços HTTP ou XPath do formulário são lidos com &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Adicionar segredo</add-secret>
+        <edit-secret>Editar</edit-secret>
+        <delete-secret>Eliminar</delete-secret>
+        <empty-secrets>Nenhum segredo definido pelo utilizador configurado para este âmbito.</empty-secrets>
+        <any-outbound-url>Qualquer URL HTTP/HTTPS de saída</any-outbound-url>
+        <allowed-urls-prefix>URLs permitidos:</allowed-urls-prefix>
+        <password-dialog-set-title>Definir palavra-passe operacional</password-dialog-set-title>
+        <password-dialog-rotate-title>Rodar palavra-passe de encriptação de campos</password-dialog-rotate-title>
+        <password-dialog-change-title>Alterar palavra-passe operacional</password-dialog-change-title>
+        <password-label>Nova palavra-passe</password-label>
+        <password-hint>Mínimo de 15 bytes UTF-8 e entropia elevada obrigatórios</password-hint>
+        <show>Mostrar</show>
+        <hide>Ocultar</hide>
+        <generate>Gerar</generate>
+        <copy>Copiar</copy>
+        <strength-too-short>Demasiado curta (mínimo 15 bytes)</strength-too-short>
+        <strength-weak>Fraca</strength-weak>
+        <strength-fair>Razoável</strength-fair>
+        <strength-good>Boa</strength-good>
+        <strength-strong>Forte</strength-strong>
+        <bytes-unit>bytes</bytes-unit>
+        <move-to-fallback-label>Manter a palavra-passe anterior como recurso só de leitura para que os dados encriptados existentes permaneçam legíveis</move-to-fallback-label>
+        <encryption-loss-warning>Guarde uma cópia desta palavra-passe num gestor de palavras-passe ou cofre seguro. Se esta palavra-passe for perdida, os campos encriptados nos dados guardados não poderão ser desencriptados.</encryption-loss-warning>
+        <saved-confirmed-label>Guardei esta palavra-passe num local seguro</saved-confirmed-label>
+        <error-password-weak>Introduza ou gere uma palavra-passe forte (pelo menos 15 bytes UTF-8 e entropia suficiente)</error-password-weak>
+        <error-saved-unconfirmed>Confirme que guardou esta palavra-passe antes de aplicar</error-saved-unconfirmed>
+        <apply>Aplicar</apply>
+        <cancel>Cancelar</cancel>
+        <delete-encryption-dialog-title>Remover palavra-passe de encriptação de campos</delete-encryption-dialog-title>
+        <delete-encryption-warning>Remover a palavra-passe de encriptação de campos da base de dados impedirá a desencriptação dos campos encriptados nos dados guardados, exceto se a palavra-passe correspondente continuar configurada em &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Escreva DELETE para confirmar a remoção</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Remover palavra-passe</delete-encryption-confirm-button>
+        <clear-access-token-title>Remover palavra-passe de tokens de acesso</clear-access-token-title>
+        <clear-access-token-body>Remover a substituição na base de dados para &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? As ligações partilhadas assinadas com esta palavra-passe deixarão de funcionar.</clear-access-token-body>
+        <clear-fallback-title>Limpar palavra-passe de recurso de leitura</clear-fallback-title>
+        <clear-fallback-body>Limpar &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Faça-o apenas depois de todos os registos encriptados existentes terem sido novamente guardados com a palavra-passe ativa.</clear-fallback-body>
+        <clear-user-secret-title>Eliminar segredo</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Eliminar o segredo encriptado </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> deste âmbito?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Adicionar segredo encriptado</secret-dialog-add-title>
+        <secret-dialog-edit-title>Editar segredo encriptado</secret-dialog-edit-title>
+        <secret-kind-label>Tipo de segredo</secret-kind-label>
+        <secret-kind-user>Segredo de formulário / integração (fr:secret)</secret-kind-user>
+        <secret-kind-property>Propriedade de servidor encriptada (oxf.*)</secret-kind-property>
+        <secret-name-label>Nome do segredo</secret-name-label>
+        <secret-name-hint>Identificador passado a fr:secret('name'), p. ex. crm-token</secret-name-hint>
+        <secret-property-name-label>Nome da propriedade</secret-property-name-label>
+        <secret-property-name-hint>Nome completo da propriedade de servidor, p. ex. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Acesso nos formulários</secret-access-label>
+        <secret-access-none-item>Apenas servidor — Inacessível aos formulários (apenas JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Apenas serviços HTTP — Submissões HTTP/HTTPS de saída e cabeçalhos send() via fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>XPath do formulário — Qualquer expressão XPath no servidor nos formulários correspondentes via fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Os autores de formulários nos âmbitos correspondentes podem ler este segredo em fórmulas XPath no servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), o que pode copiá-lo para os dados do formulário. Prefira &lt;strong&gt;Apenas serviços HTTP&lt;/strong&gt; sempre que o segredo seja usado apenas em cabeçalhos ou autenticação HTTP de saída.</secret-xpath-warning>
+        <secret-allowed-urls-label>Prefixos de URL permitidos (opcional)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Restringir destinos HTTP/HTTPS de saída (p. ex. https://api.example.com/v1/). Deixe vazio para permitir qualquer URL HTTP/HTTPS de saída.</secret-allowed-urls-hint>
+        <secret-value-label>Valor do segredo</secret-value-label>
+        <secret-value-add-hint>Valor só de escrita; encriptado imediatamente com a KEK ativa</secret-value-add-hint>
+        <secret-value-edit-hint>Deixe em branco para manter o valor encriptado atual, ou introduza um novo valor para o substituir</secret-value-edit-hint>
+        <error-secret-name>Introduza um nome de segredo válido (letras, dígitos, hífenes, sublinhados, começando por letra ou dígito)</error-secret-name>
+        <error-secret-property-name>Introduza um nome válido de propriedade de servidor (propriedades KEK e palavras-passe operacionais dedicadas não podem ser introduzidas aqui)</error-secret-property-name>
+        <error-secret-duplicate>Já existe um segredo com este nome e conjunto de perfis neste âmbito</error-secret-duplicate>
+        <error-secret-urls>Introduza prefixos de URL http:// ou https:// válidos sem query strings, fragmentos, credenciais ou segmentos ".."</error-secret-urls>
+        <error-secret-value-required>Introduza um valor para o segredo</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Recursos</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Validade do token de estado (minutos)</label>
         <hint>Duração de validade em minutos para tokens de estado &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Palavra-passe de tokens de acesso</label>
+        <hint>Palavra-passe usada para assinar e verificar tokens de acesso externos &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Modos editáveis</editable>
         <review>Modo de revisão</review>

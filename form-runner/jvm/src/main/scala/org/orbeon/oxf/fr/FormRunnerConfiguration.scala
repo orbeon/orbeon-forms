@@ -13,17 +13,20 @@
  */
 package org.orbeon.oxf.fr
 
+import me.gosimple.nbvcxz.Nbvcxz
 import org.orbeon.css.CSSSelectorParser
 import org.orbeon.dom.{Document, Element, Namespace, QName}
 import org.orbeon.dom.saxon.DocumentWrapper
+import org.orbeon.io.CharsetNames
 import org.orbeon.oxf.cache.ObjectCache
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessParser}
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.properties.{Properties, PropertySet}
 import org.orbeon.oxf.resources.ResourceManagerWrapper
+import org.orbeon.oxf.util.ConfigurationSecretCrypto.KekStatus
 import org.orbeon.oxf.util.MarkupUtils.*
-import org.orbeon.oxf.util.StaticXPath
+import org.orbeon.oxf.util.{ConfigurationSecretCrypto, CoreCrossPlatformSupport, StaticXPath}
 import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor
@@ -38,7 +41,8 @@ import org.orbeon.xforms.XFormsNames
 import org.orbeon.xml.NamespaceMapping
 
 import scala.collection.mutable
-import scala.util.Try
+import scala.jdk.CollectionConverters.*
+import scala.util.{Failure, Success, Try}
 
 
 trait FormRunnerConfiguration {
@@ -571,6 +575,130 @@ trait FormRunnerConfiguration {
       .map(ControlSettingsSupport.formatSummaryHtml(_, lang, formResourcesOpt, bindingsOpt))
       .getOrElse("")
   }
+
+  //@XPathFunction
+  def isConfigurationKekAvailable(): Boolean =
+    ConfigurationSecretCrypto.isKekAvailable
+
+  //@XPathFunction
+  def activeConfigurationKekDisplay(): String =
+    ConfigurationSecretCrypto.activeKekInfoOpt
+      .map { case (scheme, kid) => s"$scheme:$kid" }
+      .getOrElse("")
+
+  //@XPathFunction
+  def operationalPasswordUtf8Bytes(rawPassword: String): Int =
+    Option(rawPassword).map(_.getBytes(CharsetNames.Utf8).length).getOrElse(0)
+
+  //@XPathFunction
+  def operationalPasswordScore(rawPassword: String): Int =
+    Option(rawPassword).filter(_.nonEmpty) match {
+      case None      => -1
+      case Some(pwd) => OperationalPasswordChecker.estimate(pwd).getBasicScore
+    }
+
+  //@XPathFunction
+  def isOperationalPasswordStrongEnough(rawPassword: String): Boolean =
+    Option(rawPassword).exists { pwd =>
+      pwd.getBytes(CharsetNames.Utf8).length >= MinOperationalPasswordUtf8Bytes &&
+      OperationalPasswordChecker.estimate(pwd).isMinimumEntropyMet
+    }
+
+  //@XPathFunction
+  def operationalPasswordFeedback(rawPassword: String): String =
+    Option(rawPassword).filter(_.nonEmpty) match {
+      case None =>
+        ""
+      case Some(pwd) =>
+        val checkResult = OperationalPasswordChecker.estimate(pwd)
+        val warningList = Option(checkResult.getFeedback).flatMap(f => Option(f.getWarning)).flatMap(_.trimAllToOpt).toList
+        val suggestions = Option(checkResult.getFeedback).toList.flatMap(_.getSuggestion.asScala).flatMap(_.trimAllToOpt)
+        (warningList ::: suggestions).distinct.mkString(" ")
+    }
+
+  //@XPathFunction
+  def generateStrongPassword(): String =
+    FormRunnerConfiguration.generateFormattedRandomSecret()
+
+  //@XPathFunction
+  def isValidUserSecretName(name: String): Boolean =
+    FormRunnerSecretAccess.isValidSecretName(Option(name).map(_.trimAllToEmpty).getOrElse(""))
+
+  //@XPathFunction
+  def isValidEncryptedServerPropertyName(name: String): Boolean =
+    FormRunnerConfiguration.checkValidEncryptedServerPropertyName(name)
+
+  //@XPathFunction
+  def isAllowedPlaintextCustomPropertyName(name: String): Boolean =
+    FormRunnerConfiguration.checkAllowedPlaintextCustomPropertyName(name)
+
+  //@XPathFunction
+  def areValidSecretAllowedUrls(rawUrls: String): Boolean =
+    Option(rawUrls)
+      .toList
+      .flatMap(_.splitTo[List]())
+      .forall(FormRunnerSecretAccess.isValidAllowedUrlPrefix)
+
+  //@XPathFunction
+  def encryptConfigurationSecretXml(
+    propertyName: String,
+    isUserSecret: Boolean,
+    plaintext   : String,
+    access      : String,
+    allowedUrls : String
+  ): DocumentNodeInfoType = {
+    val resultDoc =
+      FormRunnerConfiguration.encryptSecretToResultDom(
+        propertyName = propertyName,
+        isUserSecret = isUserSecret,
+        plaintext    = plaintext,
+        access       = access,
+        allowedUrls  = allowedUrls
+      )
+    new DocumentWrapper(resultDoc, null, StaticXPath.GlobalConfiguration)
+  }
+
+  //@XPathFunction
+  def rewrapConfigurationSecretXml(
+    fromPropertyName      : String,
+    fromIsUserSecret      : Boolean,
+    fromAccess            : String,
+    fromAllowedUrls       : String,
+    fromExplicitAccessNone: Boolean,
+    toPropertyName        : String,
+    toIsUserSecret        : Boolean,
+    toAccess              : String,
+    toAllowedUrls         : String,
+    envelope              : String
+  ): DocumentNodeInfoType = {
+    val resultDoc =
+      FormRunnerConfiguration.rewrapSecretToResultDom(
+        fromPropertyName       = fromPropertyName,
+        fromIsUserSecret       = fromIsUserSecret,
+        fromAccess             = fromAccess,
+        fromAllowedUrls        = fromAllowedUrls,
+        fromExplicitAccessNone = fromExplicitAccessNone,
+        toPropertyName         = toPropertyName,
+        toIsUserSecret         = toIsUserSecret,
+        toAccess               = toAccess,
+        toAllowedUrls          = toAllowedUrls,
+        envelope               = envelope
+      )
+    new DocumentWrapper(resultDoc, null, StaticXPath.GlobalConfiguration)
+  }
+
+  //@XPathFunction
+  def promoteBootFieldEncryptionPasswordToFallbackXml(): DocumentNodeInfoType = {
+    val resultDoc = FormRunnerConfiguration.promoteBootFieldEncryptionToFallbackDom()
+    new DocumentWrapper(resultDoc, null, StaticXPath.GlobalConfiguration)
+  }
+
+  //@XPathFunction
+  def rewrapAllConfigurationSecretsXml(configNode: NodeInfo): DocumentNodeInfoType = {
+    val configDoc = StaticXPath.tinyTreeToOrbeonDom(configNode)
+    FormRunnerConfiguration.rewrapAllSecretsInConfigurationDom(configDoc)
+    new DocumentWrapper(configDoc, null, StaticXPath.GlobalConfiguration)
+  }
 }
 
 object FormRunnerConfiguration extends FormRunnerConfiguration {
@@ -603,12 +731,53 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   )
 
   case class CustomProperty(
-    name         : String,
-    xsType       : String,
-    value        : String,
-    profiles     : String,
-    processorName: String
+    name               : String,
+    xsType             : String,
+    value              : String,
+    profiles           : String,
+    processorName      : String,
+    extensionAttributes: List[(QName, String)] = Nil
   )
+
+  case class SystemSecretDef(
+    key         : String,
+    propertyName: String
+  )
+
+  case class SecretEntry(
+    kind               : String, // "user" | "property"
+    name               : String, // short secret name for "user", full property name for "property"
+    boundPropertyName  : String,
+    profiles           : String,
+    processorName      : String,
+    access             : String,
+    explicitAccessNone : Boolean,
+    allowedUrls        : String,
+    envelope           : String,
+    extraForeignAttrs  : List[(QName, String)] = Nil
+  )
+
+  val MinOperationalPasswordUtf8Bytes: Int = 15
+
+  private lazy val OperationalPasswordChecker: Nbvcxz =
+    new Nbvcxz(
+      (new me.gosimple.nbvcxz.resources.ConfigurationBuilder)
+        .setMinimumEntropy(40d)
+        .createConfiguration
+    )
+
+  private val GeneratedSecretAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+  val SystemSecrets: List[SystemSecretDef] = List(
+    SystemSecretDef("field-encryption-password",               FormRunnerSecretAccess.FieldEncryptionPasswordProperty),
+    SystemSecretDef("field-encryption-password-read-fallback", FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty),
+    SystemSecretDef("access-token-password",                   FormRunnerSecretAccess.AccessTokenPasswordProperty)
+  )
+
+  private val SystemSecretsByPropertyName: Map[String, SystemSecretDef] =
+    SystemSecrets.map(s => s.propertyName -> s).toMap
+
+  private val XmlnsNamespaceUri = "http://www.w3.org/2000/xmlns/"
 
   case class ResourceOverrideKey(
     lang: String,
@@ -2824,20 +2993,33 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val globalProcesses        = mutable.LinkedHashMap.empty[String, String]
     val globalControlSettings  = mutable.LinkedHashMap.empty[String, mutable.LinkedHashMap[QName, (String, Boolean)]]
     val styleThemes            = mutable.LinkedHashMap.empty[String, StyleThemeState]
+    val systemSecretEnvelopes  = mutable.Map.empty[String, String]
+    val globalSecrets          = mutable.ListBuffer.empty[SecretEntry]
     val appFormOverrides       = mutable.LinkedHashMap.empty[OverrideScope, mutable.Map[String, String]]
     val appFormDetailButtons   = mutable.LinkedHashMap.empty[OverrideScope, DetailButtonsScopeState]
     val appFormResources       = mutable.LinkedHashMap.empty[OverrideScope, mutable.LinkedHashMap[ResourceOverrideKey, String]]
     val appFormResourceHtml    = mutable.Map.empty[OverrideScope, mutable.Map[ResourceOverrideKey, Boolean]]
     val appFormProcesses       = mutable.LinkedHashMap.empty[OverrideScope, mutable.LinkedHashMap[String, String]]
     val appFormControlSettings = mutable.LinkedHashMap.empty[OverrideScope, mutable.LinkedHashMap[String, mutable.LinkedHashMap[QName, String]]]
+    val appFormSecrets         = mutable.LinkedHashMap.empty[OverrideScope, mutable.ListBuffer[SecretEntry]]
     val customProperties       = mutable.ListBuffer.empty[CustomProperty]
     val customNamespaces       = mutable.LinkedHashMap.empty[String, String]
 
-    def collectNamespaces(elem: Element): Unit =
+    val standardPrefixesSet = StandardNamespacePrefixes ++ StandardPropertyNamespaces.map(_._1)
+
+    def collectNamespaces(elem: Element): Unit = {
       for {
         ns <- elem.declaredNamespacesIterator
         if ! StandardNamespacePrefixes(ns.prefix) && ns.uri.nonEmpty
       } customNamespaces.put(ns.prefix, ns.uri)
+
+      for {
+        att <- elem.attributeIterator
+        p    = att.getNamespacePrefix
+        u    = att.getNamespaceURI
+        if (p ne null) && p.nonEmpty && (u ne null) && u.nonEmpty && ! standardPrefixesSet(p) && u != XMLConstants.XML_URI && u != XmlnsNamespaceUri
+      } customNamespaces.put(p, u)
+    }
 
     def tryMatchResourceProperty(
       name         : String,
@@ -3143,14 +3325,98 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         val value         = propElem.attributeValueOpt("value").getOrElse(propElem.getText)
         val profiles      = propElem.attributeValueOpt("profiles").orElse(propElem.attributeValueOpt("profile")).map(_.splitTo[List]().mkString(" ")).getOrElse("")
         val processorName = propElem.attributeValueOpt("processor-name").flatMap(_.trimAllToOpt).getOrElse("")
+        val isEncrypted   = asType == "xs:string" && propElem.attributeValueOpt("encrypted").exists(v => v.trim == "true" || v.trim == "1")
+        val foreignAttrs  = extractForeignAttributes(propElem)
 
-        if (! tryMatchDetailButtonsProperty(name, asType, value, profiles, processorName) &&
-            ! tryMatchResourceProperty(name, asType, value, profiles, processorName)      &&
-            ! tryMatchProcessProperty(name, asType, value, profiles, processorName)       &&
-            ! tryMatchControlSettingProperty(name, asType, value, profiles, processorName) &&
-            ! tryMatchStyleThemeProperty(name, asType, value, profiles, processorName)) {
+        if (isEncrypted && name.nonEmpty) {
+          SystemSecretsByPropertyName.get(name) match {
+            case Some(sysDef) if profiles.isEmpty && processorName.isEmpty && foreignAttrs.isEmpty && ! systemSecretEnvelopes.contains(sysDef.key) =>
+              systemSecretEnvelopes.put(sysDef.key, value.trim)
+
+            case _ =>
+              val onlyFrSecretAttrs =
+                foreignAttrs.forall { case (q, _) =>
+                  q == FormRunnerSecretAccess.SecretAccessQName || q == FormRunnerSecretAccess.SecretAllowedUrlsQName
+                }
+
+              val matchedUserSecretOpt =
+                if (processorName.isEmpty && onlyFrSecretAttrs && name.startsWith(FormRunnerSecretAccess.SecretPropertyPrefix)) {
+                  val suffix = name.substring(FormRunnerSecretAccess.SecretPropertyPrefix.length)
+                  suffix.splitTo[List](".") match {
+                    case List(secretName, app, form)
+                      if FormRunnerSecretAccess.isValidSecretName(secretName) &&
+                         app.nonEmpty && form.nonEmpty                        &&
+                         AppForm(app, form) != AppForm.FormBuilder            &&
+                         AppForm(app, form) != AppForm.FormConfiguration =>
+                      val rawAccessOpt = propElem.attributeValueOpt(FormRunnerSecretAccess.SecretAccessQName).flatMap(_.trimAllToOpt)
+                      val parsedAccess = FormRunnerSecretAccess.SecretAccess.parse(rawAccessOpt, name).entryName
+                      val allowedUrls  =
+                        propElem
+                          .attributeValueOpt(FormRunnerSecretAccess.SecretAllowedUrlsQName)
+                          .map(_.splitTo[List]().mkString(" "))
+                          .getOrElse("")
+                      Some((
+                        app,
+                        form,
+                        SecretEntry(
+                          kind               = "user",
+                          name               = secretName,
+                          boundPropertyName  = name,
+                          profiles           = "",
+                          processorName      = "",
+                          access             = parsedAccess,
+                          explicitAccessNone = rawAccessOpt.contains("none"),
+                          allowedUrls        = if (parsedAccess == "service") allowedUrls else "",
+                          envelope           = value.trim
+                        )
+                      ))
+                    case _ =>
+                      None
+                  }
+                } else {
+                  None
+                }
+
+              matchedUserSecretOpt match {
+                case Some((app, form, entry)) =>
+                  if (app == "*" && form == "*" && profiles.isEmpty) {
+                    if (! globalSecrets.exists(e => e.kind == "user" && e.name == entry.name))
+                      globalSecrets += entry
+                  } else {
+                    val scope = OverrideScope(app, form, profiles)
+                    appFormOverrides.getOrElseUpdate(scope, mutable.Map.empty)
+                    val list = appFormSecrets.getOrElseUpdate(scope, mutable.ListBuffer.empty)
+                    if (! list.exists(e => e.kind == "user" && e.name == entry.name))
+                      list += entry
+                  }
+                case None =>
+                  globalSecrets += SecretEntry(
+                    kind               = "property",
+                    name               = name,
+                    boundPropertyName  = name,
+                    profiles           = profiles,
+                    processorName      = processorName,
+                    access             = "none",
+                    explicitAccessNone = false,
+                    allowedUrls        = "",
+                    envelope           = value.trim,
+                    extraForeignAttrs  = foreignAttrs
+                  )
+              }
+          }
+        } else if (
+          foreignAttrs.isEmpty && (
+            tryMatchDetailButtonsProperty(name, asType, value, profiles, processorName)  ||
+            tryMatchResourceProperty(name, asType, value, profiles, processorName)       ||
+            tryMatchProcessProperty(name, asType, value, profiles, processorName)        ||
+            tryMatchControlSettingProperty(name, asType, value, profiles, processorName) ||
+            tryMatchStyleThemeProperty(name, asType, value, profiles, processorName)
+          )
+        ) {
+          // Handled by specialized global / scoped editors
+        } else {
           val matchedGlobal =
-            if (profiles.isEmpty && processorName.isEmpty)
+            if (foreignAttrs.isEmpty && profiles.isEmpty && processorName.isEmpty)
               CuratedByGlobalName.get(name).filter(c => c.xsType == asType && ! globalCuratedValues.contains(c.key))
             else
               None
@@ -3160,7 +3426,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
               globalCuratedValues.put(curated.key, value)
             case None =>
               val matchedAppForm =
-                if (processorName.isEmpty)
+                if (foreignAttrs.isEmpty && processorName.isEmpty)
                   CuratedAppFormList.view.flatMap { c =>
                     val prefix = c.baseName + "."
                     if (c.xsType == asType && (profiles.isEmpty || c.hasProfiles) && name.startsWith(prefix)) {
@@ -3193,11 +3459,12 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
                 case None =>
                   if (name.nonEmpty)
                     customProperties += CustomProperty(
-                      name          = name,
-                      xsType        = asType,
-                      value         = value,
-                      profiles      = profiles,
-                      processorName = processorName
+                      name                = name,
+                      xsType              = asType,
+                      value               = value,
+                      profiles            = profiles,
+                      processorName       = processorName,
+                      extensionAttributes = foreignAttrs
                     )
               }
           }
@@ -3225,7 +3492,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         qNameStr -> attMap.map { case (k, (v, _)) => k -> v }
       }
 
-    // 1. Global curated properties, detail buttons, resource overrides, processes & control settings
+    // 1. Global curated properties, detail buttons, resource overrides, processes, control settings & secrets
     appendCuratedBlock(configRoot, globalCuratedValues, appFormOnly = false)
     appendDetailButtonsBlock(configRoot, Some(globalDetailButtons))
     appendResourcesBlock(configRoot, globalResourceValues, globalResourceHtml)
@@ -3234,6 +3501,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val themesElem = configRoot.addElement("themes")
     for ((name, theme) <- styleThemes)
       appendStyleThemeElem(themesElem, name, theme.base.getOrElse(""), theme.variables)
+    appendSystemSecretsBlock(configRoot, systemSecretEnvelopes)
+    appendSecretsBlock(configRoot, globalSecrets.toList)
 
     // 2. Application / Form / Profile overrides
     val overridesElem = configRoot.addElement("app-form-overrides")
@@ -3259,6 +3528,10 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         appFormControlSettings.getOrElse(scope, Map.empty),
         catalog
       )
+      appendSecretsBlock(
+        overrideElem,
+        appFormSecrets.get(scope).map(_.toList).getOrElse(Nil)
+      )
     }
 
     def appendEmptyCustomProperty(parent: Element): Element = {
@@ -3281,6 +3554,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         propElem.addAttribute("type", cp.xsType)
         propElem.addAttribute("profiles", cp.profiles)
         propElem.addAttribute("processor-name", cp.processorName)
+        for ((attrQName, attrVal) <- cp.extensionAttributes)
+          propElem.addAttribute(attrQName, attrVal)
         propElem.setText(cp.value)
       }
     }
@@ -3305,6 +3580,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     appendResourcesBlock(templateOverride, Map.empty, Map.empty)
     appendProcessesBlock(templateOverride, Map.empty)
     appendControlSettingsBlock(templateOverride, Map.empty, catalog)
+    appendSecretsBlock(templateOverride, Nil)
 
     appendEmptyCustomProperty(templatesElem)
     appendEmptyResourceMessage(templatesElem)
@@ -3664,6 +3940,350 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     }
   }
 
+  private def extractForeignAttributes(elem: Element): List[(QName, String)] =
+    elem.attributeIterator
+      .filter { att =>
+        val uri = att.getNamespaceURI
+        (uri ne null) && uri.nonEmpty && uri != XMLConstants.XML_URI && uri != XmlnsNamespaceUri
+      }
+      .map(att => att.getQName -> att.getValue)
+      .toList
+
+  def buildUserSecretExtMap(
+    access            : String,
+    allowedUrls       : String,
+    explicitAccessNone: Boolean = false
+  ): Map[QName, String] = {
+    val normAccess = Option(access).flatMap(_.trimAllToOpt).filter(Set("none", "service", "xpath")).getOrElse("none")
+    val normUrls   = if (normAccess == "service") Option(allowedUrls).map(_.splitTo[List]().mkString(" ")).getOrElse("") else ""
+    val accessAttr =
+      if (normAccess == "none" && ! explicitAccessNone)
+        Nil
+      else
+        List(FormRunnerSecretAccess.SecretAccessQName -> normAccess)
+    val urlAttr =
+      if (normUrls.nonEmpty)
+        List(FormRunnerSecretAccess.SecretAllowedUrlsQName -> normUrls)
+      else
+        Nil
+    (accessAttr ::: urlAttr).toMap
+  }
+
+  private def inspectEnvelopeMetadata(
+    propertyName: String,
+    envelope    : String,
+    extAttrs    : Map[QName, String]
+  ): (String, String, String) =
+    Option(envelope).flatMap(_.trimAllToOpt) match {
+      case None =>
+        ("none", "", "")
+      case Some(nonEmpty) =>
+        ConfigurationSecretCrypto.inspectKekStatus(propertyName, nonEmpty, extAttrs) match {
+          case KekStatus.Active(scheme, kid) =>
+            ("active", scheme, kid)
+          case KekStatus.Fallback(scheme, kid, _, _) =>
+            ("fallback", scheme, kid)
+          case KekStatus.Unreadable(schemeOpt, kidOpt, _) =>
+            ("unreadable", schemeOpt.getOrElse(""), kidOpt.getOrElse(""))
+        }
+    }
+
+  private def externalSourceForSystemSecret(propertyName: String, hasDbEnvelope: Boolean): String = {
+    val inBoot = ConfigurationSecretCrypto.bootPropertyStringOpt(propertyName).isDefined
+
+    if (inBoot) {
+      "boot"
+    } else if (! hasDbEnvelope) {
+      val inCombined =
+        Try(CoreCrossPlatformSupport.properties)
+          .toOption
+          .orElse(Try(Properties.instance.getPropertySet).toOption)
+          .flatMap(_.getPropertyOpt(propertyName))
+          .flatMap(_.nonBlankStringValue)
+          .isDefined
+      if (inCombined) "external" else "none"
+    } else {
+      "none"
+    }
+  }
+
+  private def appendSystemSecretsBlock(
+    parent   : Element,
+    envelopes: scala.collection.Map[String, String]
+  ): Unit = {
+    val sysElem = parent.addElement("system-secrets")
+    sysElem.addAttribute("kek-available", ConfigurationSecretCrypto.isKekAvailable.toString)
+    sysElem.addAttribute(
+      "active-kek",
+      ConfigurationSecretCrypto.activeKekInfoOpt.map { case (s, k) => s"$s:$k" }.getOrElse("")
+    )
+
+    for (sysDef <- SystemSecrets) {
+      val elem        = sysElem.addElement(sysDef.key)
+      val envelope    = envelopes.getOrElse(sysDef.key, "").trim
+      val externalSrc = externalSourceForSystemSecret(sysDef.propertyName, envelope.nonEmpty)
+      val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(sysDef.propertyName, envelope, Map.empty)
+
+      elem.addAttribute("name",            sysDef.propertyName)
+      elem.addAttribute("envelope",        envelope)
+      elem.addAttribute("external-source", externalSrc)
+      elem.addAttribute("kek-status",      kekStatus)
+      elem.addAttribute("kek-scheme",      kekScheme)
+      elem.addAttribute("kek-kid",         kekKid)
+    }
+  }
+
+  private def appendSecretsBlock(
+    parent : Element,
+    secrets: List[SecretEntry]
+  ): Unit = {
+    val secretsElem = parent.addElement("secrets")
+    for (entry <- secrets) {
+      val extMap =
+        if (entry.kind == "user")
+          buildUserSecretExtMap(entry.access, entry.allowedUrls, entry.explicitAccessNone)
+        else
+          entry.extraForeignAttrs.toMap
+
+      val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(entry.boundPropertyName, entry.envelope, extMap)
+
+      val secretElem = secretsElem.addElement("secret")
+      secretElem.addAttribute("kind",                 entry.kind)
+      secretElem.addAttribute("name",                 entry.name)
+      secretElem.addAttribute("bound-property-name",  entry.boundPropertyName)
+      secretElem.addAttribute("profiles",             entry.profiles)
+      secretElem.addAttribute("processor-name",       entry.processorName)
+      secretElem.addAttribute("access",               entry.access)
+      secretElem.addAttribute("explicit-access-none", entry.explicitAccessNone.toString)
+      secretElem.addAttribute("allowed-urls",         entry.allowedUrls)
+      secretElem.addAttribute("envelope",             entry.envelope)
+      secretElem.addAttribute("kek-status",           kekStatus)
+      secretElem.addAttribute("kek-scheme",           kekScheme)
+      secretElem.addAttribute("kek-kid",              kekKid)
+      if (entry.kind != "user")
+        for ((attrQName, attrVal) <- entry.extraForeignAttrs)
+          secretElem.addAttribute(attrQName, attrVal)
+    }
+  }
+
+  private lazy val SecretGeneratorRandom = new java.security.SecureRandom()
+
+  def generateFormattedRandomSecret(): String = {
+    val charsPerGroup = 8
+    val groupCount    = 4
+    val totalChars    = charsPerGroup * groupCount
+    val alphabetLen   = GeneratedSecretAlphabet.length // 62
+    val maxUnbiased   = (256 / alphabetLen) * alphabetLen // 248
+
+    val randomBatch = new Array[Byte](32)
+    val sb          = new java.lang.StringBuilder(totalChars + groupCount - 1)
+    var generated   = 0
+    while (generated < totalChars) {
+      SecretGeneratorRandom.nextBytes(randomBatch)
+      var i = 0
+      while (i < randomBatch.length && generated < totalChars) {
+        val unsigned = randomBatch(i) & 0xff
+        if (unsigned < maxUnbiased) {
+          if (generated > 0 && generated % charsPerGroup == 0)
+            sb.append('-')
+          sb.append(GeneratedSecretAlphabet.charAt(unsigned % alphabetLen))
+          generated += 1
+        }
+        i += 1
+      }
+    }
+    sb.toString
+  }
+
+  private val ValidPropertyNamePattern = """^[A-Za-z0-9_*\-:]+(?:\.[A-Za-z0-9_*\-:]+)*$""".r
+
+  def checkValidEncryptedServerPropertyName(rawName: String): Boolean =
+    Option(rawName).flatMap(_.trimAllToOpt).exists { trimmed =>
+      ValidPropertyNamePattern.matches(trimmed)                      &&
+      ! ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) &&
+      ! FormRunnerSecretAccess.isUserSecretPropertyName(trimmed)       &&
+      ! SystemSecretsByPropertyName.contains(trimmed)
+    }
+
+  def checkAllowedPlaintextCustomPropertyName(rawName: String): Boolean =
+    Option(rawName).flatMap(_.trimAllToOpt).forall { trimmed =>
+      ! ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) &&
+      ! PropertySet.isSensitivePropertyName(trimmed)                   &&
+      ! FormRunnerSecretAccess.isUserSecretPropertyName(trimmed)
+    }
+
+  private def buildCryptoResultDom(
+    ok       : Boolean,
+    envelope : String = "",
+    kekStatus: String = "none",
+    kekScheme: String = "",
+    kekKid   : String = "",
+    error    : String = ""
+  ): Document = {
+    val doc  = Document("result")
+    val root = doc.getRootElement
+    root.addAttribute("ok",         ok.toString)
+    root.addAttribute("envelope",   envelope)
+    root.addAttribute("kek-status", kekStatus)
+    root.addAttribute("kek-scheme", kekScheme)
+    root.addAttribute("kek-kid",    kekKid)
+    if (error.nonEmpty)
+      root.addAttribute("error", error)
+    doc
+  }
+
+  def encryptSecretToResultDom(
+    propertyName: String,
+    isUserSecret: Boolean,
+    plaintext   : String,
+    access      : String,
+    allowedUrls : String
+  ): Document = {
+    val trimmedName = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    val extMap      = if (isUserSecret) buildUserSecretExtMap(access, allowedUrls) else Map.empty[QName, String]
+    Try(ConfigurationSecretCrypto.encrypt(trimmedName, plaintext, extMap)) match {
+      case Success(envelope) =>
+        val (status, scheme, kid) = inspectEnvelopeMetadata(trimmedName, envelope, extMap)
+        buildCryptoResultDom(ok = true, envelope = envelope, kekStatus = status, kekScheme = scheme, kekKid = kid)
+      case Failure(e) =>
+        buildCryptoResultDom(ok = false, error = Option(e.getMessage).getOrElse(e.getClass.getSimpleName))
+    }
+  }
+
+  def rewrapSecretToResultDom(
+    fromPropertyName      : String,
+    fromIsUserSecret      : Boolean,
+    fromAccess            : String,
+    fromAllowedUrls       : String,
+    fromExplicitAccessNone: Boolean,
+    toPropertyName        : String,
+    toIsUserSecret        : Boolean,
+    toAccess              : String,
+    toAllowedUrls         : String,
+    envelope              : String
+  ): Document = {
+    val trimmedFrom = Option(fromPropertyName).map(_.trimAllToEmpty).getOrElse("")
+    val trimmedTo   = Option(toPropertyName).map(_.trimAllToEmpty).getOrElse("")
+    val fromExt     = if (fromIsUserSecret) buildUserSecretExtMap(fromAccess, fromAllowedUrls, fromExplicitAccessNone) else Map.empty[QName, String]
+    val toExt       = if (toIsUserSecret)   buildUserSecretExtMap(toAccess,   toAllowedUrls,   explicitAccessNone = false) else Map.empty[QName, String]
+
+    ConfigurationSecretCrypto.rewrapToActiveKek(
+      fromPropertyName        = trimmedFrom,
+      toPropertyName          = trimmedTo,
+      envelope                = Option(envelope).map(_.trimAllToEmpty).getOrElse(""),
+      fromExtensionAttributes = fromExt,
+      toExtensionAttributes   = toExt
+    ) match {
+      case Success(rewrapped) =>
+        val (status, scheme, kid) = inspectEnvelopeMetadata(trimmedTo, rewrapped, toExt)
+        buildCryptoResultDom(ok = true, envelope = rewrapped, kekStatus = status, kekScheme = scheme, kekKid = kid)
+      case Failure(e) =>
+        buildCryptoResultDom(ok = false, error = Option(e.getMessage).getOrElse(e.getClass.getSimpleName))
+    }
+  }
+
+  def promoteBootFieldEncryptionToFallbackDom(): Document = {
+    val bootValueOpt =
+      ConfigurationSecretCrypto.bootPropertyStringOpt(FormRunnerSecretAccess.FieldEncryptionPasswordProperty)
+
+    bootValueOpt match {
+      case Some(bootPassword) =>
+        encryptSecretToResultDom(
+          propertyName = FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty,
+          isUserSecret = false,
+          plaintext    = bootPassword,
+          access       = "none",
+          allowedUrls  = ""
+        )
+      case None =>
+        buildCryptoResultDom(ok = false, error = "No boot field-encryption password configured")
+    }
+  }
+
+  def rewrapAllSecretsInConfigurationDom(configDoc: Document): Unit =
+    Option(configDoc.getRootElement).foreach { configRoot =>
+      Option(configRoot.element("system-secrets")).foreach { sysElem =>
+        sysElem.addAttribute("kek-available", ConfigurationSecretCrypto.isKekAvailable.toString)
+        sysElem.addAttribute(
+          "active-kek",
+          ConfigurationSecretCrypto.activeKekInfoOpt.map { case (s, k) => s"$s:$k" }.getOrElse("")
+        )
+        for {
+          sysDef   <- SystemSecrets
+          elem     <- Option(sysElem.element(sysDef.key))
+          envelope <- elem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+        } {
+          val updatedEnvelope =
+            ConfigurationSecretCrypto.rewrapToActiveKek(
+              fromPropertyName = sysDef.propertyName,
+              toPropertyName   = sysDef.propertyName,
+              envelope         = envelope
+            ).getOrElse(envelope)
+          val (status, scheme, kid) = inspectEnvelopeMetadata(sysDef.propertyName, updatedEnvelope, Map.empty)
+          elem.addAttribute("envelope",   updatedEnvelope)
+          elem.addAttribute("kek-status", status)
+          elem.addAttribute("kek-scheme", scheme)
+          elem.addAttribute("kek-kid",    kid)
+        }
+      }
+
+      def rewrapSecretContainer(secretsElemOpt: Option[Element], app: String, form: String): Unit =
+        for {
+          secretsElem <- secretsElemOpt.toList
+          secretElem  <- secretsElem.elements("secret")
+          envelope    <- secretElem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+        } {
+          val kind               = secretElem.attributeValueOpt("kind").getOrElse("user")
+          val secretName         = secretElem.attributeValueOpt("name").map(_.trimAllToEmpty).getOrElse("")
+          val boundPropName      = secretElem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(
+            if (kind == "user") s"${FormRunnerSecretAccess.SecretPropertyPrefix}$secretName.$app.$form" else secretName
+          )
+          val targetPropName     = if (kind == "user") s"${FormRunnerSecretAccess.SecretPropertyPrefix}$secretName.$app.$form" else secretName
+          val access             = secretElem.attributeValueOpt("access").getOrElse("none")
+          val allowedUrls        = secretElem.attributeValueOpt("allowed-urls").getOrElse("")
+          val explicitAccessNone = secretElem.attributeValueOpt("explicit-access-none").contains("true")
+          val fromExt =
+            if (kind == "user") buildUserSecretExtMap(access, allowedUrls, explicitAccessNone)
+            else extractForeignAttributes(secretElem).toMap
+          val toExt =
+            if (kind == "user") buildUserSecretExtMap(access, allowedUrls, explicitAccessNone = false)
+            else fromExt
+
+          ConfigurationSecretCrypto.rewrapToActiveKek(
+            fromPropertyName        = boundPropName,
+            toPropertyName          = targetPropName,
+            envelope                = envelope,
+            fromExtensionAttributes = fromExt,
+            toExtensionAttributes   = toExt
+          ) match {
+            case Success(rewrapped) =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(targetPropName, rewrapped, toExt)
+              secretElem.addAttribute("envelope",             rewrapped)
+              secretElem.addAttribute("bound-property-name",  targetPropName)
+              if (kind == "user")
+                secretElem.addAttribute("explicit-access-none", "false")
+              secretElem.addAttribute("kek-status",           status)
+              secretElem.addAttribute("kek-scheme",           scheme)
+              secretElem.addAttribute("kek-kid",              kid)
+            case Failure(_) =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(boundPropName, envelope, fromExt)
+              secretElem.addAttribute("kek-status", status)
+              secretElem.addAttribute("kek-scheme", scheme)
+              secretElem.addAttribute("kek-kid",    kid)
+          }
+        }
+
+      rewrapSecretContainer(Option(configRoot.element("secrets")), "*", "*")
+      for {
+        overridesElem <- Option(configRoot.element("app-form-overrides")).toList
+        overrideElem  <- overridesElem.elements("override")
+      } {
+        val app  = overrideElem.attributeValueOpt("app").flatMap(_.trimAllToOpt).getOrElse("*")
+        val form = overrideElem.attributeValueOpt("form").flatMap(_.trimAllToOpt).getOrElse("*")
+        rewrapSecretContainer(Option(overrideElem.element("secrets")), app, form)
+      }
+    }
+
   private def appendControlSettingsBlock(
     parent         : Element,
     controlSettings: scala.collection.Map[String, scala.collection.Map[QName, String]],
@@ -3718,6 +4338,34 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         elem.addAttribute("form", form)
         elem.addAttribute("profiles", profiles)
 
+        // If an override's app or form was renamed in the Scope dialog, re-wrap any scoped user secrets so their AAD stays bound to the new scope
+        for {
+          secretsElem <- Option(elem.element("secrets")).toList
+          secretElem  <- secretsElem.elements("secret")
+          if secretElem.attributeValueOpt("kind").getOrElse("user") == "user"
+          secretName  <- secretElem.attributeValueOpt("name").flatMap(_.trimAllToOpt)
+          envelope    <- secretElem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+        } {
+          val targetPropName     = s"${FormRunnerSecretAccess.SecretPropertyPrefix}$secretName.$app.$form"
+          val boundPropName      = secretElem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(targetPropName)
+          if (boundPropName != targetPropName) {
+            val access             = secretElem.attributeValueOpt("access").getOrElse("none")
+            val allowedUrls        = secretElem.attributeValueOpt("allowed-urls").getOrElse("")
+            val explicitAccessNone = secretElem.attributeValueOpt("explicit-access-none").contains("true")
+            val fromExt            = buildUserSecretExtMap(access, allowedUrls, explicitAccessNone)
+            val toExt              = buildUserSecretExtMap(access, allowedUrls, explicitAccessNone = false)
+            ConfigurationSecretCrypto.rewrapToActiveKek(boundPropName, targetPropName, envelope, fromExt, toExt).foreach { rewrapped =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(targetPropName, rewrapped, toExt)
+              secretElem.addAttribute("envelope",             rewrapped)
+              secretElem.addAttribute("bound-property-name",  targetPropName)
+              secretElem.addAttribute("explicit-access-none", "false")
+              secretElem.addAttribute("kek-status",           status)
+              secretElem.addAttribute("kek-scheme",           scheme)
+              secretElem.addAttribute("kek-kid",              kid)
+            }
+          }
+        }
+
         if ((app != "*" || form != "*" || profiles.nonEmpty) && ! seenScopes.contains(scope)) {
           seenScopes += scope
           keptElems  += elem
@@ -3744,6 +4392,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           appendResourcesBlock(parentElem, Map.empty, Map.empty)
           appendProcessesBlock(parentElem, Map.empty)
           parentElem.addElement("control-settings")
+          parentElem.addElement("secrets")
           seenScopes += parentScope
           keptElems  += parentElem
         }
@@ -3771,6 +4420,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           appendResourcesBlock(parentElem, Map.empty, Map.empty)
           appendProcessesBlock(parentElem, Map.empty)
           parentElem.addElement("control-settings")
+          parentElem.addElement("secrets")
           seenScopes += parentScope
           keptElems  += parentElem
         }
@@ -3849,11 +4499,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       propertiesRoot.add(Namespace(prefix, uri))
 
     def appendProperty(
-      name         : String,
-      xsType       : String,
-      value        : String,
-      profiles     : String = "",
-      processorName: String = ""
+      name               : String,
+      xsType             : String,
+      value              : String,
+      profiles           : String               = "",
+      processorName      : String               = "",
+      encrypted          : Boolean              = false,
+      extensionAttributes: List[(QName, String)] = Nil
     ): Unit = {
       val propElem = propertiesRoot.addElement("property")
       propElem.addAttribute("as", xsType)
@@ -3862,12 +4514,53 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         propElem.addAttribute("profiles", profiles)
       if (processorName.nonEmpty)
         propElem.addAttribute("processor-name", processorName)
+      if (encrypted)
+        propElem.addAttribute("encrypted", "true")
+      for ((attrQName, attrVal) <- extensionAttributes)
+        propElem.addAttribute(attrQName, attrVal)
 
       if (value.contains('\n') || value.contains('\r'))
         propElem.setText(value)
       else
         propElem.addAttribute("value", value)
     }
+
+    def appendSecretProperties(secretsElemOpt: Option[Element], app: String, form: String, scopeProfiles: String = ""): Unit =
+      for {
+        secretsElem <- secretsElemOpt.toList
+        secretElem  <- secretsElem.elements("secret")
+        secretName  <- secretElem.attributeValueOpt("name").flatMap(_.trimAllToOpt)
+        envelope    <- secretElem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+      } {
+        val kind = secretElem.attributeValueOpt("kind").getOrElse("user")
+        if (kind == "user") {
+          val access             = secretElem.attributeValueOpt("access").getOrElse("none")
+          val allowedUrls        = secretElem.attributeValueOpt("allowed-urls").getOrElse("")
+          val explicitAccessNone = secretElem.attributeValueOpt("explicit-access-none").contains("true")
+          val extList            = buildUserSecretExtMap(access, allowedUrls, explicitAccessNone).toList
+          appendProperty(
+            name                = s"${FormRunnerSecretAccess.SecretPropertyPrefix}$secretName.$app.$form",
+            xsType              = "xs:string",
+            value               = envelope,
+            profiles            = scopeProfiles,
+            encrypted           = true,
+            extensionAttributes = extList
+          )
+        } else {
+          val profiles      = secretElem.attributeValueOpt("profiles").map(_.splitTo[List]().mkString(" ")).getOrElse("")
+          val processorName = secretElem.attributeValueOpt("processor-name").flatMap(_.trimAllToOpt).getOrElse("")
+          val extList       = extractForeignAttributes(secretElem)
+          appendProperty(
+            name                = secretName,
+            xsType              = "xs:string",
+            value               = envelope,
+            profiles            = profiles,
+            processorName       = processorName,
+            encrypted           = true,
+            extensionAttributes = extList
+          )
+        }
+      }
 
     def appendResourceProperties(resourcesElemOpt: Option[Element], app: String, form: String): Unit =
       for {
@@ -4042,6 +4735,20 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       appendControlSettingsProperties(Option(configRoot.element("control-settings")), "*", "*")
       appendStyleThemeProperties(Option(configRoot.element("themes")))
 
+      for {
+        sysElem  <- Option(configRoot.element("system-secrets")).toList
+        sysDef   <- SystemSecrets
+        elem     <- Option(sysElem.element(sysDef.key)).toList
+        envelope <- elem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+      } appendProperty(
+        name      = sysDef.propertyName,
+        xsType    = "xs:string",
+        value     = envelope,
+        encrypted = true
+      )
+
+      appendSecretProperties(Option(configRoot.element("secrets")), "*", "*")
+
       // 2. Application / Form / Profile overrides
       for {
         overridesElem <- Option(configRoot.element("app-form-overrides")).toList
@@ -4069,6 +4776,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           appendResourceProperties(Option(overrideElem.element("resources")), app, form)
         appendProcessProperties(Option(overrideElem.element("processes")), app, form, profiles)
         appendControlSettingsProperties(Option(overrideElem.element("control-settings")), app, form, profiles)
+        appendSecretProperties(Option(overrideElem.element("secrets")), app, form, profiles)
       }
 
       // 3. Custom properties
@@ -4081,13 +4789,15 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         val profiles      = propElem.attributeValueOpt("profiles").flatMap(_.trimAllToOpt).getOrElse("")
         val processorName = propElem.attributeValueOpt("processor-name").flatMap(_.trimAllToOpt).getOrElse("")
         val value         = propElem.getText
+        val extList       = extractForeignAttributes(propElem)
 
         appendProperty(
-          name          = name,
-          xsType        = xsType,
-          value         = value,
-          profiles      = profiles,
-          processorName = processorName
+          name                = name,
+          xsType              = xsType,
+          value               = value,
+          profiles            = profiles,
+          processorName       = processorName,
+          extensionAttributes = extList
         )
       }
     }

@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Ugyldig JSON-konfigurasjon for PDF-topptekst/-bunntekst</pdf-header-footer-json>
         <preview-devices-json>Ugyldig JSON-konfigurasjon for forhåndsvisningsenheter</preview-devices-json>
         <positive-duration>Angi en positiv varighet</positive-duration>
+        <sensitive-custom-property>Sensitive egenskaper og hemmeligheter kan ikke lagres i klartekst under Egendefinerte egenskaper. Konfigurer dem under Kryptering og hemmeligheter i stedet.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ubegrenset</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Autentisering og sikkerhet</label>
     </security-section>
+    <encryption-section>
+        <label>Kryptering og hemmeligheter</label>
+        <kek-missing-title>Nøkkel-krypteringsnøkkel (KEK) er ikke konfigurert</kek-missing-title>
+        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) for å lagre driftspassord og hemmeligheter kryptert i databasen. Eksisterende innstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsetter å fungere uendret.</kek-missing-body>
+        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; for å angi eller overstyre dette passordet i databasen.</kek-missing-inline>
+        <kek-fallback-title>KEK-rotasjon venter</kek-fallback-title>
+        <kek-fallback-body-prefix>Hemmeligheter kryptert med en reserve-KEK: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Krypter dem på nytt med den aktive KEK-en og klikk på Lagre for å fullføre rotasjonen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Krypter hemmeligheter på nytt med aktiv KEK</kek-rewrap-button>
+        <kek-unreadable-title>Hemmeligheter kan ikke dekrypteres</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Uleselige databasehemmeligheter: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Gjenopprett forrige KEK i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; eller erstatt de berørte hemmelighetene.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiv KEK:</active-kek-label>
+        <status-encrypted-db>Kryptert i databasen</status-encrypted-db>
+        <status-fallback-kek>Reserve-KEK</status-fallback-kek>
+        <status-unreadable>Kan ikke dekrypteres</status-unreadable>
+        <status-boot>Konfigurert i properties-local.xml</status-boot>
+        <status-overrides-boot>Overstyrer properties-local.xml</status-overrides-boot>
+        <status-external>Konfigurert eksternt</status-external>
+        <status-not-configured>Ikke konfigurert</status-not-configured>
+        <access-none>Kun server</access-none>
+        <access-service>Kun HTTP-tjenester</access-service>
+        <access-xpath>Skjema-XPath</access-xpath>
+        <field-encryption-group>Kryptering på feltnivå</field-encryption-group>
+        <field-encryption-password-label>Passord for feltkryptering</field-encryption-password-label>
+        <field-encryption-password-hint>Passord brukt til å kryptere merkede skjemafelter ved lagring &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Forrige passord for feltkryptering (lesereserve)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Skrivebeskyttet reservepassord brukt til å dekryptere eksisterende skjemadata før de lagres på nytt med det aktive passordet &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Angi passord</set-password>
+        <change-password>Endre passord</change-password>
+        <rotate-password>Roter passord</rotate-password>
+        <set-fallback-password>Angi lesereserve-passord…</set-fallback-password>
+        <replace-fallback>Erstatt</replace-fallback>
+        <clear-fallback>Tøm reserve</clear-fallback>
+        <remove-password>Fjern</remove-password>
+        <kek-required-hint>Konfigurer først en nøkkel-krypteringsnøkkel (KEK) for å lagre krypterte hemmeligheter i databasen</kek-required-hint>
+        <user-secrets-group>Brukerdefinerte hemmeligheter</user-secrets-group>
+        <user-secrets-intro>Lagre krypterte API-tokener, påloggingsdetaljer for HTTP-tjenester og serveregenskaper. Hemmeligheter med tilgang for HTTP-tjenester eller skjema-XPath leses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Legg til hemmelighet</add-secret>
+        <edit-secret>Rediger</edit-secret>
+        <delete-secret>Slett</delete-secret>
+        <empty-secrets>Ingen brukerdefinerte hemmeligheter er konfigurert for dette omfanget.</empty-secrets>
+        <any-outbound-url>Enhver utgående HTTP/HTTPS-URL</any-outbound-url>
+        <allowed-urls-prefix>Tillatte URL-er:</allowed-urls-prefix>
+        <password-dialog-set-title>Angi driftspassord</password-dialog-set-title>
+        <password-dialog-rotate-title>Roter passord for feltkryptering</password-dialog-rotate-title>
+        <password-dialog-change-title>Endre driftspassord</password-dialog-change-title>
+        <password-label>Nytt passord</password-label>
+        <password-hint>Minst 15 UTF-8-byte og høy entropi kreves</password-hint>
+        <show>Vis</show>
+        <hide>Skjul</hide>
+        <generate>Generer</generate>
+        <copy>Kopier</copy>
+        <strength-too-short>For kort (minst 15 byte)</strength-too-short>
+        <strength-weak>Svakt</strength-weak>
+        <strength-fair>Middels</strength-fair>
+        <strength-good>Godt</strength-good>
+        <strength-strong>Sterkt</strength-strong>
+        <bytes-unit>byte</bytes-unit>
+        <move-to-fallback-label>Behold forrige passord som skrivebeskyttet reserve slik at eksisterende krypterte skjemadata forblir lesbare</move-to-fallback-label>
+        <encryption-loss-warning>Lagre en kopi av dette passordet i en sikker passordbehandler eller hvelv. Hvis passordet går tapt, kan ikke krypterte felter i lagrede skjemadata dekrypteres.</encryption-loss-warning>
+        <saved-confirmed-label>Jeg har lagret dette passordet på et sikkert sted</saved-confirmed-label>
+        <error-password-weak>Skriv inn eller generer et sterkt passord (minst 15 UTF-8-byte og tilstrekkelig entropi)</error-password-weak>
+        <error-saved-unconfirmed>Bekreft at du har lagret passordet før du tar det i bruk</error-saved-unconfirmed>
+        <apply>Bruk</apply>
+        <cancel>Avbryt</cancel>
+        <delete-encryption-dialog-title>Fjern passord for feltkryptering</delete-encryption-dialog-title>
+        <delete-encryption-warning>Fjerning av databasepassordet for feltkryptering vil hindre dekryptering av krypterte felter i lagrede skjemadata, med mindre tilsvarende passord fortsatt er konfigurert i &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Skriv DELETE for å bekrefte fjerningen</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Fjern passord</delete-encryption-confirm-button>
+        <clear-access-token-title>Fjern passord for tilgangstokener</clear-access-token-title>
+        <clear-access-token-body>Fjerne databaseoverstyringen for &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Eksisterende delte lenker signert med dette passordet vil slutte å fungere.</clear-access-token-body>
+        <clear-fallback-title>Tøm lesereserve-passord</clear-fallback-title>
+        <clear-fallback-body>Tømme &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Gjør dette først når alle eksisterende krypterte skjemaposter er lagret på nytt med det aktive passordet.</clear-fallback-body>
+        <clear-user-secret-title>Slett hemmelighet</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Slette den krypterte hemmeligheten </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> fra dette omfanget?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Legg til kryptert hemmelighet</secret-dialog-add-title>
+        <secret-dialog-edit-title>Rediger kryptert hemmelighet</secret-dialog-edit-title>
+        <secret-kind-label>Hemmelighetstype</secret-kind-label>
+        <secret-kind-user>Skjema- / integrasjonshemmelighet (fr:secret)</secret-kind-user>
+        <secret-kind-property>Kryptert serveregenskap (oxf.*)</secret-kind-property>
+        <secret-name-label>Navn på hemmelighet</secret-name-label>
+        <secret-name-hint>Identifikator sendt til fr:secret('name'), f.eks. crm-token</secret-name-hint>
+        <secret-property-name-label>Egenskapsnavn</secret-property-name-label>
+        <secret-property-name-hint>Fullt navn på serveregenskap, f.eks. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Skjematilgang</secret-access-label>
+        <secret-access-none-item>Kun server — Ikke tilgjengelig for skjemaer (kun JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Kun HTTP-tjenester — Utgående HTTP/HTTPS-innsendinger og send()-headere via fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>Skjema-XPath — Ethvert XPath-uttrykk på serversiden i samsvarende skjemaer via fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Skjemaforfattere i samsvarende omfang kan lese denne hemmeligheten i XPath-formler på serversiden (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), noe som kan kopiere den inn i skjemadata. Foretrekk &lt;strong&gt;Kun HTTP-tjenester&lt;/strong&gt; når hemmeligheten kun brukes i utgående HTTP-headere eller autentisering.</secret-xpath-warning>
+        <secret-allowed-urls-label>Tillatte URL-prefikser (valgfritt)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Begrens utgående HTTP/HTTPS-mål (f.eks. https://api.example.com/v1/). La stå tomt for å tillate enhver utgående HTTP/HTTPS-URL.</secret-allowed-urls-hint>
+        <secret-value-label>Hemmelig verdi</secret-value-label>
+        <secret-value-add-hint>Kun-skrivbar verdi; krypteres umiddelbart med aktiv KEK</secret-value-add-hint>
+        <secret-value-edit-hint>La stå tomt for å beholde nåværende kryptert verdi, eller oppgi en ny verdi for å erstatte den</secret-value-edit-hint>
+        <error-secret-name>Oppgi et gyldig navn på hemmeligheten (bokstaver, sifre, bindestreker, understreker, som starter med bokstav eller siffer)</error-secret-name>
+        <error-secret-property-name>Oppgi et gyldig serveregenskapsnavn (KEK-egenskaper og dedikerte driftspassord kan ikke angis her)</error-secret-property-name>
+        <error-secret-duplicate>En hemmelighet med dette navnet og profilsettet finnes allerede i dette omfanget</error-secret-duplicate>
+        <error-secret-urls>Oppgi gyldige http://- eller https://-URL-prefikser uten spørrestrenger, fragmenter, påloggingsinfo eller ".."-segmenter</error-secret-urls>
+        <error-secret-value-required>Oppgi en hemmelig verdi</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Ressurser</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Gyldighet for tilstandspollett (minutter)</label>
         <hint>Gyldighetstid i minutter for tilstandspolletter &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Passord for tilgangstokener</label>
+        <hint>Passord brukt til å signere og verifisere eksterne tilgangstokener &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Redigerbare moduser</editable>
         <review>Gjennomgangsmodus</review>

@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Configuración JSON de encabezado/pie de página PDF no válida</pdf-header-footer-json>
         <preview-devices-json>Configuración JSON de dispositivos de vista previa no válida</preview-devices-json>
         <positive-duration>Introduzca una duración positiva</positive-duration>
+        <sensitive-custom-property>Las propiedades sensibles y los secretos no pueden almacenarse en texto plano en Propiedades personalizadas. Configúrelos en Cifrado y secretos.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ilimitado</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Autenticación y seguridad</label>
     </security-section>
+    <encryption-section>
+        <label>Cifrado y secretos</label>
+        <kek-missing-title>Clave de cifrado de claves (KEK) no configurada</kek-missing-title>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; en &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) para almacenar contraseñas operativas y secretos cifrados en la base de datos. Los ajustes existentes en &lt;code&gt;properties-local.xml&lt;/code&gt; siguen funcionando sin cambios.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; u &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; para establecer o sobrescribir esta contraseña en la base de datos.</kek-missing-inline>
+        <kek-fallback-title>Rotación de KEK pendiente</kek-fallback-title>
+        <kek-fallback-body-prefix>Secretos cifrados con una KEK de respaldo: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Vuelva a cifrarlos con la KEK activa y haga clic en Guardar para completar la rotación.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Volver a cifrar secretos con la KEK activa</kek-rewrap-button>
+        <kek-unreadable-title>No se pueden descifrar algunos secretos</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Secretos ilegibles en la base de datos: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Restaure la KEK anterior en &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; o reemplace los secretos afectados.</kek-unreadable-body-suffix>
+        <active-kek-label>KEK activa:</active-kek-label>
+        <status-encrypted-db>Cifrado en base de datos</status-encrypted-db>
+        <status-fallback-kek>KEK de respaldo</status-fallback-kek>
+        <status-unreadable>No se puede descifrar</status-unreadable>
+        <status-boot>Configurado en properties-local.xml</status-boot>
+        <status-overrides-boot>Sobrescribe properties-local.xml</status-overrides-boot>
+        <status-external>Configurado externamente</status-external>
+        <status-not-configured>No configurado</status-not-configured>
+        <access-none>Solo servidor</access-none>
+        <access-service>Solo servicios HTTP</access-service>
+        <access-xpath>XPath del formulario</access-xpath>
+        <field-encryption-group>Cifrado a nivel de campo</field-encryption-group>
+        <field-encryption-password-label>Contraseña de cifrado de campos</field-encryption-password-label>
+        <field-encryption-password-hint>Contraseña utilizada para cifrar en reposo los campos marcados para cifrado &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Contraseña anterior de cifrado de campos (respaldo de lectura)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Contraseña de respaldo de solo lectura para descifrar datos existentes antes de volver a guardarlos con la contraseña activa &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Establecer contraseña</set-password>
+        <change-password>Cambiar contraseña</change-password>
+        <rotate-password>Rotar contraseña</rotate-password>
+        <set-fallback-password>Establecer contraseña de respaldo de lectura…</set-fallback-password>
+        <replace-fallback>Reemplazar</replace-fallback>
+        <clear-fallback>Borrar respaldo</clear-fallback>
+        <remove-password>Eliminar</remove-password>
+        <kek-required-hint>Configure primero una clave de cifrado de claves (KEK) para almacenar secretos cifrados en la base de datos</kek-required-hint>
+        <user-secrets-group>Secretos definidos por el usuario</user-secrets-group>
+        <user-secrets-intro>Almacene tokens de API, credenciales de servicios HTTP y propiedades de servidor cifrados. Los secretos con acceso para servicios HTTP o XPath de formularios se leen con &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Añadir secreto</add-secret>
+        <edit-secret>Editar</edit-secret>
+        <delete-secret>Eliminar</delete-secret>
+        <empty-secrets>No hay secretos definidos por el usuario configurados para este ámbito.</empty-secrets>
+        <any-outbound-url>Cualquier URL HTTP/HTTPS saliente</any-outbound-url>
+        <allowed-urls-prefix>URL permitidas:</allowed-urls-prefix>
+        <password-dialog-set-title>Establecer contraseña operativa</password-dialog-set-title>
+        <password-dialog-rotate-title>Rotar contraseña de cifrado de campos</password-dialog-rotate-title>
+        <password-dialog-change-title>Cambiar contraseña operativa</password-dialog-change-title>
+        <password-label>Nueva contraseña</password-label>
+        <password-hint>Se requieren al menos 15 bytes UTF-8 y una entropía alta</password-hint>
+        <show>Mostrar</show>
+        <hide>Ocultar</hide>
+        <generate>Generar</generate>
+        <copy>Copiar</copy>
+        <strength-too-short>Demasiado corta (mínimo 15 bytes)</strength-too-short>
+        <strength-weak>Débil</strength-weak>
+        <strength-fair>Aceptable</strength-fair>
+        <strength-good>Buena</strength-good>
+        <strength-strong>Fuerte</strength-strong>
+        <bytes-unit>bytes</bytes-unit>
+        <move-to-fallback-label>Conservar la contraseña anterior como respaldo de solo lectura para que los datos cifrados existentes sigan siendo legibles</move-to-fallback-label>
+        <encryption-loss-warning>Guarde una copia de esta contraseña en un gestor de contraseñas o bóveda segura. Si se pierde esta contraseña, los campos cifrados en los datos guardados no podrán descifrarse.</encryption-loss-warning>
+        <saved-confirmed-label>He guardado esta contraseña en un lugar seguro</saved-confirmed-label>
+        <error-password-weak>Introduzca o genere una contraseña fuerte (al menos 15 bytes UTF-8 y entropía suficiente)</error-password-weak>
+        <error-saved-unconfirmed>Confirme que ha guardado esta contraseña antes de aplicar</error-saved-unconfirmed>
+        <apply>Aplicar</apply>
+        <cancel>Cancelar</cancel>
+        <delete-encryption-dialog-title>Eliminar contraseña de cifrado de campos</delete-encryption-dialog-title>
+        <delete-encryption-warning>Eliminar la contraseña de cifrado de campos de la base de datos impedirá descifrar los campos cifrados en los datos guardados, a menos que la contraseña correspondiente siga configurada en &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Escriba DELETE para confirmar la eliminación</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Eliminar contraseña</delete-encryption-confirm-button>
+        <clear-access-token-title>Eliminar contraseña de tokens de acceso</clear-access-token-title>
+        <clear-access-token-body>¿Eliminar la sobrescritura en base de datos de &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Los enlaces compartidos firmados con esta contraseña dejarán de funcionar.</clear-access-token-body>
+        <clear-fallback-title>Borrar contraseña de respaldo de lectura</clear-fallback-title>
+        <clear-fallback-body>¿Borrar &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Hágalo únicamente cuando todos los registros cifrados existentes se hayan vuelto a guardar con la contraseña activa.</clear-fallback-body>
+        <clear-user-secret-title>Eliminar secreto</clear-user-secret-title>
+        <clear-user-secret-body-prefix>¿Eliminar el secreto cifrado </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> de este ámbito?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Añadir secreto cifrado</secret-dialog-add-title>
+        <secret-dialog-edit-title>Editar secreto cifrado</secret-dialog-edit-title>
+        <secret-kind-label>Tipo de secreto</secret-kind-label>
+        <secret-kind-user>Secreto de formulario / integración (fr:secret)</secret-kind-user>
+        <secret-kind-property>Propiedad de servidor cifrada (oxf.*)</secret-kind-property>
+        <secret-name-label>Nombre del secreto</secret-name-label>
+        <secret-name-hint>Identificador pasado a fr:secret('name'), p. ej. crm-token</secret-name-hint>
+        <secret-property-name-label>Nombre de la propiedad</secret-property-name-label>
+        <secret-property-name-hint>Nombre completo de la propiedad de servidor, p. ej. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Acceso desde formularios</secret-access-label>
+        <secret-access-none-item>Solo servidor — No accesible para formularios (solo JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Solo servicios HTTP — Envíos HTTP/HTTPS salientes y cabeceras de send() mediante fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>XPath del formulario — Cualquier expresión XPath en el servidor en formularios coincidentes mediante fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Los autores de formularios en ámbitos coincidentes pueden leer este secreto en fórmulas XPath del servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), lo que podría copiarlo en los datos del formulario. Prefiera &lt;strong&gt;Solo servicios HTTP&lt;/strong&gt; siempre que el secreto solo se utilice en cabeceras o autenticación HTTP saliente.</secret-xpath-warning>
+        <secret-allowed-urls-label>Prefijos de URL permitidos (opcional)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Restrinja los destinos HTTP/HTTPS salientes (p. ej. https://api.example.com/v1/). Déjelo vacío para permitir cualquier URL HTTP/HTTPS saliente.</secret-allowed-urls-hint>
+        <secret-value-label>Valor del secreto</secret-value-label>
+        <secret-value-add-hint>Valor de solo escritura; se cifra inmediatamente con la KEK activa</secret-value-add-hint>
+        <secret-value-edit-hint>Déjelo en blanco para conservar el valor cifrado actual, o introduzca un nuevo valor para reemplazarlo</secret-value-edit-hint>
+        <error-secret-name>Introduzca un nombre de secreto válido (letras, dígitos, guiones, guiones bajos, comenzando por letra o dígito)</error-secret-name>
+        <error-secret-property-name>Introduzca un nombre válido de propiedad de servidor (las propiedades KEK y las contraseñas operativas dedicadas no pueden introducirse aquí)</error-secret-property-name>
+        <error-secret-duplicate>Ya existe un secreto con este nombre y conjunto de perfiles en este ámbito</error-secret-duplicate>
+        <error-secret-urls>Introduzca prefijos de URL http:// o https:// válidos sin cadenas de consulta, fragmentos, credenciales ni segmentos ".."</error-secret-urls>
+        <error-secret-value-required>Introduzca un valor de secreto</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Recursos</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Validez del token de estado (minutos)</label>
         <hint>Duración de validez en minutos para los tokens de estado &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Contraseña de tokens de acceso</label>
+        <hint>Contraseña utilizada para firmar y verificar tokens de acceso externos &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Modos editables</editable>
         <review>Modo de revisión</review>

@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Ongeldige JSON-configuratie voor PDF-koptekst/-voettekst</pdf-header-footer-json>
         <preview-devices-json>Ongeldige JSON-configuratie voor voorbeeldapparaten</preview-devices-json>
         <positive-duration>Voer een positieve duur in</positive-duration>
+        <sensitive-custom-property>Gevoelige eigenschappen en geheimen mogen niet als platte tekst in Aangepaste eigenschappen worden opgeslagen. Configureer ze in plaats daarvan onder Versleuteling &amp; geheimen.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Onbeperkt</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Authenticatie en beveiliging</label>
     </security-section>
+    <encryption-section>
+        <label>Versleuteling &amp; geheimen</label>
+        <kek-missing-title>Sleutelversleutelingssleutel (KEK) niet geconfigureerd</kek-missing-title>
+        <kek-missing-body>Configureer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (of &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) om operationele wachtwoorden en geheimen versleuteld in de database op te slaan. Bestaande instellingen in &lt;code&gt;properties-local.xml&lt;/code&gt; blijven ongewijzigd werken.</kek-missing-body>
+        <kek-missing-inline>Configureer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; of &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; om dit wachtwoord in de database in te stellen of te overschrijven.</kek-missing-inline>
+        <kek-fallback-title>KEK-rotatie in behandeling</kek-fallback-title>
+        <kek-fallback-body-prefix>Geheimen versleuteld met een terugval-KEK: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Versleutel ze opnieuw met de actieve KEK en klik op Opslaan om de rotatie te voltooien.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Geheimen opnieuw versleutelen met actieve KEK</kek-rewrap-button>
+        <kek-unreadable-title>Geheimen kunnen niet worden ontsleuteld</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Onleesbare databasegeheimen: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Herstel de vorige KEK in &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; of vervang de betreffende geheimen.</kek-unreadable-body-suffix>
+        <active-kek-label>Actieve KEK:</active-kek-label>
+        <status-encrypted-db>Versleuteld in database</status-encrypted-db>
+        <status-fallback-kek>Terugval-KEK</status-fallback-kek>
+        <status-unreadable>Kan niet ontsleutelen</status-unreadable>
+        <status-boot>Geconfigureerd in properties-local.xml</status-boot>
+        <status-overrides-boot>Overschrijft properties-local.xml</status-overrides-boot>
+        <status-external>Extern geconfigureerd</status-external>
+        <status-not-configured>Niet geconfigureerd</status-not-configured>
+        <access-none>Alleen server</access-none>
+        <access-service>Alleen HTTP-services</access-service>
+        <access-xpath>Formulier-XPath</access-xpath>
+        <field-encryption-group>Versleuteling op veldniveau</field-encryption-group>
+        <field-encryption-password-label>Wachtwoord voor veldversleuteling</field-encryption-password-label>
+        <field-encryption-password-hint>Wachtwoord gebruikt om gemarkeerde formuliervelden in rust te versleutelen &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Vorig wachtwoord voor veldversleuteling (leesterugval)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Alleen-lezen terugvalwachtwoord om bestaande formuliergegevens te ontsleutelen voordat ze opnieuw worden opgeslagen met het actieve wachtwoord &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Wachtwoord instellen</set-password>
+        <change-password>Wachtwoord wijzigen</change-password>
+        <rotate-password>Wachtwoord roteren</rotate-password>
+        <set-fallback-password>Leesterugval-wachtwoord instellen…</set-fallback-password>
+        <replace-fallback>Vervangen</replace-fallback>
+        <clear-fallback>Terugval wissen</clear-fallback>
+        <remove-password>Verwijderen</remove-password>
+        <kek-required-hint>Configureer eerst een sleutelversleutelingssleutel (KEK) om versleutelde geheimen in de database op te slaan</kek-required-hint>
+        <user-secrets-group>Door gebruiker gedefinieerde geheimen</user-secrets-group>
+        <user-secrets-intro>Sla versleutelde API-tokens, inloggegevens voor HTTP-services en servereigenschappen op. Geheimen met toegang voor HTTP-services of formulier-XPath worden gelezen met &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Geheim toevoegen</add-secret>
+        <edit-secret>Bewerken</edit-secret>
+        <delete-secret>Verwijderen</delete-secret>
+        <empty-secrets>Geen door gebruiker gedefinieerde geheimen geconfigureerd voor dit bereik.</empty-secrets>
+        <any-outbound-url>Elke uitgaande HTTP/HTTPS-URL</any-outbound-url>
+        <allowed-urls-prefix>Toegestane URL's:</allowed-urls-prefix>
+        <password-dialog-set-title>Operationeel wachtwoord instellen</password-dialog-set-title>
+        <password-dialog-rotate-title>Wachtwoord voor veldversleuteling roteren</password-dialog-rotate-title>
+        <password-dialog-change-title>Operationeel wachtwoord wijzigen</password-dialog-change-title>
+        <password-label>Nieuw wachtwoord</password-label>
+        <password-hint>Minimaal 15 UTF-8-bytes en hoge entropie vereist</password-hint>
+        <show>Tonen</show>
+        <hide>Verbergen</hide>
+        <generate>Genereren</generate>
+        <copy>Kopiëren</copy>
+        <strength-too-short>Te kort (minimaal 15 bytes)</strength-too-short>
+        <strength-weak>Zwak</strength-weak>
+        <strength-fair>Redelijk</strength-fair>
+        <strength-good>Goed</strength-good>
+        <strength-strong>Sterk</strength-strong>
+        <bytes-unit>bytes</bytes-unit>
+        <move-to-fallback-label>Vorig wachtwoord bewaren als alleen-lezen terugval zodat bestaande versleutelde formuliergegevens leesbaar blijven</move-to-fallback-label>
+        <encryption-loss-warning>Bewaar een kopie van dit wachtwoord in een veilige wachtwoordmanager of kluis. Als dit wachtwoord verloren gaat, kunnen versleutelde velden in opgeslagen formuliergegevens niet meer worden ontsleuteld.</encryption-loss-warning>
+        <saved-confirmed-label>Ik heb dit wachtwoord op een veilige plek opgeslagen</saved-confirmed-label>
+        <error-password-weak>Voer een sterk wachtwoord in of genereer er een (minstens 15 UTF-8-bytes en voldoende entropie)</error-password-weak>
+        <error-saved-unconfirmed>Bevestig dat u dit wachtwoord hebt opgeslagen voordat u toepast</error-saved-unconfirmed>
+        <apply>Toepassen</apply>
+        <cancel>Annuleren</cancel>
+        <delete-encryption-dialog-title>Wachtwoord voor veldversleuteling verwijderen</delete-encryption-dialog-title>
+        <delete-encryption-warning>Het verwijderen van het databasewachtwoord voor veldversleuteling voorkomt het ontsleutelen van versleutelde velden in opgeslagen formuliergegevens, tenzij het bijbehorende wachtwoord nog in &lt;code&gt;properties-local.xml&lt;/code&gt; staat.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Typ DELETE om het verwijderen te bevestigen</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Wachtwoord verwijderen</delete-encryption-confirm-button>
+        <clear-access-token-title>Wachtwoord voor toegangstokens verwijderen</clear-access-token-title>
+        <clear-access-token-body>Database-overschrijving voor &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; verwijderen? Bestaande gedeelde toegangstokenlinks die met dit wachtwoord zijn ondertekend, werken dan niet meer.</clear-access-token-body>
+        <clear-fallback-title>Leesterugval-wachtwoord wissen</clear-fallback-title>
+        <clear-fallback-body>&lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt; wissen? Doe dit pas nadat alle bestaande versleutelde formulierrecords opnieuw zijn opgeslagen met het actieve wachtwoord.</clear-fallback-body>
+        <clear-user-secret-title>Geheim verwijderen</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Versleuteld geheim </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> uit dit bereik verwijderen?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Versleuteld geheim toevoegen</secret-dialog-add-title>
+        <secret-dialog-edit-title>Versleuteld geheim bewerken</secret-dialog-edit-title>
+        <secret-kind-label>Type geheim</secret-kind-label>
+        <secret-kind-user>Formulier- / integratiegeheim (fr:secret)</secret-kind-user>
+        <secret-kind-property>Versleutelde servereigenschap (oxf.*)</secret-kind-property>
+        <secret-name-label>Naam van geheim</secret-name-label>
+        <secret-name-hint>Identifier doorgegeven aan fr:secret('name'), bijv. crm-token</secret-name-hint>
+        <secret-property-name-label>Eigenschapsnaam</secret-property-name-label>
+        <secret-property-name-hint>Volledige naam van servereigenschap, bijv. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Formuliertoegang</secret-access-label>
+        <secret-access-none-item>Alleen server — Niet toegankelijk voor formulieren (alleen JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Alleen HTTP-services — Uitgaande HTTP/HTTPS-verzendingen en send()-headers via fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>Formulier-XPath — Elke server-side XPath-expressie in overeenkomende formulieren via fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Formulierauteurs in overeenkomende bereiken kunnen dit geheim lezen in server-side XPath-formules (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), waardoor het in formuliergegevens kan worden gekopieerd. Gebruik bij voorkeur &lt;strong&gt;Alleen HTTP-services&lt;/strong&gt; wanneer het geheim alleen voor uitgaande HTTP-headers of authenticatie wordt gebruikt.</secret-xpath-warning>
+        <secret-allowed-urls-label>Toegestane URL-voorvoegsels (optioneel)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Beperk uitgaande HTTP/HTTPS-bestemmingen (bijv. https://api.example.com/v1/). Laat leeg om elke uitgaande HTTP/HTTPS-URL toe te staan.</secret-allowed-urls-hint>
+        <secret-value-label>Geheime waarde</secret-value-label>
+        <secret-value-add-hint>Alleen-schrijven waarde; wordt direct versleuteld met de actieve KEK</secret-value-add-hint>
+        <secret-value-edit-hint>Laat leeg om de huidige versleutelde waarde te behouden, of voer een nieuwe waarde in om deze te vervangen</secret-value-edit-hint>
+        <error-secret-name>Voer een geldige geheimnaam in (letters, cijfers, koppeltekens, onderstrepingstekens, beginnend met een letter of cijfer)</error-secret-name>
+        <error-secret-property-name>Voer een geldige servereigenschapsnaam in (KEK-eigenschappen en vaste operationele wachtwoorden kunnen hier niet worden ingevoerd)</error-secret-property-name>
+        <error-secret-duplicate>Er bestaat in dit bereik al een geheim met deze naam en profielset</error-secret-duplicate>
+        <error-secret-urls>Voer geldige http://- of https://-URL-voorvoegsels in zonder queryreeksen, fragmenten, inloggegevens of ".."-segmenten</error-secret-urls>
+        <error-secret-value-required>Voer een geheime waarde in</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Bronnen</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Geldigheid van statustoken (minuten)</label>
         <hint>Geldigheidsduur in minuten voor statustokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Wachtwoord voor toegangstokens</label>
+        <hint>Wachtwoord gebruikt om externe toegangstokens te ondertekenen en verifiëren &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Bewerkbare modi</editable>
         <review>Beoordelingsmodus</review>

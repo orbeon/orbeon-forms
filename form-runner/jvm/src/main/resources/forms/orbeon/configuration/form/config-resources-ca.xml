@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Configuració JSON de capçalera/peu de pàgina PDF no vàlida</pdf-header-footer-json>
         <preview-devices-json>Configuració JSON de dispositius de previsualització no vàlida</preview-devices-json>
         <positive-duration>Introduïu una durada positiva</positive-duration>
+        <sensitive-custom-property>Les propietats sensibles i els secrets no es poden desar en text pla a Propietats personalitzades. Configureu-los a Xifratge i secrets.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Il·limitat</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Autenticació i seguretat</label>
     </security-section>
+    <encryption-section>
+        <label>Xifratge i secrets</label>
+        <kek-missing-title>Clau de xifratge de claus (KEK) no configurada</kek-missing-title>
+        <kek-missing-body>Configureu &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; a &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) per emmagatzemar contrasenyes operatives i secrets xifrats a la base de dades. Els paràmetres existents a &lt;code&gt;properties-local.xml&lt;/code&gt; continuen funcionant sense canvis.</kek-missing-body>
+        <kek-missing-inline>Configureu &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; per definir o sobreescriure aquesta contrasenya a la base de dades.</kek-missing-inline>
+        <kek-fallback-title>Rotació de KEK pendent</kek-fallback-title>
+        <kek-fallback-body-prefix>Secrets xifrats amb una KEK de reserva: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Torneu-los a xifrar amb la KEK activa i feu clic a Desa per completar la rotació.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Torna a xifrar els secrets amb la KEK activa</kek-rewrap-button>
+        <kek-unreadable-title>No es poden desxifrar alguns secrets</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Secrets il·legibles a la base de dades: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Restaureu la KEK anterior a &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; o substituïu els secrets afectats.</kek-unreadable-body-suffix>
+        <active-kek-label>KEK activa:</active-kek-label>
+        <status-encrypted-db>Xifrat a la base de dades</status-encrypted-db>
+        <status-fallback-kek>KEK de reserva</status-fallback-kek>
+        <status-unreadable>No es pot desxifrar</status-unreadable>
+        <status-boot>Configurat a properties-local.xml</status-boot>
+        <status-overrides-boot>Sobreescriu properties-local.xml</status-overrides-boot>
+        <status-external>Configurat externament</status-external>
+        <status-not-configured>No configurat</status-not-configured>
+        <access-none>Només servidor</access-none>
+        <access-service>Només serveis HTTP</access-service>
+        <access-xpath>XPath del formulari</access-xpath>
+        <field-encryption-group>Xifratge a nivell de camp</field-encryption-group>
+        <field-encryption-password-label>Contrasenya de xifratge de camps</field-encryption-password-label>
+        <field-encryption-password-hint>Contrasenya utilitzada per xifrar en repòs els camps marcats per xifrar &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Contrasenya anterior de xifratge de camps (reserva de lectura)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Contrasenya de reserva de només lectura per desxifrar dades existents abans de tornar-les a desar amb la contrasenya activa &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Defineix la contrasenya</set-password>
+        <change-password>Canvia la contrasenya</change-password>
+        <rotate-password>Fes rotar la contrasenya</rotate-password>
+        <set-fallback-password>Defineix la contrasenya de reserva de lectura…</set-fallback-password>
+        <replace-fallback>Substitueix</replace-fallback>
+        <clear-fallback>Esborra la reserva</clear-fallback>
+        <remove-password>Suprimeix</remove-password>
+        <kek-required-hint>Configureu primer una clau de xifratge de claus (KEK) per desar secrets xifrats a la base de dades</kek-required-hint>
+        <user-secrets-group>Secrets definits per l'usuari</user-secrets-group>
+        <user-secrets-intro>Deseu testimonis d'API, credencials de serveis HTTP i propietats de servidor xifrats. Els secrets amb accés per a serveis HTTP o XPath del formulari es llegeixen amb &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Afegeix un secret</add-secret>
+        <edit-secret>Edita</edit-secret>
+        <delete-secret>Suprimeix</delete-secret>
+        <empty-secrets>No hi ha cap secret definit per l'usuari configurat per a aquest àmbit.</empty-secrets>
+        <any-outbound-url>Qualsevol URL HTTP/HTTPS de sortida</any-outbound-url>
+        <allowed-urls-prefix>URL permesos:</allowed-urls-prefix>
+        <password-dialog-set-title>Defineix la contrasenya operativa</password-dialog-set-title>
+        <password-dialog-rotate-title>Fes rotar la contrasenya de xifratge de camps</password-dialog-rotate-title>
+        <password-dialog-change-title>Canvia la contrasenya operativa</password-dialog-change-title>
+        <password-label>Contrasenya nova</password-label>
+        <password-hint>Calen com a mínim 15 bytes UTF-8 i una entropia alta</password-hint>
+        <show>Mostra</show>
+        <hide>Amaga</hide>
+        <generate>Genera</generate>
+        <copy>Copia</copy>
+        <strength-too-short>Massa curta (mínim 15 bytes)</strength-too-short>
+        <strength-weak>Feble</strength-weak>
+        <strength-fair>Acceptable</strength-fair>
+        <strength-good>Bona</strength-good>
+        <strength-strong>Forta</strength-strong>
+        <bytes-unit>bytes</bytes-unit>
+        <move-to-fallback-label>Conserva la contrasenya anterior com a reserva de només lectura perquè les dades xifrades existents continuïn sent llegibles</move-to-fallback-label>
+        <encryption-loss-warning>Deseu una còpia d'aquesta contrasenya en un gestor de contrasenyes o caixa forta segura. Si es perd aquesta contrasenya, els camps xifrats de les dades desades no es podran desxifrar.</encryption-loss-warning>
+        <saved-confirmed-label>He desat aquesta contrasenya en un lloc segur</saved-confirmed-label>
+        <error-password-weak>Introduïu o genereu una contrasenya forta (almenys 15 bytes UTF-8 i entropia suficient)</error-password-weak>
+        <error-saved-unconfirmed>Confirmeu que heu desat aquesta contrasenya abans d'aplicar</error-saved-unconfirmed>
+        <apply>Aplica</apply>
+        <cancel>Cancel·la</cancel>
+        <delete-encryption-dialog-title>Suprimeix la contrasenya de xifratge de camps</delete-encryption-dialog-title>
+        <delete-encryption-warning>Suprimir la contrasenya de xifratge de camps de la base de dades impedirà desxifrar els camps xifrats de les dades desades, tret que la contrasenya corresponent continuï configurada a &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Escriviu DELETE per confirmar la supressió</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Suprimeix la contrasenya</delete-encryption-confirm-button>
+        <clear-access-token-title>Suprimeix la contrasenya dels testimonis d'accés</clear-access-token-title>
+        <clear-access-token-body>Voleu suprimir la sobreescriptura a la base de dades per a &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Els enllaços compartits signats amb aquesta contrasenya deixaran de funcionar.</clear-access-token-body>
+        <clear-fallback-title>Esborra la contrasenya de reserva de lectura</clear-fallback-title>
+        <clear-fallback-body>Voleu esborrar &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Feu-ho només quan tots els registres xifrats existents s'hagin tornat a desar amb la contrasenya activa.</clear-fallback-body>
+        <clear-user-secret-title>Suprimeix el secret</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Voleu suprimir el secret xifrat </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> d'aquest àmbit?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Afegeix un secret xifrat</secret-dialog-add-title>
+        <secret-dialog-edit-title>Edita el secret xifrat</secret-dialog-edit-title>
+        <secret-kind-label>Tipus de secret</secret-kind-label>
+        <secret-kind-user>Secret de formulari / integració (fr:secret)</secret-kind-user>
+        <secret-kind-property>Propietat de servidor xifrada (oxf.*)</secret-kind-property>
+        <secret-name-label>Nom del secret</secret-name-label>
+        <secret-name-hint>Identificador passat a fr:secret('name'), p. ex. crm-token</secret-name-hint>
+        <secret-property-name-label>Nom de la propietat</secret-property-name-label>
+        <secret-property-name-hint>Nom complet de la propietat de servidor, p. ex. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Accés des dels formularis</secret-access-label>
+        <secret-access-none-item>Només servidor — No accessible per als formularis (només JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Només serveis HTTP — Enviaments HTTP/HTTPS de sortida i capçaleres send() mitjançant fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>XPath del formulari — Qualsevol expressió XPath al servidor en formularis coincidents mitjançant fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Els autors de formularis dels àmbits coincidents poden llegir aquest secret en fórmules XPath al servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), cosa que el podria copiar a les dades del formulari. Preferiu &lt;strong&gt;Només serveis HTTP&lt;/strong&gt; sempre que el secret només s'utilitzi en capçaleres o autenticació HTTP de sortida.</secret-xpath-warning>
+        <secret-allowed-urls-label>Prefixos d'URL permesos (opcional)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Restringiu les destinacions HTTP/HTTPS de sortida (p. ex. https://api.example.com/v1/). Deixeu-ho buit per permetre qualsevol URL HTTP/HTTPS de sortida.</secret-allowed-urls-hint>
+        <secret-value-label>Valor del secret</secret-value-label>
+        <secret-value-add-hint>Valor de només escriptura; es xifra immediatament amb la KEK activa</secret-value-add-hint>
+        <secret-value-edit-hint>Deixeu-ho en blanc per mantenir el valor xifrat actual, o introduïu un valor nou per substituir-lo</secret-value-edit-hint>
+        <error-secret-name>Introduïu un nom de secret vàlid (lletres, dígits, guions, guions baixos, començant per lletra o dígit)</error-secret-name>
+        <error-secret-property-name>Introduïu un nom vàlid de propietat de servidor (les propietats KEK i les contrasenyes operatives dedicades no es poden introduir aquí)</error-secret-property-name>
+        <error-secret-duplicate>Ja existeix un secret amb aquest nom i conjunt de perfils en aquest àmbit</error-secret-duplicate>
+        <error-secret-urls>Introduïu prefixos d'URL http:// o https:// vàlids sense cadenes de consulta, fragments, credencials ni segments ".."</error-secret-urls>
+        <error-secret-value-required>Introduïu un valor de secret</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Recursos</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Validesa del token d'estat (minuts)</label>
         <hint>Durada de validesa en minuts per als tokens d'estat &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Contrasenya dels testimonis d'accés</label>
+        <hint>Contrasenya utilitzada per signar i verificar testimonis d'accés externs &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Modes editables</editable>
         <review>Mode de revisió</review>

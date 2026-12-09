@@ -13,14 +13,16 @@
  */
 package org.orbeon.oxf.fr
 
+import org.orbeon.dom.{Namespace, QName}
 import org.orbeon.io.IOUtils.useAndClose
 import org.orbeon.oxf.cache.ObjectCache
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
 import org.orbeon.oxf.fr.process.SimpleProcess
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
-import org.orbeon.oxf.properties.{Properties, PropertyLoader, PropertySet, PropertyStore}
 import org.orbeon.oxf.http.HttpMethod.GET
+import org.orbeon.oxf.properties.{Properties, PropertyLoader, PropertySet, PropertyStore}
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.util.ConfigurationSecretCrypto
 import org.orbeon.oxf.webapp.ProcessorService
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
@@ -1173,22 +1175,22 @@ class ConfigurationPropertiesTest
     }
   }
 
-  describe("PersistencePropertyProvider and built-in orbeon/configuration form") {
-
-    def mountCategoryTabs(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, tabIds: String*): Unit = {
-      val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
-      doc.withOutermostActionHandler {
-        dispatch(
-          name        = "fr-tabbable-mount-tab",
-          effectiveId = tabsCtrl.effectiveId,
-          properties  =
-            if (tabIds.isEmpty)
-              Map("mount-all" -> Some("true"))
-            else
-              Map("tab-id" -> Some(tabIds.mkString(" ")))
-        )
-      }
+  private def mountCategoryTabs(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, tabIds: String*): Unit = {
+    val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
+    doc.withOutermostActionHandler {
+      dispatch(
+        name        = "fr-tabbable-mount-tab",
+        effectiveId = tabsCtrl.effectiveId,
+        properties  =
+          if (tabIds.isEmpty)
+            Map("mount-all" -> Some("true"))
+          else
+            Map("tab-id" -> Some(tabIds.mkString(" ")))
+      )
     }
+  }
+
+  describe("PersistencePropertyProvider and built-in orbeon/configuration form") {
 
     it("must lazily mount category tab panes on demand and keep tabs mounted after Quick Filter") {
       withTempSQLite { _ =>
@@ -1210,13 +1212,14 @@ class ConfigurationPropertiesTest
             val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
             assert(tabsCtrl.allowExternalEvent("fr-tabbable-mount-tab"))
 
-            // All 24 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
+            // All 25 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
             val tabLabels =
               ControlsIterator(tabsCtrl, includeSelf = false)
                 .collect { case c: XFormsValueControl if c.isRelevant => Option(c.getValue(EventCollector.Throw)).getOrElse("") }
                 .toList
             assert(tabLabels.exists(_.contains("General")))
             assert(tabLabels.exists(_.contains("PDF")))
+            assert(tabLabels.exists(_.contains("Encryption")))
             assert(tabLabels.exists(_.contains("Caches")))
             assert(tabLabels.exists(_.contains("Custom Properties")))
 
@@ -2748,6 +2751,315 @@ class ConfigurationPropertiesTest
       assert(outByName("oxf.fr.detail.pdf.header-footer.acme.*") == appJson)
       assert(outByName("oxf.fr.detail.pdf.header-footer.default.*.*") == """{"pages":{},"parameters":{}}""")
     }
+
+    it("must round-trip system secrets, global and scoped user-defined secrets, foreign extension attributes, scope rename AAD re-wrapping, and one-click KEK rotation (#2745)") {
+      // 1. Password strength, random secret generator, and name/URL validators
+      val generated = FormRunnerConfiguration.generateStrongPassword()
+      assert(generated.length == 35)
+      assert(FormRunnerConfiguration.operationalPasswordUtf8Bytes(generated) == 35)
+      assert(FormRunnerConfiguration.operationalPasswordScore(generated) >= 3)
+      assert(FormRunnerConfiguration.isOperationalPasswordStrongEnough(generated))
+      assert(! FormRunnerConfiguration.isOperationalPasswordStrongEnough("short-secret"))
+      assert(! FormRunnerConfiguration.isOperationalPasswordStrongEnough("aaaaaaaaaaaaaaa"))
+
+      assert(FormRunnerConfiguration.isValidUserSecretName("crm-token_v2"))
+      assert(! FormRunnerConfiguration.isValidUserSecretName(""))
+      assert(! FormRunnerConfiguration.isValidUserSecretName("-leading-dash"))
+      assert(! FormRunnerConfiguration.isValidUserSecretName("has.dot"))
+
+      assert(FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.email.smtp.credentials.password.*.*"))
+      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.crypto.configuration.password"))
+      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.field-encryption.password"))
+      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.secret.crm.*.*"))
+
+      assert(FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.custom.my-endpoint"))
+      assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.fr.email.smtp.credentials.password.*.*"))
+      assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.fr.secret.crm.*.*"))
+      assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.crypto.password"))
+
+      assert(FormRunnerConfiguration.areValidSecretAllowedUrls("https://api.crm.acme.com/v1/ http://127.0.0.1:8080/hooks"))
+      assert(! FormRunnerConfiguration.areValidSecretAllowedUrls("https://api.crm.acme.com/v1/#frag"))
+      assert(! FormRunnerConfiguration.areValidSecretAllowedUrls("https://user:pass@api.crm.acme.com/v1/"))
+      assert(! FormRunnerConfiguration.areValidSecretAllowedUrls("ftp://api.crm.acme.com/"))
+
+      val kek1 = "Kek-One-Configuration-Master-Key-2026!"
+      val kek2 = "Kek-Two-Rotated-Configuration-Key-2026!"
+
+      def bootPs(activeKek: String, fallbackOpt: Option[String] = None, bootFallbackFieldPwdOpt: Option[String] = None): PropertySet = {
+        val base =
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordProperty, XMLConstants.XS_STRING_QNAME, activeKek),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000")
+          ) ++
+          fallbackOpt.map(fb =>
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordFallbackProperty, XMLConstants.XS_STRING_QNAME, fb)
+          ) ++
+          bootFallbackFieldPwdOpt.map(fp =>
+            PropertyParams(Map.empty, "oxf.fr.field-encryption.password.read-fallback", XMLConstants.XS_STRING_QNAME, fp)
+          )
+        PropertySet.forTests(base)
+      }
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        val (kid1, propsDocV1) =
+          ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek1, bootFallbackFieldPwdOpt = Some("Boot-Fallback-Pwd-12345!"))) {
+            val activeKid1 = ConfigurationSecretCrypto.activeKekInfoOpt.get._2
+            val fepEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.field-encryption.password", "Field-Enc-Secret-Value-2026!")
+            val atpEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.access-token.password", "Access-Token-Secret-Value-2026!")
+            val crmExt = FormRunnerConfiguration.buildUserSecretExtMap("service", "https://api.crm.acme.com/v1/")
+            val crmEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.secret.crm-token.*.*", "crm-bearer-value-1", crmExt)
+            val sigExt = FormRunnerConfiguration.buildUserSecretExtMap("xpath", "")
+            val sigEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.secret.signing-key.acme.order", "order-hmac-key-1", sigExt)
+            val smtpEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.email.smtp.credentials.password.*.*", "smtp-password-1")
+
+            val xml =
+              s"""<properties
+                 |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                 |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+                 |    xmlns:acme="http://acme.example.org/ns">
+                 |    <property as="xs:string" name="oxf.fr.field-encryption.password" encrypted="true" value="$fepEnv"/>
+                 |    <property as="xs:string" name="oxf.fr.access-token.password" encrypted="true" value="$atpEnv"/>
+                 |    <property as="xs:string" name="oxf.fr.secret.crm-token.*.*" encrypted="true" fr:secret-access="service" fr:secret-allowed-urls="https://api.crm.acme.com/v1/" value="$crmEnv"/>
+                 |    <property as="xs:string" name="oxf.fr.secret.signing-key.acme.order" profiles="internal" encrypted="true" fr:secret-access="xpath" value="$sigEnv"/>
+                 |    <property as="xs:string" name="oxf.fr.email.smtp.credentials.password.*.*" profiles="prod" encrypted="true" value="$smtpEnv"/>
+                 |    <property as="xs:string" name="oxf.custom.endpoint" acme:owner="platform" value="https://api.acme.example.org"/>
+                 |</properties>""".stripMargin
+
+            val inDoc     = IOSupport.readOrbeonDom(xml)
+            val configDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(inDoc)
+            val root      = configDoc.getRootElement
+
+            val sysElem = root.element("system-secrets")
+            assert(sysElem.attributeValue("kek-available") == "true")
+            assert(sysElem.attributeValue("active-kek") == s"local:$activeKid1")
+            assert(sysElem.element("field-encryption-password").attributeValue("kek-status") == "active")
+            assert(sysElem.element("access-token-password").attributeValue("kek-status") == "active")
+            assert(sysElem.element("field-encryption-password-read-fallback").attributeValue("external-source") == "boot")
+
+            val globalSecrets = root.element("secrets").elements("secret").map(e => e.attributeValue("name") -> e).toMap
+            assert(globalSecrets("crm-token").attributeValue("kind") == "user")
+            assert(globalSecrets("crm-token").attributeValue("access") == "service")
+            assert(globalSecrets("crm-token").attributeValue("allowed-urls") == "https://api.crm.acme.com/v1/")
+            assert(globalSecrets("crm-token").attributeValue("kek-status") == "active")
+            assert(globalSecrets("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("kind") == "property")
+            assert(globalSecrets("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("profiles") == "prod")
+            assert(globalSecrets("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("access") == "none")
+
+            val acmeOrderInt =
+              root.element("app-form-overrides").elements("override")
+                .find(e => e.attributeValue("app") == "acme" && e.attributeValue("form") == "order" && e.attributeValue("profiles") == "internal")
+                .get
+            val scopedSecret = acmeOrderInt.element("secrets").element("secret")
+            assert(scopedSecret.attributeValue("name") == "signing-key")
+            assert(scopedSecret.attributeValue("access") == "xpath")
+            assert(scopedSecret.attributeValue("kek-status") == "active")
+
+            // Rename scope `acme / order` -> `acme / invoice` and verify AAD is automatically re-bound to the new property name
+            acmeOrderInt.addAttribute("form", "invoice")
+            FormRunnerConfiguration.normalizeOverridesDom(configDoc)
+
+            val roundTripDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
+            val customOut =
+              roundTripDoc.getRootElement.elements("property").find(_.attributeValue("name") == "oxf.custom.endpoint").get
+            assert(customOut.attributeValue(QName("owner", Namespace("acme", "http://acme.example.org/ns"))) == "platform")
+
+            val renamedSecretProp =
+              roundTripDoc.getRootElement.elements("property").find(_.attributeValue("name") == "oxf.fr.secret.signing-key.acme.invoice").get
+            assert(ConfigurationSecretCrypto.decrypt("oxf.fr.secret.signing-key.acme.invoice", renamedSecretProp.attributeValue("value"), sigExt).get._1 == "order-hmac-key-1")
+            assert(ConfigurationSecretCrypto.decrypt("oxf.fr.secret.signing-key.acme.order", renamedSecretProp.attributeValue("value"), sigExt).isFailure)
+
+            (activeKid1, roundTripDoc)
+          }
+
+        // 2. Rotate keyring to [Active: KEK_2, Fallback: KEK_1], verify fallback detection, and re-wrap all secrets in one click
+        val rewrappedPropsDoc =
+          ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2, fallbackOpt = Some(kek1))) {
+            val activeKid2 = ConfigurationSecretCrypto.activeKekInfoOpt.get._2
+            assert(activeKid2 != kid1)
+
+            val configWithFallback = FormRunnerConfiguration.propertiesDomToConfigurationDom(propsDocV1)
+            val rootBefore         = configWithFallback.getRootElement
+            assert(rootBefore.element("system-secrets").element("field-encryption-password").attributeValue("kek-status") == "fallback")
+            assert(rootBefore.element("system-secrets").element("access-token-password").attributeValue("kek-status") == "fallback")
+            assert(rootBefore.element("secrets").elements("secret").forall(_.attributeValue("kek-status") == "fallback"))
+
+            FormRunnerConfiguration.rewrapAllSecretsInConfigurationDom(configWithFallback)
+            assert(rootBefore.element("system-secrets").element("field-encryption-password").attributeValue("kek-status") == "active")
+            assert(rootBefore.element("system-secrets").element("field-encryption-password").attributeValue("kek-kid") == activeKid2)
+            assert(rootBefore.element("system-secrets").element("access-token-password").attributeValue("kek-status") == "active")
+            assert(rootBefore.element("secrets").elements("secret").forall(s => s.attributeValue("kek-status") == "active" && s.attributeValue("kek-kid") == activeKid2))
+
+            FormRunnerConfiguration.configurationDomToPropertiesDom(configWithFallback)
+          }
+
+        // 3. Remove KEK_1 completely ([Active: KEK_2] only) and verify every re-wrapped secret decrypts cleanly
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2)) {
+          val byName = rewrappedPropsDoc.getRootElement.elements("property").map(p => p.attributeValue("name") -> p).toMap
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", byName("oxf.fr.field-encryption.password").attributeValue("value")).get._1 == "Field-Enc-Secret-Value-2026!")
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.access-token.password", byName("oxf.fr.access-token.password").attributeValue("value")).get._1 == "Access-Token-Secret-Value-2026!")
+          assert(
+            ConfigurationSecretCrypto.decrypt(
+              "oxf.fr.secret.crm-token.*.*",
+              byName("oxf.fr.secret.crm-token.*.*").attributeValue("value"),
+              FormRunnerConfiguration.buildUserSecretExtMap("service", "https://api.crm.acme.com/v1/")
+            ).get._1 == "crm-bearer-value-1"
+          )
+          assert(
+            ConfigurationSecretCrypto.decrypt(
+              "oxf.fr.secret.signing-key.acme.invoice",
+              byName("oxf.fr.secret.signing-key.acme.invoice").attributeValue("value"),
+              FormRunnerConfiguration.buildUserSecretExtMap("xpath", "")
+            ).get._1 == "order-hmac-key-1"
+          )
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.email.smtp.credentials.password.*.*", byName("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("value")).get._1 == "smtp-password-1")
+        }
+      }
+    }
+
+    it("must manage operational passwords, Step 1 to Step 2 fallback promotion, user-defined secrets, and custom-property guardrails end-to-end in orbeon/configuration UI with zero plaintext leakage (#2745)") {
+      val kek1               = "Primary-Configuration-KEK-Secret-2026!"
+      val step1BootFieldPass = "Step1-Legacy-Boot-Field-Password-2026!"
+      val step2NewFieldPass  = "Step2-Rotated-DB-Field-Password-2026!"
+      val newAccessTokenPass = "Step2-Access-Token-Signing-Secret-2026!"
+      val crmApiTokenPlain   = "Bearer-CRM-Super-Secret-Integration-42!"
+      val allPlaintexts      = List(step1BootFieldPass, step2NewFieldPass, newAccessTokenPass, crmApiTokenPlain)
+
+      val bootProps =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordProperty, XMLConstants.XS_STRING_QNAME, kek1),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000"),
+            PropertyParams(Map.empty, "oxf.fr.field-encryption.password", XMLConstants.XS_STRING_QNAME, step1BootFieldPass)
+          )
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootProps) {
+          withTempSQLite { connection =>
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app  = "orbeon",
+                form = "configuration",
+                mode = "new"
+              )
+
+            assert(docOpt.isDefined)
+            val doc = docOpt.get
+
+            withTestExternalContext { implicit ec =>
+              withFormRunnerDocument(processorService, doc) {
+                // Step 1 detection: boot `oxf.fr.field-encryption.password` is reported with `external-source="boot"`
+                val initConfigRoot = instance("fr-configuration-instance").get.rootElement
+                val initFepNode    = (initConfigRoot / "system-secrets" / "field-encryption-password").head
+                assert((initFepNode /@ "external-source").stringValue == "boot")
+                assert((initFepNode /@ "envelope").stringValue.isEmpty)
+
+                // 1. Custom Properties sensitivity guardrail blocks plaintext sensitive names
+                mountCategoryTabs(doc, "custom-properties-tab", "security-tab", "encryption-tab")
+                val customNameCtrl = resolveObject[XFormsValueControl]("custom-property-name-control").get
+                setControlValueWithEventSearchNested(customNameCtrl.effectiveId, "oxf.fr.email.smtp.credentials.password.*.*")
+                assert(! customNameCtrl.isValid)
+                setControlValueWithEventSearchNested(customNameCtrl.effectiveId, "oxf.fr.secret.my-token.*.*")
+                assert(! customNameCtrl.isValid)
+                setControlValueWithEventSearchNested(customNameCtrl.effectiveId, "")
+                assert(customNameCtrl.isValid)
+
+                // 2. Rotate Field-Level Encryption Password from Step 1 boot property -> Step 2 DB encrypted + automatic read-fallback promotion
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+
+                // Weak password must be rejected
+                val sysPwdInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
+                setControlValueWithEventSearchNested(sysPwdInput.effectiveId, "too-short")
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                // Strong password WITHOUT checking "I have saved this password" must be rejected for field-encryption-password
+                setControlValueWithEventSearchNested(sysPwdInput.effectiveId, step2NewFieldPass)
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                // Check "I have saved this password" and apply
+                val savedConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-saved-encryption-password-control").get
+                val savedConfirmSelect = ControlsIterator(savedConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                val encodedTrue        = savedConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(savedConfirmSelect.mustEncodeValues)
+                setControlValueWithEventSearchNested(savedConfirmSelect.effectiveId, encodedTrue)
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                val afterFepRoot = instance("fr-configuration-instance").get.rootElement
+                assert((afterFepRoot / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue.startsWith("v1:local:"))
+                assert((afterFepRoot / "system-secrets" / "field-encryption-password-read-fallback" /@ "envelope").stringValue.startsWith("v1:local:"))
+
+                // 3. Set Access Token Password in Authentication & Security (omits "I have saved this password" requirement)
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-access-token-password-button").get.effectiveId)
+                val atpPwdInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
+                setControlValueWithEventSearchNested(atpPwdInput.effectiveId, newAccessTokenPass)
+                assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-saved-encryption-password-control").forall(! _.isRelevant))
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                // 4. Add User-Defined Secret with `service` access and allowed URL prefix
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-user-secret-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-name-control").get.effectiveId, "crm-api-token")
+                val accessSelect = resolveObject[XFormsSelect1Control]("user-secret-access-control").get
+                val serviceItem  = accessSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("service")).get._1
+                setControlValueWithEventSearchNested(accessSelect.effectiveId, serviceItem.externalValue(accessSelect.mustEncodeValues))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-allowed-urls-control").get.effectiveId, "https://api.crm.acme.com/v1/")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-value-secret-control").get.effectiveId, crmApiTokenPlain)
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-user-secret-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "user-secret-dialog" / "open").stringValue == "false")
+
+                // 5. Save configuration to SQLite
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+
+                // 6. Zero-plaintext audit across all live XForms instances
+                for (instId <- List("fr-form-instance", "fr-configuration-instance", "fr-configuration-ui-instance")) {
+                  val xmlDump = instanceToString(instance(instId).get)
+                  for (plain <- allPlaintexts)
+                    assert(! xmlDump.contains(plain), s"Plaintext leaked into XForms instance `$instId`")
+                }
+              }
+
+              // 7. Zero-plaintext audit across ALL persisted `orbeon_form_data` rows (including history)
+              useAndClose(connection.prepareStatement("SELECT xml FROM orbeon_form_data WHERE app = 'orbeon' AND form = 'configuration'")) { ps =>
+                useAndClose(ps.executeQuery()) { rs =>
+                  var rowCount = 0
+                  while (rs.next()) {
+                    rowCount += 1
+                    val rawDbXml = rs.getString(1)
+                    for (plain <- allPlaintexts)
+                      assert(! rawDbXml.contains(plain), "Plaintext secret leaked into orbeon_form_data XML")
+                    val savedDoc = IOSupport.readOrbeonDom(rawDbXml)
+                    val props    = savedDoc.getRootElement.elements("property")
+                    assert(props.size == 4)
+                    assert(props.forall(_.attributeValue("encrypted") == "true"))
+                    assert(props.forall(_.attributeValue("value").startsWith("v1:local:")))
+                  }
+                  assert(rowCount >= 1)
+                }
+              }
+
+              // 8. PersistencePropertyProvider unwraps all 4 secrets cleanly in JVM memory and keeps them marked sensitive
+              ProcessorService.withProcessorService(processorService) {
+                PersistencePropertyProvider.invalidateCache()
+                ec.getRequest.getAttributesMap.remove(PropertyLoader.RequestPropertiesAttributeName)
+
+                val combinedProps = PropertyLoader.getPropertyStore(Option(ec.getRequest)).globalPropertySet
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.field-encryption.password").contains(step2NewFieldPass))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.field-encryption.password.read-fallback").contains(step1BootFieldPass))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.access-token.password").contains(newAccessTokenPass))
+                val crmProp = combinedProps.getPropertyOpt("oxf.fr.secret.crm-api-token.*.*").get
+                assert(crmProp.stringValue == crmApiTokenPlain)
+                assert(PropertySet.isSensitiveProperty(crmProp))
+                assert(crmProp.extensionAttributes.get(FormRunnerSecretAccess.SecretAccessQName).contains("service"))
+                assert(crmProp.extensionAttributes.get(FormRunnerSecretAccess.SecretAllowedUrlsQName).contains("https://api.crm.acme.com/v1/"))
+              }
+            }
+          }
+          PersistencePropertyProvider.invalidateCache()
+        }
+      }
+    }
   }
 
   describe("Theme editor of the Configuration page") {
@@ -2768,6 +3080,7 @@ class ConfigurationPropertiesTest
 
           withTestExternalContext { implicit ec =>
             withFormRunnerDocument(processorService, docOpt.get) {
+              mountCategoryTabs(docOpt.get, "appearance-tab")
               assert(resolveObject[XFormsControl]("open-theme-editor-button").exists(_.isRelevant) == enabled)
               assert(resolveObject[XFormsComponentControl]("fr-config-theme-editor").exists(_.isRelevant) == enabled)
 
@@ -2792,6 +3105,7 @@ class ConfigurationPropertiesTest
 
         withTestExternalContext { _ =>
           withFormRunnerDocument(processorService, docOpt.get) {
+            mountCategoryTabs(docOpt.get, "appearance-tab")
 
             def themes(staticId: String): List[String] =
               resolveObject[XFormsSelect1Control](staticId).get
@@ -2836,6 +3150,7 @@ class ConfigurationPropertiesTest
 
         withTestExternalContext { implicit ec =>
           withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "appearance-tab")
 
             val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
 
@@ -3105,6 +3420,7 @@ class ConfigurationPropertiesTest
 
         withTestExternalContext { implicit ec =>
           withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "appearance-tab")
 
             val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
 
@@ -3250,6 +3566,7 @@ class ConfigurationPropertiesTest
 
         withTestExternalContext { implicit ec =>
           withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "appearance-tab")
 
             val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
 
@@ -3320,6 +3637,7 @@ class ConfigurationPropertiesTest
 
         withTestExternalContext { implicit ec =>
           withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "appearance-tab")
 
             val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
 
@@ -3628,6 +3946,7 @@ class ConfigurationPropertiesTest
             setControlValueWithEventSearchNested(controls(staticId).head.effectiveId, value)
 
           withFormRunnerDocument(processorService, doc) {
+            mountCategoryTabs(doc, "appearance-tab")
             activateControlWithEvent(controls("fr-theme-editor-new").head.effectiveId)
             setValue("fr-theme-editor-ask-name", "acme")
             activateControlWithEvent(controls("fr-theme-editor-ask-ok").head.effectiveId)

@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Invalid PDF header/footer JSON configuration</pdf-header-footer-json>
         <preview-devices-json>Invalid preview devices JSON configuration</preview-devices-json>
         <positive-duration>Enter a positive duration</positive-duration>
+        <sensitive-custom-property>Sensitive properties and secrets cannot be stored in plaintext in Custom Properties. Configure them in Encryption &amp; Secrets instead.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Unlimited</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Authentication &amp; Security</label>
     </security-section>
+    <encryption-section>
+        <label>Encryption &amp; Secrets</label>
+        <kek-missing-title>Key Encryption Key (KEK) Not Configured</kek-missing-title>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (or &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) to store operational passwords and secrets encrypted in the database. Existing settings in &lt;code&gt;properties-local.xml&lt;/code&gt; continue to work unchanged.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; or &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; to set or override this password in the database.</kek-missing-inline>
+        <kek-fallback-title>KEK Rotation Pending</kek-fallback-title>
+        <kek-fallback-body-prefix>Secrets encrypted with a fallback KEK: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Re-encrypt them with the active KEK and click Save to complete rotation.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Re-encrypt Secrets with Active KEK</kek-rewrap-button>
+        <kek-unreadable-title>Secrets Cannot Be Decrypted</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Unreadable database secrets: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Restore the previous KEK in &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; or replace the affected secrets.</kek-unreadable-body-suffix>
+        <active-kek-label>Active KEK:</active-kek-label>
+        <status-encrypted-db>Encrypted in Database</status-encrypted-db>
+        <status-fallback-kek>Fallback KEK</status-fallback-kek>
+        <status-unreadable>Cannot Decrypt</status-unreadable>
+        <status-boot>Configured in properties-local.xml</status-boot>
+        <status-overrides-boot>Overrides properties-local.xml</status-overrides-boot>
+        <status-external>Configured Externally</status-external>
+        <status-not-configured>Not Configured</status-not-configured>
+        <access-none>Server only</access-none>
+        <access-service>HTTP Services only</access-service>
+        <access-xpath>Form XPath</access-xpath>
+        <field-encryption-group>Field-Level Encryption</field-encryption-group>
+        <field-encryption-password-label>Field-Level Encryption Password</field-encryption-password-label>
+        <field-encryption-password-hint>Password used to encrypt form fields marked for encryption at rest &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Previous Field-Level Encryption Password (Read Fallback)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Read-only fallback password used to decrypt existing form data before it is re-saved with the active password &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Set Password</set-password>
+        <change-password>Change Password</change-password>
+        <rotate-password>Rotate Password</rotate-password>
+        <set-fallback-password>Set Read-Fallback Password…</set-fallback-password>
+        <replace-fallback>Replace</replace-fallback>
+        <clear-fallback>Clear Fallback</clear-fallback>
+        <remove-password>Remove</remove-password>
+        <kek-required-hint>Configure a Key Encryption Key (KEK) first to store encrypted secrets in the database</kek-required-hint>
+        <user-secrets-group>User-Defined Secrets</user-secrets-group>
+        <user-secrets-intro>Store encrypted API tokens, HTTP service credentials, and server properties. Form secrets with HTTP Services or Form XPath access are read with &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Add Secret</add-secret>
+        <edit-secret>Edit</edit-secret>
+        <delete-secret>Delete</delete-secret>
+        <empty-secrets>No user-defined secrets configured for this scope.</empty-secrets>
+        <any-outbound-url>Any outbound HTTP/HTTPS URL</any-outbound-url>
+        <allowed-urls-prefix>Allowed URLs:</allowed-urls-prefix>
+        <password-dialog-set-title>Set Operational Password</password-dialog-set-title>
+        <password-dialog-rotate-title>Rotate Field-Level Encryption Password</password-dialog-rotate-title>
+        <password-dialog-change-title>Change Operational Password</password-dialog-change-title>
+        <password-label>New Password</password-label>
+        <password-hint>Minimum 15 UTF-8 bytes and strong entropy required</password-hint>
+        <show>Show</show>
+        <hide>Hide</hide>
+        <generate>Generate</generate>
+        <copy>Copy</copy>
+        <strength-too-short>Too short (minimum 15 bytes)</strength-too-short>
+        <strength-weak>Weak</strength-weak>
+        <strength-fair>Fair</strength-fair>
+        <strength-good>Good</strength-good>
+        <strength-strong>Strong</strength-strong>
+        <bytes-unit>bytes</bytes-unit>
+        <move-to-fallback-label>Keep previous password as read-only fallback so existing encrypted form data remains readable</move-to-fallback-label>
+        <encryption-loss-warning>Save a copy of this password in a secure password manager or vault. If this password is lost, encrypted fields in saved form data cannot be decrypted.</encryption-loss-warning>
+        <saved-confirmed-label>I have saved this password in a secure location</saved-confirmed-label>
+        <error-password-weak>Enter or generate a strong password (at least 15 UTF-8 bytes and sufficient entropy)</error-password-weak>
+        <error-saved-unconfirmed>Confirm that you have saved this password before applying</error-saved-unconfirmed>
+        <apply>Apply</apply>
+        <cancel>Cancel</cancel>
+        <delete-encryption-dialog-title>Remove Field-Level Encryption Password</delete-encryption-dialog-title>
+        <delete-encryption-warning>Removing the database field-level encryption password will prevent decrypting encrypted fields in saved form data unless the matching password is still configured in &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Type DELETE to confirm removal</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Remove Password</delete-encryption-confirm-button>
+        <clear-access-token-title>Remove Access Token Password</clear-access-token-title>
+        <clear-access-token-body>Remove the database override for &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Existing shared access token links signed with this password will stop working.</clear-access-token-body>
+        <clear-fallback-title>Clear Read-Fallback Password</clear-fallback-title>
+        <clear-fallback-body>Clear &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Only do this once all existing encrypted form records have been re-saved under the active password.</clear-fallback-body>
+        <clear-user-secret-title>Delete Secret</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Delete encrypted secret </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> from this scope?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Add Encrypted Secret</secret-dialog-add-title>
+        <secret-dialog-edit-title>Edit Encrypted Secret</secret-dialog-edit-title>
+        <secret-kind-label>Secret Type</secret-kind-label>
+        <secret-kind-user>Form / Integration Secret (fr:secret)</secret-kind-user>
+        <secret-kind-property>Encrypted Server Property (oxf.*)</secret-kind-property>
+        <secret-name-label>Secret Name</secret-name-label>
+        <secret-name-hint>Identifier passed to fr:secret('name'), e.g. crm-token</secret-name-hint>
+        <secret-property-name-label>Property Name</secret-property-name-label>
+        <secret-property-name-hint>Full server property name, e.g. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Form Access</secret-access-label>
+        <secret-access-none-item>Server only — Not accessible to forms (JVM PropertySet only)</secret-access-none-item>
+        <secret-access-service-item>HTTP Services only — Outbound HTTP/HTTPS submissions and send() headers via fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>Form XPath — Any server-side XPath expression in matching forms via fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Form authors in matching scopes can read this secret in server-side XPath formulas (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), which could copy it into form data. Prefer &lt;strong&gt;HTTP Services only&lt;/strong&gt; whenever the secret is only used in outbound HTTP headers or authentication.</secret-xpath-warning>
+        <secret-allowed-urls-label>Allowed URL Prefixes (Optional)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Restrict outbound HTTP/HTTPS destinations (e.g. https://api.example.com/v1/). Leave empty to allow any outbound HTTP/HTTPS URL.</secret-allowed-urls-hint>
+        <secret-value-label>Secret Value</secret-value-label>
+        <secret-value-add-hint>Write-only secret value; encrypted immediately with the active KEK</secret-value-add-hint>
+        <secret-value-edit-hint>Leave blank to keep the current encrypted secret value, or enter a new value to replace it</secret-value-edit-hint>
+        <error-secret-name>Enter a valid secret name (letters, digits, hyphens, underscores, starting with a letter or digit)</error-secret-name>
+        <error-secret-property-name>Enter a valid server property name (KEK properties and curated operational passwords cannot be entered here)</error-secret-property-name>
+        <error-secret-duplicate>A secret with this name and profile set already exists in this scope</error-secret-duplicate>
+        <error-secret-urls>Enter valid http:// or https:// URL prefixes without query strings, fragments, credentials, or ".." segments</error-secret-urls>
+        <error-secret-value-required>Enter a secret value</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Resources</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>State Token Validity (Minutes)</label>
         <hint>Validity duration in minutes for state tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Access Token Password</label>
+        <hint>Password used to sign and verify external access tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Editable modes</editable>
         <review>Review mode</review>

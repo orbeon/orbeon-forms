@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Geçersiz PDF üstbilgi/altbilgi JSON yapılandırması</pdf-header-footer-json>
         <preview-devices-json>Geçersiz önizleme cihazları JSON yapılandırması</preview-devices-json>
         <positive-duration>Pozitif bir süre girin</positive-duration>
+        <sensitive-custom-property>Hassas özellikler ve sırlar Özel Özellikler bölümünde düz metin olarak saklanamaz. Bunları Şifreleme ve Sırlar bölümünde yapılandırın.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Sınırsız</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Kimlik Doğrulama ve Güvenlik</label>
     </security-section>
+    <encryption-section>
+        <label>Şifreleme ve Sırlar</label>
+        <kek-missing-title>Anahtar Şifreleme Anahtarı (KEK) Yapılandırılmadı</kek-missing-title>
+        <kek-missing-body>Operasyonel parolaları ve sırları veritabanında şifreli olarak saklamak için &lt;code&gt;properties-local.xml&lt;/code&gt; içinde &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; özelliğini (veya &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) yapılandırın. &lt;code&gt;properties-local.xml&lt;/code&gt; içindeki mevcut ayarlar değişmeden çalışmaya devam eder.</kek-missing-body>
+        <kek-missing-inline>Bu parolayı veritabanında ayarlamak veya geçersiz kılmak için &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; ya da &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; yapılandırın.</kek-missing-inline>
+        <kek-fallback-title>KEK Döndürme Bekliyor</kek-fallback-title>
+        <kek-fallback-body-prefix>Yedek KEK ile şifrelenmiş sırlar: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Bunları etkin KEK ile yeniden şifreleyin ve döndürmeyi tamamlamak için Kaydet'e tıklayın.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Sırları Etkin KEK ile Yeniden Şifrele</kek-rewrap-button>
+        <kek-unreadable-title>Sırların Şifresi Çözülemiyor</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Okunamayan veritabanı sırları: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Önceki KEK'i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; içinde geri yükleyin veya etkilenen sırları değiştirin.</kek-unreadable-body-suffix>
+        <active-kek-label>Etkin KEK:</active-kek-label>
+        <status-encrypted-db>Veritabanında Şifreli</status-encrypted-db>
+        <status-fallback-kek>Yedek KEK</status-fallback-kek>
+        <status-unreadable>Şifre Çözülemiyor</status-unreadable>
+        <status-boot>properties-local.xml içinde yapılandırıldı</status-boot>
+        <status-overrides-boot>properties-local.xml ayarını geçersiz kılar</status-overrides-boot>
+        <status-external>Harici Olarak Yapılandırıldı</status-external>
+        <status-not-configured>Yapılandırılmadı</status-not-configured>
+        <access-none>Yalnızca sunucu</access-none>
+        <access-service>Yalnızca HTTP Servisleri</access-service>
+        <access-xpath>Form XPath</access-xpath>
+        <field-encryption-group>Alan Düzeyinde Şifreleme</field-encryption-group>
+        <field-encryption-password-label>Alan Düzeyinde Şifreleme Parolası</field-encryption-password-label>
+        <field-encryption-password-hint>Bekleme sırasında şifrelenmek üzere işaretlenen form alanlarını şifrelemek için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Önceki Alan Düzeyinde Şifreleme Parolası (Okuma Yedeği)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Mevcut form verileri etkin parolayla yeniden kaydedilmeden önce şifresini çözmek için kullanılan salt okunur yedek parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Parola Ayarla</set-password>
+        <change-password>Parolayı Değiştir</change-password>
+        <rotate-password>Parolayı Döndür</rotate-password>
+        <set-fallback-password>Okuma Yedeği Parolası Ayarla…</set-fallback-password>
+        <replace-fallback>Değiştir</replace-fallback>
+        <clear-fallback>Yedeği Temizle</clear-fallback>
+        <remove-password>Kaldır</remove-password>
+        <kek-required-hint>Veritabanında şifreli sırlar saklamak için önce bir Anahtar Şifreleme Anahtarı (KEK) yapılandırın</kek-required-hint>
+        <user-secrets-group>Kullanıcı Tanımlı Sırlar</user-secrets-group>
+        <user-secrets-intro>Şifreli API belirteçlerini, HTTP servisi kimlik bilgilerini ve sunucu özelliklerini saklayın. HTTP Servisleri veya Form XPath erişimine sahip sırlar &lt;code&gt;fr:secret('name')&lt;/code&gt; ile okunur.</user-secrets-intro>
+        <add-secret>Sır Ekle</add-secret>
+        <edit-secret>Düzenle</edit-secret>
+        <delete-secret>Sil</delete-secret>
+        <empty-secrets>Bu kapsam için yapılandırılmış kullanıcı tanımlı sır yok.</empty-secrets>
+        <any-outbound-url>Herhangi bir giden HTTP/HTTPS URL'si</any-outbound-url>
+        <allowed-urls-prefix>İzin verilen URL'ler:</allowed-urls-prefix>
+        <password-dialog-set-title>Operasyonel Parola Ayarla</password-dialog-set-title>
+        <password-dialog-rotate-title>Alan Düzeyinde Şifreleme Parolasını Döndür</password-dialog-rotate-title>
+        <password-dialog-change-title>Operasyonel Parolayı Değiştir</password-dialog-change-title>
+        <password-label>Yeni Parola</password-label>
+        <password-hint>En az 15 UTF-8 bayt ve yüksek entropi gereklidir</password-hint>
+        <show>Göster</show>
+        <hide>Gizle</hide>
+        <generate>Oluştur</generate>
+        <copy>Kopyala</copy>
+        <strength-too-short>Çok kısa (en az 15 bayt)</strength-too-short>
+        <strength-weak>Zayıf</strength-weak>
+        <strength-fair>Orta</strength-fair>
+        <strength-good>İyi</strength-good>
+        <strength-strong>Güçlü</strength-strong>
+        <bytes-unit>bayt</bytes-unit>
+        <move-to-fallback-label>Mevcut şifreli form verilerinin okunabilir kalması için önceki parolayı salt okunur yedek olarak tut</move-to-fallback-label>
+        <encryption-loss-warning>Bu parolanın bir kopyasını güvenli bir parola yöneticisinde veya kasada saklayın. Bu parola kaybolursa kaydedilmiş form verilerindeki şifreli alanların şifresi çözülemez.</encryption-loss-warning>
+        <saved-confirmed-label>Bu parolayı güvenli bir yere kaydettim</saved-confirmed-label>
+        <error-password-weak>Güçlü bir parola girin veya oluşturun (en az 15 UTF-8 bayt ve yeterli entropi)</error-password-weak>
+        <error-saved-unconfirmed>Uygulamadan önce bu parolayı kaydettiğinizi onaylayın</error-saved-unconfirmed>
+        <apply>Uygula</apply>
+        <cancel>İptal</cancel>
+        <delete-encryption-dialog-title>Alan Düzeyinde Şifreleme Parolasını Kaldır</delete-encryption-dialog-title>
+        <delete-encryption-warning>Veritabanındaki alan düzeyinde şifreleme parolasının kaldırılması, eşleşen parola &lt;code&gt;properties-local.xml&lt;/code&gt; içinde hâlâ yapılandırılmış olmadığı sürece kaydedilmiş form verilerindeki şifreli alanların şifresinin çözülmesini engeller.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Kaldırma işlemini onaylamak için DELETE yazın</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Parolayı Kaldır</delete-encryption-confirm-button>
+        <clear-access-token-title>Erişim Belirteci Parolasını Kaldır</clear-access-token-title>
+        <clear-access-token-body>&lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; için veritabanı geçersiz kılması kaldırılsın mı? Bu parolayla imzalanmış mevcut paylaşılan bağlantılar çalışmayı durduracaktır.</clear-access-token-body>
+        <clear-fallback-title>Okuma Yedeği Parolasını Temizle</clear-fallback-title>
+        <clear-fallback-body>&lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt; temizlensin mi? Bunu yalnızca mevcut tüm şifreli form kayıtları etkin parolayla yeniden kaydedildikten sonra yapın.</clear-fallback-body>
+        <clear-user-secret-title>Sırrı Sil</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Şifreli sır </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> bu kapsamdan silinsin mi?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Şifreli Sır Ekle</secret-dialog-add-title>
+        <secret-dialog-edit-title>Şifreli Sırrı Düzenle</secret-dialog-edit-title>
+        <secret-kind-label>Sır Türü</secret-kind-label>
+        <secret-kind-user>Form / Entegrasyon Sırrı (fr:secret)</secret-kind-user>
+        <secret-kind-property>Şifreli Sunucu Özelliği (oxf.*)</secret-kind-property>
+        <secret-name-label>Sır Adı</secret-name-label>
+        <secret-name-hint>fr:secret('name') çağrısına iletilen tanımlayıcı, örn. crm-token</secret-name-hint>
+        <secret-property-name-label>Özellik Adı</secret-property-name-label>
+        <secret-property-name-hint>Tam sunucu özelliği adı, örn. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Form Erişimi</secret-access-label>
+        <secret-access-none-item>Yalnızca sunucu — Formlardan erişilemez (yalnızca JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Yalnızca HTTP Servisleri — fr:secret() aracılığıyla giden HTTP/HTTPS gönderimleri ve send() üstbilgileri</secret-access-service-item>
+        <secret-access-xpath-item>Form XPath — fr:secret() aracılığıyla eşleşen formlardaki herhangi bir sunucu tarafı XPath ifadesi</secret-access-xpath-item>
+        <secret-xpath-warning>Eşleşen kapsamlardaki form yazarları bu sırrı sunucu tarafı XPath formüllerinde (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;) okuyabilir ve bu durum sırrın form verilerine kopyalanmasına yol açabilir. Sır yalnızca giden HTTP üstbilgilerinde veya kimlik doğrulamada kullanılıyorsa &lt;strong&gt;Yalnızca HTTP Servisleri&lt;/strong&gt; seçeneğini tercih edin.</secret-xpath-warning>
+        <secret-allowed-urls-label>İzin Verilen URL Önekleri (İsteğe Bağlı)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Giden HTTP/HTTPS hedeflerini kısıtlayın (örn. https://api.example.com/v1/). Herhangi bir giden HTTP/HTTPS URL'sine izin vermek için boş bırakın.</secret-allowed-urls-hint>
+        <secret-value-label>Sır Değeri</secret-value-label>
+        <secret-value-add-hint>Salt yazılır değer; etkin KEK ile anında şifrelenir</secret-value-add-hint>
+        <secret-value-edit-hint>Mevcut şifreli değeri korumak için boş bırakın veya değiştirmek için yeni bir değer girin</secret-value-edit-hint>
+        <error-secret-name>Geçerli bir sır adı girin (harf veya rakamla başlayan harfler, rakamlar, kısa çizgiler, alt çizgiler)</error-secret-name>
+        <error-secret-property-name>Geçerli bir sunucu özelliği adı girin (KEK özellikleri ve özel operasyonel parolalar buraya girilemez)</error-secret-property-name>
+        <error-secret-duplicate>Bu kapsamda aynı ad ve profil kümesine sahip bir sır zaten mevcut</error-secret-duplicate>
+        <error-secret-urls>Sorgu dizeleri, parçalar, kimlik bilgileri veya ".." bölümleri içermeyen geçerli http:// veya https:// URL önekleri girin</error-secret-urls>
+        <error-secret-value-required>Bir sır değeri girin</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Kaynaklar</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Durum Belirteci Geçerlilik Süresi (Dakika)</label>
         <hint>Durum belirteçleri için dakika cinsinden geçerlilik süresi &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Erişim Belirteci Parolası</label>
+        <hint>Harici erişim belirteçlerini imzalamak ve doğrulamak için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Düzenlenebilir kipler</editable>
         <review>İnceleme kipi</review>

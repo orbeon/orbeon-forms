@@ -64,6 +64,7 @@
         <pdf-header-footer-json>PDF ヘッダー／フッターの JSON 設定が無効です</pdf-header-footer-json>
         <preview-devices-json>プレビューデバイスの JSON 設定が無効です</preview-devices-json>
         <positive-duration>正の期間を入力してください</positive-duration>
+        <sensitive-custom-property>機密プロパティやシークレットを「カスタムプロパティ」に平文で保存することはできません。「暗号化とシークレット」で設定してください。</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>無制限</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>認証とセキュリティ</label>
     </security-section>
+    <encryption-section>
+        <label>暗号化とシークレット</label>
+        <kek-missing-title>鍵暗号化鍵（KEK）が設定されていません</kek-missing-title>
+        <kek-missing-body>運用パスワードやシークレットをデータベースに暗号化して保存するには、&lt;code&gt;properties-local.xml&lt;/code&gt; で &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt;（または &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;）を設定してください。&lt;code&gt;properties-local.xml&lt;/code&gt; の既存の設定はそのまま機能し続けます。</kek-missing-body>
+        <kek-missing-inline>このパスワードをデータベースに設定または上書きするには、&lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; または &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; を設定してください。</kek-missing-inline>
+        <kek-fallback-title>KEK ローテーション保留中</kek-fallback-title>
+        <kek-fallback-body-prefix>フォールバック KEK で暗号化されているシークレット数: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>。アクティブな KEK で再暗号化し、「保存」をクリックしてローテーションを完了してください。</kek-fallback-body-suffix>
+        <kek-rewrap-button>アクティブな KEK でシークレットを再暗号化</kek-rewrap-button>
+        <kek-unreadable-title>シークレットを復号できません</kek-unreadable-title>
+        <kek-unreadable-body-prefix>復号できないデータベース内シークレット数: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>。&lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; に以前の KEK を復元するか、該当するシークレットを置き換えてください。</kek-unreadable-body-suffix>
+        <active-kek-label>アクティブ KEK:</active-kek-label>
+        <status-encrypted-db>データベースで暗号化済み</status-encrypted-db>
+        <status-fallback-kek>フォールバック KEK</status-fallback-kek>
+        <status-unreadable>復号不可</status-unreadable>
+        <status-boot>properties-local.xml で設定済み</status-boot>
+        <status-overrides-boot>properties-local.xml を上書き</status-overrides-boot>
+        <status-external>外部プロバイダーで設定済み</status-external>
+        <status-not-configured>未設定</status-not-configured>
+        <access-none>サーバー専用</access-none>
+        <access-service>HTTP サービスのみ</access-service>
+        <access-xpath>フォーム XPath</access-xpath>
+        <field-encryption-group>フィールドレベル暗号化</field-encryption-group>
+        <field-encryption-password-label>フィールド暗号化パスワード</field-encryption-password-label>
+        <field-encryption-password-hint>保存時暗号化の対象としてマークされたフォームフィールドを暗号化するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>以前のフィールド暗号化パスワード（読み取りフォールバック）</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>既存のフォームデータがアクティブなパスワードで再保存される前に復号するための読み取り専用フォールバックパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>パスワードを設定</set-password>
+        <change-password>パスワードを変更</change-password>
+        <rotate-password>パスワードをローテーション</rotate-password>
+        <set-fallback-password>読み取りフォールバック用パスワードを設定…</set-fallback-password>
+        <replace-fallback>置換</replace-fallback>
+        <clear-fallback>フォールバックを消去</clear-fallback>
+        <remove-password>削除</remove-password>
+        <kek-required-hint>データベースに暗号化されたシークレットを保存するには、先に鍵暗号化鍵（KEK）を設定してください</kek-required-hint>
+        <user-secrets-group>ユーザー定義シークレット</user-secrets-group>
+        <user-secrets-intro>暗号化された API トークン、HTTP サービス認証情報、サーバープロパティを保存します。HTTP サービスまたはフォーム XPath アクセスを持つシークレットは &lt;code&gt;fr:secret('name')&lt;/code&gt; で参照できます。</user-secrets-intro>
+        <add-secret>シークレットを追加</add-secret>
+        <edit-secret>編集</edit-secret>
+        <delete-secret>削除</delete-secret>
+        <empty-secrets>このスコープにはユーザー定義シークレットが設定されていません。</empty-secrets>
+        <any-outbound-url>すべての送信 HTTP/HTTPS URL</any-outbound-url>
+        <allowed-urls-prefix>許可された URL:</allowed-urls-prefix>
+        <password-dialog-set-title>運用パスワードの設定</password-dialog-set-title>
+        <password-dialog-rotate-title>フィールド暗号化パスワードのローテーション</password-dialog-rotate-title>
+        <password-dialog-change-title>運用パスワードの変更</password-dialog-change-title>
+        <password-label>新しいパスワード</password-label>
+        <password-hint>15 UTF-8 バイト以上かつ十分なエントロピーが必要です</password-hint>
+        <show>表示</show>
+        <hide>非表示</hide>
+        <generate>生成</generate>
+        <copy>コピー</copy>
+        <strength-too-short>短すぎます（最低 15 バイト）</strength-too-short>
+        <strength-weak>弱い</strength-weak>
+        <strength-fair>普通</strength-fair>
+        <strength-good>良好</strength-good>
+        <strength-strong>強力</strength-strong>
+        <bytes-unit>バイト</bytes-unit>
+        <move-to-fallback-label>既存の暗号化されたフォームデータを引き続き読み取れるよう、以前のパスワードを読み取り専用フォールバックとして保持する</move-to-fallback-label>
+        <encryption-loss-warning>このパスワードの控えを安全なパスワードマネージャーまたは保管庫に保存してください。パスワードを紛失すると、保存済みフォームデータ内の暗号化フィールドは復号できなくなります。</encryption-loss-warning>
+        <saved-confirmed-label>このパスワードを安全な場所に保存しました</saved-confirmed-label>
+        <error-password-weak>強力なパスワードを入力または生成してください（15 UTF-8 バイト以上かつ十分なエントロピー）</error-password-weak>
+        <error-saved-unconfirmed>適用する前に、パスワードを保存したことを確認してください</error-saved-unconfirmed>
+        <apply>適用</apply>
+        <cancel>キャンセル</cancel>
+        <delete-encryption-dialog-title>フィールド暗号化パスワードの削除</delete-encryption-dialog-title>
+        <delete-encryption-warning>データベースのフィールド暗号化パスワードを削除すると、対応するパスワードが &lt;code&gt;properties-local.xml&lt;/code&gt; に設定されていない限り、保存済みフォームデータ内の暗号化フィールドを復号できなくなります。</delete-encryption-warning>
+        <delete-encryption-confirm-label>削除を確認するには DELETE と入力してください</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>パスワードを削除</delete-encryption-confirm-button>
+        <clear-access-token-title>アクセストークン用パスワードの削除</clear-access-token-title>
+        <clear-access-token-body>&lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; のデータベース上書き設定を削除しますか？このパスワードで署名された既存の共有リンクは無効になります。</clear-access-token-body>
+        <clear-fallback-title>読み取りフォールバック用パスワードの消去</clear-fallback-title>
+        <clear-fallback-body>&lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt; を消去しますか？既存の暗号化されたフォームレコードがすべてアクティブなパスワードで再保存された後にのみ実行してください。</clear-fallback-body>
+        <clear-user-secret-title>シークレットの削除</clear-user-secret-title>
+        <clear-user-secret-body-prefix>暗号化されたシークレット </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> をこのスコープから削除しますか？</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>暗号化シークレットの追加</secret-dialog-add-title>
+        <secret-dialog-edit-title>暗号化シークレットの編集</secret-dialog-edit-title>
+        <secret-kind-label>シークレットの種類</secret-kind-label>
+        <secret-kind-user>フォーム / 連携シークレット (fr:secret)</secret-kind-user>
+        <secret-kind-property>暗号化サーバープロパティ (oxf.*)</secret-kind-property>
+        <secret-name-label>シークレット名</secret-name-label>
+        <secret-name-hint>fr:secret('name') に渡す識別子（例: crm-token）</secret-name-hint>
+        <secret-property-name-label>プロパティ名</secret-property-name-label>
+        <secret-property-name-hint>サーバープロパティの完全名（例: oxf.fr.email.smtp.credentials.password.*.*）</secret-property-name-hint>
+        <secret-access-label>フォームからのアクセス</secret-access-label>
+        <secret-access-none-item>サーバー専用 — フォームからはアクセス不可（JVM PropertySet のみ）</secret-access-none-item>
+        <secret-access-service-item>HTTP サービスのみ — fr:secret() による送信 HTTP/HTTPS サブミッションおよび send() ヘッダー</secret-access-service-item>
+        <secret-access-xpath-item>フォーム XPath — fr:secret() による対象フォーム内の任意のサーバー側 XPath 式</secret-access-xpath-item>
+        <secret-xpath-warning>対象スコープのフォーム作成者はサーバー側 XPath 式（&lt;code&gt;calculate&lt;/code&gt;、&lt;code&gt;xf:setvalue&lt;/code&gt;、&lt;code&gt;xf:output&lt;/code&gt;）でこのシークレットを読み取れるため、フォームデータにコピーされる可能性があります。送信 HTTP ヘッダーや認証でのみ使用する場合は &lt;strong&gt;HTTP サービスのみ&lt;/strong&gt; を推奨します。</secret-xpath-warning>
+        <secret-allowed-urls-label>許可する URL プレフィックス（任意）</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>送信 HTTP/HTTPS の宛先を制限します（例: https://api.example.com/v1/）。空欄にすると任意の送信 HTTP/HTTPS URL を許可します。</secret-allowed-urls-hint>
+        <secret-value-label>シークレット値</secret-value-label>
+        <secret-value-add-hint>書き込み専用の値。アクティブな KEK で即座に暗号化されます</secret-value-add-hint>
+        <secret-value-edit-hint>現在の暗号化された値を維持する場合は空欄のままにし、置き換える場合は新しい値を入力してください</secret-value-edit-hint>
+        <error-secret-name>有効なシークレット名を入力してください（英数字で始まる英数字、ハイフン、アンダースコア）</error-secret-name>
+        <error-secret-property-name>有効なサーバープロパティ名を入力してください（KEK プロパティや専用の運用パスワードはここに入力できません）</error-secret-property-name>
+        <error-secret-duplicate>このスコープには同じ名前とプロファイルセットのシークレットが既に存在します</error-secret-duplicate>
+        <error-secret-urls>クエリ文字列、フラグメント、認証情報、または ".." セグメントを含まない有効な http:// または https:// URL プレフィックスを入力してください</error-secret-urls>
+        <error-secret-value-required>シークレット値を入力してください</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>リソース</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>状態トークンの有効期間 (分)</label>
         <hint>状態トークンの分単位の有効期間 &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>アクセストークン用パスワード</label>
+        <hint>外部アクセストークンの署名および検証に使用するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>編集モード</editable>
         <review>レビューモード</review>

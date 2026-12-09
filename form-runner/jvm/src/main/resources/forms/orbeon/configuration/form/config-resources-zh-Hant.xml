@@ -64,6 +64,7 @@
         <pdf-header-footer-json>無效的 PDF 頁首/頁尾 JSON 設定</pdf-header-footer-json>
         <preview-devices-json>無效的預覽裝置 JSON 設定</preview-devices-json>
         <positive-duration>請輸入正數時間長度</positive-duration>
+        <sensitive-custom-property>敏感屬性與密鑰不得以明文形式儲存在「自訂屬性」中，請改於「加密與密鑰」中設定。</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>無限制</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>身分驗證與安全性</label>
     </security-section>
+    <encryption-section>
+        <label>加密與密鑰</label>
+        <kek-missing-title>尚未設定金鑰加密金鑰 (KEK)</kek-missing-title>
+        <kek-missing-body>請在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中設定 &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt;（或設定 &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;），以將維運密碼與密鑰加密儲存於資料庫中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的既有設定仍會維持運作。</kek-missing-body>
+        <kek-missing-inline>請設定 &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; 以在資料庫中設定或覆寫此密碼。</kek-missing-inline>
+        <kek-fallback-title>待完成 KEK 輪替</kek-fallback-title>
+        <kek-fallback-body-prefix>以備援 KEK 加密的密鑰數量：</kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>。請使用目前啟用的 KEK 重新加密，並點擊「儲存」以完成輪替。</kek-fallback-body-suffix>
+        <kek-rewrap-button>使用啟用中的 KEK 重新加密密鑰</kek-rewrap-button>
+        <kek-unreadable-title>無法解密部分密鑰</kek-unreadable-title>
+        <kek-unreadable-body-prefix>無法讀取的資料庫密鑰數量：</kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>。請在 &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; 中還原先前的 KEK，或替換受影響的密鑰。</kek-unreadable-body-suffix>
+        <active-kek-label>啟用中的 KEK：</active-kek-label>
+        <status-encrypted-db>已於資料庫加密</status-encrypted-db>
+        <status-fallback-kek>備援 KEK</status-fallback-kek>
+        <status-unreadable>無法解密</status-unreadable>
+        <status-boot>已於 properties-local.xml 設定</status-boot>
+        <status-overrides-boot>覆寫 properties-local.xml</status-overrides-boot>
+        <status-external>由外部提供者設定</status-external>
+        <status-not-configured>未設定</status-not-configured>
+        <access-none>僅限伺服器</access-none>
+        <access-service>僅限 HTTP 服務</access-service>
+        <access-xpath>表單 XPath</access-xpath>
+        <field-encryption-group>欄位層級加密</field-encryption-group>
+        <field-encryption-password-label>欄位層級加密密碼</field-encryption-password-label>
+        <field-encryption-password-hint>用於加密標記為靜態加密之表單欄位的密碼 &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>先前的欄位層級加密密碼（唯讀備援）</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>唯讀備援密碼，用於在既有表單資料以啟用中密碼重新儲存前進行解密 &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>設定密碼</set-password>
+        <change-password>變更密碼</change-password>
+        <rotate-password>輪替密碼</rotate-password>
+        <set-fallback-password>設定唯讀備援密碼…</set-fallback-password>
+        <replace-fallback>替換</replace-fallback>
+        <clear-fallback>清除備援密碼</clear-fallback>
+        <remove-password>移除</remove-password>
+        <kek-required-hint>請先設定金鑰加密金鑰 (KEK)，才能在資料庫中儲存加密密鑰</kek-required-hint>
+        <user-secrets-group>使用者自訂密鑰</user-secrets-group>
+        <user-secrets-intro>儲存加密的 API 權杖、HTTP 服務憑證與伺服器屬性。具備「僅限 HTTP 服務」或「表單 XPath」存取權限的密鑰可透過 &lt;code&gt;fr:secret('name')&lt;/code&gt; 讀取。</user-secrets-intro>
+        <add-secret>新增密鑰</add-secret>
+        <edit-secret>編輯</edit-secret>
+        <delete-secret>刪除</delete-secret>
+        <empty-secrets>此範圍尚未設定使用者自訂密鑰。</empty-secrets>
+        <any-outbound-url>任何對外 HTTP/HTTPS URL</any-outbound-url>
+        <allowed-urls-prefix>允許的 URL：</allowed-urls-prefix>
+        <password-dialog-set-title>設定維運密碼</password-dialog-set-title>
+        <password-dialog-rotate-title>輪替欄位層級加密密碼</password-dialog-rotate-title>
+        <password-dialog-change-title>變更維運密碼</password-dialog-change-title>
+        <password-label>新密碼</password-label>
+        <password-hint>至少需要 15 個 UTF-8 位元組並具備高熵值</password-hint>
+        <show>顯示</show>
+        <hide>隱藏</hide>
+        <generate>產生</generate>
+        <copy>複製</copy>
+        <strength-too-short>過短（至少 15 位元組）</strength-too-short>
+        <strength-weak>弱</strength-weak>
+        <strength-fair>普通</strength-fair>
+        <strength-good>良好</strength-good>
+        <strength-strong>強</strength-strong>
+        <bytes-unit>位元組</bytes-unit>
+        <move-to-fallback-label>將先前的密碼保留為唯讀備援密碼，使既有已加密的表單資料維持可讀</move-to-fallback-label>
+        <encryption-loss-warning>請將此密碼的副本儲存在安全的密碼管理器或保險庫中。若遺失此密碼，已儲存表單資料中的加密欄位將無法解密。</encryption-loss-warning>
+        <saved-confirmed-label>我已將此密碼儲存在安全位置</saved-confirmed-label>
+        <error-password-weak>請輸入或產生強密碼（至少 15 個 UTF-8 位元組且熵值充足）</error-password-weak>
+        <error-saved-unconfirmed>套用前請確認您已儲存此密碼</error-saved-unconfirmed>
+        <apply>套用</apply>
+        <cancel>取消</cancel>
+        <delete-encryption-dialog-title>移除欄位層級加密密碼</delete-encryption-dialog-title>
+        <delete-encryption-warning>移除資料庫中的欄位層級加密密碼將導致無法解密已儲存表單資料中的加密欄位，除非 &lt;code&gt;properties-local.xml&lt;/code&gt; 中仍設定有相符的密碼。</delete-encryption-warning>
+        <delete-encryption-confirm-label>輸入 DELETE 以確認移除</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>移除密碼</delete-encryption-confirm-button>
+        <clear-access-token-title>移除存取權杖密碼</clear-access-token-title>
+        <clear-access-token-body>確定移除 &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; 的資料庫覆寫設定嗎？以此密碼簽署的既有分享連結將停止運作。</clear-access-token-body>
+        <clear-fallback-title>清除唯讀備援密碼</clear-fallback-title>
+        <clear-fallback-body>確定清除 &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt; 嗎？請僅在所有既有加密表單記錄皆已使用啟用中密碼重新儲存後再執行。</clear-fallback-body>
+        <clear-user-secret-title>刪除密鑰</clear-user-secret-title>
+        <clear-user-secret-body-prefix>確定從此範圍刪除加密密鑰 </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> 嗎？</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>新增加密密鑰</secret-dialog-add-title>
+        <secret-dialog-edit-title>編輯加密密鑰</secret-dialog-edit-title>
+        <secret-kind-label>密鑰類型</secret-kind-label>
+        <secret-kind-user>表單 / 整合密鑰 (fr:secret)</secret-kind-user>
+        <secret-kind-property>加密伺服器屬性 (oxf.*)</secret-kind-property>
+        <secret-name-label>密鑰名稱</secret-name-label>
+        <secret-name-hint>傳遞給 fr:secret('name') 的識別碼，例如 crm-token</secret-name-hint>
+        <secret-property-name-label>屬性名稱</secret-property-name-label>
+        <secret-property-name-hint>完整的伺服器屬性名稱，例如 oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>表單存取權限</secret-access-label>
+        <secret-access-none-item>僅限伺服器 — 表單不可存取（僅 JVM PropertySet）</secret-access-none-item>
+        <secret-access-service-item>僅限 HTTP 服務 — 透過 fr:secret() 用於對外 HTTP/HTTPS 送出與 send() 標頭</secret-access-service-item>
+        <secret-access-xpath-item>表單 XPath — 透過 fr:secret() 用於相符表單中的任何伺服器端 XPath 運算式</secret-access-xpath-item>
+        <secret-xpath-warning>相符範圍內的表單作者可在伺服器端 XPath 公式（&lt;code&gt;calculate&lt;/code&gt;、&lt;code&gt;xf:setvalue&lt;/code&gt;、&lt;code&gt;xf:output&lt;/code&gt;）中讀取此密鑰，可能將其複製至表單資料中。若密鑰僅用於對外 HTTP 標頭或驗證，請優先選擇&lt;strong&gt;僅限 HTTP 服務&lt;/strong&gt;。</secret-xpath-warning>
+        <secret-allowed-urls-label>允許的 URL 前綴（選填）</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>限制對外 HTTP/HTTPS 目的地（例如 https://api.example.com/v1/）。留空則允許任何對外 HTTP/HTTPS URL。</secret-allowed-urls-hint>
+        <secret-value-label>密鑰值</secret-value-label>
+        <secret-value-add-hint>唯寫密鑰值；將立即以啟用中的 KEK 加密</secret-value-add-hint>
+        <secret-value-edit-hint>留空以保留目前加密的密鑰值，或輸入新值加以替換</secret-value-edit-hint>
+        <error-secret-name>請輸入有效的密鑰名稱（英數字、連字號、底線，且以英母或數字開頭）</error-secret-name>
+        <error-secret-property-name>請輸入有效的伺服器屬性名稱（此處不得輸入 KEK 屬性與專用維運密碼）</error-secret-property-name>
+        <error-secret-duplicate>此範圍中已存在相同名稱與設定檔組合的密鑰</error-secret-duplicate>
+        <error-secret-urls>請輸入有效的 http:// 或 https:// URL 前綴（不得包含查詢字串、片段、憑證或 ".." 區段）</error-secret-urls>
+        <error-secret-value-required>請輸入密鑰值</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>資源</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>狀態令牌有效期限 (分鐘)</label>
         <hint>狀態令牌的有效時長（分鐘） &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>存取權杖密碼</label>
+        <hint>用於簽署與驗證外部存取權杖的密碼 &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>可編輯模式</editable>
         <review>檢閱模式</review>

@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Ugyldig JSON-konfiguration for PDF-sidehoved/-sidefod</pdf-header-footer-json>
         <preview-devices-json>Ugyldig JSON-konfiguration for forhåndsvisningsenheder</preview-devices-json>
         <positive-duration>Indtast en positiv varighed</positive-duration>
+        <sensitive-custom-property>Følsomme egenskaber og hemmeligheder kan ikke gemmes i klartekst under Brugerdefinerede egenskaber. Konfigurer dem i stedet under Kryptering og hemmeligheder.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ubegrænset</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Autentificering og sikkerhed</label>
     </security-section>
+    <encryption-section>
+        <label>Kryptering og hemmeligheder</label>
+        <kek-missing-title>Nøgle-krypteringsnøgle (KEK) er ikke konfigureret</kek-missing-title>
+        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) for at gemme driftsadgangskoder og hemmeligheder krypteret i databasen. Eksisterende indstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsætter med at virke uændret.</kek-missing-body>
+        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; for at angive eller tilsidesætte denne adgangskode i databasen.</kek-missing-inline>
+        <kek-fallback-title>KEK-rotation afventer</kek-fallback-title>
+        <kek-fallback-body-prefix>Hemmeligheder krypteret med en reserve-KEK: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Genkrypter dem med den aktive KEK, og klik på Gem for at fuldføre rotationen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Genkrypter hemmeligheder med aktiv KEK</kek-rewrap-button>
+        <kek-unreadable-title>Hemmeligheder kan ikke dekrypteres</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Ulæselige databasehemmeligheder: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Gendan den forrige KEK i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt;, eller erstat de berørte hemmeligheder.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiv KEK:</active-kek-label>
+        <status-encrypted-db>Krypteret i databasen</status-encrypted-db>
+        <status-fallback-kek>Reserve-KEK</status-fallback-kek>
+        <status-unreadable>Kan ikke dekrypteres</status-unreadable>
+        <status-boot>Konfigureret i properties-local.xml</status-boot>
+        <status-overrides-boot>Tilsidesætter properties-local.xml</status-overrides-boot>
+        <status-external>Konfigureret eksternt</status-external>
+        <status-not-configured>Ikke konfigureret</status-not-configured>
+        <access-none>Kun server</access-none>
+        <access-service>Kun HTTP-tjenester</access-service>
+        <access-xpath>Formular-XPath</access-xpath>
+        <field-encryption-group>Kryptering på feltniveau</field-encryption-group>
+        <field-encryption-password-label>Adgangskode til feltkryptering</field-encryption-password-label>
+        <field-encryption-password-hint>Adgangskode brugt til at kryptere markerede formularfelter i hvile &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Forrige adgangskode til feltkryptering (læsereserve)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Skrivebeskyttet reserveadgangskode til dekryptering af eksisterende formulardata, før de gemmes igen med den aktive adgangskode &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Angiv adgangskode</set-password>
+        <change-password>Skift adgangskode</change-password>
+        <rotate-password>Roter adgangskode</rotate-password>
+        <set-fallback-password>Angiv læsereserve-adgangskode…</set-fallback-password>
+        <replace-fallback>Erstat</replace-fallback>
+        <clear-fallback>Ryd reserve</clear-fallback>
+        <remove-password>Fjern</remove-password>
+        <kek-required-hint>Konfigurer først en nøgle-krypteringsnøgle (KEK) for at gemme krypterede hemmeligheder i databasen</kek-required-hint>
+        <user-secrets-group>Brugerdefinerede hemmeligheder</user-secrets-group>
+        <user-secrets-intro>Gem krypterede API-tokens, legitimationsoplysninger til HTTP-tjenester og serveregenskaber. Hemmeligheder med adgang for HTTP-tjenester eller formular-XPath læses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>Tilføj hemmelighed</add-secret>
+        <edit-secret>Rediger</edit-secret>
+        <delete-secret>Slet</delete-secret>
+        <empty-secrets>Ingen brugerdefinerede hemmeligheder konfigureret for dette område.</empty-secrets>
+        <any-outbound-url>Enhver udgående HTTP/HTTPS-URL</any-outbound-url>
+        <allowed-urls-prefix>Tilladte URL'er:</allowed-urls-prefix>
+        <password-dialog-set-title>Angiv driftsadgangskode</password-dialog-set-title>
+        <password-dialog-rotate-title>Roter adgangskode til feltkryptering</password-dialog-rotate-title>
+        <password-dialog-change-title>Skift driftsadgangskode</password-dialog-change-title>
+        <password-label>Ny adgangskode</password-label>
+        <password-hint>Mindst 15 UTF-8-bytes og høj entropi kræves</password-hint>
+        <show>Vis</show>
+        <hide>Skjul</hide>
+        <generate>Generer</generate>
+        <copy>Kopier</copy>
+        <strength-too-short>For kort (mindst 15 bytes)</strength-too-short>
+        <strength-weak>Svag</strength-weak>
+        <strength-fair>Rimelig</strength-fair>
+        <strength-good>God</strength-good>
+        <strength-strong>Stærk</strength-strong>
+        <bytes-unit>bytes</bytes-unit>
+        <move-to-fallback-label>Behold forrige adgangskode som skrivebeskyttet reserve, så eksisterende krypterede formulardata forbliver læsbare</move-to-fallback-label>
+        <encryption-loss-warning>Gem en kopi af denne adgangskode i en sikker adgangskodeadministrator eller boks. Hvis adgangskoden mistes, kan krypterede felter i gemte formulardata ikke dekrypteres.</encryption-loss-warning>
+        <saved-confirmed-label>Jeg har gemt denne adgangskode et sikkert sted</saved-confirmed-label>
+        <error-password-weak>Indtast eller generer en stærk adgangskode (mindst 15 UTF-8-bytes og tilstrækkelig entropi)</error-password-weak>
+        <error-saved-unconfirmed>Bekræft, at du har gemt adgangskoden, før du anvender</error-saved-unconfirmed>
+        <apply>Anvend</apply>
+        <cancel>Annuller</cancel>
+        <delete-encryption-dialog-title>Fjern adgangskode til feltkryptering</delete-encryption-dialog-title>
+        <delete-encryption-warning>Fjernelse af databasens adgangskode til feltkryptering forhindrer dekryptering af krypterede felter i gemte formulardata, medmindre den tilsvarende adgangskode stadig er konfigureret i &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Skriv DELETE for at bekræfte fjernelsen</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Fjern adgangskode</delete-encryption-confirm-button>
+        <clear-access-token-title>Fjern adgangskode til adgangstokens</clear-access-token-title>
+        <clear-access-token-body>Fjern databasetilsidesættelsen for &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;? Eksisterende delte links signeret med denne adgangskode vil holde op med at virke.</clear-access-token-body>
+        <clear-fallback-title>Ryd læsereserve-adgangskode</clear-fallback-title>
+        <clear-fallback-body>Ryd &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;? Gør kun dette, når alle eksisterende krypterede formularposter er gemt igen med den aktive adgangskode.</clear-fallback-body>
+        <clear-user-secret-title>Slet hemmelighed</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Slet den krypterede hemmelighed </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> fra dette område?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Tilføj krypteret hemmelighed</secret-dialog-add-title>
+        <secret-dialog-edit-title>Rediger krypteret hemmelighed</secret-dialog-edit-title>
+        <secret-kind-label>Hemmelighedstype</secret-kind-label>
+        <secret-kind-user>Formular- / integrationshemmelighed (fr:secret)</secret-kind-user>
+        <secret-kind-property>Krypteret serveregenskab (oxf.*)</secret-kind-property>
+        <secret-name-label>Hemmelighedsnavn</secret-name-label>
+        <secret-name-hint>Identifikator sendt til fr:secret('name'), f.eks. crm-token</secret-name-hint>
+        <secret-property-name-label>Egenskabsnavn</secret-property-name-label>
+        <secret-property-name-hint>Fuldt navn på serveregenskab, f.eks. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Formularadgang</secret-access-label>
+        <secret-access-none-item>Kun server — Ikke tilgængelig for formularer (kun JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Kun HTTP-tjenester — Udgående HTTP/HTTPS-indsendelser og send()-headere via fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>Formular-XPath — Ethvert XPath-udtryk på serversiden i matchende formularer via fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Formularforfattere i matchende områder kan læse denne hemmelighed i XPath-formler på serversiden (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), hvilket kan kopiere den ind i formulardata. Foretræk &lt;strong&gt;Kun HTTP-tjenester&lt;/strong&gt;, når hemmeligheden kun bruges i udgående HTTP-headere eller godkendelse.</secret-xpath-warning>
+        <secret-allowed-urls-label>Tilladte URL-præfikser (valgfrit)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Begræns udgående HTTP/HTTPS-destinationer (f.eks. https://api.example.com/v1/). Lad feltet stå tomt for at tillade enhver udgående HTTP/HTTPS-URL.</secret-allowed-urls-hint>
+        <secret-value-label>Hemmelig værdi</secret-value-label>
+        <secret-value-add-hint>Kun-skrivbar værdi; krypteres straks med den aktive KEK</secret-value-add-hint>
+        <secret-value-edit-hint>Lad feltet stå tomt for at beholde den nuværende krypterede værdi, eller indtast en ny værdi for at erstatte den</secret-value-edit-hint>
+        <error-secret-name>Indtast et gyldigt hemmelighedsnavn (bogstaver, cifre, bindestreger, understregninger, startende med bogstav eller ciffer)</error-secret-name>
+        <error-secret-property-name>Indtast et gyldigt serveregenskabsnavn (KEK-egenskaber og dedikerede driftsadgangskoder kan ikke angives her)</error-secret-property-name>
+        <error-secret-duplicate>En hemmelighed med dette navn og profilsæt findes allerede i dette område</error-secret-duplicate>
+        <error-secret-urls>Indtast gyldige http://- eller https://-URL-præfikser uden forespørgselsstrenge, fragmenter, legitimationsoplysninger eller ".."-segmenter</error-secret-urls>
+        <error-secret-value-required>Indtast en hemmelig værdi</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Ressourcer</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Gyldighed af tilstandsnøgle (minutter)</label>
         <hint>Gyldighedsperiode i minutter for tilstandsnøgler &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Adgangskode til adgangstokens</label>
+        <hint>Adgangskode brugt til at signere og verificere eksterne adgangstokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Redigerbare tilstande</editable>
         <review>Gennemsynstilstand</review>

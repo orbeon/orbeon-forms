@@ -64,6 +64,7 @@
         <pdf-header-footer-json>Ungültige JSON-Konfiguration für PDF-Kopf-/Fußzeilen</pdf-header-footer-json>
         <preview-devices-json>Ungültige JSON-Konfiguration für Vorschaugeräte</preview-devices-json>
         <positive-duration>Geben Sie eine positive Dauer ein</positive-duration>
+        <sensitive-custom-property>Sensible Eigenschaften und Geheimnisse dürfen in Benutzerdefinierten Eigenschaften nicht im Klartext gespeichert werden. Konfigurieren Sie diese stattdessen unter Verschlüsselung &amp; Geheimnisse.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Unbegrenzt</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>Authentifizierung und Sicherheit</label>
     </security-section>
+    <encryption-section>
+        <label>Verschlüsselung &amp; Geheimnisse</label>
+        <kek-missing-title>Schlüsselverschlüsselungsschlüssel (KEK) nicht konfiguriert</kek-missing-title>
+        <kek-missing-body>Konfigurieren Sie &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (oder &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), um Betriebspasswörter und Geheimnisse verschlüsselt in der Datenbank zu speichern. Bestehende Einstellungen in &lt;code&gt;properties-local.xml&lt;/code&gt; funktionieren unverändert weiter.</kek-missing-body>
+        <kek-missing-inline>Konfigurieren Sie &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; oder &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt;, um dieses Passwort in der Datenbank festzulegen oder zu überschreiben.</kek-missing-inline>
+        <kek-fallback-title>KEK-Rotation ausstehend</kek-fallback-title>
+        <kek-fallback-body-prefix>Mit einem Fallback-KEK verschlüsselte Geheimnisse: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Verschlüsseln Sie diese mit dem aktiven KEK neu und klicken Sie auf Speichern, um die Rotation abzuschließen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Geheimnisse mit aktivem KEK neu verschlüsseln</kek-rewrap-button>
+        <kek-unreadable-title>Geheimnisse können nicht entschlüsselt werden</kek-unreadable-title>
+        <kek-unreadable-body-prefix>Nicht lesbare Datenbankgeheimnisse: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. Stellen Sie den vorherigen KEK in &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; wieder her oder ersetzen Sie die betroffenen Geheimnisse.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiver KEK:</active-kek-label>
+        <status-encrypted-db>In Datenbank verschlüsselt</status-encrypted-db>
+        <status-fallback-kek>Fallback-KEK</status-fallback-kek>
+        <status-unreadable>Nicht entschlüsselbar</status-unreadable>
+        <status-boot>Konfiguriert in properties-local.xml</status-boot>
+        <status-overrides-boot>Überschreibt properties-local.xml</status-overrides-boot>
+        <status-external>Extern konfiguriert</status-external>
+        <status-not-configured>Nicht konfiguriert</status-not-configured>
+        <access-none>Nur Server</access-none>
+        <access-service>Nur HTTP-Dienste</access-service>
+        <access-xpath>Formular-XPath</access-xpath>
+        <field-encryption-group>Feldebenen-Verschlüsselung</field-encryption-group>
+        <field-encryption-password-label>Passwort für Feldebenen-Verschlüsselung</field-encryption-password-label>
+        <field-encryption-password-hint>Passwort zum Verschlüsseln gespeicherter Formularfelder &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>Vorheriges Passwort für Feldebenen-Verschlüsselung (Lese-Fallback)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>Schreibgeschütztes Fallback-Passwort zum Entschlüsseln vorhandener Formulardaten vor dem erneuten Speichern mit dem aktiven Passwort &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>Passwort festlegen</set-password>
+        <change-password>Passwort ändern</change-password>
+        <rotate-password>Passwort rotieren</rotate-password>
+        <set-fallback-password>Lese-Fallback-Passwort festlegen…</set-fallback-password>
+        <replace-fallback>Ersetzen</replace-fallback>
+        <clear-fallback>Fallback löschen</clear-fallback>
+        <remove-password>Entfernen</remove-password>
+        <kek-required-hint>Konfigurieren Sie zuerst einen Schlüsselverschlüsselungsschlüssel (KEK), um verschlüsselte Geheimnisse in der Datenbank zu speichern</kek-required-hint>
+        <user-secrets-group>Benutzerdefinierte Geheimnisse</user-secrets-group>
+        <user-secrets-intro>Speichern Sie verschlüsselte API-Token, HTTP-Dienst-Zugangsdaten und Servereigenschaften. Geheimnisse mit Zugriff für HTTP-Dienste oder Formular-XPath werden mit &lt;code&gt;fr:secret('name')&lt;/code&gt; gelesen.</user-secrets-intro>
+        <add-secret>Geheimnis hinzufügen</add-secret>
+        <edit-secret>Bearbeiten</edit-secret>
+        <delete-secret>Löschen</delete-secret>
+        <empty-secrets>Für diesen Geltungsbereich sind keine benutzerdefinierten Geheimnisse konfiguriert.</empty-secrets>
+        <any-outbound-url>Jede ausgehende HTTP/HTTPS-URL</any-outbound-url>
+        <allowed-urls-prefix>Zulässige URLs:</allowed-urls-prefix>
+        <password-dialog-set-title>Betriebspasswort festlegen</password-dialog-set-title>
+        <password-dialog-rotate-title>Passwort für Feldebenen-Verschlüsselung rotieren</password-dialog-rotate-title>
+        <password-dialog-change-title>Betriebspasswort ändern</password-dialog-change-title>
+        <password-label>Neues Passwort</password-label>
+        <password-hint>Mindestens 15 UTF-8-Bytes und hohe Entropie erforderlich</password-hint>
+        <show>Anzeigen</show>
+        <hide>Verbergen</hide>
+        <generate>Generieren</generate>
+        <copy>Kopieren</copy>
+        <strength-too-short>Zu kurz (mindestens 15 Bytes)</strength-too-short>
+        <strength-weak>Schwach</strength-weak>
+        <strength-fair>Mittel</strength-fair>
+        <strength-good>Gut</strength-good>
+        <strength-strong>Stark</strength-strong>
+        <bytes-unit>Bytes</bytes-unit>
+        <move-to-fallback-label>Vorheriges Passwort als schreibgeschütztes Fallback behalten, damit bestehende verschlüsselte Formulardaten lesbar bleiben</move-to-fallback-label>
+        <encryption-loss-warning>Bewahren Sie eine Kopie dieses Passworts in einem sicheren Passwort-Manager oder Tresor auf. Geht dieses Passwort verloren, können verschlüsselte Felder in gespeicherten Formulardaten nicht mehr entschlüsselt werden.</encryption-loss-warning>
+        <saved-confirmed-label>Ich habe dieses Passwort an einem sicheren Ort gespeichert</saved-confirmed-label>
+        <error-password-weak>Geben Sie ein starkes Passwort ein oder generieren Sie eines (mindestens 15 UTF-8-Bytes und ausreichende Entropie)</error-password-weak>
+        <error-saved-unconfirmed>Bestätigen Sie vor dem Übernehmen, dass Sie dieses Passwort gespeichert haben</error-saved-unconfirmed>
+        <apply>Übernehmen</apply>
+        <cancel>Abbrechen</cancel>
+        <delete-encryption-dialog-title>Passwort für Feldebenen-Verschlüsselung entfernen</delete-encryption-dialog-title>
+        <delete-encryption-warning>Das Entfernen des Datenbankpassworts für die Feldebenen-Verschlüsselung verhindert das Entschlüsseln verschlüsselter Felder in gespeicherten Formulardaten, sofern das passende Passwort nicht weiterhin in &lt;code&gt;properties-local.xml&lt;/code&gt; konfiguriert ist.</delete-encryption-warning>
+        <delete-encryption-confirm-label>Geben Sie DELETE ein, um das Entfernen zu bestätigen</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>Passwort entfernen</delete-encryption-confirm-button>
+        <clear-access-token-title>Zugriffstoken-Passwort entfernen</clear-access-token-title>
+        <clear-access-token-body>Datenbank-Überschreibung für &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt; entfernen? Bestehende freigegebene Zugriffstoken-Links, die mit diesem Passwort signiert wurden, funktionieren dann nicht mehr.</clear-access-token-body>
+        <clear-fallback-title>Lese-Fallback-Passwort löschen</clear-fallback-title>
+        <clear-fallback-body>&lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt; löschen? Tun Sie dies erst, wenn alle vorhandenen verschlüsselten Formulardatensätze unter dem aktiven Passwort neu gespeichert wurden.</clear-fallback-body>
+        <clear-user-secret-title>Geheimnis löschen</clear-user-secret-title>
+        <clear-user-secret-body-prefix>Verschlüsseltes Geheimnis </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> aus diesem Geltungsbereich löschen?</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>Verschlüsseltes Geheimnis hinzufügen</secret-dialog-add-title>
+        <secret-dialog-edit-title>Verschlüsseltes Geheimnis bearbeiten</secret-dialog-edit-title>
+        <secret-kind-label>Geheimnistyp</secret-kind-label>
+        <secret-kind-user>Formular- / Integrationsgeheimnis (fr:secret)</secret-kind-user>
+        <secret-kind-property>Verschlüsselte Servereigenschaft (oxf.*)</secret-kind-property>
+        <secret-name-label>Geheimnisname</secret-name-label>
+        <secret-name-hint>An fr:secret('name') übergebener Bezeichner, z. B. crm-token</secret-name-hint>
+        <secret-property-name-label>Eigenschaftsname</secret-property-name-label>
+        <secret-property-name-hint>Vollständiger Servereigenschaftsname, z. B. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>Formularzugriff</secret-access-label>
+        <secret-access-none-item>Nur Server — Für Formulare nicht zugänglich (nur JVM PropertySet)</secret-access-none-item>
+        <secret-access-service-item>Nur HTTP-Dienste — Ausgehende HTTP/HTTPS-Übermittlungen und send()-Header über fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>Formular-XPath — Jeder serverseitige XPath-Ausdruck in passenden Formularen über fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>Formularautoren in passenden Bereichen können dieses Geheimnis in serverseitigen XPath-Formeln (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;) lesen, wodurch es in Formulardaten kopiert werden könnte. Bevorzugen Sie &lt;strong&gt;Nur HTTP-Dienste&lt;/strong&gt;, wann immer das Geheimnis nur in ausgehenden HTTP-Headern oder zur Authentifizierung verwendet wird.</secret-xpath-warning>
+        <secret-allowed-urls-label>Zulässige URL-Präfixe (optional)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>Ausgehende HTTP/HTTPS-Ziele einschränken (z. B. https://api.example.com/v1/). Leer lassen, um jede ausgehende HTTP/HTTPS-URL zuzulassen.</secret-allowed-urls-hint>
+        <secret-value-label>Geheimniswert</secret-value-label>
+        <secret-value-add-hint>Nur schreibbarer Geheimniswert; wird sofort mit dem aktiven KEK verschlüsselt</secret-value-add-hint>
+        <secret-value-edit-hint>Leer lassen, um den aktuellen verschlüsselten Wert beizubehalten, oder einen neuen Wert zum Ersetzen eingeben</secret-value-edit-hint>
+        <error-secret-name>Geben Sie einen gültigen Geheimnisnamen ein (Buchstaben, Ziffern, Bindestriche, Unterstriche; Beginn mit Buchstabe oder Ziffer)</error-secret-name>
+        <error-secret-property-name>Geben Sie einen gültigen Servereigenschaftsnamen ein (KEK-Eigenschaften und kuratierte Betriebspasswörter können hier nicht eingegeben werden)</error-secret-property-name>
+        <error-secret-duplicate>Ein Geheimnis mit diesem Namen und Profilsatz existiert in diesem Geltungsbereich bereits</error-secret-duplicate>
+        <error-secret-urls>Geben Sie gültige http://- oder https://-URL-Präfixe ohne Abfragezeichenfolgen, Fragmente, Zugangsdaten oder ".."-Segmente ein</error-secret-urls>
+        <error-secret-value-required>Geben Sie einen Geheimniswert ein</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>Ressourcen</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>Gültigkeit des Zustandstokens (Minuten)</label>
         <hint>Gültigkeitsdauer in Minuten für Zustandstoken &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>Zugriffstoken-Passwort</label>
+        <hint>Passwort zum Signieren und Überprüfen externer Zugriffstoken &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>Bearbeitungsmodi</editable>
         <review>Überprüfungsmodus</review>

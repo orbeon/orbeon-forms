@@ -64,6 +64,7 @@
         <pdf-header-footer-json>تكوين JSON لرأس/تذييل PDF غير صالح</pdf-header-footer-json>
         <preview-devices-json>تكوين JSON غير صالح لأجهزة المعاينة</preview-devices-json>
         <positive-duration>أدخل مدة موجبة</positive-duration>
+        <sensitive-custom-property>لا يمكن تخزين الخصائص الحساسة والأسرار كنص عادي في الخصائص المخصصة. قم بتكوينها بدلاً من ذلك في التشفير والأسرار.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>غير محدود</unlimited>
@@ -160,6 +161,108 @@
     <security-section>
         <label>المصادقة والأمان</label>
     </security-section>
+    <encryption-section>
+        <label>التشفير والأسرار</label>
+        <kek-missing-title>مفتاح تشفير المفاتيح (KEK) غير مُكوَّن</kek-missing-title>
+        <kek-missing-body>قم بتكوين &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; في &lt;code&gt;properties-local.xml&lt;/code&gt; (أو &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) لتخزين كلمات المرور التشغيلية والأسرار مشفّرة في قاعدة البيانات. تستمر الإعدادات الحالية في &lt;code&gt;properties-local.xml&lt;/code&gt; في العمل دون تغيير.</kek-missing-body>
+        <kek-missing-inline>قم بتكوين &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; أو &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; لتعيين كلمة المرور هذه أو تجاوزها في قاعدة البيانات.</kek-missing-inline>
+        <kek-fallback-title>تدوير مفتاح KEK قيد الانتظار</kek-fallback-title>
+        <kek-fallback-body-prefix>الأسرار المشفّرة بمفتاح KEK احتياطي: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. أعد تشفيرها باستخدام مفتاح KEK النشط وانقر على حفظ لإكمال التدوير.</kek-fallback-body-suffix>
+        <kek-rewrap-button>إعادة تشفير الأسرار بمفتاح KEK النشط</kek-rewrap-button>
+        <kek-unreadable-title>يتعذر فك تشفير بعض الأسرار</kek-unreadable-title>
+        <kek-unreadable-body-prefix>أسرار قاعدة البيانات غير القابلة للقراءة: </kek-unreadable-body-prefix>
+        <kek-unreadable-body-suffix>. استعد مفتاح KEK السابق في &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; أو استبدل الأسرار المتأثرة.</kek-unreadable-body-suffix>
+        <active-kek-label>مفتاح KEK النشط:</active-kek-label>
+        <status-encrypted-db>مشفّر في قاعدة البيانات</status-encrypted-db>
+        <status-fallback-kek>مفتاح KEK احتياطي</status-fallback-kek>
+        <status-unreadable>يتعذر فك التشفير</status-unreadable>
+        <status-boot>مُكوَّن في properties-local.xml</status-boot>
+        <status-overrides-boot>يتجاوز properties-local.xml</status-overrides-boot>
+        <status-external>مُكوَّن خارجيًا</status-external>
+        <status-not-configured>غير مُكوَّن</status-not-configured>
+        <access-none>الخادم فقط</access-none>
+        <access-service>خدمات HTTP فقط</access-service>
+        <access-xpath>XPath للنموذج</access-xpath>
+        <field-encryption-group>التشفير على مستوى الحقول</field-encryption-group>
+        <field-encryption-password-label>كلمة مرور تشفير الحقول</field-encryption-password-label>
+        <field-encryption-password-hint>كلمة المرور المستخدمة لتشفير حقول النماذج المحددة للتشفير أثناء التخزين &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
+        <field-encryption-fallback-label>كلمة مرور تشفير الحقول السابقة (احتياطية للقراءة)</field-encryption-fallback-label>
+        <field-encryption-fallback-hint>كلمة مرور احتياطية للقراءة فقط تُستخدم لفك تشفير بيانات النماذج الحالية قبل إعادة حفظها بكلمة المرور النشطة &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
+        <set-password>تعيين كلمة المرور</set-password>
+        <change-password>تغيير كلمة المرور</change-password>
+        <rotate-password>تدوير كلمة المرور</rotate-password>
+        <set-fallback-password>تعيين كلمة مرور احتياطية للقراءة…</set-fallback-password>
+        <replace-fallback>استبدال</replace-fallback>
+        <clear-fallback>مسح الاحتياطي</clear-fallback>
+        <remove-password>إزالة</remove-password>
+        <kek-required-hint>قم أولاً بتكوين مفتاح تشفير المفاتيح (KEK) لتخزين الأسرار المشفّرة في قاعدة البيانات</kek-required-hint>
+        <user-secrets-group>الأسرار المعرّفة من قِبل المستخدم</user-secrets-group>
+        <user-secrets-intro>خزّن رموز API وبيانات اعتماد خدمات HTTP وخصائص الخادم المشفّرة. تُقرأ الأسرار المتاحة لخدمات HTTP أو XPath للنموذج باستخدام &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <add-secret>إضافة سر</add-secret>
+        <edit-secret>تعديل</edit-secret>
+        <delete-secret>حذف</delete-secret>
+        <empty-secrets>لا توجد أسرار معرّفة من قِبل المستخدم مُكوَّنة لهذا النطاق.</empty-secrets>
+        <any-outbound-url>أي عنوان URL صادر عبر HTTP/HTTPS</any-outbound-url>
+        <allowed-urls-prefix>عناوين URL المسموح بها:</allowed-urls-prefix>
+        <password-dialog-set-title>تعيين كلمة المرور التشغيلية</password-dialog-set-title>
+        <password-dialog-rotate-title>تدوير كلمة مرور تشفير الحقول</password-dialog-rotate-title>
+        <password-dialog-change-title>تغيير كلمة المرور التشغيلية</password-dialog-change-title>
+        <password-label>كلمة المرور الجديدة</password-label>
+        <password-hint>يلزم 15 بايت UTF-8 على الأقل وعشوائية قوية</password-hint>
+        <show>إظهار</show>
+        <hide>إخفاء</hide>
+        <generate>توليد</generate>
+        <copy>نسخ</copy>
+        <strength-too-short>قصيرة جدًا (15 بايت كحد أدنى)</strength-too-short>
+        <strength-weak>ضعيفة</strength-weak>
+        <strength-fair>مقبولة</strength-fair>
+        <strength-good>جيدة</strength-good>
+        <strength-strong>قوية</strength-strong>
+        <bytes-unit>بايت</bytes-unit>
+        <move-to-fallback-label>الاحتفاظ بكلمة المرور السابقة كاحتياطي للقراءة فقط حتى تظل بيانات النماذج المشفّرة الحالية قابلة للقراءة</move-to-fallback-label>
+        <encryption-loss-warning>احفظ نسخة من كلمة المرور هذه في مدير كلمات مرور أو خزنة آمنة. إذا فُقدت كلمة المرور هذه، فلن يمكن فك تشفير الحقول المشفّرة في بيانات النماذج المحفوظة.</encryption-loss-warning>
+        <saved-confirmed-label>لقد حفظت كلمة المرور هذه في مكان آمن</saved-confirmed-label>
+        <error-password-weak>أدخل أو ولّد كلمة مرور قوية (15 بايت UTF-8 على الأقل وعشوائية كافية)</error-password-weak>
+        <error-saved-unconfirmed>أكّد أنك حفظت كلمة المرور هذه قبل التطبيق</error-saved-unconfirmed>
+        <apply>تطبيق</apply>
+        <cancel>إلغاء</cancel>
+        <delete-encryption-dialog-title>إزالة كلمة مرور تشفير الحقول</delete-encryption-dialog-title>
+        <delete-encryption-warning>ستمنع إزالة كلمة مرور تشفير الحقول من قاعدة البيانات فك تشفير الحقول المشفّرة في بيانات النماذج المحفوظة، ما لم تكن كلمة المرور المطابقة لا تزال مُكوَّنة في &lt;code&gt;properties-local.xml&lt;/code&gt;.</delete-encryption-warning>
+        <delete-encryption-confirm-label>اكتب DELETE لتأكيد الإزالة</delete-encryption-confirm-label>
+        <delete-encryption-confirm-button>إزالة كلمة المرور</delete-encryption-confirm-button>
+        <clear-access-token-title>إزالة كلمة مرور رموز الوصول</clear-access-token-title>
+        <clear-access-token-body>هل تريد إزالة تجاوز قاعدة البيانات لـ &lt;code&gt;oxf.fr.access-token.password&lt;/code&gt;؟ ستتوقف الروابط المشتركة الموقّعة بكلمة المرور هذه عن العمل.</clear-access-token-body>
+        <clear-fallback-title>مسح كلمة المرور الاحتياطية للقراءة</clear-fallback-title>
+        <clear-fallback-body>هل تريد مسح &lt;code&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;؟ لا تفعل ذلك إلا بعد إعادة حفظ جميع سجلات النماذج المشفّرة الحالية بكلمة المرور النشطة.</clear-fallback-body>
+        <clear-user-secret-title>حذف السر</clear-user-secret-title>
+        <clear-user-secret-body-prefix>هل تريد حذف السر المشفّر </clear-user-secret-body-prefix>
+        <clear-user-secret-body-suffix> من هذا النطاق؟</clear-user-secret-body-suffix>
+        <secret-dialog-add-title>إضافة سر مشفّر</secret-dialog-add-title>
+        <secret-dialog-edit-title>تعديل السر المشفّر</secret-dialog-edit-title>
+        <secret-kind-label>نوع السر</secret-kind-label>
+        <secret-kind-user>سر نموذج / تكامل (fr:secret)</secret-kind-user>
+        <secret-kind-property>خاصية خادم مشفّرة (oxf.*)</secret-kind-property>
+        <secret-name-label>اسم السر</secret-name-label>
+        <secret-name-hint>المعرّف الممرّر إلى fr:secret('name')، مثل crm-token</secret-name-hint>
+        <secret-property-name-label>اسم الخاصية</secret-property-name-label>
+        <secret-property-name-hint>الاسم الكامل لخاصية الخادم، مثل oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
+        <secret-access-label>وصول النماذج</secret-access-label>
+        <secret-access-none-item>الخادم فقط — غير متاح للنماذج (JVM PropertySet فقط)</secret-access-none-item>
+        <secret-access-service-item>خدمات HTTP فقط — إرسالات HTTP/HTTPS الصادرة وترويسات send() عبر fr:secret()</secret-access-service-item>
+        <secret-access-xpath-item>XPath للنموذج — أي تعبير XPath على الخادم في النماذج المطابقة عبر fr:secret()</secret-access-xpath-item>
+        <secret-xpath-warning>يمكن لمؤلفي النماذج في النطاقات المطابقة قراءة هذا السر في صيغ XPath على الخادم (&lt;code&gt;calculate&lt;/code&gt; و&lt;code&gt;xf:setvalue&lt;/code&gt; و&lt;code&gt;xf:output&lt;/code&gt;)، مما قد ينسخه إلى بيانات النموذج. فضّل خيار &lt;strong&gt;خدمات HTTP فقط&lt;/strong&gt; عندما يُستخدم السر فقط في ترويسات HTTP الصادرة أو المصادقة.</secret-xpath-warning>
+        <secret-allowed-urls-label>بادئات عناوين URL المسموح بها (اختياري)</secret-allowed-urls-label>
+        <secret-allowed-urls-hint>قيّد وجهات HTTP/HTTPS الصادرة (مثل https://api.example.com/v1/). اتركه فارغًا للسماح بأي عنوان URL صادر عبر HTTP/HTTPS.</secret-allowed-urls-hint>
+        <secret-value-label>قيمة السر</secret-value-label>
+        <secret-value-add-hint>قيمة للكتابة فقط؛ تُشفَّر فورًا بمفتاح KEK النشط</secret-value-add-hint>
+        <secret-value-edit-hint>اتركه فارغًا للاحتفاظ بالقيمة المشفّرة الحالية، أو أدخل قيمة جديدة لاستبدالها</secret-value-edit-hint>
+        <error-secret-name>أدخل اسم سر صالحًا (أحرف وأرقام وشرطات وشرطات سفلية، يبدأ بحرف أو رقم)</error-secret-name>
+        <error-secret-property-name>أدخل اسم خاصية خادم صالحًا (لا يمكن إدخال خصائص KEK وكلمات المرور التشغيلية المخصصة هنا)</error-secret-property-name>
+        <error-secret-duplicate>يوجد بالفعل سر بهذا الاسم ومجموعة ملفات التعريف في هذا النطاق</error-secret-duplicate>
+        <error-secret-urls>أدخل بادئات عناوين URL صالحة بـ http:// أو https:// بدون سلاسل استعلام أو أجزاء أو بيانات اعتماد أو مقاطع ".."</error-secret-urls>
+        <error-secret-value-required>أدخل قيمة للسر</error-secret-value-required>
+    </encryption-section>
     <resources-section>
         <label>الموارد</label>
     </resources-section>
@@ -2982,6 +3085,10 @@
         <label>صلاحية رمز الحالة (دقائق)</label>
         <hint>مدة الصلاحية بالدقائق لرموز الحالة &lt;code class="fr-config-prop-name"&gt;oxf.fr.state-token.validity.*.*&lt;/code&gt;</hint>
     </state-token-validity>
+    <access-token-password>
+        <label>كلمة مرور رموز الوصول</label>
+        <hint>كلمة المرور المستخدمة لتوقيع رموز الوصول الخارجية والتحقق منها &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
+    </access-token-password>
     <modes>
         <editable>أوضاع قابلة للتحرير</editable>
         <review>وضع المراجعة</review>

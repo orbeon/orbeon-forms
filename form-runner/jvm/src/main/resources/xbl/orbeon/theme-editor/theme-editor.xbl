@@ -3041,6 +3041,9 @@
                         <xf:delete ref="$ui/(opened | renames)/*"/>
                         <xf:insert context="$ui/opened" origin="$i"/>
                         <xf:setvalue ref="$ui/opened/@edited" value="$edited"/>
+                        <!-- The messages of the last time the editor was open are gone -->
+                        <xf:setvalue ref="$ui/message" value="''"/>
+                        <xf:delete ref="$ui/refused"/>
                     </xf:action>
                 </xf:var>
 

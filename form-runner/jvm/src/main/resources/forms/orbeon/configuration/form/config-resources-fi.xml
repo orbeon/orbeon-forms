@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Teema ja asettelu</label>
+        <open-theme-editor>Avaa teemaeditori</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Nimikkeet, vihjeet ja pikanäppäimet</label>

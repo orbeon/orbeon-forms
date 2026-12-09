@@ -90,11 +90,12 @@
 
     <xsl:variable name="is-form-builder"       select="$app = 'orbeon' and $form = 'builder'"       as="xs:boolean"/>
     <xsl:variable name="is-form-configuration" select="$app = 'orbeon' and $form = 'configuration'" as="xs:boolean"/>
+    <xsl:variable name="is-theme-preview"      select="$app = 'orbeon' and $form = 'theme-preview'" as="xs:boolean"/>
 
-    <!-- Function restrictions apply only to user forms, excluding internal pages: Form Builder, Form Configuration, Landing, Summary, Forms/Admin, Console, Analytics, Import page -->
+    <!-- Function restrictions apply only to user forms, excluding internal pages: Form Builder, Form Configuration and the preview of its theme editor, Landing, Summary, Forms/Admin, Console, Analytics, Import page -->
     <xsl:variable
         name="is-restricted-form"
-        select="not($is-form-builder or $is-form-configuration or $is-landing or $is-summary or $is-home or $is-console or $is-analytics or $is-form-analytics or $is-import-page)"
+        select="not($is-form-builder or $is-form-configuration or $is-theme-preview or $is-landing or $is-summary or $is-home or $is-console or $is-analytics or $is-form-analytics or $is-import-page)"
         as="xs:boolean"/>
 
     <xsl:variable name="input-data" select="/*" as="element(xh:html)"/>
@@ -276,10 +277,11 @@
                 ),
                 '2025'
             )[1]"/>
+    <!-- The preview of the theme editor gets from the editor the CSS file and the values of the theme which it shows -->
     <xsl:variable
         name="theme-style"
         as="element()?"
-        select="frf:themeStyle($theme, $property-profile-opt)"/>
+        select="if ($is-theme-preview) then () else frf:themeStyle($theme, $property-profile-opt)"/>
     <xsl:variable
         name="theme-css-uri"
         as="xs:string?"

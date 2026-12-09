@@ -789,4 +789,17 @@
         recover error-message("database-error")
     </property>
 
+    <!-- Short form shown by the theme editor of the Configuration page, with buttons which don't save anything -->
+    <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon.theme-preview.form"      value="resource"/>
+    <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon.theme-preview"                 value="clear validate"/>
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.theme-preview"          value="0"/>
+    <property as="xs:string"  name="oxf.fr.detail.captcha.orbeon.theme-preview"                 value=""/>
+    <property as="xs:boolean" name="oxf.fr.navbar.revision-history.enable.orbeon.theme-preview" value="false"/>
+    <property as="xs:boolean" name="oxf.fr.navbar.workflow-stage.enable.orbeon.theme-preview"   value="false"/>
+    <property as="xs:boolean" name="oxf.fr.detail.ai.enable.orbeon.theme-preview"               value="false"/>
+    <property as="xs:boolean" name="oxf.fr.detail.initial-focus.orbeon.theme-preview"           value="false"/>
+    <!-- The theme editor chooses the color scheme of the preview -->
+    <property as="xs:boolean" name="oxf.fr.navbar.color-scheme-selector.enable.orbeon.theme-preview" value="false"/>
+    <property as="xs:boolean" name="oxf.fr.detail.session-expiration-dialog.enabled.orbeon.theme-preview" value="false"/>
+
 </properties>

@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Tema i disposició</label>
+        <open-theme-editor>Obre l'editor de temes</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Etiquetes, suggeriments i dreceres</label>

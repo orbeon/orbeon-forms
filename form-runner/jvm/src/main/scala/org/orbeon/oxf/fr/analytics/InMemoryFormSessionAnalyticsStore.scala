@@ -203,7 +203,7 @@ object InMemoryFormSessionAnalyticsStore {
     app != "*" &&
       form != "*" &&
       form != Names.LibraryFormName &&
-      ! (app == "orbeon" && (form == "builder" || form == "configuration")) &&
+      ! (app == "orbeon" && (form == "builder" || form == "configuration" || form == "theme-preview")) &&
       ! ExcludedModes(mode)
 }
 

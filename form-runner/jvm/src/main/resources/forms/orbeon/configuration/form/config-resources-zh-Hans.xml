@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>主题与布局</label>
+        <open-theme-editor>打开主题编辑器</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>标签、提示与快捷键</label>

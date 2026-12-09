@@ -177,7 +177,8 @@ object ColorPalette {
     showHexInput        : Boolean,
     onPreview           : String => Unit,
     onSelect            : Option[String] => Unit,
-    onClose             : () => Unit = () => ()
+    onClose             : () => Unit = () => (),
+    headerElemOpt       : Option[html.Element] = None
   ): PopoverHandle = {
 
     val popoverEvents = new EventListenerSupport {}
@@ -281,6 +282,9 @@ object ColorPalette {
         }
       }
     }
+
+    // Colors of the caller first, such as those of a theme
+    headerElemOpt.foreach(popoverEl.appendChild)
 
     clearLabelOpt.foreach { clearLabel =>
       val clearBtn = dom.document.createButtonElement

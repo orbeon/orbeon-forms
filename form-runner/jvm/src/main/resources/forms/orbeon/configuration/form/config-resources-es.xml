@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Tema y diseño</label>
+        <open-theme-editor>Abrir el editor de temas</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Etiquetas, sugerencias y atajos</label>

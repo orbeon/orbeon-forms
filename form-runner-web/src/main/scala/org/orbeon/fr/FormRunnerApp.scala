@@ -82,6 +82,7 @@ object FormRunnerApp extends App {
     xbl.Trigger
     xbl.Pager
     xbl.Countdown
+    xbl.ThemeEditor
     xbl.FrWizard
     xbl.Timestamp
     xbl.ContentFilter

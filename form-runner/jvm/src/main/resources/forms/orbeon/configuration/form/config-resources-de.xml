@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Design und Layout</label>
+        <open-theme-editor>Design-Editor öffnen</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Beschriftungen, Hinweise und Tastenkürzel</label>

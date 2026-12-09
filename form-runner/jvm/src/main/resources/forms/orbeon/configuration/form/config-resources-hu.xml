@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Téma és elrendezés</label>
+        <open-theme-editor>Témaszerkesztő megnyitása</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Címkék, tippek és billentyűparancsok</label>

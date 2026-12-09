@@ -1,0 +1,1325 @@
+// Copyright (C) 2026 Orbeon, Inc.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the
+// GNU Lesser General Public License as published by the Free Software Foundation; either version
+// 2.1 of the License, or (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU Lesser General Public License for more details.
+//
+// The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
+// Bar: every item as high as a button
+@fr-theme-editor-bar-height: 2.3em;
+
+// Toolbars: a group of buttons is as high as its buttons, its padding and its border, and so is a list
+@fr-theme-editor-toolbar-button : 2.1em;
+@fr-theme-editor-toolbar-padding: 2px;
+@fr-theme-editor-toolbar-height : ~"calc(@{fr-theme-editor-toolbar-button} + 2 * (@{fr-theme-editor-toolbar-padding} + 1px))";
+
+// Columns of the main variables and of the base: a label, a swatch and a field, which the other controls span, and the
+// button which removes a value
+.fr-theme-editor-columns() {
+    display: grid;
+    grid-template-columns: minmax(7em, 1fr) 2.2em minmax(7em, 12.8em) 1.8em;
+    column-gap: 0.4em;
+    align-items: center;
+}
+
+// The page doesn't scroll under the open editor
+html:has(.fr-theme-editor-window[open]) {
+    overflow: hidden;
+}
+
+// A label for assistive technologies only
+.fr-theme-editor-hidden-label() {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// An output shown as plain text, not as the box of a read-only field
+.fr-theme-editor-plain-output() {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.orbeon .xbl-fr-theme-editor {
+
+    .fr-theme-editor {
+        // Set by the script: where the fixed navigation bar of the page ends
+        --fr-theme-editor-top: 0px;
+    }
+
+    .fr-theme-editor-preview-state {
+        display: none;
+    }
+
+    // Markers of the repeats, which would take a place in the lists
+    .fr-theme-editor-groups > :not(.fr-theme-editor-group),
+    .fr-theme-editor-group > :not(.fr-theme-editor-setting, .fr-theme-editor-group-title) {
+        display: none;
+    }
+
+    // The field through which the script gives the color scheme of the preview to the server: neither focusable nor
+    // announced
+    .fr-theme-editor-scheme-value {
+        display: none;
+    }
+
+    .fr-theme-editor-search-input .xforms-label,
+    .fr-theme-editor-var-value .xforms-label {
+        .fr-theme-editor-hidden-label();
+    }
+
+    .fr-theme-editor-base-chain,
+    .fr-theme-editor-locked,
+    .fr-theme-editor-scheme-note,
+    .fr-theme-editor-tag,
+    .fr-theme-editor-var-base-text,
+    .fr-theme-editor-fold,
+    .fr-theme-editor-family-label,
+    .fr-theme-editor-family-count,
+    .fr-theme-editor-family-set,
+    .fr-theme-editor-setting-label,
+    .fr-theme-editor-length-unit,
+    .fr-theme-editor-toolbar-btn {
+
+        .xforms-field {
+            .fr-theme-editor-plain-output();
+            min-height: 0;
+            box-shadow: none;
+            color: inherit;
+            font: inherit;
+        }
+    }
+
+    .fr-theme-editor-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5em 1.2em;
+    }
+
+    .fr-theme-editor-bar-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        margin: 0;
+    }
+
+    .fr-theme-editor-bar-end {
+        margin-inline-start: auto;
+    }
+
+    .fr-theme-editor-bar-group {
+
+        .btn,
+        select,
+        input[type="text"] {
+            box-sizing: border-box;
+            height: @fr-theme-editor-bar-height;
+            min-height: 0;
+        }
+
+        .fr-theme-editor-toolbar-btn {
+            min-block-size: ~"calc(@{fr-theme-editor-bar-height} - 2 * (@{fr-theme-editor-toolbar-padding} + 1px))";
+        }
+    }
+
+    .fr-theme-editor-picker,
+    .fr-theme-editor-base {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3em 0.5em;
+        margin: 0;
+
+        .xforms-label {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        select,
+        input[type="text"] {
+            width: auto;
+            max-width: 18em;
+            margin: 0;
+        }
+
+        .xforms-hint,
+        .xforms-alert {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-menu {
+
+        .dropdown-item:has(> .xforms-disabled) {
+            display: none;
+        }
+
+        .dropdown-item button {
+            display: block;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            text-align: start;
+            text-decoration: none;
+        }
+    }
+
+    .fr-theme-editor-notes {
+        display: flex;
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4em;
+
+        &:not(:has(.xforms-group:not(.xforms-disabled), .fr-theme-editor-message:not(.xforms-disabled))) {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-ask-error,
+    .fr-theme-editor-message {
+        display: block;
+        padding: 0.3em 0.6em;
+        font-size: 0.9em;
+        color: var(--orbeon-alert-warning-color);
+        background-color: var(--orbeon-alert-warning-background-color);
+        border: 1px solid var(--orbeon-alert-warning-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+
+        .xforms-field,
+        .xforms-output-output {
+            .fr-theme-editor-plain-output();
+            box-shadow: none;
+            color: inherit;
+        }
+    }
+
+    // The dialog of a name: the name on one line, what is wrong with it below
+    .fr-theme-editor-name-dialog-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+        min-width: 22em;
+
+        .xforms-input {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            margin: 0;
+
+            .xforms-label {
+                margin: 0;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            input[type="text"] {
+                flex: 1 1 auto;
+                width: auto;
+                min-width: 0;
+                margin: 0;
+            }
+
+            .xforms-hint,
+            .xforms-alert {
+                display: none;
+            }
+        }
+
+        .fr-theme-editor-ask-error.xforms-disabled {
+            display: none;
+        }
+    }
+
+    // Why the value of a main variable isn't the one typed, on a line of its own below it, in the colors of an error
+    // message, which keep a contrast of 4.5:1 in both color schemes
+    .fr-theme-editor-setting-message {
+        grid-column: 1 / -1;
+        margin: 0.1em 0 0.3em;
+        padding: 0.1em 0.5em;
+        font-size: 0.85em;
+        overflow-wrap: anywhere;
+        color: var(--orbeon-alert-error-color);
+        background-color: var(--orbeon-alert-error-background-color);
+        border-radius: var(--orbeon-control-border-radius);
+
+        &.xforms-disabled {
+            display: none;
+        }
+
+        .xforms-output-output {
+            .fr-theme-editor-plain-output();
+            color: inherit;
+        }
+    }
+
+    // What the warning sign of a field says, on a line of its own below it
+    .fr-theme-editor-setting-warning {
+        grid-column: 1 / -1;
+        margin: 0.1em 0 0.3em;
+        font-size: 0.85em;
+        overflow-wrap: anywhere;
+        color: var(--orbeon-warning-alert-color);
+
+        &[hidden],
+        &.xforms-hidden,
+        // A value which isn't a color only says so
+        &:not([hidden]) + .fr-theme-editor-setting-warning {
+            display: none;
+        }
+
+        .xforms-output-output {
+            .fr-theme-editor-plain-output();
+            color: inherit;
+        }
+    }
+
+    .fr-theme-editor-locked,
+    .fr-theme-editor-scheme-note,
+    .fr-theme-editor-base-chain {
+        margin: 0;
+        font-size: 0.9em;
+        color: var(--orbeon-hint-color);
+    }
+
+    .fr-theme-editor-locked {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3em 0.5em;
+        margin-bottom: 0.6em;
+    }
+
+    .fr-theme-editor-base-chain {
+        display: block;
+    }
+
+    .fr-theme-editor-settings {
+        min-width: 0;
+
+        > .fr-theme-editor-base {
+            .fr-theme-editor-columns();
+            margin-bottom: 0.6em;
+
+            > select {
+                grid-column: 2 / span 2;
+                width: 100%;
+                max-width: none;
+            }
+        }
+
+        > .fr-theme-editor-message {
+            margin-bottom: 0.6em;
+        }
+    }
+
+    // The controls show and change the values of the color scheme of the preview: only the note of that color scheme is
+    // shown
+    .fr-theme-editor-scheme-note {
+        margin-bottom: 0.4em;
+
+        > span {
+            display: flex;
+            align-items: baseline;
+            gap: 0.3em;
+        }
+    }
+
+    .fr-theme-editor[data-scheme="dark"] .fr-theme-editor-scheme-note-light,
+    .fr-theme-editor:not([data-scheme="dark"]) .fr-theme-editor-scheme-note-dark {
+        display: none;
+    }
+
+    .fr-theme-editor-group-title {
+        margin: 1em 0 0.2em;
+        font-size: 0.8em;
+        font-weight: 600;
+        color: var(--orbeon-hint-color);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .fr-theme-editor-group:first-child .fr-theme-editor-group-title {
+        margin-top: 0;
+    }
+
+    .fr-theme-editor-setting {
+        .fr-theme-editor-columns();
+        row-gap: 0.3em;
+        min-height: 2.3em;
+        padding-block: 0.15em;
+        border-bottom: 1px solid var(--orbeon-base-border-color);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        > .fr-theme-editor-reset {
+            grid-area: 1 / 4;
+        }
+    }
+
+    // A label on one or more lines, in the room of its version for a value of the theme, so that its line keeps its
+    // height in light and dark mode
+    .fr-theme-editor-setting-label {
+        grid-area: 1 / 1;
+        display: grid;
+        min-width: 0;
+        overflow-wrap: break-word;
+        cursor: default;
+
+        > *,
+        &::before {
+            grid-area: 1 / 1;
+        }
+
+        &::before {
+            content: attr(data-label) "\00a0•";
+            font-weight: 600;
+            visibility: hidden;
+        }
+    }
+
+    .fr-theme-editor-own .fr-theme-editor-setting-label > * {
+        font-weight: 600;
+
+        &::after {
+            content: "\00a0•";
+            color: var(--orbeon-accent-color);
+        }
+    }
+
+    .fr-theme-editor-setting:not(.fr-theme-editor-own) {
+
+        .fr-theme-editor-text textarea,
+        .fr-theme-editor-word,
+        .fr-theme-editor-length-input input,
+        .fr-theme-editor-choice select {
+            color: var(--orbeon-hint-color);
+        }
+    }
+
+    .fr-theme-editor-worded:not([data-editing]) .fr-theme-editor-text,
+    .fr-theme-editor-worded:not([data-editing]) .fr-theme-editor-length,
+    .fr-theme-editor-worded[data-editing] .fr-theme-editor-word,
+    .fr-theme-editor-setting:not(.fr-theme-editor-worded) .fr-theme-editor-word {
+        display: none;
+    }
+
+    .fr-theme-editor-word {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        text-align: start;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: text;
+    }
+
+    .fr-theme-editor-setting-control {
+        display: contents;
+
+        // The fields of the XForms controls are laid out as if the elements of the controls were not there
+        .xforms-group,
+        .xforms-control {
+            display: contents;
+        }
+
+        .xforms-group.xforms-disabled,
+        .xforms-control.xforms-disabled,
+        .xforms-hidden {
+            display: none;
+        }
+
+        .xforms-label {
+            .fr-theme-editor-hidden-label();
+        }
+
+        > *,
+        .xforms-group > *,
+        .xforms-control > * {
+            grid-area: 1 / 2 / auto / span 2;
+        }
+    }
+
+    .fr-theme-editor-kind-color {
+
+        .fr-theme-editor-color-picker {
+            grid-column: 2;
+        }
+
+        .fr-theme-editor-text textarea,
+        .fr-theme-editor-word,
+        .fr-theme-editor-warning {
+            grid-column: 3;
+        }
+    }
+
+    .fr-theme-editor-text textarea,
+    .fr-theme-editor-word,
+    .fr-theme-editor-length-input input,
+    // Room on the right for the arrow of the lists of Form Runner, which is there in either direction, so that the text
+    // doesn't run under it
+    .fr-theme-editor-choice select {
+        box-sizing: border-box;
+        height: 2em;
+        margin: 0;
+        padding: 0.1em 22px 0.1em 0.4em;
+        font-size: 0.95em;
+        color: var(--orbeon-base-color);
+        background-color: var(--orbeon-control-background-color);
+        border: 1px solid var(--orbeon-control-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+
+        &:focus-visible {
+            .focusFieldDecorations();
+        }
+
+        &:disabled,
+        &[readonly] {
+            background-color: var(--orbeon-control-read-only-background-color);
+        }
+    }
+
+    // CSS, written from left to right in any language
+    .fr-theme-editor-text textarea,
+    .fr-theme-editor-var-input input,
+    .fr-theme-editor-var-name,
+    .fr-theme-editor-var-base-text,
+    .fr-theme-editor-saved-code {
+        direction: ltr;
+    }
+
+    .fr-theme-editor-text textarea {
+        width: 100%;
+        min-width: 0;
+        padding-block: calc(0.3em - 1px);
+        padding-inline: 0.4em;
+        // A selection scrolls the text of a field of one line, which shows no scrollbar
+        overflow: auto hidden;
+        scrollbar-width: none;
+        line-height: 1.4;
+        white-space: pre;
+        resize: none;
+    }
+
+    .fr-theme-editor-setting[data-long] {
+
+        .fr-theme-editor-text textarea,
+        .fr-theme-editor-warning {
+            grid-row: 2;
+        }
+
+        .fr-theme-editor-text textarea {
+            grid-column: 1 / span 3;
+            height: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .fr-theme-editor-choice select {
+        width: 100%;
+    }
+
+    .fr-theme-editor-invalid .fr-theme-editor-text textarea {
+        border-color: var(--orbeon-error-color);
+    }
+
+    .fr-theme-editor-text:has(~ .fr-theme-editor-warning:not([hidden], .xforms-hidden)) textarea {
+        padding-inline-end: 1.6em;
+    }
+
+    .fr-theme-editor-setting-control .fr-theme-editor-warning {
+        justify-self: end;
+        margin-inline-end: 0.4em;
+    }
+
+    .fr-theme-editor-warning {
+        font-size: 0.9em;
+        color: var(--orbeon-warning-alert-color);
+        cursor: default;
+
+        &[hidden],
+        &.xforms-hidden {
+            display: none;
+        }
+
+        // A value which isn't a color only says so
+        &:not([hidden]) ~ .fr-theme-editor-warning-pdf {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-kind-font,
+    .fr-theme-editor-kind-weight {
+
+        .fr-theme-editor-setting-control:not(.fr-theme-editor-other) .fr-theme-editor-text {
+            display: none;
+        }
+
+        .fr-theme-editor-text textarea {
+            grid-row: 2;
+        }
+    }
+
+    // A color over a checkerboard, which shows its transparency, or a line across the box for a variable which has no
+    // color. The swatch of a main variable shows the color which its palette starts from.
+    .fr-theme-editor-color-picker,
+    .fr-theme-editor-swatch {
+        --fr-theme-editor-swatch: transparent;
+        background:
+            linear-gradient(var(--fr-theme-editor-swatch), var(--fr-theme-editor-swatch)),
+            repeating-conic-gradient(var(--orbeon-base-strong-background-color) 0 25%, var(--orbeon-control-background-color) 0 50%) 0 0 / 0.5em 0.5em;
+
+        &.fr-theme-editor-not-color {
+            background:
+                linear-gradient(
+                    to top right,
+                    transparent calc(50% - 1px),
+                    var(--orbeon-error-color) calc(50% - 1px) calc(50% + 1px),
+                    transparent calc(50% + 1px)
+                ),
+                var(--orbeon-control-background-color);
+        }
+    }
+
+    .fr-theme-editor-color-picker {
+        box-sizing: border-box;
+        width: 100%;
+        height: 2em;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--orbeon-control-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+        font-size: 0.95em;
+        cursor: pointer;
+
+        &:focus-visible {
+            .focusDecorations();
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+    }
+
+    .fr-theme-editor-palette-theme {
+        margin-block-end: 8px;
+        padding-block-end: 8px;
+        border-block-end: 1px solid var(--orbeon-dropdown-menu-divider-color);
+    }
+
+    .fr-theme-editor-palette-title {
+        margin-block-end: 4px;
+        font-size: 0.85em;
+        color: var(--orbeon-hint-color);
+    }
+
+    .fr-theme-editor-palette-list {
+        display: flex;
+        flex-direction: column;
+        max-height: 12em;
+        overflow-y: auto;
+    }
+
+    .fr-theme-editor-palette-entry {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 2px 4px;
+        font-size: 0.9em;
+        text-align: start;
+        color: var(--orbeon-dropdown-menu-color);
+        background: none;
+        border: 0;
+        border-radius: var(--orbeon-control-border-radius);
+        cursor: pointer;
+
+        > :last-child {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        // Round, as the colors of the palette, rather than square, as a checkbox
+        .fr-theme-editor-swatch {
+            border-radius: 50%;
+        }
+
+        &:hover,
+        &[aria-pressed="true"] {
+            background-color: var(--orbeon-dropdown-selected-background-color);
+        }
+
+        &[aria-pressed="true"] {
+            font-weight: 600;
+        }
+
+        &:focus-visible {
+            .focusDecorations(-2px);
+        }
+    }
+
+    .fr-theme-editor-length {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    // A number starts where the other values start, and its unit is at the end, as the arrow of a list is
+    .fr-theme-editor-length-input input {
+        flex: 1;
+        min-width: 0;
+        padding-inline-end: 2.4em;
+    }
+
+    .fr-theme-editor-length-unit {
+        position: absolute;
+        inset-inline-end: 0.6em;
+        font-size: 0.95em;
+        color: var(--orbeon-hint-color);
+        pointer-events: none;
+    }
+
+    .fr-theme-editor-reset button {
+        padding: 0 0.2em;
+        color: var(--orbeon-hint-color);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--orbeon-accent-color);
+        }
+    }
+
+    .fr-theme-editor-levels,
+    .fr-theme-editor-contrast,
+    .fr-theme-editor-saved {
+        margin-top: 0.6em;
+        border-top: 1px solid var(--orbeon-base-border-color);
+
+        > summary {
+            display: list-item;
+            padding: 0.5em 0 0.3em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    }
+
+    .fr-theme-editor-levels {
+        margin-top: 1em;
+    }
+
+    .fr-theme-editor-all-hint {
+        color: var(--orbeon-hint-color);
+        font-size: 0.85em;
+    }
+
+    .fr-theme-editor-contrast-table {
+        width: 100%;
+        font-size: 0.9em;
+
+        th {
+            padding: 0.2em 0.4em 0.2em 0;
+            font-weight: normal;
+            text-align: start;
+        }
+
+        td {
+            padding: 0.2em 0;
+        }
+    }
+
+    .fr-theme-editor[data-scheme="light"] [data-contrast^="dark-"],
+    .fr-theme-editor[data-scheme="dark"] [data-contrast^="light-"] {
+        display: none;
+    }
+
+    .fr-theme-editor-ratio {
+        display: flex;
+        align-items: center;
+        gap: 0.35em;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fr-theme-editor-ratio-sample {
+        display: inline-grid;
+        place-items: center;
+        width: 2.2em;
+        height: 1.5em;
+        font-weight: 600;
+        font-size: 0.85em;
+        border: 1px solid var(--orbeon-base-border-color);
+        border-radius: 0.3em;
+    }
+
+    .fr-theme-editor-ratio-badge {
+        padding: 0 0.35em;
+        border-radius: 0.3em;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+
+    .fr-theme-editor-ratio-pass .fr-theme-editor-ratio-badge {
+        color: var(--orbeon-alert-success-color);
+        background-color: var(--orbeon-alert-success-background-color);
+    }
+
+    .fr-theme-editor-ratio-fail .fr-theme-editor-ratio-badge {
+        color: var(--orbeon-alert-error-color);
+        background-color: var(--orbeon-alert-error-background-color);
+    }
+
+    .fr-theme-editor-contrast-count {
+        display: inline-block;
+        min-width: 1.6em;
+        margin-inline-start: 0.4em;
+        padding: 0 0.4em;
+        font-size: 0.8em;
+        text-align: center;
+        color: var(--orbeon-alert-error-color);
+        background-color: var(--orbeon-alert-error-background-color);
+        border-radius: 999px;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-saved-code {
+        margin: 0.2em 0 0;
+        padding: 0.5em 0.6em;
+        font-family: var(--orbeon-code-font-family);
+        font-size: 0.78em;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: inherit;
+        background-color: var(--orbeon-control-read-only-background-color);
+        border: 1px solid var(--orbeon-base-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+
+        .xforms-field {
+            .fr-theme-editor-plain-output();
+            box-shadow: none;
+            font: inherit;
+            white-space: inherit;
+        }
+    }
+
+    .fr-theme-editor-search {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3em 0.8em;
+
+        .xforms-control {
+            margin: 0;
+        }
+
+        .fr-theme-editor-search-input {
+            flex: 1 1 12em;
+
+            input {
+                width: 100%;
+                margin: 0;
+            }
+        }
+
+        .fr-theme-editor-only-set {
+            font-size: 0.9em;
+
+            label {
+                margin: 0;
+            }
+        }
+    }
+
+    .fr-theme-editor-levels-note {
+        display: block;
+        padding: 0.3em 0;
+        font-size: 0.9em;
+        color: var(--orbeon-hint-color);
+    }
+
+    .fr-theme-editor-families {
+        display: flex;
+        flex-direction: column;
+
+        > :not(.fr-theme-editor-family, .fr-theme-editor-vars) {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-family {
+        order: 2;
+    }
+
+    .fr-theme-editor-family-before {
+        order: 0;
+    }
+
+    .fr-theme-editor-vars {
+        order: 1;
+    }
+
+    .fr-theme-editor-flat .fr-theme-editor-family {
+        display: none;
+    }
+
+    .fr-theme-editor-family-head button {
+        display: flex;
+        align-items: center;
+        gap: 0.4em;
+        width: 100%;
+        padding: 0.3em 0.2em;
+        border: 0;
+        border-bottom: 1px solid var(--orbeon-base-border-color);
+        border-radius: 0;
+        color: inherit;
+        text-align: start;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--orbeon-base-muted-background-color);
+        }
+    }
+
+    .fr-theme-editor-family-chevron {
+        font-size: 0.75em;
+        color: var(--orbeon-hint-color);
+        transition: transform var(--orbeon-transition-duration);
+    }
+
+    .fr-theme-editor-family-open .fr-theme-editor-family-chevron {
+        transform: rotate(90deg);
+    }
+
+    .fr-theme-editor-family-label {
+        flex: 1;
+        min-width: 0;
+    }
+
+    // From left to right, next to the chevron in either direction: the languages written from right to left are those
+    // of Form Runner, which sets the direction in CSS rather than with a dir attribute
+    .fr-theme-editor-family-prefix {
+        font-family: var(--orbeon-code-font-family);
+        font-size: 0.9em;
+        direction: ltr;
+
+        html[lang=he] &,
+        html[lang=ar] & {
+            text-align: right;
+        }
+    }
+
+    .fr-theme-editor-family-count {
+        font-size: 0.85em;
+        color: var(--orbeon-hint-color);
+    }
+
+    .fr-theme-editor-family-set {
+        min-width: 1.6em;
+        margin-inline-start: 0.4em;
+        padding: 0 0.4em;
+        font-size: 0.8em;
+        font-weight: normal;
+        text-align: center;
+        color: var(--orbeon-accent-contrast-color);
+        background-color: var(--orbeon-accent-color);
+        border-radius: 999px;
+
+        &.xforms-hidden {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-vars {
+        display: flex;
+        flex-direction: column;
+
+        > :not(.fr-theme-editor-var, .fr-theme-editor-levels-note) {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-var {
+        min-width: 0;
+        padding-block: 0.3em 0.35em;
+        padding-inline: 1.15em 0;
+        border-bottom: 1px solid var(--orbeon-base-border-color);
+
+        > :not(.fr-theme-editor-var-head, .fr-theme-editor-var-base, .fr-theme-editor-var-value) {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-flat .fr-theme-editor-var {
+        padding-inline-start: 0;
+    }
+
+    .fr-theme-editor-var.fr-theme-editor-customized {
+        box-shadow: inset 2px 0 0 var(--orbeon-accent-color);
+
+        html[lang=he] &,
+        html[lang=ar] & {
+            box-shadow: inset -2px 0 0 var(--orbeon-accent-color);
+        }
+        padding-inline-start: 1.15em;
+    }
+
+    .fr-theme-editor-var-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 0.4em;
+        min-width: 0;
+    }
+
+    .fr-theme-editor-var-name {
+        padding: 0;
+        font-size: 0.85em;
+        color: inherit;
+        background: none;
+        overflow-wrap: anywhere;
+    }
+
+    .fr-theme-editor-customized .fr-theme-editor-var-name {
+        font-weight: 600;
+    }
+
+    .fr-theme-editor-tag,
+    .fr-theme-editor-var-base {
+        font-size: 0.82em;
+        color: var(--orbeon-hint-color);
+    }
+
+    .fr-theme-editor-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25em;
+
+        &.xforms-hidden {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-follows {
+        font-style: italic;
+    }
+
+    .fr-theme-editor-cut {
+        color: var(--orbeon-warning-alert-color);
+        font-weight: 600;
+    }
+
+    .fr-theme-editor-var-base {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.1em 0.7em;
+        min-height: 1.7em;
+    }
+
+    .fr-theme-editor-var-base-value {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25em;
+        min-width: 0;
+        max-width: 100%;
+
+        &.xforms-hidden {
+            display: none;
+        }
+    }
+
+    .fr-theme-editor-var-base-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .fr-theme-editor-var-set {
+        margin-inline-start: auto;
+
+        button {
+            padding: 0 0.3em;
+            font-size: inherit;
+        }
+    }
+
+    .fr-theme-editor-var-value {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2em 0.3em;
+        margin-top: 0.15em;
+
+        > :not(.xforms-control, .xbl-component, .fr-theme-editor-swatch, .fr-theme-editor-warning, .fr-theme-editor-setting-warning) {
+            display: none;
+        }
+
+        .xforms-control {
+            margin: 0;
+        }
+
+        .fr-theme-editor-setting-message,
+        .fr-theme-editor-setting-warning {
+            flex: 1 1 100%;
+        }
+
+        .fr-theme-editor-var-input {
+            flex: 1 1 8em;
+            min-width: 0;
+
+            input {
+                width: 100%;
+                margin: 0;
+            }
+        }
+    }
+
+    .fr-theme-editor-swatch {
+        flex: none;
+        width: 1.1em;
+        height: 1.1em;
+        border: 1px solid var(--orbeon-control-border-color);
+        border-radius: 0.25em;
+    }
+
+    .fr-theme-editor-swatch-small {
+        width: 0.85em;
+        height: 0.85em;
+    }
+
+    .fr-theme-editor-no-color {
+        display: none;
+    }
+
+    .fr-theme-editor-preview {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid var(--orbeon-base-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+    }
+
+    .fr-theme-editor-preview-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4em 0.7em;
+        padding: 0.4em 0.8em;
+        font-size: 0.9em;
+        background-color: var(--orbeon-base-muted-background-color);
+        border-bottom: 1px solid var(--orbeon-base-border-color);
+    }
+
+    .fr-theme-editor-toolbar-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: @fr-theme-editor-toolbar-padding;
+        background-color: var(--orbeon-form-background-color);
+        border: 1px solid var(--orbeon-base-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+    }
+
+    .fr-theme-editor-toolbar-separator {
+        display: inline-block;
+        height: 1.4em;
+        border-inline-start: 1px solid var(--orbeon-base-border-color);
+    }
+
+    .fr-theme-editor-toolbar-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35em;
+        min-inline-size: @fr-theme-editor-toolbar-button;
+        min-block-size: @fr-theme-editor-toolbar-button;
+        margin: 0;
+        padding: 0 0.5em;
+        font-size: inherit;
+        line-height: 1;
+        color: var(--orbeon-base-color);
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--orbeon-control-border-radius);
+        cursor: pointer;
+
+        @media (hover: hover) {
+            &:hover:not([aria-pressed="true"]) {
+                background-color: var(--orbeon-base-strong-background-color);
+            }
+        }
+
+        &:focus-visible {
+            .focusDecorations();
+        }
+
+        &[aria-pressed="true"] {
+            color: var(--orbeon-accent-contrast-color);
+            background-color: var(--orbeon-accent-color);
+            border-color: var(--orbeon-accent-color);
+
+            @media (forced-colors: active) {
+                color: HighlightText;
+                background-color: Highlight;
+                border-color: Highlight;
+            }
+        }
+    }
+
+    // As wide as its longest option, with room on the right for the arrow, which is there in either direction
+    .fr-theme-editor-toolbar-select {
+        box-sizing: border-box;
+        width: auto;
+        height: @fr-theme-editor-toolbar-height;
+        margin: 0;
+        padding: 0.1em 2em 0.1em 0.5em;
+        font-size: inherit;
+        color: var(--orbeon-base-color);
+        background-color: var(--orbeon-control-background-color);
+        border: 1px solid var(--orbeon-control-border-color);
+        border-radius: var(--orbeon-control-border-radius);
+
+        &:focus-visible {
+            .focusDecorations(var(--orbeon-focus-field-outline-offset));
+        }
+    }
+
+    .fr-theme-editor-stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        background-color: var(--orbeon-base-muted-background-color);
+    }
+
+    // The preview is a screen inside the editor, away from its edges: its buttons aren't taken for those of the editor
+    .fr-theme-editor-viewport {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        box-sizing: border-box;
+        padding: 1.2em;
+        overflow: auto;
+    }
+
+    .fr-theme-editor[data-scheme="light"] .fr-theme-editor-viewport[data-scheme="dark"],
+    .fr-theme-editor[data-scheme="dark"]  .fr-theme-editor-viewport[data-scheme="light"] {
+        display: none;
+    }
+
+    .fr-theme-editor-device {
+        position: relative;
+        flex: none;
+        margin: 0 auto auto;
+        overflow: hidden;
+        border-radius: 0.75em;
+        box-shadow: 0 0 0 1px var(--orbeon-base-border-color);
+    }
+
+    .fr-theme-editor[data-mode="responsive"] {
+
+        .fr-theme-editor-viewport {
+            overflow: hidden;
+        }
+
+        .fr-theme-editor-device,
+        .fr-theme-editor-preview-frame {
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .fr-theme-editor-preview-frame {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: block;
+        border: 0;
+
+        // Until the script has given it the CSS file of the theme
+        &:not([data-themed]) {
+            visibility: hidden;
+        }
+        transform-origin: 0 0;
+    }
+
+    // A modal dialog which looks like a part of the page: below the navigation bar, which stays in view, without a
+    // border or a backdrop
+    .fr-theme-editor-window {
+        position: fixed;
+        inset: var(--fr-theme-editor-top) 0 0;
+        box-sizing: border-box;
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0.6em 1em 0.8em;
+        // Its parts scroll, not the dialog
+        overflow: hidden;
+        border: 0;
+        color: inherit;
+        background-color: var(--orbeon-page-background-color);
+
+        &[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        &::backdrop {
+            background: none;
+        }
+
+        .fr-theme-editor-bar {
+            padding-bottom: 0.6em;
+            margin-bottom: 0.8em;
+            border-bottom: 1px solid var(--orbeon-base-border-color);
+        }
+
+        .fr-theme-editor-body {
+            flex: 1;
+            display: grid;
+            grid-template-columns: ~"minmax(22em, min(33em, 34%)) minmax(0, 1fr)";
+            gap: 1.2em;
+            min-height: 0;
+        }
+
+        // Room for the focus indicators of the controls, which the column hides beyond its padding: on every side without
+        // moving the controls, and around a control it scrolls into view
+        .fr-theme-editor-settings {
+            // The hidden labels of its controls are positioned in it, and scroll with it
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            margin-block-start: -0.5em;
+            margin-inline-start: -0.5em;
+            padding: 0.5em;
+            scroll-padding-block: 0.5em;
+        }
+    }
+}

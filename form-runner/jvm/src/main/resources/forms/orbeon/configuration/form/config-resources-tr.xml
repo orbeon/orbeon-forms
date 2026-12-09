@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Tema ve Düzen</label>
+        <open-theme-editor>Tema düzenleyicisini aç</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Etiketler, İpuçları ve Kısayollar</label>

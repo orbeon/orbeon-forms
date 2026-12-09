@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Motyw i układ</label>
+        <open-theme-editor>Otwórz edytor motywu</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Etykiety, podpowiedzi i skróty</label>

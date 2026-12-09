@@ -255,7 +255,7 @@
                 letter-spacing: 0.04em;
                 color: var(--orbeon-hint-color);
             }
-            .orbeon .fr-config-add-scope-btn button.btn {
+            .orbeon .xforms-trigger-appearance-xxforms-outline button.btn {
                 gap: 4px;
             }
             .orbeon .fr-config-scope-tree {
@@ -1335,6 +1335,12 @@
                 padding-bottom: 8px;
                 border-bottom: 1px solid var(--orbeon-base-border-color);
             }
+            .orbeon .fr-config-subgroup-header:has(&gt; .xforms-trigger) {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.5em;
+            }
             .orbeon .fr-config-subgroup-title {
                 display: block;
                 margin: 0;
@@ -1414,6 +1420,10 @@
                         <editing-qname/>
                     </control-editor>
                     <buttons-editor valid="true"/>
+                    <!-- For the theme editor. `theme-page-style` has what the theme of this page gave it when it was loaded. -->
+                    <theme-editor/>
+                    <theme-edited/>
+                    <theme-page-style/>
                 </ui>
             </xf:instance>
 
@@ -1698,6 +1708,30 @@
                         constraint="frf:isValidProcessDefinition(string(.))"/>
                 </xf:bind>
 
+                <xf:bind ref="themes/theme">
+                    <xf:bind
+                        ref="@name"
+                        required="true()"
+                        xxf:whitespace="trim"
+                        constraint="frf:isValidStyleThemeName(.) and not((../../theme/@name except .) = .)"/>
+                    <xf:bind
+                        ref="@base"
+                        required="true()"
+                        xxf:whitespace="trim"
+                        constraint="frf:isValidStyleThemeBase(../../theme, ../@name, .)"/>
+                    <xf:bind ref="variable">
+                        <xf:bind
+                            ref="@name"
+                            required="true()"
+                            xxf:whitespace="trim"
+                            constraint="frf:isValidStyleVariableName(.) and (for $v in string(../@variant) return not((../../variable[@variant = $v]/@name except .) = .))"/>
+                        <xf:bind
+                            ref="."
+                            xxf:whitespace="trim"
+                            constraint="frf:isValidStyleVariableValue(.)"/>
+                    </xf:bind>
+                </xf:bind>
+
                 <xf:bind ref="custom-properties/property">
                     <xf:bind
                         ref="@name"
@@ -1712,6 +1746,7 @@
 
             <!-- Populate UI configuration instance from <properties> on load -->
             <xf:action event="xforms-model-construct-done fr-data-ready fr-data-reset">
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/theme-editor" value="frf:isThemeEditorEnabled()"/>
                 <xf:insert
                     ref="instance('fr-configuration-instance')"
                     origin="frf:propertiesToConfigurationXml(instance('fr-form-instance'))"/>
@@ -1724,6 +1759,10 @@
                     value="'__global__'"/>
                 <xf:rebuild/>
                 <xf:recalculate/>
+                <xf:setvalue
+                    if="instance('fr-configuration-ui-instance')/theme-editor = 'true'"
+                    ref="instance('fr-configuration-ui-instance')/theme-page-style"
+                    value="frf:configurationPageThemeStyle()"/>
             </xf:action>
 
             <!-- Check Form Builder authorization on ready -->
@@ -1744,6 +1783,20 @@
             <xf:action event="fr-data-save-done fr-configuration-saved">
                 <xf:action type="xpath">frf:invalidatePersistencePropertiesCache()</xf:action>
                 <xxf:invalidate-instances/>
+                <!-- The page is only loaded again if its own theme, or what that theme gives it, has changed. The data is
+                     saved, but the browser only learns it at the end of this request: without telling it first, it
+                     asks whether to leave the page. -->
+                <xf:action
+                    if="
+                        instance('fr-configuration-ui-instance')/theme-editor = 'true' and
+                        frf:configurationPageThemeStyle() != instance('fr-configuration-ui-instance')/theme-page-style"
+                    type="javascript">
+                    <xf:param name="uuid" value="xxf:document-id()"/>
+                    <xf:body>
+                        ORBEON.fr.private.API.setDataStatus(uuid, true);
+                        window.location.reload();
+                    </xf:body>
+                </xf:action>
             </xf:action>
 
             <!-- Metadata -->
@@ -1880,6 +1933,33 @@
                     name="active-scope-profiles"
                     value="string($active-override/@profiles)"/>
                 <xf:var
+                    name="active-app"
+                    value="if ($is-global-scope) then '*' else string($active-override/@app)"/>
+                <xf:var
+                    name="active-form"
+                    value="if ($is-global-scope) then '*' else string($active-override/@form)"/>
+                <xf:var
+                    name="parent-scopes"
+                    value="
+                        if ($is-global-scope) then
+                            ()
+                        else
+                            (
+                                if ($active-app != '*' and $active-form != '*' and xxf:non-blank($active-scope-profiles)) then
+                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = $active-form and xxf:is-blank(@profiles)]
+                                else (),
+                                if ($active-app != '*' and $active-form != '*' and xxf:non-blank($active-scope-profiles)) then
+                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = '*' and @profiles = $active-scope-profiles]
+                                else (),
+                                if ($active-app != '*' and ($active-form != '*' or xxf:non-blank($active-scope-profiles))) then
+                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = '*' and xxf:is-blank(@profiles)]
+                                else (),
+                                if ($active-app != '*' and xxf:non-blank($active-scope-profiles)) then
+                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = '*' and @form = '*' and @profiles = $active-scope-profiles]
+                                else (),
+                                instance('fr-configuration-instance')
+                            )"/>
+                <xf:var
                     name="active-scope-display"
                     value="
                         if ($is-global-scope or ($active-override/@app = '*' and $active-override/@form = '*')) then
@@ -1947,7 +2027,7 @@
                                         <xh:span class="fr-config-scope-sidebar-title">
                                             <xf:output ref="$form-resources/scopes/header"/>
                                         </xh:span>
-                                        <xf:trigger id="add-override-button" class="fr-config-add-scope-btn" appearance="xxf:outline xxf:small">
+                                        <xf:trigger id="add-override-button" appearance="xxf:outline xxf:small">
                                             <xf:label>
                                                 <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                                 <xh:span><xf:output ref="$form-resources/scopes/add-short"/></xh:span>
@@ -1987,6 +2067,7 @@
                                                 ) +
                                                 count(instance('fr-configuration-instance')/processes/process) +
                                                 count(instance('fr-configuration-instance')/control-settings/*) +
+                                                count(instance('fr-configuration-instance')/themes/theme[xxf:non-blank(@base) or exists(variable)]) +
                                                 count(
                                                     instance('fr-configuration-instance')/custom-properties/property[
                                                         xxf:non-blank(@name) or
@@ -2005,6 +2086,7 @@
                                                     instance('fr-configuration-instance')/detail-buttons/button/(@visible | @enabled) |
                                                     instance('fr-configuration-instance')/resources/message/(. | @xml:lang | @name) |
                                                     instance('fr-configuration-instance')/processes/process/(. | @name) |
+                                                    instance('fr-configuration-instance')/themes/theme/(@name | @base | variable/(. | @name)) |
                                                     instance('fr-configuration-instance')/custom-properties/property/(@name | @type | @profiles)
                                                 )[not(xxf:valid(.))])
                                             "/>
@@ -2447,7 +2529,9 @@
                                 <xf:label
                                     mediatype="text/html"
                                     value="
-                                        let $c := count($active-scope/curated/appearance/*[string(@override) = 'true' and ($is-global-scope or xxf:is-blank($active-scope-profiles) or @has-profiles = 'true')])
+                                        let $c :=
+                                            count($active-scope/curated/appearance/*[string(@override) = 'true' and ($is-global-scope or xxf:is-blank($active-scope-profiles) or @has-profiles = 'true')]) +
+                                            count(instance('fr-configuration-instance')/themes[$is-global-scope]/theme[xxf:non-blank(@base) or exists(variable)])
                                         return concat(
                                             $form-resources/appearance-section/label,
                                             if ($c gt 0) then concat(' &lt;span class=&quot;badge fr-config-tab-badge&quot;&gt;', $c, '&lt;/span&gt;') else ''
@@ -2463,7 +2547,22 @@
                                             <xh:span class="fr-config-toggle-card-title">
                                                 <xf:output ref="$form-resources/appearance-theme-group/label"/>
                                             </xh:span>
+                                            <xf:trigger
+                                                id="open-theme-editor-button"
+                                                ref="instance('fr-configuration-ui-instance')/theme-editor[. = 'true']"
+                                                appearance="xxf:outline xxf:small">
+                                                <xf:label>
+                                                    <xh:i class="fa fa-fw fa-pen" aria-hidden="true"/>
+                                                    <xh:span><xf:output ref="$form-resources/appearance-theme-group/open-theme-editor"/></xh:span>
+                                                </xf:label>
+                                                <xf:dispatch event="DOMActivate" name="fr-open" targetid="fr-config-theme-editor"/>
+                                            </xf:trigger>
                                         </xh:div>
+                                        <!-- The two lists of themes also have the themes of the theme editor, and the selected theme when
+                                             it is defined elsewhere, as in a properties file -->
+                                        <xf:var
+                                            name="editor-themes"
+                                            value="instance('fr-configuration-instance')/themes/theme/@name[frf:isValidStyleThemeName(.)]/string()"/>
                                         <fr:grid id="appearance-theme-grid" ref="$active-scope/curated/appearance">
                                             <fr:c x="1" y="1" w="12">
                                                 <xf:select1 id="style-theme-value-control" appearance="minimal" ref="style-theme/@selection" class="fr-config-select1">
@@ -2472,6 +2571,10 @@
                                                     <xf:itemset ref="$form-resources/style-theme/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
+                                                    </xf:itemset>
+                                                    <xf:itemset ref="distinct-values(($editor-themes, string(.)))[not(. = ('', '__default__', $form-resources/style-theme/item/value))]">
+                                                        <xf:label value="."/>
+                                                        <xf:value value="."/>
                                                     </xf:itemset>
                                                     <xf:action event="xforms-value-changed">
                                                         <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
@@ -2487,6 +2590,10 @@
                                                     <xf:itemset ref="$form-resources/global-style-theme/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
+                                                    </xf:itemset>
+                                                    <xf:itemset ref="distinct-values(($editor-themes, string(.)))[not(. = ('', '__default__', $form-resources/global-style-theme/item/value))]">
+                                                        <xf:label value="."/>
+                                                        <xf:value value="."/>
                                                     </xf:itemset>
                                                     <xf:action event="xforms-value-changed">
                                                         <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
@@ -2555,6 +2662,58 @@
                                                 </xf:select1>
                                             </fr:c>
                                         </fr:grid>
+                                        <!-- Each scope which selects a theme -->
+                                        <xf:var
+                                            name="theme-usage"
+                                            value="
+                                                for $scope   in instance('fr-configuration-instance')/(. | app-form-overrides/override),
+                                                    $setting in $scope/curated/appearance/(style-theme | global-style-theme)[string(@override) = 'true']
+                                                return
+                                                    xf:element(
+                                                        'usage',
+                                                        (
+                                                            xf:attribute('theme', $setting/@value),
+                                                            concat(
+                                                                if (local-name($setting) = 'global-style-theme') then
+                                                                    $form-resources/global-style-theme/label
+                                                                else if (empty($scope/self::override) or ($scope/@app = '*' and $scope/@form = '*')) then
+                                                                    $form-resources/scopes/global
+                                                                else if ($scope/@form = '*') then
+                                                                    concat($scope/@app, ' (', $form-resources/scopes/all-forms, ')')
+                                                                else
+                                                                    concat($scope/@app, ' / ', $scope/@form),
+                                                                if (xxf:non-blank($scope/@profiles)) then concat(' [', $scope/@profiles, ']') else ''
+                                                            )
+                                                        )
+                                                    )"/>
+                                        <!-- Theme in effect for the scope: its own, else the one of the closest less specific scope -->
+                                        <xf:var
+                                            name="scope-theme"
+                                            value="
+                                                (
+                                                    for $scope in ($active-scope, $parent-scopes)
+                                                    return $scope/curated/appearance/style-theme[string(@override) = 'true']/@value/string(),
+                                                    string(instance('fr-configuration-instance')/curated/appearance/style-theme/@default)
+                                                )[1]"/>
+                                        <fr:theme-editor
+                                            id="fr-config-theme-editor"
+                                            ref="instance('fr-configuration-instance')/themes[instance('fr-configuration-ui-instance')/theme-editor = 'true']"
+                                            edited-ref="instance('fr-configuration-ui-instance')/theme-edited"
+                                            scope-theme-ref="$scope-theme"
+                                            usage-ref="$theme-usage">
+                                            <xf:action event="fr-theme-editor-rename">
+                                                <xf:var name="from" value="string(event('from'))"/>
+                                                <xf:var name="to"   value="string(event('to'))"/>
+                                                <xf:action
+                                                    iterate="
+                                                        instance('fr-configuration-instance')/(. | app-form-overrides/override)/curated/appearance/(style-theme | global-style-theme)[
+                                                            string(@override) = 'true' and @value = $from
+                                                        ]">
+                                                    <xf:setvalue ref="@selection" value="$to"/>
+                                                    <xf:setvalue ref="@value"     value="$to"/>
+                                                </xf:action>
+                                            </xf:action>
+                                        </fr:theme-editor>
                                     </xh:div>
 
                                     <xh:div class="fr-config-subgroup">
@@ -3988,33 +4147,6 @@
                                             if ($c gt 0) then concat(' &lt;span class=&quot;badge fr-config-tab-badge&quot;&gt;', $c, '&lt;/span&gt;') else ''
                                         )"/>
                                 <xf:var
-                                    name="btn-active-app"
-                                    value="if ($is-global-scope) then '*' else string($active-override/@app)"/>
-                                <xf:var
-                                    name="btn-active-form"
-                                    value="if ($is-global-scope) then '*' else string($active-override/@form)"/>
-                                <xf:var
-                                    name="parent-scopes"
-                                    value="
-                                        if ($is-global-scope) then
-                                            ()
-                                        else
-                                            (
-                                                if ($btn-active-app != '*' and $btn-active-form != '*' and xxf:non-blank($active-scope-profiles)) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $btn-active-app and @form = $btn-active-form and xxf:is-blank(@profiles)]
-                                                else (),
-                                                if ($btn-active-app != '*' and $btn-active-form != '*' and xxf:non-blank($active-scope-profiles)) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $btn-active-app and @form = '*' and @profiles = $active-scope-profiles]
-                                                else (),
-                                                if ($btn-active-app != '*' and ($btn-active-form != '*' or xxf:non-blank($active-scope-profiles))) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $btn-active-app and @form = '*' and xxf:is-blank(@profiles)]
-                                                else (),
-                                                if ($btn-active-app != '*' and xxf:non-blank($active-scope-profiles)) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = '*' and @form = '*' and @profiles = $active-scope-profiles]
-                                                else (),
-                                                instance('fr-configuration-instance')
-                                            )"/>
-                                <xf:var
                                     name="inherited-edit-bar"
                                     value="
                                         string((
@@ -4088,8 +4220,8 @@
                                         inherited-resources-ref="$inherited-res"
                                         languages-ref="$button-editor-langs"
                                         allow-wildcard-lang="'true'"
-                                        app-ref="$btn-active-app"
-                                        form-ref="$btn-active-form"
+                                        app-ref="$active-app"
+                                        form-ref="$active-form"
                                         valid-ref="instance('fr-configuration-ui-instance')/buttons-editor/@valid">
                                         <xf:action event="fr-edit-process">
                                             <xf:var name="target-proc-name" value="xxf:trim(string(event('name')))"/>
@@ -4409,12 +4541,6 @@
                                     name="available-builtin-processes"
                                     value="$builtin-process-names[not(. = $active-scope/processes/process/@name)]"/>
                                 <xf:var
-                                    name="active-app"
-                                    value="if ($is-global-scope) then '*' else string($active-override/@app)"/>
-                                <xf:var
-                                    name="active-form"
-                                    value="if ($is-global-scope) then '*' else string($active-override/@form)"/>
-                                <xf:var
                                     name="known-custom-process-names"
                                     value="
                                         distinct-values((
@@ -4513,35 +4639,14 @@
 
                                 <!-- Configured Processes List -->
                                 <xf:var
-                                    name="proc-parent-scopes"
-                                    value="
-                                        if ($is-global-scope) then
-                                            ()
-                                        else
-                                            (
-                                                if ($active-app != '*' and $active-form != '*' and xxf:non-blank($active-scope-profiles)) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = $active-form and xxf:is-blank(@profiles)]
-                                                else (),
-                                                if ($active-app != '*' and $active-form != '*' and xxf:non-blank($active-scope-profiles)) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = '*' and @profiles = $active-scope-profiles]
-                                                else (),
-                                                if ($active-app != '*' and ($active-form != '*' or xxf:non-blank($active-scope-profiles))) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = $active-app and @form = '*' and xxf:is-blank(@profiles)]
-                                                else (),
-                                                if ($active-app != '*' and xxf:non-blank($active-scope-profiles)) then
-                                                    instance('fr-configuration-instance')/app-form-overrides/override[@app = '*' and @form = '*' and @profiles = $active-scope-profiles]
-                                                else (),
-                                                instance('fr-configuration-instance')
-                                            )"/>
-                                <xf:var
                                     name="proc-eff-edit-bar"
-                                    value="string(($active-scope/detail-buttons/bar[@name = 'edit' and string(@override) = 'true']/@value, $proc-parent-scopes/detail-buttons/bar[@name = 'edit' and string(@override) = 'true']/@value, $active-scope/detail-buttons/bar[@name = 'edit']/@default)[1])"/>
+                                    value="string(($active-scope/detail-buttons/bar[@name = 'edit' and string(@override) = 'true']/@value, $parent-scopes/detail-buttons/bar[@name = 'edit' and string(@override) = 'true']/@value, $active-scope/detail-buttons/bar[@name = 'edit']/@default)[1])"/>
                                 <xf:var
                                     name="proc-eff-view-bar"
-                                    value="string(($active-scope/detail-buttons/bar[@name = 'view' and string(@override) = 'true']/@value, $proc-parent-scopes/detail-buttons/bar[@name = 'view' and string(@override) = 'true']/@value, $active-scope/detail-buttons/bar[@name = 'view']/@default)[1])"/>
+                                    value="string(($active-scope/detail-buttons/bar[@name = 'view' and string(@override) = 'true']/@value, $parent-scopes/detail-buttons/bar[@name = 'view' and string(@override) = 'true']/@value, $active-scope/detail-buttons/bar[@name = 'view']/@default)[1])"/>
                                 <xf:var
                                     name="proc-eff-inner-bar"
-                                    value="string(($active-scope/detail-buttons/bar[@name = 'inner' and string(@override) = 'true']/@value, $proc-parent-scopes/detail-buttons/bar[@name = 'inner' and string(@override) = 'true']/@value, $active-scope/detail-buttons/bar[@name = 'inner']/@default)[1])"/>
+                                    value="string(($active-scope/detail-buttons/bar[@name = 'inner' and string(@override) = 'true']/@value, $parent-scopes/detail-buttons/bar[@name = 'inner' and string(@override) = 'true']/@value, $active-scope/detail-buttons/bar[@name = 'inner']/@default)[1])"/>
 
                                 <xf:group ref=".[exists($active-scope/processes/process)]">
                                     <xh:div class="fr-config-processes-list">
@@ -6842,12 +6947,6 @@
                                         <fr:grid id="security-permissions-grid" ref="$active-scope/curated/security">
                                             <fr:c x="1" y="1" w="12" class="fr-config-has-override">
                                                 <xf:var
-                                                    name="active-app"
-                                                    value="if ($is-global-scope) then '*' else string($active-override/@app)"/>
-                                                <xf:var
-                                                    name="active-form"
-                                                    value="if ($is-global-scope) then '*' else string($active-override/@form)"/>
-                                                <xf:var
                                                     name="inherited-permissions-json"
                                                     value="
                                                         (
@@ -7831,6 +7930,11 @@
                                                 detail-buttons/button/(@visible | @enabled) |
                                                 resources/message[xxf:is-blank(ancestor::override/@profiles)]/(. | @xml:lang | @name) |
                                                 processes/process/(. | @name)
+                                            ),
+                                            instance('fr-configuration-instance')/themes/theme[
+                                                not(instance('fr-configuration-ui-instance')/theme-editor = 'true' and @name = instance('fr-configuration-ui-instance')/theme-edited)
+                                            ]/(
+                                                @name | @base | variable/(. | @name)
                                             )
                                         )">
                                     <xf:output id="unselected-scope-value-validator" ref=".">
@@ -7845,7 +7949,9 @@
                                                         else
                                                             concat($ov/@app, ' / ', $ov/@form),
                                                     $prop-label :=
-                                                        if (exists(parent::button)) then
+                                                        if (exists(ancestor::theme)) then
+                                                            concat($form-resources/appearance-theme-group/label, ' (', ancestor::theme[1]/@name, ')')
+                                                        else if (exists(parent::button)) then
                                                             concat($form-resources/buttons-section/label, ' (', ../@name, ')')
                                                         else if (exists(self::message | parent::message)) then
                                                             $form-resources/resources-section/label

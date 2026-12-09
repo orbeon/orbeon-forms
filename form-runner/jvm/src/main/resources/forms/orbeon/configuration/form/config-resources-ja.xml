@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>テーマとレイアウト</label>
+        <open-theme-editor>テーマエディターを開く</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>ラベル・ヒント・ショートカット</label>

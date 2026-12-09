@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Theme &amp; Layout</label>
+        <open-theme-editor>Open theme editor</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Labels, Hints &amp; Shortcuts</label>

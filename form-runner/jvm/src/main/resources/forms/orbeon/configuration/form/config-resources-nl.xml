@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Thema en lay-out</label>
+        <open-theme-editor>Thema-editor openen</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Labels, hints en sneltoetsen</label>

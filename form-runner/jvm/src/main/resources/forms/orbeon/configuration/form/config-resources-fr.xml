@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Thème et mise en page</label>
+        <open-theme-editor>Ouvrir l'éditeur de thème</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Libellés, aides et raccourcis</label>

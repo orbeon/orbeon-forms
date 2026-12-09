@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Tema og oppsett</label>
+        <open-theme-editor>Åpne temaredigering</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Etiketter, hjelpetekster og snarveier</label>

@@ -21,6 +21,11 @@
         display: inline-block;
     }
 
+    // Outline menu buttons keep the flex layout, for the gap between the icon, the label and the caret
+    button.btn.btn-outline.dropdown-toggle {
+        display: inline-flex;
+    }
+
     .btn-group.open button.btn.dropdown-toggle {
         background-color: var(--orbeon-dropdown-open-toggle-background-color);
     }

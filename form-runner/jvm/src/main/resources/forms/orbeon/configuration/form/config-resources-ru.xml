@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Тема и макет</label>
+        <open-theme-editor>Открыть редактор темы</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Подписи, подсказки и горячие клавиши</label>

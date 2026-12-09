@@ -17,17 +17,22 @@ import org.orbeon.io.IOUtils.useAndClose
 import org.orbeon.oxf.cache.ObjectCache
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
 import org.orbeon.oxf.fr.process.SimpleProcess
-import org.orbeon.oxf.properties.{PropertyLoader, PropertyStore}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.properties.PropertySet.PropertyParams
+import org.orbeon.oxf.properties.{Properties, PropertyLoader, PropertySet, PropertyStore}
+import org.orbeon.oxf.http.HttpMethod.GET
+import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
 import org.orbeon.oxf.webapp.ProcessorService
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
-import org.orbeon.oxf.xforms.control.controls.{XFormsSelect1Control, XFormsSelectControl}
-import org.orbeon.oxf.xforms.control.{XFormsSingleNodeControl, XFormsValueComponentControl, XFormsValueControl}
-import org.orbeon.oxf.xforms.event.EventCollector
+import org.orbeon.oxf.xforms.control.controls.{XFormsSelect1Control, XFormsSelectControl, XFormsTriggerControl, XFormsVariableControl}
+import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFormsSingleNodeControl, XFormsValueComponentControl, XFormsValueControl}
+import org.orbeon.oxf.xforms.event.{ClientEvents, EventCollector, XFormsEventFactory}
+import org.orbeon.oxf.xforms.model.InstanceData
 import org.orbeon.oxf.xforms.state.{XFormsDocumentCache, XFormsStaticStateCache}
-import org.orbeon.oxf.xml.XMLConstants
+import org.orbeon.oxf.xml.{SaxonUtils, XMLConstants}
 import org.orbeon.oxf.xml.dom.IOSupport
+import org.orbeon.saxon.om.NodeInfo
+import org.orbeon.scaxon.{Implicits, NodeConversions}
 import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -289,6 +294,61 @@ class ConfigurationPropertiesTest
       }
     }
 
+    it("must provide the texts of the theme editor and of its preview form in the languages of the page, with the same keys and parameters") {
+      val expectedLangs = List(
+        "en", "fr", "ar", "ca", "da", "de", "es", "fi", "hu", "it",
+        "ja", "nl", "no", "pl", "pt", "ru", "sv", "tr", "zh-Hans", "zh-Hant"
+      )
+
+      def descendants(el: org.orbeon.dom.Element): Iterator[org.orbeon.dom.Element] =
+        Iterator(el) ++ el.elements.iterator.flatMap(descendants)
+
+      def leaves(el: org.orbeon.dom.Element, prefix: String = ""): List[(String, String)] =
+        el.elements.toList.zipWithIndex.flatMap { case (ch, i) =>
+          val p = s"$prefix/${ch.getName}" + (if (ch.getName == "item") s"[$i]" else "")
+          if (ch.elements.isEmpty) List(p -> ch.getText) else leaves(ch, p)
+        }
+
+      def parameters(text: String): List[String] =
+        """\{\d+\}""".r.findAllIn(text).toList.sorted
+
+      for ((path, instanceId) <- List(
+        "/xbl/orbeon/theme-editor/theme-editor.xbl"   -> "orbeon-resources",
+        "/forms/orbeon/theme-preview/form/form.xhtml" -> "fr-form-resources"
+      )) {
+        val is = getClass.getResourceAsStream(path)
+        assert(is ne null, s"Missing $path")
+        val root      = useAndClose(is)(IOSupport.readOrbeonDom).getRootElement
+        val instance  = descendants(root).find(e => e.getName == "instance" && e.attributeValue("id") == instanceId).get
+        val resources = descendants(instance).filter(_.getName == "resource").toList
+        assert(resources.map(_.attributeValue(XMLConstants.XML_LANG_QNAME)) == expectedLangs, s"Languages in $path")
+
+        val enLeaves = leaves(resources.head)
+
+        // The theme editor builds these keys from the names of the main variables, of their domains and of the families
+        if (instanceId == "orbeon-resources") {
+          val keys =
+            StyleVariables.MainVariables.map("var-" + _.name) :::
+            StyleVariables.MainDomains.map("domain-" + _)     :::
+            (StyleVariables.OtherFamily :: StyleVariables.KnownFamilies.map(_._1)).map("family-" + _)
+          for (key <- keys)
+            assert(enLeaves.exists(_._1 == s"/$key"), s"No English text for `$key` in $path")
+        }
+        for (resource <- resources) {
+          val lang = resource.attributeValue(XMLConstants.XML_LANG_QNAME)
+          val langLeaves = leaves(resource)
+          assert(langLeaves.map(_._1) == enLeaves.map(_._1), s"Keys of $lang in $path")
+          for (((p, text), (_, enText)) <- langLeaves.zip(enLeaves) if enText.trim.nonEmpty) {
+            assert(text.trim.nonEmpty, s"Blank text at $p for $lang in $path")
+            if (p.matches(""".*/item\[\d+\]/value"""))
+              assert(text == enText, s"Item value at $p for $lang in $path")
+            else
+              assert(parameters(text) == parameters(enText), s"Parameters at $p for $lang in $path")
+          }
+        }
+      }
+    }
+
     it("must provide default empty custom property and resource rows when none exist and omit them when saving") {
       val inputPropsXml     = """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema"/>"""
       val inputPropsDoc     = IOSupport.readOrbeonDom(inputPropsXml)
@@ -310,6 +370,298 @@ class ConfigurationPropertiesTest
 
       val roundTripPropsDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
       assert(roundTripPropsDoc.getRootElement.elements("property").isEmpty)
+    }
+
+    it("must check the names and values of the style variables as the properties do, and allow a blank value") {
+      assert(FormRunnerConfiguration.isValidStyleVariableName("accent-color"))
+      assert(! FormRunnerConfiguration.isValidStyleVariableName("Accent"))
+      assert(FormRunnerConfiguration.isValidStyleVariableValue(""))
+      assert(FormRunnerConfiguration.isValidStyleVariableValue(" #b3003b "))
+      assert(FormRunnerConfiguration.isValidStyleVariableValue("Inter, system-ui, sans-serif"))
+      assert(FormRunnerConfiguration.isValidStyleVariableValue("linear-gradient(to right, #1043a8, #3368d0)"))
+      assert(! FormRunnerConfiguration.isValidStyleVariableValue("red; } body { color: red"))
+      assert(! FormRunnerConfiguration.isValidStyleVariableValue("calc(1px + 2px"))
+    }
+
+    it("must give the preview of a theme the CSS which the pages get once its themes are saved, with a base which only the properties have") {
+
+      def property(name: String, value: String) = PropertyParams(Map.empty, name, XMLConstants.XS_STRING_QNAME, value)
+
+      val cssFile   = property(StyleVariables.cssUriPropertyName("2026"), "/apps/fr/themes/2026/theme.css")
+      val onlyInSet =
+        List(
+          property(StyleVariables.basePropertyName("corporate"), "2026"),
+          property(StyleVariables.variablePropertyName("corporate", "accent-color", None), "#111111"),
+          property(StyleVariables.variablePropertyName("corporate", "link-color",   None), "#222222")
+        )
+      val ofPage    =
+        List(
+          property(StyleVariables.basePropertyName("acme"), "corporate"),
+          property(StyleVariables.variablePropertyName("acme", "accent-color",   None),         "#b3003b"),
+          property(StyleVariables.variablePropertyName("acme", "accent-color",   Some("dark")),  "#ff7aa8"),
+          property(StyleVariables.variablePropertyName("acme", "base-font-size", Some("print")), "12px"),
+          property(StyleVariables.basePropertyName("acme-sales"), "acme"),
+          property(StyleVariables.variablePropertyName("acme-sales", "link-color",   None), ""),
+          property(StyleVariables.variablePropertyName("acme-sales", "base-color",   None), "red; color: blue"),
+          property(StyleVariables.variablePropertyName("acme-sales", "accent-color", Some("dark")), "#00aa55")
+        )
+
+      val themes =
+        (
+          NodeConversions.elemToNodeInfo(
+            <themes>
+              <theme name="acme" base="corporate">
+                <variable name="accent-color" variant="">#b3003b</variable>
+                <variable name="accent-color" variant="dark">#ff7aa8</variable>
+                <variable name="base-font-size" variant="print">12px</variable>
+              </theme>
+              <theme name="acme-sales" base="acme">
+                <variable name="link-color" variant=""></variable>
+                <variable name="base-color" variant="">red; color: blue</variable>
+                <variable name="accent-color" variant="dark">#00aa55</variable>
+              </theme>
+            </themes>
+          ) / "theme"
+        ).toList
+
+      def pagesCss(theme: String): String = {
+        val resolved = StyleVariables.resolveTheme(theme, None)(PropertySet.forTests(cssFile :: onlyInSet ::: ofPage))
+        StyleVariables.toCss(resolved.light, resolved.dark, resolved.print, hasLightLayer = true).getOrElse("")
+      }
+
+      implicit val beforeSave: PropertySet = PropertySet.forTests(cssFile :: onlyInSet)
+
+      for (theme <- List("acme-sales", "acme", "corporate", "2026"))
+        assert(FormRunnerConfiguration.themeResolution(themes, theme).attValue("css") == pagesCss(theme), theme)
+      assert(pagesCss("acme-sales").contains("--orbeon-accent-color: #b3003b;") && ! pagesCss("acme-sales").contains("link-color"))
+
+      // The bases with their values, the closest first, without the theme with a CSS file
+      val bases = FormRunnerConfiguration.themeResolution(themes, "acme-sales") / "theme"
+      assert(bases.map(_.attValue("name")) == List("acme", "corporate"))
+      assert((bases.last / "variable").map(v => (v.attValue("name"), v.attValue("variant"), v.stringValue)).toSet == Set(("accent-color", "", "#111111"), ("link-color", "", "#222222")))
+      assert(FormRunnerConfiguration.themeChain(themes, "acme-sales") == List("acme-sales", "acme", "corporate", "2026"))
+    }
+
+    it("must give a theme style of the Configuration page which changes with its theme, and not with another theme") {
+
+      def property(name: String, value: String) = PropertyParams(Map.empty, name, XMLConstants.XS_STRING_QNAME, value)
+
+      def style(pageTheme: String, acmeColor: String, otherColor: String): String =
+        FormRunnerConfiguration.configurationThemeStyle(
+          PropertySet.forTests(
+            List(
+              property(StyleVariables.cssUriPropertyName("2025"), "/apps/fr/themes/2025/theme.css"),
+              property(StyleVariables.cssUriPropertyName("2026"), "/apps/fr/themes/2026/theme.css"),
+              property(StyleVariables.basePropertyName("acme"),  "2026"),
+              property(StyleVariables.variablePropertyName("acme",  "accent-color", None), acmeColor),
+              property(StyleVariables.basePropertyName("other"), "2026"),
+              property(StyleVariables.variablePropertyName("other", "accent-color", None), otherColor),
+              property("oxf.fr.style.theme.orbeon.configuration", pageTheme)
+            )
+          )
+        )
+
+      val before = style("acme", "#111111", "#333333")
+      assert(before.contains("/apps/fr/themes/2026/theme.css") && before.contains("--orbeon-accent-color: #111111;"))
+
+      assert(style("acme", "#111111", "#444444") == before)
+      assert(style("acme", "#222222", "#333333") != before)
+      assert(style("2026", "#111111", "#333333") != before)
+      assert(style("2025", "#111111", "#333333") != style("2026", "#111111", "#333333"))
+    }
+
+    it("must give the properties which the page writes for a theme, as the theme editor shows them") {
+      val theme =
+        NodeConversions.elemToNodeInfo(
+          <theme name="acme" base="2026">
+            <variable name="accent-color" variant="">#b3003b</variable>
+            <variable name="base-font-family" variant="dark">"A &amp; B", sans-serif</variable>
+            <variable name="Bad_Name" variant="">red</variable>
+          </theme>
+        )
+      val written = {
+        val root = IOSupport.readOrbeonDom(
+          s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">${FormRunnerConfiguration.styleThemePropertiesText(theme)}</properties>"""
+        ).getRootElement
+        root.elements("property").map(p => (p.attributeValue("as"), p.attributeValue("name"), p.attributeValue("value"))).toList
+      }
+      assert(written == List(
+        ("xs:string", "oxf.fr.style.themes.acme.base",                  "2026"),
+        ("xs:string", "oxf.fr.style.themes.acme.default.accent-color",  "#b3003b"),
+        ("xs:string", "oxf.fr.style.themes.acme.dark.base-font-family", "\"A & B\", sans-serif")
+      ))
+    }
+
+    it("must follow the bases of a theme from the theme elements, and stop at a loop or at a theme with a CSS file") {
+      val themes =
+        (
+          NodeConversions.elemToNodeInfo(
+            <themes>
+              <theme name="acme"       base="2026"/>
+              <theme name="acme-sales" base="acme"/>
+              <theme name="loop-a"     base="loop-b"/>
+              <theme name="loop-b"     base="loop-a"/>
+              <theme name="2025"       base="acme"/>
+              <theme name="old"        base="2025"/>
+            </themes>
+          ) / "theme"
+        ).toList
+
+      implicit val propertySet: PropertySet = Properties.instance.getPropertySet
+
+      assert(FormRunnerConfiguration.themeChain(themes, "acme-sales")    == List("acme-sales", "acme", "2026"))
+      assert(FormRunnerConfiguration.themeChain(themes, "2026")          == List("2026"))
+      assert(FormRunnerConfiguration.themeChain(themes, "loop-a")        == List("loop-a", "loop-b"))
+      assert(FormRunnerConfiguration.themeChain(themes, "old")           == List("old", "2025"))
+      assert(FormRunnerConfiguration.themeChain(themes, "")              == Nil)
+    }
+
+    it("must take the base of a theme of the page from its last element with a valid base, and not from the properties") {
+
+      def property(name: String, value: String) = PropertyParams(Map.empty, name, XMLConstants.XS_STRING_QNAME, value)
+
+      implicit val propertySet: PropertySet =
+        PropertySet.forTests(
+          List(
+            property(StyleVariables.cssUriPropertyName("2026"),    "/apps/fr/themes/2026/theme.css"),
+            property(StyleVariables.basePropertyName("corporate"), "2026"),
+            property(StyleVariables.basePropertyName("acme"),      "corporate"),
+            property(StyleVariables.basePropertyName("blank"),     "2026"),
+            property(StyleVariables.basePropertyName("Acme"),      "2026"),
+            property(StyleVariables.basePropertyName("mobile"),    "2026").copy(profiles = List("mobile"))
+          )
+        )
+
+      val themes =
+        (
+          NodeConversions.elemToNodeInfo(
+            <themes>
+              <theme name="acme"  base=" 2026 "/>
+              <theme name="blank" base="  "/>
+              <theme name="wrong" base="Not Valid"/>
+              <theme name="Acme"  base="2026"/>
+              <theme name="twice" base="acme"/>
+              <theme name="twice" base="corporate"/>
+              <theme name="twice" base=""/>
+            </themes>
+          ) / "theme"
+        ).toList
+
+      assert(FormRunnerConfiguration.themeChain(themes, "acme")      == List("acme", "2026"))
+      assert(FormRunnerConfiguration.themeChain(themes, "corporate") == List("corporate", "2026"))
+      assert(FormRunnerConfiguration.themeChain(themes, "blank")     == List("blank"))
+      assert(FormRunnerConfiguration.themeChain(themes, "wrong")     == List("wrong"))
+      // A name which isn't valid gives no base, but still hides the base which the properties give
+      assert(FormRunnerConfiguration.themeChain(themes, "Acme")      == List("Acme"))
+      assert(FormRunnerConfiguration.themeChain(Nil,    "Acme")      == List("Acme", "2026"))
+      assert(FormRunnerConfiguration.themeChain(themes, "twice")     == List("twice", "corporate", "2026"))
+      assert(FormRunnerConfiguration.themeChain(themes, "mobile")    == List("mobile"))
+    }
+
+    it("must refuse a base which isn't a valid name, or which starts from the theme") {
+      val themes =
+        (
+          NodeConversions.elemToNodeInfo(
+            <themes>
+              <theme name="acme"       base="2026"/>
+              <theme name="acme-sales" base="acme"/>
+            </themes>
+          ) / "theme"
+        ).toList
+
+      def isValidBase(name: String, base: String) =
+        FormRunnerConfiguration.isValidStyleThemeBase(Implicits.itemSeqToSequenceIterator(themes), name, base)
+
+      assert(isValidBase("acme-sales", "acme"))
+      assert(isValidBase("acme",       " "))
+      assert(! isValidBase("2026",     "acme"))
+      assert(! isValidBase("acme",     "acme-sales"))
+      assert(! isValidBase("acme",     "Not Valid"))
+    }
+
+    it("must give the built-in themes as the themes which have their own CSS file") {
+      assert(FormRunnerConfiguration.styleThemesWithCssFile().toList == List("2026", "2025"))
+    }
+
+    it("must round-trip themes with their base and their light, dark and print values, and keep invalid ones and those of a built-in theme in custom properties") {
+      val inputXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.base"                          value="2026"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.default.accent-color"          value="#b3003b"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.dark.accent-color"             value="oklch(70% 0.15 10)"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.print.base-font-family"        value="'Source Sans 3', Arial, sans-serif"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme-sales.base"                    value="acme"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme-sales.default.accent-color"    value=""/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.2026.default.control-border-radius" value="12px"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.2025.base"                          value="acme"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.custom.css-uri"                     value="/config/custom.css"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.sepia.accent-color"            value="#704214"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.default.Accent"                value="#000000"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.Acme.base"                          value="2026"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.other.base"                         value="Bad Base"/>
+          |    <property as="xs:integer" name="oxf.fr.style.themes.acme.default.base-font-size" value="15"/>
+          |    <property as="xs:string" name="oxf.fr.style.themes.acme.default.base-font-size" profiles="mobile" value="16px"/>
+          |</properties>""".stripMargin
+      val configDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inputXml), withThemes = true)
+      val root      = configDoc.getRootElement
+
+      val themes =
+        root.element("themes").elements("theme").map { t =>
+          (t.attributeValue("name"), t.attributeValue("base")) ->
+            t.elements("variable").map(e => (e.attributeValue("name"), e.attributeValue("variant"), e.getText)).toSet
+        }.toMap
+
+      assert(themes == Map(
+        ("acme",       "2026") -> Set(
+          ("accent-color",     "",      "#b3003b"),
+          ("accent-color",     "dark",  "oklch(70% 0.15 10)"),
+          ("base-font-family", "print", "'Source Sans 3', Arial, sans-serif")
+        ),
+        ("acme-sales", "acme") -> Set(("accent-color", "", ""))
+      ))
+
+      // CSS file, base and values of a built-in theme, unknown variant, invalid names, wrong type and profiles stay custom
+      // properties
+      val customProperties = root.element("custom-properties").elements("property").map(p => (p.attributeValue("name"), p.attributeValue("type"), p.attributeValue("profiles"))).toSet
+      assert(customProperties == Set(
+        ("oxf.fr.style.themes.2026.default.control-border-radius", "xs:string",  ""),
+        ("oxf.fr.style.themes.2025.base",                          "xs:string",  ""),
+        ("oxf.fr.style.themes.custom.css-uri",                     "xs:string",  ""),
+        ("oxf.fr.style.themes.acme.sepia.accent-color",            "xs:string",  ""),
+        ("oxf.fr.style.themes.acme.default.Accent",                "xs:string",  ""),
+        ("oxf.fr.style.themes.Acme.base",                          "xs:string",  ""),
+        ("oxf.fr.style.themes.other.base",                         "xs:string",  ""),
+        ("oxf.fr.style.themes.acme.default.base-font-size",        "xs:integer", ""),
+        ("oxf.fr.style.themes.acme.default.base-font-size",        "xs:string",  "mobile")
+      ))
+
+      val outProps =
+        FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc).getRootElement.elements("property").map { p =>
+          (p.attributeValue("name"), Option(p.attributeValue("profiles")).getOrElse(""), Option(p.attributeValue("value")).getOrElse(p.getText))
+        }.toSet
+
+      // Without the theme editor, which shows them, they all stay custom properties
+      val withoutEditor = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inputXml), withThemes = false).getRootElement
+      assert(withoutEditor.element("themes").elements("theme").isEmpty)
+      assert(withoutEditor.element("custom-properties").elements("property").size == 15)
+
+      assert(outProps == Set(
+        ("oxf.fr.style.themes.acme.base",                          "",       "2026"),
+        ("oxf.fr.style.themes.acme.default.accent-color",          "",       "#b3003b"),
+        ("oxf.fr.style.themes.acme.dark.accent-color",             "",       "oklch(70% 0.15 10)"),
+        ("oxf.fr.style.themes.acme.print.base-font-family",        "",       "'Source Sans 3', Arial, sans-serif"),
+        ("oxf.fr.style.themes.acme-sales.base",                    "",       "acme"),
+        ("oxf.fr.style.themes.acme-sales.default.accent-color",    "",       ""),
+        ("oxf.fr.style.themes.2026.default.control-border-radius", "",       "12px"),
+        ("oxf.fr.style.themes.2025.base",                          "",       "acme"),
+        ("oxf.fr.style.themes.custom.css-uri",                     "",       "/config/custom.css"),
+        ("oxf.fr.style.themes.acme.sepia.accent-color",            "",       "#704214"),
+        ("oxf.fr.style.themes.acme.default.Accent",                "",       "#000000"),
+        ("oxf.fr.style.themes.Acme.base",                          "",       "2026"),
+        ("oxf.fr.style.themes.other.base",                         "",       "Bad Base"),
+        ("oxf.fr.style.themes.acme.default.base-font-size",        "",       "15"),
+        ("oxf.fr.style.themes.acme.default.base-font-size",        "mobile", "16px")
+      ))
     }
 
     it("must round-trip global curated properties, app/form overrides, and custom properties") {
@@ -2188,6 +2540,924 @@ class ConfigurationPropertiesTest
       assert(outByName("oxf.fr.detail.pdf.header-footer.*.*") == globalJson)
       assert(outByName("oxf.fr.detail.pdf.header-footer.acme.*") == appJson)
       assert(outByName("oxf.fr.detail.pdf.header-footer.default.*.*") == """{"pages":{},"parameters":{}}""")
+    }
+  }
+
+  describe("Theme editor of the Configuration page") {
+
+    def themeEditorDisabled: Map[String, AnyRef] =
+      propertiesOverride(PropertyParams(Map.empty, FormRunnerConfiguration.ThemeEditorEnableProperty, XMLConstants.XS_BOOLEAN_QNAME, "false"))
+
+    it("must show the theme editor unless `oxf.fr.configuration.theme-editor.enable` is false") {
+      for (enabled <- List(false, true))
+        withTempSQLite { _ =>
+          val (processorService, docOpt, _) =
+            runFormRunner(
+              app        = "orbeon",
+              form       = "configuration",
+              mode       = "new",
+              attributes = if (enabled) Map.empty else themeEditorDisabled
+            )
+
+          withTestExternalContext { implicit ec =>
+            withFormRunnerDocument(processorService, docOpt.get) {
+              assert(resolveObject[XFormsControl]("open-theme-editor-button").exists(_.isRelevant) == enabled)
+              assert(resolveObject[XFormsComponentControl]("fr-config-theme-editor").exists(_.isRelevant) == enabled)
+
+              // After a save, the page compares what its theme gives it with `theme-page-style`, which stays blank
+              // without the theme editor
+              val pageStyle = (instance("fr-configuration-ui-instance").get.rootElement / "theme-page-style").stringValue
+              assert(pageStyle == (if (enabled) FormRunnerConfiguration.configurationPageThemeStyle() else ""))
+              assert(FormRunnerConfiguration.configurationPageThemeStyle().nonEmpty)
+            }
+          }
+        }
+    }
+
+    it("must list the themes of the theme editor in the two lists of themes, and the selected theme when it is defined elsewhere") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app  = "orbeon",
+            form = "configuration",
+            mode = "new"
+          )
+
+        withTestExternalContext { _ =>
+          withFormRunnerDocument(processorService, docOpt.get) {
+
+            def themes(staticId: String): List[String] =
+              resolveObject[XFormsSelect1Control](staticId).get
+                .getItemset(EventCollector.Throw)
+                .allItemsWithValueIterator(reverse = false)
+                .collect { case (_, Left(value)) => value }
+                .toList
+
+            val builtIn = themes("style-theme-value-control")
+            assert(builtIn.contains("2026"))
+            assert(themes("global-style-theme-value-control") == builtIn)
+
+            docOpt.get.withOutermostActionHandler {
+              val configuration = instance("fr-configuration-instance").get.rootElement
+              XFormsAPI.insert(
+                into   = configuration / "themes",
+                origin = List(
+                  NodeConversions.elemToNodeInfo(<theme name="acme" base="2026"/>),
+                  NodeConversions.elemToNodeInfo(<theme name="Not Valid" base="2026"/>)
+                )
+              )
+              XFormsAPI.setvalue(configuration / "curated" / "appearance" / "style-theme" /@ "selection", "corporate")
+            }
+
+            assert(themes("style-theme-value-control")        == builtIn ::: List("acme", "corporate"))
+            assert(themes("global-style-theme-value-control") == builtIn ::: List("acme"))
+          }
+        }
+      }
+    }
+
+    it("must create a theme from the theme shown, under a name which can be kept or changed, refuse to delete it while it is used, delete another one once confirmed, rename it in the scopes, show a missing base, and open on the theme of the scope") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app        = "orbeon",
+            form       = "configuration",
+            mode       = "new"
+          )
+
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+
+            val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
+
+            def control(staticId: String): Option[XFormsControl] =
+              ControlsIterator(editor, includeSelf = false).collectFirst { case c if c.getId == staticId && c.isRelevant => c }
+
+            def relevant(staticId: String): Boolean =
+              control(staticId).isDefined
+
+            def activate(staticId: String): Unit =
+              activateControlWithEvent(control(staticId).getOrElse(fail(s"`$staticId` is not relevant")).effectiveId)
+
+            def output(staticId: String): Option[String] =
+              control(staticId).collect { case c: XFormsValueControl => c.getValue(EventCollector.Throw) }
+
+            def answer(name: String): Unit = {
+              setControlValueWithEventSearchNested(control("fr-theme-editor-ask-name").get.effectiveId, name)
+              activate("fr-theme-editor-ask-ok")
+            }
+
+            // The buttons of a confirmation dialog, the one which confirms last, are there while it is open
+            def dialogButtons(staticId: String): List[XFormsControl] =
+              ControlsIterator(control(staticId).get.asInstanceOf[XFormsComponentControl], includeSelf = false)
+                .collect { case c: XFormsTriggerControl if c.isRelevant => c }.toList
+
+            def confirmButtons: List[XFormsControl] = dialogButtons("fr-theme-editor-confirm-dialog")
+            def discardButtons: List[XFormsControl] = dialogButtons("fr-theme-editor-discard-dialog")
+
+            def confirm(): Unit =
+              activateControlWithEvent(confirmButtons.last.effectiveId)
+
+            def configRoot = instance("fr-configuration-instance").get.rootElement
+            def uiRoot     = instance("fr-configuration-ui-instance").get.rootElement
+            def edited     = (uiRoot / "theme-edited").stringValue
+            def themes     = (configRoot / "themes" / "theme").map(t => t.attValue("name") -> t.attValue("base")).toList
+
+            def appearance(scope: NodeInfo, setting: String): (String, String) = {
+              val node = (scope / "curated" / "appearance" / setting).head
+              node.attValue("override") -> node.attValue("value")
+            }
+
+            def edit(theme: String): Unit =
+              doc.withOutermostActionHandler {
+                XFormsAPI.setvalue(uiRoot / "theme-edited", theme)
+              }
+
+            // Label of the Appearance & Theme category, with the number of its settings and themes in a badge
+            def appearanceLabel: String =
+              ControlsIterator(resolveObject[XFormsControl]("fr-configuration-categories-tabs").get, includeSelf = false)
+                .collect { case c: XFormsValueControl => c.getValue(EventCollector.Throw) }
+                .find(_.contains("Appearance"))
+                .get
+
+            // The button of the page which opens the editor
+            def openEditor(): Unit =
+              activateControlWithEvent(resolveObject[XFormsControl]("open-theme-editor-button").get.effectiveId)
+
+            def setScopeTheme(scope: NodeInfo, setting: String, theme: String): Unit =
+              doc.withOutermostActionHandler {
+                val node = (scope / "curated" / "appearance" / setting).head
+                XFormsAPI.setvalue(node /@ "selection", theme)
+                XFormsAPI.setvalue(node /@ "override",  "true")
+                XFormsAPI.setvalue(node /@ "value",     theme)
+              }
+
+            // The global scope uses the default theme, a built-in theme: new theme or copy, nothing else
+            assert(edited == "2026")
+            assert(relevant("fr-theme-editor-new") && relevant("fr-theme-editor-action-duplicate"))
+            assert(! relevant("fr-theme-editor-action-rename") && ! relevant("fr-theme-editor-action-delete"))
+
+            // A new theme starts from the theme shown, once its name is given: the one proposed isn't used yet
+            activate("fr-theme-editor-new")
+            assert(themes.isEmpty)
+            assert(edited == "2026")
+            assert(output("fr-theme-editor-ask-name").contains("theme-1"))
+            assert(! appearanceLabel.contains("fr-config-tab-badge"))
+            answer("acme")
+            assert(themes == List("acme" -> "2026"))
+            // A theme counts in the badge of its category, as it does in the badge of the global scope
+            assert(appearanceLabel.contains("fr-config-tab-badge\">1<"))
+            assert(edited == "acme")
+            assert(! relevant("fr-theme-editor-ask-name"))
+            assert(relevant("fr-theme-editor-action-rename") && relevant("fr-theme-editor-action-delete"))
+
+            edit("2025")
+            activate("fr-theme-editor-new")
+            answer("acme-old")
+            assert(themes == List("acme" -> "2026", "acme-old" -> "2025"))
+            activate("fr-theme-editor-action-delete")
+            confirm()
+            assert(themes == List("acme" -> "2026"))
+            edit("acme")
+
+            // Nothing is created when the dialog of the name is cancelled
+            activate("fr-theme-editor-new")
+            activate("fr-theme-editor-ask-cancel")
+            assert(! relevant("fr-theme-editor-ask-name"))
+            assert(themes == List("acme" -> "2026"))
+            assert(edited == "acme")
+
+            // The name proposed can be kept
+            activate("fr-theme-editor-new")
+            activate("fr-theme-editor-ask-ok")
+            assert(! relevant("fr-theme-editor-ask-name"))
+            assert(themes == List("acme" -> "2026", "theme-1" -> "acme"))
+            assert(edited == "theme-1")
+            activate("fr-theme-editor-action-delete")
+            confirm()
+            assert(themes == List("acme" -> "2026"))
+            assert(edited == "acme")
+
+            // The CSS of the preview, as the XPath of the component computes it, in the layers of the 2026 theme
+            doc.withOutermostActionHandler {
+              XFormsAPI.insert(
+                into   = configRoot / "themes" / "theme",
+                origin = List(
+                  NodeConversions.elemToNodeInfo(<variable name="accent-color" variant="">#123456</variable>),
+                  NodeConversions.elemToNodeInfo(<variable name="accent-color" variant="dark">#abcdef</variable>)
+                )
+              )
+            }
+            val previewCss =
+              ControlsIterator(editor, includeSelf = false).collectFirst {
+                case v: XFormsVariableControl if v.getVariableName == "preview-css" && v.isRelevant => v.valueOpt.map(_.toString).getOrElse("")
+              }.get
+            assert(previewCss.contains("@layer orbeon-properties { .orbeon { --orbeon-accent-color: #123456; } }"))
+            assert(previewCss.contains("--orbeon-accent-color: #abcdef;"))
+
+            // The Configuration page, not the editor, chooses the theme of a scope
+            setScopeTheme(configRoot, "style-theme",        "acme")
+            setScopeTheme(configRoot, "global-style-theme", "acme")
+
+            activate("fr-theme-editor-action-delete")
+            assert(confirmButtons.isEmpty)
+            assert(output("fr-theme-editor-message").exists(m => m.contains("Used by:") && m.contains("Global Theme")))
+            assert(themes.map(_._1) == List("acme"))
+
+            // A copy of a theme without values of its own starts from the same theme, and is deleted once confirmed
+            activate("fr-theme-editor-action-duplicate")
+            answer("acme-copy")
+            assert(themes == List("acme" -> "2026", "acme-copy" -> "2026"))
+            activate("fr-theme-editor-action-delete")
+            assert(confirmButtons.size == 2)
+            assert(themes.size == 2)
+            confirm()
+            assert(confirmButtons.isEmpty)
+            assert(themes == List("acme" -> "2026"))
+            assert(edited == "2026")
+
+            // The scopes which use a renamed theme use its new name
+            edit("acme")
+            activate("fr-theme-editor-action-rename")
+            answer("acme-sales")
+            assert(themes == List("acme-sales" -> "2026"))
+            assert(appearance(configRoot, "style-theme")        == ("true" -> "acme-sales"))
+            assert(appearance(configRoot, "global-style-theme") == ("true" -> "acme-sales"))
+
+            // A base which doesn't exist
+            assert(! relevant("fr-theme-editor-base-missing"))
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(configRoot / "themes" / "theme" /@ "base", "nope")
+            }
+            assert(output("fr-theme-editor-base-missing").exists(_.contains("nope")))
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(configRoot / "themes" / "theme" /@ "base", "2026")
+            }
+            assert(! relevant("fr-theme-editor-base-missing"))
+
+            // In an app/form scope, only the theme of that scope
+            activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+            val levelSelect = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+            val appFormItem = levelSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
+            setControlValueWithEventSearchNested(levelSelect.effectiveId, appFormItem.externalValue(levelSelect.mustEncodeValues))
+            for ((id, value) <- List("scope-dialog-app" -> "acme", "scope-dialog-form" -> "order"))
+              setControlValueWithEventSearchNested(
+                resolveObject[XFormsValueControl](s"$id-select").filter(_.isRelevant).orElse(resolveObject[XFormsValueControl](s"$id-input").filter(_.isRelevant)).get.effectiveId,
+                value
+              )
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+
+            val acmeOrder = (configRoot / "app-form-overrides" / "override").find(o => o.attValue("app") == "acme" && o.attValue("form") == "order").get
+            assert(edited == "acme-sales")
+            setScopeTheme(acmeOrder, "style-theme", "2026")
+            assert(edited == "2026")
+
+            // The editor opens on the theme edited last. If that theme is gone, it opens on the theme in effect for the
+            // scope, its own or the one it inherits.
+            edit("acme-sales")
+            openEditor()
+            assert(edited == "acme-sales")
+            edit("gone")
+            openEditor()
+            assert(edited == "2026")
+            doc.withOutermostActionHandler {
+              val node = (acmeOrder / "curated" / "appearance" / "style-theme").head
+              XFormsAPI.setvalue(node /@ "selection", "__default__")
+              XFormsAPI.setvalue(node /@ "override",  "false")
+            }
+            edit("gone")
+            openEditor()
+            assert(edited == "acme-sales")
+            assert((acmeOrder / "curated" / "appearance" / "global-style-theme").isEmpty)
+            assert(appearance(configRoot, "style-theme")        == ("true" -> "acme-sales"))
+            assert(appearance(configRoot, "global-style-theme") == ("true" -> "acme-sales"))
+
+            // Cancel asks nothing when no theme has changed since the editor opened
+            activate("fr-theme-editor-cancel")
+            assert(discardButtons.isEmpty)
+
+            // Apply leaves the themes as edited
+            openEditor()
+            activate("fr-theme-editor-new")
+            answer("kept")
+            activate("fr-theme-editor-apply")
+            assert(themes == List("acme-sales" -> "2026", "kept" -> "acme-sales"))
+            assert(edited == "kept")
+
+            // Cancel, once confirmed, puts back the themes, the theme edited, and the names which the scopes use
+            openEditor()
+            edit("acme-sales")
+            activate("fr-theme-editor-action-rename")
+            answer("acme-europe")
+            activate("fr-theme-editor-action-rename")
+            answer("acme-world")
+            activate("fr-theme-editor-new")
+            answer("dropped")
+            assert(themes == List("acme-world" -> "2026", "kept" -> "acme-world", "dropped" -> "acme-world"))
+            assert(appearance(configRoot, "global-style-theme") == ("true" -> "acme-world"))
+            activate("fr-theme-editor-cancel")
+            assert(discardButtons.size == 2)
+            activateControlWithEvent(discardButtons.head.effectiveId)
+            assert(themes.size == 3)
+            activate("fr-theme-editor-cancel")
+            activateControlWithEvent(discardButtons.last.effectiveId)
+            assert(discardButtons.isEmpty)
+            assert(themes == List("acme-sales" -> "2026", "kept" -> "acme-sales"))
+            assert(edited == "kept")
+            assert(appearance(configRoot, "style-theme")        == ("true" -> "acme-sales"))
+            assert(appearance(configRoot, "global-style-theme") == ("true" -> "acme-sales"))
+          }
+        }
+      }
+    }
+
+    it("must give the theme editor each scope which selects a theme, with the theme and the name of the scope, in the order of the scopes") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app        = "orbeon",
+            form       = "configuration",
+            mode       = "new"
+          )
+
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+
+            val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
+
+            def control(staticId: String): Option[XFormsControl] =
+              ControlsIterator(editor, includeSelf = false).collectFirst { case c if c.getId == staticId && c.isRelevant => c }
+
+            def output(staticId: String): Option[String] =
+              control(staticId).collect { case c: XFormsValueControl => c.getValue(EventCollector.Throw) }
+
+            def configRoot = instance("fr-configuration-instance").get.rootElement
+
+            // The `usage` elements which the editor gets: theme and name of the scope
+            def usage: List[(String, String)] =
+              ControlsIterator(editor, includeSelf = false).collectFirst {
+                case v: XFormsVariableControl if v.getVariableName == "usage" && v.isRelevant =>
+                  Implicits.asScalaIterator(SaxonUtils.valueAsIterator(v.valueOpt.get))
+                    .collect { case u: NodeInfo => u.attValue("theme") -> u.stringValue }
+                    .toList
+              }.get
+
+            // Chooses the theme of a setting of a scope, as the page does
+            def setTheme(scope: NodeInfo, setting: String, theme: String): Unit = {
+              val node = (scope / "curated" / "appearance" / setting).head
+              XFormsAPI.setvalue(node /@ "selection", theme)
+              XFormsAPI.setvalue(node /@ "override",  "true")
+              XFormsAPI.setvalue(node /@ "value",     theme)
+            }
+
+            // Nothing is chosen
+            assert(usage.isEmpty)
+
+            // App, form, and profile scopes, from the template which the page uses for a new scope. The `hr` scope
+            // doesn't choose its theme.
+            val scopes = List(
+              ("*",     "*",     "eu",          Some("acme")),
+              ("hr",    "*",     "",            None),
+              ("sales", "*",     "",            Some("2026")),
+              ("sales", "order", "",            Some("acme")),
+              ("sales", "order", "eu internal", Some("acme"))
+            )
+            doc.withOutermostActionHandler {
+              XFormsAPI.insert(into = configRoot / "themes", origin = List(NodeConversions.elemToNodeInfo(<theme name="acme" base="2026"/>)))
+              setTheme(configRoot, "style-theme",        "acme")
+              setTheme(configRoot, "global-style-theme", "2025")
+              XFormsAPI.insert(
+                into   = configRoot / "app-form-overrides",
+                origin = List.fill(scopes.size)((configRoot / "templates" / "override").head)
+              )
+              for ((((app, form, profiles, themeOpt), scope), index) <- scopes.zip(configRoot / "app-form-overrides" / "override").zipWithIndex) {
+                XFormsAPI.setvalue(scope /@ "id",       s"scope-${index + 1}")
+                XFormsAPI.setvalue(scope /@ "app",      app)
+                XFormsAPI.setvalue(scope /@ "form",     form)
+                XFormsAPI.setvalue(scope /@ "profiles", profiles)
+                themeOpt.foreach(setTheme(scope, "style-theme", _))
+              }
+            }
+
+            assert(usage == List(
+              "acme" -> "Global Settings",
+              "2025" -> "Global Theme",
+              "acme" -> "Global Settings [eu]",
+              "2026" -> "sales (All forms)",
+              "acme" -> "sales / order",
+              "acme" -> "sales / order [eu internal]"
+            ))
+
+            // The editor names the scopes which use the theme it edits, in the same order
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(instance("fr-configuration-ui-instance").get.rootElement / "theme-edited", "acme")
+            }
+            activateControlWithEvent(control("fr-theme-editor-action-delete").get.effectiveId)
+            assert(output("fr-theme-editor-message").contains(
+              "This theme can't be deleted while it is used. Used by: Global Settings, Global Settings [eu], sales / order, sales / order [eu internal]."
+            ))
+          }
+        }
+      }
+    }
+
+    it("must keep the base and the values which properties give to a built-in theme in the custom properties, show the built-in theme without them, and save them unchanged") {
+      withTempSQLite { connection =>
+
+        val builtinProperties = Set(
+          "oxf.fr.style.themes.2026.base"               -> "2025",
+          "oxf.fr.style.themes.2026.default.link-color" -> "#0b6e4f"
+        )
+
+        // The properties of the themes, as the page was saved last
+        def savedThemeProperties: Set[(String, String)] = {
+          val sql =
+            """SELECT xml
+              |FROM orbeon_form_data
+              |WHERE app = 'orbeon' AND form = 'configuration' AND document_id = '_' AND draft = 'N' AND deleted = 'N'
+              |ORDER BY id DESC""".stripMargin
+          val xml =
+            useAndClose(connection.prepareStatement(sql)) { ps =>
+              useAndClose(ps.executeQuery()) { rs =>
+                if (rs.next()) rs.getString(1) else "<properties/>"
+              }
+            }
+          IOSupport.readOrbeonDom(xml).getRootElement.elements("property")
+            .map(p => p.attributeValue("name") -> Option(p.attributeValue("value")).getOrElse(p.getText))
+            .filter(_._1.startsWith(StyleVariables.ThemesPropertyPrefix))
+            .toSet
+        }
+
+        // The properties as typed in Custom Properties
+        locally {
+          val (processorService, docOpt, _) =
+            runFormRunner(
+              app        = "orbeon",
+              form       = "configuration",
+              mode       = "new"
+            )
+
+          withTestExternalContext { _ =>
+            withFormRunnerDocument(processorService, docOpt.get) {
+              docOpt.get.withOutermostActionHandler {
+                val customProperties = instance("fr-configuration-instance").get.rootElement / "custom-properties"
+                XFormsAPI.delete(customProperties / "property")
+                XFormsAPI.insert(
+                  into   = customProperties,
+                  origin = builtinProperties.toList.map { case (name, value) =>
+                    NodeConversions.elemToNodeInfo(<property name={name} type="xs:string" profiles="" processor-name="">{value}</property>)
+                  }
+                )
+              }
+              SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+            }
+          }
+        }
+        assert(savedThemeProperties == builtinProperties)
+
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app        = "orbeon",
+            form       = "configuration",
+            mode       = "edit",
+            documentId = Some("_")
+          )
+
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+
+            val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
+
+            def control(staticId: String): Option[XFormsControl] =
+              ControlsIterator(editor, includeSelf = false).collectFirst { case c if c.getId == staticId && c.isRelevant => c }
+
+            def activate(staticId: String): Unit =
+              activateControlWithEvent(control(staticId).getOrElse(fail(s"`$staticId` is not relevant")).effectiveId)
+
+            // The texts which the editor shows
+            def texts: List[String] =
+              ControlsIterator(editor, includeSelf = false).collect { case c: XFormsValueControl if c.isRelevant => c.getValue(EventCollector.Throw) }.toList
+
+            def configRoot = instance("fr-configuration-instance").get.rootElement
+            def themes     = (configRoot / "themes" / "theme").map(t => (t.attValue("name"), t.attValue("base"), (t / "variable").map(_.stringValue).toList)).toList
+            def theme(name: String) = (configRoot / "themes" / "theme").find(_.attValue("name") == name).get
+
+            def previewCss: String =
+              ControlsIterator(editor, includeSelf = false).collectFirst {
+                case v: XFormsVariableControl if v.getVariableName == "preview-css" && v.isRelevant => v.valueOpt.map(_.toString).getOrElse("")
+              }.get
+
+            // They stay custom properties, which the preview ignores, as pages do
+            assert(themes.isEmpty)
+            assert((configRoot / "custom-properties" / "property").map(p => p.attValue("name") -> p.stringValue).toSet == builtinProperties)
+            assert(! previewCss.contains("#0b6e4f"))
+
+            // The editor shows the built-in theme, which has no property of its own
+            assert((instance("fr-configuration-ui-instance").get.rootElement / "theme-edited").stringValue == "2026")
+            assert(control("fr-theme-editor-action-rename").isEmpty && control("fr-theme-editor-action-delete").isEmpty)
+            assert(texts.exists(_.startsWith("Built-in theme:")))
+            assert(texts.contains("No property for this theme."))
+
+            // A copy starts from the built-in theme, without these values
+            activate("fr-theme-editor-action-duplicate")
+            setControlValueWithEventSearchNested(control("fr-theme-editor-ask-name").get.effectiveId, "acme")
+            activate("fr-theme-editor-ask-ok")
+            assert(themes == List(("acme", "2026", Nil)))
+
+            // A theme without a CSS file of its own must start from a theme
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(theme("acme") /@ "base", "")
+            }
+            assert(! InstanceData.getValid((theme("acme") /@ "base").head))
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(theme("acme") /@ "base", "2026")
+            }
+            assert(InstanceData.getValid((theme("acme") /@ "base").head))
+
+            SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+          }
+        }
+
+        // The page is saved with the new theme, and with the properties of the built-in theme as they were
+        assert(savedThemeProperties == builtinProperties + ("oxf.fr.style.themes.acme.base" -> "2026"))
+      }
+    }
+
+    it("must show the variables of the open family or found, the first ones only, the values of the color scheme of the preview, and give values from the script") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app        = "orbeon",
+            form       = "configuration",
+            mode       = "new"
+          )
+
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+
+            val editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
+
+            def controls(staticId: String): List[XFormsControl] =
+              ControlsIterator(editor, includeSelf = false).filter(c => c.getId == staticId && c.isRelevant).toList
+
+            def activate(staticId: String, index: Int = 0): Unit =
+              activateControlWithEvent(controls(staticId)(index).effectiveId)
+
+            def setValue(staticId: String, value: String): Unit =
+              setControlValueWithEventSearchNested(controls(staticId).head.effectiveId, value)
+
+            def uiRoot     = editor.nestedContainerOpt.get.findInstance("ui").get.rootElement
+            def families   = (uiRoot / "families" / "family").toList
+            def familySize(name: String) = (families.find(_.attValue("name") == name).get / "variable").size
+            def shown      = controls("fr-theme-editor-var-name").map(_.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw))
+            def configRoot = instance("fr-configuration-instance").get.rootElement
+            def variables  = (configRoot / "themes" / "theme" / "variable").map(v => (v.attValue("name"), v.attValue("variant"), v.stringValue)).toList
+
+            def setUi(path: NodeInfo => collection.Seq[NodeInfo], value: String): Unit =
+              doc.withOutermostActionHandler {
+                XFormsAPI.setvalue(path(uiRoot), value)
+              }
+
+            // As the script sends it
+            def command(op: String, name: String, variant: String, value: String): Unit = {
+              doc.withExternalEvents(ec.getResponse, None) {
+                ClientEvents.processEvent(
+                  doc,
+                  XFormsEventFactory.createEvent(
+                    eventName  = "fr-theme-editor-command",
+                    target     = editor,
+                    properties = Map("op" -> Some(op), "name" -> Some(name), "variant" -> Some(variant), "value" -> Some(value))
+                  )
+                )
+              }
+              doc.afterUpdateResponse()
+            }
+
+            // The families of the 2026 theme, folded
+            assert(families.size >= 10 && families.size <= 25)
+            assert(controls("fr-theme-editor-family-head").size == families.size)
+            assert(shown.isEmpty)
+
+            // The main variables first, by domain, with the number of variables which follow each of them
+            val main = (uiRoot / "main" / "domain" / "variable").toList
+            assert(main.size == StyleVariables.MainVariables.size)
+            assert(main.find(_.attValue("name") == "accent-color").exists(_.attValue("followers").toInt > 0))
+
+            val buttonIndex = families.indexWhere(_.attValue("name") == "button")
+            activate("fr-theme-editor-family-head", buttonIndex)
+            assert(shown.size == familySize("button"))
+            assert(shown.forall(_.startsWith("button")))
+            // The variables which follow others in the CSS file say so
+            def tags(staticId: String) = controls(staticId).map(_.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw))
+            assert(tags("fr-theme-editor-follows").contains("follows accent-contrast-color"))
+            activate("fr-theme-editor-family-head", buttonIndex)
+            assert(shown.isEmpty)
+
+            // The search shows the first variables found, of all families
+            setValue("fr-theme-editor-search", "color")
+            assert(shown.size == 40)
+            assert(shown.forall(_.contains("color")))
+
+            // A built-in theme has no value: the script gives values to a new theme, for a variant, and removes them
+            assert(editor.allowExternalEvent("fr-theme-editor-command"))
+            activate("fr-theme-editor-new")
+            setValue("fr-theme-editor-ask-name", "acme")
+            activate("fr-theme-editor-ask-ok")
+            command("set", "accent-color", "", "#123456")
+            command("set", "accent-color", "dark", "#abcdef")
+            command("set", "button-padding", "", "0.4em|1em")
+            command("set", "link-color", "dark", "#00ff00")
+            command("set", "accent-color", "", "#654321")
+            command("remove", "link-color", "dark", "")
+            command("set", "accent-color", "nope", "#000000")
+            assert(variables == List(("accent-color", "", "#654321"), ("accent-color", "dark", "#abcdef"), ("button-padding", "", "0.4em|1em")))
+
+            // A variable of the iteration of a repeat, found by the variable which has the name of its variable of the theme
+            def iterationVariable(nameVariable: String)(name: String, variable: String): String = {
+              val vars      = ControlsIterator(editor, includeSelf = false).collect { case v: XFormsVariableControl if v.isRelevant => v }.toList
+              def string(v: XFormsVariableControl) = v.valueOpt.map(_.getStringValue).getOrElse("")
+              val iteration = vars.find(v => v.getVariableName == nameVariable && string(v) == name).get.parent
+              vars.find(v => v.getVariableName == variable && v.parent == iteration).map(string).getOrElse("")
+            }
+            def mainVariable(name: String, variable: String): String = iterationVariable("name")(name, variable)
+            def rowVariable (name: String, variable: String): String = iterationVariable("n")(name, variable)
+            def mainValue(name: String): String = mainVariable(name, "value")
+
+            // The value of a main variable in effect in each color scheme: in dark mode, the dark value of the theme, else
+            // that of the CSS file if it has one, else the light value
+            val css = StyleVariables.themeVariablesForPath("/apps/fr/themes/2026/theme.css").get
+            assert(mainValue("accent-color") == "#654321")
+            assert(mainValue("base-font-size") == css.light("base-font-size"))
+            setUi(_ / "scheme", "dark")
+            assert(mainValue("accent-color") == "#abcdef")
+            command("remove", "accent-color", "dark", "")
+            assert(mainValue("accent-color") == css.dark("accent-color"))
+            assert(mainValue("base-font-size") == css.light("base-font-size"))
+            setUi(_ / "scheme", "")
+            command("set", "accent-color", "dark", "#abcdef")
+
+            // The fields of the main variables give their values to the theme: a value as typed, a number with the unit of
+            // the value, a font of the list
+            def field(staticId: String, name: String) =
+              controls(staticId)(StyleVariables.MainVariables.indexWhere(_.name == name)).asInstanceOf[XFormsValueControl]
+            def typeIn(staticId: String, name: String, value: String): Unit =
+              setControlValueWithEventSearchNested(field(staticId, name).effectiveId, value)
+            def fieldValue(staticId: String, name: String): String =
+              field(staticId, name).getValue(EventCollector.Throw)
+
+            typeIn("fr-theme-editor-text", "link-color", " #00ff00 ")
+            assert(variables.contains(("link-color", "", "#00ff00")))
+            assert(fieldValue("fr-theme-editor-text", "link-color") == "#00ff00")
+            // A value which the properties can't take isn't kept, and the field shows the value in effect again
+            typeIn("fr-theme-editor-text", "link-color", "red; }")
+            assert(variables.contains(("link-color", "", "#00ff00")))
+            assert(fieldValue("fr-theme-editor-text", "link-color") == "#00ff00")
+            assert((uiRoot / "refused").map(_.stringValue).toList == List("red; }"))
+            // An empty field gives back the inherited value
+            typeIn("fr-theme-editor-text", "link-color", "")
+            assert(! variables.exists(_._1 == "link-color"))
+            assert(fieldValue("fr-theme-editor-text", "link-color") == css.light("link-color"))
+            assert((uiRoot / "refused").isEmpty)
+
+            typeIn("fr-theme-editor-number", "control-border-radius", "3.50")
+            assert(variables.contains(("control-border-radius", "", "3.5px")))
+            assert(fieldValue("fr-theme-editor-number", "control-border-radius") == "3.5")
+            typeIn("fr-theme-editor-number", "control-border-radius", "-2")
+            assert(variables.contains(("control-border-radius", "", "3.5px")))
+            assert(fieldValue("fr-theme-editor-number", "control-border-radius") == "3.5")
+            // A text which is not a number is refused as any other value, and the theme keeps its value
+            typeIn("fr-theme-editor-number", "control-border-radius", "8px")
+            assert(variables.contains(("control-border-radius", "", "3.5px")))
+            assert(fieldValue("fr-theme-editor-number", "control-border-radius") == "3.5")
+            assert((uiRoot / "refused").map(r => (r.attValue("name"), r.stringValue)).toList == List(("control-border-radius", "8px")))
+            typeIn("fr-theme-editor-number", "control-border-radius", "")
+            assert(! variables.exists(_._1 == "control-border-radius"))
+            assert(fieldValue("fr-theme-editor-number", "control-border-radius") == "8")
+
+            // The first list is the font. The font of the inherited value removes the value of the theme.
+            def font = controls("fr-theme-editor-choice").head.asInstanceOf[XFormsValueControl]
+            assert(font.getValue(EventCollector.Throw) == "Inter, system-ui, sans-serif")
+            // The value of a list goes to its node, as the client only has the positions of the items
+            def choose(value: String): Unit =
+              setUi(ui => (ui / "main" / "domain" / "variable").filter(_.attValue("name") == "base-font-family") /@ "choice", value)
+            choose("Georgia, 'Times New Roman', serif")
+            assert(variables.contains(("base-font-family", "", "Georgia, 'Times New Roman', serif")))
+            choose("Inter, system-ui, sans-serif")
+            assert(! variables.exists(_._1 == "base-font-family"))
+            // A font which isn't in the list is an option of its own
+            command("set", "base-font-family", "", "\"Helvetica Neue\", sans-serif")
+            assert(font.getValue(EventCollector.Throw) == "\"Helvetica Neue\", sans-serif")
+            command("remove", "base-font-family", "", "")
+
+            // A value which refers to one variable only shows that variable, inherited or not
+            assert(mainValue("link-color") == css.light("link-color"))
+            assert(mainVariable("link-color", "follow") == "accent-color")
+            assert(mainVariable("link-color", "follow-text") == "Follows Accent")
+            command("set", "link-color", "", "#3a9bff")
+            assert(mainVariable("link-color", "follow") == "")
+            command("set", "link-color", "", "var(--orbeon-error-color)")
+            assert(mainVariable("link-color", "follow-text") == "Follows Errors")
+            command("set", "link-color", "", "color-mix(in oklab, var(--orbeon-error-color) 50%, white)")
+            assert(mainVariable("link-color", "follow-text") == "Follows Errors")
+            command("set", "link-color", "", "color-mix(in oklab, var(--orbeon-error-color), var(--orbeon-accent-color))")
+            assert(mainVariable("link-color", "follow") == "")
+            command("remove", "link-color", "", "")
+            assert(mainVariable("link-color", "follow") == "accent-color")
+            assert(mainVariable("accent-color", "follow") == "")
+            assert(mainVariable("link-color", "word") == "Follows Accent")
+
+            // The radius of a pill shows as a word, but not a large text size
+            assert(mainValue("button-border-radius") == "9999px")
+            assert(mainVariable("button-border-radius", "word") == "Pill")
+            assert(mainVariable("control-border-radius", "word") == "")
+            command("set", "base-font-size", "", "1000px")
+            assert(mainVariable("base-font-size", "word") == "")
+            command("remove", "base-font-size", "", "")
+
+            // A value which the properties can't take, or which the script refuses, isn't kept, and its line says why
+            def refused = (uiRoot / "refused").map(r => (r.attValue("name"), r.attValue("variant"), r.stringValue)).toList
+            val beforeRefused = variables
+            command("set", "warning-color", "", "red; } body { display:none")
+            command("refuse", "base-font-size", "", "-5")
+            assert(variables == beforeRefused)
+            assert(refused == List(("warning-color", "", "red; } body { display:none"), ("base-font-size", "", "-5")))
+            command("set", "warning-color", "", "#ff0000")
+            assert(refused == List(("base-font-size", "", "-5")))
+            command("remove", "warning-color", "", "")
+            assert(variables == beforeRefused)
+            command("remove", "base-font-size", "", "")
+            assert(refused.isEmpty)
+
+            // In All variables, a variable shows the value it has without a value of this theme, which a value of this theme
+            // starts from: that of the CSS file, in dark mode its dark value, or else the light value in effect
+            setValue("fr-theme-editor-search", "hint-color")
+            assert(rowVariable("hint-color", "inherited") == css.light("hint-color"))
+            activate("fr-theme-editor-var-set", shown.indexOf("hint-color"))
+            assert(variables.last == (("hint-color", "", css.light("hint-color"))))
+            assert(controls("fr-theme-editor-var-set").size == shown.size - 1)
+            command("remove", "hint-color", "", "")
+            setUi(_ / "scheme", "dark")
+            setValue("fr-theme-editor-search", "base-muted-color")
+            assert(rowVariable("base-muted-color", "inherited") == css.dark("base-muted-color"))
+            setValue("fr-theme-editor-search", "button-padding")
+            assert(! css.dark.contains("button-padding"))
+            assert(rowVariable("button-padding", "inherited") == "0.4em|1em")
+            activate("fr-theme-editor-var-set", shown.indexOf("button-padding"))
+            assert(variables.last == (("button-padding", "dark", "0.4em|1em")))
+            command("remove", "button-padding", "dark", "")
+            setUi(_ / "scheme", "")
+            assert(rowVariable("button-padding", "inherited") == css.light("button-padding"))
+
+            setValue("fr-theme-editor-search", "")
+            setUi(_ / "levels" /@ "only-set", "true")
+            assert(shown == List("accent-color", "button-padding"))
+            setUi(_ / "levels" /@ "only-set", "")
+
+            // A value without a field, as in a family which isn't open or in the other color scheme, still has a control,
+            // so that an invalid one keeps the page from being saved
+            def invalidWithoutField = controls("fr-theme-editor-value-validator").count {
+              case c: XFormsSingleNodeControl => ! c.isValid
+              case _                          => false
+            }
+            doc.withOutermostActionHandler {
+              XFormsAPI.insert(
+                into   = configRoot / "themes" / "theme",
+                origin = List(NodeConversions.elemToNodeInfo(<variable name="link-color" variant="">red; color: blue</variable>))
+              )
+            }
+            assert(invalidWithoutField == 1)
+            val baseIndex = families.indexWhere(_.attValue("name") == "base")
+            activate("fr-theme-editor-family-head", baseIndex)
+            assert(shown.contains("link-color"))
+            assert(invalidWithoutField == 0)
+            setUi(_ / "scheme", "dark")
+            assert(invalidWithoutField == 1)
+            setUi(_ / "scheme", "")
+            activate("fr-theme-editor-family-head", baseIndex)
+            command("remove", "link-color", "", "")
+            assert(invalidWithoutField == 0)
+
+            // A variable which the CSS file doesn't declare, unless the search is part of the name of a variable
+            setValue("fr-theme-editor-search", "color")
+            assert(controls("fr-theme-editor-add-custom").isEmpty)
+            setValue("fr-theme-editor-search", "accent-color")
+            assert(controls("fr-theme-editor-add-custom").isEmpty)
+            setValue("fr-theme-editor-search", "acme-brand")
+            assert(shown.isEmpty)
+            activate("fr-theme-editor-add-custom")
+            assert(shown == List("acme-brand"))
+            assert(variables.last == (("acme-brand", "", "")))
+            setValue("fr-theme-editor-search", "")
+
+            // In dark mode, a variable gets a dark value
+            setUi(_ / "scheme", "dark")
+            setValue("fr-theme-editor-search", "acme-logo")
+            activate("fr-theme-editor-add-custom")
+            assert(variables.last == (("acme-logo", "dark", "")))
+          }
+        }
+      }
+    }
+
+    it("must refuse an invalid value typed in All variables, as for a main variable, and not save the page while a theme has an invalid value") {
+      withTempSQLite { connection =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app        = "orbeon",
+            form       = "configuration",
+            mode       = "new"
+          )
+
+        val doc = docOpt.get
+
+        def editor = resolveObject[XFormsComponentControl]("fr-config-theme-editor").get
+
+        def controls(staticId: String): List[XFormsControl] =
+          ControlsIterator(editor, includeSelf = false).filter(c => c.getId == staticId && c.isRelevant).toList
+
+        def uiRoot     = editor.nestedContainerOpt.get.findInstance("ui").get.rootElement
+        def configRoot = instance("fr-configuration-instance").get.rootElement
+        def theme      = (configRoot / "themes" / "theme").filter(_.attValue("name") == "acme")
+        def variables  = (theme / "variable").map(v => (v.attValue("name"), v.attValue("variant"), v.stringValue)).toList
+        def refused    = (uiRoot / "refused").map(r => (r.attValue("name"), r.attValue("variant"), r.stringValue)).toList
+
+        // The page as saved, once the document has done its work
+        def savedXml: Option[String] = {
+          val sql =
+            """SELECT xml
+              |FROM orbeon_form_data
+              |WHERE app = 'orbeon' AND form = 'configuration' AND document_id = '_' AND draft = 'N' AND deleted = 'N'""".stripMargin
+          useAndClose(connection.prepareStatement(sql)) { ps =>
+            useAndClose(ps.executeQuery()) { rs =>
+              if (rs.next()) Some(rs.getString(1)) else None
+            }
+          }
+        }
+
+        withTestExternalContext { implicit ec =>
+
+          def setValue(staticId: String, value: String): Unit =
+            setControlValueWithEventSearchNested(controls(staticId).head.effectiveId, value)
+
+          withFormRunnerDocument(processorService, doc) {
+            activateControlWithEvent(controls("fr-theme-editor-new").head.effectiveId)
+            setValue("fr-theme-editor-ask-name", "acme")
+            activateControlWithEvent(controls("fr-theme-editor-ask-ok").head.effectiveId)
+            doc.withOutermostActionHandler {
+              XFormsAPI.insert(
+                into   = theme,
+                origin = List(NodeConversions.elemToNodeInfo(<variable name="button-padding" variant="">0.4em</variable>))
+              )
+            }
+
+            // Typed in its field, the value isn't kept, and the line says why
+            setValue("fr-theme-editor-search", "button-padding")
+            setValue("fr-theme-editor-var-input", "x; } body { display: none")
+            assert(variables == List(("button-padding", "", "0.4em")))
+            assert(refused == List(("button-padding", "", "x; } body { display: none")))
+            setValue("fr-theme-editor-var-input", "0.5em")
+            assert(variables == List(("button-padding", "", "0.5em")))
+
+            SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+          }
+
+          // The page is saved with the values of the theme
+          val firstSave = savedXml
+          assert(firstSave.exists(_.contains("oxf.fr.style.themes.acme.default.button-padding")))
+
+          // An invalid value which the page has, as properties can give it, keeps the page from being saved, so that it
+          // doesn't reach the properties
+          withFormRunnerDocument(processorService, doc) {
+            doc.withOutermostActionHandler {
+              XFormsAPI.insert(
+                into   = theme,
+                origin = List(NodeConversions.elemToNodeInfo(<variable name="link-color" variant="">{"x; } body { display: none"}</variable>))
+              )
+            }
+            SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+          }
+          assert(savedXml == firstSave)
+          assert(! savedXml.exists(_.contains("display: none")))
+        }
+      }
+    }
+
+    it("must serve the preview form of the theme editor only with the theme editor") {
+      for {
+        (attributes, previewStatus) <- List(Map.empty[String, AnyRef] -> 200, themeEditorDisabled -> 404)
+        (url, status)               <- List("/fr/orbeon/configuration/new" -> 200, "/fr/orbeon/theme-preview/new" -> previewStatus)
+      } {
+        val (_, response, _, _) = TestHttpClient.connect(url = url, method = GET, headers = Map.empty, content = None, attributes = attributes)
+        assert(response.statusCode == status, url)
+      }
     }
   }
 }

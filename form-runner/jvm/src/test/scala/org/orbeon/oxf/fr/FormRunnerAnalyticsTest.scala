@@ -380,6 +380,12 @@ class FormRunnerAnalyticsTest
       }
     }
 
+    it("must not track the forms of Orbeon which aren't forms of the users: Form Builder, the Configuration page and its theme preview") {
+      for (form <- List("builder", "configuration", "theme-preview"))
+        assert(InMemoryFormSessionAnalyticsStore.extractAppFormFromPath(s"/fr/orbeon/$form/new").isEmpty, form)
+      assert(InMemoryFormSessionAnalyticsStore.extractAppFormFromPath("/fr/orbeon/bookshelf/new").contains(AppForm("orbeon", "bookshelf")))
+    }
+
     it("must support plugging in a custom FormSessionAnalyticsStore SPI implementation") {
       val snapshotCalls = new AtomicInteger(0)
       val delegate      = new InMemoryFormSessionAnalyticsStore

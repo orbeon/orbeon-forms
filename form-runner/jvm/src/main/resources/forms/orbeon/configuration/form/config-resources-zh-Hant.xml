@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>主題與版面配置</label>
+        <open-theme-editor>開啟主題編輯器</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>標籤、提示與快速鍵</label>

@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>Tema och layout</label>
+        <open-theme-editor>Öppna temaredigeraren</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>Etiketter, ledtexter och kortkommandon</label>

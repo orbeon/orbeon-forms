@@ -19,7 +19,8 @@ import org.orbeon.dom.saxon.DocumentWrapper
 import org.orbeon.oxf.cache.ObjectCache
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessParser}
-import org.orbeon.oxf.properties.Properties
+import org.orbeon.oxf.properties.PropertySet.PropertyParams
+import org.orbeon.oxf.properties.{Properties, PropertySet}
 import org.orbeon.oxf.resources.ResourceManagerWrapper
 import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StaticXPath
@@ -28,7 +29,10 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor
 import org.orbeon.oxf.xml.{ParserConfiguration, XMLConstants}
 import org.orbeon.oxf.xml.dom.Extensions.*
-import org.orbeon.saxon.om.NodeInfo
+import org.orbeon.saxon.om.{NodeInfo, SequenceIterator}
+import org.orbeon.scaxon.Implicits.asScalaIterator
+import org.orbeon.scaxon.NodeConversions
+import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.orbeon.xbl.QuantitySupport
 import org.orbeon.xforms.XFormsNames
 import org.orbeon.xml.NamespaceMapping
@@ -135,6 +139,235 @@ trait FormRunnerConfiguration {
   //@XPathFunction
   def isValidPermissionsJson(value: String): Boolean =
     org.orbeon.oxf.fr.permission.PermissionsEditorUI.isValidPermissionsJson(value)
+
+  //@XPathFunction
+  def isThemeEditorEnabled(): Boolean =
+    Properties.instance.getPropertySet.getBoolean(ThemeEditorEnableProperty, default = true)
+
+  //@XPathFunction
+  def isValidStyleVariableName(name: String): Boolean =
+    StyleVariables.isValidName(name)
+
+  //@XPathFunction
+  def isValidStyleThemeName(name: String): Boolean =
+    StyleVariables.isValidThemeName(name)
+
+  // The theme editor shows the themes with a CSS file as built-in themes, which it can't change
+  //@XPathFunction
+  def styleThemesWithCssFile(): Array[String] =
+    StyleVariables.themesWithCssFile(None)(Properties.instance.getPropertySet).toArray
+
+  // What a `theme` element of the page becomes in the properties. A blank value is kept, as it removes the value of a
+  // base.
+  private[fr] def themeProperties(
+    name     : String,
+    base     : Option[String],
+    variables: Iterable[(String, Option[String], String)]
+  ): List[(String, String)] =
+    if (StyleVariables.isValidThemeName(name))
+      base.flatMap(_.trimAllToOpt).filter(StyleVariables.isValidThemeName).map(StyleVariables.basePropertyName(name) -> _).toList :::
+      variables.toList.collect {
+        case (variable, variant, value) if StyleVariables.isValidName(variable) && variant.forall(StyleVariables.Variants) =>
+          StyleVariables.variablePropertyName(name, variable, variant) -> value.trimAllToEmpty
+      }
+    else
+      Nil
+
+  private[fr] def themeProperties(theme: NodeInfo): List[(String, String)] =
+    themeProperties(
+      name      = theme.attValue("name").trimAllToEmpty,
+      base      = theme.attValueOpt("base"),
+      variables = (theme / "variable").map(v => (v.attValue("name").trimAllToEmpty, v.attValue("variant").trimAllToOpt, v.stringValue))
+    )
+
+  private def themeNodes(themes: SequenceIterator): List[NodeInfo] =
+    asScalaIterator(themes).collect { case theme: NodeInfo => theme }.toList
+
+  // The properties of the themes as they will be once the page is saved: those of the `theme` elements of the page, and
+  // those of the property set for the other themes, such as a base which only a properties file defines. The CSS files
+  // always come from the property set.
+  private def themesPropertySet(themes: List[NodeInfo])(implicit propertySet: PropertySet): PropertySet = {
+
+    val onPage   = themes.map(_.attValue("name").trimAllToEmpty).toSet
+    val segments = StyleVariables.ThemesPropertyPrefix.splitTo[List](".").size
+
+    val fromPropertySet =
+      for {
+        name     <- propertySet.propertiesStartsWith(StyleVariables.ThemesPropertyPrefix, matchWildcards = false).distinct
+        theme    <- name.splitTo[List](".").drop(segments).headOption.toList
+        if name == StyleVariables.cssUriPropertyName(theme) || ! onPage(theme)
+        property <- propertySet.getPropertyOpt(name).toList
+      } yield
+        PropertyParams(property.namespaces, name, property.typ, property.stringValue)
+
+    val fromPage =
+      themes.flatMap(themeProperties).map { case (name, value) => PropertyParams(Map.empty, name, XMLConstants.XS_STRING_QNAME, value) }
+
+    PropertySet(fromPropertySet ::: fromPage, eTag = "")
+  }
+
+  // The theme, then its bases. The last one can have no element, as a built-in theme.
+  //@XPathFunction
+  def styleThemeChain(themes: SequenceIterator, name: String): Array[String] =
+    themeChain(themeNodes(themes), name)(Properties.instance.getPropertySet).toArray
+
+  // The same bases as `themesPropertySet` gives, without building it: the page calls this for each theme. A theme of
+  // the page hides the base which the property set gives it, and takes the base of its last element with a valid base.
+  private[fr] def themeChain(themes: List[NodeInfo], name: String)(implicit propertySet: PropertySet): List[String] = {
+
+    val onPage = themes.groupBy(_.attValue("name").trimAllToEmpty)
+
+    def baseOf(theme: String): Option[String] =
+      if (hasCssFile(theme))
+        None
+      else if (onPage.contains(theme))
+        onPage(theme).flatMap(e => themeProperties(theme, e.attValueOpt("base"), Nil)).lastOption.map(_._2)
+      else
+        propertySet.getPropertyOpt(StyleVariables.basePropertyName(theme)).flatMap(_.nonBlankStringValue)
+
+    name.trimAllToOpt.toList.flatMap(StyleVariables.themeChain(_, baseOf)._1)
+  }
+
+  // Same as `StyleVariables.themesWithCssFile(None).contains(theme)`, without listing the properties of all the themes.
+  // The `css-uri` property must be one which `propertiesStartsWith` lists, so a wildcard doesn't count.
+  private def hasCssFile(theme: String)(implicit propertySet: PropertySet): Boolean = {
+    val cssUri = StyleVariables.cssUriPropertyName(theme)
+    StyleVariables.isValidThemeName(theme)                                           &&
+    propertySet.propertiesStartsWith(cssUri, matchWildcards = false) == List(cssUri) &&
+    propertySet.getPropertyOpt(cssUri).flatMap(_.nonBlankStringValue).isDefined
+  }
+
+  // A theme starts from a theme which doesn't start from it. A blank base is left to `required`.
+  //@XPathFunction
+  def isValidStyleThemeBase(themes: SequenceIterator, name: String, base: String): Boolean = {
+
+    implicit val propertySet: PropertySet = Properties.instance.getPropertySet
+
+    base.trimAllToOpt.forall { base =>
+      StyleVariables.isValidThemeName(base) &&
+      ! themeChain(themeNodes(themes), base).contains(name.trimAllToEmpty)
+    }
+  }
+
+  // For the theme editor, the bases of a theme with their values, the closest base first, and in `css` what the pages will
+  // get for the theme once the page is saved
+  //@XPathFunction
+  def styleThemeResolution(themes: SequenceIterator, name: String): NodeInfo =
+    themeResolution(themeNodes(themes), name)(Properties.instance.getPropertySet)
+
+  private[fr] def themeResolution(themes: List[NodeInfo], name: String)(implicit propertySet: PropertySet): NodeInfo = {
+
+    val properties  = themesPropertySet(themes)
+    val withCssFile = StyleVariables.themesWithCssFile(None)(properties).toSet
+    val theme       = StyleVariables.resolveTheme(name.trimAllToEmpty, None)(properties)
+    val cssUriOpt   = theme.cssUri.orElse(StyleVariables.fallbackCssUri(None)(properties))
+
+    val css =
+      StyleVariables.toCss(
+        theme.light,
+        theme.dark,
+        theme.print,
+        hasLightLayer = cssUriOpt.flatMap(StyleVariables.themeVariablesForPath).exists(_.hasLightLayer)
+      )
+
+    NodeConversions.elemToNodeInfo(
+      <resolution css={css.getOrElse("")}>{
+        themeChain(themes, name).drop(1).filterNot(withCssFile).map { base =>
+          <theme name={base}>{
+            StyleVariables.themeValues(base, None)(properties).map { case (variable, variant, value) =>
+              <variable name={variable} variant={variant.getOrElse("")}>{value}</variable>
+            }
+          }</theme>
+        }
+      }</resolution>
+    )
+  }
+
+  // The properties which the page will write for a theme, for the theme editor to show
+  //@XPathFunction
+  def styleThemePropertiesText(theme: NodeInfo): String =
+    themeProperties(theme)
+      .map { case (name, value) => <property as="xs:string" name={name} value={value}/>.toString }
+      .mkString("\n")
+
+  // The CSS file and the values of the theme of the Configuration page: when a save changes them, the page is loaded again
+  //@XPathFunction
+  def configurationPageThemeStyle(): String =
+    configurationThemeStyle(Properties.instance.getPropertySet)
+
+  private[fr] def configurationThemeStyle(implicit propertySet: PropertySet): String = {
+
+    val themeName = propertySet.getPropertyOpt("oxf.fr.style.theme.orbeon.configuration").flatMap(_.nonBlankStringValue).getOrElse("")
+    val theme     = StyleVariables.resolveTheme(themeName, None)
+
+    (theme.cssUri.orElse(StyleVariables.fallbackCssUri(None)).toList ::: StyleVariables.toCss(theme.light, theme.dark, theme.print, hasLightLayer = true).toList)
+      .mkString("\n")
+  }
+
+  // Without the warnings which pages log: the theme editor asks at each change
+  //@XPathFunction
+  def styleThemeCssUri(theme: String): String =
+    StyleVariables.themeCssUri(theme, None)(Properties.instance.getPropertySet).getOrElse("")
+
+  // From the name of a theme, so that the caller can't read any resource
+  private def themeVariables(theme: String): Option[StyleVariables.ThemeVariables] =
+    StyleVariables.themeVariablesForPath(styleThemeCssUri(theme))
+
+  // For the theme editor, the variables of the CSS file of a theme. `main` has the main variables by domain, with how many
+  // variables follow each of them, directly or not. `families` has all the variables, with the variables which each of
+  // them follows. Both have the values as the file writes them: only a variable with a value of its own in the dark color
+  // scheme has a `dark-value`.
+  //@XPathFunction
+  def styleThemeVariables(theme: String): NodeInfo = {
+
+    val variablesOpt = themeVariables(theme)
+    val follows      = variablesOpt.map(_.follows).getOrElse(Map.empty[String, List[String]])
+
+    def value(name: String)     = variablesOpt.flatMap(_.light.get(name)).orNull
+    def darkValue(name: String) = variablesOpt.flatMap(_.dark.get(name)).orNull
+
+    NodeConversions.elemToNodeInfo(
+      <variables>
+        <main>{
+          StyleVariables.MainDomains.map { domain =>
+            <domain name={domain}>{
+              StyleVariables.MainVariables.filter(_.domain == domain).map { v =>
+                <variable
+                  name={v.name}
+                  kind={v.kind}
+                  followers={StyleVariables.followers(follows, v.name).size.toString}
+                  value={value(v.name)}
+                  dark-value={darkValue(v.name)}/>
+              }
+            }</domain>
+          }
+        }</main>
+        <families>{
+          StyleVariables.families(variablesOpt.map(_.all).getOrElse(Set.empty)).map { family =>
+            <family name={family.name} label={family.label}>{
+              family.variables.map { name =>
+                <variable
+                  name={name}
+                  follows={follows.getOrElse(name, Nil).mkString(" ")}
+                  value={value(name)}
+                  dark-value={darkValue(name)}/>
+              }
+            }</family>
+          }
+        }</families>
+      </variables>
+    )
+  }
+
+  // Besides the default variant, which is blank in the `variable` elements
+  //@XPathFunction
+  def styleVariableVariants(): Array[String] =
+    StyleVariables.Variants.toArray.sorted
+
+  // A blank value is allowed, as it cancels the value of a base
+  //@XPathFunction
+  def isValidStyleVariableValue(value: String): Boolean =
+    value.trimAllToOpt.forall(StyleVariables.isValidValue)
 
   //@XPathFunction
   def isValidRemoteServersJson(value: String): Boolean =
@@ -322,6 +555,20 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     name: String
   )
 
+  // Variant is blank for the light values, else `dark` or `print`
+  private case class StyleVariableKey(
+    name   : String,
+    variant: String
+  )
+
+  private class StyleThemeState {
+    var base     : Option[String] = None
+    val variables: mutable.LinkedHashMap[StyleVariableKey, String] = mutable.LinkedHashMap.empty
+  }
+
+  val ThemeEditorEnableProperty = "oxf.fr.configuration.theme-editor.enable"
+
+  private val StyleThemesPropertyPrefix      = StyleVariables.ThemesPropertyPrefix + "."
   private val ResourcePropertyPrefix         = "oxf.fr.resource."
   private val DetailProcessPropertyPrefix    = "oxf.fr.detail.process."
   private val DetailButtonsPropertyPrefix    = "oxf.fr.detail.buttons."
@@ -2499,7 +2746,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     "saxon" -> "http://saxon.sf.net/"
   )
 
-  def propertiesDomToConfigurationDom(propertiesDoc: Document): Document = {
+  // Without the theme editor, the properties of the themes stay custom properties, which the page shows
+  def propertiesDomToConfigurationDom(propertiesDoc: Document, withThemes: Boolean = isThemeEditorEnabled()): Document = {
     val rootOpt = Option(propertiesDoc.getRootElement)
     val catalog = ControlSettingsSupport.currentCatalog()
 
@@ -2509,6 +2757,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val globalResourceHtml     = mutable.Map.empty[ResourceOverrideKey, Boolean]
     val globalProcesses        = mutable.LinkedHashMap.empty[String, String]
     val globalControlSettings  = mutable.LinkedHashMap.empty[String, mutable.LinkedHashMap[QName, (String, Boolean)]]
+    val styleThemes            = mutable.LinkedHashMap.empty[String, StyleThemeState]
     val appFormOverrides       = mutable.LinkedHashMap.empty[OverrideScope, mutable.Map[String, String]]
     val appFormDetailButtons   = mutable.LinkedHashMap.empty[OverrideScope, DetailButtonsScopeState]
     val appFormResources       = mutable.LinkedHashMap.empty[OverrideScope, mutable.LinkedHashMap[ResourceOverrideKey, String]]
@@ -2681,6 +2930,44 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         false
       }
 
+    // The themes which the theme editor shows as built-in themes. Pages ignore the base and the values which properties
+    // give them: these properties stay custom properties.
+    lazy val withCssFile = styleThemesWithCssFile().toSet
+
+    def tryMatchStyleThemeProperty(
+      name         : String,
+      asType       : String,
+      value        : String,
+      profiles     : String,
+      processorName: String
+    ): Boolean =
+      withThemes && processorName.isEmpty && profiles.isEmpty && asType == "xs:string" && name.startsWith(StyleThemesPropertyPrefix) && {
+
+        def theme(themeName: String): StyleThemeState =
+          styleThemes.getOrElseUpdate(themeName, new StyleThemeState)
+
+        def putVariable(themeName: String, key: StyleVariableKey): Boolean =
+          StyleVariables.isValidThemeName(themeName) && StyleVariables.isValidName(key.name) && ! theme(themeName).variables.contains(key) && {
+            theme(themeName).variables.put(key, value)
+            true
+          }
+
+        name.substring(StyleThemesPropertyPrefix.length).splitTo[List](".") match {
+          case themeName :: _ if withCssFile(themeName) =>
+            false
+          case List(themeName, "base")
+            if StyleVariables.isValidThemeName(themeName) && StyleVariables.isValidThemeName(value.trimAllToEmpty) && theme(themeName).base.isEmpty =>
+            theme(themeName).base = value.trimAllToOpt
+            true
+          case List(themeName, StyleVariables.DefaultVariant, varName) =>
+            putVariable(themeName, StyleVariableKey(varName, ""))
+          case List(themeName, variant, varName) if StyleVariables.Variants(variant) =>
+            putVariable(themeName, StyleVariableKey(varName, variant))
+          case _ =>
+            false
+        }
+      }
+
     def tryMatchDetailButtonsProperty(
       name         : String,
       asType       : String,
@@ -2794,7 +3081,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         if (! tryMatchDetailButtonsProperty(name, asType, value, profiles, processorName) &&
             ! tryMatchResourceProperty(name, asType, value, profiles, processorName)      &&
             ! tryMatchProcessProperty(name, asType, value, profiles, processorName)       &&
-            ! tryMatchControlSettingProperty(name, asType, value, profiles, processorName)) {
+            ! tryMatchControlSettingProperty(name, asType, value, profiles, processorName) &&
+            ! tryMatchStyleThemeProperty(name, asType, value, profiles, processorName)) {
           val matchedGlobal =
             if (profiles.isEmpty && processorName.isEmpty)
               CuratedByGlobalName.get(name).filter(c => c.xsType == asType && ! globalCuratedValues.contains(c.key))
@@ -2877,6 +3165,9 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     appendResourcesBlock(configRoot, globalResourceValues, globalResourceHtml)
     appendProcessesBlock(configRoot, globalProcesses)
     appendControlSettingsBlock(configRoot, globalControlSettingsPlain, catalog)
+    val themesElem = configRoot.addElement("themes")
+    for ((name, theme) <- styleThemes)
+      appendStyleThemeElem(themesElem, name, theme.base.getOrElse(""), theme.variables)
 
     // 2. Application / Form / Profile overrides
     val overridesElem = configRoot.addElement("app-form-overrides")
@@ -3324,6 +3615,23 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     }
   }
 
+  private def appendStyleThemeElem(
+    parent   : Element,
+    name     : String,
+    base     : String,
+    variables: scala.collection.Map[StyleVariableKey, String]
+  ): Unit = {
+    val themeElem = parent.addElement("theme")
+    themeElem.addAttribute("name", name)
+    themeElem.addAttribute("base", base)
+    for ((key, v) <- variables) {
+      val variableElem = themeElem.addElement("variable")
+      variableElem.addAttribute("name", key.name)
+      variableElem.addAttribute("variant", key.variant)
+      variableElem.setText(v)
+    }
+  }
+
   def normalizeOverridesDom(configDoc: Document): Unit =
     for {
       configRoot    <- Option(configDoc.getRootElement)
@@ -3629,6 +3937,25 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         }
       }
 
+    def appendStyleThemeProperties(themesElemOpt: Option[Element]): Unit =
+      for {
+        themesElem    <- themesElemOpt.toList
+        themeElem     <- themesElem.elements("theme")
+        (name, value) <-
+          themeProperties(
+            name      = themeElem.attributeValueOpt("name").flatMap(_.trimAllToOpt).getOrElse(""),
+            base      = themeElem.attributeValueOpt("base"),
+            variables =
+              themeElem.elements("variable").map { variableElem =>
+                (
+                  variableElem.attributeValueOpt("name").flatMap(_.trimAllToOpt).getOrElse(""),
+                  variableElem.attributeValueOpt("variant").flatMap(_.trimAllToOpt),
+                  variableElem.getText
+                )
+              }
+          )
+      } appendProperty(name = name, xsType = "xs:string", value = value)
+
     configRootOpt.foreach { configRoot =>
       // 1. Global curated properties, resource overrides, processes & control settings
       for {
@@ -3647,6 +3974,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       appendResourceProperties(Option(configRoot.element("resources")), "*", "*")
       appendProcessProperties(Option(configRoot.element("processes")), "*", "*")
       appendControlSettingsProperties(Option(configRoot.element("control-settings")), "*", "*")
+      appendStyleThemeProperties(Option(configRoot.element("themes")))
 
       // 2. Application / Form / Profile overrides
       for {

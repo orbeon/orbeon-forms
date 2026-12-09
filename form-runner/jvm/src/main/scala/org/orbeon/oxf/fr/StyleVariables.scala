@@ -116,21 +116,190 @@ object StyleVariables {
     value.nonEmpty && ForbiddenRE.findFirstIn(value).isEmpty && scan(0, 0, inUnquotedUrl = false)
   }
 
-  // Names are without their `--orbeon-` prefix
-  case class ThemeVariables(all: Set[String], hasLightLayer: Boolean)
+  // Names are without their `--orbeon-` prefix. `follows` has, for each variable whose value refers to other variables
+  // outside of print, these variables. `light` and `dark` have the values as the file writes them: `light` for the screen
+  // whatever the preferences of the user, `dark` for the variables with a value of their own in the dark color scheme.
+  case class ThemeVariables(
+    all           : Set[String],
+    hasLightLayer : Boolean,
+    follows       : Map[String, List[String]] = Map.empty,
+    light         : Map[String, String]       = Map.empty,
+    dark          : Map[String, String]       = Map.empty
+  )
 
   private val CssCommentRE          = """(?s)/\*.*?\*/""".r
   private val VariableDeclarationRE = """--orbeon-([a-z][a-z0-9-]*)\s*:""".r
   private val LightLayerRE          = """@layer\s+orbeon-theme\s*\{""".r
+  private val DeclarationRE         = """(?s)--orbeon-([a-z][a-z0-9-]*)\s*:(.*)""".r
+  private val VariableReferenceRE   = """var\(\s*--orbeon-([a-z][a-z0-9-]*)""".r
+
+  // `blocks` has the headers of the blocks the declaration is in, the innermost first
+  private case class Declaration(name: String, value: String, blocks: List[String])
+
+  // Not a CSS parser: it expects no `;`, `{` or `}` in the values, which is how the themes are written
+  private def declarations(cssWithoutComments: String): List[Declaration] = {
+
+    val result  = collection.mutable.ListBuffer[Declaration]()
+    val current = new java.lang.StringBuilder
+    var blocks  = List.empty[String]
+
+    def text(): String = {
+      val s = current.toString.trim
+      current.setLength(0)
+      s
+    }
+
+    def declaration(): Unit =
+      text() match {
+        case DeclarationRE(name, value) if blocks.nonEmpty => result += Declaration(name, value.trim, blocks)
+        case _                                             =>
+      }
+
+    cssWithoutComments.foreach {
+      case '{' => blocks ::= text().replaceAll("""\s+""", " ")
+      case '}' => declaration(); blocks = blocks.drop(1)
+      case ';' => declaration()
+      case c   => current.append(c)
+    }
+
+    result.toList
+  }
 
   def themeVariables(css: String): ThemeVariables = {
 
     val withoutComments = CssCommentRE.replaceAllIn(css, "")
+    val all             = declarations(withoutComments)
+
+    def isPrint(d: Declaration) = d.blocks.exists(_.startsWith("@media print"))
+    def isDark (d: Declaration) = d.blocks.exists(_.contains("fr-color-scheme-dark"))
+
+    // Excludes print, the preferences of the user such as more contrast, and the dark values of the system color scheme
+    def isAlwaysOnScreen(d: Declaration) = d.blocks.forall(b => ! b.startsWith("@media") || b == "@media screen")
+
+    // As in the cascade, the last declaration wins: the themes declare all their variables on the same elements
+    def values(ds: List[Declaration]): Map[String, String] =
+      ds.map(d => d.name -> d.value.replaceAll("""\s+""", " ")).toMap
 
     ThemeVariables(
       all           = VariableDeclarationRE.findAllMatchIn(withoutComments).map(_.group(1)).toSet,
-      hasLightLayer = LightLayerRE.findFirstIn(withoutComments).isDefined
+      hasLightLayer = LightLayerRE.findFirstIn(withoutComments).isDefined,
+      follows       =
+        all.filterNot(isPrint).groupBy(_.name).map { case (name, ds) =>
+          name -> ds.flatMap(d => VariableReferenceRE.findAllMatchIn(d.value).map(_.group(1))).distinct.filter(_ != name)
+        }.filter(_._2.nonEmpty),
+      light         = values(all.filter(d => isAlwaysOnScreen(d) && ! isDark(d))),
+      dark          = values(all.filter(isDark))
     )
+  }
+
+  // Directly or through other variables
+  def followers(follows: Map[String, List[String]], name: String): Set[String] = {
+
+    val followedBy =
+      follows.toList.flatMap { case (n, refs) => refs.map(_ -> n) }.groupMap(_._1)(_._2)
+
+    @annotation.tailrec
+    def loop(todo: List[String], seen: Set[String]): Set[String] =
+      todo match {
+        case Nil          => seen
+        case head :: tail =>
+          val next = followedBy.getOrElse(head, Nil).filterNot(seen).distinct
+          loop(next ::: tail, seen ++ next)
+      }
+
+    loop(List(name), Set.empty) - name
+  }
+
+  // The variables from which the built-in themes derive most of the others. The theme editor shows them first, with
+  // labels from its resources. The names of the variables added in 2026 may still change: this is their only list.
+  case class MainVariable(name: String, domain: String, kind: String)
+
+  val ColorKind  = "color"
+  val LengthKind = "length"
+  val FontKind   = "font"
+  val WeightKind = "weight"
+
+  val MainDomains: List[String] = List("text", "surfaces", "borders", "accent", "feedback", "typography", "corners")
+
+  val MainVariables: List[MainVariable] = List(
+    MainVariable("base-color",                         "text",       ColorKind),
+    MainVariable("base-strong-color",                  "text",       ColorKind),
+    MainVariable("base-muted-color",                   "text",       ColorKind),
+    MainVariable("page-background-color",              "surfaces",   ColorKind),
+    MainVariable("form-background-color",              "surfaces",   ColorKind),
+    MainVariable("control-background-color",           "surfaces",   ColorKind),
+    MainVariable("control-read-only-background-color", "surfaces",   ColorKind),
+    MainVariable("floating-background-color",          "surfaces",   ColorKind),
+    MainVariable("base-muted-background-color",        "surfaces",   ColorKind),
+    MainVariable("base-strong-background-color",       "surfaces",   ColorKind),
+    MainVariable("base-border-color",                  "borders",    ColorKind),
+    MainVariable("control-border-color",               "borders",    ColorKind),
+    MainVariable("accent-color",                       "accent",     ColorKind),
+    MainVariable("accent-contrast-color",              "accent",     ColorKind),
+    MainVariable("link-color",                         "accent",     ColorKind),
+    MainVariable("error-color",                        "feedback",   ColorKind),
+    MainVariable("warning-color",                      "feedback",   ColorKind),
+    MainVariable("info-color",                         "feedback",   ColorKind),
+    MainVariable("success-color",                      "feedback",   ColorKind),
+    MainVariable("base-font-family",                   "typography", FontKind),
+    MainVariable("base-font-size",                     "typography", LengthKind),
+    MainVariable("base-font-weight",                   "typography", WeightKind),
+    MainVariable("control-border-radius",              "corners",    LengthKind),
+    MainVariable("button-border-radius",               "corners",    LengthKind),
+    MainVariable("body-decorations-border-radius",     "corners",    LengthKind),
+    MainVariable("floating-border-radius",             "corners",    LengthKind)
+  )
+
+  // Families of variables, for the theme editor. A name belongs to the first known family which has a prefix that is the
+  // name or its start before a `-`. The other names, as those of a custom CSS file, go by their first word when enough of
+  // them share it, else to `other`. Only a family of a first word has a label, the prefix of its names: the theme editor
+  // has the labels of the known families in its resources.
+  case class Family(name: String, label: String, variables: List[String])
+
+  val OtherFamily   = "other"
+  val MinFamilySize = 5
+
+  private[fr] val KnownFamilies: List[(String, List[String])] = List(
+    "base"     -> List("base", "accent", "link", "page", "form", "body", "view", "focus", "transition", "stripe", "floating"),
+    "label"    -> List("label", "hint", "required", "grid", "cell"),
+    "control"  -> List("control", "textarea", "add-on", "checkable", "choice", "segmented", "field", "attachment", "typed", "handwritten", "image", "multiple", "search"),
+    "button"   -> List("button", "buttons"),
+    "help"     -> List("help"),
+    "alert"    -> List("alert", "active", "info", "warning", "success", "message", "toast"),
+    "error"    -> List("error", "invalid"),
+    "section"  -> List("section", "subsection"),
+    "repeat"   -> List("repeat", "repeater", "repetition"),
+    "table"    -> List("table"),
+    "pill"     -> List("pill"),
+    "status"   -> List("status", "badge"),
+    "dropdown" -> List("dropdown", "picker"),
+    "tab"      -> List("tab"),
+    "toc"      -> List("toc"),
+    "navbar"   -> List("navbar"),
+    "dialog"   -> List("dialog", "lightbox"),
+    "text"     -> List("h1", "h2", "h3", "h4", "h5", "h6", "code", "pre", "kbd", "blockquote", "sub", "syntax", "fa", "header"),
+    "landing"  -> List("landing"),
+    "fb"       -> List("fb")
+  )
+
+  def families(names: collection.Set[String]): List[Family] = {
+
+    def knownFamily(name: String): Option[String] =
+      KnownFamilies.collectFirst {
+        case (family, prefixes) if prefixes.exists(p => name == p || name.startsWith(p + "-")) => family
+      }
+
+    val (known, others) = names.toList.sorted.partition(knownFamily(_).isDefined)
+
+    val (large, small) =
+      others.groupBy(_.splitTo[List]("-").head).toList.sortBy(_._1)
+        .partition { case (word, names) => names.size >= MinFamilySize && word != OtherFamily && ! KnownFamilies.exists(_._1 == word) }
+
+    (
+      KnownFamilies.map { case (family, _) => Family(family, "", known.filter(knownFamily(_).contains(family))) } :::
+      large.map { case (word, names) => Family(word, s"$word-*", names) } :::
+      List(Family(OtherFamily, "", small.flatMap(_._2).sorted))
+    ).filter(_.variables.nonEmpty)
   }
 
   private case class ThemeVariablesKey(path: String) extends CacheKey
@@ -162,6 +331,17 @@ object StyleVariables {
 
   def variablePropertyName(theme: String, name: String, variant: Option[String]): String =
     s"$ThemesPropertyPrefix.$theme.${variant.getOrElse(DefaultVariant)}.$name"
+
+  // The theme editor calls these the built-in themes
+  def themesWithCssFile(profileOpt: Option[String])(implicit propertySet: PropertySet): List[String] =
+    propertySet.propertiesStartsWith(ThemesPropertyPrefix, matchWildcards = false)
+      .flatMap(_.splitTo[List](".").drop(ThemesPropertyPrefix.splitTo[List](".").size) match {
+        case theme :: "css-uri" :: Nil if isValidThemeName(theme) => theme.some
+        case _                                                    => None
+      })
+      .distinct
+      .filter(theme => nonBlankValue(cssUriPropertyName(theme), profileOpt).isDefined)
+      .sorted(Ordering[String].reverse)
 
   def unknownVariables(
     themeVariables : Set[String],
@@ -207,6 +387,12 @@ object StyleVariables {
         )
       }
   }
+
+  // The values which the properties give a theme, a blank one included, with their variant
+  def themeValues(theme: String, profileOpt: Option[String])(implicit propertySet: PropertySet): List[(String, Option[String], String)] =
+    themeProperties(theme, profileOpt).collect { case (propertyName, ThemeProperty.Value(variant, name)) =>
+      (name, variant, nonBlankValue(propertyName, profileOpt).getOrElse(""))
+    }
 
   sealed trait ThemeKind
   object ThemeKind {
@@ -260,6 +446,20 @@ object StyleVariables {
     refusedBase       : Option[(String, String)]
   ) {
     def isEmpty: Boolean = light.isEmpty && dark.isEmpty && print.isEmpty
+  }
+
+  // The theme, then its bases, and the base which was not followed, as it would loop or go too deep
+  def themeChain(theme: String, baseOf: String => Option[String]): (List[String], Option[String]) = {
+
+    @annotation.tailrec
+    def chain(names: List[String]): (List[String], Option[String]) =
+      baseOf(names.head).flatMap(_.trimAllToOpt).filter(isValidThemeName) match {
+        case Some(base) if names.contains(base) || names.size >= MaxThemeDepth => (names.reverse, base.some)
+        case Some(base)                                                        => chain(base :: names)
+        case None                                                              => (names.reverse, None)
+      }
+
+    chain(List(theme))
   }
 
   def resolveTheme(

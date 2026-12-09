@@ -23,6 +23,8 @@ import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xml.XMLConstants
+import org.orbeon.saxon.om.NodeInfo
+import org.orbeon.scaxon.SimplePath.*
 import org.orbeon.xforms.Constants
 import org.orbeon.xforms.route.XFormsAssetServerRoute
 import org.scalatest.funspec.AnyFunSpecLike
@@ -99,11 +101,14 @@ class StyleVariablesTest
     if (index == -1) Nil else all.slice(index, index + text.length).map(_.getFontSizeInPt)
   }
 
-  private def styleVariablesStylesheets(form: String, mode: String, properties: PropertyParams*): List[String] = {
+  private def styleVariablesStylesheets(form: String, mode: String, properties: PropertyParams*): List[String] =
+    styleVariablesStylesheetsOf("issue", form, mode, properties*)
+
+  private def styleVariablesStylesheetsOf(app: String, form: String, mode: String, properties: PropertyParams*): List[String] = {
 
     val (_, content, _) =
       runFormRunnerReturnContent(
-        app        = "issue",
+        app        = app,
         form       = form,
         mode       = mode,
         documentId = if (mode == "new") None else DocumentId.some,
@@ -288,6 +293,7 @@ class StyleVariablesTest
       assert(kind(" ")               == StyleVariables.ThemeKind.Ignored("its name is blank"))
       assert(kind("with.dot")        == StyleVariables.ThemeKind.Ignored("its name has a `.` or a `*`"))
       assert(kind("*")               == StyleVariables.ThemeKind.Ignored("its name has a `.` or a `*`"))
+      assert(StyleVariables.themeValues("*", None).isEmpty)
     }
 
     it("must give no value and no CSS file to a theme to ignore, and keep the values of the themes which start from it, without a CSS file") {
@@ -453,6 +459,99 @@ class StyleVariablesTest
       assert(StyleVariables.cssFileWarnings("loop-a", StyleVariables.resolveTheme("loop-a", None)).size == 1)
     }
 
+    it("must list the themes which have their own CSS file, with a valid name, even the ones to ignore") {
+      assert(StyleVariables.themesWithCssFile(None) == List("zeta", "root", "file-and-values", "file-and-base"))
+    }
+
+    it("must put each variable of the built-in themes in one family, between 10 and 25 families, the others last") {
+      for (theme <- List("2025", "2026")) {
+        val all      = StyleVariables.themeVariablesForPath(s"/apps/fr/themes/$theme/theme.css").get.all
+        val families = StyleVariables.families(all)
+        assert(families.size >= 10 && families.size <= 25, families.map(_.name))
+        assert(families.flatMap(_.variables).sorted == all.toList.sorted)
+        assert(families.last.name == StyleVariables.OtherFamily)
+        def familyOf(name: String) = families.find(_.variables.contains(name)).map(_.name)
+        assert(familyOf("accent-color")                     .contains("base"))
+        assert(familyOf("button-primary-background-color")  .contains("button"))
+        assert(familyOf("buttons-bar-width")                .contains("button"))
+        assert(familyOf("add-on-color")                     .contains("control"))
+        assert(familyOf("h1-font-size")                     .contains("text"))
+        assert(familyOf("fb-background-color")              .contains("fb"))
+      }
+    }
+
+    it("must find a known family for each variable of the built-in themes, except a few which fit no family") {
+      val expectedOthers = List(
+        "friendly-captcha-font-size",
+        "inspector-font-size",
+        "on-premise-captcha-label-color",
+        "progress-background-color",
+        "progress-bar-background-color",
+        "revision-history-entry-background-color",
+        "revision-history-entry-border-color",
+        "revision-history-pane-head-background-color",
+        "revision-history-pane-title-font-size",
+        "tooltip-background-color",
+        "tooltip-border-radius",
+        "tooltip-color",
+        "tooltip-font-size",
+        "version-color",
+        "wpaint-tool-active-background-color",
+        "wpaint-tool-active-color",
+        "wpaint-tool-hover-background-color",
+        "wpaint-toolbar-background-color"
+      )
+      val knownNames = StyleVariables.KnownFamilies.map(_._1).toSet
+      for (theme <- List("2025", "2026")) {
+        val families  = StyleVariables.families(StyleVariables.themeVariablesForPath(s"/apps/fr/themes/$theme/theme.css").get.all)
+        val automatic = families.filterNot(f => knownNames(f.name) || f.name == StyleVariables.OtherFamily).flatMap(_.variables)
+        val others    = families.filter(_.name == StyleVariables.OtherFamily).flatMap(_.variables)
+        val missing   = others.diff(expectedOthers)
+        val extra     = expectedOthers.diff(others)
+        def noFamily(names: List[String]) = s"No family of `KnownFamilies` matches these variables of the $theme theme: ${names.mkString(", ")}."
+        val addPrefix = "Add their prefix to a family of `KnownFamilies`, in `StyleVariables.scala`"
+        assert(automatic.isEmpty, s"${noFamily(automatic)} $addPrefix.")
+        assert(missing.isEmpty,   s"${noFamily(missing)} $addPrefix, or, for a name which really fits no family, add it to `expectedOthers` in this test.")
+        assert(extra.isEmpty,     s"These variables of `expectedOthers` are not in the `other` family of the $theme theme: ${extra.mkString(", ")}. Remove them from `expectedOthers` in this test.")
+      }
+    }
+
+    it("must give a named theme the families of the CSS file of its base, and a theme with its own CSS file the families of that file") {
+      val ownCss   = StyleVariables.resolveTheme("root",       None).cssUri.get
+      val baseCss  = StyleVariables.resolveTheme("acme-sales", None).cssUri.get
+      val expected = List(StyleVariables.Family("base", "", List("accent-color", "base-font-size")))
+      assert(baseCss == ownCss)
+      assert(StyleVariables.families(StyleVariables.themeVariablesForPath(baseCss).get.all) == expected)
+    }
+
+    it("must group the names which no family knows by their first word when enough names share it, else in the others") {
+      val acme = List("acme-a", "acme-b", "acme-c", "acme-d", "acme-e")
+      assert(
+        StyleVariables.families((acme ::: List("acme2-a", "other-a", "other-b", "other-c", "other-d", "other-e", "zz-top", "link-color")).toSet) ==
+          List(
+            StyleVariables.Family("base",  "",      List("link-color")),
+            StyleVariables.Family("acme",  "acme-*", acme),
+            StyleVariables.Family("other", "",      List("acme2-a", "other-a", "other-b", "other-c", "other-d", "other-e", "zz-top"))
+          )
+      )
+    }
+
+    it("must give no family to a CSS file without variables, or which can't be read") {
+      assert(StyleVariables.families(StyleVariables.themeVariables(".orbeon { color: red; }").all).isEmpty)
+      assert(StyleVariables.families(Set.empty).isEmpty)
+      assert(StyleVariables.themeVariablesForPath("/forms/issue/7641/missing.css").isEmpty)
+    }
+
+    it("must give the theme editor the families of the CSS file of a known theme only, else of the fallback theme") {
+      def size(theme: String) = StyleVariables.themeVariablesForPath(s"/apps/fr/themes/$theme/theme.css").get.all.size
+      assert(FormRunnerConfiguration.styleThemeCssUri("2026") == "/apps/fr/themes/2026/theme.css")
+      assert(FormRunnerConfiguration.styleThemeCssUri("/config/properties-local.xml") == "/apps/fr/themes/2025/theme.css")
+      val families = FormRunnerConfiguration.styleThemeVariables("2026") / "families" / "family"
+      assert((families / "variable").size == size("2026"))
+      assert(families.head.attValue("name") == "base" && families.head.attValue("label") == "")
+      assert((FormRunnerConfiguration.styleThemeVariables("/config/properties-local.xml") / "families" / "family" / "variable").size == size("2025"))
+    }
+
     it("must give a theme its own values and its CSS file from its base") {
       val theme = StyleVariables.resolveTheme("acme", None)
       assert(theme.names  == List("acme", "root"))
@@ -533,9 +632,143 @@ class StyleVariablesTest
         StyleVariables.themeVariables(css) ==
           StyleVariables.ThemeVariables(
             all           = Set("accent-color", "base-font-size", "dark-only", "page-background-color", "after-print"),
-            hasLightLayer = false
+            hasLightLayer = false,
+            light         = Map("accent-color" -> "#333", "base-font-size" -> "14px", "after-print" -> "0"),
+            dark          = Map("accent-color" -> "#ccc", "dark-only" -> "1")
           )
       )
+    }
+
+    it("must keep the values which the CSS of a theme writes for the screen, the last one first, and for the dark color scheme") {
+
+      val css =
+        """@layer orbeon-theme {
+          |  .orbeon {
+          |    --orbeon-accent-color: #1043a8;
+          |    --orbeon-control-height: 34px;
+          |    --orbeon-link-color: color-mix(in oklab,
+          |      var(--orbeon-accent-color) 83%, black);
+          |    --orbeon-control-border-color: #c2c4c8
+          |  }
+          |  @media screen { .orbeon { --orbeon-control-height: calc(max(20px, 1em) + 14px); } }
+          |  @media (prefers-contrast: more) { .orbeon { --orbeon-control-border-color: #949494; } }
+          |}
+          |@layer orbeon-theme-variants {
+          |  @media screen { .orbeon.fr-color-scheme-dark, .orbeon .fr-color-scheme-dark { --orbeon-accent-color: oklch(54% 0.17 262); } }
+          |  @media screen and (prefers-color-scheme: dark) { .orbeon.fr-color-scheme-system { --orbeon-accent-color: oklch(54% 0.17 262); } }
+          |  @media print { .orbeon { --orbeon-accent-color: black; --orbeon-print-only: 1; } }
+          |}""".stripMargin
+
+      val variables = StyleVariables.themeVariables(css)
+
+      assert(variables.light == Map(
+        "accent-color"         -> "#1043a8",
+        "control-height"       -> "calc(max(20px, 1em) + 14px)",
+        "link-color"           -> "color-mix(in oklab, var(--orbeon-accent-color) 83%, black)",
+        "control-border-color" -> "#c2c4c8"
+      ))
+      assert(variables.dark == Map("accent-color" -> "oklch(54% 0.17 262)"))
+    }
+
+    it("must find the variables which a variable follows outside of print, those which follow it, and those with a dark value") {
+
+      val css =
+        """@layer orbeon-theme {
+          |  .orbeon {
+          |    --orbeon-accent-color: #1043a8;
+          |    --orbeon-button-color: var(--orbeon-accent-color);
+          |    --orbeon-check-color : var( --orbeon-button-color );
+          |    --orbeon-mix-color   : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-page-color));
+          |    --orbeon-page-color  : white
+          |  }
+          |}
+          |@layer orbeon-theme-variants {
+          |  @media screen { .orbeon.fr-color-scheme-dark { --orbeon-accent-color: #3368d0; --orbeon-button-color: var(--orbeon-accent-color); } }
+          |  /* --orbeon-in-comment: var(--orbeon-accent-color); */
+          |  @media print { .orbeon { --orbeon-print-only: var(--orbeon-accent-color); --orbeon-page-color: var(--orbeon-print-color); } }
+          |}""".stripMargin
+
+      val variables = StyleVariables.themeVariables(css)
+
+      assert(variables.follows == Map(
+        "button-color" -> List("accent-color"),
+        "check-color"  -> List("button-color"),
+        "mix-color"    -> List("accent-color", "page-color")
+      ))
+      assert(variables.dark.keySet == Set("accent-color", "button-color"))
+      assert(StyleVariables.followers(variables.follows, "accent-color") == Set("button-color", "check-color", "mix-color"))
+      assert(StyleVariables.followers(variables.follows, "page-color")   == Set("mix-color"))
+      assert(StyleVariables.followers(variables.follows, "check-color").isEmpty)
+      assert(StyleVariables.followers(Map("a" -> List("b"), "b" -> List("a")), "a") == Set("b"))
+    }
+
+    // The theme editor shows the main variables first, with a control for their kind
+    it("must list 26 main variables, in known domains, which both built-in themes declare with a value of their kind, and a dark value for colors except the links of 2025") {
+
+      val Kinds = Map(
+        StyleVariables.ColorKind  -> """#[0-9a-fA-F]{3,8}|[a-z]+|(rgb|rgba|hsl|hsla|oklch|oklab|color-mix)\(.*\)""".r,
+        StyleVariables.LengthKind -> """0|[0-9]+(\.[0-9]+)?(px|em)""".r,
+        StyleVariables.FontKind   -> """[^()]*[A-Za-z][^()]*""".r,
+        StyleVariables.WeightKind -> """normal|bold|[1-9]00""".r
+      )
+
+      assert(StyleVariables.MainVariables.size == 26)
+      assert(StyleVariables.MainVariables.map(_.name).distinct.size == 26)
+      assert(StyleVariables.MainVariables.forall(v => StyleVariables.MainDomains.contains(v.domain) && Kinds.contains(v.kind)))
+
+      for (theme <- List("2025", "2026")) {
+
+        val variables = StyleVariables.themeVariables(themeCss(theme))
+
+        for (v <- StyleVariables.MainVariables) {
+          assert(variables.all(v.name), s"$theme: ${v.name}")
+          val value = variables.light.getOrElse(v.name, "")
+          assert(Kinds(v.kind).matches(value), s"$theme: ${v.name}: `$value` isn't a value of kind ${v.kind}")
+          // The links of 2025 have the same color in both schemes
+          if (v.kind == StyleVariables.ColorKind && ! (theme == "2025" && v.name == "link-color"))
+            assert(variables.dark.get(v.name).exists(Kinds(v.kind).matches), s"$theme: ${v.name} has no dark value")
+        }
+      }
+    }
+
+    it("must give the theme editor the main variables with the number of variables which follow them, and the variables which a variable follows") {
+      val main = FormRunnerConfiguration.styleThemeVariables("2026") / "main" / "domain" / "variable"
+      assert(main.size == 26)
+      def followers(name: String) = main.find(_.attValue("name") == name).get.attValue("followers").toInt
+      // The variables which follow the accent include the primary button, and the checked boxes through it
+      val follows2026     = StyleVariables.themeVariablesForPath("/apps/fr/themes/2026/theme.css").get.follows
+      val accentFollowers = StyleVariables.followers(follows2026, "accent-color")
+      assert(accentFollowers("button-primary-background-color") && accentFollowers("checkable-checked-background-color"))
+      assert(followers("accent-color") == accentFollowers.size)
+      assert(StyleVariables.followers(follows2026, "base-muted-color")("hint-color"))
+      assert(followers("base-muted-color") == StyleVariables.followers(follows2026, "base-muted-color").size)
+      val variables = FormRunnerConfiguration.styleThemeVariables("2026") / "families" / "family" / "variable"
+      def follows(name: String) = variables.find(_.attValue("name") == name).get.attValue("follows")
+      assert(follows("hint-color") == "base-muted-color")
+      assert(follows("button-primary-color") == "accent-contrast-color")
+      assert(follows("accent-color") == "")
+    }
+
+    it("must give the theme editor the values which the CSS file of a theme writes, with a dark value only for the variables which have one") {
+
+      val themeVariables = StyleVariables.themeVariablesForPath("/apps/fr/themes/2026/theme.css").get
+
+      def check(variables: collection.Seq[NodeInfo]): Unit =
+        for (v <- variables) {
+          val name = v.attValue("name")
+          assert(v.attValueOpt("value")      == themeVariables.light.get(name), name)
+          assert(v.attValueOpt("dark-value") == themeVariables.dark.get(name),  name)
+        }
+
+      val main = FormRunnerConfiguration.styleThemeVariables("2026") / "main" / "domain" / "variable"
+      check(main)
+      check(FormRunnerConfiguration.styleThemeVariables("2026") / "families" / "family" / "variable")
+
+      def value(name: String, att: String) = main.find(_.attValue("name") == name).get.attValueOpt(att)
+      assert(value("link-color", "value").contains("color-mix(in oklab, var(--orbeon-accent-color) 83%, black)"))
+      assert(main.filter(_.attValue("kind") == StyleVariables.ColorKind).forall(_.attValueOpt("dark-value").exists(_.nonEmpty)))
+      assert(value("base-font-size", "value").contains("14px"))
+      assert(value("base-font-size", "dark-value").isEmpty)
     }
 
     it("must find whether the CSS of a theme puts its light values in the `orbeon-theme` layer") {
@@ -551,7 +784,8 @@ class StyleVariablesTest
         StyleVariables.themeVariablesForPath("/forms/issue/7641/theme.css") ==
           StyleVariables.ThemeVariables(
             all           = Set("accent-color", "base-font-size"),
-            hasLightLayer = false
+            hasLightLayer = false,
+            light         = Map("accent-color" -> "#1043a8", "base-font-size" -> "14px")
           ).some
       )
       assert(StyleVariables.themeVariablesForPath("/forms/issue/7641/theme.css") == StyleVariables.themeVariablesForPath(" /forms/issue/7641/theme.css "))
@@ -675,6 +909,19 @@ class StyleVariablesTest
           variableProperty("t7640",     "link-color",     "#444444")
         ) ==
           List(layeredCss("--orbeon-accent-color: #333333; --orbeon-base-font-size: 15px;".some, darkCss("--orbeon-accent-color: #aaaaaa;"), printCss("--orbeon-base-font-size: 12px;")))
+      )
+    }
+
+    it("must not produce a stylesheet for the preview form of the theme editor, which gets its theme from the editor") {
+      assert(
+        styleVariablesStylesheetsOf(
+          "orbeon",
+          "theme-preview",
+          "new",
+          stringProperty("oxf.fr.style.theme.orbeon.theme-preview", "tpreview"),
+          baseProperty("tpreview", "2026"),
+          variableProperty("tpreview", "accent-color", "#333333")
+        ).isEmpty
       )
     }
 

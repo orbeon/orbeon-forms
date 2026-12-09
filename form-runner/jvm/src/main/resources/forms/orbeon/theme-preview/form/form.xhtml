@@ -1,0 +1,984 @@
+<!--
+  Copyright (C) 2026 Orbeon, Inc.
+
+  This program is free software; you can redistribute it and/or modify it under the terms of the
+  GNU Lesser General Public License as published by the Free Software Foundation; either version
+  2.1 of the License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  See the GNU Lesser General Public License for more details.
+
+  The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+  -->
+<!-- Short form shown by the theme editor of the Configuration page: one of each element that the theme variables
+     change (sections, subsection, grid, repeated grid, labels, hints, help, inputs, date, dropdown, radio buttons,
+     checkboxes, text area, read-only field, errors, error summary, buttons) -->
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
+    <xh:head>
+        <xh:title>Theme Preview</xh:title>
+        <!-- The preview shows the form only. Properties can show these for all the pages. -->
+        <xh:style type="text/css">
+            #orbeon-inspector,
+            .fr-user-nav,
+            .fr-navbar-home-link {
+                display: none;
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <contact>
+                        <contact-grid>
+                            <first-name>Ada</first-name>
+                            <last-name/>
+                            <email>ada@</email>
+                            <birth-date>1815-12-10</birth-date>
+                            <country>uk</country>
+                            <reference>ORB-2026-0042</reference>
+                            <contact-method>email</contact-method>
+                            <topics>forms pdf</topics>
+                            <comments>Please send the invoice to our accounting department.</comments>
+                        </contact-grid>
+                    </contact>
+                    <order>
+                        <items-grid>
+                            <items-grid-iteration>
+                                <description>Annual license</description>
+                                <quantity>1</quantity>
+                            </items-grid-iteration>
+                            <items-grid-iteration>
+                                <description>Support hours</description>
+                                <quantity>12</quantity>
+                            </items-grid-iteration>
+                        </items-grid>
+                        <delivery>
+                            <delivery-grid>
+                                <delivery-notes/>
+                            </delivery-grid>
+                        </delivery>
+                    </order>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="contact-bind" ref="contact" name="contact">
+                    <xf:bind id="contact-grid-bind" ref="contact-grid" name="contact-grid">
+                        <xf:bind id="first-name-bind"     ref="first-name"     name="first-name"     xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="last-name-bind"      ref="last-name"      name="last-name"      xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="email-bind"          ref="email"          name="email"          xxf:whitespace="trim" type="xf:email"/>
+                        <xf:bind id="birth-date-bind"     ref="birth-date"     name="birth-date"     type="xf:date"/>
+                        <xf:bind id="country-bind"        ref="country"        name="country"/>
+                        <xf:bind id="reference-bind"      ref="reference"      name="reference"      readonly="true()"/>
+                        <xf:bind id="contact-method-bind" ref="contact-method" name="contact-method"/>
+                        <xf:bind id="topics-bind"         ref="topics"         name="topics"/>
+                        <xf:bind id="comments-bind"       ref="comments"       name="comments"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="order-bind" ref="order" name="order">
+                    <xf:bind id="items-grid-bind" ref="items-grid" name="items-grid">
+                        <xf:bind id="items-grid-iteration-bind" ref="items-grid-iteration" name="items-grid-iteration">
+                            <xf:bind id="description-bind" ref="description" name="description" xxf:whitespace="trim"/>
+                            <xf:bind id="quantity-bind"    ref="quantity"    name="quantity"    type="xf:decimal"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="delivery-bind" ref="delivery" name="delivery">
+                        <xf:bind id="delivery-grid-bind" ref="delivery-grid" name="delivery-grid">
+                            <xf:bind id="delivery-notes-bind" ref="delivery-notes" name="delivery-notes"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon</application-name>
+                    <form-name>theme-preview</form-name>
+                    <title xml:lang="en">Theme Preview</title>
+                    <description xml:lang="en">A short form to preview the theme: sections, fields, errors, and buttons.</description>
+                    <title xml:lang="fr">Aperçu du thème</title>
+                    <description xml:lang="fr">Un formulaire court pour prévisualiser le thème : sections, champs, erreurs et boutons.</description>
+                    <title xml:lang="ar">معاينة السمة</title>
+                    <description xml:lang="ar">نموذج قصير لمعاينة السمة: الأقسام والحقول والأخطاء والأزرار.</description>
+                    <title xml:lang="ca">Previsualització del tema</title>
+                    <description xml:lang="ca">Un formulari breu per previsualitzar el tema: seccions, camps, errors i botons.</description>
+                    <title xml:lang="da">Forhåndsvisning af tema</title>
+                    <description xml:lang="da">En kort blanket til at forhåndsvise temaet: sektioner, felter, fejl og knapper.</description>
+                    <title xml:lang="de">Designvorschau</title>
+                    <description xml:lang="de">Ein kurzes Formular, um das Design in der Vorschau zu sehen: Abschnitte, Felder, Fehler und Schaltflächen.</description>
+                    <title xml:lang="es">Vista previa del tema</title>
+                    <description xml:lang="es">Un formulario breve para previsualizar el tema: secciones, campos, errores y botones.</description>
+                    <title xml:lang="fi">Teeman esikatselu</title>
+                    <description xml:lang="fi">Lyhyt lomake teeman esikatseluun: osiot, kentät, virheet ja painikkeet.</description>
+                    <title xml:lang="hu">Téma előnézete</title>
+                    <description xml:lang="hu">Rövid űrlap a téma előnézetéhez: szekciók, mezők, hibák és gombok.</description>
+                    <title xml:lang="it">Anteprima del tema</title>
+                    <description xml:lang="it">Un breve modulo per visualizzare l'anteprima del tema: sezioni, campi, errori e pulsanti.</description>
+                    <title xml:lang="ja">テーマプレビュー</title>
+                    <description xml:lang="ja">テーマをプレビューするための短いフォーム: セクション、フィールド、エラー、ボタン。</description>
+                    <title xml:lang="nl">Themavoorvertoning</title>
+                    <description xml:lang="nl">Een kort formulier om het thema te bekijken: secties, velden, fouten en knoppen.</description>
+                    <title xml:lang="no">Forhåndsvisning av tema</title>
+                    <description xml:lang="no">Et kort skjema for å forhåndsvise temaet: seksjoner, felter, feil og knapper.</description>
+                    <title xml:lang="pl">Podgląd motywu</title>
+                    <description xml:lang="pl">Krótki formularz do podglądu motywu: sekcje, pola, błędy i przyciski.</description>
+                    <title xml:lang="pt">Pré-visualização do tema</title>
+                    <description xml:lang="pt">Um formulário curto para pré-visualizar o tema: secções, campos, erros e botões.</description>
+                    <title xml:lang="ru">Предпросмотр темы</title>
+                    <description xml:lang="ru">Короткая форма для предпросмотра темы: разделы, поля, ошибки и кнопки.</description>
+                    <title xml:lang="sv">Förhandsvisning av tema</title>
+                    <description xml:lang="sv">Ett kort formulär för att förhandsvisa temat: sektioner, fält, fel och knappar.</description>
+                    <title xml:lang="tr">Tema Önizlemesi</title>
+                    <description xml:lang="tr">Temayı önizlemek için kısa bir form: bölümler, alanlar, hatalar ve düğmeler.</description>
+                    <title xml:lang="zh-Hans">主题预览</title>
+                    <description xml:lang="zh-Hans">用于预览主题的简短表单：章节、字段、错误和按钮。</description>
+                    <title xml:lang="zh-Hant">主題預覽</title>
+                    <description xml:lang="zh-Hant">用於預覽主題的簡短表單：章節、欄位、錯誤與按鈕。</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <library-versions/>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance id="fr-form-resources" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <contact><label>Contact</label></contact>
+                        <first-name><label>First Name</label><hint>As on your passport</hint><help>Your given name, as written on an official document.</help></first-name>
+                        <last-name><label>Last Name</label><hint/></last-name>
+                        <email><label>Email</label><hint>We only use it to reply</hint></email>
+                        <birth-date><label>Date of Birth</label><hint/></birth-date>
+                        <country>
+                            <label>Country</label>
+                            <hint/>
+                            <item><label>Switzerland</label><value>ch</value></item>
+                            <item><label>United Kingdom</label><value>uk</value></item>
+                            <item><label>United States</label><value>us</value></item>
+                        </country>
+                        <reference><label>Reference (read-only)</label><hint/></reference>
+                        <contact-method>
+                            <label>Contact Method</label>
+                            <hint/>
+                            <item><label>Email</label><value>email</value></item>
+                            <item><label>Phone</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Topics</label>
+                            <hint/>
+                            <item><label>Forms</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Workflows</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Comments</label><hint/></comments>
+                        <order><label>Order</label></order>
+                        <description><label>Description</label><hint/></description>
+                        <quantity><label>Quantity</label><hint/></quantity>
+                        <delivery><label>Delivery</label></delivery>
+                        <delivery-notes><label>Delivery Notes</label><hint>Optional</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <contact><label>Contact</label></contact>
+                        <first-name><label>Prénom</label><hint>Comme sur votre passeport</hint><help>Votre prénom, tel qu'écrit sur un document officiel.</help></first-name>
+                        <last-name><label>Nom</label><hint/></last-name>
+                        <email><label>E-mail</label><hint>Nous ne l'utilisons que pour vous répondre</hint></email>
+                        <birth-date><label>Date de naissance</label><hint/></birth-date>
+                        <country>
+                            <label>Pays</label>
+                            <hint/>
+                            <item><label>Suisse</label><value>ch</value></item>
+                            <item><label>Royaume-Uni</label><value>uk</value></item>
+                            <item><label>États-Unis</label><value>us</value></item>
+                        </country>
+                        <reference><label>Référence (lecture seule)</label><hint/></reference>
+                        <contact-method>
+                            <label>Moyen de contact</label>
+                            <hint/>
+                            <item><label>E-mail</label><value>email</value></item>
+                            <item><label>Téléphone</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Sujets</label>
+                            <hint/>
+                            <item><label>Formulaires</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Flux de travail</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Commentaires</label><hint/></comments>
+                        <order><label>Commande</label></order>
+                        <description><label>Description</label><hint/></description>
+                        <quantity><label>Quantité</label><hint/></quantity>
+                        <delivery><label>Livraison</label></delivery>
+                        <delivery-notes><label>Remarques de livraison</label><hint>Facultatif</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="ar">
+                        <contact><label>معلومات الاتصال</label></contact>
+                        <first-name><label>الاسم الأول</label><hint>كما في جواز سفرك</hint><help>اسمك الأول كما هو مكتوب في وثيقة رسمية.</help></first-name>
+                        <last-name><label>اسم العائلة</label><hint/></last-name>
+                        <email><label>البريد الإلكتروني</label><hint>نستخدمه للرد عليك فقط</hint></email>
+                        <birth-date><label>تاريخ الميلاد</label><hint/></birth-date>
+                        <country>
+                            <label>البلد</label>
+                            <hint/>
+                            <item><label>سويسرا</label><value>ch</value></item>
+                            <item><label>المملكة المتحدة</label><value>uk</value></item>
+                            <item><label>الولايات المتحدة</label><value>us</value></item>
+                        </country>
+                        <reference><label>المرجع (للقراءة فقط)</label><hint/></reference>
+                        <contact-method>
+                            <label>طريقة الاتصال</label>
+                            <hint/>
+                            <item><label>البريد الإلكتروني</label><value>email</value></item>
+                            <item><label>الهاتف</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>المواضيع</label>
+                            <hint/>
+                            <item><label>النماذج</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>سير العمل</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>التعليقات</label><hint/></comments>
+                        <order><label>الطلب</label></order>
+                        <description><label>الوصف</label><hint/></description>
+                        <quantity><label>الكمية</label><hint/></quantity>
+                        <delivery><label>التوصيل</label></delivery>
+                        <delivery-notes><label>ملاحظات التوصيل</label><hint>اختياري</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="ca">
+                        <contact><label>Contacte</label></contact>
+                        <first-name><label>Nom</label><hint>Com al vostre passaport</hint><help>El vostre nom de pila, tal com figura en un document oficial.</help></first-name>
+                        <last-name><label>Cognoms</label><hint/></last-name>
+                        <email><label>Correu electrònic</label><hint>Només el fem servir per respondre-us</hint></email>
+                        <birth-date><label>Data de naixement</label><hint/></birth-date>
+                        <country>
+                            <label>País</label>
+                            <hint/>
+                            <item><label>Suïssa</label><value>ch</value></item>
+                            <item><label>Regne Unit</label><value>uk</value></item>
+                            <item><label>Estats Units</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referència (només lectura)</label><hint/></reference>
+                        <contact-method>
+                            <label>Mitjà de contacte</label>
+                            <hint/>
+                            <item><label>Correu electrònic</label><value>email</value></item>
+                            <item><label>Telèfon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Assumptes</label>
+                            <hint/>
+                            <item><label>Formularis</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Fluxos de treball</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Comentaris</label><hint/></comments>
+                        <order><label>Comanda</label></order>
+                        <description><label>Descripció</label><hint/></description>
+                        <quantity><label>Quantitat</label><hint/></quantity>
+                        <delivery><label>Lliurament</label></delivery>
+                        <delivery-notes><label>Observacions de lliurament</label><hint>Opcional</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="da">
+                        <contact><label>Kontakt</label></contact>
+                        <first-name><label>Fornavn</label><hint>Som i dit pas</hint><help>Dit fornavn, som det står på et officielt dokument.</help></first-name>
+                        <last-name><label>Efternavn</label><hint/></last-name>
+                        <email><label>E-mail</label><hint>Vi bruger den kun til at svare dig</hint></email>
+                        <birth-date><label>Fødselsdato</label><hint/></birth-date>
+                        <country>
+                            <label>Land</label>
+                            <hint/>
+                            <item><label>Schweiz</label><value>ch</value></item>
+                            <item><label>Storbritannien</label><value>uk</value></item>
+                            <item><label>USA</label><value>us</value></item>
+                        </country>
+                        <reference><label>Reference (skrivebeskyttet)</label><hint/></reference>
+                        <contact-method>
+                            <label>Kontaktmetode</label>
+                            <hint/>
+                            <item><label>E-mail</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Emner</label>
+                            <hint/>
+                            <item><label>Blanketter</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Arbejdsgange</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Kommentarer</label><hint/></comments>
+                        <order><label>Bestilling</label></order>
+                        <description><label>Beskrivelse</label><hint/></description>
+                        <quantity><label>Antal</label><hint/></quantity>
+                        <delivery><label>Levering</label></delivery>
+                        <delivery-notes><label>Leveringsbemærkninger</label><hint>Valgfrit</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="de">
+                        <contact><label>Kontakt</label></contact>
+                        <first-name><label>Vorname</label><hint>Wie in Ihrem Reisepass</hint><help>Ihr Vorname, wie er auf einem amtlichen Dokument steht.</help></first-name>
+                        <last-name><label>Nachname</label><hint/></last-name>
+                        <email><label>E-Mail</label><hint>Wir verwenden sie nur für unsere Antwort</hint></email>
+                        <birth-date><label>Geburtsdatum</label><hint/></birth-date>
+                        <country>
+                            <label>Land</label>
+                            <hint/>
+                            <item><label>Schweiz</label><value>ch</value></item>
+                            <item><label>Vereinigtes Königreich</label><value>uk</value></item>
+                            <item><label>Vereinigte Staaten</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referenz (schreibgeschützt)</label><hint/></reference>
+                        <contact-method>
+                            <label>Kontaktweg</label>
+                            <hint/>
+                            <item><label>E-Mail</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Themen</label>
+                            <hint/>
+                            <item><label>Formulare</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Workflows</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Kommentare</label><hint/></comments>
+                        <order><label>Bestellung</label></order>
+                        <description><label>Beschreibung</label><hint/></description>
+                        <quantity><label>Menge</label><hint/></quantity>
+                        <delivery><label>Lieferung</label></delivery>
+                        <delivery-notes><label>Lieferhinweise</label><hint>Optional</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="es">
+                        <contact><label>Contacto</label></contact>
+                        <first-name><label>Nombre</label><hint>Como en su pasaporte</hint><help>Su nombre de pila, tal como figura en un documento oficial.</help></first-name>
+                        <last-name><label>Apellidos</label><hint/></last-name>
+                        <email><label>Correo electrónico</label><hint>Solo lo usamos para responderle</hint></email>
+                        <birth-date><label>Fecha de nacimiento</label><hint/></birth-date>
+                        <country>
+                            <label>País</label>
+                            <hint/>
+                            <item><label>Suiza</label><value>ch</value></item>
+                            <item><label>Reino Unido</label><value>uk</value></item>
+                            <item><label>Estados Unidos</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referencia (solo lectura)</label><hint/></reference>
+                        <contact-method>
+                            <label>Medio de contacto</label>
+                            <hint/>
+                            <item><label>Correo electrónico</label><value>email</value></item>
+                            <item><label>Teléfono</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Asuntos</label>
+                            <hint/>
+                            <item><label>Formularios</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Flujos de trabajo</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Comentarios</label><hint/></comments>
+                        <order><label>Pedido</label></order>
+                        <description><label>Descripción</label><hint/></description>
+                        <quantity><label>Cantidad</label><hint/></quantity>
+                        <delivery><label>Entrega</label></delivery>
+                        <delivery-notes><label>Observaciones de entrega</label><hint>Opcional</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="fi">
+                        <contact><label>Yhteystiedot</label></contact>
+                        <first-name><label>Etunimi</label><hint>Kuten passissasi</hint><help>Etunimesi sellaisena kuin se on kirjoitettu virallisessa asiakirjassa.</help></first-name>
+                        <last-name><label>Sukunimi</label><hint/></last-name>
+                        <email><label>Sähköposti</label><hint>Käytämme sitä vain vastaamiseen</hint></email>
+                        <birth-date><label>Syntymäaika</label><hint/></birth-date>
+                        <country>
+                            <label>Maa</label>
+                            <hint/>
+                            <item><label>Sveitsi</label><value>ch</value></item>
+                            <item><label>Yhdistynyt kuningaskunta</label><value>uk</value></item>
+                            <item><label>Yhdysvallat</label><value>us</value></item>
+                        </country>
+                        <reference><label>Viite (vain luku)</label><hint/></reference>
+                        <contact-method>
+                            <label>Yhteydenottotapa</label>
+                            <hint/>
+                            <item><label>Sähköposti</label><value>email</value></item>
+                            <item><label>Puhelin</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Aiheet</label>
+                            <hint/>
+                            <item><label>Lomakkeet</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Työnkulut</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Kommentit</label><hint/></comments>
+                        <order><label>Tilaus</label></order>
+                        <description><label>Kuvaus</label><hint/></description>
+                        <quantity><label>Määrä</label><hint/></quantity>
+                        <delivery><label>Toimitus</label></delivery>
+                        <delivery-notes><label>Toimitusohjeet</label><hint>Valinnainen</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="hu">
+                        <contact><label>Kapcsolat</label></contact>
+                        <first-name><label>Keresztnév</label><hint>Ahogy az útlevelében szerepel</hint><help>Az Ön keresztneve, ahogy egy hivatalos okmányon szerepel.</help></first-name>
+                        <last-name><label>Vezetéknév</label><hint/></last-name>
+                        <email><label>E-mail</label><hint>Csak a válaszadáshoz használjuk</hint></email>
+                        <birth-date><label>Születési dátum</label><hint/></birth-date>
+                        <country>
+                            <label>Ország</label>
+                            <hint/>
+                            <item><label>Svájc</label><value>ch</value></item>
+                            <item><label>Egyesült Királyság</label><value>uk</value></item>
+                            <item><label>Egyesült Államok</label><value>us</value></item>
+                        </country>
+                        <reference><label>Hivatkozási szám (csak olvasható)</label><hint/></reference>
+                        <contact-method>
+                            <label>Kapcsolattartás módja</label>
+                            <hint/>
+                            <item><label>E-mail</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Témakörök</label>
+                            <hint/>
+                            <item><label>Űrlapok</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Munkafolyamatok</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Megjegyzések</label><hint/></comments>
+                        <order><label>Rendelés</label></order>
+                        <description><label>Leírás</label><hint/></description>
+                        <quantity><label>Mennyiség</label><hint/></quantity>
+                        <delivery><label>Szállítás</label></delivery>
+                        <delivery-notes><label>Szállítási megjegyzések</label><hint>Opcionális</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="it">
+                        <contact><label>Contatto</label></contact>
+                        <first-name><label>Nome</label><hint>Come sul passaporto</hint><help>Il tuo nome, come scritto su un documento ufficiale.</help></first-name>
+                        <last-name><label>Cognome</label><hint/></last-name>
+                        <email><label>Email</label><hint>Lo usiamo solo per risponderti</hint></email>
+                        <birth-date><label>Data di nascita</label><hint/></birth-date>
+                        <country>
+                            <label>Paese</label>
+                            <hint/>
+                            <item><label>Svizzera</label><value>ch</value></item>
+                            <item><label>Regno Unito</label><value>uk</value></item>
+                            <item><label>Stati Uniti</label><value>us</value></item>
+                        </country>
+                        <reference><label>Riferimento (sola lettura)</label><hint/></reference>
+                        <contact-method>
+                            <label>Metodo di contatto</label>
+                            <hint/>
+                            <item><label>Email</label><value>email</value></item>
+                            <item><label>Telefono</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Argomenti</label>
+                            <hint/>
+                            <item><label>Moduli</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Flussi di lavoro</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Commenti</label><hint/></comments>
+                        <order><label>Ordine</label></order>
+                        <description><label>Descrizione</label><hint/></description>
+                        <quantity><label>Quantità</label><hint/></quantity>
+                        <delivery><label>Consegna</label></delivery>
+                        <delivery-notes><label>Note di consegna</label><hint>Facoltativo</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="ja">
+                        <contact><label>連絡先</label></contact>
+                        <first-name><label>名</label><hint>パスポートの記載どおり</hint><help>公的書類に記載されているとおりに、名を入力してください。</help></first-name>
+                        <last-name><label>姓</label><hint/></last-name>
+                        <email><label>メールアドレス</label><hint>返信にのみ使用します</hint></email>
+                        <birth-date><label>生年月日</label><hint/></birth-date>
+                        <country>
+                            <label>国</label>
+                            <hint/>
+                            <item><label>スイス</label><value>ch</value></item>
+                            <item><label>イギリス</label><value>uk</value></item>
+                            <item><label>アメリカ合衆国</label><value>us</value></item>
+                        </country>
+                        <reference><label>参照番号 (読み取り専用)</label><hint/></reference>
+                        <contact-method>
+                            <label>連絡方法</label>
+                            <hint/>
+                            <item><label>メール</label><value>email</value></item>
+                            <item><label>電話</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>トピック</label>
+                            <hint/>
+                            <item><label>フォーム</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>ワークフロー</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>コメント</label><hint/></comments>
+                        <order><label>注文</label></order>
+                        <description><label>説明</label><hint/></description>
+                        <quantity><label>数量</label><hint/></quantity>
+                        <delivery><label>配送</label></delivery>
+                        <delivery-notes><label>配送メモ</label><hint>任意</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="nl">
+                        <contact><label>Contact</label></contact>
+                        <first-name><label>Voornaam</label><hint>Zoals in uw paspoort</hint><help>Uw voornaam, zoals vermeld op een officieel document.</help></first-name>
+                        <last-name><label>Achternaam</label><hint/></last-name>
+                        <email><label>E-mail</label><hint>We gebruiken het alleen om u te antwoorden</hint></email>
+                        <birth-date><label>Geboortedatum</label><hint/></birth-date>
+                        <country>
+                            <label>Land</label>
+                            <hint/>
+                            <item><label>Zwitserland</label><value>ch</value></item>
+                            <item><label>Verenigd Koninkrijk</label><value>uk</value></item>
+                            <item><label>Verenigde Staten</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referentie (alleen-lezen)</label><hint/></reference>
+                        <contact-method>
+                            <label>Contactmethode</label>
+                            <hint/>
+                            <item><label>E-mail</label><value>email</value></item>
+                            <item><label>Telefoon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Onderwerpen</label>
+                            <hint/>
+                            <item><label>Formulieren</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Workflows</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Opmerkingen</label><hint/></comments>
+                        <order><label>Bestelling</label></order>
+                        <description><label>Omschrijving</label><hint/></description>
+                        <quantity><label>Aantal</label><hint/></quantity>
+                        <delivery><label>Levering</label></delivery>
+                        <delivery-notes><label>Leveringsopmerkingen</label><hint>Optioneel</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="no">
+                        <contact><label>Kontakt</label></contact>
+                        <first-name><label>Fornavn</label><hint>Som i passet ditt</hint><help>Fornavnet ditt, slik det står i et offisielt dokument.</help></first-name>
+                        <last-name><label>Etternavn</label><hint/></last-name>
+                        <email><label>E-post</label><hint>Vi bruker den bare til å svare deg</hint></email>
+                        <birth-date><label>Fødselsdato</label><hint/></birth-date>
+                        <country>
+                            <label>Land</label>
+                            <hint/>
+                            <item><label>Sveits</label><value>ch</value></item>
+                            <item><label>Storbritannia</label><value>uk</value></item>
+                            <item><label>USA</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referanse (skrivebeskyttet)</label><hint/></reference>
+                        <contact-method>
+                            <label>Kontaktmåte</label>
+                            <hint/>
+                            <item><label>E-post</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Emner</label>
+                            <hint/>
+                            <item><label>Skjemaer</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Arbeidsflyter</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Kommentarer</label><hint/></comments>
+                        <order><label>Bestilling</label></order>
+                        <description><label>Beskrivelse</label><hint/></description>
+                        <quantity><label>Antall</label><hint/></quantity>
+                        <delivery><label>Levering</label></delivery>
+                        <delivery-notes><label>Leveringsmerknader</label><hint>Valgfritt</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="pl">
+                        <contact><label>Kontakt</label></contact>
+                        <first-name><label>Imię</label><hint>Jak w paszporcie</hint><help>Twoje imię, zapisane tak jak w dokumencie urzędowym.</help></first-name>
+                        <last-name><label>Nazwisko</label><hint/></last-name>
+                        <email><label>E-mail</label><hint>Używamy go tylko, aby odpowiedzieć</hint></email>
+                        <birth-date><label>Data urodzenia</label><hint/></birth-date>
+                        <country>
+                            <label>Kraj</label>
+                            <hint/>
+                            <item><label>Szwajcaria</label><value>ch</value></item>
+                            <item><label>Wielka Brytania</label><value>uk</value></item>
+                            <item><label>Stany Zjednoczone</label><value>us</value></item>
+                        </country>
+                        <reference><label>Numer referencyjny (tylko do odczytu)</label><hint/></reference>
+                        <contact-method>
+                            <label>Sposób kontaktu</label>
+                            <hint/>
+                            <item><label>E-mail</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Tematy</label>
+                            <hint/>
+                            <item><label>Formularze</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Przepływy pracy</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Komentarze</label><hint/></comments>
+                        <order><label>Zamówienie</label></order>
+                        <description><label>Opis</label><hint/></description>
+                        <quantity><label>Ilość</label><hint/></quantity>
+                        <delivery><label>Dostawa</label></delivery>
+                        <delivery-notes><label>Uwagi do dostawy</label><hint>Opcjonalnie</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="pt">
+                        <contact><label>Contacto</label></contact>
+                        <first-name><label>Nome</label><hint>Como no seu passaporte</hint><help>O seu nome próprio, tal como consta num documento oficial.</help></first-name>
+                        <last-name><label>Apelido</label><hint/></last-name>
+                        <email><label>Email</label><hint>Só o utilizamos para lhe responder</hint></email>
+                        <birth-date><label>Data de nascimento</label><hint/></birth-date>
+                        <country>
+                            <label>País</label>
+                            <hint/>
+                            <item><label>Suíça</label><value>ch</value></item>
+                            <item><label>Reino Unido</label><value>uk</value></item>
+                            <item><label>Estados Unidos</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referência (só de leitura)</label><hint/></reference>
+                        <contact-method>
+                            <label>Meio de contacto</label>
+                            <hint/>
+                            <item><label>Email</label><value>email</value></item>
+                            <item><label>Telefone</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Assuntos</label>
+                            <hint/>
+                            <item><label>Formulários</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Fluxos de trabalho</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Comentários</label><hint/></comments>
+                        <order><label>Encomenda</label></order>
+                        <description><label>Descrição</label><hint/></description>
+                        <quantity><label>Quantidade</label><hint/></quantity>
+                        <delivery><label>Entrega</label></delivery>
+                        <delivery-notes><label>Observações de entrega</label><hint>Opcional</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="ru">
+                        <contact><label>Контактные данные</label></contact>
+                        <first-name><label>Имя</label><hint>Как в паспорте</hint><help>Ваше имя, как оно указано в официальном документе.</help></first-name>
+                        <last-name><label>Фамилия</label><hint/></last-name>
+                        <email><label>Электронная почта</label><hint>Используется только для ответа</hint></email>
+                        <birth-date><label>Дата рождения</label><hint/></birth-date>
+                        <country>
+                            <label>Страна</label>
+                            <hint/>
+                            <item><label>Швейцария</label><value>ch</value></item>
+                            <item><label>Великобритания</label><value>uk</value></item>
+                            <item><label>США</label><value>us</value></item>
+                        </country>
+                        <reference><label>Номер (только для чтения)</label><hint/></reference>
+                        <contact-method>
+                            <label>Способ связи</label>
+                            <hint/>
+                            <item><label>Электронная почта</label><value>email</value></item>
+                            <item><label>Телефон</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Интересы</label>
+                            <hint/>
+                            <item><label>Формы</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Рабочие процессы</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Комментарии</label><hint/></comments>
+                        <order><label>Заказ</label></order>
+                        <description><label>Описание</label><hint/></description>
+                        <quantity><label>Количество</label><hint/></quantity>
+                        <delivery><label>Доставка</label></delivery>
+                        <delivery-notes><label>Примечания к доставке</label><hint>Необязательно</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="sv">
+                        <contact><label>Kontakt</label></contact>
+                        <first-name><label>Förnamn</label><hint>Som i ditt pass</hint><help>Ditt förnamn, så som det står i en officiell handling.</help></first-name>
+                        <last-name><label>Efternamn</label><hint/></last-name>
+                        <email><label>E-post</label><hint>Vi använder den bara för att svara dig</hint></email>
+                        <birth-date><label>Födelsedatum</label><hint/></birth-date>
+                        <country>
+                            <label>Land</label>
+                            <hint/>
+                            <item><label>Schweiz</label><value>ch</value></item>
+                            <item><label>Storbritannien</label><value>uk</value></item>
+                            <item><label>USA</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referens (skrivskyddat)</label><hint/></reference>
+                        <contact-method>
+                            <label>Kontaktsätt</label>
+                            <hint/>
+                            <item><label>E-post</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Ämnen</label>
+                            <hint/>
+                            <item><label>Formulär</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>Arbetsflöden</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Kommentarer</label><hint/></comments>
+                        <order><label>Beställning</label></order>
+                        <description><label>Beskrivning</label><hint/></description>
+                        <quantity><label>Antal</label><hint/></quantity>
+                        <delivery><label>Leverans</label></delivery>
+                        <delivery-notes><label>Leveransanvisningar</label><hint>Valfritt</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="tr">
+                        <contact><label>İletişim</label></contact>
+                        <first-name><label>Ad</label><hint>Pasaportunuzdaki gibi</hint><help>Resmi bir belgede yazıldığı şekliyle adınız.</help></first-name>
+                        <last-name><label>Soyad</label><hint/></last-name>
+                        <email><label>E-posta</label><hint>Yalnızca size yanıt vermek için kullanırız</hint></email>
+                        <birth-date><label>Doğum Tarihi</label><hint/></birth-date>
+                        <country>
+                            <label>Ülke</label>
+                            <hint/>
+                            <item><label>İsviçre</label><value>ch</value></item>
+                            <item><label>Birleşik Krallık</label><value>uk</value></item>
+                            <item><label>Amerika Birleşik Devletleri</label><value>us</value></item>
+                        </country>
+                        <reference><label>Referans (Salt Okunur)</label><hint/></reference>
+                        <contact-method>
+                            <label>İletişim Yöntemi</label>
+                            <hint/>
+                            <item><label>E-posta</label><value>email</value></item>
+                            <item><label>Telefon</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>Konular</label>
+                            <hint/>
+                            <item><label>Formlar</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>İş Akışları</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>Yorumlar</label><hint/></comments>
+                        <order><label>Sipariş</label></order>
+                        <description><label>Açıklama</label><hint/></description>
+                        <quantity><label>Miktar</label><hint/></quantity>
+                        <delivery><label>Teslimat</label></delivery>
+                        <delivery-notes><label>Teslimat Notları</label><hint>İsteğe bağlı</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="zh-Hans">
+                        <contact><label>联系信息</label></contact>
+                        <first-name><label>名字</label><hint>与护照上一致</hint><help>您的名字，与官方证件上的写法一致。</help></first-name>
+                        <last-name><label>姓氏</label><hint/></last-name>
+                        <email><label>电子邮件</label><hint>仅用于回复您</hint></email>
+                        <birth-date><label>出生日期</label><hint/></birth-date>
+                        <country>
+                            <label>国家</label>
+                            <hint/>
+                            <item><label>瑞士</label><value>ch</value></item>
+                            <item><label>英国</label><value>uk</value></item>
+                            <item><label>美国</label><value>us</value></item>
+                        </country>
+                        <reference><label>参考编号 (只读)</label><hint/></reference>
+                        <contact-method>
+                            <label>联系方式</label>
+                            <hint/>
+                            <item><label>电子邮件</label><value>email</value></item>
+                            <item><label>电话</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>话题</label>
+                            <hint/>
+                            <item><label>表单</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>工作流</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>留言</label><hint/></comments>
+                        <order><label>订单</label></order>
+                        <description><label>描述</label><hint/></description>
+                        <quantity><label>数量</label><hint/></quantity>
+                        <delivery><label>配送</label></delivery>
+                        <delivery-notes><label>配送备注</label><hint>可选</hint></delivery-notes>
+                    </resource>
+                    <resource xml:lang="zh-Hant">
+                        <contact><label>聯絡資訊</label></contact>
+                        <first-name><label>名字</label><hint>與護照上一致</hint><help>您的名字，與官方證件上的寫法一致。</help></first-name>
+                        <last-name><label>姓氏</label><hint/></last-name>
+                        <email><label>電子郵件</label><hint>僅用於回覆您</hint></email>
+                        <birth-date><label>出生日期</label><hint/></birth-date>
+                        <country>
+                            <label>國家</label>
+                            <hint/>
+                            <item><label>瑞士</label><value>ch</value></item>
+                            <item><label>英國</label><value>uk</value></item>
+                            <item><label>美國</label><value>us</value></item>
+                        </country>
+                        <reference><label>參考編號 (唯讀)</label><hint/></reference>
+                        <contact-method>
+                            <label>聯絡方式</label>
+                            <hint/>
+                            <item><label>電子郵件</label><value>email</value></item>
+                            <item><label>電話</label><value>phone</value></item>
+                        </contact-method>
+                        <topics>
+                            <label>話題</label>
+                            <hint/>
+                            <item><label>表單</label><value>forms</value></item>
+                            <item><label>PDF</label><value>pdf</value></item>
+                            <item><label>工作流程</label><value>workflows</value></item>
+                        </topics>
+                        <comments><label>留言</label><hint/></comments>
+                        <order><label>訂單</label></order>
+                        <description><label>描述</label><hint/></description>
+                        <quantity><label>數量</label><hint/></quantity>
+                        <delivery><label>配送</label></delivery>
+                        <delivery-notes><label>配送備註</label><hint>選填</hint></delivery-notes>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="items-grid-template" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <items-grid-iteration>
+                    <description/>
+                    <quantity/>
+                </items-grid-iteration>
+            </xf:instance>
+
+            <!-- Show the errors right away, so that the preview shows invalid fields and the error summary -->
+            <xf:dispatch event="xforms-ready" name="fr-visit-all" targetid="fr-error-summary-model"/>
+
+            <!-- Only for the theme editor of the Configuration page, with the same access as that page -->
+            <xf:action event="xforms-ready">
+                <xf:action if="not(frf:isThemeEditorEnabled())" type="xpath">
+                    frf:sendError(404)
+                </xf:action>
+                <xf:action if="not(frf:isFormBuilderAuthorized())" type="xpath">
+                    frf:sendError(403)
+                </xf:action>
+            </xf:action>
+
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="contact-section" bind="contact-bind">
+                    <xf:label ref="$form-resources/contact/label"/>
+                    <fr:grid id="contact-grid-grid" bind="contact-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:input id="first-name-control" bind="first-name-bind">
+                                <xf:label ref="$form-resources/first-name/label"/>
+                                <xf:hint ref="$form-resources/first-name/hint"/>
+                                <xf:help ref="$form-resources/first-name/help"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:input id="last-name-control" bind="last-name-bind">
+                                <xf:label ref="$form-resources/last-name/label"/>
+                                <xf:hint ref="$form-resources/last-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:input id="email-control" bind="email-bind">
+                                <xf:label ref="$form-resources/email/label"/>
+                                <xf:hint ref="$form-resources/email/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <fr:date id="birth-date-control" bind="birth-date-bind">
+                                <xf:label ref="$form-resources/birth-date/label"/>
+                                <xf:hint ref="$form-resources/birth-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="6">
+                            <fr:dropdown-select1 id="country-control" bind="country-bind">
+                                <xf:label ref="$form-resources/country/label"/>
+                                <xf:hint ref="$form-resources/country/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/country/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="6">
+                            <xf:input id="reference-control" bind="reference-bind">
+                                <xf:label ref="$form-resources/reference/label"/>
+                                <xf:hint ref="$form-resources/reference/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="6">
+                            <xf:select1 id="contact-method-control" appearance="full" bind="contact-method-bind">
+                                <xf:label ref="$form-resources/contact-method/label"/>
+                                <xf:hint ref="$form-resources/contact-method/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/contact-method/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="4" w="6">
+                            <xf:select id="topics-control" appearance="full" bind="topics-bind">
+                                <xf:label ref="$form-resources/topics/label"/>
+                                <xf:hint ref="$form-resources/topics/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/topics/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                        <fr:c x="1" y="5" w="12">
+                            <xf:textarea id="comments-control" bind="comments-bind">
+                                <xf:label ref="$form-resources/comments/label"/>
+                                <xf:hint ref="$form-resources/comments/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="order-section" bind="order-bind">
+                    <xf:label ref="$form-resources/order/label"/>
+                    <fr:grid
+                        id="items-grid-grid"
+                        bind="items-grid-bind"
+                        repeat="content"
+                        min="1"
+                        template="instance('items-grid-template')"
+                        apply-defaults="true">
+                        <fr:c x="1" y="1" w="9">
+                            <xf:input id="description-control" bind="description-bind">
+                                <xf:label ref="$form-resources/description/label"/>
+                                <xf:hint ref="$form-resources/description/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:number id="quantity-control" bind="quantity-bind">
+                                <xf:label ref="$form-resources/quantity/label"/>
+                                <xf:hint ref="$form-resources/quantity/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:section id="delivery-section" bind="delivery-bind">
+                        <xf:label ref="$form-resources/delivery/label"/>
+                        <fr:grid id="delivery-grid-grid" bind="delivery-grid-bind">
+                            <fr:c x="1" y="1" w="12">
+                                <xf:input id="delivery-notes-control" bind="delivery-notes-bind">
+                                    <xf:label ref="$form-resources/delivery-notes/label"/>
+                                    <xf:hint ref="$form-resources/delivery-notes/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                    </fr:section>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

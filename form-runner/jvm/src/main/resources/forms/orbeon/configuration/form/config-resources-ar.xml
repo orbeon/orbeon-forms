@@ -242,6 +242,7 @@
     </system-session-group>
     <appearance-theme-group>
         <label>السمة والتخطيط</label>
+        <open-theme-editor>فتح محرر السمة</open-theme-editor>
     </appearance-theme-group>
     <appearance-labels-group>
         <label>التسميات والتلميحات والاختصارات</label>

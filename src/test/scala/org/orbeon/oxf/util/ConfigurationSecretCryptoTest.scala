@@ -186,13 +186,18 @@ class ConfigurationSecretCryptoTest
     }
 
     it("must automatically treat general `oxf.crypto.password` as a fallback when adopting a dedicated configuration KEK") {
-      // 1. Wrap using boot `oxf.crypto.password` (from `oxf:/ops/unit-tests/properties.xml`)
+      // 1. Wrap using boot `oxf.crypto.password` (from `oxf:/ops/unit-tests/properties.xml`);
+      //    verify `ORBEON_CRYPTO_PASSWORD*` env vars are not used as KEK sources
       val (bootGeneralKid, envFromGeneralKek) =
-        withTestEnvironment(Map.empty) {
+        withTestEnvironment(Map(
+          "ORBEON_CRYPTO_PASSWORD"      -> Kek1,
+          "ORBEON_CRYPTO_PASSWORD_FILE" -> "/non/existent/file"
+        )) {
           val k   = ConfigurationSecretCrypto.activeKekInfoOpt.get._2
           val env = ConfigurationSecretCrypto.encrypt("custom.secret.one", "from-boot-general-password")
           (k, env)
         }
+      assert(bootGeneralKid == withTestEnvironment(Map.empty)(ConfigurationSecretCrypto.activeKekInfoOpt.get._2))
 
       // 2. Introduce dedicated `ORBEON_CRYPTO_CONFIGURATION_PASSWORD` without setting any `.read-fallback`:
       // boot `oxf.crypto.password` must automatically remain in the fallback keyring!
@@ -336,7 +341,6 @@ class ConfigurationSecretCryptoTest
     it("must block all `oxf.crypto.*` and `oxf.xforms.password` properties and report unknown schemes clearly") {
       val forbiddenNames = List(
         "oxf.crypto.password",
-        "oxf.crypto.password.read-fallback",
         "oxf.crypto.configuration.password",
         "oxf.crypto.configuration.password.read-fallback",
         "oxf.crypto.configuration.provider",
@@ -397,8 +401,6 @@ class ConfigurationSecretCryptoTest
         ConfigurationPasswordFallbackEnv         -> Kek2,
         ConfigurationPasswordFileEnv             -> "/run/secrets/orbeon_kek",
         ConfigurationPasswordFallbackFileEnv     -> "/run/secrets/orbeon_kek_prev",
-        GeneralPasswordEnv                       -> Kek3,
-        GeneralPasswordFileEnv                   -> "/run/secrets/orbeon_general",
         "orbeon_crypto_configuration_password"   -> Kek1,
         "ORBEON_CRYPTO_CUSTOM_FUTURE_SECRET"     -> "future-secret"
       )
@@ -408,8 +410,6 @@ class ConfigurationSecretCryptoTest
         ConfigurationPasswordFallbackEnv,
         ConfigurationPasswordFileEnv,
         ConfigurationPasswordFallbackFileEnv,
-        GeneralPasswordEnv,
-        GeneralPasswordFileEnv,
         "orbeon_crypto_configuration_password",
         "  ORBEON_CRYPTO_CONFIGURATION_PASSWORD  ",
         "ORBEON_CRYPTO_CUSTOM_FUTURE_SECRET"

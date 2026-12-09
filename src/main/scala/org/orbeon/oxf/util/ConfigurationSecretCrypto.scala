@@ -40,7 +40,6 @@ object ConfigurationSecretCrypto {
   val ConfigurationPasswordProperty        : String = "oxf.crypto.configuration.password"
   val ConfigurationPasswordFallbackProperty: String = "oxf.crypto.configuration.password.read-fallback"
   val GeneralPasswordProperty              : String = "oxf.crypto.password"
-  val GeneralPasswordFallbackProperty      : String = "oxf.crypto.password.read-fallback"
   val ConfigurationProviderProperty        : String = "oxf.crypto.configuration.provider"
 
   // Boot-only KEK environment variables (`*_FILE` takes precedence over direct env var)
@@ -48,10 +47,6 @@ object ConfigurationSecretCrypto {
   val ConfigurationPasswordEnv            : String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD"
   val ConfigurationPasswordFallbackFileEnv: String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD_READ_FALLBACK_FILE"
   val ConfigurationPasswordFallbackEnv    : String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD_READ_FALLBACK"
-  val GeneralPasswordFileEnv              : String = "ORBEON_CRYPTO_PASSWORD_FILE"
-  val GeneralPasswordEnv                  : String = "ORBEON_CRYPTO_PASSWORD"
-  val GeneralPasswordFallbackFileEnv      : String = "ORBEON_CRYPTO_PASSWORD_READ_FALLBACK_FILE"
-  val GeneralPasswordFallbackEnv          : String = "ORBEON_CRYPTO_PASSWORD_READ_FALLBACK"
 
   sealed trait KekStatus
   object KekStatus {
@@ -435,9 +430,7 @@ object ConfigurationSecretCrypto {
             .orElse(readSecretFromBootPropertyOpt(ConfigurationPasswordProperty, ps))
 
         val generalActiveRawOpt =
-          readSecretFromFileEnvOpt(GeneralPasswordFileEnv, env)
-            .orElse(readSecretFromEnvOpt(GeneralPasswordEnv, env))
-            .orElse(readSecretFromBootPropertyOpt(GeneralPasswordProperty, ps))
+          readSecretFromBootPropertyOpt(GeneralPasswordProperty, ps)
 
         val (activeRawOpt, usingDedicatedActive) =
           dedicatedActiveRawOpt match {
@@ -453,21 +446,14 @@ object ConfigurationSecretCrypto {
         val explicitFallbackRaws = List(
           readSecretFromFileEnvOpt(ConfigurationPasswordFallbackFileEnv, env),
           readSecretFromEnvOpt(ConfigurationPasswordFallbackEnv, env),
-          readSecretFromBootPropertyOpt(ConfigurationPasswordFallbackProperty, ps),
-          readSecretFromFileEnvOpt(GeneralPasswordFallbackFileEnv, env),
-          readSecretFromEnvOpt(GeneralPasswordFallbackEnv, env),
-          readSecretFromBootPropertyOpt(GeneralPasswordFallbackProperty, ps)
+          readSecretFromBootPropertyOpt(ConfigurationPasswordFallbackProperty, ps)
         ).flatten
 
-        // When a dedicated `configuration` KEK is active, automatically include any configured general
-        // `oxf.crypto.password` / `ORBEON_CRYPTO_PASSWORD*` in the fallback keyring for zero-friction adoption.
+        // When a dedicated `configuration` KEK is active, automatically include `oxf.crypto.password`
+        // from `properties-local.xml` in the fallback keyring for zero-friction adoption.
         val implicitGeneralFallbackRaws =
           if (usingDedicatedActive)
-            List(
-              readSecretFromFileEnvOpt(GeneralPasswordFileEnv, env),
-              readSecretFromEnvOpt(GeneralPasswordEnv, env),
-              readSecretFromBootPropertyOpt(GeneralPasswordProperty, ps)
-            ).flatten
+            readSecretFromBootPropertyOpt(GeneralPasswordProperty, ps).toList
           else
             Nil
 

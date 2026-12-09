@@ -597,7 +597,9 @@ body.orbeon {
             background-color: var(--orbeon-tab-background-color);
             border: var(--orbeon-tab-border-width) solid var(--orbeon-tab-border-color);
             border-radius: var(--orbeon-body-decorations-border-radius);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            box-shadow:
+                0 0 0 2px var(--orbeon-form-background-color),
+                0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 14%, transparent);
 
             .fa,
             .fb-cell-valign {
@@ -668,7 +670,11 @@ body.orbeon {
         padding-right: 6px; // Space between icons and section
     }
     .fb-grid-move-handle {
-        padding-left: 6px;  // Space between grid and move handle
+        padding-left: 5px;  // Space between grid (or right cell palette) and move handle
+
+        &> div {
+            margin-top: 0;
+        }
     }
     .fb-control-editor-left,
     .fb-control-editor-right {
@@ -676,15 +682,16 @@ body.orbeon {
 
         &> div {
             pointer-events: auto;
+            margin-top: 0;
         }
     }
     .fb-control-editor-left {
         padding-left: 0;
-        padding-right: 8px;
+        padding-right: 5px;
         padding-top: 0;
     }
     .fb-control-editor-right {
-        padding-left: 8px;
+        padding-left: 5px;
         padding-right: 0;
         padding-top: 0;
     }
@@ -695,15 +702,18 @@ body.orbeon {
         //transform: rotate(-3deg); // experiment to visually clarify that this is overlay information
         div {
             display: block;
-            margin-left: 4px;
-            margin-bottom: 6px;
-            padding: 2px 6px;
-            font-size: 12px;
-            line-height: 16px;
+            margin-left: 0;
+            margin-bottom: 5px;
+            padding: 1px 6px;
+            font-size: 11.5px;
+            line-height: 15px;
             color: var(--orbeon-fb-active-surface-color);
             background-color: var(--orbeon-fb-active-surface-background-color);
             border: 1px solid var(--orbeon-fb-active-surface-border-color);
             border-radius: 3px;
+            box-shadow:
+                0 0 0 2px var(--orbeon-form-background-color),
+                0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 12%, transparent);
         }
         &.fb-is-separate-label div {
             border-style: dashed;

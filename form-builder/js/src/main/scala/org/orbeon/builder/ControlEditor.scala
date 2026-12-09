@@ -225,7 +225,6 @@ object ControlEditor {
       // Top editor: append to `cell.el` when `isSepLabel` so badge text never pollutes `<label>`'s `innerText`/`innerHTML`
       (if (isSepLabel) cell.el else controlEl).append(controlEditorTop())
       controlEditorTop().toggleClass("fb-is-separate-label", isSepLabel)
-      showAndPositionTopEditor(controlEditorTop(), 0)
 
       val badgeText =
         if (isSepLabel) {
@@ -240,6 +239,7 @@ object ControlEditor {
           controlName
 
       controlEditorTop().childrenT.head.textContent = badgeText
+      showAndPositionTopEditor(controlEditorTop(), 0)
     }
 
     // Cell/left editor

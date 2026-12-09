@@ -114,17 +114,9 @@ html:has(.fr-theme-editor-window[open]) {
         align-items: center;
         gap: 0.5em;
         margin: 0;
-    }
-
-    .fr-theme-editor-bar-end {
-        margin-inline-start: auto;
-    }
-
-    .fr-theme-editor-bar-group {
 
         .btn,
-        select,
-        input[type="text"] {
+        select {
             box-sizing: border-box;
             height: @fr-theme-editor-bar-height;
             min-height: 0;
@@ -133,6 +125,10 @@ html:has(.fr-theme-editor-window[open]) {
         .fr-theme-editor-toolbar-btn {
             min-block-size: ~"calc(@{fr-theme-editor-bar-height} - 2 * (@{fr-theme-editor-toolbar-padding} + 1px))";
         }
+    }
+
+    .fr-theme-editor-bar-end {
+        margin-inline-start: auto;
     }
 
     .fr-theme-editor-picker,
@@ -148,8 +144,7 @@ html:has(.fr-theme-editor-window[open]) {
             font-weight: 600;
         }
 
-        select,
-        input[type="text"] {
+        select {
             width: auto;
             max-width: 18em;
             margin: 0;
@@ -184,7 +179,7 @@ html:has(.fr-theme-editor-window[open]) {
         align-items: flex-start;
         gap: 0.4em;
 
-        &:not(:has(.xforms-group:not(.xforms-disabled), .fr-theme-editor-message:not(.xforms-disabled))) {
+        &:not(:has(.fr-theme-editor-message:not(.xforms-disabled))) {
             display: none;
         }
     }
@@ -420,12 +415,10 @@ html:has(.fr-theme-editor-window[open]) {
     }
 
     .fr-theme-editor-word {
+        .text-overflow();
         width: 100%;
         min-width: 0;
-        overflow: hidden;
         text-align: start;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         cursor: text;
     }
 
@@ -653,10 +646,8 @@ html:has(.fr-theme-editor-window[open]) {
         cursor: pointer;
 
         > :last-child {
+            .text-overflow();
             min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
         }
 
         // Round like the colors of the palette, not square like a checkbox
@@ -874,13 +865,13 @@ html:has(.fr-theme-editor-window[open]) {
     }
 
     .fr-theme-editor-var.fr-theme-editor-customized {
+        padding-inline-start: 1.15em;
         box-shadow: inset 2px 0 0 var(--orbeon-accent-color);
 
         html[lang=he] &,
         html[lang=ar] & {
             box-shadow: inset -2px 0 0 var(--orbeon-accent-color);
         }
-        padding-inline-start: 1.15em;
     }
 
     .fr-theme-editor-var-head {
@@ -949,9 +940,7 @@ html:has(.fr-theme-editor-window[open]) {
     }
 
     .fr-theme-editor-var-base-text {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        .text-overflow();
     }
 
     .fr-theme-editor-var-set {
@@ -1156,12 +1145,12 @@ html:has(.fr-theme-editor-window[open]) {
         left: 0;
         display: block;
         border: 0;
+        transform-origin: 0 0;
 
         // Hidden until the script has given it the CSS file of the theme
         &:not([data-themed]) {
             visibility: hidden;
         }
-        transform-origin: 0 0;
     }
 
     // A modal dialog which looks like a part of the page: below the navigation bar, without a border or a backdrop

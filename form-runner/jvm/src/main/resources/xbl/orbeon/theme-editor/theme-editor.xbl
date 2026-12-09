@@ -3114,10 +3114,19 @@
                             $families[@name = $open]/variable/@name/string()"/>
 
                 <xf:var name="preview-css" value="string($resolution/@css)"/>
+                <!-- The address of the CSS file which the previews load: the server rewrites a path, as for the pages. An
+                     address on another site, or a relative one, stays as it is. -->
+                <xf:var
+                    name="theme-css-href"
+                    value="
+                        if (starts-with($theme-css-uri, '/') and not(starts-with($theme-css-uri, '//'))) then
+                            xxf:rewrite-resource-uri($theme-css-uri)
+                        else
+                            $theme-css-uri"/>
                 <!-- Hidden: it is a control so that its action has an element to find the companion from -->
                 <xf:output class="fr-theme-editor-preview-state" value="string-join(($theme-css-uri, $preview-css), '&#10;')">
                     <xf:action event="xforms-enabled xforms-value-changed" type="javascript">
-                        <xf:param name="themeUri" value="$theme-css-uri"/>
+                        <xf:param name="themeUri" value="$theme-css-href"/>
                         <xf:param name="css"      value="$preview-css"/>
                         <xf:body>
                             ORBEON.xforms.XBL.instanceForControl(this).update(themeUri, css);

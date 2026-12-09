@@ -13,6 +13,7 @@
  */
 package org.orbeon.xbl
 
+import org.orbeon.facades.HTMLDialogElement
 import org.orbeon.fr.{PreviewDevice, PreviewDeviceCategory, PreviewDevicesJSON}
 import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.StringUtils.*
@@ -110,9 +111,9 @@ object ThemeEditor {
       private var closing       : Boolean                              = false
       private var observers     : List[js.Dynamic]                     = Nil
 
-      private def root  : html.Element = containerElem.querySelectorT(".fr-theme-editor")
-      private def dialog: html.Element = root.querySelectorT(".fr-theme-editor-window")
-      private def isOpen: Boolean      = dialog.hasAttribute("open")
+      private def root  : html.Element      = containerElem.querySelectorT(".fr-theme-editor")
+      private def dialog: HTMLDialogElement = root.querySelectorT(".fr-theme-editor-window").asInstanceOf[HTMLDialogElement]
+      private def isOpen: Boolean           = dialog.open
 
       private def data(elem: html.Element, name: String): String =
         elem.attValueOpt(s"data-$name").getOrElse("")
@@ -209,7 +210,7 @@ object ThemeEditor {
       def open(): Unit =
         if (! isOpen) {
           setTop()
-          dialog.asInstanceOf[js.Dynamic].showModal()
+          dialog.showModal()
           XFormsUI.moveInspectorInto(dialog)
           // The previews load the first time the editor is opened, the hidden one too, for the colors of its color scheme
           frames.filterNot(_.hasAttribute("src")).foreach(frame => frame.src = data(frame, "src"))
@@ -219,9 +220,10 @@ object ThemeEditor {
       def close(): Unit =
         if (isOpen) {
           closing = true
-          dialog.asInstanceOf[js.Dynamic].close()
+          dialog.close()
         }
 
+      // The address of the CSS file is the one which the page uses: the server rewrites it
       def update(newThemeUri: String, newCss: String): Unit = {
         themeUri = newThemeUri
         css      = newCss
@@ -663,16 +665,14 @@ object ThemeEditor {
           }
           state.live.clear()
           state.sheet.replaceSync(css)
-          // The CSS file of a theme can be on another site
-          val href = if (themeUri.startsWith("/") && ! themeUri.startsWith("//")) win.location.pathname.split("/fr/").head + themeUri else themeUri
-          if (href.nonEmpty && href != state.href) {
+          if (themeUri.nonEmpty && themeUri != state.href) {
             // The CSS file shown stays until the new one has loaded
             val previous = state.link
             val link     = doc.createElementT("link")
             link.setAttribute("rel", "stylesheet")
-            link.setAttribute("href", href)
+            link.setAttribute("href", themeUri)
             state.link = Some(link)
-            state.href = href
+            state.href = themeUri
             val loaded: js.Function1[dom.Event, Unit] = _ => {
               previous.foreach(_.remove())
               frame.setAttribute("data-themed", "true")

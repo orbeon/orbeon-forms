@@ -2736,6 +2736,11 @@ class ConfigurationPropertiesTest
             assert(themes == List("acme" -> "2026"))
             assert(edited == "acme")
 
+            def variable(name: String): String =
+              ControlsIterator(editor, includeSelf = false).collectFirst {
+                case v: XFormsVariableControl if v.getVariableName == name && v.isRelevant => v.valueOpt.map(_.getStringValue).getOrElse("")
+              }.get
+
             // The CSS of the preview, as the XPath of the component computes it, in the layers of the 2026 theme
             doc.withOutermostActionHandler {
               XFormsAPI.insert(
@@ -2746,12 +2751,12 @@ class ConfigurationPropertiesTest
                 )
               )
             }
-            val previewCss =
-              ControlsIterator(editor, includeSelf = false).collectFirst {
-                case v: XFormsVariableControl if v.getVariableName == "preview-css" && v.isRelevant => v.valueOpt.map(_.toString).getOrElse("")
-              }.get
+            val previewCss = variable("preview-css")
             assert(previewCss.contains("@layer orbeon-properties { .orbeon { --orbeon-accent-color: #123456; } }"))
             assert(previewCss.contains("--orbeon-accent-color: #abcdef;"))
+
+            // The CSS file of the 2026 theme, at the address which the server gives it, with the context path
+            assert(variable("theme-css-href") == "/orbeon/apps/fr/themes/2026/theme.css")
 
             // The Configuration page, not the editor, chooses the theme of a scope
             setScopeTheme(configRoot, "style-theme",        "acme")

@@ -102,7 +102,7 @@ val JavaxPortletApiVersion           = "3.0.1"
 val JakartaPortletApiVersion         = "3.0.1.JAKARTA-LIFERAY-PATCHED-1"
 val LiferayPortalServiceVersion      = "6.2.5"
 val LiferayPortalKernelVersion       = "166.0.0"
-val WildFlyElytronHttpOidcVersion    = "2.9.4.Final"
+val WildFlyElytronHttpOidcVersion    = "2.10.0.CR2"
 
 val WebJarDependencies = Seq(
   "org.webjars.npm" % "bowser"           % "1.9.4",

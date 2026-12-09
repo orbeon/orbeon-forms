@@ -462,10 +462,10 @@
     padding         : 1px 8px;
     font-size       : var(--orbeon-control-font-size);
     line-height     : 1.4;
-    color           : var(--orbeon-add-on-color);
-    background-color: var(--orbeon-add-on-background-color);
-    border          : 1px solid var(--orbeon-control-border-color);
-    border-radius   : var(--orbeon-control-border-radius);
+    color           : var(--orbeon-field-pill-color);
+    background-color: var(--orbeon-field-pill-background-color);
+    border          : 1px solid var(--orbeon-field-pill-border-color);
+    border-radius   : var(--orbeon-field-pill-border-radius);
     box-sizing      : border-box;
     overflow-wrap   : anywhere;
     white-space     : normal;
@@ -609,10 +609,10 @@
     flex-direction: column;
     box-sizing: border-box;
     padding: 0;
-    background-color: var(--orbeon-tab-background-color);
+    background-color: var(--orbeon-picker-background-color);
     color: var(--orbeon-base-color);
     border: 1px solid var(--orbeon-base-border-color);
-    border-radius: var(--orbeon-body-decorations-border-radius);
+    border-radius: var(--orbeon-picker-border-radius);
     box-shadow:
         0 12px 28px color-mix(in oklab, var(--orbeon-base-color) 18%, transparent),
         0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 10%, transparent);
@@ -629,11 +629,11 @@
         align-items: center;
         gap: 6px;
         padding: 8px 10px;
-        background-color: var(--orbeon-control-background-color);
+        background-color: var(--orbeon-picker-search-background-color);
         border-bottom: 1px solid var(--orbeon-base-border-color);
 
         &:focus-within {
-            box-shadow: inset 0 -2px 0 var(--orbeon-focus-border-color);
+            box-shadow: var(--orbeon-picker-search-focus-box-shadow);
         }
 
         .fr-process-picker-search-icon {
@@ -708,19 +708,20 @@
             align-items: center;
             min-height: 22px;
             padding: 2px 8px;
-            border: 1px solid var(--orbeon-base-border-color);
+            border: 1px solid var(--orbeon-picker-filter-pill-border-color);
             border-radius: 999px;
-            background-color: var(--orbeon-tab-background-color);
-            color: var(--orbeon-hint-color);
+            background-color: var(--orbeon-picker-filter-pill-background-color);
+            color: var(--orbeon-picker-filter-pill-color);
             font-size: 11px;
             font-weight: 500;
             line-height: 16px;
             cursor: pointer;
-            transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease;
+            transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease, box-shadow 100ms ease;
 
             &:hover {
-                color: var(--orbeon-base-color);
-                border-color: var(--orbeon-focus-border-color);
+                background-color: var(--orbeon-picker-filter-pill-hover-background-color);
+                color: var(--orbeon-picker-filter-pill-hover-color);
+                border-color: var(--orbeon-picker-filter-pill-hover-border-color);
             }
 
             &:focus-visible {
@@ -728,9 +729,10 @@
             }
 
             &.fr-process-picker-pill-active {
-                background-color: var(--orbeon-button-primary-background-color);
-                border-color: var(--orbeon-button-primary-background-color);
-                color: var(--orbeon-button-primary-color);
+                background-color: var(--orbeon-picker-filter-pill-active-background-color);
+                border-color: var(--orbeon-picker-filter-pill-active-border-color);
+                color: var(--orbeon-picker-filter-pill-active-color);
+                box-shadow: var(--orbeon-picker-filter-pill-active-box-shadow);
             }
         }
     }
@@ -840,11 +842,11 @@
             }
 
             &.is-selected .fr-process-picker-item-label {
-                font-weight: 600;
+                font-weight: var(--orbeon-picker-item-selected-font-weight);
             }
 
             &.is-active {
-                background-color: color-mix(in oklab, var(--orbeon-accent-color) 14%, transparent);
+                background-color: var(--orbeon-picker-item-active-background-color);
             }
         }
 

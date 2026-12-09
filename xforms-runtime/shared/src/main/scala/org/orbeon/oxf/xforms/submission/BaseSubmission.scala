@@ -15,7 +15,8 @@ package org.orbeon.oxf.xforms.submission
 
 import org.orbeon.oxf.externalcontext.UrlRewriteMode
 import org.orbeon.oxf.util.{IndentedLogger, PathUtils}
-import org.orbeon.oxf.xforms.Loggers
+import org.orbeon.oxf.xforms.analysis.ElementAnalysis
+import org.orbeon.oxf.xforms.{Loggers, XFormsContainingDocument}
 import org.orbeon.xforms.{UrlType, XFormsCrossPlatformSupport}
 
 
@@ -23,6 +24,28 @@ import org.orbeon.xforms.{UrlType, XFormsCrossPlatformSupport}
 abstract class BaseSubmission(val submission: XFormsModelSubmission) extends Submission {
 
   protected def getAbsoluteSubmissionURL(
+    resolvedActionOrResource : String,
+    queryString              : String,
+    isNorewrite              : Boolean,
+    urlType                  : UrlType
+  ): String =
+    BaseSubmission.resolveAbsoluteSubmissionURL(
+      containingDocument       = submission.containingDocument,
+      staticSubmission         = submission.staticSubmission,
+      resolvedActionOrResource = resolvedActionOrResource,
+      queryString              = queryString,
+      isNorewrite              = isNorewrite,
+      urlType                  = urlType
+    )
+}
+
+object BaseSubmission {
+  def isLogBody: Boolean =
+    Loggers.isDebugEnabled("submission-body")
+
+  def resolveAbsoluteSubmissionURL(
+    containingDocument       : XFormsContainingDocument,
+    staticSubmission         : ElementAnalysis,
     resolvedActionOrResource : String,
     queryString              : String,
     isNorewrite              : Boolean,
@@ -45,15 +68,10 @@ abstract class BaseSubmission(val submission: XFormsModelSubmission) extends Sub
         XFormsCrossPlatformSupport.resolveServiceURL _
 
     resolve(
-      submission.containingDocument,
-      submission.staticSubmission,
+      containingDocument,
+      staticSubmission,
       PathUtils.appendQueryString(resolvedActionOrResource, queryString),
       if (isNorewrite) UrlRewriteMode.AbsoluteNoContext else UrlRewriteMode.Absolute
     )
   }
-}
-
-object BaseSubmission {
-  def isLogBody: Boolean =
-    Loggers.isDebugEnabled("submission-body")
 }

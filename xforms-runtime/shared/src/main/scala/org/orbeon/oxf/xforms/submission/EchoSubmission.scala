@@ -62,11 +62,13 @@ class EchoSubmission(submission: XFormsModelSubmission)
     }
 
     val customHeaderNameValues =
-      SubmissionUtils.evaluateHeaders(
-        submission,
-        submissionParameters.replaceType == ReplaceType.All,
-        EventCollector.Throw
-      )
+      OutboundHttpSubmissionContext.withoutContext {
+        SubmissionUtils.evaluateHeaders(
+          submission,
+          submissionParameters.replaceType == ReplaceType.All,
+          EventCollector.Throw
+        )
+      }
 
     // Just a scheme is not a valid URI, so add a scheme-specific part if needed
     val url =

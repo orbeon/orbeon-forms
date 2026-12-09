@@ -73,11 +73,13 @@ class RegularSubmission(submission: XFormsModelSubmission)
         hasCredentials  = submissionParameters.credentialsOpt.isDefined,
         mediatypeOpt    = serializationParameters.actualRequestMediatype.some,
         encodingForSOAP = submissionParameters.encoding,
-        customHeaders   = SubmissionUtils.evaluateHeaders(
-          submission,
-          submissionParameters.replaceType == ReplaceType.All,
-          EventCollector.Throw
-        ),
+        customHeaders   = OutboundHttpSubmissionContext.withTargetUriIfHttp(absoluteResolvedURL) {
+          SubmissionUtils.evaluateHeaders(
+            submission,
+            submissionParameters.replaceType == ReplaceType.All,
+            EventCollector.Throw
+          )
+        },
         headersToForward= Connection.headersToForwardFromProperty,
         getHeader       = submission.containingDocument.headersGetter
       )(

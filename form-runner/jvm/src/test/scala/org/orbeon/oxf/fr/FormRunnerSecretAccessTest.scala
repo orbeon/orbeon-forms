@@ -1,0 +1,503 @@
+/**
+ * Copyright (C) 2026 Orbeon, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify it under the terms of the
+ * GNU Lesser General Public License as published by the Free Software Foundation; either version
+ * 2.1 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Lesser General Public License for more details.
+ *
+ * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+ */
+package org.orbeon.oxf.fr
+
+import com.sun.net.httpserver.{HttpExchange, HttpServer}
+import org.orbeon.dom.QName
+import org.orbeon.io.CharsetNames
+import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
+import org.orbeon.oxf.properties.PropertySet.PropertyParams
+import org.orbeon.oxf.properties.{PropertySet, PropertyStore}
+import org.orbeon.oxf.test.*
+import org.orbeon.oxf.util.{ConfigurationSecretCrypto, CoreCrossPlatformSupport}
+import org.orbeon.oxf.xforms.action.XFormsAPI
+import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
+import org.orbeon.oxf.xml.dom.IOSupport
+import org.orbeon.saxon.function.{PropertiesStartsWith, Property as SaxonProperty}
+import org.orbeon.scaxon.SimplePath.*
+import org.scalatest.funspec.AnyFunSpecLike
+
+import java.net.{InetSocketAddress, URI}
+import java.util as ju
+import java.util.Base64 as JBase64
+import java.util.concurrent.ConcurrentLinkedQueue
+import scala.jdk.CollectionConverters.*
+
+
+object FormRunnerSecretAccessTest {
+  final case class RecordedRequest(
+    method : String,
+    path   : String,
+    headers: Map[String, String]
+  ) {
+    def header(name: String): Option[String] =
+      headers.collectFirst { case (k, v) if k.equalsIgnoreCase(name) => v }
+  }
+}
+
+class FormRunnerSecretAccessTest
+  extends DocumentTestBase
+     with ResourceManagerSupport
+     with AnyFunSpecLike
+     with FormRunnerSupport
+     with XFormsSupport
+     with XMLSupport {
+
+  import FormRunnerSecretAccessTest.*
+  import Private.*
+
+  describe("FormRunnerSecretAccess URL prefix validation and SSRF defenses") {
+
+    it("must validate allowed URL prefixes and reject non-HTTP schemes, userinfo, and fragments") {
+      assert(FormRunnerSecretAccess.isValidAllowedUrlPrefix("https://api.crm.acme.com"))
+      assert(FormRunnerSecretAccess.isValidAllowedUrlPrefix("https://api.crm.acme.com/v1/"))
+      assert(FormRunnerSecretAccess.isValidAllowedUrlPrefix("http://127.0.0.1:8080/api"))
+
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix(""))
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix("   "))
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix("ftp://api.crm.acme.com/"))
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix("echo:"))
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix("/relative/path"))
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix("https://user:pass@api.crm.acme.com/"))
+      assert(! FormRunnerSecretAccess.isValidAllowedUrlPrefix("https://api.crm.acme.com/#frag"))
+    }
+
+    it("must enforce origin, port, path-segment boundary, and path-traversal checks on target URIs") {
+      val allowed = List("https://api.crm.acme.com/v1/", "http://internal.acme.local:8080/hooks")
+
+      // Matching origins and segment boundaries
+      assert(FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1"), allowed))
+      assert(FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1/"), allowed))
+      assert(FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1/leads?source=form"), allowed))
+      assert(FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://API.CRM.ACME.COM:443/v1/leads"), allowed))
+      assert(FormRunnerSecretAccess.isTargetUriAllowed(URI.create("http://internal.acme.local:8080/hooks/notify"), allowed))
+
+      // Domain-confusion, scheme-confusion, port-confusion, and sibling-path attacks
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com.evil.org/v1/leads"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("http://api.crm.acme.com/v1/leads"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com:8443/v1/leads"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v10/leads"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v2/leads"), allowed))
+
+      // Dot-segment and percent-encoded path traversal attacks
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1/../admin"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1/%2e%2e/admin"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1/%2E%2E/admin"), allowed))
+      assert(! FormRunnerSecretAccess.isTargetUriAllowed(URI.create("https://api.crm.acme.com/v1/leads%2f..%2fadmin"), allowed))
+    }
+
+    it("must validate clean user secret identifier names without dots or wildcards") {
+      assert(FormRunnerSecretAccess.isValidSecretName("crm-token"))
+      assert(FormRunnerSecretAccess.isValidSecretName("stripe_api_key_2"))
+      assert(! FormRunnerSecretAccess.isValidSecretName(""))
+      assert(! FormRunnerSecretAccess.isValidSecretName("-leading-dash"))
+      assert(! FormRunnerSecretAccess.isValidSecretName("crm.token"))
+      assert(! FormRunnerSecretAccess.isValidSecretName("crm*"))
+      assert(! FormRunnerSecretAccess.isValidSecretName("field-encryption.password"))
+    }
+  }
+
+  describe("PersistencePropertyProvider secret unwrapping, guardrails, and KEK rotation") {
+
+    val kek1 = "Kek-One-Strong-Passphrase-2026!#99"
+    val kek2 = "Kek-Two-Rotated-Passphrase-2026!$88"
+
+    it("must unwrap encrypted secrets, enforce policy-bound AAD, reject plaintext/forbidden properties, and update composite ETag on KEK rotation") {
+      withTestKekBootProperties(activeKek = kek1) {
+        val crmName       = "oxf.fr.secret.crm-token.hr.*"
+        val crmExt        = Map(
+          FormRunnerSecretAccess.SecretAccessQName      -> "service",
+          FormRunnerSecretAccess.SecretAllowedUrlsQName -> "https://api.crm.acme.com/"
+        )
+        val crmEnvelope   = ConfigurationSecretCrypto.encrypt(crmName, "live-crm-bearer-secret", crmExt)
+        val fieldEncEnv   = ConfigurationSecretCrypto.encrypt("oxf.fr.field-encryption.password", "Field-Enc-Key-2026-Strong!99")
+
+        // Also build a maliciously re-wrapped system key attempting to set `fr:secret-access="xpath"`
+        val escalatedSysExt = Map(FormRunnerSecretAccess.SecretAccessQName -> "xpath")
+        val escalatedSysEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.access-token.password", "Access-Token-Key-2026!", escalatedSysExt)
+
+        val dbXml =
+          s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+             |    <property as="xs:string" name="oxf.fr.default-language.*.*" value="fr"/>
+             |    <property
+             |        as="xs:string"
+             |        name="$crmName"
+             |        encrypted="true"
+             |        fr:secret-access="service"
+             |        fr:secret-allowed-urls="https://api.crm.acme.com/"
+             |        value="$crmEnvelope"/>
+             |    <property
+             |        as="xs:string"
+             |        name="oxf.fr.field-encryption.password"
+             |        encrypted="true"
+             |        value="$fieldEncEnv"/>
+             |    <!-- Forbidden boot crypto property -->
+             |    <property as="xs:string" name="oxf.crypto.configuration.password" value="Evil-Boot-Override!"/>
+             |    <property as="xs:boolean" name="oxf.crypto.fips-mode" value="false"/>
+             |    <!-- Unencrypted sensitive & user-secret properties must be rejected -->
+             |    <property as="xs:string" name="oxf.fr.s3.secretaccesskey" value="plaintext-aws-secret"/>
+             |    <property as="xs:string" name="oxf.fr.secret.leaked.*.*" value="plaintext-user-secret"/>
+             |    <!-- Hard-locked system key attempting non-none fr:secret-access must be rejected -->
+             |    <property
+             |        as="xs:string"
+             |        name="oxf.fr.access-token.password"
+             |        encrypted="true"
+             |        fr:secret-access="xpath"
+             |        value="$escalatedSysEnv"/>
+             |</properties>""".stripMargin
+
+        val rawDefs   = PropertyStore.parseToPropertyDefinitions(IOSupport.readOrbeonDom(dbXml))
+        val unwrapped = PersistencePropertyProvider.processDatabasePropertyDefinitions(rawDefs)
+        val store     = PropertyStore.fromPropertyDefinitions(unwrapped.asScala, "etag1")
+        val ps        = store.globalPropertySet
+
+        // Valid plain and encrypted properties are loaded and unwrapped
+        assert(ps.getNonBlankString("oxf.fr.default-language.*.*").contains("fr"))
+        assert(ps.getNonBlankString("oxf.fr.field-encryption.password").contains("Field-Enc-Key-2026-Strong!99"))
+        val crmProp = ps.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").get
+        assert(crmProp.stringValue == "live-crm-bearer-secret")
+        assert(crmProp.encrypted)
+        assert(crmProp.extensionAttributes == crmExt)
+
+        // Forbidden, plaintext-sensitive, and policy-escalated system properties were dropped
+        assert(ps.getPropertyOpt("oxf.crypto.configuration.password").isEmpty)
+        assert(ps.getPropertyOpt("oxf.crypto.fips-mode").isEmpty)
+        assert(ps.getPropertyOpt("oxf.fr.s3.secretaccesskey").isEmpty)
+        assert(ps.getPropertyOpt("oxf.fr.secret.leaked.*.*").isEmpty)
+        assert(ps.getPropertyOpt("oxf.fr.access-token.password").isEmpty)
+
+        val etagKek1 = PersistencePropertyProvider.buildCompositeETag("http-etag-1")
+
+        // SQL tamper test: escalating `fr:secret-access` from `service` to `xpath` or stripping `fr:secret-allowed-urls`
+        // fails AAD verification and drops only the tampered property while keeping sibling properties intact
+        val tamperedXml =
+          s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+             |    <property as="xs:string" name="oxf.fr.default-language.*.*" value="de"/>
+             |    <property
+             |        as="xs:string"
+             |        name="$crmName"
+             |        encrypted="true"
+             |        fr:secret-access="xpath"
+             |        value="$crmEnvelope"/>
+             |</properties>""".stripMargin
+        val tamperedPs =
+          PropertyStore.fromPropertyDefinitions(
+            PersistencePropertyProvider.processDatabasePropertyDefinitions(
+              PropertyStore.parseToPropertyDefinitions(IOSupport.readOrbeonDom(tamperedXml))
+            ).asScala,
+            "etag-tampered"
+          ).globalPropertySet
+        assert(tamperedPs.getNonBlankString("oxf.fr.default-language.*.*").contains("de"))
+        assert(tamperedPs.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").isEmpty)
+
+        // KEK rotation: KEK_2 active + KEK_1 in `.read-fallback` -> composite ETag updates & secrets still unwrap
+        withTestKekBootProperties(activeKek = kek2, fallbackKekOpt = Some(kek1)) {
+          val etagRotated = PersistencePropertyProvider.buildCompositeETag("http-etag-1")
+          assert(etagRotated != etagKek1)
+
+          val rotatedPs =
+            PropertyStore.fromPropertyDefinitions(
+              PersistencePropertyProvider.processDatabasePropertyDefinitions(rawDefs).asScala,
+              etagRotated
+            ).globalPropertySet
+          assert(rotatedPs.getNonBlankString("oxf.fr.secret.crm-token.hr.onboarding").contains("live-crm-bearer-secret"))
+          assert(rotatedPs.getNonBlankString("oxf.fr.field-encryption.password").contains("Field-Enc-Key-2026-Strong!99"))
+        }
+
+        // KEK mismatch without `.read-fallback`: non-destructively skips unreadable secrets without crashing
+        withTestKekBootProperties(activeKek = kek2, fallbackKekOpt = None) {
+          val mismatchPs =
+            PropertyStore.fromPropertyDefinitions(
+              PersistencePropertyProvider.processDatabasePropertyDefinitions(rawDefs).asScala,
+              "etag-mismatch"
+            ).globalPropertySet
+          assert(mismatchPs.getNonBlankString("oxf.fr.default-language.*.*").contains("fr"))
+          assert(mismatchPs.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").isEmpty)
+          assert(mismatchPs.getPropertyOpt("oxf.fr.field-encryption.password").isEmpty)
+        }
+      }
+    }
+  }
+
+  describe("End-to-end `fr:secret()` enforcement across XPath binds, `<xf:submission>`, `echo:`, and `send(...)`") {
+
+    it("must enforce `none`, `service` (with URL prefixes), and `xpath` access levels in a live Form Runner document") {
+      withEmbeddedHttpServer { (baseUrl, recordedRequests) =>
+        val allowedPrefix = s"$baseUrl/allowed/"
+
+        DynamicTestPropertyProvider.withDefinitionOverrides(
+          DynamicTestPropertyProvider.PropertyDef(
+            getName       = "oxf.fr.detail.formula.allowed-functions.tests.secret-access",
+            getValue      = "+fr:run-process",
+            getType       = "string",
+            getNamespaces = ju.Collections.singletonMap("fr", XMLNames.FR)
+          ),
+          secretDef(
+            name        = "oxf.fr.secret.server-only-token.*.*",
+            value       = "server-only-secret-val",
+            accessOpt   = Some("none"),
+            allowedUrls = None
+          ),
+          secretDef(
+            name        = "oxf.fr.secret.crm-token.tests.*",
+            value       = "crm-service-secret-val",
+            accessOpt   = Some("service"),
+            allowedUrls = Some(allowedPrefix)
+          ),
+          secretDef(
+            name        = "oxf.fr.secret.signing-key.tests.secret-access",
+            value       = "xpath-signing-secret-val",
+            accessOpt   = Some("xpath"),
+            allowedUrls = None
+          ),
+          secretDef(
+            name        = "oxf.fr.secret.hr-only-key.hr.*",
+            value       = "hr-scoped-secret-val",
+            accessOpt   = Some("xpath"),
+            allowedUrls = None
+          )
+        ) {
+          val (processorService, docOpt, _) =
+            runFormRunner("tests", "secret-access", "new")
+
+          withTestExternalContext { _ =>
+            withFormRunnerDocument(processorService, docOpt.get) {
+
+              // 1. JVM PropertySet can read `none` secrets directly, while all form XPath contexts see empty for `none` and `service`
+              assert(
+                CoreCrossPlatformSupport.properties
+                  .getNonBlankString("oxf.fr.secret.server-only-token.tests.secret-access")
+                  .contains("server-only-secret-val")
+              )
+
+              assert(resolveFormElementValue("none-secret")               == "")
+              assert(resolveFormElementValue("service-secret-in-bind")    == "")
+              assert(resolveFormElementValue("xpath-secret-in-bind")      == "xpath-signing-secret-val")
+              assert(resolveFormElementValue("other-app-secret-in-bind")  == "")
+
+              // Unrestricted XPath property helpers (used by XBL/process expressions) must also block encrypted secrets
+              assert(SaxonProperty.propertyAsString("oxf.fr.secret.signing-key.tests.secret-access", None).isEmpty)
+              assert(PropertiesStartsWith.propertiesStartsWith("oxf.fr.secret").isEmpty)
+              assert(FormRunner.xpathFormRunnerStringProperty("oxf.fr.secret.signing-key").isEmpty)
+              assert(FormRunner.xpathFormRunnerStringProperty("oxf.fr.secret.crm-token").isEmpty)
+
+              // 2. `echo:` submission must NEVER receive `service` secrets
+              XFormsAPI.dispatch(
+                name       = "my-send-submission",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "submission-id" -> Some("echo-submission"),
+                  "target-url"    -> Some("echo:")
+                )
+              )
+              assert(recordedRequests.isEmpty)
+
+              // 3. Outbound `<xf:submission>` to a non-allowed path on the same host must NOT receive the `service` secret
+              recordedRequests.clear()
+              XFormsAPI.dispatch(
+                name       = "my-send-submission",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "submission-id" -> Some("http-bearer-submission"),
+                  "target-url"    -> Some(s"$baseUrl/forbidden/endpoint")
+                )
+              )
+              val forbiddenReq = recordedRequests.poll()
+              assert(forbiddenReq ne null)
+              assert(forbiddenReq.path == "/forbidden/endpoint")
+              assert(forbiddenReq.header("X-Api-Token").forall(_.isEmpty))
+              assert(forbiddenReq.header("X-Server-Only").forall(_.isEmpty))
+
+              // 4. Outbound `<xf:submission>` (`<xf:header>`) to an allowed URL prefix receives `crm-token` (but NEVER `server-only-token`)
+              recordedRequests.clear()
+              XFormsAPI.dispatch(
+                name       = "my-send-submission",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "submission-id" -> Some("http-bearer-submission"),
+                  "target-url"    -> Some(s"$baseUrl/allowed/leads")
+                )
+              )
+              val allowedHeaderReq = recordedRequests.poll()
+              assert(allowedHeaderReq ne null)
+              assert(allowedHeaderReq.path == "/allowed/leads")
+              assert(allowedHeaderReq.header("X-Api-Token").contains("crm-service-secret-val"))
+              assert(allowedHeaderReq.header("X-Server-Only").forall(_.isEmpty))
+
+              // 5. Outbound `<xf:submission>` Basic Auth (`xxf:username` / `xxf:password`) to an allowed URL prefix receives `crm-token`
+              recordedRequests.clear()
+              XFormsAPI.dispatch(
+                name       = "my-send-submission",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "submission-id" -> Some("http-basic-submission"),
+                  "target-url"    -> Some(s"$baseUrl/allowed/auth")
+                )
+              )
+              val basicAuthReq = recordedRequests.poll()
+              assert(basicAuthReq ne null)
+              val expectedBasic = "Basic " + JBase64.getEncoder.encodeToString("svc-user:crm-service-secret-val".getBytes(CharsetNames.Utf8))
+              assert(basicAuthReq.header("Authorization").contains(expectedBasic))
+
+              // 6. Outbound `<xf:submission>` Basic Auth to a non-allowed URL prefix resolves empty password
+              recordedRequests.clear()
+              XFormsAPI.dispatch(
+                name       = "my-send-submission",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "submission-id" -> Some("http-basic-submission"),
+                  "target-url"    -> Some(s"$baseUrl/forbidden/auth")
+                )
+              )
+              val forbiddenBasicReq = recordedRequests.poll()
+              assert(forbiddenBasicReq ne null)
+              val emptyPasswordBasic = "Basic " + JBase64.getEncoder.encodeToString("svc-user:".getBytes(CharsetNames.Utf8))
+              assert(forbiddenBasicReq.header("Authorization").contains(emptyPasswordBasic))
+
+              // 7. Form Runner `send(...)` process action headers enforce the exact same allowed URL prefix policy
+              recordedRequests.clear()
+              XFormsAPI.dispatch(
+                name       = "my-run-process",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "process" -> Some(
+                    s"""
+                      send(
+                        uri     = "$baseUrl/allowed/process-hook",
+                        method  = "POST",
+                        content = "xml",
+                        replace = "none",
+                        headers = "Authorization: Bearer {fr:secret('crm-token')}\\nX-None: {fr:secret('server-only-token')}"
+                      )
+                    """
+                  )
+                )
+              )
+              val allowedSendReq = recordedRequests.poll()
+              assert(allowedSendReq ne null)
+              assert(allowedSendReq.path == "/allowed/process-hook")
+              assert(allowedSendReq.header("Authorization").contains("Bearer crm-service-secret-val"))
+              assert(allowedSendReq.header("X-None").forall(_.isEmpty))
+
+              recordedRequests.clear()
+              XFormsAPI.dispatch(
+                name       = "my-run-process",
+                targetId   = Names.FormModel,
+                properties = Map(
+                  "process" -> Some(
+                    s"""
+                      send(
+                        uri     = "$baseUrl/forbidden/process-hook",
+                        method  = "POST",
+                        content = "xml",
+                        replace = "none",
+                        headers = "Authorization: Bearer {fr:secret('crm-token')}"
+                      )
+                    """
+                  )
+                )
+              )
+              val forbiddenSendReq = recordedRequests.poll()
+              assert(forbiddenSendReq ne null)
+              assert(forbiddenSendReq.path == "/forbidden/process-hook")
+              assert(forbiddenSendReq.header("Authorization").contains("Bearer"))
+              assert(! forbiddenSendReq.header("Authorization").exists(_.contains("crm-service-secret-val")))
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private object Private {
+
+    def resolveFormElementValue(elemName: String)(implicit doc: org.orbeon.oxf.xforms.XFormsContainingDocument): String =
+      (instance("fr-form-instance").get.rootElement / "section-1" / "grid-1" / elemName).stringValue
+
+    def secretDef(
+      name       : String,
+      value      : String,
+      accessOpt  : Option[String],
+      allowedUrls: Option[String]
+    ): DynamicTestPropertyProvider.PropertyDef = {
+      val extMap = new ju.LinkedHashMap[String, String]()
+      accessOpt.foreach(a => extMap.put(FormRunnerSecretAccess.SecretAccessQName.uriQualifiedName, a))
+      allowedUrls.foreach(u => extMap.put(FormRunnerSecretAccess.SecretAllowedUrlsQName.uriQualifiedName, u))
+      DynamicTestPropertyProvider.PropertyDef(
+        getName               = name,
+        getValue              = value,
+        getType               = "string",
+        isEncrypted           = true,
+        getExtensionAttributes = ju.Collections.unmodifiableMap(extMap)
+      )
+    }
+
+    def withTestKekBootProperties[T](
+      activeKek     : String,
+      fallbackKekOpt: Option[String] = None
+    )(
+      body: => T
+    ): T = {
+      val params =
+        List(
+          PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordProperty, XS_STRING_QNAME, activeKek),
+          PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", QName("integer", org.orbeon.oxf.xml.XMLConstants.XSD_NAMESPACE), "1000")
+        ) ++ fallbackKekOpt.map(fb =>
+          PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordFallbackProperty, XS_STRING_QNAME, fb)
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        ConfigurationSecretCrypto.withTestBootPropertySet(PropertySet.forTests(params)) {
+          body
+        }
+      }
+    }
+
+    def withEmbeddedHttpServer[T](body: (String, ConcurrentLinkedQueue[RecordedRequest]) => T): T = {
+      val recorded = new ConcurrentLinkedQueue[RecordedRequest]()
+      val server   = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0)
+      server.createContext("/", (exchange: HttpExchange) => {
+        val headerMap =
+          exchange.getRequestHeaders.entrySet().asScala.map { entry =>
+            entry.getKey -> Option(entry.getValue).flatMap(_.asScala.headOption).getOrElse("")
+          }.toMap
+        val drain = exchange.getRequestBody
+        while (drain.read() != -1) ()
+        drain.close()
+
+        recorded.add(
+          RecordedRequest(
+            method  = exchange.getRequestMethod,
+            path    = exchange.getRequestURI.getPath,
+            headers = headerMap
+          )
+        )
+
+        val responseBytes = "<ok/>".getBytes(CharsetNames.Utf8)
+        exchange.getResponseHeaders.add("Content-Type", "application/xml; charset=utf-8")
+        exchange.sendResponseHeaders(200, responseBytes.length.toLong)
+        val os = exchange.getResponseBody
+        os.write(responseBytes)
+        os.close()
+      })
+      server.start()
+      try {
+        val port = server.getAddress.getPort
+        body(s"http://127.0.0.1:$port", recorded)
+      } finally {
+        server.stop(0)
+      }
+    }
+  }
+}

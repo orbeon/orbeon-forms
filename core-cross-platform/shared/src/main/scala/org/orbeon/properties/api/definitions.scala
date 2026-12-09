@@ -5,12 +5,14 @@ import java.util as ju
 
 
 trait PropertyDefinition {
-  def getName      : String
-  def getValue     : String
-  def getType      : String                 // `string | integer | boolean | nmtokens | anyURI`
-  def getNamespaces: ju.Map[String, String] // immutable
-  def getCategory  : ju.Optional[String]    // EQName
-  def getProfiles  : ju.Collection[String]
+  def getName               : String
+  def getValue              : String
+  def getType               : String                 // `string | integer | boolean | nmtokens | anyURI`
+  def getNamespaces         : ju.Map[String, String] // immutable
+  def getCategory           : ju.Optional[String]    // EQName
+  def getProfiles           : ju.Collection[String]
+  def isEncrypted           : Boolean                = false
+  def getExtensionAttributes: ju.Map[String, String] = ju.Collections.emptyMap() // immutable, keys as EQName `Q{uri}local` (or Clark `{uri}local`)
 }
 
 trait PropertyDefinitionsWithETag {

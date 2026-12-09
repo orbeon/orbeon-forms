@@ -84,6 +84,12 @@ class CombinedPropertySet(
     ps1.allProperties.filterNot(p => ps2Keys.contains((p.name, p.profiles.toSet))) ++ ps2.allProperties
   }
 
+  protected[orbeon] lazy val encryptedPropertyNames: Set[String] =
+    if (ps1.encryptedPropertyNames.isEmpty && ps2.encryptedPropertyNames.isEmpty)
+      Set.empty
+    else
+      allProperties.iterator.filter(_.encrypted).map(_.name).toSet
+
   def allProfiles: Set[String] =
     ps1.allProfiles ++ ps2.allProfiles
 

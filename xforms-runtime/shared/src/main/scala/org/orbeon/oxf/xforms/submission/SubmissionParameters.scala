@@ -19,6 +19,7 @@ import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.orbeon.xforms.{RelevanceHandling, UrlType, XFormsCrossPlatformSupport}
 
 import scala.concurrent.duration.Duration
+import scala.util.Try
 
 
 case class TwoPassSubmissionParameters(
@@ -282,15 +283,32 @@ object SubmissionParameters {
       }
 
     val credentialsOpt =
-      staticSubmission.avtXxfUsernameOpt flatMap
-        stringAvtTrimmedOpt              map { username =>
+      staticSubmission.avtXxfUsernameOpt match {
+        case Some(avtUsername) if ! isHandlingClientGetAll =>
+          val resolvedTargetUrl =
+            Try(
+              BaseSubmission.resolveAbsoluteSubmissionURL(
+                containingDocument       = containingDocument,
+                staticSubmission         = staticSubmission,
+                resolvedActionOrResource = actionOrResource,
+                queryString              = "",
+                isNorewrite              = resolvedUrlNorewrite,
+                urlType                  = resolvedUrlType
+              )
+            ).toOption.getOrElse(actionOrResource)
 
-        BasicCredentials(
-          username       = username,
-          password       =    staticSubmission.avtXxfPasswordOpt       flatMap stringAvtTrimmedOpt,
-          preemptiveAuth = ! (staticSubmission.avtXxfPreemptiveAuthOpt flatMap stringAvtTrimmedOpt contains false.toString),
-          domain         =    staticSubmission.avtXxfDomainOpt         flatMap stringAvtTrimmedOpt
-        )
+          OutboundHttpSubmissionContext.withTargetUrlStringIfHttp(resolvedTargetUrl) {
+            stringAvtTrimmedOpt(avtUsername).map { username =>
+              BasicCredentials(
+                username       = username,
+                password       =    staticSubmission.avtXxfPasswordOpt       flatMap stringAvtTrimmedOpt,
+                preemptiveAuth = ! (staticSubmission.avtXxfPreemptiveAuthOpt flatMap stringAvtTrimmedOpt contains false.toString),
+                domain         =    staticSubmission.avtXxfDomainOpt         flatMap stringAvtTrimmedOpt
+              )
+            }
+          }
+        case _ =>
+          None
       }
 
     val isReadonly =

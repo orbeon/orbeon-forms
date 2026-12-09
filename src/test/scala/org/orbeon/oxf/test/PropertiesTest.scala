@@ -14,15 +14,25 @@
 package org.orbeon.oxf.test
 
 import cats.data.NonEmptyList
+import org.orbeon.dom.{Namespace, QName}
+import org.orbeon.msv.verifier.jarv.TheFactoryImpl
+import org.orbeon.oxf.common.ValidationException
 import org.orbeon.oxf.externalcontext.{Credentials, ExternalContext, RequestAdapter, UserAndGroup}
+import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.properties.{CombinedPropertyStore, PropertyLoader, PropertySet, PropertyStore}
+import org.orbeon.oxf.resources.URLFactory
+import org.orbeon.oxf.xml.ParserConfiguration
 import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
+import org.orbeon.oxf.xml.XMLParsing
 import org.orbeon.oxf.xml.dom.IOSupport
 import org.orbeon.properties.api
 import org.orbeon.properties.api.*
+import org.orbeon.saxon.function.{PropertiesStartsWith, Property as SaxonProperty}
 import org.scalatest.funspec.AnyFunSpecLike
+import org.xml.sax.{ErrorHandler, InputSource, SAXParseException}
 
+import java.io.StringReader
 import java.{util, util as ju}
 import scala.collection.mutable
 import scala.jdk.CollectionConverters.*
@@ -509,6 +519,222 @@ class PropertiesTest extends AnyFunSpecLike with ResourceManagerSupport {
         namespaces = Map("custom" -> nsFr)
       )
       assert(matches.map(_.stringValue) == List("Specific alert"))
+    }
+  }
+
+  describe("Encrypted properties and foreign extension attributes (#2745)") {
+
+    val frNs          = Namespace("fr", "http://orbeon.org/oxf/xml/form-runner")
+    val customNs      = Namespace("ext", "http://example.org/ext")
+    val secretAccessQ = QName("secret-access", frNs)
+    val allowedUrlsQ  = QName("secret-allowed-urls", frNs)
+    val customTagQ    = QName("tag", customNs)
+
+    def validateAgainstPropertiesRng(xmlString: String): Boolean = {
+      val parserFactory   = XMLParsing.getSAXParserFactory(ParserConfiguration.Plain)
+      val verifierFactory = new TheFactoryImpl(parserFactory)
+      val schemaUrl       = URLFactory.createURL("oxf:/org/orbeon/oxf/properties/properties.rng")
+      val schemaIs        = new InputSource(schemaUrl.openStream())
+      schemaIs.setSystemId(schemaUrl.toString)
+      val schema          = verifierFactory.compileSchema(schemaIs)
+      val verifier        = schema.newVerifier()
+      var hasErrors       = false
+      verifier.setErrorHandler(new ErrorHandler {
+        def warning(e: SAXParseException): Unit    = ()
+        def error(e: SAXParseException): Unit      = { hasErrors = true }
+        def fatalError(e: SAXParseException): Unit = { hasErrors = true }
+      })
+      verifier.verify(new InputSource(new StringReader(xmlString))) && ! hasErrors
+    }
+
+    it("must validate @encrypted and foreign attributes in properties.rng and reject invalid attributes") {
+      val validXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          |    <property
+          |        as="xs:string"
+          |        name="oxf.fr.secret.crm-token.hr.*"
+          |        profiles="prod"
+          |        encrypted="true"
+          |        xml:base="oxf:/config/properties-local.xml"
+          |        fr:secret-access="service"
+          |        fr:secret-allowed-urls="https://api.crm.acme.com/"
+          |        value="v1:local:a1b2c3d4:payload"/>
+          |    <property as="xs:integer" name="oxf.fr.summary.page-size.*.*" fr:note="custom" value="25"/>
+          |</properties>""".stripMargin
+      assert(validateAgainstPropertiesRng(validXml))
+
+      val encryptedOnIntegerXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          |    <property as="xs:integer" name="bad.int" encrypted="true" value="42"/>
+          |</properties>""".stripMargin
+      assert(! validateAgainstPropertiesRng(encryptedOnIntegerXml))
+
+      val unprefixedUnknownAttrXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          |    <property as="xs:string" name="bad.attr" secret-access="service" value="foo"/>
+          |</properties>""".stripMargin
+      assert(! validateAgainstPropertiesRng(unprefixedUnknownAttrXml))
+    }
+
+    it("must parse @encrypted and foreign extensionAttributes while ignoring xml:* attributes") {
+      val xml =
+        """<properties
+          |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+          |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          |    xmlns:ext="http://example.org/ext">
+          |    <property
+          |        as="xs:string"
+          |        name="oxf.fr.secret.crm-token.hr.*"
+          |        encrypted="true"
+          |        xml:base="oxf:/included.xml"
+          |        xml:lang="en"
+          |        fr:secret-access="service"
+          |        fr:secret-allowed-urls="https://api.crm.acme.com/ https://auth.crm.acme.com/"
+          |        ext:tag="crm"
+          |        value="unwrapped-secret"/>
+          |    <property as="xs:string" name="plain.prop" value="hello"/>
+          |</properties>""".stripMargin
+
+      val doc = IOSupport.readOrbeonDom(xml)
+
+      // 1. Direct `PropertyStore.parse`
+      val parsedPs   = PropertyStore.parse(doc, "etag1").globalPropertySet
+      val parsedProp = parsedPs.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").get
+      assert(parsedProp.encrypted)
+      assert(parsedProp.extensionAttributes == Map(
+        secretAccessQ -> "service",
+        allowedUrlsQ  -> "https://api.crm.acme.com/ https://auth.crm.acme.com/",
+        customTagQ    -> "crm"
+      ))
+      val plainProp = parsedPs.getPropertyOpt("plain.prop").get
+      assert(! plainProp.encrypted)
+      assert(plainProp.extensionAttributes.isEmpty)
+
+      // 2. Round-trip through `PropertyDefinition` SPI (`parseToPropertyDefinitions` -> `fromPropertyDefinitions`)
+      val defs       = PropertyStore.parseToPropertyDefinitions(doc)
+      val spiPs      = PropertyStore.fromPropertyDefinitions(defs.asScala, "etag2").globalPropertySet
+      val spiProp    = spiPs.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").get
+      assert(spiProp.encrypted)
+      assert(spiProp.extensionAttributes == parsedProp.extensionAttributes)
+
+      // 3. Reject `@encrypted="true"` on non-string and invalid boolean values
+      intercept[ValidationException] {
+        PropertyStore.parse(
+          IOSupport.readOrbeonDom(
+            """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              |    <property as="xs:integer" name="bad.int" encrypted="true" value="10"/>
+              |</properties>""".stripMargin
+          ),
+          ""
+        )
+      }
+      intercept[ValidationException] {
+        PropertyStore.parseToPropertyDefinitions(
+          IOSupport.readOrbeonDom(
+            """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              |    <property as="xs:string" name="bad.bool" encrypted="yes" value="abc"/>
+              |</properties>""".stripMargin
+          )
+        )
+      }
+    }
+
+    it("must resolve value and extensionAttributes atomically across wildcards and CombinedPropertyStore") {
+      val baseXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          |    <property
+          |        as="xs:string"
+          |        name="oxf.fr.secret.crm-token.*.*"
+          |        encrypted="true"
+          |        fr:secret-access="service"
+          |        fr:secret-allowed-urls="https://global.crm.acme.com/"
+          |        value="global-token"/>
+          |</properties>""".stripMargin
+
+      val overrideXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          |    <property
+          |        as="xs:string"
+          |        name="oxf.fr.secret.crm-token.hr.onboarding"
+          |        encrypted="true"
+          |        fr:secret-access="xpath"
+          |        value="hr-onboarding-token"/>
+          |</properties>""".stripMargin
+
+      val combined =
+        CombinedPropertyStore.combine(
+          NonEmptyList.of(
+            Some(PropertyStore.parse(IOSupport.readOrbeonDom(baseXml), "e1")),
+            Some(PropertyStore.parse(IOSupport.readOrbeonDom(overrideXml), "e2"))
+          )
+        ).get.globalPropertySet
+
+      val specificProp = combined.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").get
+      assert(specificProp.stringValue == "hr-onboarding-token")
+      assert(specificProp.extensionAttributes == Map(secretAccessQ -> "xpath"))
+      assert(! specificProp.extensionAttributes.contains(allowedUrlsQ))
+
+      val fallbackProp = combined.getPropertyOpt("oxf.fr.secret.crm-token.sales.quote").get
+      assert(fallbackProp.stringValue == "global-token")
+      assert(fallbackProp.extensionAttributes == Map(
+        secretAccessQ -> "service",
+        allowedUrlsQ  -> "https://global.crm.acme.com/"
+      ))
+    }
+
+    it("must treat encrypted properties as sensitive in propertyParams, allPropertiesAsJson, and xxf:property / xxf:properties-starts-with") {
+      val ps =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, "custom.integration.token.*", XS_STRING_QNAME, "top-secret-token", encrypted = true),
+            PropertyParams(Map.empty, "custom.integration.public",  XS_STRING_QNAME, "public-endpoint",  encrypted = false),
+            PropertyParams(Map.empty, "custom.profiled.token",      XS_STRING_QNAME, "dev-value",        profiles = Nil,          encrypted = false),
+            PropertyParams(Map.empty, "custom.profiled.token",      XS_STRING_QNAME, "prod-secret",      profiles = List("prod"), encrypted = true)
+          )
+        )
+
+      assert(ps.isSensitiveProperty("custom.integration.token.*"))
+      assert(ps.isSensitiveProperty("custom.integration.token.hr"))
+      assert(ps.isSensitiveProperty("custom.profiled.token"))
+      assert(! ps.isSensitiveProperty("custom.integration.public"))
+
+      assert(
+        ps.propertyParams.map(p => (p.name, p.profiles, p.stringValue)).toList ==
+          List(
+            ("custom.integration.public", Nil, "public-endpoint"),
+            ("custom.profiled.token",     Nil, "dev-value")
+          )
+      )
+
+      val json = ps.allPropertiesAsJson
+      assert(! json.contains("top-secret-token"))
+      assert(! json.contains("prod-secret"))
+      assert(! json.contains("dev-value"))
+      assert(json.contains(Headers.PasswordPlaceholder))
+      assert(json.contains("public-endpoint"))
+
+      PropertyLoader.initialize()
+      DynamicTestPropertyProvider.withDefinitionOverrides(
+        DynamicTestPropertyProvider.PropertyDef(
+          getName     = "custom.dynamic.token.*",
+          getValue    = "wrapped-secret-value",
+          getType     = "string",
+          isEncrypted = true
+        ),
+        DynamicTestPropertyProvider.PropertyDef(
+          getName     = "custom.dynamic.public",
+          getValue    = "visible-value",
+          getType     = "string",
+          isEncrypted = false
+        )
+      ) {
+        assert(SaxonProperty.propertyAsString("custom.dynamic.public", None).contains("visible-value"))
+        assert(SaxonProperty.propertyAsString("custom.dynamic.token.*", None).isEmpty)
+        assert(SaxonProperty.propertyAsString("custom.dynamic.token.hr", None).isEmpty)
+
+        val names = PropertiesStartsWith.propertiesStartsWith("custom.dynamic").map(_.getStringValue).toSet
+        assert(names == Set("custom.dynamic.public"))
+      }
     }
   }
 }

@@ -375,8 +375,16 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
     name :: appForm.app :: appForm.form :: Nil mkString "."
 
   //@XPathFunction
-  def xpathFormRunnerStringProperty(name: String): Option[String] =
-    formRunnerProperty(name)(FormRunnerParams())
+  def xpathFormRunnerStringProperty(name: String): Option[String] = {
+    implicit val frParams: FormRunnerParams = FormRunnerParams()
+    val ps           = CoreCrossPlatformSupport.properties
+    val profileOpt   = inScopePropertyProfileOpt
+    val resolvedName = buildPropertyName(name)
+    if (ps.isSensitiveProperty(resolvedName, profileOpt))
+      None
+    else
+      ps.getObjectOpt(resolvedName, profileOpt).map(_.toString)
+  }
 
   private def inScopePropertyProfileOpt: Option[String] =
     inScopeContainingDocumentOpt.flatMap(_.staticState.propertyProfileOpt)

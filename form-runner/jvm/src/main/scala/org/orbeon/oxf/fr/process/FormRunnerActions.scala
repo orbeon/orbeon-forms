@@ -16,7 +16,7 @@ package org.orbeon.oxf.fr.process
 import cats.syntax.option.*
 import org.orbeon.connection.StreamedContent
 import org.orbeon.io.{CharsetNames, UriUtils}
-import org.orbeon.oxf.externalcontext.ExternalContext
+import org.orbeon.oxf.externalcontext.{ExternalContext, UrlRewriteMode}
 import org.orbeon.oxf.externalcontext.ExternalContext.EmbeddableParam
 import org.orbeon.oxf.fr.*
 import org.orbeon.oxf.fr.FormRunner.*
@@ -37,6 +37,7 @@ import org.orbeon.oxf.http.{Headers, HttpMethod}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.PathUtils.*
 import org.orbeon.oxf.util.StaticXPath.{DocumentNodeInfoType, tinyTreeToOrbeonDom}
 import org.orbeon.oxf.util.StringUtils.*
@@ -44,7 +45,7 @@ import org.orbeon.oxf.xforms.XFormsContainingDocument
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.oxf.xforms.event.XFormsEvent.PropertyValue
 import org.orbeon.oxf.xforms.event.events.XFormsSubmitDoneEvent
-import org.orbeon.oxf.xforms.submission.ReplaceType
+import org.orbeon.oxf.xforms.submission.{OutboundHttpSubmissionContext, ReplaceType}
 import org.orbeon.saxon.functions.EscapeURI
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.scaxon.SimplePath.*
@@ -526,7 +527,18 @@ trait FormRunnerActions
 
       val uri                         = findParamValue("uri").map(updateUri(_, parameters, dataFormatVersionNoneIfEdge))           .getOrElse(throw new IllegalArgumentException("uri"))
       val method                      = findParamValue("method").map(HttpMethod.withNameInsensitive)                               .getOrElse(HttpMethod.POST)
-      val headersOpt                  = findParamValue("headers").map(updateLineBreaks)
+      val resolvedTargetUrlForHeaders =
+        Try(
+          URLRewriterUtils.rewriteServiceURL(
+            externalContext.getRequest,
+            uri.encodeHRRI(processSpace = true),
+            UrlRewriteMode.Absolute
+          )
+        ).toOption.getOrElse(uri)
+      val headersOpt                  =
+        OutboundHttpSubmissionContext.withTargetUrlStringIfHttp(resolvedTargetUrlForHeaders) {
+          findParamValue("headers").map(updateLineBreaks)
+        }
       val serializationOpt            = findParamValue("serialization")
       val pruneMetadataOpt            = findParamValue(PruneMetadataName).map(_.toBoolean)
       val contentTypeOpt              = findParamValue(Headers.ContentTypeLower)

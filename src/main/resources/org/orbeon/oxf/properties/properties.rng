@@ -26,6 +26,15 @@
             <optional>
                 <attribute name="profiles"/>
             </optional>
+            <zeroOrMore>
+                <attribute>
+                    <anyName>
+                        <except>
+                            <nsName ns=""/>
+                        </except>
+                    </anyName>
+                </attribute>
+            </zeroOrMore>
             <choice>
                 <group>
                     <choice>
@@ -38,6 +47,11 @@
                             </data>
                         </attribute>
                     </choice>
+                    <optional>
+                        <attribute name="encrypted">
+                            <data type="boolean"/>
+                        </attribute>
+                    </optional>
                     <choice>
                         <attribute name="value">
                             <data type="string"/>

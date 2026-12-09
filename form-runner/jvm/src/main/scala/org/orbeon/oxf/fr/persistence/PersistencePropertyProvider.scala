@@ -6,14 +6,18 @@ import org.orbeon.oxf.fr.*
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
 import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
-import org.orbeon.oxf.properties.{PropertyLoader, PropertyStore}
-import org.orbeon.oxf.util.{CoreCrossPlatformSupport, CoreCrossPlatformSupportTrait, IndentedLogger, JvmUrlEncoderDecoder, PathUtils}
+import org.orbeon.oxf.properties.{PropertyLoader, PropertySet, PropertyStore}
+import org.orbeon.oxf.util.ConfigurationSecretCrypto.KekStatus
+import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.oxf.util.{ConfigurationSecretCrypto, CoreCrossPlatformSupport, CoreCrossPlatformSupportTrait, IndentedLogger, JvmUrlEncoderDecoder, PathUtils}
 import org.orbeon.oxf.webapp.ProcessorService
 import org.orbeon.oxf.xml.dom.IOSupport
 import org.orbeon.properties.api
 
 import java.util as ju
+import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
+import scala.util.{Failure, Success}
 import scala.util.control.NonFatal
 
 
@@ -133,6 +137,86 @@ object PersistencePropertyProvider {
       .orElse(Headers.firstItemIgnoreCase(headers, Headers.LastModified))
       .getOrElse(fallbackTime.toString)
 
+  private[fr] def buildCompositeETag(httpETag: String): String =
+    s"$httpETag|kek:${ConfigurationSecretCrypto.keyringFingerprint}"
+
+  private[fr] def processDatabasePropertyDefinitions(rawDefs: api.PropertyDefinitions): api.PropertyDefinitions = {
+    val processed =
+      rawDefs.asScala.flatMap { defn =>
+        val name = Option(defn.getName).map(_.trimAllToEmpty).getOrElse("")
+
+        if (ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name)) {
+          PropertyLoader.logger.error(
+            s"Ignoring forbidden boot crypto property `$name` in database configuration"
+          )
+          None
+        } else if (! defn.isEncrypted) {
+          if (PropertySet.isSensitivePropertyName(name) || FormRunnerSecretAccess.isUserSecretPropertyName(name)) {
+            PropertyLoader.logger.error(
+              s"Rejecting unencrypted sensitive property `$name` in database configuration (`encrypted=\"true\"` is required)"
+            )
+            None
+          } else {
+            Some(defn)
+          }
+        } else {
+          val extAttrs =
+            try PropertyStore.extensionAttributesFromDefinition(defn)
+            catch {
+              case NonFatal(e) =>
+                PropertyLoader.logger.error(
+                  s"Skipping encrypted configuration property `$name` with invalid extension attributes: ${e.getMessage}"
+                )
+                null
+            }
+
+          if (extAttrs eq null) {
+            None
+          } else if (
+            FormRunnerSecretAccess.isHardLockedServerOnlyProperty(name) &&
+            extAttrs.get(FormRunnerSecretAccess.SecretAccessQName).flatMap(_.trimAllToOpt).exists(_ != FormRunnerSecretAccess.SecretAccess.None.entryName)
+          ) {
+            PropertyLoader.logger.error(
+              s"Rejecting non-`none` `fr:secret-access` policy on server-only system property `$name` in database configuration"
+            )
+            None
+          } else {
+            ConfigurationSecretCrypto.decrypt(name, defn.getValue, extAttrs) match {
+              case Success((plaintext, status)) =>
+                status match {
+                  case KekStatus.Fallback(scheme, kid, activeScheme, activeKid) =>
+                    PropertyLoader.logger.warn(
+                      s"Configuration secret `$name` was decrypted using fallback KEK `$scheme:$kid` (active KEK is `$activeScheme:$activeKid`); re-encrypt secrets in `/fr/orbeon/configuration` before removing fallback KEK"
+                    )
+                  case _ =>
+                }
+
+                Some(
+                  new api.PropertyDefinition {
+                    def getName                        : String                      = defn.getName
+                    def getValue                       : String                      = plaintext
+                    def getType                        : String                      = defn.getType
+                    def getNamespaces                  : ju.Map[String, String]      = defn.getNamespaces
+                    def getCategory                    : ju.Optional[String]         = defn.getCategory
+                    def getProfiles                    : ju.Collection[String]       = defn.getProfiles
+                    override def isEncrypted           : Boolean                     = true
+                    override def getExtensionAttributes: ju.Map[String, String]      = defn.getExtensionAttributes
+                  }: api.PropertyDefinition
+                )
+
+              case Failure(err) =>
+                PropertyLoader.logger.error(
+                  s"Skipping unreadable encrypted configuration property `$name` from database: ${err.getMessage}"
+                )
+                None
+            }
+          }
+        }
+      }
+
+    processed.toList.asJava
+  }
+
   private def fetchPropertiesIfNeeded(
     currentETagOpt: Option[api.ETag],
     currentTime   : Long
@@ -179,7 +263,7 @@ object PersistencePropertyProvider {
                 else
                   return Some((ju.Collections.emptyList[api.PropertyDefinition](), NotFoundETag))
               case StatusCode.Ok =>
-                val headETag = extractETag(headCxr.headers, currentTime)
+                val headETag = buildCompositeETag(extractETag(headCxr.headers, currentTime))
                 if (headETag == currentETag) {
                   lastCheckedTimestampOpt = Some(currentTime)
                   return None
@@ -219,8 +303,9 @@ object PersistencePropertyProvider {
             useAndClose(getCxr.content.stream) { is =>
               IOSupport.readOrbeonDom(is)
             }
-          val newETag = extractETag(getCxr.headers, currentTime)
-          val defs    = PropertyStore.parseToPropertyDefinitions(doc)
+          val newETag = buildCompositeETag(extractETag(getCxr.headers, currentTime))
+          val rawDefs = PropertyStore.parseToPropertyDefinitions(doc)
+          val defs    = processDatabasePropertyDefinitions(rawDefs)
           lastCheckedTimestampOpt = Some(currentTime)
           Some((defs, newETag))
         case otherStatus =>

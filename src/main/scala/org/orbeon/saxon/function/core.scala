@@ -38,16 +38,19 @@ class Property extends DefaultFunctionSupport with RuntimeDependentFunction with
 
 object Property {
 
-  // Also in `CoreSupport`  in `xformsRuntimeJS`
+  // Also in `CoreSupport` in `xformsRuntimeJS`
   def property(propertyName: String, profileOpt: Option[String], checkSensitive: Boolean = true): Option[AtomicValue] =
     if (checkSensitive && PropertySet.isSensitivePropertyName(propertyName))
       None
-    else
-      CoreCrossPlatformSupport
-        .properties
-        .getObjectOpt(propertyName, profileOpt)
-        .map(SaxonUtils.convertJavaObjectToSaxonObject)
-        .flatMap(_.cast[AtomicValue])
+    else {
+      val ps = CoreCrossPlatformSupport.properties
+      if (checkSensitive && ps.isSensitiveProperty(propertyName, profileOpt))
+        None
+      else
+        ps.getObjectOpt(propertyName, profileOpt)
+          .map(SaxonUtils.convertJavaObjectToSaxonObject)
+          .flatMap(_.cast[AtomicValue])
+    }
 
   def propertyAsString(propertyName: String, profileOpt: Option[String]): Option[String] =
     property(propertyName, profileOpt).map(_.getStringValue)
@@ -77,12 +80,14 @@ class PropertiesStartsWith extends DefaultFunctionSupport with RuntimeDependentF
 }
 
 object PropertiesStartsWith {
-  def propertiesStartsWith(propertyName: String): List[AtomicValue] =
+  def propertiesStartsWith(propertyName: String): List[AtomicValue] = {
+    val ps = CoreCrossPlatformSupport.properties
     for {
-      property <- CoreCrossPlatformSupport.properties.propertiesStartsWith(propertyName)
-      if ! PropertySet.isSensitivePropertyName(property)
+      property <- ps.propertiesStartsWith(propertyName)
+      if ! ps.isSensitiveProperty(property)
     } yield
       SaxonUtils.convertJavaObjectToSaxonObject(property).asInstanceOf[AtomicValue]
+  }
 }
 
 class RewriteResourceURI extends DefaultFunctionSupport {

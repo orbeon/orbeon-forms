@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms">
+    <xh:head>
+        <xh:title>Secret Access Test Form</xh:title>
+        <xf:model
+            id="fr-form-model"
+            xxf:expose-xpath-types="true"
+            xxf:external-events="my-run-process my-send-submission">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <grid-1>
+                            <none-secret/>
+                            <service-secret-in-bind/>
+                            <xpath-secret-in-bind/>
+                            <other-app-secret-in-bind/>
+                        </grid-1>
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind
+                            id="none-secret-bind"
+                            name="none-secret"
+                            ref="none-secret"
+                            calculate="string(fr:secret('server-only-token'))"/>
+                        <xf:bind
+                            id="service-secret-in-bind-bind"
+                            name="service-secret-in-bind"
+                            ref="service-secret-in-bind"
+                            calculate="string(fr:secret('crm-token'))"/>
+                        <xf:bind
+                            id="xpath-secret-in-bind-bind"
+                            name="xpath-secret-in-bind"
+                            ref="xpath-secret-in-bind"
+                            calculate="string(fr:secret('signing-key'))"/>
+                        <xf:bind
+                            id="other-app-secret-in-bind-bind"
+                            name="other-app-secret-in-bind"
+                            ref="other-app-secret-in-bind"
+                            calculate="string(fr:secret('hr-only-key'))"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>tests</application-name>
+                    <form-name>secret-access</form-name>
+                    <title xml:lang="en">Secret Access Test Form</title>
+                    <description xml:lang="en"/>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments>
+                    <css mediatype="text/css" filename="" size=""/>
+                    <pdf mediatype="text/css" filename="" size=""/>
+                </attachments>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                        <none-secret><label>None Secret</label><hint/></none-secret>
+                        <service-secret-in-bind><label>Service Secret</label><hint/></service-secret-in-bind>
+                        <xpath-secret-in-bind><label>XPath Secret</label><hint/></xpath-secret-in-bind>
+                        <other-app-secret-in-bind><label>Other App Secret</label><hint/></other-app-secret-in-bind>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="submission-response" xxf:exclude-result-prefixes="#all">
+                <response/>
+            </xf:instance>
+
+            <xf:instance id="echo-response" xxf:exclude-result-prefixes="#all">
+                <response/>
+            </xf:instance>
+
+            <xf:submission
+                id="http-bearer-submission"
+                resource="{event('target-url')}"
+                method="post"
+                ref="instance('fr-form-instance')"
+                replace="text"
+                targetref="instance('submission-response')">
+                <xf:header>
+                    <xf:name>X-Api-Token</xf:name>
+                    <xf:value value="string(fr:secret('crm-token'))"/>
+                </xf:header>
+                <xf:header>
+                    <xf:name>X-Server-Only</xf:name>
+                    <xf:value value="string(fr:secret('server-only-token'))"/>
+                </xf:header>
+            </xf:submission>
+
+            <xf:submission
+                id="http-basic-submission"
+                resource="{event('target-url')}"
+                method="post"
+                ref="instance('fr-form-instance')"
+                replace="text"
+                targetref="instance('submission-response')"
+                xxf:username="svc-user"
+                xxf:password="{fr:secret('crm-token')}"/>
+
+            <xf:submission
+                id="echo-submission"
+                action="echo:"
+                method="post"
+                ref="instance('fr-form-instance')"
+                replace="instance"
+                instance="echo-response">
+                <xf:header>
+                    <xf:name>X-Echo-Token</xf:name>
+                    <xf:value value="string(fr:secret('crm-token'))"/>
+                </xf:header>
+            </xf:submission>
+
+            <xf:action event="my-run-process">
+                <xf:action type="xpath">
+                    fr:run-process('oxf.fr.detail.process', event('process'))
+                </xf:action>
+            </xf:action>
+
+            <xf:action event="my-send-submission">
+                <xf:send submission="{event('submission-id')}">
+                    <xf:property name="target-url" value="event('target-url')"/>
+                </xf:send>
+            </xf:action>
+
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-control" bind="section-1-bind">
+                    <xf:label ref="$form-resources/section-1/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c y="1" x="1" w="6">
+                            <xf:input id="none-secret-control" bind="none-secret-bind">
+                                <xf:label ref="$form-resources/none-secret/label"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="1" x="7" w="6">
+                            <xf:input id="service-secret-in-bind-control" bind="service-secret-in-bind-bind">
+                                <xf:label ref="$form-resources/service-secret-in-bind/label"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="2" x="1" w="6">
+                            <xf:input id="xpath-secret-in-bind-control" bind="xpath-secret-in-bind-bind">
+                                <xf:label ref="$form-resources/xpath-secret-in-bind/label"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="2" x="7" w="6">
+                            <xf:input id="other-app-secret-in-bind-control" bind="other-app-secret-in-bind-bind">
+                                <xf:label ref="$form-resources/other-app-secret-in-bind/label"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

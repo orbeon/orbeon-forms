@@ -207,6 +207,10 @@ object FormRunnerFunctionLibrary extends OrbeonFunctionLibrary {
       Arg(STRING, EXACTLY_ONE)
     )
 
+    Fun("secret", classOf[FRSecret], op = 0, min = 1, STRING, ALLOWS_ZERO_OR_ONE,
+      Arg(STRING, EXACTLY_ONE)
+    )
+
     Fun("evaluate-from-property", classOf[FREvaluateFromProperty], op = saxon.functions.Evaluate.EVALUATE, min = 2, ITEM_TYPE, ALLOWS_ZERO_OR_MORE,
       Arg(ITEM_TYPE, ALLOWS_ZERO_OR_ONE),
       Arg(STRING, EXACTLY_ONE),
@@ -737,6 +741,11 @@ private object FormRunnerFunctions {
   class FRIsEmbedded extends FunctionSupport with RuntimeDependentFunction {
     override def evaluateItem(context: XPathContext): BooleanValue =
       FormRunner.isEmbedded(stringArgumentOpt(0)(context))
+  }
+
+  class FRSecret extends FunctionSupport with RuntimeDependentFunction with AddToPathMap {
+    override def evaluateItem(context: XPathContext): StringValue =
+      FormRunnerSecretAccess.resolveSecret(stringArgument(0)(context))
   }
 
   class FREvaluateFromProperty extends DefaultFunctionSupport with RuntimeDependentFunction {

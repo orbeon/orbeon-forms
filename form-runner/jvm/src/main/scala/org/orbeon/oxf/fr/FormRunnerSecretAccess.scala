@@ -1,0 +1,206 @@
+/**
+ * Copyright (C) 2026 Orbeon, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify it under the terms of the
+ * GNU Lesser General Public License as published by the Free Software Foundation; either version
+ * 2.1 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Lesser General Public License for more details.
+ *
+ * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+ */
+package org.orbeon.oxf.fr
+
+import org.log4s.Logger
+import org.orbeon.dom.QName
+import org.orbeon.oxf.fr.FormRunnerCommon.frc
+import org.orbeon.oxf.properties.Property
+import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.oxf.util.{ConfigurationSecretCrypto, LoggerFactory}
+import org.orbeon.oxf.xforms.submission.OutboundHttpSubmissionContext
+
+import java.net.URI
+import scala.util.Try
+
+
+object FormRunnerSecretAccess {
+
+  import Private.*
+
+  val SecretPropertyPrefix  : String = "oxf.fr.secret."
+  val SecretPropertyRoot    : String = "oxf.fr.secret"
+
+  val SecretAccessQName     : QName  = QName("secret-access",       XMLNames.FRNamespace)
+  val SecretAllowedUrlsQName: QName  = QName("secret-allowed-urls", XMLNames.FRNamespace)
+
+  val FieldEncryptionPasswordProperty        : String = "oxf.fr.field-encryption.password"
+  val FieldEncryptionPasswordFallbackProperty: String = "oxf.fr.field-encryption.password.read-fallback"
+  val AccessTokenPasswordProperty            : String = "oxf.fr.access-token.password"
+
+  sealed trait SecretAccess {
+    def entryName: String
+  }
+
+  object SecretAccess {
+    case object None    extends SecretAccess { val entryName = "none"    }
+    case object Service extends SecretAccess { val entryName = "service" }
+    case object XPath   extends SecretAccess { val entryName = "xpath"   }
+
+    def parse(rawOpt: Option[String], propertyNameForLog: String): SecretAccess =
+      rawOpt.flatMap(_.trimAllToOpt) match {
+        case scala.None | Some("none") =>
+          SecretAccess.None
+        case Some("service") =>
+          SecretAccess.Service
+        case Some("xpath") =>
+          SecretAccess.XPath
+        case Some(other) =>
+          logger.warn(s"Unknown `fr:secret-access` value `$other` on property `$propertyNameForLog`; defaulting to `none`")
+          SecretAccess.None
+      }
+
+    def fromProperty(property: Property): SecretAccess =
+      if (isHardLockedServerOnlyProperty(property.name))
+        SecretAccess.None
+      else
+        parse(property.extensionAttributes.get(SecretAccessQName), property.name)
+  }
+
+  def isUserSecretPropertyName(propertyName: String): Boolean = {
+    val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    trimmed == SecretPropertyRoot || trimmed.startsWith(SecretPropertyPrefix)
+  }
+
+  def isHardLockedServerOnlyProperty(propertyName: String): Boolean = {
+    val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) ||
+      trimmed == AccessTokenPasswordProperty                       ||
+      trimmed == FieldEncryptionPasswordProperty                   ||
+      trimmed.startsWith(FieldEncryptionPasswordProperty + ".")
+  }
+
+  // User-defined secret names must be a single clean identifier token (no `.` segment separators or `*` wildcards).
+  def isValidSecretName(secretName: String): Boolean =
+    (secretName ne null)       &&
+      secretName.nonEmpty      &&
+      secretName.head.isLetterOrDigit &&
+      secretName.forall(c => c.isLetterOrDigit || c == '-' || c == '_')
+
+  def allowedUrlPrefixesFromProperty(property: Property): List[String] =
+    property.extensionAttributes
+      .get(SecretAllowedUrlsQName)
+      .toList
+      .flatMap(_.splitTo[List]())
+
+  def isValidAllowedUrlPrefix(prefixStr: String): Boolean =
+    Option(prefixStr)
+      .flatMap(_.trimAllToOpt)
+      .flatMap(s => Try(URI.create(s)).toOption)
+      .exists { uri =>
+        OutboundHttpSubmissionContext.isHttpOrHttpsWithHost(uri) &&
+          (uri.getUserInfo eq null)                              &&
+          (uri.getFragment eq null)
+      }
+
+  def isTargetUriAllowed(targetUri: URI, allowedUrlPrefixes: List[String]): Boolean =
+    OutboundHttpSubmissionContext.isHttpOrHttpsWithHost(targetUri) && (
+      allowedUrlPrefixes.isEmpty ||
+      allowedUrlPrefixes.exists(prefix => matchesAllowedUrlPrefix(targetUri, prefix))
+    )
+
+  def resolveSecret(secretName: String): Option[String] = {
+    val trimmedName = Option(secretName).map(_.trimAllToEmpty).getOrElse("")
+    if (! isValidSecretName(trimmedName)) {
+      scala.None
+    } else {
+      implicit val frParams: FormRunnerParams = FormRunnerParams()
+      if (! frParams.appForm.isSpecificAppForm) {
+        scala.None
+      } else {
+        frc.formRunnerRawProperty(s"$SecretPropertyPrefix$trimmedName")(frParams).flatMap { prop =>
+          SecretAccess.fromProperty(prop) match {
+            case SecretAccess.None =>
+              scala.None
+            case SecretAccess.XPath =>
+              prop.nonBlankStringValue
+            case SecretAccess.Service =>
+              OutboundHttpSubmissionContext.currentOpt match {
+                case Some(OutboundHttpSubmissionContext.Info(targetUri))
+                  if isTargetUriAllowed(targetUri, allowedUrlPrefixesFromProperty(prop)) =>
+                  prop.nonBlankStringValue
+                case _ =>
+                  scala.None
+              }
+          }
+        }
+      }
+    }
+  }
+
+  private object Private {
+
+    val logger: Logger = LoggerFactory.createLogger("org.orbeon.crypto")
+
+    def effectivePort(uri: URI): Int =
+      if (uri.getPort != -1)
+        uri.getPort
+      else if (uri.getScheme.equalsIgnoreCase("https"))
+        443
+      else
+        80
+
+    def hasEncodedTraversalTokens(rawPath: String): Boolean = {
+      val lower = rawPath.toLowerCase
+      lower.contains("%2e") || lower.contains("%2f") || lower.contains("%5c") || lower.contains("\\")
+    }
+
+    def normalizedCleanPath(uri: URI): String = {
+      val raw = Option(uri.normalize().getRawPath).filter(_.nonEmpty).getOrElse("/")
+      val withLeadingSlash = if (raw.startsWith("/")) raw else "/" + raw
+      if (withLeadingSlash.length > 1 && withLeadingSlash.endsWith("/"))
+        withLeadingSlash.dropRight(1)
+      else
+        withLeadingSlash
+    }
+
+    def matchesAllowedUrlPrefix(targetUri: URI, prefixStr: String): Boolean =
+      Option(prefixStr)
+        .flatMap(_.trimAllToOpt)
+        .flatMap(s => Try(URI.create(s)).toOption)
+        .exists { prefixUri =>
+          OutboundHttpSubmissionContext.isHttpOrHttpsWithHost(prefixUri) &&
+          (prefixUri.getUserInfo eq null)                                &&
+          (prefixUri.getFragment eq null)                                &&
+          targetUri.getScheme.equalsIgnoreCase(prefixUri.getScheme)      &&
+          targetUri.getHost.equalsIgnoreCase(prefixUri.getHost)          &&
+          effectivePort(targetUri) == effectivePort(prefixUri)           && {
+            val cleanPrefixPath = normalizedCleanPath(prefixUri)
+            val rawTargetPath   = Option(targetUri.getRawPath).getOrElse("")
+
+            val pathMatches =
+              if (cleanPrefixPath == "/")
+                true
+              else if (hasEncodedTraversalTokens(rawTargetPath))
+                false
+              else {
+                val cleanTargetPath = normalizedCleanPath(targetUri)
+                cleanTargetPath == cleanPrefixPath || cleanTargetPath.startsWith(cleanPrefixPath + "/")
+              }
+
+            val queryMatches =
+              Option(prefixUri.getRawQuery) match {
+                case scala.None =>
+                  true
+                case Some(prefixQuery) =>
+                  Option(targetUri.getRawQuery).exists { targetQuery =>
+                    targetQuery == prefixQuery || targetQuery.startsWith(prefixQuery + "&")
+                  }
+              }
+
+            pathMatches && queryMatches
+          }
+        }
+  }
+}

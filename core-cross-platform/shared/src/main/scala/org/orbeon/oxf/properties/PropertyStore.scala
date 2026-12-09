@@ -15,7 +15,7 @@ package org.orbeon.oxf.properties
 
 import org.orbeon.datatypes.LocationData
 import org.orbeon.dom.saxon.DocumentWrapper
-import org.orbeon.dom.{Document, QName}
+import org.orbeon.dom.{Document, Element, QName}
 import org.orbeon.oxf.common.ValidationException
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.util.StaticXPath
@@ -50,15 +50,76 @@ object PropertyStore {
   val empty: PropertyStore =
     SimplePropertyStore(PropertySet.empty, Map.empty)
 
+  private val XmlnsNamespaceUri = "http://www.w3.org/2000/xmlns/"
+
+  def parseExtensionAttributeKey(key: String): QName =
+    QName.fromUriQualifiedName(key)
+      .orElse(QName.fromMaybeWellFormedClarkName(key).filter(_.namespace.uri.nonEmpty))
+      .getOrElse(
+        throw new IllegalArgumentException(
+          s"Invalid extension attribute name `$key` (expected EQName `Q{uri}local` or Clark `{uri}local` with non-empty namespace URI)"
+        )
+      )
+
+  def extensionAttributesFromDefinition(pp: PropertyDefinition): Map[QName, String] = {
+    val javaMap = pp.getExtensionAttributes
+    if ((javaMap eq null) || javaMap.isEmpty)
+      Map.empty
+    else
+      javaMap.asScala.iterator.map { case (k, v) => parseExtensionAttributeKey(k) -> v }.toMap
+  }
+
+  private def parseEncryptedAttribute(propertyElement: Element, typeQName: QName): Boolean =
+    propertyElement.attributeValueOpt("encrypted").map(_.trimAllToEmpty) match {
+      case None | Some("false" | "0") =>
+        false
+      case Some("true" | "1") =>
+        if (typeQName != XMLConstants.XS_STRING_QNAME)
+          throw new ValidationException(
+            s"Encrypted property `${propertyElement.attributeValue("name")}` must be of type `xs:string`, found `${typeQName.qualifiedName}`",
+            propertyElement.getData.asInstanceOf[LocationData]
+          )
+        true
+      case Some(other) =>
+        throw new ValidationException(
+          s"Invalid `encrypted` attribute value `$other` for property `${propertyElement.attributeValue("name")}`",
+          propertyElement.getData.asInstanceOf[LocationData]
+        )
+    }
+
+  private def extractExtensionAttributesAsQNames(propertyElement: Element): Map[QName, String] = {
+    var result: Map[QName, String] = Map.empty
+    val it = propertyElement.attributeIterator
+    while (it.hasNext) {
+      val att = it.next()
+      val uri = att.getNamespaceURI
+      if ((uri ne null) && uri.nonEmpty && uri != XMLConstants.XML_URI && uri != XmlnsNamespaceUri)
+        result += (att.getQName -> att.getValue)
+    }
+    result
+  }
+
+  private def extractExtensionAttributesAsJavaMap(propertyElement: Element): util.Map[String, String] = {
+    val qNameMap = extractExtensionAttributesAsQNames(propertyElement)
+    if (qNameMap.isEmpty)
+      util.Collections.emptyMap()
+    else
+      util.Collections.unmodifiableMap(
+        qNameMap.map { case (qName, v) => qName.uriQualifiedName -> v }.asJava
+      )
+  }
+
   def fromPropertyDefinitions(propertyDefinitions: Iterable[PropertyDefinition], eTag: api.ETag): PropertyStore = {
 
     def makePropertyParams(pp: PropertyDefinition) =
       PropertyParams(
-        namespaces   = pp.getNamespaces.asScala.toMap,
-        name         = pp.getName,
-        typeQName    = QName(pp.getType, XMLConstants.XSD_NAMESPACE),
-        stringValue  = pp.getValue,
-        profiles     = Option(pp.getProfiles).map(_.asScala.toList.distinct).getOrElse(Nil)
+        namespaces          = pp.getNamespaces.asScala.toMap,
+        name                = pp.getName,
+        typeQName           = QName(pp.getType, XMLConstants.XSD_NAMESPACE),
+        stringValue         = pp.getValue,
+        profiles            = Option(pp.getProfiles).map(_.asScala.toList.distinct).getOrElse(Nil),
+        encrypted           = pp.isEncrypted,
+        extensionAttributes = extensionAttributesFromDefinition(pp)
       )
 
     val globalPropertySet =
@@ -155,7 +216,10 @@ object PropertyStore {
             .map(_.splitTo[List]().distinct)
             .getOrElse(Nil)
 
-        builder += PropertyParams(propertyElement.allInScopeNamespacesAsStrings, name, typeQName, value, profiles)
+        val encrypted           = parseEncryptedAttribute(propertyElement, typeQName)
+        val extensionAttributes = extractExtensionAttributesAsQNames(propertyElement)
+
+        builder += PropertyParams(propertyElement.allInScopeNamespacesAsStrings, name, typeQName, value, profiles, encrypted, extensionAttributes)
       }
     }
 
@@ -222,14 +286,19 @@ object PropertyStore {
             .getOrElse(Nil)
             .asJava
 
+        val encrypted           = parseEncryptedAttribute(propertyElement, typeQName)
+        val extensionAttributes = extractExtensionAttributesAsJavaMap(propertyElement)
+
         allPropertyDefinitions +=
           new PropertyDefinition {
-            def getName      : String                   = propertyElement.attributeValue("name")
-            def getValue     : String                   = valueFromAttOrText
-            def getType      : String                   = typeQName.localName
-            def getNamespaces: util.Map[String, String] = propertyElement.allInScopeNamespacesAsStrings.asJava
-            def getCategory  : util.Optional[String]    = categoryOpt.toJava
-            def getProfiles  : util.Collection[String]  = profiles
+            def getName               : String                   = propertyElement.attributeValue("name")
+            def getValue              : String                   = valueFromAttOrText
+            def getType               : String                   = typeQName.localName
+            def getNamespaces         : util.Map[String, String] = propertyElement.allInScopeNamespacesAsStrings.asJava
+            def getCategory           : util.Optional[String]    = categoryOpt.toJava
+            def getProfiles           : util.Collection[String]  = profiles
+            override def isEncrypted  : Boolean                  = encrypted
+            override def getExtensionAttributes: util.Map[String, String] = extensionAttributes
           }
       }
     }

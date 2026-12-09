@@ -37,11 +37,13 @@ import scala.jdk.CollectionConverters.*
 
 
 case class Property(
-  typ       : QName,
-  value     : AnyRef,
-  namespaces: Map[String, String],
-  name      : String,
-  profiles  : List[String] = Nil
+  typ                : QName,
+  value              : AnyRef,
+  namespaces         : Map[String, String],
+  name               : String,
+  profiles           : List[String]       = Nil,
+  encrypted          : Boolean            = false,
+  extensionAttributes: Map[QName, String] = Map.empty
 ) {
 
   private var _associatedValue: Option[Any] = None
@@ -77,6 +79,9 @@ object PropertySet {
 
   def isSensitivePropertyName(propertyName: String): Boolean =
     SensitiveWords.exists(word => propertyName.toLowerCase.contains(word))
+
+  def isSensitiveProperty(property: Property): Boolean =
+    property.encrypted || isSensitivePropertyName(property.name)
 
   trait PropertyNodeT {
     def defaultProperty: Option[Property]
@@ -159,11 +164,13 @@ object PropertySet {
   val empty: PropertySet = apply(Nil, "")
 
   case class PropertyParams(
-    namespaces : Map[String, String],
-    name       : String,
-    typeQName  : QName,
-    stringValue: String,
-    profiles   : List[String] = Nil // default param because there are many calls in tests
+    namespaces         : Map[String, String],
+    name               : String,
+    typeQName          : QName,
+    stringValue        : String,
+    profiles           : List[String]       = Nil, // default param because there are many calls in tests
+    encrypted          : Boolean            = false,
+    extensionAttributes: Map[QName, String] = Map.empty
   )
 
   def forTests(globalProperties: Iterable[PropertyParams]): PropertySet =
@@ -182,9 +189,26 @@ object PropertySet {
     var propertiesByName    = Map[String, Property]()
     val propertiesTree      = MutablePropertyNode()
 
-    def setProperty(namespaces: Map[String, String], name: String, typeQName: QName, value: AnyRef, profiles: List[String]): Unit = {
+    def setProperty(
+      namespaces         : Map[String, String],
+      name               : String,
+      typeQName          : QName,
+      value              : AnyRef,
+      profiles           : List[String],
+      encrypted          : Boolean,
+      extensionAttributes: Map[QName, String]
+    ): Unit = {
 
-      val property = Property(typeQName, value, if (namespaces eq null) Map.empty else namespaces, name, profiles)
+      val property =
+        Property(
+          typ                 = typeQName,
+          value               = value,
+          namespaces          = if (namespaces eq null) Map.empty else namespaces,
+          name                = name,
+          profiles            = profiles,
+          encrypted           = encrypted,
+          extensionAttributes = if (extensionAttributes eq null) Map.empty else extensionAttributes
+        )
 
       allPropertiesBuffer += property
 
@@ -206,8 +230,8 @@ object PropertySet {
           currentNode.profileProperties += (profile -> property)
     }
 
-    globalProperties.foreach { case PropertyParams(namespaces, name, typ, stringValue, profiles) =>
-      setProperty(namespaces, name, typ, getObjectFromStringValue(name, stringValue, typ, namespaces), profiles)
+    globalProperties.foreach { case PropertyParams(namespaces, name, typ, stringValue, profiles, encrypted, extensionAttributes) =>
+      setProperty(namespaces, name, typ, getObjectFromStringValue(name, stringValue, typ, namespaces), profiles, encrypted, extensionAttributes)
     }
 
     val allProperties = allPropertiesBuffer.toList
@@ -289,13 +313,15 @@ object PropertySet {
 }
 
 class PropertySetImpl private[properties] (
-  val allProperties                     : Iterable[Property],
-  protected[orbeon] val propertiesByName: collection.Map[String, Property],
-  protected[orbeon] val propertiesTree  : PropertyNodeT,  // this contains mutable nodes, but they don't mutate after construction
-  val allProfiles                       : Set[String],
-                    val eTag            : api.ETag
-) extends
-  PropertySet
+  val allProperties                           : Iterable[Property],
+  protected[orbeon] val propertiesByName      : collection.Map[String, Property],
+  protected[orbeon] val propertiesTree        : PropertyNodeT,  // this contains mutable nodes, but they don't mutate after construction
+  val allProfiles                             : Set[String],
+                    val eTag                  : api.ETag
+) extends PropertySet {
+  protected[orbeon] val encryptedPropertyNames: Set[String] =
+    allProperties.iterator.filter(_.encrypted).map(_.name).toSet
+}
 
 trait PropertySet extends PropertySetFunctions {
   val eTag         : api.ETag
@@ -310,8 +336,17 @@ trait PropertySetFunctions extends PropertySetGetters {
 
   def allProperties: Iterable[Property]
   def allProfiles  : Set[String]
-  protected[orbeon] def propertiesByName: collection.Map[String, Property]
-  protected[orbeon] def propertiesTree  : PropertyNodeT
+  protected[orbeon] def propertiesByName      : collection.Map[String, Property]
+  protected[orbeon] def propertiesTree        : PropertyNodeT
+  protected[orbeon] def encryptedPropertyNames: Set[String]
+
+  def isSensitiveProperty(propertyName: String, profileOpt: Option[String] = None): Boolean =
+    PropertySet.isSensitivePropertyName(propertyName) || (
+      encryptedPropertyNames.nonEmpty && (
+        encryptedPropertyNames.contains(propertyName) ||
+        getPropertyOpt(propertyName, profileOpt).exists(_.encrypted)
+      )
+    )
 
   def keySet: collection.Set[String] = propertiesByName.keySet
   def size: Int = propertiesByName.size
@@ -322,7 +357,7 @@ trait PropertySetFunctions extends PropertySetGetters {
     propertyParams(_ => true)
 
   def propertyParams(predicate: String => Boolean): Iterable[PropertyParams] =
-    allProperties.collect { case prop if ! PropertySet.isSensitivePropertyName(prop.name) && predicate(prop.name) =>
+    allProperties.collect { case prop if ! PropertySet.isSensitiveProperty(prop) && predicate(prop.name) =>
 
       // Custom serialization to String, not ideal
       val stringValue = {
@@ -332,7 +367,7 @@ trait PropertySetFunctions extends PropertySetGetters {
         }
       }
 
-      PropertyParams(prop.namespaces, prop.name, prop.typ, stringValue, prop.profiles)
+      PropertyParams(prop.namespaces, prop.name, prop.typ, stringValue, prop.profiles, prop.encrypted, prop.extensionAttributes)
     }
 
   def allPropertiesAsJson: String = {
@@ -341,7 +376,7 @@ trait PropertySetFunctions extends PropertySetGetters {
       for {
         (name, prop) <- propertiesByName.toList.sortBy(_._1)
         propType     = prop.typ.toString
-        propValue    = if (PropertySet.isSensitivePropertyName(name)) Headers.PasswordPlaceholder else prop.stringValue
+        propValue    = if (isSensitiveProperty(name)) Headers.PasswordPlaceholder else prop.stringValue
       } yield
           s"""|  "$name": {
               |    "type": "${propType.escapeJavaScript}",

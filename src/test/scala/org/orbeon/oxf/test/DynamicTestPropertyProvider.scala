@@ -26,24 +26,34 @@ import scala.jdk.OptionConverters.*
 object DynamicTestPropertyProvider {
 
   case class PropertyDef(
-    getName      : String,
-    getValue     : String,
-    getType      : String,
-    getNamespaces: ju.Map[String, String] = ju.Collections.emptyMap[String, String](),
-    getCategory  : ju.Optional[String]    = ju.Optional.empty(),
-    getProfiles  : ju.Collection[String]  = ju.Collections.emptyList[String]()
+    getName                        : String,
+    getValue                       : String,
+    getType                        : String,
+    getNamespaces                  : ju.Map[String, String] = ju.Collections.emptyMap[String, String](),
+    getCategory                    : ju.Optional[String]    = ju.Optional.empty(),
+    getProfiles                    : ju.Collection[String]  = ju.Collections.emptyList[String](),
+    override val isEncrypted       : Boolean                = false,
+    override val getExtensionAttributes: ju.Map[String, String] = ju.Collections.emptyMap[String, String]()
   ) extends api.PropertyDefinition
 
   val ProviderClassName: String = classOf[DynamicTestPropertyProvider].getName
 
   @volatile
-  private var currentOverrides: Map[String, (String, String)] = Map.empty
+  private var currentOverrides: Map[(String, List[String]), PropertyDef] = Map.empty
 
   private val version = new AtomicLong(0L)
 
-  def withOverrides[T](overrides: (String, (String, String))*)(thunk: => T): T = {
+  def withOverrides[T](overrides: (String, (String, String))*)(thunk: => T): T =
+    withDefinitionOverrides(
+      overrides.map { case (name, (typeName, value)) =>
+        PropertyDef(getName = name, getValue = value, getType = typeName)
+      }*
+    )(thunk)
+
+  def withDefinitionOverrides[T](overrides: PropertyDef*)(thunk: => T): T = {
     val previous = currentOverrides
-    currentOverrides = previous ++ overrides
+    val mapped   = overrides.map(d => (d.getName, d.getProfiles.asScala.toList) -> d)
+    currentOverrides = previous ++ mapped
     version.incrementAndGet()
     invalidateCache()
     try {
@@ -78,13 +88,7 @@ class DynamicTestPropertyProvider extends api.PropertyProvider {
       ju.Optional.empty()
     } else {
       val defs: api.PropertyDefinitions =
-        currentOverrides.map { case (name, (typeName, value)) =>
-          PropertyDef(
-            getName  = name,
-            getValue = value,
-            getType  = typeName
-          ): api.PropertyDefinition
-        }.asJavaCollection
+        currentOverrides.values.map(d => d: api.PropertyDefinition).asJavaCollection
 
       ju.Optional.of(
         new api.PropertyDefinitionsWithETag {

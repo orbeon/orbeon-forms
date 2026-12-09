@@ -13,22 +13,27 @@ object CoreSupport {
   def property(propertyName: String, profileOpt: Option[String], checkSensitive: Boolean = true): Option[AtomicValue] =
     if (checkSensitive && PropertySet.isSensitivePropertyName(propertyName))
       None
-    else
-      CoreCrossPlatformSupport
-        .properties
-        .getObjectOpt(propertyName, profileOpt)
-        .map(SaxonUtils.convertJavaObjectToSaxonObject)
-        .flatMap(_.cast[AtomicValue])
+    else {
+      val ps = CoreCrossPlatformSupport.properties
+      if (checkSensitive && ps.isSensitiveProperty(propertyName, profileOpt))
+        None
+      else
+        ps.getObjectOpt(propertyName, profileOpt)
+          .map(SaxonUtils.convertJavaObjectToSaxonObject)
+          .flatMap(_.cast[AtomicValue])
+    }
 
   def propertyAsString(propertyName: String, profileOpt: Option[String]): Option[String] =
     property(propertyName, profileOpt).map(_.getStringValue)
 
-  def propertiesStartsWith(propertyName: String): List[AtomicValue] =
+  def propertiesStartsWith(propertyName: String): List[AtomicValue] = {
+    val ps = CoreCrossPlatformSupport.properties
     for {
-      property <- CoreCrossPlatformSupport.properties.propertiesStartsWith(propertyName)
-      if ! PropertySet.isSensitivePropertyName(property)
+      property <- ps.propertiesStartsWith(propertyName)
+      if ! ps.isSensitiveProperty(property)
     } yield
       SaxonUtils.convertJavaObjectToSaxonObject(property).asInstanceOf[AtomicValue]
+  }
 
   def rewriteResourceURI(uri: String, absolute: Boolean): String =
     CoreCrossPlatformSupport.externalContext.getResponse.rewriteResourceURL(

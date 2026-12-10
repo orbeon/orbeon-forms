@@ -403,9 +403,6 @@ trait GridOps extends ContainerOps {
   def selectCell(newCellElem: NodeInfo)(implicit ctx: FormBuilderDocContext): Unit =
     setvalue(selectedCellVar, newCellElem.id)
 
-  def deselectCell()(implicit ctx: FormBuilderDocContext): Unit =
-    setvalue(selectedCellVar, "")
-
   def selectStartCell(newCellElem: NodeInfo)(implicit ctx: FormBuilderDocContext): Unit =
     setvalue(startingCellVar, newCellElem.id)
 

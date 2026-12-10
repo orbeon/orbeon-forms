@@ -1121,7 +1121,7 @@
         <_/>
     </xf:instance>
 
-    <xf:action event="fb-move-selected-cell-into-view" if="exists(fbf:getCurrentlySelectedCell())">
+    <xf:action event="fb-move-selected-cell-into-view">
 
         <xf:action
             iterate="

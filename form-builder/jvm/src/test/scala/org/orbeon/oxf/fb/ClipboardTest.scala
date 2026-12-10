@@ -54,7 +54,6 @@ class ClipboardTest
         implicit val formRunnerParams: FormRunnerParams =
           FormRunnerParams(AppForm.FormBuilder.app, AppForm.FormBuilder.form, 1.some, None, None, "new")
 
-        ToolboxOps.selectFirstCellInContainer(ctx.bodyElem)
         val selectedCell = FormBuilder.findSelectedCell.get
 
         def assertPresent() = {
@@ -174,9 +173,7 @@ class ClipboardTest
 
           assert(expected == findValues(sourceControlName))
 
-          val sourceCell = findControlByName(sourceControlName).get.parentUnsafe
-          FormBuilder.selectCell(sourceCell)
-          ToolboxOps.cutToClipboard(sourceCell)
+          ToolboxOps.cutToClipboard(findControlByName(sourceControlName).get.parentUnsafe)
           ToolboxOps.pasteFromClipboardImpl()
           assert(expected == findValues(sourceControlName))
 
@@ -239,7 +236,6 @@ class ClipboardTest
 
           assert(expected == (controlNames flatMap findValues))
 
-          ToolboxOps.selectFirstCellInContainer(FormBuilder.containerById(gridId))
           FormBuilderRpcApiImpl.containerCut(gridId)
           assert(Nil == (controlNames flatMap findValues))
 

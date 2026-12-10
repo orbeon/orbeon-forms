@@ -675,6 +675,7 @@ object ToolboxOps {
           val ty       = NodeInfoCellOps.y(targetCellElem).get
           val inserted = insert(into = targetCellElem, origin = separateElem).head
           delete(separateElem)
+          selectCell(targetCellElem)
           Some(MoveSeparateLhha(inserted.id, getControlName(targetGrid), Coordinate1(sx, sy), Coordinate1(tx, ty)))
         } else
           None
@@ -696,21 +697,22 @@ object ToolboxOps {
           val inserted = insert(into = targetCellElem, origin = controlElem).head
           delete(controlElem)
           reorderBindsForGrid(targetGrid)
+          selectCell(targetCellElem)
           Some(MoveSeparateLhha(inserted.id, getControlName(targetGrid), Coordinate1(sx, sy), Coordinate1(tx, ty)))
         } else if (sameRepeatScope && ! targetIsSingleRowRepeat) {
           val (xcvElemOpt, undoDeleteControlOpt) = ToolboxOps.dndControlBefore(sourceCellElem, copy = false, keepSeparateLabelInPlace = true)
-          dndControlAfter(xcvElemOpt, targetCellElem, undoDeleteControlOpt, selectTargetCell = false)
+          dndControlAfter(xcvElemOpt, targetCellElem, undoDeleteControlOpt)
         } else {
           val reattachUndoOpt = FormBuilder.moveControlLabelToTop(controlElem)
           val (xcvElemOpt, undoDeleteControlOpt) = ToolboxOps.dndControlBefore(sourceCellElem, copy = false)
-          val moveUndoOpt = dndControlAfter(xcvElemOpt, targetCellElem, undoDeleteControlOpt, selectTargetCell = false)
+          val moveUndoOpt = dndControlAfter(xcvElemOpt, targetCellElem, undoDeleteControlOpt)
           val actions = reattachUndoOpt.toList ++ moveUndoOpt.toList
           actions.nonEmpty option ControlSettingsBatch(actions)
         }
 
       case _ =>
         val (xcvElemOpt, undoDeleteControlOpt) = ToolboxOps.dndControlBefore(sourceCellElem, copy)
-        dndControlAfter(xcvElemOpt, targetCellElem, undoDeleteControlOpt, selectTargetCell = false)
+        dndControlAfter(xcvElemOpt, targetCellElem, undoDeleteControlOpt)
     }
 
   def dndControlBefore(
@@ -750,25 +752,17 @@ object ToolboxOps {
   def dndControlAfter(
     xcvElemOpt          : Option[NodeInfo],
     targetCellElem      : NodeInfo,
-    undoDeleteControlOpt: Option[UndoAction],
-    selectTargetCell    : Boolean = true
+    undoDeleteControlOpt: Option[UndoAction]
   )(implicit
     ctx             : FormBuilderDocContext,
     formRunnerParams: FormRunnerParams
   ): Option[UndoAction] = {
-
-    val prevSelectedCellOpt = (! selectTargetCell).option(findSelectedCell)
 
     val undoInsertControlOpt =
       withDebugGridOperation("dnd paste") {
         selectCell(targetCellElem)
         xcvElemOpt flatMap (pasteSingleControlFromXcv(_, None, copyAttachments = false))
       }
-
-    prevSelectedCellOpt.foreach {
-      case Some(prevCell) => selectCell(prevCell)
-      case None           => deselectCell()
-    }
 
     undoDeleteControlOpt match {
       case Some(undoDeleteControl) => undoInsertControlOpt map (MoveControl(_, undoDeleteControl))

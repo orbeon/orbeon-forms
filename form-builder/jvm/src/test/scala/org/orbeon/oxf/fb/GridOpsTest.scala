@@ -232,13 +232,7 @@ class GridOpsTest
 
         val doc = ctx.formDefinitionRootElem
 
-        assert(canInsertSection(doc))
-        assert(! canInsertGrid(doc))
-        assert(! canInsertControl(doc))
-
-        ToolboxOps.selectFirstCellInContainer(ctx.bodyElem)
-
-        // With a cell selected, can insert all
+        // Initially can insert all
         assert(canInsertSection(doc))
         assert(canInsertGrid(doc))
         assert(canInsertControl(doc))

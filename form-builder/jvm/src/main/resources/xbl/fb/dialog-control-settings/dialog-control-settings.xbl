@@ -36,6 +36,9 @@
                 <xf:var name="form"              value="xxf:binding('fb-dialog-control-settings')"/>
                 <xf:var name="metadata-instance" value="frf:metadataInstanceRootOpt($form)"/>
 
+                <xf:action type="xpath">fbf:selectCellForControlId(event('control-id'))</xf:action>
+                <xf:action type="javascript">ORBEON.builder.private.API.moveFocusedCellIntoView();</xf:action>
+
                 <!-- Re-using previous language, if any (previous/next buttons) -->
                 <xf:setvalue if="$li/lang = ''" ref="$li/lang" value="fbf:currentLang()"/>
 

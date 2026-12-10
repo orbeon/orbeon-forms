@@ -205,7 +205,6 @@ class FormBuilderFunctionsTest
       withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
 
         val doc = ctx.formDefinitionRootElem
-        selectFirstCell()
 
         // Insert explanation control
         val frExplanation = {

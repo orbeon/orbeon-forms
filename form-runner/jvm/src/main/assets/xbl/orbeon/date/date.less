@@ -1,9 +1,5 @@
 @import (reference)  "../../../apps/fr/style/form-runner-common";
 .xbl-fr-date {
-    .fr-field-width-natural {
-        display: block;
-        max-width: 11em;
-    }
     .input-append {
         .add-on {
             // Make things look good with icon
@@ -39,7 +35,28 @@
     }
 }
 
-// #8041: should take the width of the cell in view mode
-.fr-mode-view .xbl-fr-date .fr-field-width-natural {
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-left,
+    .fr-grid-td.fr-horizontal-align-center,
+    .fr-grid-td.fr-horizontal-align-right {
+        & > .xbl-fr-date .input-append {
+            display: flex;
+            max-width: 11em;
+        }
+    }
+
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-date .input-append {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-date .input-append {
+        margin-left: auto;
+        margin-right: 0;
+    }
+}
+
+// #8041: should take the width of the cell in view mode when left-aligned
+.orbeon .fr-mode-view .fr-grid .fr-grid-td.fr-horizontal-align-left > .xbl-fr-date .input-append {
     max-width: none;
 }

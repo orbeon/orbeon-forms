@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-mall</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Fältbredd</field-width>
         <default>Använd standard</default>
-        <full>Full</full>
-        <natural>Naturlig</natural>
         <field-align>Fältjustering</field-align>
         <left>Vänster</left>
         <right>Höger</right>

@@ -1604,7 +1604,10 @@ object FormBuilderXPathApi {
       val cellVerticalAlignOpt =
         if (FormRunner.IsContainer(control)) None
         else control.parentOption.flatMap(FormBuilder.cellVerticalAlign)
-      Undo.pushUserUndoAction(ControlSettings(oldName, newName, xcv, cellVerticalAlignOpt))
+      val cellHorizontalAlignOpt =
+        if (FormRunner.IsContainer(control)) None
+        else control.parentOption.flatMap(FormBuilder.cellHorizontalAlign)
+      Undo.pushUserUndoAction(ControlSettings(oldName, newName, xcv, cellVerticalAlignOpt, cellHorizontalAlignOpt))
     }
   }
 
@@ -2052,12 +2055,21 @@ object FormBuilderXPathApi {
           Set.empty,
           copyAttachments = false
         )
-      case DeleteControl(position, xcvElem) =>
-        ToolboxOps.pasteSingleControlFromXcv(
-          TransformerUtils.extractAsMutableDocument(xcvElem).rootElement,
-          Some(position),
-          copyAttachments = false
-        )
+      case DeleteControl(position, xcvElem, cellHorizontalAlignOpt) =>
+        val insertOpt =
+          ToolboxOps.pasteSingleControlFromXcv(
+            TransformerUtils.extractAsMutableDocument(xcvElem).rootElement,
+            Some(position),
+            copyAttachments = false
+          )
+        insertOpt.foreach {
+          case InsertControl(controlId) =>
+            FormRunner.findControlByName(FormRunner.controlNameFromId(controlId))
+              .flatMap(_.parentOption)
+              .foreach(FormBuilder.setCellHorizontalAlign(_, cellHorizontalAlignOpt))
+          case _ =>
+        }
+        insertOpt
       case DeleteRow(gridId, xcvElem, rowPos) =>
 
         val containerPosition = FormBuilder.containerPosition(gridId)
@@ -2122,7 +2134,7 @@ object FormBuilderXPathApi {
         Some(UnmergeSectionTemplate(sectionId, prefix, suffix))
       case UnmergeSectionTemplate(sectionId, prefix, suffix) =>
         ToolboxOps.containerMerge(sectionId, prefix, suffix)
-      case ControlSettings(oldName, newName, xcvElem, cellVerticalAlignOpt) =>
+      case ControlSettings(oldName, newName, xcvElem, cellVerticalAlignOpt, cellHorizontalAlignOpt) =>
         for {
           controlElem <- FormRunner.findControlByName(newName)
           newXcvElem  <- ToolboxOps.controlOrContainerElemToXcv(controlElem)
@@ -2131,6 +2143,10 @@ object FormBuilderXPathApi {
           val currentCellVerticalAlignOpt =
             if (FormRunner.IsContainer(controlElem)) None
             else controlElem.parentOption.flatMap(FormBuilder.cellVerticalAlign)
+
+          val currentCellHorizontalAlignOpt =
+            if (FormRunner.IsContainer(controlElem)) None
+            else controlElem.parentOption.flatMap(FormBuilder.cellHorizontalAlign)
 
           if (FormRunner.IsContainer(controlElem)) {
             // NOTE: It is a bit costly to do this for entire sections or grids. We could do
@@ -2155,8 +2171,8 @@ object FormBuilderXPathApi {
             val fallbackPos  = FormBuilder.controlPosition(controlElem)
             val deletedPos   =
               FormBuilder.deleteControlWithinCell(cellElem) match {
-                case Some(DeleteControl(pos, _)) => pos
-                case _                           => fallbackPos
+                case Some(DeleteControl(pos, _, _)) => pos
+                case _                              => fallbackPos
               }
 
             ToolboxOps.pasteSingleControlFromXcv(
@@ -2166,9 +2182,10 @@ object FormBuilderXPathApi {
             )
 
             FormBuilder.setCellVerticalAlign(cellElem, cellVerticalAlignOpt)
+            FormBuilder.setCellHorizontalAlign(cellElem, cellHorizontalAlignOpt)
           }
 
-          ControlSettings(newName, oldName, newXcvElem, currentCellVerticalAlignOpt)
+          ControlSettings(newName, oldName, newXcvElem, currentCellVerticalAlignOpt, currentCellHorizontalAlignOpt)
         }
       case MoveWall(cellId, startSide, target) =>
         FormBuilder.moveWall(FormBuilderRpcApiImpl.resolveId(cellId).get, startSide, target)
@@ -2198,6 +2215,8 @@ object FormBuilderXPathApi {
         FormBuilder.applyMoveSeparateLhhaUndo(action)
       case CellVerticalAlign(cellId, verticalAlignOpt) =>
         FormBuilderRpcApiImpl.resolveId(cellId).flatMap(FormBuilder.setCellVerticalAlign(_, verticalAlignOpt))
+      case CellHorizontalAlign(cellId, horizontalAlignOpt) =>
+        FormBuilderRpcApiImpl.resolveId(cellId).flatMap(FormBuilder.setCellHorizontalAlign(_, horizontalAlignOpt))
       case ControlSettingsBatch(actions) =>
         val redoActions = actions.reverse.flatMap(processUndoRedoAction)
         if (redoActions.nonEmpty) Some(ControlSettingsBatch(redoActions)) else None
@@ -2218,6 +2237,83 @@ object FormBuilderXPathApi {
       cellElem    <- controlElem.parentOption
     } locally {
       FormBuilder.setCellVerticalAlign(cellElem, Option(verticalAlign).flatMap(_.trimAllToOpt))
+    }
+  }
+
+  //@XPathFunction
+  def cellHorizontalAlignClasses(cellElem: NodeInfo): List[String] =
+    if (cellElem eq null) {
+      Nil
+    } else {
+      implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
+      val resolvedCell = cellElem.idOpt.flatMap(FormBuilderRpcApiImpl.resolveId).getOrElse(cellElem)
+      val cap          = FormBuilder.cellHorizontalAlignCapability(resolvedCell)
+      if (! cap.supportsAlign) {
+        Nil
+      } else {
+        "fb-can-halign" ::
+          (cap.supportsFull list "fb-can-halign-full") :::
+          List(s"fb-halign-default-${cap.defaultAlign}")
+      }
+    }
+
+  //@XPathFunction
+  def getControlHorizontalAlignCapability(controlElem: NodeInfo): String =
+    if (controlElem ne null) {
+      implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
+      controlElem.parentOption.map(FormBuilder.cellHorizontalAlignCapability(_).capabilityName).getOrElse("none")
+    } else {
+      "none"
+    }
+
+  //@XPathFunction
+  def getControlCellHorizontalAlign(controlElem: NodeInfo): String =
+    if (controlElem ne null) {
+      implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
+      controlElem.parentOption.map(FormBuilder.effectiveCellHorizontalAlign).getOrElse("full")
+    } else {
+      "full"
+    }
+
+  //@XPathFunction
+  def horizontalAlignInfoFromBinding(bindingElem: NodeInfo): Array[String] = {
+    val cap = FormBuilder.horizontalAlignCapabilityFromBinding(Option(bindingElem))
+    Array(cap.capabilityName, cap.defaultAlign)
+  }
+
+  //@XPathFunction
+  def previewSelectionHorizontalAlignInfo(settingsElem: NodeInfo): Array[String] =
+    if (settingsElem ne null)
+      FormBuilder.previewSelectionHorizontalAlignInfo(settingsElem)
+    else
+      Array("none", "full")
+
+  //@XPathFunction
+  def previewControlHorizontalAlignInfo(
+    controlName       : String,
+    controlElemAtts   : NodeInfo,
+    newDatatypeOrEmpty: String,
+    desiredAppearance : String
+  ): Array[String] = {
+    implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
+    val cap =
+      FormBuilder.horizontalAlignCapabilityForPreview(
+        controlName       = controlName,
+        controlElemAtts   = controlElemAtts,
+        newDatatypeOrEmpty = newDatatypeOrEmpty,
+        desiredAppearance = desiredAppearance
+      )
+    Array(cap.capabilityName, cap.defaultAlign)
+  }
+
+  //@XPathFunction
+  def setControlCellHorizontalAlign(controlName: String, horizontalAlign: String): Unit = {
+    implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
+    for {
+      controlElem <- FormRunner.findControlByName(controlName)
+      cellElem    <- controlElem.parentOption
+    } locally {
+      FormBuilder.setCellHorizontalAlign(cellElem, Option(horizontalAlign).flatMap(_.trimAllToOpt))
     }
   }
 

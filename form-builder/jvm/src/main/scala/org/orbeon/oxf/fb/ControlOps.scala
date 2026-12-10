@@ -232,6 +232,7 @@ trait ControlOps extends ResourcesOps {
             FormBuilder.moveControlLabelToTop(targetControl)
           case None =>
             delete(childElem)
+            delete(cellElem /@ "horizontal-align")
             None
         }
       } else {
@@ -262,14 +263,16 @@ trait ControlOps extends ResourcesOps {
           }
         }
 
-        val pos = controlPosition(childElem)
+        val pos                    = controlPosition(childElem)
+        val prevHorizontalAlignOpt = FormBuilder.cellHorizontalAlign(cellElem)
 
         controlElementsToDelete(childElem) foreach (delete(_))
+        delete(cellElem /@ "horizontal-align")
 
         if (updateTemplates)
           self.updateTemplatesCheckContainers(findAncestorRepeatNames(cellElem).to(Set))(FormBuilderDocContext())
 
-        xcvOpt.map(DeleteControl(pos, _))
+        xcvOpt.map(DeleteControl(pos, _, prevHorizontalAlignOpt))
       }
     }
 

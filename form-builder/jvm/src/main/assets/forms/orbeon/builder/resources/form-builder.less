@@ -602,6 +602,7 @@ body.orbeon {
                 0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 14%, transparent);
 
             .fa,
+            .fb-cell-halign,
             .fb-cell-valign {
                 display: inline-flex;
                 align-items: center;
@@ -639,6 +640,22 @@ body.orbeon {
                     color: var(--orbeon-base-color);
                     background-color: var(--orbeon-fb-hover-background-color);
                 }
+            }
+
+            .fb-cell-halign {
+                cursor: pointer;
+
+                &.disabled {
+                    cursor: default;
+                }
+
+                svg {
+                    display: none;
+                }
+                &[data-halign = 'left']   .fb-halign-icon-left   { display: block; }
+                &[data-halign = 'center'] .fb-halign-icon-center { display: block; }
+                &[data-halign = 'right']  .fb-halign-icon-right  { display: block; }
+                &[data-halign = 'full']   .fb-halign-icon-full   { display: block; }
             }
 
             .fb-cell-valign {

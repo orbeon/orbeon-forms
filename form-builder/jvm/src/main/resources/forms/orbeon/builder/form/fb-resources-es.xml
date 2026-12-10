@@ -86,6 +86,7 @@
         <move-control-label>mover etiqueta</move-control-label>
         <move-separate-lhha>mover etiqueta</move-separate-lhha>
         <cell-vertical-align>alinear celda</cell-vertical-align>
+        <cell-horizontal-align>alinear celda</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Combinar plantilla de sección</label>
@@ -310,6 +311,13 @@
     <separate-label-suffix>
         <label>etiqueta</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Alineación horizontal: Izquierda (haga clic para cambiar)</left>
+        <center>Alineación horizontal: Centro (haga clic para cambiar)</center>
+        <right>Alineación horizontal: Derecha (haga clic para cambiar)</right>
+        <full>Alineación horizontal: Completo (haga clic para cambiar)</full>
+        <disabled>Alineación horizontal: Ancho completo</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Alineación vertical: Arriba (haga clic para cambiar)</top>
         <middle>Alineación vertical: Medio (haga clic para cambiar)</middle>
@@ -1038,6 +1046,13 @@
             <top>Encima del control</top>
             <separate>Celda separada</separate>
         </label-position>
+        <horizontal-align>
+            <label>Alineación horizontal</label>
+            <left>Izquierda</left>
+            <center>Centro</center>
+            <right>Derecha</right>
+            <full>Completo</full>
+        </horizontal-align>
         <vertical-align>
             <label>Alineación vertical</label>
             <top>Arriba</top>
@@ -2280,10 +2295,7 @@
         <pdf-template>Plantilla PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Ancho del campo</field-width>
         <default>Usar predeterminado</default>
-        <full>Completo</full>
-        <natural>Natural</natural>
         <field-align>Alineación del campo</field-align>
         <left>Izquierda</left>
         <right>Derecha</right>

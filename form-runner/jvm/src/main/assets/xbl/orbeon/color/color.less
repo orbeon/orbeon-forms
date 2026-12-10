@@ -16,11 +16,8 @@
 
     .xbl-fr-color {
 
-        .fr-field-width-natural {
-            max-width: 10em;
-        }
-
         .input-prepend {
+            max-width: 10em;
             .add-on.fr-color-swatch-addon {
                 position: relative;
                 flex-shrink: 0;
@@ -141,6 +138,24 @@
 
         .fr-pdf-color-mode-black-and-white .xbl-fr-color .fr-color-readonly-container .fr-color-readonly-swatch {
             display: none;
+        }
+    }
+
+    .fr-grid {
+        .fr-grid-td.fr-horizontal-align-center > .xbl-fr-color .input-prepend {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .fr-grid-td.fr-horizontal-align-right > .xbl-fr-color .input-prepend {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .fr-grid-td.fr-horizontal-align-full > .xbl-fr-color .input-prepend {
+            display  : flex;
+            width    : 100%;
+            max-width: none;
         }
     }
 }

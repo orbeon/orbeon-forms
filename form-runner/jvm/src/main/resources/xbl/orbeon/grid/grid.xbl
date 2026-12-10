@@ -353,9 +353,17 @@
                                                         empty(self::xf:trigger | self::xf:submit | self::fr:hyperlink)
                                                     ][1]"/>
 
+                                            <xsl:variable
+                                                name="horizontal-align-class-opt"
+                                                as="xs:string?"
+                                                select="
+                                                    if ($c/@horizontal-align = ('left', 'center', 'right')) then
+                                                        concat('fr-horizontal-align-', $c/@horizontal-align)
+                                                    else
+                                                        ()"/>
                                             <xsl:copy-of select="fr:scope-outer-avt-class($c/@class)"/>
                                             <xsl:element name="{$th-elem}">
-                                                <xsl:copy-of select="fr:th-td-tr-classes-attr('th', exists($c/@class), $c/@id)"/>
+                                                <xsl:copy-of select="fr:th-td-tr-classes-attr('th', exists($c/@class), $c/@id, $horizontal-align-class-opt)"/>
                                                 <xsl:if test="$w gt 1">
                                                     <xsl:attribute name="{fr:colspan-attribute()}" select="$w"/>
                                                 </xsl:if>

@@ -219,7 +219,6 @@ class ControlCustomSettingsParserTest
           "digitsAfterDecimal",
           "roundWhenFormatting",
           "roundWhenStoring",
-          "fieldWidth",
           "fieldAlign"
         ))
         assert((binding / "*:metadata" / "*:control-details").nonEmpty)
@@ -291,7 +290,7 @@ class ControlCustomSettingsParserTest
       )
       val dateRangeSpec = ControlCustomSettingsParser.fromBinding((dateRangeDoc.rootElement / "*:binding").head).get
       assert(dateRangeSpec.localName == "date-range")
-      assert(dateRangeSpec.settings.map(_.name) == List("fieldWidth", "minDays", "maxDays"))
+      assert(dateRangeSpec.settings.map(_.name) == List("minDays", "maxDays"))
       assert(dateRangeSpec.constraints.size == 1)
     }
 
@@ -305,7 +304,7 @@ class ControlCustomSettingsParserTest
       )
       val partialDateSpec = ControlCustomSettingsParser.fromBinding((partialDateDoc.rootElement / "*:binding").head).get
       assert(partialDateSpec.localName == "partial-date")
-      assert(partialDateSpec.settings.map(_.name) == List("fieldWidth", "precisions", "allowQualifiers", "allowIntervals", "minYear", "maxYear"))
+      assert(partialDateSpec.settings.map(_.name) == List("precisions", "allowQualifiers", "allowIntervals", "minYear", "maxYear"))
       assert(partialDateSpec.findSetting("allowQualifiers").exists(_.settingType == BooleanType))
       assert(partialDateSpec.findSetting("allowIntervals").exists(_.settingType == BooleanType))
       assert(partialDateSpec.constraints.size == 1)
@@ -321,7 +320,7 @@ class ControlCustomSettingsParserTest
       )
       val quantitySpec = ControlCustomSettingsParser.fromBinding((quantityDoc.rootElement / "*:binding").head).get
       assert(quantitySpec.localName == "quantity")
-      assert(quantitySpec.settings.map(_.name) == List("unitPreset", "units", "customUnits", "defaultUnit", "convertOnUnitChange", "digitsAfterDecimal", "fieldWidth", "fieldAlign"))
+      assert(quantitySpec.settings.map(_.name) == List("unitPreset", "units", "customUnits", "defaultUnit", "convertOnUnitChange", "digitsAfterDecimal", "fieldAlign"))
       assert(quantitySpec.findSetting("convertOnUnitChange").exists(_.settingType == BooleanType))
       assert(quantitySpec.findSetting("unitPreset").exists(_.allowedValues.exists(_.contains("mass"))))
     }

@@ -104,6 +104,7 @@
         <move-control-label>déplacer le libellé</move-control-label>
         <move-separate-lhha>déplacer le libellé</move-separate-lhha>
         <cell-vertical-align>aligner la cellule</cell-vertical-align>
+        <cell-horizontal-align>aligner la cellule</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Intégrer modèle de section</label>
@@ -328,6 +329,13 @@
     <separate-label-suffix>
         <label>libellé</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Alignement horizontal : Gauche (cliquer pour changer)</left>
+        <center>Alignement horizontal : Centre (cliquer pour changer)</center>
+        <right>Alignement horizontal : Droite (cliquer pour changer)</right>
+        <full>Alignement horizontal : Pleine largeur (cliquer pour changer)</full>
+        <disabled>Alignement horizontal : Pleine largeur</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Alignement vertical : Haut (cliquer pour changer)</top>
         <middle>Alignement vertical : Milieu (cliquer pour changer)</middle>
@@ -1083,6 +1091,13 @@
             <top>Au-dessus du contrôle</top>
             <separate>Cellule séparée</separate>
         </label-position>
+        <horizontal-align>
+            <label>Alignement horizontal</label>
+            <left>Gauche</left>
+            <center>Centre</center>
+            <right>Droite</right>
+            <full>Pleine largeur</full>
+        </horizontal-align>
         <vertical-align>
             <label>Alignement vertical</label>
             <top>Haut</top>
@@ -2305,10 +2320,7 @@
         <pdf-template>Modèle PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Largeur du champ</field-width>
         <default>Utiliser le défaut</default>
-        <full>Espace disponible</full>
-        <natural>Naturel</natural>
         <field-align>Alignment du champ</field-align>
         <left>À gauche</left>
         <right>À droite</right>

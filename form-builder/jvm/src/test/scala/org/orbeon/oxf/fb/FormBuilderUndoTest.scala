@@ -369,4 +369,52 @@ class FormBuilderUndoTest
       }
     }
   }
+
+  describe("Undo/redo for cell horizontal alignment") {
+    it("must undo and redo CellHorizontalAlign, ControlSettings, and DeleteControl horizontal-align changes") {
+      withActionAndFBDoc(SectionsGridsRepeatsDoc) { implicit ctx =>
+        import org.orbeon.scaxon.NodeConversions.elemToNodeInfo
+
+        implicit val formRunnerParams = FormRunnerParams()
+        val cellElem    = (ctx.bodyElem descendant NodeInfoCell.CellTest filter (_.hasChildElement)).head
+        val controlName = FormRunner.controlNameFromId((cellElem / *).head.id)
+
+        // Convert to `fr:date` so cell supports all 4 horizontal alignment states
+        FormBuilder.saveControlElemAtts(
+          controlName     = controlName,
+          controlElemAtts = elemToNodeInfo(<fr:date xmlns:fr="http://orbeon.org/oxf/xml/form-runner"/>)
+        )
+        assert(FormBuilder.cellHorizontalAlign(cellElem).isEmpty)
+        assert(FormBuilder.effectiveCellHorizontalAlign(cellElem) == "full")
+
+        // 1. Direct cell horizontal-align change (hover toolbar)
+        FormBuilder.setCellHorizontalAlign(cellElem, Some("center")).foreach(Undo.pushUserUndoAction)
+        assert(FormBuilder.cellHorizontalAlign(cellElem).contains("center"))
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.cellHorizontalAlign(cellElem).isEmpty)
+
+        FormBuilderXPathApi.redoActionImpl()
+        assert(FormBuilder.cellHorizontalAlign(cellElem).contains("center"))
+
+        // 2. Control Settings change
+        FormBuilderXPathApi.saveControlToUndoStack(controlName, controlName)
+        FormBuilderXPathApi.setControlCellHorizontalAlign(controlName, "right")
+        assert(FormBuilder.cellHorizontalAlign(cellElem).contains("right"))
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.cellHorizontalAlign(cellElem).contains("center"))
+
+        FormBuilderXPathApi.redoActionImpl()
+        assert(FormBuilder.cellHorizontalAlign(cellElem).contains("right"))
+
+        // 3. DeleteControl clears `@horizontal-align` and undo restores it
+        FormBuilder.deleteControlWithinCell(cellElem).foreach(Undo.pushUserUndoAction)
+        assert(FormBuilder.cellHorizontalAlign(cellElem).isEmpty)
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.cellHorizontalAlign(cellElem).contains("right"))
+      }
+    }
+  }
 }

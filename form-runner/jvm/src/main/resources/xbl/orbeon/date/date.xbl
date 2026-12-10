@@ -90,8 +90,8 @@
                     </fr:date>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
-                <setting name="field-width" type="xs:string" values="full natural"/>
                 <setting name="native-picker" type="xs:string" values="ios always"/>
                 <setting name="week-start-day" type="xs:string" values="saturday sunday monday"/>
                 <setting name="output-format" type="xs:string"/>
@@ -128,7 +128,6 @@
 
                     <xf:instance id="local" xxf:expose-xpath-types="true" xxf:exclude-result-prefixes="#all">
                         <_>
-                            <field-width/>
                             <native-picker/>
                             <week-start-day/>
                             <output-format-details default="true">
@@ -730,24 +729,7 @@
 
                 </xf:model>
                 <fr:grid xmlns="" id="fb-editor-date-grid">
-                    <fr:c x="1" y="1" w="12">
-                        <xf:select1 ref="instance('local')/field-width" appearance="full xxf:horizontal" id="field-width-control">
-                            <xf:label ref="xxf:r('xbl-control-settings.field-width', '|fr-form-resources|')"/>
-                            <xf:item>
-                                <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
-                                <xf:value/>
-                            </xf:item>
-                            <xf:item>
-                                <xf:label ref="xxf:r('xbl-control-settings.full', '|fr-form-resources|')"/>
-                                <xf:value>full</xf:value>
-                            </xf:item>
-                            <xf:item>
-                                <xf:label ref="xxf:r('xbl-control-settings.natural', '|fr-form-resources|')"/>
-                                <xf:value>natural</xf:value>
-                            </xf:item>
-                        </xf:select1>
-                    </fr:c>
-                    <fr:c x="1" y="2" w="6">
+                    <fr:c x="1" y="1" w="6">
                         <xf:select1 ref="instance('local')/native-picker" appearance="full" id="native-picker-control">
                             <xf:label ref="xxf:r('native-picker.label')"/>
                             <xf:itemset ref="xxf:resource-elements('native-picker.item')">
@@ -765,7 +747,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="7" y="2" w="6">
+                    <fr:c x="7" y="1" w="6">
                         <xf:select1 ref="instance('local')/week-start-day" appearance="full" id="week-start-day-control">
                             <xf:label ref="xxf:r('week-start-day.label')"/>
                             <xf:itemset ref="xxf:resource-elements('week-start-day.item')">
@@ -785,7 +767,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="3" w="12">
+                    <fr:c x="1" y="2" w="12">
                         <xf:select1 ref="instance('local')/output-format-details/@default" appearance="full xxf:horizontal" id="output-format-control">
                             <xf:label ref="xxf:r('output-format')"/>
                             <xf:itemset ref="xxf:resource-elements('default-custom.item')">
@@ -794,7 +776,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="4" w="4">
+                    <fr:c x="1" y="3" w="4">
                         <xf:select1 ref="instance('local')/output-format-details/firstComponent/@type" appearance="minimal" id="first-component-control">
                             <xf:label ref="xxf:r('format.label')"/>
                             <xf:itemset ref="xxf:resource-elements('format.item')">
@@ -812,7 +794,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="5" y="4" w="3">
+                    <fr:c x="5" y="3" w="3">
                         <xf:select1 ref="instance('local')/output-format-details/separator" appearance="minimal" id="separator-control">
                             <xf:label ref="xxf:r('separator.label')"/>
                             <xf:itemset ref="xxf:resource-elements('separator.item')">
@@ -826,7 +808,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="8" y="4" w="5">
+                    <fr:c x="8" y="3" w="5">
                         <xf:select1 ref="instance('local')/output-format-details/isPadDayMonthDigits" appearance="full" id="is-pad-day-month-digits-control">
                             <xf:label ref="xxf:r('pad-month-day.label')"/>
                             <xf:itemset ref="xxf:resource-elements('pad-month-day.item')">
@@ -835,7 +817,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="5" w="12">
+                    <fr:c x="1" y="4" w="12">
                         <xf:output
                             xmlns:dfui="java:org.orbeon.oxf.fb.xbl.DateFormatUi"
                             value="
@@ -853,7 +835,6 @@
                     id="fb-editor-date-action"
                     event="xforms-value-changed"
                     observer="
-                        field-width-control
                         native-picker-control
                         week-start-day-control">
 
@@ -927,9 +908,7 @@
                  users click the add-on instead of the input field. -->
             <xf:group
                 ref="xxf:binding('fr-date')"
-                class="xforms-help-popover-control input-append date fr-field-width-{
-                        fr:component-param-value('field-width')
-                    } fr-native-picker-{
+                class="xforms-help-popover-control input-append date fr-native-picker-{
                         fr:component-param-value('native-picker')
                     } fr-today-highlight-{
                         fr:component-param-value('today-highlight')

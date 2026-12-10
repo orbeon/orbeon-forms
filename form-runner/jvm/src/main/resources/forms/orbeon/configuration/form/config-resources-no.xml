@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-mal</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Feltbredde</field-width>
         <default>Bruk standard</default>
-        <full>Full</full>
-        <natural>Naturlig</natural>
         <field-align>Feltjustering</field-align>
         <left>Venstre</left>
         <right>Høyre</right>

@@ -3096,10 +3096,7 @@
         <pdf-template>PDF z szablonu</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Szerokość pola</field-width>
         <default>Domyślna</default>
-        <full>Pełna</full>
-        <natural>Naturalna</natural>
         <field-align>Wyrównanie pola</field-align>
         <left>Lewo</left>
         <right>Prawo</right>

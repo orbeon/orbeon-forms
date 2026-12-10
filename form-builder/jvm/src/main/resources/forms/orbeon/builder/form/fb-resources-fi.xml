@@ -106,6 +106,7 @@
         <move-control-label>siirrä nimike</move-control-label>
         <move-separate-lhha>siirrä nimike</move-separate-lhha>
         <cell-vertical-align>tasaa solu</cell-vertical-align>
+        <cell-horizontal-align>tasaa solu</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Yhdistä lohkomalli</label>
@@ -331,6 +332,13 @@
     <separate-label-suffix>
         <label>nimike</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Vaakatasaus: Vasen (napsauta vaihtaaksesi)</left>
+        <center>Vaakatasaus: Keskelle (napsauta vaihtaaksesi)</center>
+        <right>Vaakatasaus: Oikea (napsauta vaihtaaksesi)</right>
+        <full>Vaakatasaus: Täysi (napsauta vaihtaaksesi)</full>
+        <disabled>Vaakatasaus: Täysi leveys</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Pystytasaus: Ylös (napsauta vaihtaaksesi)</top>
         <middle>Pystytasaus: Keskelle (napsauta vaihtaaksesi)</middle>
@@ -1066,6 +1074,13 @@
             <top>Kentän yläpuolella</top>
             <separate>Erillinen solu</separate>
         </label-position>
+        <horizontal-align>
+            <label>Vaakatasaus</label>
+            <left>Vasen</left>
+            <center>Keskelle</center>
+            <right>Oikea</right>
+            <full>Täysi</full>
+        </horizontal-align>
         <vertical-align>
             <label>Pystytasaus</label>
             <top>Ylös</top>
@@ -2280,10 +2295,7 @@
         <pdf-template>PDF-malli</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Kentän leveys</field-width>
         <default>Käytä oletusta</default>
-        <full>Täysi</full>
-        <natural>Luonnollinen</natural>
         <field-align>Kentän tasaus</field-align>
         <left>Vasen</left>
         <right>Oikea</right>

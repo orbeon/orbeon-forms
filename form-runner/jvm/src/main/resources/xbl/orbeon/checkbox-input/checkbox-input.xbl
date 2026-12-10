@@ -60,6 +60,7 @@
                     </fr:checkbox-input>
                 </view>
             </templates>
+            <layout width="natural"/>
         </metadata>
 
         <xbl:resources>

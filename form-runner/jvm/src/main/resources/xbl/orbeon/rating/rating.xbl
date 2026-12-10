@@ -69,6 +69,7 @@
                     </fr:rating>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="max" type="xs:string"/>
                 <setting name="show-value" type="xs:boolean" default="true"/>

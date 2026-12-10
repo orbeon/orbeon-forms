@@ -18,7 +18,24 @@
         display: flex;
         flex-direction: row-reverse;
         width: fit-content;
+        max-width: 100%;
         align-items: center;
+
+        .xforms-items {
+            width: auto;
+        }
+    }
+}
+
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-checkbox-input > .xforms-select-appearance-full {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-checkbox-input > .xforms-select-appearance-full {
+        margin-left: auto;
+        margin-right: 0;
     }
 }
 

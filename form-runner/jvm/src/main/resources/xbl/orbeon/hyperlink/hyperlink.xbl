@@ -59,6 +59,7 @@
                     </fr:hyperlink>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="href" type="xs:string"/>
                 <setting name="open-in-new-tab" type="xs:boolean" default="true"/>

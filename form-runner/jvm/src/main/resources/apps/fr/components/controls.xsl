@@ -14,6 +14,9 @@
 
     <xsl:import href="functions.xsl"/>
 
+    <!-- Legacy `field-width` is translated to `fr:c/@horizontal-align` in `section-and-grid.xsl` -->
+    <xsl:template match="fr:c/*/@field-width" mode="within-grid"/>
+
     <xsl:variable
         name="controls-roots-for-pdf-appearance"
         select="

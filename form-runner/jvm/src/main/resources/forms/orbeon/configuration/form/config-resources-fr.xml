@@ -3096,10 +3096,7 @@
         <pdf-template>Modèle PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Largeur du champ</field-width>
         <default>Utiliser le défaut</default>
-        <full>Espace disponible</full>
-        <natural>Naturel</natural>
         <field-align>Alignement du champ</field-align>
         <left>À gauche</left>
         <right>À droite</right>

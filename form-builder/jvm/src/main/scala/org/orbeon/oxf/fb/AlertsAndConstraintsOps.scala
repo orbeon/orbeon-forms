@@ -374,6 +374,7 @@ trait AlertsAndConstraintsOps extends ControlOps {
         // concrete case as of now, but can happen depending on which bindings are available.
         val newControlElem = rename(controlElem, newElemName)
         toggleAttribute(newControlElem, APPEARANCE_QNAME, newAppearanceAttOpt)
+        newControlElem.parentOption.foreach(FormBuilder.normalizeCellHorizontalAlign)
       }
     }
 

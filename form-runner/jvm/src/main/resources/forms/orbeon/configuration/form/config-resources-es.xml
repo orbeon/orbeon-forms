@@ -3096,10 +3096,7 @@
         <pdf-template>Plantilla PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Ancho del campo</field-width>
         <default>Usar predeterminado</default>
-        <full>Completo</full>
-        <natural>Natural</natural>
         <field-align>Alineación del campo</field-align>
         <left>Izquierda</left>
         <right>Derecha</right>

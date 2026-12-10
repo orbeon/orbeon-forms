@@ -59,6 +59,7 @@
                     </fr:fields-date>
                 </view>
             </templates>
+            <layout width="natural"/>
         </metadata>
         <xbl:resources>
             <xbl:style src="/xbl/orbeon/fields-date/fields-date.css"/>

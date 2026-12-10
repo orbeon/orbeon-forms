@@ -58,6 +58,7 @@
                     </fr:color>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
             <custom-settings>
                 <setting name="color-palette" type="xs:string"/>
             </custom-settings>
@@ -281,7 +282,7 @@
 
             <xf:group
                 ref="xxf:binding('fr-color')"
-                class="input-prepend fr-field-width-natural">
+                class="input-prepend">
                 <xh:span class="add-on fr-color-swatch-addon fr-color-empty">
                     <xh:button
                         type="button"

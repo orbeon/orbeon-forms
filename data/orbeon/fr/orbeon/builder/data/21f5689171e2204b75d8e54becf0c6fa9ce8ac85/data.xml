@@ -359,8 +359,8 @@
 
                             </xf:input>
                         </fr:c>
-                        <fr:c x="7" y="1" w="6">
-                            <fr:us-phone id="submitter-phone-control" bind="submitter-phone-bind" field-width="natural">
+                        <fr:c x="7" y="1" w="6" horizontal-align="left">
+                            <fr:us-phone id="submitter-phone-control" bind="submitter-phone-bind">
                                 <xf:label ref="$form-resources/submitter-phone/label"></xf:label>
                                 <xf:hint ref="$form-resources/submitter-phone/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -386,8 +386,8 @@
 
                             </xf:input>
                         </fr:c>
-                        <fr:c x="1" y="3" w="6">
-                            <fr:date id="date-submitted-control" bind="date-submitted-bind" field-width="natural">
+                        <fr:c x="1" y="3" w="6" horizontal-align="left">
+                            <fr:date id="date-submitted-control" bind="date-submitted-bind">
                                 <xf:label ref="$form-resources/date-submitted/label"></xf:label>
                                 <xf:hint ref="$form-resources/date-submitted/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>

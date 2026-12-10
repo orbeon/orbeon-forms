@@ -13,6 +13,7 @@
   -->
 <xsl:stylesheet version="2.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
     xmlns:p="http://www.orbeon.com/oxf/pipeline"
     xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
     xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
@@ -649,4 +650,56 @@
 
         <xsl:apply-templates select="$output" mode="#current"/>
     </xsl:template>
+
+    <!-- Migrate legacy `field-width` (on controls and `<metadata><xbl>`) to `fr:c/@horizontal-align` (#6706) -->
+    <xsl:variable
+        name="top-level-metadata-elem"
+        as="element()?"
+        select="($model/xf:instance[@id = 'fr-form-metadata']/*)[1]"/>
+
+    <xsl:template match="fr:c[empty(@horizontal-align) and count(*) = 1]" mode="within-body within-xbl">
+        <xsl:variable name="control" select="*[1]" as="element()"/>
+        <xsl:variable
+            name="effective-metadata"
+            as="element()*"
+            select="(ancestor::xbl:binding[1]/xbl:implementation/xf:model/xf:instance[@id = 'fr-form-metadata']/*, $top-level-metadata-elem)"/>
+        <xsl:variable
+            name="legacy-field-width-opt"
+            as="xs:string?"
+            select="
+                (
+                    $control/@field-width[. = ('natural', 'full')]/string(),
+                    if (namespace-uri($control) = 'http://orbeon.org/oxf/xml/form-runner') then
+                        for $m in $effective-metadata
+                        return $m/xbl/fr:*[local-name() = local-name($control)]/@field-width[. = ('natural', 'full')]/string()
+                    else
+                        ()
+                )[1]"/>
+        <xsl:copy>
+            <xsl:apply-templates select="@*" mode="#current"/>
+            <xsl:choose>
+                <xsl:when test="$legacy-field-width-opt = 'natural' and empty($control/self::fr:number-stepper)">
+                    <xsl:attribute name="horizontal-align" select="'left'"/>
+                </xsl:when>
+                <xsl:when test="$legacy-field-width-opt = 'full' and exists($control/self::fr:number-stepper)">
+                    <xsl:attribute name="horizontal-align" select="'full'"/>
+                </xsl:when>
+            </xsl:choose>
+            <xsl:apply-templates select="node()" mode="#current"/>
+        </xsl:copy>
+    </xsl:template>
+
+    <xsl:template match="fr:c/*/@field-width" mode="within-body within-xbl"/>
+
+    <xsl:template
+        match="xf:instance[@id = 'fr-form-metadata']/metadata/xbl[exists(fr:*/@field-width) and (every $e in * satisfies (exists($e/self::fr:*) and empty($e/*) and empty($e/(@* except $e/@field-width))))]"
+        mode="within-model within-xbl"/>
+
+    <xsl:template
+        match="xf:instance[@id = 'fr-form-metadata']/metadata/xbl/fr:*[exists(@field-width) and empty(*) and count(@*) = 1]"
+        mode="within-model within-xbl"/>
+
+    <xsl:template
+        match="xf:instance[@id = 'fr-form-metadata']/metadata/xbl/fr:*/@field-width"
+        mode="within-model within-xbl"/>
 </xsl:stylesheet>

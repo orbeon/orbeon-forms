@@ -66,6 +66,7 @@
                     </fr:code-input>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="mask" type="xs:string"/>
             </custom-settings>

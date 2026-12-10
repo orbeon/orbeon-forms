@@ -106,6 +106,7 @@
         <move-control-label>move label</move-control-label>
         <move-separate-lhha>move label</move-separate-lhha>
         <cell-vertical-align>align cell</cell-vertical-align>
+        <cell-horizontal-align>align cell</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Merge Section Template</label>
@@ -330,6 +331,13 @@
     <separate-label-suffix>
         <label>label</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Horizontal alignment: Left (click to change)</left>
+        <center>Horizontal alignment: Center (click to change)</center>
+        <right>Horizontal alignment: Right (click to change)</right>
+        <full>Horizontal alignment: Full (click to change)</full>
+        <disabled>Horizontal alignment: Full width</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Vertical alignment: Top (click to change)</top>
         <middle>Vertical alignment: Middle (click to change)</middle>
@@ -1083,6 +1091,13 @@
             <top>Above control</top>
             <separate>Separate cell</separate>
         </label-position>
+        <horizontal-align>
+            <label>Horizontal alignment</label>
+            <left>Left</left>
+            <center>Center</center>
+            <right>Right</right>
+            <full>Full</full>
+        </horizontal-align>
         <vertical-align>
             <label>Vertical alignment</label>
             <top>Top</top>
@@ -2304,10 +2319,7 @@
         <pdf-template>PDF template</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Field width</field-width>
         <default>Use default</default>
-        <full>Full</full>
-        <natural>Natural</natural>
         <field-align>Field alignment</field-align>
         <left>Left</left>
         <right>Right</right>

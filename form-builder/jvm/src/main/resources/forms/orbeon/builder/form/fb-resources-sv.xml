@@ -106,6 +106,7 @@
         <move-control-label>flytta etikett</move-control-label>
         <move-separate-lhha>flytta etikett</move-separate-lhha>
         <cell-vertical-align>justera cell</cell-vertical-align>
+        <cell-horizontal-align>justera cell</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Sammanfoga sektionsmall</label>
@@ -330,6 +331,13 @@
     <separate-label-suffix>
         <label>etikett</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Horisontell justering: Vänster (klicka för att ändra)</left>
+        <center>Horisontell justering: Mitten (klicka för att ändra)</center>
+        <right>Horisontell justering: Höger (klicka för att ändra)</right>
+        <full>Horisontell justering: Full (klicka för att ändra)</full>
+        <disabled>Horisontell justering: Full bredd</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Vertikal justering: Överst (klicka för att ändra)</top>
         <middle>Vertikal justering: Mitten (klicka för att ändra)</middle>
@@ -1065,6 +1073,13 @@
             <top>Ovanför kontrollen</top>
             <separate>Separat cell</separate>
         </label-position>
+        <horizontal-align>
+            <label>Horisontell justering</label>
+            <left>Vänster</left>
+            <center>Mitten</center>
+            <right>Höger</right>
+            <full>Full</full>
+        </horizontal-align>
         <vertical-align>
             <label>Vertikal justering</label>
             <top>Överst</top>
@@ -2314,10 +2329,7 @@
         <pdf-template>PDF-mall</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Fältbredd</field-width>
         <default>Använd standard</default>
-        <full>Full</full>
-        <natural>Naturlig</natural>
         <field-align>Fältjustering</field-align>
         <left>Vänster</left>
         <right>Höger</right>

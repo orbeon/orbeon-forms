@@ -3096,10 +3096,7 @@
         <pdf-template>قالب PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>عرض الحقل</field-width>
         <default>استخدام الافتراضي</default>
-        <full>كامل</full>
-        <natural>طبيعي</natural>
         <field-align>محاذاة الحقل</field-align>
         <left>يسار</left>
         <right>يمين</right>

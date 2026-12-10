@@ -12,6 +12,7 @@ import org.orbeon.oxf.util.CoreCrossPlatformSupport.executionContext
 
 
 object SlothRouter extends SlothRouterBase {
+  // Routes Form Builder MCP and client RPC calls (including cell vertical/horizontal alignment)
   override val ResponseEventName: String = "fb-rpc-response"
   override protected val router: RouterCo[Json, Future] =
     Router[Json, Future]

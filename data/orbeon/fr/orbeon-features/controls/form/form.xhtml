@@ -3551,8 +3551,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                 <fr:section id="date-time-controls-section" bind="date-time-controls-bind">
                     <xf:label ref="$form-resources/date-time-controls/label"></xf:label>
                     <fr:grid id="grid-4-grid" bind="grid-4-bind">
-                        <fr:c x="1" y="1" w="4">
-                            <fr:date id="date-us-control" bind="date-us-bind" output-format="[M]/[D]/[Y]" field-width="natural">
+                        <fr:c x="1" y="1" w="4" horizontal-align="left">
+                            <fr:date id="date-us-control" bind="date-us-bind" output-format="[M]/[D]/[Y]">
                                 <xf:label ref="$form-resources/date-us/label"></xf:label>
                                 <xf:hint ref="$form-resources/date-us/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3560,8 +3560,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:date>
                         </fr:c>
-                        <fr:c x="5" y="1" w="4" h="1">
-                            <fr:date id="date-eu-control" bind="date-eu-bind" field-width="natural" output-format="[D]/[M]/[Y]">
+                        <fr:c x="5" y="1" w="4" h="1" horizontal-align="left">
+                            <fr:date id="date-eu-control" bind="date-eu-bind" output-format="[D]/[M]/[Y]">
                                 <xf:label ref="$form-resources/date-eu/label"></xf:label>
                                 <xf:hint ref="$form-resources/date-eu/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3569,8 +3569,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:date>
                         </fr:c>
-                        <fr:c x="9" y="1" w="4" h="1">
-                            <fr:date id="date-iso-control" bind="date-iso-bind" field-width="natural" output-format="[Y]-[M01]-[D01]">
+                        <fr:c x="9" y="1" w="4" h="1" horizontal-align="left">
+                            <fr:date id="date-iso-control" bind="date-iso-bind" output-format="[Y]-[M01]-[D01]">
                                 <xf:label ref="$form-resources/date-iso/label"></xf:label>
                                 <xf:hint ref="$form-resources/date-iso/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3614,8 +3614,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
                             </fr:dropdown-month-year>
                         </fr:c>
-                        <fr:c x="5" y="3" w="4">
-                            <fr:year id="year-control" bind="year-bind" ref="" field-width="natural" class="">
+                        <fr:c x="5" y="3" w="4" horizontal-align="left">
+                            <fr:year id="year-control" bind="year-bind" ref="" class="">
                                 <xf:label ref="$form-resources/year/label"></xf:label>
                                 <xf:hint ref="$form-resources/year/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3632,8 +3632,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:dropdown-year>
                         </fr:c>
-                        <fr:c x="1" y="4" w="4">
-                            <fr:time bind="time-bind" id="time-control" field-width="natural" output-format="[h]:[m]:[s] [P,2-2]">
+                        <fr:c x="1" y="4" w="4" horizontal-align="left">
+                            <fr:time bind="time-bind" id="time-control" output-format="[h]:[m]:[s] [P,2-2]">
                                 <xf:label ref="$form-resources/time/label"></xf:label>
                                 <xf:hint ref="$form-resources/time/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3641,8 +3641,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:time>
                         </fr:c>
-                        <fr:c x="5" y="4" w="4">
-                            <fr:time bind="time-24hour-bind" id="time-24hour-control" field-width="natural" output-format="[H]:[m]:[s]">
+                        <fr:c x="5" y="4" w="4" horizontal-align="left">
+                            <fr:time bind="time-24hour-bind" id="time-24hour-control" output-format="[H]:[m]:[s]">
                                 <xf:label ref="$form-resources/time-24hour/label"></xf:label>
                                 <xf:hint ref="$form-resources/time-24hour/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3659,8 +3659,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:time>
                         </fr:c>
-                        <fr:c x="1" y="5" w="4">
-                            <fr:time bind="time-12hour-noseconds-bind" id="time-12hour-noseconds-control" field-width="natural" output-format="[h]:[m] [P,2-2]">
+                        <fr:c x="1" y="5" w="4" horizontal-align="left">
+                            <fr:time bind="time-12hour-noseconds-bind" id="time-12hour-noseconds-control" output-format="[h]:[m] [P,2-2]">
                                 <xf:label ref="$form-resources/time-12hour-noseconds/label"></xf:label>
                                 <xf:hint ref="$form-resources/time-12hour-noseconds/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3668,8 +3668,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:time>
                         </fr:c>
-                        <fr:c x="5" y="5" w="4">
-                            <fr:time bind="time-24hour-noseconds-bind" id="time-24hour-noseconds-control" field-width="natural" output-format="[H]:[m]">
+                        <fr:c x="5" y="5" w="4" horizontal-align="left">
+                            <fr:time bind="time-24hour-noseconds-bind" id="time-24hour-noseconds-control" output-format="[H]:[m]">
                                 <xf:label ref="$form-resources/time-24hour-noseconds/label"></xf:label>
                                 <xf:hint ref="$form-resources/time-24hour-noseconds/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
@@ -3686,8 +3686,8 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </fr:time>
                         </fr:c>
-                        <fr:c x="1" y="6" w="6">
-                            <fr:datetime bind="datetime-bind" id="datetime-control" field-width="natural">
+                        <fr:c x="1" y="6" w="6" horizontal-align="left">
+                            <fr:datetime bind="datetime-bind" id="datetime-control">
                                 <xf:label ref="$form-resources/datetime/label"></xf:label>
                                 <xf:hint ref="$form-resources/datetime/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>

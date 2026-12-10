@@ -592,14 +592,39 @@
             .fr-grid {
 
                 &.fr-repeat .fr-grid-th {
-                    &.fr-field-align-left {
+                    &.fr-field-align-left,
+                    &.fr-horizontal-align-left {
                         .xforms-label, .xforms-hint {
                             text-align: left;
                         }
                     }
 
-                    &.fr-field-align-right {
-                        .xforms-label, .xforms-hint {
+                    &.fr-horizontal-align-center {
+                        text-align: center;
+
+                        .xforms-label {
+                            margin-left: auto;
+                            margin-right: auto;
+                            text-align: center;
+                        }
+
+                        .xforms-hint {
+                            text-align: center;
+                        }
+                    }
+
+                    &.fr-field-align-right,
+                    &.fr-horizontal-align-right {
+                        text-align: right;
+
+                        .xforms-label {
+                            margin-left: auto;
+                            margin-right: @densityMarginLeftRight;
+                            text-align: right;
+                        }
+
+                        .xforms-hint {
+                            margin-right: @densityMarginLeftRight;
                             text-align: right;
                         }
                     }
@@ -640,6 +665,42 @@
 
                                 & > :not(.xforms-help):not(.xforms-label) {
                                     grid-column: 1 / -1;
+                                }
+                            }
+                        }
+
+                        &.fr-horizontal-align-center {
+                            & > .xforms-control,
+                            & > .xbl-component,
+                            & > .xforms-group {
+                                &:has(> .xforms-help:not(:empty)):has(> .xforms-label:not(:empty)) {
+                                    grid-template-columns: 1fr minmax(0, max-content) minmax(0, max-content) 1fr;
+
+                                    & > .xforms-help {
+                                        grid-column: ~"calc(var(--orbeon-help-icon-grid-column) + 1)";
+                                    }
+
+                                    & > .xforms-label {
+                                        grid-column: ~"calc(var(--orbeon-label-grid-column) + 1)";
+                                    }
+                                }
+                            }
+                        }
+
+                        &.fr-horizontal-align-right {
+                            & > .xforms-control,
+                            & > .xbl-component,
+                            & > .xforms-group {
+                                &:has(> .xforms-help:not(:empty)):has(> .xforms-label:not(:empty)) {
+                                    grid-template-columns: 1fr minmax(0, max-content) minmax(0, max-content);
+
+                                    & > .xforms-help {
+                                        grid-column: ~"calc(var(--orbeon-help-icon-grid-column) + 1)";
+                                    }
+
+                                    & > .xforms-label {
+                                        grid-column: ~"calc(var(--orbeon-label-grid-column) + 1)";
+                                    }
                                 }
                             }
                         }
@@ -721,6 +782,59 @@
 
                 input[type="file"] {
                     width: auto;
+                }
+
+                .fr-grid-td {
+                    &.fr-horizontal-align-center {
+                        text-align: center;
+
+                        .xforms-label:not(.checkbox):not(.radio) {
+                            margin-left: auto;
+                            margin-right: auto;
+                            text-align: center;
+                        }
+
+                        .xforms-mediatype-image img {
+                            margin-left: auto;
+                            margin-right: auto;
+                        }
+                    }
+
+                    &.fr-horizontal-align-right {
+                        text-align: right;
+
+                        .xforms-label:not(.checkbox):not(.radio) {
+                            margin-left: auto;
+                            margin-right: 0;
+                            text-align: right;
+                        }
+
+                        .xforms-mediatype-image img {
+                            margin-left: auto;
+                            margin-right: 0;
+                        }
+                    }
+
+                    &.fr-horizontal-align-full {
+                        & > .xforms-trigger:not(.xforms-trigger-appearance-minimal) {
+                            display: block;
+                            width: 100%;
+
+                            .btn {
+                                width: 100%;
+                            }
+                        }
+                    }
+
+                    &.fr-horizontal-align-left,
+                    &.fr-horizontal-align-center,
+                    &.fr-horizontal-align-right {
+                        & > .xforms-select1-appearance-minimal select {
+                            width: auto;
+                            max-width: 100%;
+                            min-width: 5em;
+                        }
+                    }
                 }
 
                 // Better to be wide as well
@@ -844,6 +958,30 @@
                             & > :not(.xforms-help):not(.xforms-label) {
                                 grid-column: 1 / -1;
                                 margin-inline: 0;
+                            }
+                        }
+
+                        &.fr-horizontal-align-center:has(> .xforms-help:not(:empty)):has(> .xforms-label:not(:empty)) {
+                            grid-template-columns: 1fr minmax(0, max-content) minmax(0, max-content) 1fr;
+
+                            & > .xforms-help {
+                                grid-column: ~"calc(var(--orbeon-help-icon-grid-column) + 1)";
+                            }
+
+                            & > .xforms-label {
+                                grid-column: ~"calc(var(--orbeon-label-grid-column) + 1)";
+                            }
+                        }
+
+                        &.fr-horizontal-align-right:has(> .xforms-help:not(:empty)):has(> .xforms-label:not(:empty)) {
+                            grid-template-columns: 1fr minmax(0, max-content) minmax(0, max-content);
+
+                            & > .xforms-help {
+                                grid-column: ~"calc(var(--orbeon-help-icon-grid-column) + 1)";
+                            }
+
+                            & > .xforms-label {
+                                grid-column: ~"calc(var(--orbeon-label-grid-column) + 1)";
                             }
                         }
                     }
@@ -1138,6 +1276,14 @@
             a[href]:after, abbr[title]:after {
                 // #7621: use "none" and not an empty string here in order not to trigger the bug in openhtmltopdf
                 content: none;
+            }
+        }
+    }
+
+    @media screen {
+        :where(.fr-grid-td.fr-horizontal-align-center, .fr-grid-td.fr-horizontal-align-right) {
+            :where(input:not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea, .dropdown-menu) {
+                text-align: left;
             }
         }
     }

@@ -67,6 +67,7 @@
                     </fr:duration>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="fields" type="xs:string" default="hours minutes"/>
             </custom-settings>

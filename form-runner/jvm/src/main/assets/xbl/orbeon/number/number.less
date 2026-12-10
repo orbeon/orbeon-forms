@@ -15,31 +15,14 @@
 .orbeon {
 
     .xbl-fr-number, .xbl-fr-number-stepper, .xbl-fr-currency, .xbl-fr-percentage {
-        .fr-field-width-natural input {
-            max-width: 142px;
-        }
-
         .fr-number-stepper {
             display    : inline-flex;
             align-items: stretch;
             max-width  : 100%;
 
-            &.fr-field-width-full {
-                display: flex;
-                width  : 100%;
-
-                input.xbl-fr-number-visible-input {
-                    flex     : 1 1 auto;
-                    width    : 100%;
-                    max-width: none;
-                }
-            }
-
-            &.fr-field-width-natural {
-                input.xbl-fr-number-visible-input {
-                    width    : 6.5rem;
-                    max-width: 100%;
-                }
+            input.xbl-fr-number-visible-input {
+                width    : 6.5em;
+                max-width: 100%;
             }
 
             &:not(.fr-field-align-left):not(.fr-field-align-right) {
@@ -156,6 +139,59 @@
         @media print {
             // Help Flying Saucer align fields when label is empty
             display: inline;
+        }
+    }
+
+    .fr-grid {
+        .fr-grid-td.fr-horizontal-align-left,
+        .fr-grid-td.fr-horizontal-align-center,
+        .fr-grid-td.fr-horizontal-align-right {
+            & > .xbl-fr-number,
+            & > .xbl-fr-currency,
+            & > .xbl-fr-percentage {
+                .xforms-help-popover-control {
+                    display: flex;
+                    width: fit-content;
+                    max-width: 100%;
+                }
+
+                input {
+                    max-width: 142px;
+                }
+            }
+        }
+
+        .fr-grid-td.fr-horizontal-align-center {
+            & > .xbl-fr-number,
+            & > .xbl-fr-currency,
+            & > .xbl-fr-percentage {
+                .xforms-help-popover-control {
+                    margin-left: auto;
+                    margin-right: auto;
+                }
+            }
+        }
+
+        .fr-grid-td.fr-horizontal-align-right {
+            & > .xbl-fr-number,
+            & > .xbl-fr-currency,
+            & > .xbl-fr-percentage {
+                .xforms-help-popover-control {
+                    margin-left: auto;
+                    margin-right: 0;
+                }
+            }
+        }
+
+        .fr-grid-td.fr-horizontal-align-full > .xbl-fr-number-stepper .fr-number-stepper {
+            display: flex;
+            width  : 100%;
+
+            input.xbl-fr-number-visible-input {
+                flex     : 1 1 auto;
+                width    : 100%;
+                max-width: none;
+            }
         }
     }
 }

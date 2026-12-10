@@ -3096,10 +3096,7 @@
         <pdf-template>PDF template</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Field width</field-width>
         <default>Use default</default>
-        <full>Full</full>
-        <natural>Natural</natural>
         <field-align>Field alignment</field-align>
         <left>Left</left>
         <right>Right</right>

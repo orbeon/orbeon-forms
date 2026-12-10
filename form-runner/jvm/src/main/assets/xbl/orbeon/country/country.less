@@ -16,4 +16,22 @@
             width: auto;
         }
     }
+
+    .fr-grid {
+        .fr-grid-td.fr-horizontal-align-left,
+        .fr-grid-td.fr-horizontal-align-center,
+        .fr-grid-td.fr-horizontal-align-right {
+            & > .xbl-fr-country {
+                .fr-select1-picker {
+                    max-width: 18em;
+                }
+
+                .xforms-select1-appearance-minimal select {
+                    width: auto;
+                    max-width: 100%;
+                    min-width: 5em;
+                }
+            }
+        }
+    }
 }

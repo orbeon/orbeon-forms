@@ -87,6 +87,7 @@
         <move-control-label>mover rótulo</move-control-label>
         <move-separate-lhha>mover rótulo</move-separate-lhha>
         <cell-vertical-align>alinhar célula</cell-vertical-align>
+        <cell-horizontal-align>alinhar célula</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Fundir Modelo de Secção</label>
@@ -311,6 +312,13 @@
     <separate-label-suffix>
         <label>rótulo</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Alinhamento horizontal: Esquerda (clique para alterar)</left>
+        <center>Alinhamento horizontal: Centro (clique para alterar)</center>
+        <right>Alinhamento horizontal: Direita (clique para alterar)</right>
+        <full>Alinhamento horizontal: Total (clique para alterar)</full>
+        <disabled>Alinhamento horizontal: Largura total</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Alinhamento vertical: Superior (clique para alterar)</top>
         <middle>Alinhamento vertical: Meio (clique para alterar)</middle>
@@ -1046,6 +1054,13 @@
             <top>Acima do controle</top>
             <separate>Célula separada</separate>
         </label-position>
+        <horizontal-align>
+            <label>Alinhamento horizontal</label>
+            <left>Esquerda</left>
+            <center>Centro</center>
+            <right>Direita</right>
+            <full>Total</full>
+        </horizontal-align>
         <vertical-align>
             <label>Alinhamento vertical</label>
             <top>Superior</top>
@@ -2266,10 +2281,7 @@
         <pdf-template>Modelo PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Largura do campo</field-width>
         <default>Usar predefinição</default>
-        <full>Completa</full>
-        <natural>Natural</natural>
         <field-align>Alinhamento do campo</field-align>
         <left>Esquerda</left>
         <right>Direita</right>

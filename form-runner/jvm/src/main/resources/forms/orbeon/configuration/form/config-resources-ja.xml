@@ -3096,10 +3096,7 @@
         <pdf-template>PDFテンプレート</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>フィールド幅</field-width>
         <default>既定を使う</default>
-        <full>全幅</full>
-        <natural>自然</natural>
         <field-align>フィールド配置</field-align>
         <left>左</left>
         <right>右</right>

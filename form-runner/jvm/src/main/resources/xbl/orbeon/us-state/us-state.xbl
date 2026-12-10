@@ -56,6 +56,7 @@
                     </fr:us-state>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
         </metadata>
 
         <xbl:resources>

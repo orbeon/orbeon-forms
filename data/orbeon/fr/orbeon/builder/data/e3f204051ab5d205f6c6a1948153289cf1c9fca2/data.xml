@@ -383,13 +383,6 @@
                     <wizard-mode>free</wizard-mode>
                     <data-migration>enabled</data-migration>
                     <density>comfortable</density>
-                    <xbl>
-                        <fr:number field-width="full"/>
-                        <fr:us-phone field-width="full"/>
-                        <fr:date field-width="full"/>
-                        <fr:time field-width="full"/>
-                        <fr:datetime field-width="full"/>
-                    </xbl>
                 </metadata>
                 </xf:instance>
                 <xf:instance id="fr-form-attachments">
@@ -957,9 +950,8 @@
                                     </fr:index>
                                 </xf:input>
                             </fr:c>
-                            <fr:c y="2" x="5" w="4">
-                                <fr:date id="birth-date-control" bind="birth-date-bind" field-width="natural"
-                                     output-format="[M01]-[D01]-[Y]">
+                            <fr:c y="2" x="5" w="4" horizontal-align="left">
+                                <fr:date id="birth-date-control" bind="birth-date-bind" output-format="[M01]-[D01]-[Y]">
                                     <xf:label ref="$form-resources/birth-date/label"/>
                                     <xf:hint ref="$form-resources/birth-date/hint"/>
                                     <xf:alert ref="$form-resources/birth-date/alert" validation="validation-6-validation"/>

@@ -171,7 +171,7 @@
                             </fr:c><fr:c x="2" y="1" w="5"><fr:explanation id="company-byline-control" bind="company-byline-bind"><xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
                         <fr:text ref="$form-resources/company-byline/text" mediatype="text/html"></fr:text>
                     </fr:explanation></fr:c>
-                        <fr:c y="1" x="7" w="2"><fr:date id="invoice-date-control" bind="invoice-date-bind" field-width="natural">
+                        <fr:c y="1" x="7" w="2" horizontal-align="left"><fr:date id="invoice-date-control" bind="invoice-date-bind">
                         <fr:index>
                             <fr:summary-show></fr:summary-show>
                         </fr:index>
@@ -179,7 +179,7 @@
                         <xf:hint ref="$form-resources/invoice-date/hint"></xf:hint><xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
 
 
-                    </fr:date></fr:c><fr:c x="9" y="1" w="2" h="1"><fr:date id="due-date-control" bind="due-date-bind" field-width="natural">
+                    </fr:date></fr:c><fr:c x="9" y="1" w="2" h="1" horizontal-align="left"><fr:date id="due-date-control" bind="due-date-bind">
                         <xf:label ref="$form-resources/due-date/label"></xf:label>
                         <xf:hint ref="$form-resources/due-date/hint"></xf:hint><xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
 

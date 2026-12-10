@@ -262,12 +262,60 @@ object ControlEditor {
         icon.toggleClass("disabled", disableIcon)
       }
 
-      // Update vertical-align button state
+      // Update horizontal and vertical alignment button states
+      updateHorizontalAlignButton(cell.el)
       updateVerticalAlignButton(cell.el)
     }
 
     SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
   }
+
+  private def canCellHorizontalAlign(cellEl: html.Element): Boolean =
+    cellEl.hasClass("fb-can-halign")
+
+  private def canCellHorizontalAlignFull(cellEl: html.Element): Boolean =
+    cellEl.hasClass("fb-can-halign-full")
+
+  private def defaultCellHorizontalAlign(cellEl: html.Element): String =
+    if (cellEl.hasClass("fb-halign-default-left")) "left" else "full"
+
+  private def cellHorizontalAlign(cellEl: html.Element): String =
+    if (cellEl.hasClass("fr-horizontal-align-left"))
+      "left"
+    else if (cellEl.hasClass("fr-horizontal-align-center"))
+      "center"
+    else if (cellEl.hasClass("fr-horizontal-align-right"))
+      "right"
+    else if (cellEl.hasClass("fr-horizontal-align-full"))
+      "full"
+    else
+      defaultCellHorizontalAlign(cellEl)
+
+  private def nextHorizontalAlign(current: String, supportsFull: Boolean): String =
+    current match {
+      case "left"   => "center"
+      case "center" => "right"
+      case "right"  => if (supportsFull) "full" else "left"
+      case _        => "left"
+    }
+
+  private def updateHorizontalAlignButton(cellEl: html.Element): Unit =
+    controlEditorLeft().querySelectorOpt(".fb-cell-halign").foreach { btn =>
+      val enabled      = canCellHorizontalAlign(cellEl)
+      val defaultAlign = defaultCellHorizontalAlign(cellEl)
+      val align        = if (enabled) cellHorizontalAlign(cellEl) else "full"
+      val labelKey     = if (enabled) align else "disabled"
+
+      btn.setAttribute("data-halign", align)
+      btn.toggleClass("disabled", ! enabled)
+      btn.setAttribute("aria-disabled", (! enabled).toString)
+      btn.toggleClass("active", enabled && align != defaultAlign)
+      controlEditorLeft()
+        .querySelectorOpt(s".fb-cell-halign-label-$labelKey")
+        .flatMap(XFormsUI.getCurrentValue(_).toOption)
+        .filter(_.nonEmpty)
+        .foreach(btn.title = _)
+    }
 
   private def cellVerticalAlign(cellEl: html.Element): String =
     if (cellEl.hasClass("fr-vertical-align-middle"))
@@ -368,6 +416,22 @@ object ControlEditor {
       }
       )
     }
+  }
+
+  // Cell horizontal alignment action
+  controlEditorLeft().querySelectorOpt(".fb-cell-halign").foreach { btnEl =>
+    btnEl.addEventListener("click", (event: dom.Event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      if (! btnEl.hasClass("disabled"))
+        currentCellOpt.foreach { currentCell =>
+          val supportsFull = canCellHorizontalAlignFull(currentCell.el)
+          val next         = nextHorizontalAlign(cellHorizontalAlign(currentCell.el), supportsFull)
+          FormBuilderRpcClient.api.cellSetHorizontalAlign(currentCell.el.id, next).foreach { _ =>
+            currentCellOpt.foreach(c => updateHorizontalAlignButton(c.el))
+          }
+        }
+    })
   }
 
   // Cell vertical alignment action

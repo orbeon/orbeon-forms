@@ -100,6 +100,7 @@
                     </fr:currency>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <xi:include
                 xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
                 href="/xbl/orbeon/number/number.xbl"

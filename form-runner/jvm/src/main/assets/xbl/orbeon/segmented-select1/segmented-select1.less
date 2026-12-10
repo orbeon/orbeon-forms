@@ -144,6 +144,27 @@
         }
     }
 
+    .fr-grid .fr-grid-td.fr-horizontal-align-full > .xbl-component.xbl-fr-segmented-select1 {
+        @media screen {
+            .xforms-control.xforms-select1-appearance-full {
+                .xforms-items {
+                    display: flex;
+                    width  : 100%;
+                }
+
+                .xforms-selected,
+                .xforms-deselected {
+                    flex: 1 1 0;
+
+                    > label.radio,
+                    > span.radio {
+                        width: 100%;
+                    }
+                }
+            }
+        }
+    }
+
     @media print {
         .xbl-component.xbl-fr-segmented-select1 .xforms-control.xforms-select1-appearance-full.xforms-static {
             .xforms-items {

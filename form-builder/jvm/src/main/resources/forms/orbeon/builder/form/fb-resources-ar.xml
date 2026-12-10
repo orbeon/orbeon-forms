@@ -106,6 +106,7 @@
         <move-control-label>نقل التسمية</move-control-label>
         <move-separate-lhha>نقل التسمية</move-separate-lhha>
         <cell-vertical-align>محاذاة الخلية</cell-vertical-align>
+        <cell-horizontal-align>محاذاة الخلية</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>دمج قالب القسم</label>
@@ -330,6 +331,13 @@
     <separate-label-suffix>
         <label>تسمية</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>المحاذاة الأفقية: يسار (انقر للتغيير)</left>
+        <center>المحاذاة الأفقية: وسط (انقر للتغيير)</center>
+        <right>المحاذاة الأفقية: يمين (انقر للتغيير)</right>
+        <full>المحاذاة الأفقية: كامل (انقر للتغيير)</full>
+        <disabled>المحاذاة الأفقية: عرض كامل</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>المحاذاة العمودية: أعلى (انقر للتغيير)</top>
         <middle>المحاذاة العمودية: وسط (انقر للتغيير)</middle>
@@ -1065,6 +1073,13 @@
             <top>أعلى عنصر التحكم</top>
             <separate>خلية منفصلة</separate>
         </label-position>
+        <horizontal-align>
+            <label>المحاذاة الأفقية</label>
+            <left>يسار</left>
+            <center>وسط</center>
+            <right>يمين</right>
+            <full>كامل</full>
+        </horizontal-align>
         <vertical-align>
             <label>المحاذاة العمودية</label>
             <top>أعلى</top>
@@ -2286,10 +2301,7 @@
         <pdf-template>قالب PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>عرض الحقل</field-width>
         <default>استخدام الافتراضي</default>
-        <full>كامل</full>
-        <natural>طبيعي</natural>
         <field-align>محاذاة الحقل</field-align>
         <left>يسار</left>
         <right>يمين</right>

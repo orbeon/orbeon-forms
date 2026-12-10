@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-skabelon</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Feltbredde</field-width>
         <default>Brug standard</default>
-        <full>Fuld</full>
-        <natural>Naturlig</natural>
         <field-align>Feltjustering</field-align>
         <left>Venstre</left>
         <right>Højre</right>

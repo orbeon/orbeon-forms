@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-sablon</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Mező szélessége</field-width>
         <default>Alapértelmezett használata</default>
-        <full>Teljes</full>
-        <natural>Természetes</natural>
         <field-align>Mező igazítása</field-align>
         <left>Balra</left>
         <right>Jobbra</right>

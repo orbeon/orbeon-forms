@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-sjabloon</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Veldbreedte</field-width>
         <default>Gebruik standaard</default>
-        <full>Volledig</full>
-        <natural>Natuurlijk</natural>
         <field-align>Velduitlijning</field-align>
         <left>Links</left>
         <right>Rechts</right>

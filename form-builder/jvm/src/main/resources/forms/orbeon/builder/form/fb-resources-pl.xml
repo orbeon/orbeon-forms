@@ -106,6 +106,7 @@
         <move-control-label>przenieś etykietę</move-control-label>
         <move-separate-lhha>przenieś etykietę</move-separate-lhha>
         <cell-vertical-align>wyrównaj komórkę</cell-vertical-align>
+        <cell-horizontal-align>wyrównaj komórkę</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Scal szablon sekcji</label>
@@ -330,6 +331,13 @@
     <separate-label-suffix>
         <label>etykieta</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Wyrównanie w poziomie: Do lewej (kliknij, aby zmienić)</left>
+        <center>Wyrównanie w poziomie: Środek (kliknij, aby zmienić)</center>
+        <right>Wyrównanie w poziomie: Do prawej (kliknij, aby zmienić)</right>
+        <full>Wyrównanie w poziomie: Pełna (kliknij, aby zmienić)</full>
+        <disabled>Wyrównanie w poziomie: Pełna szerokość</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Wyrównanie w pionie: Góra (kliknij, aby zmienić)</top>
         <middle>Wyrównanie w pionie: Środek (kliknij, aby zmienić)</middle>
@@ -1064,6 +1072,13 @@
             <top>Nad kontrolką</top>
             <separate>Osobna komórka</separate>
         </label-position>
+        <horizontal-align>
+            <label>Wyrównanie w poziomie</label>
+            <left>Do lewej</left>
+            <center>Środek</center>
+            <right>Do prawej</right>
+            <full>Pełna</full>
+        </horizontal-align>
         <vertical-align>
             <label>Wyrównanie w pionie</label>
             <top>Góra</top>
@@ -2283,10 +2298,7 @@
         <pdf-template>PDF z szablonu</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Szerokość pola</field-width>
         <default>Domyślna</default>
-        <full>Pełna</full>
-        <natural>Naturalna</natural>
         <field-align>Wyrównanie pola</field-align>
         <left>Lewo</left>
         <right>Prawo</right>

@@ -3096,10 +3096,7 @@
         <pdf-template>Шаблон PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Ширина поля</field-width>
         <default>Использовать по умолчанию</default>
-        <full>Полная</full>
-        <natural>Естественная</natural>
         <field-align>Выравнивание поля</field-align>
         <left>Слева</left>
         <right>Справа</right>

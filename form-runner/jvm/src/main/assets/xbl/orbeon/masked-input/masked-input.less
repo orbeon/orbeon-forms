@@ -16,10 +16,6 @@
 
     .xbl-fr-masked-input {
 
-        .fr-field-width-natural {
-            max-width: 12em;
-        }
-
         input[type="text"].fr-masked-input-field {
             font-variant-numeric: tabular-nums;
         }
@@ -27,6 +23,27 @@
         @media print {
             // Help Flying Saucer align fields when label is empty
             display: inline;
+        }
+    }
+
+    .fr-grid {
+        .fr-grid-td.fr-horizontal-align-left,
+        .fr-grid-td.fr-horizontal-align-center,
+        .fr-grid-td.fr-horizontal-align-right {
+            & > .xbl-fr-masked-input input[type="text"].fr-masked-input-field {
+                display: block;
+                max-width: 12em;
+            }
+        }
+
+        .fr-grid-td.fr-horizontal-align-center > .xbl-fr-masked-input input[type="text"].fr-masked-input-field {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .fr-grid-td.fr-horizontal-align-right > .xbl-fr-masked-input input[type="text"].fr-masked-input-field {
+            margin-left: auto;
+            margin-right: 0;
         }
     }
 }

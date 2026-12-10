@@ -15,34 +15,19 @@
 .orbeon {
     .xbl-fr-quantity {
         .fr-quantity-group {
-            display    : inline-flex;
+            display    : flex;
             align-items: stretch;
+            width      : 100%;
             max-width  : 100%;
 
-            &.fr-field-width-full {
-                display: flex;
-                width  : 100%;
-
-                .xbl-fr-number {
-                    flex     : 1 1 auto;
-                    min-width: 0;
-                }
-            }
-
-            &.fr-field-width-natural {
-                .xbl-fr-number input.xbl-fr-number-visible-input {
-                    width    : 9em;
-                    max-width: 100%;
-                }
-            }
-
             .xbl-fr-number {
-                display: flex;
-                margin : 0;
+                display  : flex;
+                flex     : 1 1 auto;
+                min-width: 0;
+                margin   : 0;
 
                 .input-prepend,
-                .input-append,
-                .fr-field-width-full {
+                .input-append {
                     display: flex;
                     width  : 100%;
                     margin : 0;
@@ -108,6 +93,26 @@
                 background-color         : var(--orbeon-add-on-background-color);
                 color                    : var(--orbeon-control-color);
                 white-space              : nowrap;
+            }
+        }
+    }
+
+    .fr-grid {
+        .fr-grid-td.fr-horizontal-align-left,
+        .fr-grid-td.fr-horizontal-align-center,
+        .fr-grid-td.fr-horizontal-align-right {
+            & > .xbl-fr-quantity .fr-quantity-group {
+                display: inline-flex;
+                width  : auto;
+
+                .xbl-fr-number {
+                    flex: 0 1 auto;
+
+                    input.xbl-fr-number-visible-input {
+                        width    : 9em;
+                        max-width: 100%;
+                    }
+                }
             }
         }
     }

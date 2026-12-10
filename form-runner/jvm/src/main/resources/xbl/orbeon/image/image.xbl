@@ -57,6 +57,7 @@
                     </fr:image>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="size" type="xs:string" values="auto small medium large"/>
             </custom-settings>

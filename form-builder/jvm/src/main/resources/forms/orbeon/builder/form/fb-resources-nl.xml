@@ -87,6 +87,7 @@
         <move-control-label>label verplaatsen</move-control-label>
         <move-separate-lhha>label verplaatsen</move-separate-lhha>
         <cell-vertical-align>cel uitlijnen</cell-vertical-align>
+        <cell-horizontal-align>cel uitlijnen</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Voeg sectietemplate samen</label>
@@ -311,6 +312,13 @@
     <separate-label-suffix>
         <label>label</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Horizontale uitlijning: Links (klik om te wijzigen)</left>
+        <center>Horizontale uitlijning: Midden (klik om te wijzigen)</center>
+        <right>Horizontale uitlijning: Rechts (klik om te wijzigen)</right>
+        <full>Horizontale uitlijning: Volledig (klik om te wijzigen)</full>
+        <disabled>Horizontale uitlijning: Volledige breedte</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Verticale uitlijning: Boven (klik om te wijzigen)</top>
         <middle>Verticale uitlijning: Midden (klik om te wijzigen)</middle>
@@ -1046,6 +1054,13 @@
             <top>Boven besturingselement</top>
             <separate>Afzonderlijke cel</separate>
         </label-position>
+        <horizontal-align>
+            <label>Horizontale uitlijning</label>
+            <left>Links</left>
+            <center>Midden</center>
+            <right>Rechts</right>
+            <full>Volledig</full>
+        </horizontal-align>
         <vertical-align>
             <label>Verticale uitlijning</label>
             <top>Boven</top>
@@ -2267,10 +2282,7 @@
         <pdf-template>PDF template</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Veldbreedte</field-width>
         <default>Gebruik standaard</default>
-        <full>Volledig</full>
-        <natural>Natuurlijk</natural>
         <field-align>Velduitlijning</field-align>
         <left>Links</left>
         <right>Rechts</right>

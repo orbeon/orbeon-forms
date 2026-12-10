@@ -46,6 +46,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="natural"/>
         </metadata>
     </xbl:binding>
 

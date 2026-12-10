@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-Vorlage</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Feldbreite</field-width>
         <default>Standard verwenden</default>
-        <full>Voll</full>
-        <natural>Natürlich</natural>
         <field-align>Feldausrichtung</field-align>
         <left>Links</left>
         <right>Rechts</right>

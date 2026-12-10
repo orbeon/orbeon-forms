@@ -35,6 +35,7 @@ object XMLNames {
   val FBBindTest                  : Test  = FB -> "bind"
   val FBSubmissionTest            : Test  = FB -> "submission"
   val FBConversionsTest           : Test  = FB -> "conversions"
+  val FBLayoutTest                : Test  = FB -> "layout"
 
   val FBEnclosingSectionTemplatesTest: Test  = FB -> "enclosing-section-templates"
 

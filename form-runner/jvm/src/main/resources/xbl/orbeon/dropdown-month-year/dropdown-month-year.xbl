@@ -59,6 +59,7 @@
                     </fr:dropdown-month-year>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="start-year" type="xs:string"/>
                 <setting name="end-year" type="xs:string"/>

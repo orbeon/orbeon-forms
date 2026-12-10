@@ -36,9 +36,33 @@ import scala.util.Try
 /*
  * Form Builder: operations on grids.
  */
+object GridOps {
+  case class HorizontalAlignCapability(
+    supportsAlign: Boolean,
+    supportsFull : Boolean,
+    defaultAlign : String
+  ) {
+    def capabilityName: String =
+      if (! supportsAlign) "none"
+      else if (supportsFull) "flexible"
+      else "natural"
+
+    def isAllowed(value: String): Boolean =
+      supportsAlign && (
+        value == "left"   ||
+        value == "center" ||
+        value == "right"  ||
+        (supportsFull && value == "full")
+      )
+  }
+}
+
 trait GridOps extends ContainerOps {
 
-  val AllowedVerticalAlignValues: Set[String] = Set("top", "middle", "bottom")
+  import GridOps.HorizontalAlignCapability
+
+  val AllowedVerticalAlignValues  : Set[String] = Set("top", "middle", "bottom")
+  val AllowedHorizontalAlignValues: Set[String] = Set("left", "center", "right", "full")
 
   def cellVerticalAlign(cellElem: NodeInfo): Option[String] =
     cellElem.attValueOpt("vertical-align").flatMap(_.trimAllToOpt).filter(_ != "top").filter(AllowedVerticalAlignValues)
@@ -65,6 +89,54 @@ trait GridOps extends ContainerOps {
       Some(CellVerticalAlign(cellElem.id, previousOpt))
     }
   }
+
+  def cellHorizontalAlignCapability(cellElem: NodeInfo)(implicit ctx: FormBuilderDocContext): HorizontalAlignCapability =
+    cellElem.firstChildOpt(*) match {
+      case None =>
+        HorizontalAlignCapability(supportsAlign = false, supportsFull = false, defaultAlign = "full")
+      case Some(childElem) if FormRunner.isSeparateLhhaElem(childElem) =>
+        HorizontalAlignCapability(supportsAlign = true, supportsFull = false, defaultAlign = "left")
+      case Some(childElem) =>
+        FormBuilder.horizontalAlignCapabilityFromBinding(FormBuilder.bindingForControlElementWithDatatype(childElem))
+    }
+
+  def cellHorizontalAlign(cellElem: NodeInfo): Option[String] =
+    cellElem.attValueOpt("horizontal-align").flatMap(_.trimAllToOpt).filter(AllowedHorizontalAlignValues)
+
+  def effectiveCellHorizontalAlign(cellElem: NodeInfo)(implicit ctx: FormBuilderDocContext): String = {
+    val cap = cellHorizontalAlignCapability(cellElem)
+    cellHorizontalAlign(cellElem).filter(cap.isAllowed).getOrElse(cap.defaultAlign)
+  }
+
+  def setCellHorizontalAlign(
+    cellElem          : NodeInfo,
+    horizontalAlignOpt: Option[String]
+  )(implicit
+    ctx               : FormBuilderDocContext
+  ): Option[UndoAction] = {
+    val cap = cellHorizontalAlignCapability(cellElem)
+    val normalizedOpt =
+      horizontalAlignOpt
+        .flatMap(_.trimAllToOpt)
+        .filter(cap.isAllowed)
+        .filter(_ != cap.defaultAlign)
+    val previousOpt = cellHorizontalAlign(cellElem)
+
+    if (normalizedOpt == previousOpt) {
+      None
+    } else {
+      normalizedOpt match {
+        case Some(v) =>
+          insert(into = cellElem, origin = attributeInfo("horizontal-align", v))
+        case None =>
+          delete(cellElem /@ "horizontal-align")
+      }
+      Some(CellHorizontalAlign(cellElem.id, previousOpt))
+    }
+  }
+
+  def normalizeCellHorizontalAlign(cellElem: NodeInfo)(implicit ctx: FormBuilderDocContext): Unit =
+    setCellHorizontalAlign(cellElem, cellHorizontalAlign(cellElem))
 
   def canDeleteGrid(gridElem: NodeInfo): Boolean =
     canDeleteContainer(gridElem)

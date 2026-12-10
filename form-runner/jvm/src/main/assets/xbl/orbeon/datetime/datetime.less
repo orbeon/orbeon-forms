@@ -10,7 +10,7 @@
             flex: 1 1 11em;
         }
 
-        .fr-view &.fr-field-width-full, .fr-view &.fr-field-width-natural {
+        .fr-view & {
             .xbl-fr-date, .xbl-fr-time {
                 // Labels for date and time fields are for accessibility
                 .xforms-label {
@@ -22,14 +22,25 @@
                 }
             }
         }
-        &.fr-field-width-full {
-            .xbl-fr-date, .xbl-fr-time {
-                // Override natural on date/time components
-                .fr-field-width-natural { max-width: none }
-            }
-        }
-        &.fr-field-width-natural {
+    }
+}
+
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-left,
+    .fr-grid-td.fr-horizontal-align-center,
+    .fr-grid-td.fr-horizontal-align-right {
+        & > .xbl-fr-datetime .fr-datetime-fields {
             max-width: 22.25em;
         }
+    }
+
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-datetime .fr-datetime-fields {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-datetime .fr-datetime-fields {
+        margin-left: auto;
+        margin-right: 0;
     }
 }

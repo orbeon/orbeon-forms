@@ -34,7 +34,9 @@ sealed trait UndoAction extends Product {
 object UndoAction {
   case class CellRect(x: Int, y: Int, w: Int, h: Int)
   case class Rename                (oldName    : String,            newName : String)     extends UndoAction
-  case class DeleteControl         (position   : ControlPosition,   xcv     : NodeInfo)   extends UndoAction
+  case class DeleteControl         (position           : ControlPosition,
+                                    xcv                : NodeInfo,
+                                    cellHorizontalAlign: Option[String] = None)           extends UndoAction
   case class DeleteContainer       (position   : ContainerPosition, xcv     : NodeInfo)   extends UndoAction
   case class DeleteRow             (gridId     : String,
                                     xcv        : NodeInfo,
@@ -65,10 +67,11 @@ object UndoAction {
                                     prefix     : String,
                                     suffix     : String)                                  extends UndoAction
 
-  case class ControlSettings       (oldName          : String,
-                                    newName          : String,
-                                    xcv              : NodeInfo,
-                                    cellVerticalAlign: Option[String] = None)             extends UndoAction
+  case class ControlSettings       (oldName            : String,
+                                    newName            : String,
+                                    xcv                : NodeInfo,
+                                    cellVerticalAlign  : Option[String] = None,
+                                    cellHorizontalAlign: Option[String] = None)           extends UndoAction
 
   case class MoveWall              (cellId     : String,
                                     startSide  : Direction,
@@ -103,8 +106,11 @@ object UndoAction {
                                     fromCoord      : Coordinate1,
                                     toCoord        : Coordinate1)                       extends UndoAction
 
-  case class CellVerticalAlign     (cellId         : String,
-                                    verticalAlign  : Option[String])                    extends UndoAction
+  case class CellVerticalAlign     (cellId          : String,
+                                    verticalAlign   : Option[String])                     extends UndoAction
+
+  case class CellHorizontalAlign   (cellId          : String,
+                                    horizontalAlign : Option[String])                     extends UndoAction
 
   // From https://github.com/lloydmeta/enumeratum/blob/92b28ca1ceb72cebd58c1b3b1b763a6add875be3/enumeratum-core/src/main/scala/enumeratum/EnumEntry.scala#L34
   import java.util.regex.Pattern

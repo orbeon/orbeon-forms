@@ -86,6 +86,7 @@
         <move-control-label>flytt etikett</move-control-label>
         <move-separate-lhha>flytt etikett</move-separate-lhha>
         <cell-vertical-align>juster celle</cell-vertical-align>
+        <cell-horizontal-align>juster celle</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Slå sammen seksjonsmal</label>
@@ -310,6 +311,13 @@
     <separate-label-suffix>
         <label>etikett</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Horisontal justering: Venstre (klikk for å endre)</left>
+        <center>Horisontal justering: Midt (klikk for å endre)</center>
+        <right>Horisontal justering: Høyre (klikk for å endre)</right>
+        <full>Horisontal justering: Full (klikk for å endre)</full>
+        <disabled>Horisontal justering: Full bredde</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Vertikal justering: Topp (klikk for å endre)</top>
         <middle>Vertikal justering: Midt (klikk for å endre)</middle>
@@ -1046,6 +1054,13 @@
             <top>Over kontrollen</top>
             <separate>Separat celle</separate>
         </label-position>
+        <horizontal-align>
+            <label>Horisontal justering</label>
+            <left>Venstre</left>
+            <center>Midt</center>
+            <right>Høyre</right>
+            <full>Full</full>
+        </horizontal-align>
         <vertical-align>
             <label>Vertikal justering</label>
             <top>Topp</top>
@@ -2267,10 +2282,7 @@
         <pdf-template>PDF-mal</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Feltbredde</field-width>
         <default>Bruk standard</default>
-        <full>Full</full>
-        <natural>Naturlig</natural>
         <field-align>Feltjustering</field-align>
         <left>Venstre</left>
         <right>Høyre</right>

@@ -98,6 +98,7 @@
         <move-control-label>Beschriftung verschieben</move-control-label>
         <move-separate-lhha>Beschriftung verschieben</move-separate-lhha>
         <cell-vertical-align>Zelle ausrichten</cell-vertical-align>
+        <cell-horizontal-align>Zelle ausrichten</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Abschnittsvorlage zusammenführen</label>
@@ -322,6 +323,13 @@
     <separate-label-suffix>
         <label>Beschriftung</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Horizontale Ausrichtung: Links (zum Ändern klicken)</left>
+        <center>Horizontale Ausrichtung: Mitte (zum Ändern klicken)</center>
+        <right>Horizontale Ausrichtung: Rechts (zum Ändern klicken)</right>
+        <full>Horizontale Ausrichtung: Voll (zum Ändern klicken)</full>
+        <disabled>Horizontale Ausrichtung: Volle Breite</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Vertikale Ausrichtung: Oben (zum Ändern klicken)</top>
         <middle>Vertikale Ausrichtung: Mitte (zum Ändern klicken)</middle>
@@ -1022,6 +1030,13 @@
             <top>Über dem Steuerelement</top>
             <separate>Separate Zelle</separate>
         </label-position>
+        <horizontal-align>
+            <label>Horizontale Ausrichtung</label>
+            <left>Links</left>
+            <center>Mitte</center>
+            <right>Rechts</right>
+            <full>Voll</full>
+        </horizontal-align>
         <vertical-align>
             <label>Vertikale Ausrichtung</label>
             <top>Oben</top>
@@ -2236,10 +2251,7 @@
         <pdf-template>PDF-Vorlage</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Feldbreite</field-width>
         <default>Standard verwenden</default>
-        <full>Voll</full>
-        <natural>Natürlich</natural>
         <field-align>Feldausrichtung</field-align>
         <left>Links</left>
         <right>Rechts</right>

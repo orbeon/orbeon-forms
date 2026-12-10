@@ -29,17 +29,25 @@
             user-select: none;
             padding: 0 .1em;
         }
+    }
+}
 
-        &.fr-field-width-full {
-            .xbl-fr-date {
-                .fr-field-width-natural {
-                    max-width: none;
-                }
-            }
-        }
-
-        &.fr-field-width-natural {
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-left,
+    .fr-grid-td.fr-horizontal-align-center,
+    .fr-grid-td.fr-horizontal-align-right {
+        & > .xbl-fr-date-range .fr-date-range-fields {
             max-width: 23em;
         }
+    }
+
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-date-range .fr-date-range-fields {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-date-range .fr-date-range-fields {
+        margin-left: auto;
+        margin-right: 0;
     }
 }

@@ -111,6 +111,137 @@
             <output name="filtered-xbl" href="xbl-result-with-20182-actions.xml"/>
         </test>
 
+        <test description="Migrate legacy field-width on controls and metadata xbl to fr:c/@horizontal-align (#6706)" name="oxf:pipeline">
+            <input name="config">
+                <p:config
+                    xmlns:xh="http://www.w3.org/1999/xhtml"
+                    xmlns:xf="http://www.w3.org/2002/xforms"
+                    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+                    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+                    <p:param name="data" type="output"/>
+
+                    <p:processor name="oxf:pipeline">
+                        <p:input name="config" href="/org/orbeon/oxf/fb/simple-toolbox.xpl"/>
+                        <p:output name="data" id="toolbox"/>
+                    </p:processor>
+
+                    <p:processor name="oxf:pipeline">
+                        <p:input name="config" href="/forms/orbeon/builder/form/annotate.xpl"/>
+                        <p:input name="data">
+                            <xh:html>
+                                <xh:head>
+                                    <xf:model id="fr-form-model">
+                                        <xf:instance id="fr-form-instance">
+                                            <form>
+                                                <section-1>
+                                                    <d1/><d2/><n1/><n2/><s1/>
+                                                </section-1>
+                                            </form>
+                                        </xf:instance>
+                                        <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                                            <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                                                <xf:bind id="d1-bind" name="d1" ref="d1" type="xf:date"/>
+                                                <xf:bind id="d2-bind" name="d2" ref="d2" type="xf:date"/>
+                                                <xf:bind id="n1-bind" name="n1" ref="n1" type="xf:decimal"/>
+                                                <xf:bind id="n2-bind" name="n2" ref="n2" type="xf:decimal"/>
+                                                <xf:bind id="s1-bind" name="s1" ref="s1" type="xf:decimal"/>
+                                            </xf:bind>
+                                        </xf:bind>
+                                        <xf:instance id="fr-form-metadata">
+                                            <metadata>
+                                                <application-name>acme</application-name>
+                                                <form-name>legacy-width</form-name>
+                                                <title xml:lang="en">Legacy Width</title>
+                                                <xbl>
+                                                    <fr:number field-width="natural"/>
+                                                    <fr:time field-width="full"/>
+                                                    <fr:toc position="left"/>
+                                                </xbl>
+                                            </metadata>
+                                        </xf:instance>
+                                        <xf:instance id="fr-form-resources">
+                                            <resources>
+                                                <resource xml:lang="en">
+                                                    <section-1><label>S1</label></section-1>
+                                                    <d1><label>D1</label><hint/></d1>
+                                                    <d2><label>D2</label><hint/></d2>
+                                                    <n1><label>N1</label><hint/></n1>
+                                                    <n2><label>N2</label><hint/></n2>
+                                                    <s1><label>S1</label><hint/></s1>
+                                                </resource>
+                                            </resources>
+                                        </xf:instance>
+                                    </xf:model>
+                                </xh:head>
+                                <xh:body>
+                                    <fr:view>
+                                        <fr:body>
+                                            <fr:section id="section-1-section" bind="section-1-bind">
+                                                <xf:label ref="$form-resources/section-1/label"/>
+                                                <fr:grid id="grid-1-grid">
+                                                    <fr:c x="1" y="1" w="4"><fr:date id="d1-control" bind="d1-bind" field-width="natural"><xf:label ref="$form-resources/d1/label"/><xf:hint ref="$form-resources/d1/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/></fr:date></fr:c>
+                                                    <fr:c x="5" y="1" w="4"><fr:date id="d2-control" bind="d2-bind" field-width="full"><xf:label ref="$form-resources/d2/label"/><xf:hint ref="$form-resources/d2/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/></fr:date></fr:c>
+                                                    <fr:c x="9" y="1" w="4"><fr:number id="n1-control" bind="n1-bind"><xf:label ref="$form-resources/n1/label"/><xf:hint ref="$form-resources/n1/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/></fr:number></fr:c>
+                                                    <fr:c x="1" y="2" w="6"><fr:number id="n2-control" bind="n2-bind" field-width="full"><xf:label ref="$form-resources/n2/label"/><xf:hint ref="$form-resources/n2/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/></fr:number></fr:c>
+                                                    <fr:c x="7" y="2" w="6"><fr:number-stepper id="s1-control" bind="s1-bind" field-width="full"><xf:label ref="$form-resources/s1/label"/><xf:hint ref="$form-resources/s1/hint"/><xf:alert ref="$fr-resources/detail/labels/alert"/></fr:number-stepper></fr:c>
+                                                </fr:grid>
+                                            </fr:section>
+                                        </fr:body>
+                                    </fr:view>
+                                </xh:body>
+                            </xh:html>
+                        </p:input>
+                        <p:input name="bindings" href="#toolbox"/>
+                        <p:input name="is-readonly-mode"><_/></p:input>
+                        <p:output name="data" id="annotated"/>
+                    </p:processor>
+
+                    <p:processor name="oxf:pipeline">
+                        <p:input name="config" href="/forms/orbeon/builder/form/deannotate.xpl"/>
+                        <p:input name="data" href="#annotated"/>
+                        <p:output name="data" id="deannotated"/>
+                    </p:processor>
+
+                    <p:processor name="oxf:unsafe-xslt">
+                        <p:input name="data" href="#deannotated"/>
+                        <p:input name="config">
+                            <xsl:stylesheet version="2.0">
+                                <xsl:template match="/">
+                                    <result>
+                                        <xsl:copy-of select="//xf:instance[@id = 'fr-form-metadata']/metadata/xbl"/>
+                                        <cells>
+                                            <xsl:for-each select="//fr:grid[@id = 'grid-1-grid']/fr:c">
+                                                <cell
+                                                    control="{*[1]/@id}"
+                                                    horizontal-align="{(@horizontal-align, '')[1]}"
+                                                    has-field-width="{exists(*[1]/@field-width)}"/>
+                                            </xsl:for-each>
+                                        </cells>
+                                    </result>
+                                </xsl:template>
+                            </xsl:stylesheet>
+                        </p:input>
+                        <p:output name="data" ref="data"/>
+                    </p:processor>
+                </p:config>
+            </input>
+            <output name="data">
+                <result xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                    <xbl>
+                        <fr:toc position="left"/>
+                    </xbl>
+                    <cells>
+                        <cell control="d1-control" horizontal-align="left" has-field-width="false"/>
+                        <cell control="d2-control" horizontal-align=""     has-field-width="false"/>
+                        <cell control="n1-control" horizontal-align="left" has-field-width="false"/>
+                        <cell control="n2-control" horizontal-align=""     has-field-width="false"/>
+                        <cell control="s1-control" horizontal-align="full" has-field-width="false"/>
+                    </cells>
+                </result>
+            </output>
+        </test>
+
     </group>
 
 </tests>

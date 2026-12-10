@@ -215,4 +215,69 @@
         </xsl:copy>
     </xsl:template>
 
+    <!-- Translate legacy `field-width` (control attribute, `<metadata><xbl>`, property, or pre-2018.2 default) to `fr:c/@horizontal-align` -->
+    <xsl:template match="fr:c[empty(@horizontal-align) and count(*) = 1]" mode="within-grid">
+        <xsl:param name="binds-root" tunnel="yes"/>
+
+        <xsl:variable name="control" select="*[1]" as="element()"/>
+        <xsl:variable
+            name="effective-metadata"
+            as="element()*"
+            select="(ancestor::xbl:binding[1]/xbl:implementation/xf:model/xf:instance[@id = 'fr-form-metadata']/*, $fr-form-metadata)"/>
+        <xsl:variable
+            name="effective-fr-name-opt"
+            as="xs:string?"
+            select="
+                if (namespace-uri($control) = 'http://orbeon.org/oxf/xml/form-runner') then
+                    local-name($control)
+                else if ($control/self::xf:input[@bind]) then
+                    let $bind := $binds-root//xf:bind[@id = $control/@bind][1]
+                    return
+                        if (($bind/@type, $bind/xf:type) = ('xf:date', 'xs:date')) then
+                            'date'
+                        else if (($bind/@type, $bind/xf:type) = ('xf:time', 'xs:time')) then
+                            'time'
+                        else
+                            ()
+                else
+                    ()"/>
+        <xsl:variable
+            xmlns:version="java:org.orbeon.oxf.common.Version"
+            name="legacy-field-width-opt"
+            as="xs:string?"
+            select="
+                (
+                    $control/@field-width[. = ('natural', 'full')]/string(),
+                    for $name in $effective-fr-name-opt
+                    return (
+                        (for $m in $effective-metadata return $m/xbl/fr:*[local-name() = $name]/@field-width[. = ('natural', 'full')]/string()),
+                        p:property(string-join(('oxf.xforms.xbl.fr', $name, 'field-width', $app, $form), '.'), $property-profile-opt)[. = ('natural', 'full')],
+                        if (
+                            $is-restricted-form and
+                            $name = ('number', 'currency', 'percentage', 'date', 'time', 'datetime', 'us-phone') and
+                            not(
+                                some $v in $effective-metadata[1]/created-with-version[normalize-space()]/normalize-space()
+                                satisfies version:compare($v, '2018.2') ge 0
+                            )
+                        ) then
+                            'natural'
+                        else
+                            ()
+                    )
+                )[1]"/>
+
+        <xsl:copy>
+            <xsl:apply-templates select="@*" mode="#current"/>
+            <xsl:choose>
+                <xsl:when test="$legacy-field-width-opt = 'natural'">
+                    <xsl:attribute name="horizontal-align" select="'left'"/>
+                </xsl:when>
+                <xsl:when test="$legacy-field-width-opt = 'full'">
+                    <xsl:attribute name="horizontal-align" select="'full'"/>
+                </xsl:when>
+            </xsl:choose>
+            <xsl:apply-templates select="node()" mode="#current"/>
+        </xsl:copy>
+    </xsl:template>
+
 </xsl:stylesheet>

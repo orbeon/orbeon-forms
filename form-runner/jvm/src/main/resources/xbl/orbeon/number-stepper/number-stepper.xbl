@@ -102,6 +102,7 @@
                     </fr:number-stepper>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
             <xi:include
                 xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
                 href="/xbl/orbeon/number/number.xbl"

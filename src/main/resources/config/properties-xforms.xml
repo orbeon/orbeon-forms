@@ -208,7 +208,6 @@
     <property as="xs:string"  name="oxf.xforms.xbl.fr.currency.grouping-separator"               value=","/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.currency.round-when-formatting"            value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.currency.round-when-storing"               value="false"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.currency.field-width"                      value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.currency.field-align"                      value=""/>
 
     <property as="xs:string"  name="oxf.xforms.xbl.fr.percentage.prefix"                         value=""/>
@@ -218,7 +217,6 @@
     <property as="xs:string"  name="oxf.xforms.xbl.fr.percentage.grouping-separator"             value=","/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.percentage.round-when-formatting"          value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.percentage.round-when-storing"             value="false"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.percentage.field-width"                    value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.percentage.field-align"                    value=""/>
 
     <property as="xs:string"  name="oxf.xforms.xbl.fr.quantity.unit-preset"                      value="mass"/>
@@ -231,7 +229,6 @@
     <property as="xs:string"  name="oxf.xforms.xbl.fr.quantity.grouping-separator"               value=","/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.quantity.round-when-formatting"            value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.quantity.round-when-storing"               value="false"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.quantity.field-width"                      value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.quantity.field-align"                      value=""/>
 
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number.prefix"                             value=""/>
@@ -241,7 +238,6 @@
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number.grouping-separator"                 value=","/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.number.round-when-formatting"              value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.number.round-when-storing"                 value="false"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.number.field-width"                        value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number.field-align"                        value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number.step"                               value="1"/>
 
@@ -253,33 +249,25 @@
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number-stepper.grouping-separator"         value=","/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.number-stepper.round-when-formatting"      value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.number-stepper.round-when-storing"         value="false"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.number-stepper.field-width"                value="natural"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number-stepper.field-align"                value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.number-stepper.step"                       value="1"/>
 
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.date.field-width"                          value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.date.output-format"                        value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.date.native-picker"                        value="ios"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.date.today-highlight"                      value="true"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.time.field-width"                          value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.time.output-format"                        value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.time.native-picker"                        value="ios"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.datetime.field-width"                      value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.date-range.field-width"                    value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.partial-date.field-width"                  value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.partial-date.output-format"                value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.partial-date.precisions"                   value="day month year"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.partial-date.allow-qualifiers"             value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.partial-date.allow-intervals"              value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.partial-date.today-highlight"              value="true"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.year.field-width"                          value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.phone.default-country"                     value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.phone.preferred-countries"                 value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.phone.include-countries"                   value=""/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.phone.exclude-countries"                   value=""/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.phone.show-code"                           value="false"/>
     <property as="xs:boolean" name="oxf.xforms.xbl.fr.phone.show-flag"                           value="true"/>
-    <property as="xs:string"  name="oxf.xforms.xbl.fr.us-phone.field-width"                      value="{if (fr:created-with-or-newer('2018.2')) then 'full' else 'natural'}"/>
 
     <property as="xs:string"  name="oxf.xforms.xbl.fr.country.appearance"                        value="search"/>
     <property as="xs:string"  name="oxf.xforms.xbl.fr.country.preferred-countries"               value=""/>

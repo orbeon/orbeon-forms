@@ -3096,10 +3096,7 @@
         <pdf-template>PDF 範本</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>欄位寬度</field-width>
         <default>使用預設值</default>
-        <full>全寬</full>
-        <natural>自然寬度</natural>
         <field-align>欄位對齊</field-align>
         <left>靠左</left>
         <right>靠右</right>

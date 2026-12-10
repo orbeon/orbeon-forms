@@ -730,10 +730,12 @@ object ToolboxOps {
       val undoDeleteControlOpt =
         withDebugGridOperation("dnd delete keep separate label") {
           sourceCellElem.firstChildOpt(*).flatMap { controlElem =>
-            val pos = FormBuilder.controlPosition(controlElem)
+            val pos                    = FormBuilder.controlPosition(controlElem)
+            val prevHorizontalAlignOpt = FormBuilder.cellHorizontalAlign(sourceCellElem)
             FormBuilder.controlElementsToDelete(controlElem).foreach(delete(_))
+            delete(sourceCellElem /@ "horizontal-align")
             FormBuilder.updateTemplatesCheckContainers(findAncestorRepeatNames(sourceCellElem).to(Set))(FormBuilderDocContext())
-            xcvElemOpt.map(DeleteControl(pos, _))
+            xcvElemOpt.map(DeleteControl(pos, _, prevHorizontalAlignOpt))
           }
         }
       (xcvElemOpt, undoDeleteControlOpt)

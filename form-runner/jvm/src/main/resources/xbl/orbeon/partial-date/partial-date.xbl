@@ -89,9 +89,9 @@
                     </fr:partial-date>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <conversions element="fr|date"/>
             <custom-settings>
-                <setting name="field-width"      type="xs:string"  values="full natural"/>
                 <setting name="precisions"       type="xs:string"/>
                 <setting name="allow-qualifiers" type="xs:boolean"/>
                 <setting name="allow-intervals"  type="xs:boolean"/>
@@ -111,7 +111,6 @@
 
                     <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                         <_>
-                            <field-width/>
                             <precisions/>
                             <allow-qualifiers/>
                             <allow-intervals/>
@@ -317,25 +316,6 @@
                 <fr:grid xmlns="" id="fb-editor-partial-date-grid">
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/field-width" appearance="full xxf:horizontal" id="field-width-control">
-                                <xf:label ref="xxf:r('xbl-control-settings.field-width', '|fr-form-resources|')"/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
-                                    <xf:value/>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.full', '|fr-form-resources|')"/>
-                                    <xf:value>full</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.natural', '|fr-form-resources|')"/>
-                                    <xf:value>natural</xf:value>
-                                </xf:item>
-                            </xf:select1>
-                        </xh:td>
-                    </xh:tr>
-                    <xh:tr>
-                        <xh:td colspan="6">
                             <xf:select ref="instance('local')/precisions" appearance="full" id="precisions-control">
                                 <xf:label ref="xxf:r('precisions.label')"/>
                                 <xf:item>
@@ -409,7 +389,7 @@
                 <xf:action
                     id="fb-editor-partial-date-action"
                     event="xforms-value-changed"
-                    observer="field-width-control precisions-control allow-qualifiers-control allow-intervals-control min-year-control max-year-control">
+                    observer="precisions-control allow-qualifiers-control allow-intervals-control min-year-control max-year-control">
 
                     <xf:var name="name"      value="name(event('xxf:binding'))"/>
                     <xf:var name="new-value" value="string(event('xxf:binding'))"/>
@@ -485,9 +465,7 @@
 
             <xf:group
                 ref="xxf:binding('fr-partial-date')"
-                class="xforms-help-popover-control input-append date fr-field-width-{
-                        fr:component-param-value('field-width')
-                    } {
+                class="xforms-help-popover-control input-append date {
                         if ($has-picker) then '' else 'fr-partial-date-no-picker'
                     } fr-today-highlight-{
                         fr:component-param-value('today-highlight')

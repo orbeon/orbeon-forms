@@ -56,6 +56,7 @@
                     </fr:barcode>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="content"      type="xs:string"/>
                 <setting name="format"       type="xs:string"  values="CODE128 CODE39 EAN13 EAN8 UPCA ITF CODABAR" default="CODE128"/>

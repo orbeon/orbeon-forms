@@ -60,6 +60,7 @@
                     </fr:switch-input>
                 </view>
             </templates>
+            <layout width="natural"/>
         </metadata>
 
         <xbl:resources>

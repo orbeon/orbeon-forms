@@ -63,6 +63,8 @@
                 <xf:setvalue ref="$i/pdf-field-name/@type"    value="if (xxf:non-blank($control/@fr:pdf-template-field-name)) then 'custom' else 'automatic'"/>
                 <xf:setvalue ref="$i/pdf-field-name"          value="$control/@fr:pdf-template-field-name"/>
                 <xf:setvalue ref="$i/vertical-align"          value="fbf:getControlCellVerticalAlign($control)"/>
+                <xf:setvalue ref="$i/horizontal-align/@capability" value="fbf:getControlHorizontalAlignCapability($control)"/>
+                <xf:setvalue ref="$i/horizontal-align"             value="fbf:getControlCellHorizontalAlign($control)"/>
 
                 <!-- Split out classes -->
                 <xf:var name="standard-classes"               value="'fr-attachment', 'fr-static-attachment'"/>
@@ -307,6 +309,12 @@
                     if="$i/selection-settings/@enabled = 'true'"
                     ref="instance('dynamic')/*"/>
 
+                <xf:action if="$i/selection-settings/@enabled = 'true'">
+                    <xf:var name="sel-halign-info" value="fbf:previewSelectionHorizontalAlignInfo($i/selection-settings)"/>
+                    <xf:setvalue ref="$i/horizontal-align/@capability" value="$sel-halign-info[1]"/>
+                    <xf:setvalue ref="$i/horizontal-align/@default"    value="$sel-halign-info[2]"/>
+                </xf:action>
+
                 <xf:dispatch
                     if="not($i/selection-settings/@enabled = 'true')"
                     name="fb-process-xbl-fb-control-details"
@@ -423,6 +431,23 @@
                             event('schema-type'),
                             $effective-appearance
                         )"/>
+
+                <xf:action if="exists($xbl-binding)">
+                    <xf:var name="halign-info" value="fbf:horizontalAlignInfoFromBinding($xbl-binding)"/>
+                    <xf:var name="old-cap"     value="$i/horizontal-align/@capability/string()"/>
+                    <xf:setvalue ref="$i/horizontal-align/@capability" value="$halign-info[1]"/>
+                    <xf:setvalue ref="$i/horizontal-align/@default"    value="$halign-info[2]"/>
+                    <xf:setvalue
+                        if="
+                            not($is-initial-load) and (
+                                $halign-info[1] = 'none' or
+                                ($old-cap = 'none' and $halign-info[1] != 'none') or
+                                ($halign-info[1] = 'natural' and $i/horizontal-align = 'full') or
+                                not($i/horizontal-align = ('left', 'center', 'right', 'full'))
+                            )"
+                        ref="$i/horizontal-align"
+                        value="$halign-info[2]"/>
+                </xf:action>
 
                 <!-- Refresh supported LHHT when switching control, appearance, or datatype -->
                 <xf:action if="not($is-initial-load) and exists($xbl-binding)">
@@ -802,7 +827,8 @@
                                     fbf:moveControlLabelToTop($i/control-name)
                             else
                                 (),
-                            fbf:setControlCellVerticalAlign($i/control-name, $i/vertical-align)
+                            fbf:setControlCellVerticalAlign($i/control-name, $i/vertical-align),
+                            fbf:setControlCellHorizontalAlign($i/control-name, $i/horizontal-align)
                         </xf:action>
                     </xf:action>
                 </xf:action>
@@ -1193,6 +1219,7 @@
                         <control-names/>            <!-- All used control names in the form, to check that new name doesn't conflict with existing id -->
                         <pdf-field-name type="automatic"/>
                         <vertical-align/>
+                        <horizontal-align capability="" default="full"/>
 
                         <visible-counts alert="" error="" warning="" info=""/>
 
@@ -1791,6 +1818,32 @@
                                         </xh:tr>
                                         <xh:tr>
                                             <xh:td>
+                                                <xf:select1
+                                                    ref="$i/horizontal-align[@capability = ('natural', 'flexible')]"
+                                                    appearance="segmented"
+                                                    id="fb-horizontal-align-control">
+                                                    <xf:label ref="$resources/dialog-control-settings/horizontal-align/label"/>
+                                                    <xf:item>
+                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/left"/>
+                                                        <xf:value>left</xf:value>
+                                                    </xf:item>
+                                                    <xf:item>
+                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/center"/>
+                                                        <xf:value>center</xf:value>
+                                                    </xf:item>
+                                                    <xf:item>
+                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/right"/>
+                                                        <xf:value>right</xf:value>
+                                                    </xf:item>
+                                                    <xf:itemset ref="$i/horizontal-align[@capability = 'flexible']">
+                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/full"/>
+                                                        <xf:value value="'full'"/>
+                                                    </xf:itemset>
+                                                </xf:select1>
+                                            </xh:td>
+                                        </xh:tr>
+                                        <xh:tr>
+                                            <xh:td>
                                                 <xf:select1 ref="$i/vertical-align" appearance="segmented" id="fb-vertical-align-control">
                                                     <xf:label ref="$resources/dialog-control-settings/vertical-align/label"/>
                                                     <xf:item>
@@ -1820,6 +1873,20 @@
                                 <xh:div class="fb-base-tab-right">
 
                                     <xf:group ref=".[$i/selection-settings/@enabled = 'true']">
+                                        <xf:action event="xforms-value-changed">
+                                            <xf:var name="sel-halign-info" value="fbf:previewSelectionHorizontalAlignInfo($i/selection-settings)"/>
+                                            <xf:var name="old-cap"         value="$i/horizontal-align/@capability/string()"/>
+                                            <xf:setvalue ref="$i/horizontal-align/@capability" value="$sel-halign-info[1]"/>
+                                            <xf:setvalue ref="$i/horizontal-align/@default"    value="$sel-halign-info[2]"/>
+                                            <xf:setvalue
+                                                if="
+                                                    $sel-halign-info[1] = 'none' or
+                                                    ($old-cap = 'none' and $sel-halign-info[1] != 'none') or
+                                                    ($sel-halign-info[1] = 'natural' and $i/horizontal-align = 'full') or
+                                                    not($i/horizontal-align = ('left', 'center', 'right', 'full'))"
+                                                ref="$i/horizontal-align"
+                                                value="$sel-halign-info[2]"/>
+                                        </xf:action>
                                         <fb:selection-control-settings
                                             id="fb-selection-control-settings"
                                             ref="$i/selection-settings"

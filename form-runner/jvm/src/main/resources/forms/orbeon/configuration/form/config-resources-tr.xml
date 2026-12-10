@@ -3096,10 +3096,7 @@
         <pdf-template>PDF şablonu</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Alan genişliği</field-width>
         <default>Varsayılanı kullan</default>
-        <full>Tam</full>
-        <natural>Doğal</natural>
         <field-align>Alan hizalaması</field-align>
         <left>Sol</left>
         <right>Sağ</right>

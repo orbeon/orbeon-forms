@@ -444,4 +444,83 @@ class GridOpsTest
       }
     }
   }
+  describe("Cell horizontal alignment and justification") {
+    it("must resolve capabilities, omit defaults, and clean up horizontal-align on delete or incompatible conversion") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        val gridElem = ctx.bodyElem descendant NodeInfoCell.GridTest head
+        val cellElem = (gridElem descendant NodeInfoCell.CellTest filter (_.hasChildElement)).head
+
+        // Default text input (`xf:input`) is full-only (`none`)
+        val inputCap = FormBuilder.cellHorizontalAlignCapability(cellElem)
+        assert(! inputCap.supportsAlign)
+        assert(! inputCap.supportsFull)
+        assert(inputCap.capabilityName == "none")
+        assert(FormBuilder.setCellHorizontalAlign(cellElem, Some("center")).isEmpty)
+        assert(cellElem.attValueOpt("horizontal-align").isEmpty)
+
+        // Convert control in cell to `fr:date` (flexible, default-width="full")
+        val controlName = controlNameFromId((cellElem / *).head.id)
+        FormBuilder.saveControlElemAtts(
+          controlName     = controlName,
+          controlElemAtts = elemToNodeInfo(<fr:date xmlns:fr="http://orbeon.org/oxf/xml/form-runner"/>)
+        )
+
+        val dateCap = FormBuilder.cellHorizontalAlignCapability(cellElem)
+        assert(dateCap.supportsAlign)
+        assert(dateCap.supportsFull)
+        assert(dateCap.defaultAlign == "full")
+        assert(FormBuilder.effectiveCellHorizontalAlign(cellElem) == "full")
+        assert(FormBuilder.setCellHorizontalAlign(cellElem, Some("full")).isEmpty)
+
+        // Set `center` on `fr:date`
+        val undoCenter = FormBuilder.setCellHorizontalAlign(cellElem, Some("center"))
+        assert(undoCenter.contains(UndoAction.CellHorizontalAlign(cellElem.id, None)))
+        assert(cellElem.attValueOpt("horizontal-align").contains("center"))
+        assert(FormBuilder.effectiveCellHorizontalAlign(cellElem) == "center")
+
+        // Set `left` on `fr:date` (explicit because default is `full`)
+        val undoLeft = FormBuilder.setCellHorizontalAlign(cellElem, Some("left"))
+        assert(undoLeft.contains(UndoAction.CellHorizontalAlign(cellElem.id, Some("center"))))
+        assert(cellElem.attValueOpt("horizontal-align").contains("left"))
+
+        // Set back to `full` removes `@horizontal-align`
+        val undoFull = FormBuilder.setCellHorizontalAlign(cellElem, Some("full"))
+        assert(undoFull.contains(UndoAction.CellHorizontalAlign(cellElem.id, Some("left"))))
+        assert(cellElem.attValueOpt("horizontal-align").isEmpty)
+
+        // Convert to `fr:number-stepper` (flexible, default-width="natural" -> defaultAlign="left")
+        FormBuilder.saveControlElemAtts(
+          controlName     = controlName,
+          controlElemAtts = elemToNodeInfo(<fr:number-stepper xmlns:fr="http://orbeon.org/oxf/xml/form-runner"/>)
+        )
+        val stepperCap = FormBuilder.cellHorizontalAlignCapability(cellElem)
+        assert(stepperCap.supportsAlign && stepperCap.supportsFull && stepperCap.defaultAlign == "left")
+        assert(FormBuilder.effectiveCellHorizontalAlign(cellElem) == "left")
+        assert(FormBuilder.setCellHorizontalAlign(cellElem, Some("left")).isEmpty)
+        assert(FormBuilder.setCellHorizontalAlign(cellElem, Some("full")).isDefined)
+        assert(cellElem.attValueOpt("horizontal-align").contains("full"))
+
+        // Convert to `fr:checkbox-input` (natural-only -> "full" is unsupported and normalized away)
+        FormBuilder.saveControlElemAtts(
+          controlName     = controlName,
+          controlElemAtts = elemToNodeInfo(<fr:checkbox-input xmlns:fr="http://orbeon.org/oxf/xml/form-runner"/>)
+        )
+        val checkboxCap = FormBuilder.cellHorizontalAlignCapability(cellElem)
+        assert(checkboxCap.supportsAlign && ! checkboxCap.supportsFull && checkboxCap.defaultAlign == "left")
+        assert(cellElem.attValueOpt("horizontal-align").isEmpty)
+        assert(FormBuilder.setCellHorizontalAlign(cellElem, Some("full")).isEmpty)
+        assert(FormBuilder.setCellHorizontalAlign(cellElem, Some("right")).isDefined)
+        assert(cellElem.attValueOpt("horizontal-align").contains("right"))
+
+        // Deleting control within cell clears `@horizontal-align` and records it in `DeleteControl`
+        val deleteUndoOpt = FormBuilder.deleteControlWithinCell(cellElem)
+        assert(cellElem.attValueOpt("horizontal-align").isEmpty)
+        assert(! FormBuilder.cellHorizontalAlignCapability(cellElem).supportsAlign)
+        assert(deleteUndoOpt.exists {
+          case UndoAction.DeleteControl(_, _, Some("right")) => true
+          case _                                             => false
+        })
+      }
+    }
+  }
 }

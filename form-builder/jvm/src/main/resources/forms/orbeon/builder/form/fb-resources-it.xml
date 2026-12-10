@@ -94,6 +94,7 @@
         <move-control-label>sposta etichetta</move-control-label>
         <move-separate-lhha>sposta etichetta</move-separate-lhha>
         <cell-vertical-align>allinea cella</cell-vertical-align>
+        <cell-horizontal-align>allinea cella</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Unisci modello di sezione</label>
@@ -318,6 +319,13 @@
     <separate-label-suffix>
         <label>etichetta</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Allineamento orizzontale: Sinistra (clicca per cambiare)</left>
+        <center>Allineamento orizzontale: Centro (clicca per cambiare)</center>
+        <right>Allineamento orizzontale: Destra (clicca per cambiare)</right>
+        <full>Allineamento orizzontale: Intero (clicca per cambiare)</full>
+        <disabled>Allineamento orizzontale: Larghezza intera</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Allineamento verticale: In alto (clicca per cambiare)</top>
         <middle>Allineamento verticale: Al centro (clicca per cambiare)</middle>
@@ -1026,6 +1034,13 @@
             <top>Sopra il controllo</top>
             <separate>Cella separata</separate>
         </label-position>
+        <horizontal-align>
+            <label>Allineamento orizzontale</label>
+            <left>Sinistra</left>
+            <center>Centro</center>
+            <right>Destra</right>
+            <full>Intero</full>
+        </horizontal-align>
         <vertical-align>
             <label>Allineamento verticale</label>
             <top>In alto</top>
@@ -2239,10 +2254,7 @@
         <pdf-template>Modello PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Larghezza campo</field-width>
         <default>Usa predefinito</default>
-        <full>Intera</full>
-        <natural>Naturale</natural>
         <field-align>Allineamento campo</field-align>
         <left>Sinistra</left>
         <right>Destra</right>

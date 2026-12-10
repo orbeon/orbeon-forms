@@ -74,9 +74,9 @@
                     </fr:masked-input>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
                 <setting name="mask" type="xs:string"/>
-                <setting name="field-width" type="xs:string" values="full natural"/>
             </custom-settings>
             <control-details>
                 <xf:model xmlns="" id="fb-editor-masked-input-model">
@@ -91,7 +91,6 @@
                     <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                         <_>
                             <mask/>
-                            <field-width/>
                         </_>
                     </xf:instance>
 
@@ -172,30 +171,11 @@
                             </xf:input>
                         </xh:td>
                     </xh:tr>
-                    <xh:tr>
-                        <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/field-width" appearance="full xxf:horizontal" id="field-width-control">
-                                <xf:label ref="xxf:r('xbl-control-settings.field-width', '|fr-form-resources|')"/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
-                                    <xf:value/>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.full', '|fr-form-resources|')"/>
-                                    <xf:value>full</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.natural', '|fr-form-resources|')"/>
-                                    <xf:value>natural</xf:value>
-                                </xf:item>
-                            </xf:select1>
-                        </xh:td>
-                    </xh:tr>
                 </fr:grid>
                 <xf:action
                     id="fb-editor-masked-input-action"
                     event="xforms-value-changed"
-                    observer="mask-control field-width-control">
+                    observer="mask-control">
 
                     <xf:var name="name"      value="name(event('xxf:binding'))"/>
                     <xf:var name="new-value" value="string(event('xxf:binding'))"/>
@@ -220,8 +200,7 @@
                 value="string(fr:component-param-value('mask'))"/>
 
             <xf:group
-                ref="xxf:binding('fr-masked-input')"
-                class="fr-field-width-{fr:component-param-value('field-width')}">
+                ref="xxf:binding('fr-masked-input')">
                 <xh:input
                     id="input"
                     class="fr-masked-input-field xbl-html-input xforms-input-input"

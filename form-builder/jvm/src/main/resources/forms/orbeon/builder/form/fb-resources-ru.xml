@@ -86,6 +86,7 @@
         <move-control-label>перемещение подписи</move-control-label>
         <move-separate-lhha>перемещение подписи</move-separate-lhha>
         <cell-vertical-align>выровнять ячейку</cell-vertical-align>
+        <cell-horizontal-align>выровнять ячейку</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>Объединить шаблон раздела</label>
@@ -310,6 +311,13 @@
     <separate-label-suffix>
         <label>подпись</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>Горизонтальное выравнивание: Слева (нажмите для изменения)</left>
+        <center>Горизонтальное выравнивание: По центру (нажмите для изменения)</center>
+        <right>Горизонтальное выравнивание: Справа (нажмите для изменения)</right>
+        <full>Горизонтальное выравнивание: На всю ширину (нажмите для изменения)</full>
+        <disabled>Горизонтальное выравнивание: На всю ширину</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>Вертикальное выравнивание: По верху (нажмите для изменения)</top>
         <middle>Вертикальное выравнивание: По центру (нажмите для изменения)</middle>
@@ -1045,6 +1053,13 @@
             <top>Над элементом</top>
             <separate>Отдельная ячейка</separate>
         </label-position>
+        <horizontal-align>
+            <label>Горизонтальное выравнивание</label>
+            <left>Слева</left>
+            <center>По центру</center>
+            <right>Справа</right>
+            <full>На всю ширину</full>
+        </horizontal-align>
         <vertical-align>
             <label>Вертикальное выравнивание</label>
             <top>По верху</top>
@@ -2266,10 +2281,7 @@
         <pdf-template>Шаблон PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Ширина поля</field-width>
         <default>Использовать по умолчанию</default>
-        <full>Полная</full>
-        <natural>Естественная</natural>
         <field-align>Выравнивание поля</field-align>
         <left>Слева</left>
         <right>Справа</right>

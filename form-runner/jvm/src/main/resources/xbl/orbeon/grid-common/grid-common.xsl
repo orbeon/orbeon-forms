@@ -267,7 +267,25 @@
                                     concat('fr-vertical-align-', $c/@vertical-align)
                                 else
                                     ()"/>
-                        <xsl:copy-of select="fr:th-td-tr-classes-attr('td', exists($c/@class), $c/@id, $vertical-align-class-opt)"/>
+                        <xsl:variable
+                            name="horizontal-align-class-opt"
+                            as="xs:string?"
+                            select="
+                                if ($c/@horizontal-align = ('left', 'center', 'right', 'full')) then
+                                    concat('fr-horizontal-align-', $c/@horizontal-align)
+                                else
+                                    ()"/>
+                        <xsl:variable
+                            use-when="function-available('fbf:cellHorizontalAlignClasses')"
+                            name="fb-horizontal-align-classes"
+                            as="xs:string*"
+                            select="if ($is-editable) then fbf:cellHorizontalAlignClasses($c) else ()"/>
+                        <xsl:variable
+                            use-when="not(function-available('fbf:cellHorizontalAlignClasses'))"
+                            name="fb-horizontal-align-classes"
+                            as="xs:string*"
+                            select="()"/>
+                        <xsl:copy-of select="fr:th-td-tr-classes-attr('td', exists($c/@class), $c/@id, ($vertical-align-class-opt, $horizontal-align-class-opt, $fb-horizontal-align-classes))"/>
 
                         <xsl:if test="$h > 1"><xsl:attribute name="{fr:rowspan-attribute()}" select="$h"/></xsl:if>
                         <xsl:if test="$w > 1"><xsl:attribute name="{fr:colspan-attribute()}" select="$w"/></xsl:if>
@@ -277,7 +295,7 @@
                             <xsl:attribute name="{$att-y}" select="$y"/>
                         </xsl:if>
 
-                        <xsl:apply-templates select="$c/(@* except (@class, @xxf:control, @x, @y, @h, @w, @vertical-align))"/>
+                        <xsl:apply-templates select="$c/(@* except (@class, @xxf:control, @x, @y, @h, @w, @vertical-align, @horizontal-align))"/>
 
                         <xsl:if test="$is-editable">
                             <xsl:attribute name="xxf:control">true</xsl:attribute>

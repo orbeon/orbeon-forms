@@ -38,6 +38,7 @@
                     </xf:select1>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
         </metadata>
     </xbl:binding>
 

@@ -517,7 +517,7 @@ private[fr] object ControlSettingsSupport {
 
     def fallbackResourceLabel(paramName: String): Option[String] =
       paramName match {
-        case "field-width" | "field-align" =>
+        case "field-align" =>
           formResourcesOpt
             .flatMap(r => Option(r.element("xbl-control-settings")))
             .flatMap(s => Option(s.element(paramName)))

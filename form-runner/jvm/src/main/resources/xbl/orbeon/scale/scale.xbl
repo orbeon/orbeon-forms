@@ -71,6 +71,7 @@
                     </fr:scale>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="start" type="xs:string"/>
                 <setting name="end" type="xs:string"/>

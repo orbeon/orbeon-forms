@@ -2490,6 +2490,16 @@ object FormDefinitionValidator {
             )
         }
 
+        cell.attValueOpt("horizontal-align").foreach { rawVal =>
+          val trimmed = rawVal.trimAllToEmpty
+          if (! FormBuilder.AllowedHorizontalAlignValues.contains(trimmed))
+            errors += StructuralValidationError(
+              message     = s"Grid cell in ${gridNameOpt.map(n => s"\"$n\"").getOrElse("grid")} has invalid horizontal-align=\"$rawVal\" (expected \"left\", \"center\", \"right\", or \"full\").",
+              code        = "invalid-cell-horizontal-align",
+              controlName = gridNameOpt
+            )
+        }
+
         val xOpt = cell.attValueOpt("x").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
         val yOpt = cell.attValueOpt("y").flatMap(_.trimAllToOpt).flatMap(_.toIntOption)
         val wOpt = cell.attValueOpt("w").flatMap(_.trimAllToOpt) match {

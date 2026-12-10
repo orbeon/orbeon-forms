@@ -3096,10 +3096,7 @@
         <pdf-template>PDF-malli</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Kentän leveys</field-width>
         <default>Käytä oletusta</default>
-        <full>Täysi</full>
-        <natural>Luonnollinen</natural>
         <field-align>Kentän tasaus</field-align>
         <left>Vasen</left>
         <right>Oikea</right>

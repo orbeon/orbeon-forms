@@ -3096,10 +3096,7 @@
         <pdf-template>Modelo PDF</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>Largura do campo</field-width>
         <default>Usar predefinição</default>
-        <full>Completa</full>
-        <natural>Natural</natural>
         <field-align>Alinhamento do campo</field-align>
         <left>Esquerda</left>
         <right>Direita</right>

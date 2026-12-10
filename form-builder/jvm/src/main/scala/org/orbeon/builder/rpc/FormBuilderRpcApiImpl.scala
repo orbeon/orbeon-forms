@@ -198,6 +198,13 @@ object FormBuilderRpcApiImpl extends FormBuilderRpcApi {
       .foreach(Undo.pushUserUndoAction)
   }
 
+  def cellSetHorizontalAlign(cellId: String, horizontalAlign: String): Future[Unit] = Future.successful {
+    implicit val ctx = FormBuilderDocContext()
+    resolveId(cellId)
+      .flatMap(FormBuilder.setCellHorizontalAlign(_, horizontalAlign.trimAllToOpt))
+      .foreach(Undo.pushUserUndoAction)
+  }
+
   def sectionUpdateLabel(sectionId: String, label: String): Future[Unit] = Future.successful {
     val controlName = FormRunner.controlNameFromId(sectionId)
     val lhht        = LHHA.Label.entryName

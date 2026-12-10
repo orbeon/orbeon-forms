@@ -2700,5 +2700,58 @@ class FormDefinitionValidatorTest
       assert(issues.size == 1)
       assert(issues.head.message.contains("""vertical-align="baseline""""))
     }
+
+    it("must validate horizontal-align attribute on grid cells (#6706)") {
+      val form = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <a/>
+                    <b/>
+                    <c/>
+                    <d/>
+                    <e/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="a-bind" name="a" ref="a"/>
+                  <xf:bind id="b-bind" name="b" ref="b"/>
+                  <xf:bind id="c-bind" name="c" ref="c"/>
+                  <xf:bind id="d-bind" name="d" ref="d"/>
+                  <xf:bind id="e-bind" name="e" ref="e"/>
+                </xf:bind>
+              </xf:bind>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1"  y="1" w="2" horizontal-align="left"><fr:date id="a-control" bind="a-bind"/></fr:c>
+                    <fr:c x="3"  y="1" w="2" horizontal-align="center"><fr:date id="b-control" bind="b-bind"/></fr:c>
+                    <fr:c x="5"  y="1" w="2" horizontal-align="right"><fr:date id="c-control" bind="c-bind"/></fr:c>
+                    <fr:c x="7"  y="1" w="3" horizontal-align="full"><fr:number-stepper id="d-control" bind="d-bind"/></fr:c>
+                    <fr:c x="10" y="1" w="3" horizontal-align="justify"><xf:input id="e-control" bind="e-bind"/></fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val issues = validateFormStructure(form).filter(_.code == "invalid-cell-horizontal-align")
+      assert(issues.size == 1)
+      assert(issues.head.message.contains("""horizontal-align="justify""""))
+    }
   }
 }

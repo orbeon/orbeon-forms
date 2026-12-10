@@ -18,7 +18,12 @@
         display: flex;
         flex-direction: row-reverse;
         width: fit-content;
+        max-width: 100%;
         align-items: center;
+
+        .xforms-items {
+            width: auto;
+        }
     }
     label.checkbox {
         display: inline-flex;
@@ -53,4 +58,17 @@
 // star (U+2B50), which is allowed
 .orbeon .fr-pdf-no-private-use-glyphs.fr-static-readonly-required.fr-mode-pdf .xbl-fr-switch-input.xforms-required .checkbox span:before {
     content: "\2b50";
+}
+
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-switch-input > .xforms-select-appearance-full {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-switch-input > .xbl-fr-switch-input-inner,
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-switch-input > .xforms-select-appearance-full {
+        margin-left: auto;
+        margin-right: 0;
+    }
 }

@@ -299,10 +299,10 @@
                     <thumbnail filename="formulas.webp" mediatype="image/webp" size="37280">/fr/service/persistence/crud/orbeon/builder/data/22205ad1a78ce776bae20196ce277dc0e2ec05b4/2707fcf9316295551fad4171e2b40f179a11f7b0.bin</thumbnail>
                     <singleton>true</singleton>
                     <xbl>
-                        <fr:number field-width="natural"/>
-                        <fr:date field-width="natural"/>
-                        <fr:time field-width="natural"/>
-                        <fr:datetime field-width="natural"/>
+                        <fr:number/>
+                        <fr:date/>
+                        <fr:time/>
+                        <fr:datetime/>
                         <fr:toc position="left" modes="new edit view pdf tiff test test-pdf" min-sections="1"/>
                     </xbl>
 
@@ -925,7 +925,7 @@
                                 <fr:text ref="$form-resources/control-22/text" mediatype="text/html"/>
                             </fr:explanation>
                         </fr:c>
-                        <fr:c x="1" y="3" w="3">
+                        <fr:c x="1" y="3" w="3" horizontal-align="left">
                             <fr:number xmlns="http://orbeon.org/oxf/xml/form-builder"
                                        xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                        xmlns:NumberSupport="java:org.orbeon.xbl.NumberSupportJava"
@@ -938,7 +938,7 @@
 
                             </fr:number>
                         </fr:c>
-                        <fr:c x="4" y="3" w="3">
+                        <fr:c x="4" y="3" w="3" horizontal-align="left">
                             <fr:number xmlns="http://orbeon.org/oxf/xml/form-builder"
                                        xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                        xmlns:NumberSupport="java:org.orbeon.xbl.NumberSupportJava"
@@ -1147,7 +1147,7 @@
                                 <fr:text ref="$form-resources/control-23/text" mediatype="text/html"/>
                             </fr:explanation>
                         </fr:c>
-                        <fr:c x="1" y="3" w="3">
+                        <fr:c x="1" y="3" w="3" horizontal-align="left">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder"
                                      xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava"
@@ -1185,7 +1185,7 @@
                                 <fr:text ref="$form-resources/control-9/text" mediatype="text/html"/>
                             </fr:explanation>
                         </fr:c>
-                        <fr:c x="1" y="6" w="3">
+                        <fr:c x="1" y="6" w="3" horizontal-align="left">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder"
                                      xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava"
@@ -1214,7 +1214,7 @@
                                 <fr:text ref="$form-resources/control-25/text" mediatype="text/html"/>
                             </fr:explanation>
                         </fr:c>
-                        <fr:c x="1" y="9" w="3">
+                        <fr:c x="1" y="9" w="3" horizontal-align="left">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder"
                                      xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava"
@@ -1227,7 +1227,7 @@
 
                             </fr:date>
                         </fr:c>
-                        <fr:c x="4" y="9" w="3" h="1">
+                        <fr:c x="4" y="9" w="3" h="1" horizontal-align="left">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder"
                                      xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava"
@@ -1265,7 +1265,7 @@
                                 <fr:text ref="$form-resources/control-36/text" mediatype="text/html"/>
                             </fr:explanation>
                         </fr:c>
-                        <fr:c x="1" y="12" w="6">
+                        <fr:c x="1" y="12" w="6" horizontal-align="left">
                             <fr:date xmlns="http://orbeon.org/oxf/xml/form-builder"
                                      xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:DateSupport="java:org.orbeon.xbl.DateSupportJava"
@@ -1299,7 +1299,7 @@
                         </fr:c>
 
 
-                        <fr:c x="1" y="3" w="3">
+                        <fr:c x="1" y="3" w="3" horizontal-align="left">
                             <fr:time xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:TimeSupport="java:org.orbeon.xbl.TimeSupportJava"
                                      id="start-time-control"
@@ -1311,7 +1311,7 @@
 
                             </fr:time>
                         </fr:c>
-                        <fr:c x="4" y="3" w="3">
+                        <fr:c x="4" y="3" w="3" horizontal-align="left">
                             <fr:time xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:TimeSupport="java:org.orbeon.xbl.TimeSupportJava"
                                      id="end-time-control"
@@ -1353,7 +1353,7 @@
                                 <fr:text ref="$form-resources/control-20/text" mediatype="text/html"/>
                             </fr:explanation>
                         </fr:c>
-                        <fr:c x="1" y="6" w="3">
+                        <fr:c x="1" y="6" w="3" horizontal-align="left">
                             <fr:time xmlns="http://orbeon.org/oxf/xml/form-builder"
                                      xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
                                      xmlns:TimeSupport="java:org.orbeon.xbl.TimeSupportJava"

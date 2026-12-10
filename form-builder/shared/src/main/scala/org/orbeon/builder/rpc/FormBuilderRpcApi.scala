@@ -47,8 +47,9 @@ trait FormBuilderRpcApi {
   def splitY              (cellId: String): Future[Unit]
   def mergeRight          (cellId: String): Future[Unit]
   def mergeDown           (cellId: String): Future[Unit]
-  def splitX              (cellId: String): Future[Unit]
-  def cellSetVerticalAlign(cellId: String, verticalAlign: String): Future[Unit]
+  def splitX                (cellId: String): Future[Unit]
+  def cellSetVerticalAlign  (cellId: String, verticalAlign: String): Future[Unit]
+  def cellSetHorizontalAlign(cellId: String, horizontalAlign: String): Future[Unit]
 
   def sectionUpdateLabel      (sectionId: String, label: String): Future[Unit]
   def sectionMove             (sectionId: String, directionString: String): Future[Unit]

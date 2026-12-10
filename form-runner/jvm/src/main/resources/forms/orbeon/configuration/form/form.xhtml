@@ -3639,7 +3639,7 @@
                                                 <xf:setvalue ref="../@value" value="../@default"/>
                                             </xf:action>
                                         </fr:checkbox-input>
-                                        <fr:number id="landing-page-size-value-control" ref="landing-page-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                        <fr:number id="landing-page-size-value-control" ref="landing-page-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                             <xf:label ref="$form-resources/landing-page-size/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/landing-page-size/hint else replace($form-resources/landing-page-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -3697,7 +3697,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="summary-page-size-value-control" ref="summary-page-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="summary-page-size-value-control" ref="summary-page-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/summary-page-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/summary-page-size/hint else replace($form-resources/summary-page-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -3939,8 +3939,7 @@
                                                         ref="quantity"
                                                         unit-preset="custom"
                                                         custom-units="ms, s, min"
-                                                        default-unit="s"
-                                                        field-width="full">
+                                                        default-unit="s">
                                                         <xf:alert ref="$form-resources/alerts/positive-duration"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -3985,7 +3984,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="session-expiration-trigger-value-control" ref="session-expiration-trigger/@value" digits-after-decimal="0" suffix="%" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="session-expiration-trigger-value-control" ref="session-expiration-trigger/@value" digits-after-decimal="0" suffix="%" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/session-expiration-trigger/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/session-expiration-trigger/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/heap-percentage"/>
@@ -3999,7 +3998,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="session-expiration-margin-value-control" ref="session-expiration-margin/@value" digits-after-decimal="0" suffix="s" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="session-expiration-margin-value-control" ref="session-expiration-margin/@value" digits-after-decimal="0" suffix="s" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/session-expiration-margin/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/session-expiration-margin/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -4022,7 +4021,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:datetime id="available-from-datetime-value-control" ref="available-from-datetime/@value" field-width="full" class="fr-config-value-control">
+                                                <fr:datetime id="available-from-datetime-value-control" ref="available-from-datetime/@value" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/available-from-datetime/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/available-from-datetime/hint else replace($form-resources/available-from-datetime/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/invalid-value"/>
@@ -4036,7 +4035,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:datetime id="available-to-datetime-value-control" ref="available-to-datetime/@value" field-width="full" class="fr-config-value-control">
+                                                <fr:datetime id="available-to-datetime-value-control" ref="available-to-datetime/@value" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/available-to-datetime/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/available-to-datetime/hint else replace($form-resources/available-to-datetime/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/invalid-value"/>
@@ -4113,7 +4112,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="error-summary-page-size-value-control" ref="error-summary-page-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="error-summary-page-size-value-control" ref="error-summary-page-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/error-summary-page-size/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/error-summary-page-size/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -4407,7 +4406,7 @@
                                                             <xf:setvalue ref="../count" value="'2'"/>
                                                         </xf:action>
                                                     </xf:select1>
-                                                    <fr:number id="toc-min-sections-value-control" ref="count" digits-after-decimal="0" field-width="full">
+                                                    <fr:number id="toc-min-sections-value-control" ref="count" digits-after-decimal="0">
                                                         <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
                                                     </fr:number>
                                                     <xh:div class="xforms-hint">
@@ -4494,7 +4493,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="messages-delay-value-control" ref="messages-delay/@value" digits-after-decimal="0" suffix="ms" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="messages-delay-value-control" ref="messages-delay/@value" digits-after-decimal="0" suffix="ms" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/messages-delay/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/messages-delay/hint else replace($form-resources/messages-delay/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -5212,7 +5211,7 @@
                                                 <xf:setvalue ref="../@value" value="../@default"/>
                                             </xf:action>
                                         </fr:checkbox-input>
-                                        <fr:number id="lease-duration-value-control" ref="lease-duration/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                        <fr:number id="lease-duration-value-control" ref="lease-duration/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                             <xf:label ref="$form-resources/lease-duration/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/lease-duration/hint else replace($form-resources/lease-duration/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -5226,7 +5225,7 @@
                                                 <xf:setvalue ref="../@value" value="../@default"/>
                                             </xf:action>
                                         </fr:checkbox-input>
-                                        <fr:number id="lease-renew-threshold-value-control" ref="lease-renew-threshold/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                        <fr:number id="lease-renew-threshold-value-control" ref="lease-renew-threshold/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                             <xf:label ref="$form-resources/lease-renew-threshold/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/lease-renew-threshold/hint else replace($form-resources/lease-renew-threshold/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -5240,7 +5239,7 @@
                                                 <xf:setvalue ref="../@value" value="../@default"/>
                                             </xf:action>
                                         </fr:checkbox-input>
-                                        <fr:number id="lease-alert-threshold-value-control" ref="lease-alert-threshold/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                        <fr:number id="lease-alert-threshold-value-control" ref="lease-alert-threshold/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                             <xf:label ref="$form-resources/lease-alert-threshold/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/lease-alert-threshold/hint else replace($form-resources/lease-alert-threshold/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -5293,7 +5292,7 @@
                                                     <xf:value>size</xf:value>
                                                 </xf:item>
                                             </xf:select1>
-                                            <fr:quantity id="attachment-max-size-per-file-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                            <fr:quantity id="attachment-max-size-per-file-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                 <xf:alert ref="$form-resources/alerts/attachment-size"/>
                                             </fr:quantity>
                                             <xh:div class="xforms-hint">
@@ -5328,7 +5327,7 @@
                                                     <xf:value>size</xf:value>
                                                 </xf:item>
                                             </xf:select1>
-                                            <fr:quantity id="attachment-max-size-aggregate-per-control-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                            <fr:quantity id="attachment-max-size-aggregate-per-control-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                 <xf:alert ref="$form-resources/alerts/attachment-size"/>
                                             </fr:quantity>
                                             <xh:div class="xforms-hint">
@@ -5363,7 +5362,7 @@
                                                     <xf:value>size</xf:value>
                                                 </xf:item>
                                             </xf:select1>
-                                            <fr:quantity id="attachment-max-size-aggregate-per-form-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                            <fr:quantity id="attachment-max-size-aggregate-per-form-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                 <xf:alert ref="$form-resources/alerts/attachment-size"/>
                                             </fr:quantity>
                                             <xh:div class="xforms-hint">
@@ -5397,7 +5396,7 @@
                                                     <xf:value>max-files</xf:value>
                                                 </xf:item>
                                             </xf:select1>
-                                            <fr:number id="attachment-max-files-per-control-value-control" ref="count" digits-after-decimal="0" field-width="full">
+                                            <fr:number id="attachment-max-files-per-control-value-control" ref="count" digits-after-decimal="0">
                                                 <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
                                             </fr:number>
                                             <xh:div class="xforms-hint">
@@ -5523,7 +5522,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="home-page-size-value-control" ref="home-page-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="home-page-size-value-control" ref="home-page-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/home-page-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/home-page-size/hint else replace($form-resources/home-page-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -5633,7 +5632,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="analytics-max-active-sessions-value-control" ref="analytics-max-active-sessions/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="analytics-max-active-sessions-value-control" ref="analytics-max-active-sessions/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/analytics-max-active-sessions/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/analytics-max-active-sessions/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -5647,7 +5646,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="analytics-max-recent-sessions-value-control" ref="analytics-max-recent-sessions/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="analytics-max-recent-sessions-value-control" ref="analytics-max-recent-sessions/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/analytics-max-recent-sessions/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/analytics-max-recent-sessions/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -5693,7 +5692,6 @@
                                                     custom-units="s, m=min, h"
                                                     default-unit="s"
                                                     digits-after-decimal="0"
-                                                    field-width="full"
                                                     class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/console-history-sample-interval/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/console-history-sample-interval/hint"/>
@@ -5903,7 +5901,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:percentage id="pdf-jpeg-compression-value-control" ref="pdf-jpeg-compression/@value" field-width="full" class="fr-config-value-control">
+                                                <fr:percentage id="pdf-jpeg-compression-value-control" ref="pdf-jpeg-compression/@value" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/pdf-jpeg-compression/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-jpeg-compression/hint else replace($form-resources/pdf-jpeg-compression/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/percentage"/>
@@ -6002,7 +6000,6 @@
                                                     ref="pdf-long-content-threshold/@value"
                                                     digits-after-decimal="0"
                                                     suffix="{xxf:instance('fr-form-resources')/(resource[@xml:lang = fr:lang()], resource[1])[1]/units/chars}"
-                                                    field-width="full"
                                                     class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/pdf-long-content-threshold/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-long-content-threshold/hint else replace($form-resources/pdf-long-content-threshold/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
@@ -6074,7 +6071,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="email-smtp-port-value-control" ref="email-smtp-port/@value" digits-after-decimal="0" grouping-separator="" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="email-smtp-port-value-control" ref="email-smtp-port/@value" digits-after-decimal="0" grouping-separator="" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/email-smtp-port/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/email-smtp-port/hint else replace($form-resources/email-smtp-port/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/port"/>
@@ -6759,7 +6756,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-section-close-value-control" ref="fb-section-close/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-section-close-value-control" ref="fb-section-close/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-section-close/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-section-close/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -6936,7 +6933,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-rate-limit-per-client-hour-value-control" ref="fb-ai-rate-limit-per-client-hour/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-rate-limit-per-client-hour-value-control" ref="fb-ai-rate-limit-per-client-hour/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-rate-limit-per-client-hour/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-rate-limit-per-client-hour/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -6950,7 +6947,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-rate-limit-global-day-value-control" ref="fb-ai-rate-limit-global-day/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-rate-limit-global-day-value-control" ref="fb-ai-rate-limit-global-day/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-rate-limit-global-day/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-rate-limit-global-day/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -6964,7 +6961,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-token-limit-per-client-hour-value-control" ref="fb-ai-token-limit-per-client-hour/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-token-limit-per-client-hour-value-control" ref="fb-ai-token-limit-per-client-hour/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-token-limit-per-client-hour/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-token-limit-per-client-hour/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -6978,7 +6975,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-token-limit-global-day-value-control" ref="fb-ai-token-limit-global-day/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-token-limit-global-day-value-control" ref="fb-ai-token-limit-global-day/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-token-limit-global-day/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-token-limit-global-day/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -6992,7 +6989,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-max-request-bytes-value-control" ref="fb-ai-max-request-bytes/@value" digits-after-decimal="0" suffix="B" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-max-request-bytes-value-control" ref="fb-ai-max-request-bytes/@value" digits-after-decimal="0" suffix="B" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-max-request-bytes/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-request-bytes/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -7006,7 +7003,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-max-messages-value-control" ref="fb-ai-max-messages/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-max-messages-value-control" ref="fb-ai-max-messages/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-max-messages/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-messages/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -7020,7 +7017,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-max-completion-tokens-value-control" ref="fb-ai-max-completion-tokens/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-max-completion-tokens-value-control" ref="fb-ai-max-completion-tokens/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-max-completion-tokens/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-completion-tokens/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -7034,7 +7031,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-max-tool-turns-value-control" ref="fb-ai-max-tool-turns/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-max-tool-turns-value-control" ref="fb-ai-max-tool-turns/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-max-tool-turns/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-max-tool-turns/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -7061,7 +7058,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-ai-captcha-max-requests-value-control" ref="fb-ai-captcha-max-requests/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-ai-captcha-max-requests-value-control" ref="fb-ai-captcha-max-requests/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-ai-captcha-max-requests/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-captcha-max-requests/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/positive-integer"/>
@@ -7134,7 +7131,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fb-mcp-token-validity-value-control" ref="fb-mcp-token-validity/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fb-mcp-token-validity-value-control" ref="fb-mcp-token-validity/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fb-mcp-token-validity/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-mcp-token-validity/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -7187,7 +7184,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="fr-mcp-token-validity-value-control" ref="fr-mcp-token-validity/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="fr-mcp-token-validity-value-control" ref="fr-mcp-token-validity/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/fr-mcp-token-validity/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-mcp-token-validity/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -7348,7 +7345,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="access-token-validity-value-control" ref="access-token-validity/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="access-token-validity-value-control" ref="access-token-validity/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/access-token-validity/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/access-token-validity/hint else replace($form-resources/access-token-validity/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -7362,7 +7359,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="state-token-validity-value-control" ref="state-token-validity/@value" digits-after-decimal="0" suffix="min" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="state-token-validity-value-control" ref="state-token-validity/@value" digits-after-decimal="0" suffix="min" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/state-token-validity/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/state-token-validity/hint else replace($form-resources/state-token-validity/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -8271,7 +8268,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="cache-documents-size-value-control" ref="cache-documents-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="cache-documents-size-value-control" ref="cache-documents-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/cache-documents-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/cache-documents-size/hint else replace($form-resources/cache-documents-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -8304,10 +8301,10 @@
                                                             <xf:value>unlimited</xf:value>
                                                         </xf:item>
                                                     </xf:select1>
-                                                    <fr:percentage id="cache-documents-max-size-bytes-percent-control" ref="percentage" field-width="full">
+                                                    <fr:percentage id="cache-documents-max-size-bytes-percent-control" ref="percentage">
                                                         <xf:alert ref="$form-resources/alerts/heap-percentage"/>
                                                     </fr:percentage>
-                                                    <fr:quantity id="cache-documents-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                                    <fr:quantity id="cache-documents-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                         <xf:alert ref="$form-resources/alerts/positive-byte-size"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8348,8 +8345,7 @@
                                                         unit-preset="custom"
                                                         custom-units="ms, s, m=min, h, d"
                                                         default-unit="m"
-                                                        digits-after-decimal="0"
-                                                        field-width="full">
+                                                        digits-after-decimal="0">
                                                         <xf:alert ref="$form-resources/alerts/positive-duration"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8380,7 +8376,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="cache-static-state-size-value-control" ref="cache-static-state-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="cache-static-state-size-value-control" ref="cache-static-state-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/cache-static-state-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/cache-static-state-size/hint else replace($form-resources/cache-static-state-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -8413,10 +8409,10 @@
                                                             <xf:value>unlimited</xf:value>
                                                         </xf:item>
                                                     </xf:select1>
-                                                    <fr:percentage id="cache-static-state-max-size-bytes-percent-control" ref="percentage" field-width="full">
+                                                    <fr:percentage id="cache-static-state-max-size-bytes-percent-control" ref="percentage">
                                                         <xf:alert ref="$form-resources/alerts/heap-percentage"/>
                                                     </fr:percentage>
-                                                    <fr:quantity id="cache-static-state-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                                    <fr:quantity id="cache-static-state-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                         <xf:alert ref="$form-resources/alerts/positive-byte-size"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8457,8 +8453,7 @@
                                                         unit-preset="custom"
                                                         custom-units="ms, s, m=min, h, d"
                                                         default-unit="m"
-                                                        digits-after-decimal="0"
-                                                        field-width="full">
+                                                        digits-after-decimal="0">
                                                         <xf:alert ref="$form-resources/alerts/positive-duration"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8489,7 +8484,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="cache-pipelines-size-value-control" ref="cache-pipelines-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="cache-pipelines-size-value-control" ref="cache-pipelines-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/cache-pipelines-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/cache-pipelines-size/hint else replace($form-resources/cache-pipelines-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -8522,10 +8517,10 @@
                                                             <xf:value>unlimited</xf:value>
                                                         </xf:item>
                                                     </xf:select1>
-                                                    <fr:percentage id="cache-pipelines-max-size-bytes-percent-control" ref="percentage" field-width="full">
+                                                    <fr:percentage id="cache-pipelines-max-size-bytes-percent-control" ref="percentage">
                                                         <xf:alert ref="$form-resources/alerts/heap-percentage"/>
                                                     </fr:percentage>
-                                                    <fr:quantity id="cache-pipelines-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                                    <fr:quantity id="cache-pipelines-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                         <xf:alert ref="$form-resources/alerts/positive-byte-size"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8566,8 +8561,7 @@
                                                         unit-preset="custom"
                                                         custom-units="ms, s, m=min, h, d"
                                                         default-unit="m"
-                                                        digits-after-decimal="0"
-                                                        field-width="full">
+                                                        digits-after-decimal="0">
                                                         <xf:alert ref="$form-resources/alerts/positive-duration"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8598,7 +8592,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="cache-xpath-size-value-control" ref="cache-xpath-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="cache-xpath-size-value-control" ref="cache-xpath-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/cache-xpath-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/cache-xpath-size/hint else replace($form-resources/cache-xpath-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -8631,10 +8625,10 @@
                                                             <xf:value>unlimited</xf:value>
                                                         </xf:item>
                                                     </xf:select1>
-                                                    <fr:percentage id="cache-xpath-max-size-bytes-percent-control" ref="percentage" field-width="full">
+                                                    <fr:percentage id="cache-xpath-max-size-bytes-percent-control" ref="percentage">
                                                         <xf:alert ref="$form-resources/alerts/heap-percentage"/>
                                                     </fr:percentage>
-                                                    <fr:quantity id="cache-xpath-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                                    <fr:quantity id="cache-xpath-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                         <xf:alert ref="$form-resources/alerts/positive-byte-size"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8675,8 +8669,7 @@
                                                         unit-preset="custom"
                                                         custom-units="ms, s, m=min, h, d"
                                                         default-unit="m"
-                                                        digits-after-decimal="0"
-                                                        field-width="full">
+                                                        digits-after-decimal="0">
                                                         <xf:alert ref="$form-resources/alerts/positive-duration"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8707,7 +8700,7 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <fr:number id="cache-shared-instances-size-value-control" ref="cache-shared-instances-size/@value" digits-after-decimal="0" field-width="full" class="fr-config-value-control">
+                                                <fr:number id="cache-shared-instances-size-value-control" ref="cache-shared-instances-size/@value" digits-after-decimal="0" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/cache-shared-instances-size/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/cache-shared-instances-size/hint"/>
                                                     <xf:alert ref="$form-resources/alerts/non-negative-integer"/>
@@ -8740,10 +8733,10 @@
                                                             <xf:value>unlimited</xf:value>
                                                         </xf:item>
                                                     </xf:select1>
-                                                    <fr:percentage id="cache-shared-instances-max-size-bytes-percent-control" ref="percentage" field-width="full">
+                                                    <fr:percentage id="cache-shared-instances-max-size-bytes-percent-control" ref="percentage">
                                                         <xf:alert ref="$form-resources/alerts/heap-percentage"/>
                                                     </fr:percentage>
-                                                    <fr:quantity id="cache-shared-instances-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB" field-width="full">
+                                                    <fr:quantity id="cache-shared-instances-max-size-bytes-value-control" ref="quantity" unit-preset="data" default-unit="MB">
                                                         <xf:alert ref="$form-resources/alerts/positive-byte-size"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">
@@ -8784,8 +8777,7 @@
                                                         unit-preset="custom"
                                                         custom-units="ms, s, m=min, h, d"
                                                         default-unit="m"
-                                                        digits-after-decimal="0"
-                                                        field-width="full">
+                                                        digits-after-decimal="0">
                                                         <xf:alert ref="$form-resources/alerts/positive-duration"/>
                                                     </fr:quantity>
                                                     <xh:div class="xforms-hint">

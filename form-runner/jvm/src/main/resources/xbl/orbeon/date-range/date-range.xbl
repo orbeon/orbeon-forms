@@ -63,8 +63,8 @@
                     </fr:date-range>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
-                <setting name="field-width" type="xs:string" values="full natural"/>
                 <setting name="min-days"    type="xs:nonNegativeInteger"/>
                 <setting name="max-days"    type="xs:nonNegativeInteger"/>
                 <constraint
@@ -81,7 +81,6 @@
 
                     <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                         <_>
-                            <field-width/>
                             <min-days/>
                             <max-days/>
                         </_>
@@ -157,25 +156,6 @@
                 </xf:model>
                 <fr:grid xmlns="" id="fb-editor-date-range-grid">
                     <xh:tr>
-                        <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/field-width" appearance="full xxf:horizontal" id="field-width-control">
-                                <xf:label ref="xxf:r('xbl-control-settings.field-width', '|fr-form-resources|')"/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
-                                    <xf:value/>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.full', '|fr-form-resources|')"/>
-                                    <xf:value>full</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.natural', '|fr-form-resources|')"/>
-                                    <xf:value>natural</xf:value>
-                                </xf:item>
-                            </xf:select1>
-                        </xh:td>
-                    </xh:tr>
-                    <xh:tr>
                         <xh:td colspan="3">
                             <fr:number ref="instance('local')/min-days" id="min-days-control">
                                 <xf:label ref="xxf:r('min-days')"/>
@@ -191,7 +171,7 @@
                 <xf:action
                     id="fb-editor-date-range-action"
                     event="xforms-value-changed"
-                    observer="field-width-control min-days-control max-days-control">
+                    observer="min-days-control max-days-control">
 
                     <xf:var name="name"      value="name(event('xxf:binding'))"/>
                     <xf:var name="new-value" value="string(event('xxf:binding'))"/>
@@ -314,7 +294,7 @@
 
             <xh:div
                 id="fr-date-range-elem"
-                class="fr-date-range-fields fr-field-width-{fr:component-param-value('field-width')}"
+                class="fr-date-range-fields"
                 xxf:control="true">
                 <fr:date ref="$local-start" id="start-date">
                     <xf:label ref="fr:r('start-date')"/>

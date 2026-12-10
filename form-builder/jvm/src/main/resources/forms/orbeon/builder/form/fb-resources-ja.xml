@@ -106,6 +106,7 @@
         <move-control-label>ラベルの移動</move-control-label>
         <move-separate-lhha>ラベルの移動</move-separate-lhha>
         <cell-vertical-align>セルの配置</cell-vertical-align>
+        <cell-horizontal-align>セルの配置</cell-horizontal-align>
     </undo-redo>
     <merge-section>
         <label>セクションテンプレートを統合</label>
@@ -330,6 +331,13 @@
     <separate-label-suffix>
         <label>ラベル</label>
     </separate-label-suffix>
+    <cell-horizontal-align-icon>
+        <left>水平方向の配置: 左揃え（クリックして変更）</left>
+        <center>水平方向の配置: 中央揃え（クリックして変更）</center>
+        <right>水平方向の配置: 右揃え（クリックして変更）</right>
+        <full>水平方向の配置: 全幅（クリックして変更）</full>
+        <disabled>水平方向の配置: 全幅</disabled>
+    </cell-horizontal-align-icon>
     <cell-vertical-align-icon>
         <top>垂直方向の配置: 上揃え（クリックして変更）</top>
         <middle>垂直方向の配置: 中央揃え（クリックして変更）</middle>
@@ -1062,6 +1070,13 @@
             <top>コントロールの上</top>
             <separate>別のセル</separate>
         </label-position>
+        <horizontal-align>
+            <label>水平方向の配置</label>
+            <left>左揃え</left>
+            <center>中央揃え</center>
+            <right>右揃え</right>
+            <full>全幅</full>
+        </horizontal-align>
         <vertical-align>
             <label>垂直方向の配置</label>
             <top>上揃え</top>
@@ -2278,10 +2293,7 @@
         <pdf-template>PDFテンプレート</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>フィールド幅</field-width>
         <default>既定を使う</default>
-        <full>全幅</full>
-        <natural>自然</natural>
         <field-align>フィールド配置</field-align>
         <left>左</left>
         <right>右</right>

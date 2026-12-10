@@ -100,6 +100,7 @@
                     </fr:number>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
                 <setting name="prefix" type="xs:string"/>
                 <setting name="suffix" type="xs:string"/>
@@ -108,7 +109,6 @@
                 <setting name="digits-after-decimal" type="xs:integer" min="0"/>
                 <setting name="round-when-formatting" type="xs:boolean"/>
                 <setting name="round-when-storing" type="xs:boolean"/>
-                <setting name="field-width" type="xs:string" values="full natural"/>
                 <setting name="field-align" type="xs:string" values="left right"/>
                 <constraint test="empty(decimal-separator) or empty(grouping-separator) or decimal-separator != grouping-separator"
                             message="Decimal and grouping separators must be different"/>
@@ -158,7 +158,6 @@
                             <digits-after-decimal/>
                             <round-when-formatting/>
                             <round-when-storing/>
-                            <field-width/>
                             <field-align/>
                         </_>
                     </xf:instance>
@@ -661,26 +660,8 @@
                         </xh:td>
                     </xh:tr>
                     <xh:tr>
-                        <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/field-width" appearance="full" id="field-width-control">
-                                <xf:label ref="xxf:r('xbl-control-settings.field-width', '|fr-form-resources|')"/>
-                                <xf:alert/>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
-                                    <xf:value/>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.full', '|fr-form-resources|')"/>
-                                    <xf:value>full</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="xxf:r('xbl-control-settings.natural', '|fr-form-resources|')"/>
-                                    <xf:value>natural</xf:value>
-                                </xf:item>
-                            </xf:select1>
-                        </xh:td>
-                        <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/field-align" appearance="full" id="field-align-control">
+                        <xh:td colspan="6">
+                            <xf:select1 ref="instance('local')/field-align" appearance="full xxf:horizontal" id="field-align-control">
                                 <xf:label ref="xxf:r('xbl-control-settings.field-align', '|fr-form-resources|')"/>
                                 <xf:alert/>
                                 <xf:item>
@@ -710,7 +691,6 @@
                         digits-after-decimal-control
                         round-when-formatting-control
                         round-when-storing-control
-                        field-width-control
                         field-align-control">
 
                     <xf:var name="name" value="name(event('xxf:binding'))"/>
@@ -764,7 +744,6 @@
                     'input-prepend'[xxf:non-blank($prefix)],
                     'input-append' [xxf:non-blank($suffix)],
                     'fr-number-stepper'[xxf:split(fr:component-param-value('appearance')) = 'stepper'],
-                    concat('fr-field-width-', fr:component-param-value('field-width')),
                     for $v in fr:component-param-value('field-align') return concat('fr-field-align-', $v)
                 }"
             >

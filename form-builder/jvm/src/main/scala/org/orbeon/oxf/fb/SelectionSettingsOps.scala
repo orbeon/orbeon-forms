@@ -64,6 +64,9 @@ trait SelectionSettingsOps {
     }.getOrElse("")
   }
 
+  def previewSelectionHorizontalAlignInfo(settingsElem: NodeInfo): Array[String] =
+    previewHorizontalAlignInfo(settingsElem)
+
   def writeChoicesSettings(
     controlName         : String,
     choicesSettingsElem : NodeInfo
@@ -856,7 +859,30 @@ object SelectionSettingsOps {
           delete(holder /@ "label")
       }
 
+      updatedElem.parentOption.foreach(FormBuilder.normalizeCellHorizontalAlign)
+
       targetAppearance.getOrElse("")
+    }
+
+    def previewHorizontalAlignInfo(settingsElem: NodeInfo): Array[String] = {
+      val model = SelectionSettingsModel.fromXml(settingsElem).normalized
+      if (! model.enabled) {
+        Array("none", "full")
+      } else if (! model.isMultiple) {
+        model.appearance match {
+          case "dropdown" if model.dropdownStyle == "native" && ! model.isOpenBool && ! model.isOpenFormula =>
+            Array("flexible", "full")
+          case "segmented" =>
+            Array("flexible", "left")
+          case _ =>
+            Array("none", "full")
+        }
+      } else {
+        if (model.appearance != "dropdown" && model.appearance != "cards" && model.layout == "scroll")
+          Array("natural", "left")
+        else
+          Array("none", "full")
+      }
     }
 
     def reconcileItemsetAndResources(

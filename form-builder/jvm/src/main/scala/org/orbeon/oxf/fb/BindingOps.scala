@@ -519,6 +519,8 @@ trait BindingOps {
           oldBindingElemOpt = oldBindingElemOpt,
           newBindingElemOpt = newBindingElemOpt
         )
+
+      updatedElem.parentOption.foreach(FormBuilder.normalizeCellHorizontalAlign)
     }
   }
 
@@ -686,6 +688,87 @@ trait BindingOps {
       binding    <- descriptor.binding
     } yield
       binding
+
+  def bindingForControlElementWithDatatype(
+    controlElem: NodeInfo
+  )(implicit
+    ctx        : FormBuilderDocContext
+  ): Option[NodeInfo] = {
+    import ctx.bindingIndex
+    val datatypeMatch =
+      FormRunner.getControlNameOpt(controlElem)
+        .filter(FormRunner.findBindByName(_).isDefined)
+        .map(name => DatatypeMatch.makeExcludeStringMatch(FormBuilder.DatatypeValidation.fromForm(name).datatypeQName))
+        .getOrElse(DatatypeMatch.Exclude)
+
+    findMostSpecificBindingUseEqualOrToken(
+      searchElemName = controlElem.uriQualifiedName,
+      datatypeMatch  = datatypeMatch,
+      searchAtts     = BindingDescriptor.getAtts(controlElem)
+    ).flatMap(_.binding)
+  }
+
+  def horizontalAlignCapabilityFromBinding(bindingOpt: Option[NodeInfo]): GridOps.HorizontalAlignCapability =
+    bindingOpt
+      .flatMap(b => (bindingMetadata(b) / XMLNames.FBLayoutTest).headOption)
+      .flatMap(layoutElem => layoutElem.attValueOpt("width").map(w => (w.trimAllToEmpty, layoutElem))) match {
+        case None =>
+          GridOps.HorizontalAlignCapability(supportsAlign = false, supportsFull = false, defaultAlign = "full")
+        case Some(("natural", _)) =>
+          GridOps.HorizontalAlignCapability(supportsAlign = true, supportsFull = false, defaultAlign = "left")
+        case Some(("flexible", layoutElem)) =>
+          val defaultWidth = layoutElem.attValueOpt("default-width").map(_.trimAllToEmpty).getOrElse("full")
+          GridOps.HorizontalAlignCapability(
+            supportsAlign = true,
+            supportsFull  = true,
+            defaultAlign  = if (defaultWidth == "natural") "left" else "full"
+          )
+        case Some(_) =>
+          GridOps.HorizontalAlignCapability(supportsAlign = false, supportsFull = false, defaultAlign = "full")
+      }
+
+  def horizontalAlignCapabilityForPreview(
+    controlName       : String,
+    controlElemAtts   : NodeInfo,
+    newDatatypeOrEmpty: String,
+    desiredAppearance : String
+  )(implicit
+    ctx               : FormBuilderDocContext
+  ): GridOps.HorizontalAlignCapability = {
+    import ctx.bindingIndex
+
+    val newDatatype = resolveDatatypeOrEmpty(controlName, newDatatypeOrEmpty)
+    val rawAtts     = BindingDescriptor.getAtts(controlElemAtts)
+    val incomingAppearanceOpt =
+      desiredAppearance.trimAllToOpt.orElse(
+        rawAtts.collectFirst { case (APPEARANCE_QNAME, appearance) => appearance.trimAllToOpt }.flatten
+      )
+
+    val oldElemQName: QName = controlElemAtts.uriQualifiedName
+
+    val (elemName, effectiveAtts) =
+      newElementName(
+        oldElemName      = oldElemQName,
+        oldDatatype      = newDatatype,
+        oldAtts          = rawAtts,
+        newDatatype      = newDatatype,
+        newAppearanceOpt = incomingAppearanceOpt
+      ) match {
+        case Some((newElemQName, newAppOpt)) =>
+          (newElemQName, updateAttAppearance(rawAtts, newAppOpt))
+        case None =>
+          (oldElemQName, updateAttAppearance(rawAtts, incomingAppearanceOpt))
+      }
+
+    val bindingOpt =
+      findMostSpecificBindingUseEqualOrToken(
+        searchElemName = elemName,
+        datatypeMatch  = DatatypeMatch.makeExcludeStringMatch(newDatatype),
+        searchAtts     = effectiveAtts
+      ).flatMap(_.binding)
+
+    horizontalAlignCapabilityFromBinding(bindingOpt)
+  }
 
   // Finds if a control uses a particular type of editor (say "static-itemset" or "choices")
   def controlElementHasEditor(

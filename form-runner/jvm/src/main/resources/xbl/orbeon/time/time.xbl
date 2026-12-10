@@ -66,8 +66,8 @@
                     </fr:time>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
-                <setting name="field-width" type="xs:string" values="full natural"/>
                 <setting name="native-picker" type="xs:string" values="ios always"/>
                 <setting name="output-format" type="xs:string"/>
             </custom-settings>
@@ -103,7 +103,6 @@
 
                     <xf:instance id="local" xxf:expose-xpath-types="true" xxf:exclude-result-prefixes="#all">
                         <_>
-                            <field-width/>
                             <native-picker/>
                             <output-format-details default="true">
                                 <is24Hour        type="boolean"/>
@@ -663,24 +662,7 @@
 
                 </xf:model>
                 <fr:grid xmlns="" id="fb-editor-time-grid">
-                    <fr:c x="1" y="1" w="12">
-                        <xf:select1 ref="instance('local')/field-width" appearance="full xxf:horizontal" id="field-width-control">
-                            <xf:label ref="xxf:r('xbl-control-settings.field-width', '|fr-form-resources|')"/>
-                            <xf:item>
-                                <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
-                                <xf:value/>
-                            </xf:item>
-                            <xf:item>
-                                <xf:label ref="xxf:r('xbl-control-settings.full', '|fr-form-resources|')"/>
-                                <xf:value>full</xf:value>
-                            </xf:item>
-                            <xf:item>
-                                <xf:label ref="xxf:r('xbl-control-settings.natural', '|fr-form-resources|')"/>
-                                <xf:value>natural</xf:value>
-                            </xf:item>
-                        </xf:select1>
-                    </fr:c>
-                    <fr:c x="1" y="2" w="6">
+                    <fr:c x="1" y="1" w="6">
                         <xf:select1 ref="instance('local')/native-picker" appearance="full" id="native-picker-control">
                             <xf:label ref="xxf:r('native-picker.label')"/>
                             <xf:itemset ref="xxf:resource-elements('native-picker.item')">
@@ -698,7 +680,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="3" w="12">
+                    <fr:c x="1" y="2" w="12">
                         <xf:select1 ref="instance('local')/output-format-details/@default" appearance="full xxf:horizontal" id="output-format-control">
                             <xf:label ref="xxf:r('output-format')"/>
                             <xf:itemset ref="xxf:resource-elements('default-custom.item')">
@@ -707,7 +689,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="4" w="6">
+                    <fr:c x="1" y="3" w="6">
                         <xf:select1 ref="instance('local')/output-format-details/is24Hour" appearance="full xxf:horizontal" id="is-24-hour-control">
                             <xf:label ref="xxf:r('hour-system.label')"/>
                             <xf:itemset ref="xxf:resource-elements('hour-system.item')">
@@ -716,7 +698,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="7" y="4" w="6">
+                    <fr:c x="7" y="3" w="6">
                         <xf:select1 ref="instance('local')/output-format-details/hasSeconds" appearance="full xxf:horizontal" id="has-seconds-control">
                             <xf:label ref="xxf:r('seconds.label')"/>
                             <xf:itemset ref="xxf:resource-elements('seconds.item')">
@@ -725,7 +707,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="5" w="6">
+                    <fr:c x="1" y="4" w="6">
                         <xf:select1 ref="instance('local')/output-format-details/isPadHourDigits" appearance="full" id="is-pad-hour-digits-control">
                             <xf:label ref="xxf:r('pad-hour.label')"/>
                             <xf:itemset ref="xxf:resource-elements('pad-hour.item')">
@@ -734,7 +716,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="7" y="5" w="6">
+                    <fr:c x="7" y="4" w="6">
                         <xf:select1 ref="instance('local')/output-format-details/amPmFormat/@type" appearance="minimal" id="am-pm-format-control">
                             <xf:label ref="xxf:r('am-pm.label')"/>
                             <xf:itemset ref="xxf:resource-elements('am-pm.item')[xs:integer(@id) le 4 (: don't support a/p for now :)]">
@@ -764,9 +746,7 @@
                 <xf:action
                     id="fb-editor-time-action"
                     event="xforms-value-changed"
-                    observer="
-                        field-width-control
-                        native-picker-control">
+                    observer="native-picker-control">
 
                     <xf:var name="name"      value="name(event('xxf:binding'))"/>
                     <xf:var name="new-value" value="string(event('xxf:binding'))"/>
@@ -841,9 +821,7 @@
         <xbl:template>
             <xf:group
                 ref="xxf:binding('fr-time')"
-                class="input-append fr-field-width-{
-                        fr:component-param-value('field-width')
-                    } fr-native-picker-{
+                class="input-append fr-native-picker-{
                         fr:component-param-value('native-picker')
                     }">
                 <xh:input

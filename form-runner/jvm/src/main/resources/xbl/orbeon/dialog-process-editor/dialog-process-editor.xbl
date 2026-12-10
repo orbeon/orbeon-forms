@@ -1871,7 +1871,6 @@
                                                                                                     default-unit="ms"
                                                                                                     digits-after-decimal="0"
                                                                                                     grouping-separator=""
-                                                                                                    field-width="full"
                                                                                                     class="fr-process-param-quantity">
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:alert value="$alert-text"/>

@@ -60,6 +60,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 
@@ -108,6 +109,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 
@@ -156,6 +158,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 
@@ -204,6 +207,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 
@@ -252,6 +256,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 
@@ -300,6 +305,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 
@@ -348,6 +354,7 @@
                     </xf:trigger>
                 </view>
             </templates>
+            <layout width="flexible" default-width="natural"/>
         </metadata>
     </xbl:binding>
 

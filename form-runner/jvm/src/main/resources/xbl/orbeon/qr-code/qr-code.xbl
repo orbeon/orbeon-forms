@@ -56,6 +56,7 @@
                     </fr:qr-code>
                 </view>
             </templates>
+            <layout width="natural"/>
             <custom-settings>
                 <setting name="content"          type="xs:string"/>
                 <setting name="size"             type="xs:integer" min="64" max="512" default="160"/>

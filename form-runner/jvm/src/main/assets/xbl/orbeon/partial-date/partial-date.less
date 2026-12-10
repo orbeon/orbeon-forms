@@ -13,11 +13,6 @@
 @import (reference) "../../../apps/fr/style/form-runner-common";
 
 .xbl-fr-partial-date {
-    .fr-field-width-natural {
-        display: block;
-        max-width: 14em;
-    }
-
     .input-append {
         .add-on {
             i { margin-top: 0; }
@@ -42,6 +37,27 @@
     }
 }
 
-.fr-mode-view .xbl-fr-partial-date .fr-field-width-natural {
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-left,
+    .fr-grid-td.fr-horizontal-align-center,
+    .fr-grid-td.fr-horizontal-align-right {
+        & > .xbl-fr-partial-date .input-append {
+            display: flex;
+            max-width: 14em;
+        }
+    }
+
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-partial-date .input-append {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-partial-date .input-append {
+        margin-left: auto;
+        margin-right: 0;
+    }
+}
+
+.orbeon .fr-mode-view .fr-grid .fr-grid-td.fr-horizontal-align-left > .xbl-fr-partial-date .input-append {
     max-width: none;
 }

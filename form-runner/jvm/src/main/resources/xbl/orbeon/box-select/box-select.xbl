@@ -66,6 +66,7 @@
                     </xf:itemset>
                 </fr:box-select>
             </template>
+            <layout width="natural"/>
         </metadata>
 
         <xbl:resources>

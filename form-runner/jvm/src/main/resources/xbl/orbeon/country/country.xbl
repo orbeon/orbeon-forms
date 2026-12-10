@@ -55,6 +55,7 @@
                     </fr:country>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
                 <setting name="preferred-countries" type="xs:string"/>
                 <setting name="include-countries" type="xs:string"/>

@@ -3096,10 +3096,7 @@
         <pdf-template>PDF 模板</pdf-template>
     </modes>
     <xbl-control-settings>
-        <field-width>字段宽度</field-width>
         <default>使用默认值</default>
-        <full>全宽</full>
-        <natural>自然宽度</natural>
         <field-align>字段对齐</field-align>
         <left>左对齐</left>
         <right>右对齐</right>

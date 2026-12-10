@@ -57,7 +57,12 @@
                     </fr:yesno-input>
                 </view>
             </templates>
+            <layout width="natural"/>
         </metadata>
+
+        <xbl:resources>
+            <xbl:style src="/xbl/orbeon/yesno-input/yesno-input.css"/>
+        </xbl:resources>
 
         <xbl:handlers>
             <!-- As done for XForms selection controls, consider the control visited on selection -->

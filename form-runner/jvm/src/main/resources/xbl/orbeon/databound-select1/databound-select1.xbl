@@ -65,6 +65,7 @@
                     </fr:databound-select1>
                 </view>
             </templates>
+            <layout width="flexible" default-width="full"/>
             <custom-settings>
                 <setting name="fb:selection" type="xs:string"/>
                 <setting name="resource" type="xs:string"/>

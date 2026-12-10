@@ -624,6 +624,26 @@ trait FormRunnerConfiguration {
   def isValidUserSecretName(name: String): Boolean =
     FormRunnerSecretAccess.isValidSecretName(Option(name).map(_.trimAllToEmpty).getOrElse(""))
 
+  //@XPathFunction
+  def isValidS3ConfigName(name: String): Boolean =
+    FormRunnerSecretAccess.isValidS3ConfigName(Option(name).map(_.trimAllToEmpty).getOrElse(""))
+
+  //@XPathFunction
+  def s3ConfigExternalInfoXml(
+    configName          : String,
+    hasDbBucket         : Boolean,
+    hasDbAccessKey      : Boolean,
+    hasDbSecretAccessKey: Boolean
+  ): DocumentNodeInfoType = {
+    val resultDoc =
+      FormRunnerConfiguration.s3ConfigExternalInfoDom(
+        rawConfigName        = configName,
+        hasDbBucket          = hasDbBucket,
+        hasDbAccessKey       = hasDbAccessKey,
+        hasDbSecretAccessKey = hasDbSecretAccessKey
+      )
+    new DocumentWrapper(resultDoc, null, StaticXPath.GlobalConfiguration)
+  }
 
   //@XPathFunction
   def isAllowedPlaintextCustomPropertyName(name: String): Boolean =
@@ -776,6 +796,15 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     allowedUrls       : String,
     envelope          : String
   )
+
+  private final class S3ConfigState {
+    var endpointOpt          : Option[String]           = None
+    var regionOpt            : Option[String]           = None
+    var bucketOpt            : Option[String]           = None
+    var forcePathStyleOpt    : Option[String]           = None
+    var accessKeyEnvelopeOpt : Option[(String, String)] = None
+    var secretAccessKeyEnvOpt: Option[(String, String)] = None
+  }
 
   val MinOperationalPasswordUtf8Bytes: Int = 15
 
@@ -3276,6 +3305,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val globalProcesses        = mutable.LinkedHashMap.empty[String, String]
     val globalControlSettings  = mutable.LinkedHashMap.empty[String, mutable.LinkedHashMap[QName, (String, Boolean)]]
     val styleThemes            = mutable.LinkedHashMap.empty[String, StyleThemeState]
+    val s3Configs              = mutable.LinkedHashMap.empty[String, S3ConfigState]
     val systemSecretEnvelopes  = mutable.Map.empty[String, String]
     val globalScopedSecrets    = mutable.Map.empty[String, (String, String)]
     val globalSecrets          = mutable.ListBuffer.empty[SecretEntry]
@@ -3501,6 +3531,51 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         }
       }
 
+    def tryMatchS3ConfigProperty(
+      name         : String,
+      asType       : String,
+      value        : String,
+      profiles     : String,
+      processorName: String
+    ): Boolean =
+      processorName.isEmpty && profiles.isEmpty && name.startsWith(FormRunnerSecretAccess.S3PropertyPrefix) && {
+        val suffix = name.substring(FormRunnerSecretAccess.S3PropertyPrefix.length)
+        (! suffix.startsWith(".")) && (! suffix.endsWith(".")) && (! suffix.contains("..")) && {
+          suffix.splitTo[List](".") match {
+            case List(configName, "endpoint")
+              if FormRunnerSecretAccess.isValidS3ConfigName(configName) &&
+                 asType == XsString                                     &&
+                 value.trimAllToOpt.isDefined                           &&
+                 ! s3Configs.get(configName).exists(_.endpointOpt.isDefined) =>
+              s3Configs.getOrElseUpdate(configName, new S3ConfigState).endpointOpt = value.trimAllToOpt
+              true
+            case List(configName, "region")
+              if FormRunnerSecretAccess.isValidS3ConfigName(configName) &&
+                 asType == XsString                                     &&
+                 value.trimAllToOpt.isDefined                           &&
+                 ! s3Configs.get(configName).exists(_.regionOpt.isDefined) =>
+              s3Configs.getOrElseUpdate(configName, new S3ConfigState).regionOpt = value.trimAllToOpt
+              true
+            case List(configName, "bucket")
+              if FormRunnerSecretAccess.isValidS3ConfigName(configName) &&
+                 asType == XsString                                     &&
+                 value.trimAllToOpt.isDefined                           &&
+                 ! s3Configs.get(configName).exists(_.bucketOpt.isDefined) =>
+              s3Configs.getOrElseUpdate(configName, new S3ConfigState).bucketOpt = value.trimAllToOpt
+              true
+            case List(configName, "force-path-style")
+              if FormRunnerSecretAccess.isValidS3ConfigName(configName) &&
+                 (asType == XsBoolean || asType == XsString)            &&
+                 (value.trim == "true" || value.trim == "false")        &&
+                 ! s3Configs.get(configName).exists(_.forcePathStyleOpt.isDefined) =>
+              s3Configs.getOrElseUpdate(configName, new S3ConfigState).forcePathStyleOpt = Some(value.trim)
+              true
+            case _ =>
+              false
+          }
+        }
+      }
+
     def tryMatchDetailButtonsProperty(
       name         : String,
       asType       : String,
@@ -3665,56 +3740,76 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
                       map.put(sDef.key, (name, value.trim))
 
                     case None =>
-                      val onlyFrSecretAttrs =
-                        foreignAttrs.forall { case (q, _) =>
-                          q == FormRunnerSecretAccess.SecretAccessQName || q == FormRunnerSecretAccess.SecretAllowedUrlsQName
-                        }
-
-                      val matchedUserSecretOpt =
-                        if (processorName.isEmpty && onlyFrSecretAttrs && name.startsWith(FormRunnerSecretAccess.SecretPropertyPrefix)) {
-                          val suffix = name.substring(FormRunnerSecretAccess.SecretPropertyPrefix.length)
-                          suffix.splitTo[List](".") match {
-                            case List(secretName, app, form)
-                              if FormRunnerSecretAccess.isValidSecretName(secretName) &&
-                                 app.nonEmpty && form.nonEmpty                        &&
-                                 AppForm(app, form) != AppForm.FormBuilder            &&
-                                 AppForm(app, form) != AppForm.FormConfiguration =>
-                              val rawAccessOpt = propElem.attributeValueOpt(FormRunnerSecretAccess.SecretAccessQName).flatMap(_.trimAllToOpt)
-                              val parsedAccess = FormRunnerSecretAccess.SecretAccess.parse(rawAccessOpt, name).entryName
-                              val allowedUrls  =
-                                propElem
-                                  .attributeValueOpt(FormRunnerSecretAccess.SecretAllowedUrlsQName)
-                                  .map(_.splitTo[List]().mkString(" "))
-                                  .getOrElse("")
-                              Some((
-                                app,
-                                form,
-                                SecretEntry(
-                                  name               = secretName,
-                                  boundPropertyName  = name,
-                                  access             = parsedAccess,
-                                  explicitAccessNone = rawAccessOpt.contains("none"),
-                                  allowedUrls        = if (parsedAccess == "service") allowedUrls else "",
-                                  envelope           = value.trim
-                                )
-                              ))
+                      val matchedS3Secret =
+                        if (profiles.isEmpty && processorName.isEmpty && foreignAttrs.isEmpty && FormRunnerSecretAccess.isS3EncryptedSecretPropertyName(name)) {
+                          name.substring(FormRunnerSecretAccess.S3PropertyPrefix.length).splitTo[List](".") match {
+                            case List(configName, FormRunnerSecretAccess.S3AccessKeyField)
+                              if ! s3Configs.get(configName).exists(_.accessKeyEnvelopeOpt.isDefined) =>
+                              s3Configs.getOrElseUpdate(configName, new S3ConfigState).accessKeyEnvelopeOpt = Some((name, value.trim))
+                              true
+                            case List(configName, FormRunnerSecretAccess.S3SecretAccessKeyField)
+                              if ! s3Configs.get(configName).exists(_.secretAccessKeyEnvOpt.isDefined) =>
+                              s3Configs.getOrElseUpdate(configName, new S3ConfigState).secretAccessKeyEnvOpt = Some((name, value.trim))
+                              true
                             case _ =>
-                              None
+                              false
                           }
                         } else {
-                          None
+                          false
                         }
 
-                      matchedUserSecretOpt.foreach { case (app, form, entry) =>
-                        if (app == "*" && form == "*" && profiles.isEmpty) {
-                          if (! globalSecrets.exists(_.name == entry.name))
-                            globalSecrets += entry
-                        } else {
-                          val scope = OverrideScope(app, form, profiles)
-                          appFormOverrides.getOrElseUpdate(scope, mutable.Map.empty)
-                          val list = appFormSecrets.getOrElseUpdate(scope, mutable.ListBuffer.empty)
-                          if (! list.exists(_.name == entry.name))
-                            list += entry
+                      if (! matchedS3Secret) {
+                        val onlyFrSecretAttrs =
+                          foreignAttrs.forall { case (q, _) =>
+                            q == FormRunnerSecretAccess.SecretAccessQName || q == FormRunnerSecretAccess.SecretAllowedUrlsQName
+                          }
+
+                        val matchedUserSecretOpt =
+                          if (processorName.isEmpty && onlyFrSecretAttrs && name.startsWith(FormRunnerSecretAccess.SecretPropertyPrefix)) {
+                            val suffix = name.substring(FormRunnerSecretAccess.SecretPropertyPrefix.length)
+                            suffix.splitTo[List](".") match {
+                              case List(secretName, app, form)
+                                if FormRunnerSecretAccess.isValidSecretName(secretName) &&
+                                   app.nonEmpty && form.nonEmpty                        &&
+                                   AppForm(app, form) != AppForm.FormBuilder            &&
+                                   AppForm(app, form) != AppForm.FormConfiguration =>
+                                val rawAccessOpt = propElem.attributeValueOpt(FormRunnerSecretAccess.SecretAccessQName).flatMap(_.trimAllToOpt)
+                                val parsedAccess = FormRunnerSecretAccess.SecretAccess.parse(rawAccessOpt, name).entryName
+                                val allowedUrls  =
+                                  propElem
+                                    .attributeValueOpt(FormRunnerSecretAccess.SecretAllowedUrlsQName)
+                                    .map(_.splitTo[List]().mkString(" "))
+                                    .getOrElse("")
+                                Some((
+                                  app,
+                                  form,
+                                  SecretEntry(
+                                    name               = secretName,
+                                    boundPropertyName  = name,
+                                    access             = parsedAccess,
+                                    explicitAccessNone = rawAccessOpt.contains("none"),
+                                    allowedUrls        = if (parsedAccess == "service") allowedUrls else "",
+                                    envelope           = value.trim
+                                  )
+                                ))
+                              case _ =>
+                                None
+                            }
+                          } else {
+                            None
+                          }
+
+                        matchedUserSecretOpt.foreach { case (app, form, entry) =>
+                          if (app == "*" && form == "*" && profiles.isEmpty) {
+                            if (! globalSecrets.exists(_.name == entry.name))
+                              globalSecrets += entry
+                          } else {
+                            val scope = OverrideScope(app, form, profiles)
+                            appFormOverrides.getOrElseUpdate(scope, mutable.Map.empty)
+                            val list = appFormSecrets.getOrElseUpdate(scope, mutable.ListBuffer.empty)
+                            if (! list.exists(_.name == entry.name))
+                              list += entry
+                          }
                         }
                       }
                   }
@@ -3726,7 +3821,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
             tryMatchResourceProperty(name, asType, value, profiles, processorName)       ||
             tryMatchProcessProperty(name, asType, value, profiles, processorName)        ||
             tryMatchControlSettingProperty(name, asType, value, profiles, processorName) ||
-            tryMatchStyleThemeProperty(name, asType, value, profiles, processorName)
+            tryMatchStyleThemeProperty(name, asType, value, profiles, processorName)     ||
+            tryMatchS3ConfigProperty(name, asType, value, profiles, processorName)
           )
         ) {
           // Handled by specialized global / scoped editors
@@ -3822,6 +3918,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     appendSystemSecretsBlock(configRoot, systemSecretEnvelopes)
     appendScopedSecretsBlock(configRoot, globalScopedSecrets, "*", "*", "")
     appendSecretsBlock(configRoot, globalSecrets.toList)
+    appendS3ConfigsBlock(configRoot, s3Configs)
 
     // 2. Application / Form / Profile overrides
     val overridesElem = configRoot.addElement("app-form-overrides")
@@ -4448,6 +4545,70 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     }
   }
 
+  private def appendS3ConfigsBlock(
+    parent   : Element,
+    s3Configs: scala.collection.Map[String, S3ConfigState]
+  ): Unit = {
+    val containerElem = parent.addElement("s3-configs")
+    for ((configName, st) <- s3Configs) {
+      val pfx       = s"${FormRunnerSecretAccess.S3PropertyPrefix}$configName."
+      val bucketVal = st.bucketOpt.getOrElse("")
+      val bucketSrc = externalSourceForCandidates(List(s"${pfx}bucket"), None, bucketVal.nonEmpty)
+
+      val cfgElem = containerElem.addElement("s3-config")
+      cfgElem.addAttribute("name",                   configName)
+      cfgElem.addAttribute("bucket",                 bucketVal)
+      cfgElem.addAttribute("bucket-external-source", bucketSrc)
+      cfgElem.addAttribute("endpoint",               st.endpointOpt.getOrElse(""))
+      cfgElem.addAttribute("region",                 st.regionOpt.getOrElse(""))
+      cfgElem.addAttribute("force-path-style",       st.forcePathStyleOpt.getOrElse("__default__"))
+
+      def appendKeyElem(fieldName: String, envOpt: Option[(String, String)]): Unit = {
+        val canonicalProp = s"$pfx$fieldName"
+        val (boundProp, env) =
+          envOpt match {
+            case Some((bn, e)) => (bn.trimAllToOpt.getOrElse(canonicalProp), e.trim)
+            case None          => (canonicalProp, "")
+          }
+        val extSrc                         = externalSourceForCandidates(List(canonicalProp), None, env.nonEmpty)
+        val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(boundProp, env, Map.empty)
+        val keyElem                        = cfgElem.addElement(fieldName)
+        keyElem.addAttribute("name",                canonicalProp)
+        keyElem.addAttribute("bound-property-name", boundProp)
+        keyElem.addAttribute("envelope",            env)
+        keyElem.addAttribute("external-source",     extSrc)
+        keyElem.addAttribute("kek-status",          kekStatus)
+        keyElem.addAttribute("kek-scheme",          kekScheme)
+        keyElem.addAttribute("kek-kid",             kekKid)
+      }
+
+      appendKeyElem(FormRunnerSecretAccess.S3AccessKeyField,       st.accessKeyEnvelopeOpt)
+      appendKeyElem(FormRunnerSecretAccess.S3SecretAccessKeyField, st.secretAccessKeyEnvOpt)
+    }
+  }
+
+  def s3ConfigExternalInfoDom(
+    rawConfigName       : String,
+    hasDbBucket         : Boolean,
+    hasDbAccessKey      : Boolean,
+    hasDbSecretAccessKey: Boolean
+  ): Document = {
+    val doc  = Document("s3-external")
+    val root = doc.getRootElement
+    val name = Option(rawConfigName).map(_.trimAllToEmpty).getOrElse("")
+    if (FormRunnerSecretAccess.isValidS3ConfigName(name)) {
+      val pfx = s"${FormRunnerSecretAccess.S3PropertyPrefix}$name."
+      root.addAttribute("bucket-source",          externalSourceForCandidates(List(s"${pfx}bucket"),          None, hasDbBucket))
+      root.addAttribute("accesskey-source",       externalSourceForCandidates(List(s"${pfx}accesskey"),       None, hasDbAccessKey))
+      root.addAttribute("secretaccesskey-source", externalSourceForCandidates(List(s"${pfx}secretaccesskey"), None, hasDbSecretAccessKey))
+    } else {
+      root.addAttribute("bucket-source",          "none")
+      root.addAttribute("accesskey-source",       "none")
+      root.addAttribute("secretaccesskey-source", "none")
+    }
+    doc
+  }
+
   private lazy val SecretGeneratorRandom = new java.security.SecureRandom()
 
   def generateFormattedRandomSecret(): String = {
@@ -4684,6 +4845,37 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
       rewrapScopedSecretsContainer(Option(configRoot.element("scoped-secrets")), "*", "*")
       rewrapSecretContainer(Option(configRoot.element("secrets")), "*", "*")
+      for {
+        s3ConfigsElem <- Option(configRoot.element("s3-configs")).toList
+        cfgElem       <- s3ConfigsElem.elements("s3-config")
+        configName    <- cfgElem.attributeValueOpt("name").flatMap(_.trimAllToOpt)
+        if FormRunnerSecretAccess.isValidS3ConfigName(configName)
+        fieldName     <- List(FormRunnerSecretAccess.S3AccessKeyField, FormRunnerSecretAccess.S3SecretAccessKeyField)
+        keyElem       <- Option(cfgElem.element(fieldName)).toList
+        envelope      <- keyElem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+      } {
+        val targetPropName = s"${FormRunnerSecretAccess.S3PropertyPrefix}$configName.$fieldName"
+        val boundPropName  = keyElem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(targetPropName)
+        ConfigurationSecretCrypto.rewrapToActiveKek(
+          fromPropertyName = boundPropName,
+          toPropertyName   = targetPropName,
+          envelope         = envelope
+        ) match {
+          case Success(rewrapped) =>
+            val (status, scheme, kid) = inspectEnvelopeMetadata(targetPropName, rewrapped, Map.empty)
+            keyElem.addAttribute("name",                targetPropName)
+            keyElem.addAttribute("bound-property-name", targetPropName)
+            keyElem.addAttribute("envelope",            rewrapped)
+            keyElem.addAttribute("kek-status",          status)
+            keyElem.addAttribute("kek-scheme",          scheme)
+            keyElem.addAttribute("kek-kid",             kid)
+          case Failure(_) =>
+            val (status, scheme, kid) = inspectEnvelopeMetadata(boundPropName, envelope, Map.empty)
+            keyElem.addAttribute("kek-status", status)
+            keyElem.addAttribute("kek-scheme", scheme)
+            keyElem.addAttribute("kek-kid",    kid)
+        }
+      }
       for {
         overridesElem <- Option(configRoot.element("app-form-overrides")).toList
         overrideElem  <- overridesElem.elements("override")
@@ -5192,6 +5384,37 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
       appendScopedSecretProperties(Option(configRoot.element("scoped-secrets")), "*", "*")
       appendSecretProperties(Option(configRoot.element("secrets")), "*", "*")
+
+      for {
+        s3ConfigsElem <- Option(configRoot.element("s3-configs")).toList
+        cfgElem       <- s3ConfigsElem.elements("s3-config")
+        configName    <- cfgElem.attributeValueOpt("name").flatMap(_.trimAllToOpt)
+        if FormRunnerSecretAccess.isValidS3ConfigName(configName)
+      } {
+        val pfx = s"${FormRunnerSecretAccess.S3PropertyPrefix}$configName."
+        cfgElem.attributeValueOpt("endpoint").flatMap(_.trimAllToOpt).foreach { v =>
+          appendProperty(name = s"${pfx}endpoint", xsType = XsString, value = v)
+        }
+        cfgElem.attributeValueOpt("region").flatMap(_.trimAllToOpt).foreach { v =>
+          appendProperty(name = s"${pfx}region", xsType = XsString, value = v)
+        }
+        cfgElem.attributeValueOpt("bucket").flatMap(_.trimAllToOpt).foreach { v =>
+          appendProperty(name = s"${pfx}bucket", xsType = XsString, value = v)
+        }
+        cfgElem.attributeValueOpt("force-path-style").map(_.trim).filter(v => v == "true" || v == "false").foreach { v =>
+          appendProperty(name = s"${pfx}force-path-style", xsType = XsBoolean, value = v)
+        }
+        for {
+          fieldName <- List(FormRunnerSecretAccess.S3AccessKeyField, FormRunnerSecretAccess.S3SecretAccessKeyField)
+          keyElem   <- Option(cfgElem.element(fieldName)).toList
+          envelope  <- keyElem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+        } appendProperty(
+          name      = s"$pfx$fieldName",
+          xsType    = XsString,
+          value     = envelope,
+          encrypted = true
+        )
+      }
 
       // 2. Application / Form / Profile overrides
       for {

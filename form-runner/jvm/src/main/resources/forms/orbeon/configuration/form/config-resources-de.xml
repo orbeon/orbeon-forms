@@ -153,6 +153,45 @@
     <email-section>
         <label>E-Mail</label>
     </email-section>
+    <s3-section>
+        <label>S3-Speicher</label>
+        <group-label>S3-Bucket-Konfigurationen</group-label>
+        <intro>Definieren Sie benannte S3-Speicherkonfigurationen für die Anhangsspeicherung (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), die E-Mail-S3-Archivierung (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) und die Prozessaktion &lt;code&gt;send-s3&lt;/code&gt; (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>S3-Konfiguration hinzufügen</add-button>
+        <edit-button>Bearbeiten</edit-button>
+        <delete-button>Löschen</delete-button>
+        <empty>Keine S3-Speicherkonfigurationen in der Datenbank definiert.</empty>
+        <dialog-add-title>S3-Konfiguration hinzufügen</dialog-add-title>
+        <dialog-edit-title>S3-Konfiguration bearbeiten</dialog-edit-title>
+        <delete-dialog-title>S3-Konfiguration löschen</delete-dialog-title>
+        <delete-dialog-body-prefix>S3-Speicherkonfiguration </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> aus der Datenbank löschen?</delete-dialog-body-suffix>
+        <name-label>Konfigurationsname</name-label>
+        <name-hint>Von &lt;code&gt;s3-config&lt;/code&gt; referenzierter Bezeichner, z. B. &lt;code&gt;default&lt;/code&gt; oder &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Bucket-Name</bucket-label>
+        <bucket-hint>Name des S3-Buckets &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Region</region-label>
+        <region-hint>AWS-Region, z. B. &lt;code&gt;us-east-1&lt;/code&gt; oder &lt;code&gt;eu-central-1&lt;/code&gt; (Standard: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Endpunkt</endpoint-label>
+        <endpoint-hint>S3-Endpunkt-Hostname oder -URL (Standard: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Pfad-Stil-Zugriff erzwingen</force-path-style-label>
+        <force-path-style-hint>Pfadbasierte S3-URLs anstelle von Virtual-Hosted-Style-URLs verwenden &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Standard (Nein)</force-path-style-default>
+        <force-path-style-yes>Ja</force-path-style-yes>
+        <force-path-style-no>Nein</force-path-style-no>
+        <path-style-pill>Pfad-Stil</path-style-pill>
+        <accesskey-label>Zugriffsschlüssel (Access Key)</accesskey-label>
+        <accesskey-add-hint>Nur schreibbarer S3-Zugriffsschlüssel; verschlüsselt mit dem aktiven Hauptschlüssel &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Leer lassen, um den aktuellen Zugriffsschlüssel beizubehalten, oder neuen Wert zum Ersetzen eingeben &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Geheimer Zugriffsschlüssel (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Nur schreibbarer geheimer S3-Zugriffsschlüssel; verschlüsselt mit dem aktiven Hauptschlüssel &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Leer lassen, um den aktuellen geheimen Zugriffsschlüssel beizubehalten, oder neuen Wert zum Ersetzen eingeben &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Geben Sie einen gültigen Konfigurationsnamen ein (Buchstaben, Ziffern, Bindestriche, Unterstriche, beginnend mit Buchstabe oder Ziffer)</error-name>
+        <error-duplicate>Eine S3-Konfiguration mit diesem Namen existiert bereits</error-duplicate>
+        <error-bucket-required>Geben Sie einen S3-Bucket-Namen ein</error-bucket-required>
+        <error-accesskey-required>Geben Sie einen S3-Zugriffsschlüssel ein</error-accesskey-required>
+        <error-secretaccesskey-required>Geben Sie einen geheimen S3-Zugriffsschlüssel ein</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

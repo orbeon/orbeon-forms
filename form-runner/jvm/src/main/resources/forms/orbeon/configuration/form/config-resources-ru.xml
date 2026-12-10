@@ -153,6 +153,45 @@
     <email-section>
         <label>Электронная почта</label>
     </email-section>
+    <s3-section>
+        <label>Хранилище S3</label>
+        <group-label>Конфигурации бакетов S3</group-label>
+        <intro>Определите именованные конфигурации хранилища S3, используемые для хранения вложений (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), архивации писем в S3 (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) и действия процесса &lt;code&gt;send-s3&lt;/code&gt; (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>Добавить конфигурацию S3</add-button>
+        <edit-button>Изменить</edit-button>
+        <delete-button>Удалить</delete-button>
+        <empty>В базе данных не определено ни одной конфигурации хранилища S3.</empty>
+        <dialog-add-title>Добавить конфигурацию S3</dialog-add-title>
+        <dialog-edit-title>Изменить конфигурацию S3</dialog-edit-title>
+        <delete-dialog-title>Удалить конфигурацию S3</delete-dialog-title>
+        <delete-dialog-body-prefix>Удалить конфигурацию хранилища S3 </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> из базы данных?</delete-dialog-body-suffix>
+        <name-label>Имя конфигурации</name-label>
+        <name-hint>Идентификатор, указываемый в &lt;code&gt;s3-config&lt;/code&gt;, например &lt;code&gt;default&lt;/code&gt; или &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Имя бакета</bucket-label>
+        <bucket-hint>Имя бакета S3 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Регион</region-label>
+        <region-hint>Регион AWS, например &lt;code&gt;us-east-1&lt;/code&gt; или &lt;code&gt;eu-central-1&lt;/code&gt; (по умолчанию: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Конечная точка (Endpoint)</endpoint-label>
+        <endpoint-hint>Имя хоста или URL конечной точки S3 (по умолчанию: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Принудительный доступ в стиле пути (path-style)</force-path-style-label>
+        <force-path-style-hint>Использовать URL S3 в стиле пути вместо виртуального хоста &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>По умолчанию (Нет)</force-path-style-default>
+        <force-path-style-yes>Да</force-path-style-yes>
+        <force-path-style-no>Нет</force-path-style-no>
+        <path-style-pill>Стиль пути</path-style-pill>
+        <accesskey-label>Ключ доступа (Access Key)</accesskey-label>
+        <accesskey-add-hint>Ключ доступа S3 только для записи; шифруется активным корневым ключом &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Оставьте пустым, чтобы сохранить текущий ключ доступа, или введите новое значение для замены &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Секретный ключ доступа (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Секретный ключ доступа S3 только для записи; шифруется активным корневым ключом &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Оставьте пустым, чтобы сохранить текущий секретный ключ, или введите новое значение для замены &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Введите допустимое имя конфигурации (буквы, цифры, дефисы, подчёркивания, начиная с буквы или цифры)</error-name>
+        <error-duplicate>Конфигурация S3 с таким именем уже существует</error-duplicate>
+        <error-bucket-required>Введите имя бакета S3</error-bucket-required>
+        <error-accesskey-required>Введите ключ доступа S3</error-accesskey-required>
+        <error-secretaccesskey-required>Введите секретный ключ доступа S3</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

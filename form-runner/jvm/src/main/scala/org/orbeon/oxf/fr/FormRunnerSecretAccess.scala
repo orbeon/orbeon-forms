@@ -31,6 +31,9 @@ object FormRunnerSecretAccess {
 
   val SecretPropertyPrefix  : String = "oxf.fr.secret."
   val SecretPropertyRoot    : String = "oxf.fr.secret"
+  val S3PropertyPrefix      : String = "oxf.fr.s3."
+  val S3AccessKeyField      : String = "accesskey"
+  val S3SecretAccessKeyField: String = "secretaccesskey"
 
   val SecretAccessQName     : QName  = QName("secret-access",       XMLNames.FRNamespace)
   val SecretAllowedUrlsQName: QName  = QName("secret-allowed-urls", XMLNames.FRNamespace)
@@ -115,9 +118,25 @@ object FormRunnerSecretAccess {
       trimmed.startsWith(FieldEncryptionPasswordProperty + ".")
   }
 
+  def isS3EncryptedSecretPropertyName(propertyName: String): Boolean = {
+    val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    trimmed.startsWith(S3PropertyPrefix) && {
+      val suffix = trimmed.substring(S3PropertyPrefix.length)
+      (! suffix.startsWith(".")) && (! suffix.endsWith(".")) && (! suffix.contains("..")) && {
+        suffix.splitTo[List](".") match {
+          case List(configName, field) =>
+            isValidS3ConfigName(configName) && (field == S3AccessKeyField || field == S3SecretAccessKeyField)
+          case _ =>
+            false
+        }
+      }
+    }
+  }
+
   def isAllowedEncryptedSystemProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
     AllowedGlobalEncryptedSystemProperties.contains(trimmed) ||
+      isS3EncryptedSecretPropertyName(trimmed)               ||
       AllowedScopedEncryptedSystemBases.exists { case (base, allowBare) =>
         (allowBare && trimmed == base) || {
           val prefix = base + "."
@@ -143,12 +162,15 @@ object FormRunnerSecretAccess {
       isAllowedEncryptedSystemProperty(trimmed) || isUserSecretPropertyName(trimmed)
   }
 
-  // User-defined secret names must be a single clean identifier token (no `.` segment separators or `*` wildcards).
+  // User-defined secret names and S3 configuration names must be a single clean identifier token (no `.` segment separators or `*` wildcards).
   def isValidSecretName(secretName: String): Boolean =
     (secretName ne null)       &&
       secretName.nonEmpty      &&
       secretName.head.isLetterOrDigit &&
       secretName.forall(c => c.isLetterOrDigit || c == '-' || c == '_')
+
+  def isValidS3ConfigName(configName: String): Boolean =
+    isValidSecretName(configName)
 
   def allowedUrlPrefixesFromProperty(property: Property): List[String] =
     property.extensionAttributes

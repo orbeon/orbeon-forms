@@ -1212,13 +1212,14 @@ class ConfigurationPropertiesTest
             val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
             assert(tabsCtrl.allowExternalEvent("fr-tabbable-mount-tab"))
 
-            // All 27 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
+            // All 28 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
             val tabLabels =
               ControlsIterator(tabsCtrl, includeSelf = false)
                 .collect { case c: XFormsValueControl if c.isRelevant => Option(c.getValue(EventCollector.Throw)).getOrElse("") }
                 .toList
             assert(tabLabels.exists(_.contains("General")))
             assert(tabLabels.exists(_.contains("PDF")))
+            assert(tabLabels.exists(_.contains("S3 Storage")))
             assert(tabLabels.exists(_.contains("Encryption")))
             assert(tabLabels.exists(_.contains("Caches")))
             assert(tabLabels.exists(_.contains("Custom Properties")))
@@ -4358,6 +4359,166 @@ class ConfigurationPropertiesTest
         assert(FormRunner.captchaComponent("orbeon", "builder").isEmpty)
         assert(FormRunner.captchaComponent("orbeon", "configuration").isEmpty)
         assert(FormRunner.captchaComponent("orbeon", "theme-preview").isEmpty)
+      }
+    }
+
+    it("must round-trip named S3 storage configurations, re-wrap S3 credentials on profile rename and root-key rotation, and resolve S3Config end-to-end (#2745)") {
+      val kek1         = "Phase-A2-Root-Key-One-2026-Strong!"
+      val kek2         = "Phase-A2-Root-Key-Two-2026-Rotated!"
+      val s3AccessKey  = "AKIAIOSFODNN7EXAMPLE"
+      val s3SecretKey  = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+      val allPlaintext = List(s3AccessKey, s3SecretKey)
+
+      def bootPs(active: String, fallbackOpt: Option[String] = None): PropertySet =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyProperty, XMLConstants.XS_STRING_QNAME, active),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000")
+          ) ++ fallbackOpt.toList.map { fb =>
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyFallbackProperty, XMLConstants.XS_STRING_QNAME, fb)
+          }
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        // 1. XML round-trip + root-key rotation (`rewrapAllSecretsInConfigurationDom`)
+        val propsDocV1 =
+          ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek1)) {
+            val akEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.s3.minio-archive.accesskey", s3AccessKey)
+            val skEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.s3.minio-archive.secretaccesskey", s3SecretKey)
+
+            val inXml =
+              s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                 |    <property as="xs:string"  name="oxf.fr.s3.minio-archive.endpoint"         value="https://minio.acme.internal"/>
+                 |    <property as="xs:string"  name="oxf.fr.s3.minio-archive.region"           value="eu-central-1"/>
+                 |    <property as="xs:string"  name="oxf.fr.s3.minio-archive.bucket"           value="acme-submissions"/>
+                 |    <property as="xs:boolean" name="oxf.fr.s3.minio-archive.force-path-style" value="true"/>
+                 |    <property as="xs:string"  name="oxf.fr.s3.minio-archive.accesskey"        encrypted="true" value="$akEnv"/>
+                 |    <property as="xs:string"  name="oxf.fr.s3.minio-archive.secretaccesskey"  encrypted="true" value="$skEnv"/>
+                 |</properties>""".stripMargin
+
+            val configDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inXml))
+            val root      = configDoc.getRootElement
+            assert(root.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
+
+            val s3Elem = root.element("s3-configs").element("s3-config")
+            assert(s3Elem.attributeValue("name")             == "minio-archive")
+            assert(s3Elem.attributeValue("endpoint")         == "https://minio.acme.internal")
+            assert(s3Elem.attributeValue("region")           == "eu-central-1")
+            assert(s3Elem.attributeValue("bucket")           == "acme-submissions")
+            assert(s3Elem.attributeValue("force-path-style") == "true")
+            assert(s3Elem.element("accesskey").attributeValue("kek-status")       == "active")
+            assert(s3Elem.element("secretaccesskey").attributeValue("kek-status") == "active")
+
+            FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
+          }
+
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2, Some(kek1))) {
+          val fallbackConfigDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(propsDocV1)
+          val s3Fallback        = fallbackConfigDoc.getRootElement.element("s3-configs").element("s3-config")
+          assert(s3Fallback.element("accesskey").attributeValue("kek-status")       == "fallback")
+          assert(s3Fallback.element("secretaccesskey").attributeValue("kek-status") == "fallback")
+
+          FormRunnerConfiguration.rewrapAllSecretsInConfigurationDom(fallbackConfigDoc)
+          assert(s3Fallback.element("accesskey").attributeValue("kek-status")       == "active")
+          assert(s3Fallback.element("secretaccesskey").attributeValue("kek-status") == "active")
+
+          val rotatedPropsDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(fallbackConfigDoc)
+          ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2)) {
+            val byName = rotatedPropsDoc.getRootElement.elements("property").map(e => e.attributeValue("name") -> e).toMap
+            assert(ConfigurationSecretCrypto.decrypt("oxf.fr.s3.minio-archive.accesskey", byName("oxf.fr.s3.minio-archive.accesskey").attributeValue("value")).get._1 == s3AccessKey)
+            assert(ConfigurationSecretCrypto.decrypt("oxf.fr.s3.minio-archive.secretaccesskey", byName("oxf.fr.s3.minio-archive.secretaccesskey").attributeValue("value")).get._1 == s3SecretKey)
+          }
+        }
+
+        // 2. End-to-end UI creation, profile rename (with server-side AAD re-wrapping), database persistence, and `S3Config.fromProperties`
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek1)) {
+          withTempSQLite { connection =>
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app  = "orbeon",
+                form = "configuration",
+                mode = "new"
+              )
+
+            val doc = docOpt.get
+
+            withTestExternalContext { implicit ec =>
+              withFormRunnerDocument(processorService, doc) {
+                def controlsById(staticId: String): List[XFormsControl] =
+                  ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                    .filter(c => c.getId == staticId && c.isRelevant)
+                    .toList
+
+                mountCategoryTabs(doc, "s3-tab")
+
+                // Create `archive-v1` (leaving endpoint blank so `S3Config` defaults to `s3.amazonaws.com`)
+                activateControlWithEvent(resolveObject[XFormsControl]("add-s3-config-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-name-control").get.effectiveId, "archive-v1")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-bucket-control").get.effectiveId, "corp-submissions")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-region-control").get.effectiveId, "eu-west-1")
+                val pathStyleSel = resolveObject[XFormsSelect1Control]("s3-dialog-force-path-style-control").get
+                val yesItem      = pathStyleSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("true")).get._1
+                setControlValueWithEventSearchNested(pathStyleSel.effectiveId, yesItem.externalValue(pathStyleSel.mustEncodeValues))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-accesskey-secret-control").get.effectiveId, s3AccessKey)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-secretaccesskey-secret-control").get.effectiveId, s3SecretKey)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-s3-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "s3-dialog" / "open").stringValue == "false")
+
+                // Edit `archive-v1` -> rename to `archive-prod` and change bucket without re-entering secrets
+                val editButtons = controlsById("edit-s3-config-button")
+                assert(editButtons.size == 1)
+                activateControlWithEvent(editButtons.head.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-name-control").get.effectiveId, "archive-prod")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-bucket-control").get.effectiveId, "corp-submissions-prod")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-s3-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "s3-dialog" / "open").stringValue == "false")
+
+                // Save and audit zero plaintext leakage across all instances and SQLite rows
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+
+                for (instId <- List("fr-form-instance", "fr-configuration-instance", "fr-configuration-ui-instance")) {
+                  val xmlDump = instanceToString(instance(instId).get)
+                  for (plain <- allPlaintext)
+                    assert(! xmlDump.contains(plain), s"Instance `$instId` leaked plaintext secret `$plain`")
+                }
+              }
+
+              val savedRawXml =
+                useAndClose(connection.createStatement()) { stmt =>
+                  useAndClose(
+                    stmt.executeQuery(
+                      "SELECT xml FROM orbeon_form_data WHERE app = 'orbeon' AND form = 'configuration' AND deleted = 'N' ORDER BY last_modified_time DESC"
+                    )
+                  ) { rs =>
+                    val buf = scala.collection.mutable.ListBuffer.empty[String]
+                    while (rs.next())
+                      buf += rs.getString(1)
+                    assert(buf.nonEmpty)
+                    for (rowXml <- buf; plain <- allPlaintext)
+                      assert(! rowXml.contains(plain), s"orbeon_form_data leaked plaintext secret `$plain`")
+                    buf.head
+                  }
+                }
+
+              // Omitted `endpoint` must not be emitted as `value=""` so `S3Config` uses `DefaultEndpoint` (`s3.amazonaws.com`)
+              assert(! savedRawXml.contains("oxf.fr.s3.archive-prod.endpoint"))
+
+              ProcessorService.withProcessorService(processorService) {
+                PersistencePropertyProvider.invalidateCache()
+                ec.getRequest.getAttributesMap.remove(PropertyLoader.RequestPropertiesAttributeName)
+
+                val resolvedS3 = org.orbeon.oxf.fr.s3.S3Config.fromProperties("archive-prod").get
+                assert(resolvedS3.endpoint        == org.orbeon.oxf.fr.s3.S3Config.DefaultEndpoint)
+                assert(resolvedS3.region.id()     == "eu-west-1")
+                assert(resolvedS3.bucket          == "corp-submissions-prod")
+                assert(resolvedS3.forcePathStyle)
+                assert(resolvedS3.accessKey       == s3AccessKey)
+                assert(resolvedS3.secretAccessKey == s3SecretKey)
+              }
+            }
+          }
+          PersistencePropertyProvider.invalidateCache()
+        }
       }
     }
   }

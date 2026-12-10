@@ -153,6 +153,45 @@
     <email-section>
         <label>メール</label>
     </email-section>
+    <s3-section>
+        <label>S3 ストレージ</label>
+        <group-label>S3 バケット設定</group-label>
+        <intro>添付ファイルの永続化 (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;)、メールの S3 アーカイブ (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;)、および &lt;code&gt;send-s3&lt;/code&gt; プロセスアクション (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;) から参照される名前付き S3 ストレージ設定を定義します。</intro>
+        <add-button>S3 設定を追加</add-button>
+        <edit-button>編集</edit-button>
+        <delete-button>削除</delete-button>
+        <empty>データベースに定義された S3 ストレージ設定はありません。</empty>
+        <dialog-add-title>S3 設定を追加</dialog-add-title>
+        <dialog-edit-title>S3 設定を編集</dialog-edit-title>
+        <delete-dialog-title>S3 設定を削除</delete-dialog-title>
+        <delete-dialog-body-prefix>S3 ストレージ設定 </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> をデータベースから削除しますか？</delete-dialog-body-suffix>
+        <name-label>設定名</name-label>
+        <name-hint>&lt;code&gt;s3-config&lt;/code&gt; から参照される識別子（例: &lt;code&gt;default&lt;/code&gt; または &lt;code&gt;form-submissions-bucket&lt;/code&gt;）</name-hint>
+        <bucket-label>バケット名</bucket-label>
+        <bucket-hint>S3 バケット名 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>リージョン</region-label>
+        <region-hint>AWS リージョン、例: &lt;code&gt;us-east-1&lt;/code&gt; または &lt;code&gt;eu-central-1&lt;/code&gt;（デフォルト: &lt;code&gt;aws-global&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>エンドポイント</endpoint-label>
+        <endpoint-hint>S3 エンドポイントのホスト名または URL（デフォルト: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>パススタイルアクセスを強制</force-path-style-label>
+        <force-path-style-hint>仮想ホスト形式ではなくパス形式の S3 URL を使用します &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>デフォルト (いいえ)</force-path-style-default>
+        <force-path-style-yes>はい</force-path-style-yes>
+        <force-path-style-no>いいえ</force-path-style-no>
+        <path-style-pill>パス形式</path-style-pill>
+        <accesskey-label>アクセスキー</accesskey-label>
+        <accesskey-add-hint>書き込み専用の S3 アクセスキー。有効なルートキーで暗号化されます &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>現在のアクセスキーを保持するには空欄のままにし、置き換える場合は新しい値を入力してください &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>シークレットアクセスキー</secretaccesskey-label>
+        <secretaccesskey-add-hint>書き込み専用の S3 シークレットアクセスキー。有効なルートキーで暗号化されます &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>現在のシークレットアクセスキーを保持するには空欄のままにし、置き換える場合は新しい値を入力してください &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>有効な設定名を入力してください（英数字で始まる英字・数字・ハイフン・アンダースコア）</error-name>
+        <error-duplicate>この名前の S3 設定は既に存在します</error-duplicate>
+        <error-bucket-required>S3 バケット名を入力してください</error-bucket-required>
+        <error-accesskey-required>S3 アクセスキーを入力してください</error-accesskey-required>
+        <error-secretaccesskey-required>S3 シークレットアクセスキーを入力してください</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

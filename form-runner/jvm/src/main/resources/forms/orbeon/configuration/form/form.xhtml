@@ -1824,6 +1824,22 @@
                         <show-errors>false</show-errors>
                         <error/>
                     </user-secret-dialog>
+                    <s3-dialog>
+                        <open>false</open>
+                        <mode>add</mode>
+                        <original-name/>
+                        <name/>
+                        <bucket/>
+                        <region/>
+                        <endpoint/>
+                        <force-path-style>__default__</force-path-style>
+                        <accesskey/>
+                        <reveal-accesskey>false</reveal-accesskey>
+                        <secretaccesskey/>
+                        <reveal-secretaccesskey>false</reveal-secretaccesskey>
+                        <show-errors>false</show-errors>
+                        <error/>
+                    </s3-dialog>
                 </ui>
             </xf:instance>
 
@@ -2186,6 +2202,7 @@
                 <xf:bind ref="kek-ready" readonly="not(frf:isConfigurationKekAvailable())"/>
                 <xf:bind ref="system-password-dialog/move-old-to-fallback" type="xs:boolean"/>
                 <xf:bind ref="system-password-dialog/saved-confirmed" type="xs:boolean"/>
+                <xf:bind ref="s3-dialog/(accesskey | secretaccesskey)" readonly="not(frf:isConfigurationKekAvailable())"/>
             </xf:bind>
 
             <!-- Populate UI configuration instance from <properties> on load (skip duplicate xforms-model-construct-done when fr-data-ready already populated it) -->
@@ -6950,6 +6967,279 @@
                                 </xh:div>
                             </fr:tab>
 
+                            <!-- S3 Storage (Global Settings only) -->
+                            <fr:tab
+                                id="s3-tab"
+                                visible="$is-global-scope">
+                                <xf:label
+                                    mediatype="text/html"
+                                    value="
+                                        let $c := count(instance('fr-configuration-instance')/s3-configs/s3-config)
+                                        return concat(
+                                            $form-resources/s3-section/label,
+                                            if ($c gt 0) then concat(' &lt;span class=&quot;badge fr-config-tab-badge&quot;&gt;', $c, '&lt;/span&gt;') else ''
+                                        )"/>
+
+                                <xf:var name="s3-kek-available" value="frf:isConfigurationKekAvailable()"/>
+                                <xf:var
+                                    name="s3-tab-header-matches-filter"
+                                    value="
+                                        $normalized-filter = '' or
+                                        contains(
+                                            lower-case(concat('s3 storage bucket endpoint region accesskey secretaccesskey force-path-style minio aws oxf.fr.s3 send-s3 ', $form-resources/s3-section/label, ' ', $form-resources/s3-section/group-label)),
+                                            $normalized-filter
+                                        )"/>
+                                <xf:var
+                                    name="matching-s3-configs"
+                                    value="
+                                        instance('fr-configuration-instance')/s3-configs/s3-config[
+                                            $normalized-filter = '' or
+                                            $s3-tab-header-matches-filter or
+                                            contains(
+                                                lower-case(concat(@name, ' ', @bucket, ' ', @region, ' ', @endpoint, ' oxf.fr.s3.', @name)),
+                                                $normalized-filter
+                                            )
+                                        ]"/>
+                                <xf:var
+                                    name="s3-subgroup-matches-filter"
+                                    value="
+                                        $normalized-filter = '' or
+                                        $s3-tab-header-matches-filter or
+                                        exists($matching-s3-configs)"/>
+
+                                <xh:div class="fr-config-category-header">
+                                    <xh:h3 class="fr-config-category-title">
+                                        <xf:output ref="$form-resources/s3-section/label"/>
+                                    </xh:h3>
+                                </xh:div>
+
+                                <xh:div class="fr-config-subgroups">
+                                    <xh:div class="fr-config-subgroup">
+                                        <xh:div
+                                            class="
+                                                {'fr-config-filter-match'[$normalized-filter != '' and $s3-subgroup-matches-filter]}
+                                                {'xforms-hidden'[$normalized-filter != '' and not($s3-subgroup-matches-filter)]}
+                                            ">
+                                            <xh:div class="fr-config-subgroup-header-flex">
+                                                <xh:div class="fr-config-secret-card-title-row">
+                                                    <xh:span class="fr-config-toggle-card-title">
+                                                        <xf:output ref="$form-resources/s3-section/group-label"/>
+                                                    </xh:span>
+                                                </xh:div>
+                                                <xf:trigger
+                                                    id="add-s3-config-button"
+                                                    appearance="xxf:primary xxf:small">
+                                                    <xf:label>
+                                                        <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
+                                                        <xf:output value="concat(' ', $form-resources/s3-section/add-button)"/>
+                                                    </xf:label>
+                                                    <xf:action event="DOMActivate">
+                                                        <xf:var name="sdlg" value="instance('fr-configuration-ui-instance')/s3-dialog"/>
+                                                        <xf:setvalue ref="$sdlg/mode"                   value="'add'"/>
+                                                        <xf:setvalue ref="$sdlg/original-name"          value="''"/>
+                                                        <xf:setvalue ref="$sdlg/name"                   value="''"/>
+                                                        <xf:setvalue ref="$sdlg/bucket"                 value="''"/>
+                                                        <xf:setvalue ref="$sdlg/region"                 value="''"/>
+                                                        <xf:setvalue ref="$sdlg/endpoint"               value="''"/>
+                                                        <xf:setvalue ref="$sdlg/force-path-style"       value="'__default__'"/>
+                                                        <xf:setvalue ref="$sdlg/accesskey"              value="''"/>
+                                                        <xf:setvalue ref="$sdlg/reveal-accesskey"       value="'false'"/>
+                                                        <xf:setvalue ref="$sdlg/secretaccesskey"        value="''"/>
+                                                        <xf:setvalue ref="$sdlg/reveal-secretaccesskey" value="'false'"/>
+                                                        <xf:setvalue ref="$sdlg/show-errors"            value="'false'"/>
+                                                        <xf:setvalue ref="$sdlg/error"                  value="''"/>
+                                                        <xf:setvalue ref="$sdlg/open"                   value="'true'"/>
+                                                        <xxf:show dialog="fr-config-s3-dialog"/>
+                                                    </xf:action>
+                                                </xf:trigger>
+                                            </xh:div>
+
+                                            <xh:p class="fr-config-subgroup-intro">
+                                                <xf:output mediatype="text/html" ref="$form-resources/s3-section/intro"/>
+                                            </xh:p>
+
+                                            <xf:group ref=".[exists($matching-s3-configs)]">
+                                                <xh:div class="fr-config-secrets-list">
+                                                    <xf:repeat id="configured-s3-configs-repeat" ref="$matching-s3-configs">
+                                                        <xf:var name="s3c"            value="."/>
+                                                        <xf:var name="s3-name"        value="string(@name)"/>
+                                                        <xf:var name="s3-bucket"      value="string(@bucket)"/>
+                                                        <xf:var name="s3-region"      value="string(@region)"/>
+                                                        <xf:var name="s3-endpoint"    value="string(@endpoint)"/>
+                                                        <xf:var name="s3-path-style"  value="string(@force-path-style)"/>
+                                                        <xf:var name="ak-node"        value="accesskey"/>
+                                                        <xf:var name="ak-has-db"      value="xxf:non-blank($ak-node/@envelope)"/>
+                                                        <xf:var name="ak-ext-src"     value="string($ak-node/@external-source)"/>
+                                                        <xf:var name="ak-status"      value="string($ak-node/@kek-status)"/>
+                                                        <xf:var name="ak-kid-lbl"     value="if (xxf:non-blank($ak-node/@kek-scheme) and xxf:non-blank($ak-node/@kek-kid)) then concat($ak-node/@kek-scheme, ':', $ak-node/@kek-kid) else string($ak-node/@kek-kid)"/>
+                                                        <xf:var name="sk-node"        value="secretaccesskey"/>
+                                                        <xf:var name="sk-has-db"      value="xxf:non-blank($sk-node/@envelope)"/>
+                                                        <xf:var name="sk-ext-src"     value="string($sk-node/@external-source)"/>
+                                                        <xf:var name="sk-status"      value="string($sk-node/@kek-status)"/>
+                                                        <xf:var name="sk-kid-lbl"     value="if (xxf:non-blank($sk-node/@kek-scheme) and xxf:non-blank($sk-node/@kek-kid)) then concat($sk-node/@kek-scheme, ':', $sk-node/@kek-kid) else string($sk-node/@kek-kid)"/>
+
+                                                        <xh:div class="fr-config-secret-card">
+                                                            <xh:div class="fr-config-secret-card-header">
+                                                                <xh:div class="fr-config-secret-card-title-row">
+                                                                    <xh:span class="fr-config-secret-code-name">
+                                                                        <xf:output value="$s3-name"/>
+                                                                    </xh:span>
+                                                                    <xh:span class="fr-config-secret-pill fr-config-secret-pill-info {'xforms-hidden'[xxf:is-blank($s3-bucket)]}">
+                                                                        <xh:i class="fa fa-fw fa-database" aria-hidden="true"/>
+                                                                        <xf:output value="$s3-bucket"/>
+                                                                    </xh:span>
+                                                                    <xh:span class="fr-config-secret-pill {'xforms-hidden'[xxf:is-blank($s3-region)]}">
+                                                                        <xh:i class="fa fa-fw fa-globe" aria-hidden="true"/>
+                                                                        <xf:output value="$s3-region"/>
+                                                                    </xh:span>
+                                                                    <xh:span class="fr-config-secret-pill {'xforms-hidden'[xxf:is-blank($s3-endpoint)]}">
+                                                                        <xh:i class="fa fa-fw fa-server" aria-hidden="true"/>
+                                                                        <xf:output value="$s3-endpoint"/>
+                                                                    </xh:span>
+                                                                    <xh:span class="fr-config-secret-pill {'xforms-hidden'[$s3-path-style != 'true']}">
+                                                                        <xf:output ref="$form-resources/s3-section/path-style-pill"/>
+                                                                    </xh:span>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-secret-card-actions">
+                                                                    <xf:trigger
+                                                                        id="edit-s3-config-button"
+                                                                        appearance="xxf:mini">
+                                                                        <xf:label>
+                                                                            <xh:i class="fa fa-fw fa-pen" aria-hidden="true"/>
+                                                                            <xf:output value="concat(' ', $form-resources/s3-section/edit-button)"/>
+                                                                        </xf:label>
+                                                                        <xf:action event="DOMActivate">
+                                                                            <xf:var name="sdlg" value="instance('fr-configuration-ui-instance')/s3-dialog"/>
+                                                                            <xf:setvalue ref="$sdlg/mode"                   value="'edit'"/>
+                                                                            <xf:setvalue ref="$sdlg/original-name"          value="$s3-name"/>
+                                                                            <xf:setvalue ref="$sdlg/name"                   value="$s3-name"/>
+                                                                            <xf:setvalue ref="$sdlg/bucket"                 value="$s3-bucket"/>
+                                                                            <xf:setvalue ref="$sdlg/region"                 value="$s3-region"/>
+                                                                            <xf:setvalue ref="$sdlg/endpoint"               value="$s3-endpoint"/>
+                                                                            <xf:setvalue ref="$sdlg/force-path-style"       value="if (xxf:non-blank($s3-path-style)) then $s3-path-style else '__default__'"/>
+                                                                            <xf:setvalue ref="$sdlg/accesskey"              value="''"/>
+                                                                            <xf:setvalue ref="$sdlg/reveal-accesskey"       value="'false'"/>
+                                                                            <xf:setvalue ref="$sdlg/secretaccesskey"        value="''"/>
+                                                                            <xf:setvalue ref="$sdlg/reveal-secretaccesskey" value="'false'"/>
+                                                                            <xf:setvalue ref="$sdlg/show-errors"            value="'false'"/>
+                                                                            <xf:setvalue ref="$sdlg/error"                  value="''"/>
+                                                                            <xf:setvalue ref="$sdlg/open"                   value="'true'"/>
+                                                                            <xxf:show dialog="fr-config-s3-dialog"/>
+                                                                        </xf:action>
+                                                                    </xf:trigger>
+                                                                    <xf:trigger
+                                                                        id="delete-s3-config-button"
+                                                                        appearance="xxf:mini xxf:danger">
+                                                                        <xf:label>
+                                                                            <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
+                                                                            <xf:output value="concat(' ', $form-resources/s3-section/delete-button)"/>
+                                                                        </xf:label>
+                                                                        <xf:action event="DOMActivate">
+                                                                            <xf:var name="cdlg" value="instance('fr-configuration-ui-instance')/clear-secret-dialog"/>
+                                                                            <xf:setvalue ref="$cdlg/scope"       value="'global'"/>
+                                                                            <xf:setvalue ref="$cdlg/target"      value="'s3-config'"/>
+                                                                            <xf:setvalue ref="$cdlg/secret-name" value="$s3-name"/>
+                                                                            <xf:setvalue ref="$cdlg/open"        value="'true'"/>
+                                                                            <xxf:show dialog="fr-config-clear-secret-dialog"/>
+                                                                        </xf:action>
+                                                                    </xf:trigger>
+                                                                </xh:div>
+                                                            </xh:div>
+
+                                                            <xh:div class="fr-config-secret-card-meta">
+                                                                <xh:code class="fr-config-prop-name">
+                                                                    <xf:output value="concat('oxf.fr.s3.', $s3-name, '.*')"/>
+                                                                </xh:code>
+                                                                <xh:span>
+                                                                    <xf:output value="concat($form-resources/s3-section/accesskey-label, ': ')"/>
+                                                                </xh:span>
+                                                                <xh:span
+                                                                    class="
+                                                                        fr-config-secret-pill
+                                                                        {'fr-config-secret-pill-success'[$ak-has-db and $ak-status = 'active']}
+                                                                        {'fr-config-secret-pill-warning'[$ak-has-db and $ak-status = 'fallback']}
+                                                                        {'fr-config-secret-pill-error'[$ak-has-db and $ak-status = 'unreadable']}
+                                                                        {'fr-config-secret-pill-info'[not($ak-has-db) and $ak-ext-src = ('boot', 'external')]}
+                                                                    ">
+                                                                    <xh:i
+                                                                        class="
+                                                                            fa fa-fw
+                                                                            {if ($ak-has-db and $ak-status = 'active') then 'fa-shield-halved'
+                                                                             else if ($ak-has-db and $ak-status = 'fallback') then 'fa-rotate'
+                                                                             else if ($ak-has-db and $ak-status = 'unreadable') then 'fa-triangle-exclamation'
+                                                                             else if ($ak-ext-src = ('boot', 'external')) then 'fa-file-code'
+                                                                             else 'fa-circle-minus'}
+                                                                        "
+                                                                        aria-hidden="true"/>
+                                                                    <xf:output
+                                                                        value="
+                                                                            if ($ak-has-db and $ak-status = 'active') then
+                                                                                concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($ak-kid-lbl)) then concat(' (', $ak-kid-lbl, ')') else '')
+                                                                            else if ($ak-has-db and $ak-status = 'fallback') then
+                                                                                concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($ak-kid-lbl)) then concat(' (', $ak-kid-lbl, ')') else '')
+                                                                            else if ($ak-has-db and $ak-status = 'unreadable') then
+                                                                                $form-resources/encryption-section/status-unreadable
+                                                                            else if ($ak-ext-src = 'boot') then
+                                                                                $form-resources/encryption-section/status-boot
+                                                                            else if ($ak-ext-src = 'external') then
+                                                                                $form-resources/encryption-section/status-external
+                                                                            else
+                                                                                $form-resources/encryption-section/status-not-configured
+                                                                        "/>
+                                                                </xh:span>
+                                                                <xh:span>
+                                                                    <xf:output value="concat($form-resources/s3-section/secretaccesskey-label, ': ')"/>
+                                                                </xh:span>
+                                                                <xh:span
+                                                                    class="
+                                                                        fr-config-secret-pill
+                                                                        {'fr-config-secret-pill-success'[$sk-has-db and $sk-status = 'active']}
+                                                                        {'fr-config-secret-pill-warning'[$sk-has-db and $sk-status = 'fallback']}
+                                                                        {'fr-config-secret-pill-error'[$sk-has-db and $sk-status = 'unreadable']}
+                                                                        {'fr-config-secret-pill-info'[not($sk-has-db) and $sk-ext-src = ('boot', 'external')]}
+                                                                    ">
+                                                                    <xh:i
+                                                                        class="
+                                                                            fa fa-fw
+                                                                            {if ($sk-has-db and $sk-status = 'active') then 'fa-shield-halved'
+                                                                             else if ($sk-has-db and $sk-status = 'fallback') then 'fa-rotate'
+                                                                             else if ($sk-has-db and $sk-status = 'unreadable') then 'fa-triangle-exclamation'
+                                                                             else if ($sk-ext-src = ('boot', 'external')) then 'fa-file-code'
+                                                                             else 'fa-circle-minus'}
+                                                                        "
+                                                                        aria-hidden="true"/>
+                                                                    <xf:output
+                                                                        value="
+                                                                            if ($sk-has-db and $sk-status = 'active') then
+                                                                                concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sk-kid-lbl)) then concat(' (', $sk-kid-lbl, ')') else '')
+                                                                            else if ($sk-has-db and $sk-status = 'fallback') then
+                                                                                concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sk-kid-lbl)) then concat(' (', $sk-kid-lbl, ')') else '')
+                                                                            else if ($sk-has-db and $sk-status = 'unreadable') then
+                                                                                $form-resources/encryption-section/status-unreadable
+                                                                            else if ($sk-ext-src = 'boot') then
+                                                                                $form-resources/encryption-section/status-boot
+                                                                            else if ($sk-ext-src = 'external') then
+                                                                                $form-resources/encryption-section/status-external
+                                                                            else
+                                                                                $form-resources/encryption-section/status-not-configured
+                                                                        "/>
+                                                                </xh:span>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                    </xf:repeat>
+                                                </xh:div>
+                                            </xf:group>
+
+                                            <xf:group ref=".[empty(instance('fr-configuration-instance')/s3-configs/s3-config)]">
+                                                <xh:div class="fr-config-processes-empty">
+                                                    <xf:output ref="$form-resources/s3-section/empty"/>
+                                                </xh:div>
+                                            </xf:group>
+                                        </xh:div>
+                                    </xh:div>
+                                </xh:div>
+                            </fr:tab>
+
                             <!-- Import & Export -->
                             <fr:tab
                                 id="import-tab"
@@ -8858,7 +9148,7 @@
                                 <xf:var name="active-kek-display" value="frf:activeConfigurationKekDisplay()"/>
                                 <xf:var
                                     name="all-encrypted-nodes"
-                                    value="instance('fr-configuration-instance')/(system-secrets/* | scoped-secrets/* | secrets/secret | app-form-overrides/override/scoped-secrets/* | app-form-overrides/override/secrets/secret)[xxf:non-blank(@envelope)]"/>
+                                    value="instance('fr-configuration-instance')/(system-secrets/* | scoped-secrets/* | secrets/secret | s3-configs/s3-config/(accesskey | secretaccesskey) | app-form-overrides/override/scoped-secrets/* | app-form-overrides/override/secrets/secret)[xxf:non-blank(@envelope)]"/>
                                 <xf:var name="fallback-kek-count"   value="count($all-encrypted-nodes[@kek-status = 'fallback'])"/>
                                 <xf:var name="unreadable-kek-count" value="count($all-encrypted-nodes[@kek-status = 'unreadable'])"/>
                                 <xf:var
@@ -11102,6 +11392,8 @@
                                     $form-resources/encryption-section/clear-fallback-title
                                 else if ($t = 'user-secret') then
                                     $form-resources/encryption-section/clear-user-secret-title
+                                else if ($t = 's3-config') then
+                                    $form-resources/s3-section/delete-dialog-title
                                 else
                                     $form-resources/encryption-section/clear-curated-secret-title
                         "/>
@@ -11132,6 +11424,14 @@
                                             '&lt;/code&gt;',
                                             $form-resources/encryption-section/clear-user-secret-body-suffix
                                         )
+                                    else if ($ctarget = 's3-config') then
+                                        concat(
+                                            $form-resources/s3-section/delete-dialog-body-prefix,
+                                            '&lt;code&gt;',
+                                            escape-html-uri(secret-name),
+                                            '&lt;/code&gt;',
+                                            $form-resources/s3-section/delete-dialog-body-suffix
+                                        )
                                     else
                                         concat(
                                             $form-resources/encryption-section/clear-curated-secret-body-prefix,
@@ -11149,6 +11449,8 @@
                                     value="
                                         if ($ctarget = 'user-secret') then
                                             $form-resources/encryption-section/delete-secret
+                                        else if ($ctarget = 's3-config') then
+                                            $form-resources/s3-section/delete-button
                                         else if ($ctarget = 'field-encryption-password-read-fallback') then
                                             $form-resources/encryption-section/clear-fallback
                                         else
@@ -11161,7 +11463,11 @@
                                         <xf:var name="n"          value="string(secret-name)"/>
                                         <xf:delete ref="$scope-node/secrets/secret[@name = $n]"/>
                                     </xf:action>
-                                    <xf:action if="$ctarget != 'user-secret'">
+                                    <xf:action if="$ctarget = 's3-config'">
+                                        <xf:var name="n" value="string(secret-name)"/>
+                                        <xf:delete ref="instance('fr-configuration-instance')/s3-configs/s3-config[@name = $n]"/>
+                                    </xf:action>
+                                    <xf:action if="not($ctarget = ('user-secret', 's3-config'))">
                                         <xf:var name="sel-id"     value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
                                         <xf:var name="scope-node" value="(instance('fr-configuration-instance')/app-form-overrides/override[@id = $sel-id], instance('fr-configuration-instance'))[1]"/>
                                         <xf:var
@@ -11492,6 +11798,402 @@
                                     <xf:setvalue ref="$udlg/error"        value="''"/>
                                     <xf:setvalue ref="$udlg/open"         value="'false'"/>
                                     <xxf:hide dialog="fr-config-user-secret-dialog"/>
+                                </xf:action>
+                            </xf:trigger>
+                        </xh:div>
+                    </xf:group>
+                </xxf:dialog>
+
+                <!-- Add / Edit S3 Storage Configuration Modal Dialog -->
+                <xxf:dialog
+                    id="fr-config-s3-dialog"
+                    level="modal"
+                    close="true"
+                    draggable="true"
+                    class="fr-config-scope-dialog fr-config-secret-dialog">
+                    <xf:label
+                        value="
+                            if (instance('fr-configuration-ui-instance')/s3-dialog/mode = 'edit') then
+                                $form-resources/s3-section/dialog-edit-title
+                            else
+                                $form-resources/s3-section/dialog-add-title
+                        "/>
+
+                    <xf:action event="xxforms-dialog-close" phase="target">
+                        <xf:var name="sdlg" value="instance('fr-configuration-ui-instance')/s3-dialog"/>
+                        <xf:setvalue ref="$sdlg/accesskey"              value="''"/>
+                        <xf:setvalue ref="$sdlg/reveal-accesskey"       value="'false'"/>
+                        <xf:setvalue ref="$sdlg/secretaccesskey"        value="''"/>
+                        <xf:setvalue ref="$sdlg/reveal-secretaccesskey" value="'false'"/>
+                        <xf:setvalue ref="$sdlg/show-errors"            value="'false'"/>
+                        <xf:setvalue ref="$sdlg/error"                  value="''"/>
+                        <xf:setvalue ref="$sdlg/open"                   value="'false'"/>
+                    </xf:action>
+
+                    <xf:group
+                        ref="instance('fr-configuration-ui-instance')/s3-dialog[open = 'true']"
+                        class="fr-config-scope-dialog-body">
+                        <xf:var name="sdlg"           value="."/>
+                        <xf:var name="is-edit"        value="mode = 'edit'"/>
+                        <xf:var name="show-errors"    value="show-errors = 'true'"/>
+                        <xf:var name="kek-available"  value="frf:isConfigurationKekAvailable()"/>
+                        <xf:var name="eff-name"       value="xxf:trim(name)"/>
+                        <xf:var name="eff-bucket"     value="xxf:trim(bucket)"/>
+                        <xf:var name="eff-region"     value="xxf:trim(region)"/>
+                        <xf:var name="eff-endpoint"   value="xxf:trim(endpoint)"/>
+                        <xf:var name="eff-path-style" value="string(force-path-style)"/>
+
+                        <xf:var
+                            name="orig-cfg"
+                            value="
+                                if ($is-edit) then
+                                    instance('fr-configuration-instance')/s3-configs/s3-config[@name = $sdlg/original-name][1]
+                                else
+                                    ()"/>
+                        <xf:var
+                            name="same-as-orig"
+                            value="$is-edit and exists($orig-cfg) and $eff-name = string($orig-cfg/@name)"/>
+                        <xf:var
+                            name="ext-info"
+                            value="
+                                frf:s3ConfigExternalInfoXml(
+                                    $eff-name,
+                                    $same-as-orig and xxf:non-blank($orig-cfg/@bucket),
+                                    $same-as-orig and xxf:non-blank($orig-cfg/accesskey/@envelope),
+                                    $same-as-orig and xxf:non-blank($orig-cfg/secretaccesskey/@envelope)
+                                )/*"/>
+                        <xf:var name="ext-bucket-src" value="string($ext-info/@bucket-source)"/>
+                        <xf:var name="ext-ak-src"     value="string($ext-info/@accesskey-source)"/>
+                        <xf:var name="ext-sk-src"     value="string($ext-info/@secretaccesskey-source)"/>
+
+                        <xf:var
+                            name="can-keep-existing-ak"
+                            value="($is-edit and exists($orig-cfg) and $orig-cfg/accesskey/@kek-status = ('active', 'fallback')) or $ext-ak-src != 'none'"/>
+                        <xf:var
+                            name="can-keep-existing-sk"
+                            value="($is-edit and exists($orig-cfg) and $orig-cfg/secretaccesskey/@kek-status = ('active', 'fallback')) or $ext-sk-src != 'none'"/>
+
+                        <xf:var name="name-valid"    value="frf:isValidS3ConfigName($eff-name)"/>
+                        <xf:var name="duplicate-cfg" value="exists((instance('fr-configuration-instance')/s3-configs/s3-config except $orig-cfg)[@name = $eff-name])"/>
+                        <xf:var name="bucket-valid"  value="xxf:non-blank($eff-bucket) or $ext-bucket-src != 'none'"/>
+                        <xf:var name="ak-valid"      value="(xxf:non-blank(accesskey) and $kek-available) or (xxf:is-blank(accesskey) and $can-keep-existing-ak)"/>
+                        <xf:var name="sk-valid"      value="(xxf:non-blank(secretaccesskey) and $kek-available) or (xxf:is-blank(secretaccesskey) and $can-keep-existing-sk)"/>
+
+                        <!-- Configuration Name -->
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:input id="s3-dialog-name-control" ref="name" incremental="true">
+                                <xf:label ref="$form-resources/s3-section/name-label"/>
+                                <xf:hint mediatype="text/html" ref="$form-resources/s3-section/name-hint"/>
+                            </xf:input>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $name-valid]}">
+                                <xf:output ref="$form-resources/s3-section/error-name"/>
+                            </xh:div>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($duplicate-cfg)]}">
+                                <xf:output ref="$form-resources/s3-section/error-duplicate"/>
+                            </xh:div>
+                        </xh:div>
+
+                        <!-- Bucket Name -->
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:input id="s3-dialog-bucket-control" ref="bucket" incremental="true">
+                                <xf:label ref="$form-resources/s3-section/bucket-label"/>
+                                <xf:hint
+                                    mediatype="text/html"
+                                    value="if ($name-valid) then replace($form-resources/s3-section/bucket-hint, '\.\*\.', concat('.', $eff-name, '.')) else $form-resources/s3-section/bucket-hint"/>
+                            </xf:input>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $bucket-valid]}">
+                                <xf:output ref="$form-resources/s3-section/error-bucket-required"/>
+                            </xh:div>
+                        </xh:div>
+
+                        <!-- Region & Endpoint -->
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:input id="s3-dialog-region-control" ref="region" incremental="true">
+                                <xf:label ref="$form-resources/s3-section/region-label"/>
+                                <xf:hint
+                                    mediatype="text/html"
+                                    value="if ($name-valid) then replace($form-resources/s3-section/region-hint, '\.\*\.', concat('.', $eff-name, '.')) else $form-resources/s3-section/region-hint"/>
+                            </xf:input>
+                        </xh:div>
+
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:input id="s3-dialog-endpoint-control" ref="endpoint" incremental="true">
+                                <xf:label ref="$form-resources/s3-section/endpoint-label"/>
+                                <xf:hint
+                                    mediatype="text/html"
+                                    value="if ($name-valid) then replace($form-resources/s3-section/endpoint-hint, '\.\*\.', concat('.', $eff-name, '.')) else $form-resources/s3-section/endpoint-hint"/>
+                            </xf:input>
+                        </xh:div>
+
+                        <!-- Force Path-Style Access -->
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:select1 id="s3-dialog-force-path-style-control" appearance="minimal" ref="force-path-style">
+                                <xf:label ref="$form-resources/s3-section/force-path-style-label"/>
+                                <xf:hint
+                                    mediatype="text/html"
+                                    value="if ($name-valid) then replace($form-resources/s3-section/force-path-style-hint, '\.\*\.', concat('.', $eff-name, '.')) else $form-resources/s3-section/force-path-style-hint"/>
+                                <xf:item>
+                                    <xf:label ref="$form-resources/s3-section/force-path-style-default"/>
+                                    <xf:value>__default__</xf:value>
+                                </xf:item>
+                                <xf:item>
+                                    <xf:label ref="$form-resources/s3-section/force-path-style-yes"/>
+                                    <xf:value>true</xf:value>
+                                </xf:item>
+                                <xf:item>
+                                    <xf:label ref="$form-resources/s3-section/force-path-style-no"/>
+                                    <xf:value>false</xf:value>
+                                </xf:item>
+                            </xf:select1>
+                        </xh:div>
+
+                        <!-- Inline KEK Notice When Root Key Is Missing -->
+                        <xh:div class="fr-config-dialog-callout {'xforms-hidden'[$kek-available]}">
+                            <xh:i class="fa fa-fw fa-circle-info" aria-hidden="true"/>
+                            <xh:div>
+                                <xf:output mediatype="text/html" ref="$form-resources/encryption-section/kek-missing-inline"/>
+                            </xh:div>
+                        </xh:div>
+
+                        <!-- Write-Only Access Key -->
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:var
+                                name="ak-hint-html"
+                                value="
+                                    let $raw := if ($can-keep-existing-ak) then $form-resources/s3-section/accesskey-edit-hint else $form-resources/s3-section/accesskey-add-hint
+                                    return if ($name-valid) then replace($raw, '\.\*\.', concat('.', $eff-name, '.')) else $raw"/>
+                            <xh:div class="fr-config-secret-input-row">
+                                <xh:div class="fr-config-secret-input-main">
+                                    <xf:group ref=".[reveal-accesskey != 'true']">
+                                        <xf:secret id="s3-dialog-accesskey-secret-control" ref="accesskey" incremental="true">
+                                            <xf:label ref="$form-resources/s3-section/accesskey-label"/>
+                                            <xf:hint mediatype="text/html" value="$ak-hint-html"/>
+                                        </xf:secret>
+                                    </xf:group>
+                                    <xf:group ref=".[reveal-accesskey = 'true']">
+                                        <xf:input id="s3-dialog-accesskey-text-control" ref="accesskey" incremental="true">
+                                            <xf:label ref="$form-resources/s3-section/accesskey-label"/>
+                                            <xf:hint mediatype="text/html" value="$ak-hint-html"/>
+                                        </xf:input>
+                                    </xf:group>
+                                </xh:div>
+                                <xh:div class="fr-config-secret-input-tools">
+                                    <xf:trigger id="toggle-reveal-s3-accesskey-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
+                                        <xf:label>
+                                            <xh:i class="fa fa-fw {if (reveal-accesskey = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
+                                        </xf:label>
+                                        <xf:hint value="if (reveal-accesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
+                                        <xf:setvalue event="DOMActivate" ref="reveal-accesskey" value="if (. = 'true') then 'false' else 'true'"/>
+                                    </xf:trigger>
+                                </xh:div>
+                            </xh:div>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $ak-valid]}">
+                                <xf:output ref="$form-resources/s3-section/error-accesskey-required"/>
+                            </xh:div>
+                        </xh:div>
+
+                        <!-- Write-Only Secret Access Key -->
+                        <xh:div class="fr-config-scope-dialog-field">
+                            <xf:var
+                                name="sk-hint-html"
+                                value="
+                                    let $raw := if ($can-keep-existing-sk) then $form-resources/s3-section/secretaccesskey-edit-hint else $form-resources/s3-section/secretaccesskey-add-hint
+                                    return if ($name-valid) then replace($raw, '\.\*\.', concat('.', $eff-name, '.')) else $raw"/>
+                            <xh:div class="fr-config-secret-input-row">
+                                <xh:div class="fr-config-secret-input-main">
+                                    <xf:group ref=".[reveal-secretaccesskey != 'true']">
+                                        <xf:secret id="s3-dialog-secretaccesskey-secret-control" ref="secretaccesskey" incremental="true">
+                                            <xf:label ref="$form-resources/s3-section/secretaccesskey-label"/>
+                                            <xf:hint mediatype="text/html" value="$sk-hint-html"/>
+                                        </xf:secret>
+                                    </xf:group>
+                                    <xf:group ref=".[reveal-secretaccesskey = 'true']">
+                                        <xf:input id="s3-dialog-secretaccesskey-text-control" ref="secretaccesskey" incremental="true">
+                                            <xf:label ref="$form-resources/s3-section/secretaccesskey-label"/>
+                                            <xf:hint mediatype="text/html" value="$sk-hint-html"/>
+                                        </xf:input>
+                                    </xf:group>
+                                </xh:div>
+                                <xh:div class="fr-config-secret-input-tools">
+                                    <xf:trigger id="toggle-reveal-s3-secretaccesskey-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
+                                        <xf:label>
+                                            <xh:i class="fa fa-fw {if (reveal-secretaccesskey = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
+                                        </xf:label>
+                                        <xf:hint value="if (reveal-secretaccesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
+                                        <xf:setvalue event="DOMActivate" ref="reveal-secretaccesskey" value="if (. = 'true') then 'false' else 'true'"/>
+                                    </xf:trigger>
+                                </xh:div>
+                            </xh:div>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $sk-valid]}">
+                                <xf:output ref="$form-resources/s3-section/error-secretaccesskey-required"/>
+                            </xh:div>
+                        </xh:div>
+
+                        <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[xxf:is-blank($sdlg/error)]}">
+                            <xf:output ref="error"/>
+                        </xh:div>
+
+                        <xh:div class="fr-config-scope-dialog-buttons">
+                            <xf:trigger id="confirm-s3-dialog-button" appearance="xxf:primary">
+                                <xf:label ref="$form-resources/encryption-section/apply"/>
+                                <xf:action event="DOMActivate">
+                                    <xf:var name="cur-valid" value="$name-valid and not($duplicate-cfg) and $bucket-valid and $ak-valid and $sk-valid"/>
+                                    <xf:action if="not($cur-valid)">
+                                        <xf:setvalue ref="show-errors" value="'true'"/>
+                                    </xf:action>
+                                    <xf:action if="$cur-valid">
+                                        <xf:var name="target-ak-prop" value="concat('oxf.fr.s3.', $eff-name, '.accesskey')"/>
+                                        <xf:var name="target-sk-prop" value="concat('oxf.fr.s3.', $eff-name, '.secretaccesskey')"/>
+
+                                        <xf:var
+                                            name="ak-res"
+                                            value="
+                                                if (xxf:non-blank(accesskey)) then
+                                                    frf:encryptConfigurationSecretXml($target-ak-prop, false(), string(accesskey), 'none', '')/*
+                                                else if ($is-edit and exists($orig-cfg) and xxf:non-blank($orig-cfg/accesskey/@envelope)) then
+                                                    frf:rewrapConfigurationSecretXml(
+                                                        string($orig-cfg/accesskey/@bound-property-name),
+                                                        false(),
+                                                        'none',
+                                                        '',
+                                                        false(),
+                                                        $target-ak-prop,
+                                                        false(),
+                                                        'none',
+                                                        '',
+                                                        string($orig-cfg/accesskey/@envelope)
+                                                    )/*
+                                                else
+                                                    ()"/>
+                                        <xf:var
+                                            name="sk-res"
+                                            value="
+                                                if (xxf:non-blank(secretaccesskey)) then
+                                                    frf:encryptConfigurationSecretXml($target-sk-prop, false(), string(secretaccesskey), 'none', '')/*
+                                                else if ($is-edit and exists($orig-cfg) and xxf:non-blank($orig-cfg/secretaccesskey/@envelope)) then
+                                                    frf:rewrapConfigurationSecretXml(
+                                                        string($orig-cfg/secretaccesskey/@bound-property-name),
+                                                        false(),
+                                                        'none',
+                                                        '',
+                                                        false(),
+                                                        $target-sk-prop,
+                                                        false(),
+                                                        'none',
+                                                        '',
+                                                        string($orig-cfg/secretaccesskey/@envelope)
+                                                    )/*
+                                                else
+                                                    ()"/>
+
+                                        <xf:var name="ak-ok" value="empty($ak-res) or string($ak-res/@ok) = 'true'"/>
+                                        <xf:var name="sk-ok" value="empty($sk-res) or string($sk-res/@ok) = 'true'"/>
+
+                                        <xf:action if="not($ak-ok) or not($sk-ok)">
+                                            <xf:setvalue
+                                                ref="error"
+                                                value="string(($ak-res[string(@ok) != 'true']/@error, $sk-res[string(@ok) != 'true']/@error)[1])"/>
+                                            <xf:setvalue ref="show-errors" value="'true'"/>
+                                        </xf:action>
+
+                                        <xf:action if="$ak-ok and $sk-ok">
+                                            <xf:insert
+                                                if="empty(instance('fr-configuration-instance')/s3-configs)"
+                                                context="instance('fr-configuration-instance')"
+                                                ref="*"
+                                                origin="xf:element('s3-configs')"/>
+
+                                            <xf:var
+                                                name="recomputed-ext"
+                                                value="
+                                                    frf:s3ConfigExternalInfoXml(
+                                                        $eff-name,
+                                                        xxf:non-blank($eff-bucket),
+                                                        exists($ak-res),
+                                                        exists($sk-res)
+                                                    )/*"/>
+                                            <xf:var
+                                                name="new-s3-elem"
+                                                value="
+                                                    xf:element(
+                                                        's3-config',
+                                                        (
+                                                            xf:attribute('name',                   $eff-name),
+                                                            xf:attribute('bucket',                 $eff-bucket),
+                                                            xf:attribute('bucket-external-source', string($recomputed-ext/@bucket-source)),
+                                                            xf:attribute('endpoint',               $eff-endpoint),
+                                                            xf:attribute('region',                 $eff-region),
+                                                            xf:attribute('force-path-style',       $eff-path-style),
+                                                            xf:element(
+                                                                'accesskey',
+                                                                (
+                                                                    xf:attribute('name',                $target-ak-prop),
+                                                                    xf:attribute('bound-property-name', $target-ak-prop),
+                                                                    xf:attribute('envelope',            string($ak-res/@envelope)),
+                                                                    xf:attribute('external-source',     string($recomputed-ext/@accesskey-source)),
+                                                                    xf:attribute('kek-status',          if (exists($ak-res)) then string($ak-res/@kek-status) else 'none'),
+                                                                    xf:attribute('kek-scheme',          string($ak-res/@kek-scheme)),
+                                                                    xf:attribute('kek-kid',             string($ak-res/@kek-kid))
+                                                                )
+                                                            ),
+                                                            xf:element(
+                                                                'secretaccesskey',
+                                                                (
+                                                                    xf:attribute('name',                $target-sk-prop),
+                                                                    xf:attribute('bound-property-name', $target-sk-prop),
+                                                                    xf:attribute('envelope',            string($sk-res/@envelope)),
+                                                                    xf:attribute('external-source',     string($recomputed-ext/@secretaccesskey-source)),
+                                                                    xf:attribute('kek-status',          if (exists($sk-res)) then string($sk-res/@kek-status) else 'none'),
+                                                                    xf:attribute('kek-scheme',          string($sk-res/@kek-scheme)),
+                                                                    xf:attribute('kek-kid',             string($sk-res/@kek-kid))
+                                                                )
+                                                            )
+                                                        )
+                                                    )"/>
+
+                                            <xf:action if="$is-edit and exists($orig-cfg)">
+                                                <xf:insert ref="$orig-cfg" origin="$new-s3-elem" position="after"/>
+                                                <xf:delete ref="$orig-cfg"/>
+                                            </xf:action>
+
+                                            <xf:insert
+                                                if="not($is-edit and exists($orig-cfg))"
+                                                context="instance('fr-configuration-instance')/s3-configs"
+                                                ref="s3-config"
+                                                origin="$new-s3-elem"/>
+
+                                            <xf:action if="exists($ak-res) or exists($sk-res)">
+                                                <xf:setvalue ref="instance('fr-configuration-instance')/system-secrets/@kek-available" value="'true'"/>
+                                                <xf:setvalue ref="instance('fr-configuration-instance')/system-secrets/@active-kek"    value="frf:activeConfigurationKekDisplay()"/>
+                                            </xf:action>
+                                            <xf:setvalue ref="accesskey"              value="''"/>
+                                            <xf:setvalue ref="reveal-accesskey"       value="'false'"/>
+                                            <xf:setvalue ref="secretaccesskey"        value="''"/>
+                                            <xf:setvalue ref="reveal-secretaccesskey" value="'false'"/>
+                                            <xf:setvalue ref="show-errors"            value="'false'"/>
+                                            <xf:setvalue ref="error"                  value="''"/>
+                                            <xf:setvalue ref="open"                   value="'false'"/>
+                                            <xf:rebuild/>
+                                            <xf:recalculate/>
+                                            <xf:refresh/>
+                                            <xxf:hide dialog="fr-config-s3-dialog"/>
+                                        </xf:action>
+                                    </xf:action>
+                                </xf:action>
+                            </xf:trigger>
+
+                            <xf:trigger id="cancel-s3-dialog-button" appearance="minimal">
+                                <xf:label ref="$form-resources/encryption-section/cancel"/>
+                                <xf:action event="DOMActivate">
+                                    <xf:var name="sdlg" value="instance('fr-configuration-ui-instance')/s3-dialog"/>
+                                    <xf:setvalue ref="$sdlg/accesskey"              value="''"/>
+                                    <xf:setvalue ref="$sdlg/reveal-accesskey"       value="'false'"/>
+                                    <xf:setvalue ref="$sdlg/secretaccesskey"        value="''"/>
+                                    <xf:setvalue ref="$sdlg/reveal-secretaccesskey" value="'false'"/>
+                                    <xf:setvalue ref="$sdlg/show-errors"            value="'false'"/>
+                                    <xf:setvalue ref="$sdlg/error"                  value="''"/>
+                                    <xf:setvalue ref="$sdlg/open"                   value="'false'"/>
+                                    <xxf:hide dialog="fr-config-s3-dialog"/>
                                 </xf:action>
                             </xf:trigger>
                         </xh:div>

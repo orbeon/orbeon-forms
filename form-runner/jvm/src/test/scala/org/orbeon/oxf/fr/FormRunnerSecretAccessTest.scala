@@ -135,6 +135,10 @@ class FormRunnerSecretAccessTest
         val smtpGlobalEnv    = ConfigurationSecretCrypto.encrypt("oxf.fr.email.smtp.credentials.*.*", "smtp-app-pwd")
         val sendgridScoped   = ConfigurationSecretCrypto.encrypt("oxf.fr.email.sendgrid.api-key.hr.onboarding", "SG.short-token")
         val recaptchaBare    = ConfigurationSecretCrypto.encrypt("oxf.xforms.xbl.fr.recaptcha.v2.private-key", "6Lc-recaptcha-secret")
+        val s3AccessKeyEnv   = ConfigurationSecretCrypto.encrypt("oxf.fr.s3.archive.accesskey", "AKIA-ARCHIVE-01")
+        val s3SecretKeyEnv   = ConfigurationSecretCrypto.encrypt("oxf.fr.s3.archive.secretaccesskey", "s3-archive-secret-01")
+        val s3BucketEncEnv   = ConfigurationSecretCrypto.encrypt("oxf.fr.s3.archive.bucket", "encrypted-bucket-not-allowed")
+        val s3WildcardEnv    = ConfigurationSecretCrypto.encrypt("oxf.fr.s3.*.secretaccesskey", "wildcard-not-allowed")
 
         val dbXml =
           s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
@@ -156,6 +160,9 @@ class FormRunnerSecretAccessTest
              |    <property as="xs:string" name="oxf.fr.email.smtp.credentials.*.*" encrypted="true" value="$smtpGlobalEnv"/>
              |    <property as="xs:string" name="oxf.fr.email.sendgrid.api-key.hr.onboarding" encrypted="true" value="$sendgridScoped"/>
              |    <property as="xs:string" name="oxf.xforms.xbl.fr.recaptcha.v2.private-key" encrypted="true" value="$recaptchaBare"/>
+             |    <property as="xs:string" name="oxf.fr.s3.archive.bucket" value="corp-archive"/>
+             |    <property as="xs:string" name="oxf.fr.s3.archive.accesskey" encrypted="true" value="$s3AccessKeyEnv"/>
+             |    <property as="xs:string" name="oxf.fr.s3.archive.secretaccesskey" encrypted="true" value="$s3SecretKeyEnv"/>
              |    <!-- Forbidden boot crypto property -->
              |    <property as="xs:string" name="oxf.crypto.root.key" value="Evil-Boot-Override!"/>
              |    <property as="xs:boolean" name="oxf.crypto.fips-mode" value="false"/>
@@ -164,6 +171,8 @@ class FormRunnerSecretAccessTest
              |    <property as="xs:string" name="oxf.fr.secret.leaked.*.*" value="plaintext-user-secret"/>
              |    <!-- Encrypted regular property must be rejected -->
              |    <property as="xs:string" name="oxf.custom.my-regular-prop" encrypted="true" value="$regularPropEnv"/>
+             |    <property as="xs:string" name="oxf.fr.s3.archive.bucket" encrypted="true" value="$s3BucketEncEnv"/>
+             |    <property as="xs:string" name="oxf.fr.s3.*.secretaccesskey" encrypted="true" value="$s3WildcardEnv"/>
              |    <!-- Hard-locked system keys attempting non-none fr:secret-access must be rejected -->
              |    <property
              |        as="xs:string"
@@ -192,6 +201,15 @@ class FormRunnerSecretAccessTest
         assert(ps.getNonBlankString("oxf.fr.email.smtp.credentials.*.*").contains("smtp-app-pwd"))
         assert(ps.getNonBlankString("oxf.fr.email.sendgrid.api-key.hr.onboarding").contains("SG.short-token"))
         assert(ps.getNonBlankString("oxf.xforms.xbl.fr.recaptcha.v2.private-key").contains("6Lc-recaptcha-secret"))
+        assert(ps.getNonBlankString("oxf.fr.s3.archive.bucket").contains("corp-archive"))
+        assert(ps.getNonBlankString("oxf.fr.s3.archive.accesskey").contains("AKIA-ARCHIVE-01"))
+        assert(ps.getNonBlankString("oxf.fr.s3.archive.secretaccesskey").contains("s3-archive-secret-01"))
+        assert(ps.getPropertyOpt("oxf.fr.s3.*.secretaccesskey").isEmpty)
+        assert(FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty("oxf.fr.s3.archive.accesskey"))
+        assert(FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty("oxf.fr.s3.archive.secretaccesskey"))
+        assert(! FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty("oxf.fr.s3.archive.bucket"))
+        assert(! FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty("oxf.fr.s3.secretaccesskey"))
+        assert(! FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty("oxf.fr.s3.*.secretaccesskey"))
         val crmProp = ps.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").get
         assert(crmProp.stringValue == "live-crm-bearer-secret")
         assert(crmProp.encrypted)

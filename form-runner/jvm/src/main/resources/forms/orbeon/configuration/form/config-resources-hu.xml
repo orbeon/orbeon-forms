@@ -153,6 +153,45 @@
     <email-section>
         <label>E-mail</label>
     </email-section>
+    <s3-section>
+        <label>S3 tárhely</label>
+        <group-label>S3-vödör (bucket) konfigurációk</group-label>
+        <intro>Adjon meg nevesített S3-tárhelykonfigurációkat a mellékletek tárolásához (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), az e-mailek S3-archiválásához (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) és a &lt;code&gt;send-s3&lt;/code&gt; folyamatművelethez (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>S3-konfiguráció hozzáadása</add-button>
+        <edit-button>Szerkesztés</edit-button>
+        <delete-button>Törlés</delete-button>
+        <empty>Nincs S3-tárhelykonfiguráció megadva az adatbázisban.</empty>
+        <dialog-add-title>S3-konfiguráció hozzáadása</dialog-add-title>
+        <dialog-edit-title>S3-konfiguráció szerkesztése</dialog-edit-title>
+        <delete-dialog-title>S3-konfiguráció törlése</delete-dialog-title>
+        <delete-dialog-body-prefix>Törli a(z) </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> S3-tárhelykonfigurációt az adatbázisból?</delete-dialog-body-suffix>
+        <name-label>Konfiguráció neve</name-label>
+        <name-hint>Az &lt;code&gt;s3-config&lt;/code&gt; által hivatkozott azonosító, pl. &lt;code&gt;default&lt;/code&gt; vagy &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Bucket neve</bucket-label>
+        <bucket-hint>S3-bucket neve &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Régió</region-label>
+        <region-hint>AWS-régió, pl. &lt;code&gt;us-east-1&lt;/code&gt; vagy &lt;code&gt;eu-central-1&lt;/code&gt; (alapértelmezett: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Végpont (Endpoint)</endpoint-label>
+        <endpoint-hint>S3-végpont állomásneve vagy URL-címe (alapértelmezett: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Útvonal-stílusú hozzáférés kényszerítése</force-path-style-label>
+        <force-path-style-hint>Útvonal-stílusú S3 URL-ek használata virtuális állomásstílusú URL-ek helyett &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Alapértelmezett (Nem)</force-path-style-default>
+        <force-path-style-yes>Igen</force-path-style-yes>
+        <force-path-style-no>Nem</force-path-style-no>
+        <path-style-pill>Útvonal-stílus</path-style-pill>
+        <accesskey-label>Hozzáférési kulcs (Access Key)</accesskey-label>
+        <accesskey-add-hint>Csak írható S3 hozzáférési kulcs; az aktív gyökérkulccsal titkosítva &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Hagyja üresen a jelenlegi hozzáférési kulcs megtartásához, vagy adjon meg új értéket a cseréhez &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Titkos hozzáférési kulcs (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Csak írható titkos S3 hozzáférési kulcs; az aktív gyökérkulccsal titkosítva &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Hagyja üresen a jelenlegi titkos kulcs megtartásához, vagy adjon meg új értéket a cseréhez &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Adjon meg érvényes konfigurációnevet (betűk, számjegyek, kötőjelek, aláhúzások; betűvel vagy számjeggyel kezdve)</error-name>
+        <error-duplicate>Már létezik ilyen nevű S3-konfiguráció</error-duplicate>
+        <error-bucket-required>Adjon meg egy S3-bucket nevet</error-bucket-required>
+        <error-accesskey-required>Adjon meg egy S3 hozzáférési kulcsot</error-accesskey-required>
+        <error-secretaccesskey-required>Adjon meg egy titkos S3 hozzáférési kulcsot</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

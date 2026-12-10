@@ -153,6 +153,45 @@
     <email-section>
         <label>电子邮件</label>
     </email-section>
+    <s3-section>
+        <label>S3 存储</label>
+        <group-label>S3 存储桶配置</group-label>
+        <intro>定义由附件持久化 (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;)、电子邮件 S3 归档 (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) 以及 &lt;code&gt;send-s3&lt;/code&gt; 流程操作 (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;) 引用的命名 S3 存储配置。</intro>
+        <add-button>添加 S3 配置</add-button>
+        <edit-button>编辑</edit-button>
+        <delete-button>删除</delete-button>
+        <empty>数据库中未定义任何 S3 存储配置。</empty>
+        <dialog-add-title>添加 S3 配置</dialog-add-title>
+        <dialog-edit-title>编辑 S3 配置</dialog-edit-title>
+        <delete-dialog-title>删除 S3 配置</delete-dialog-title>
+        <delete-dialog-body-prefix>确定从数据库中删除 S3 存储配置 </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> 吗？</delete-dialog-body-suffix>
+        <name-label>配置名称</name-label>
+        <name-hint>由 &lt;code&gt;s3-config&lt;/code&gt; 引用的标识符，例如 &lt;code&gt;default&lt;/code&gt; 或 &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>存储桶名称</bucket-label>
+        <bucket-hint>S3 存储桶名称 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>区域 (Region)</region-label>
+        <region-hint>AWS 区域，例如 &lt;code&gt;us-east-1&lt;/code&gt; 或 &lt;code&gt;eu-central-1&lt;/code&gt;（默认：&lt;code&gt;aws-global&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>端点 (Endpoint)</endpoint-label>
+        <endpoint-hint>S3 端点主机名或 URL（默认：&lt;code&gt;s3.amazonaws.com&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>强制路径样式访问</force-path-style-label>
+        <force-path-style-hint>使用路径样式的 S3 URL 而非虚拟托管样式 URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>默认 (否)</force-path-style-default>
+        <force-path-style-yes>是</force-path-style-yes>
+        <force-path-style-no>否</force-path-style-no>
+        <path-style-pill>路径样式</path-style-pill>
+        <accesskey-label>访问密钥 (Access Key)</accesskey-label>
+        <accesskey-add-hint>只写 S3 访问密钥；使用当前活动根密钥加密 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>留空以保留当前访问密钥，或输入新值以替换 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>秘密访问密钥 (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>只写 S3 秘密访问密钥；使用当前活动根密钥加密 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>留空以保留当前秘密访问密钥，或输入新值以替换 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>请输入有效的配置名称（以字母或数字开头，仅限字母、数字、连字符和下划线）</error-name>
+        <error-duplicate>已存在同名 S3 配置</error-duplicate>
+        <error-bucket-required>请输入 S3 存储桶名称</error-bucket-required>
+        <error-accesskey-required>请输入 S3 访问密钥</error-accesskey-required>
+        <error-secretaccesskey-required>请输入 S3 秘密访问密钥</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

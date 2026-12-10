@@ -153,6 +153,45 @@
     <email-section>
         <label>E-posta</label>
     </email-section>
+    <s3-section>
+        <label>S3 Depolama</label>
+        <group-label>S3 Bucket Yapılandırmaları</group-label>
+        <intro>Ek kalıcılığı (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), e-posta S3 arşivleme (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) ve &lt;code&gt;send-s3&lt;/code&gt; süreç eylemi (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;) tarafından başvurulan adlandırılmış S3 depolama yapılandırmalarını tanımlayın.</intro>
+        <add-button>S3 Yapılandırması Ekle</add-button>
+        <edit-button>Düzenle</edit-button>
+        <delete-button>Sil</delete-button>
+        <empty>Veritabanında tanımlanmış S3 depolama yapılandırması yok.</empty>
+        <dialog-add-title>S3 Yapılandırması Ekle</dialog-add-title>
+        <dialog-edit-title>S3 Yapılandırmasını Düzenle</dialog-edit-title>
+        <delete-dialog-title>S3 Yapılandırmasını Sil</delete-dialog-title>
+        <delete-dialog-body-prefix>S3 depolama yapılandırması </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> veritabanından silinsin mi?</delete-dialog-body-suffix>
+        <name-label>Yapılandırma Adı</name-label>
+        <name-hint>&lt;code&gt;s3-config&lt;/code&gt; tarafından başvurulan tanımlayıcı, örn. &lt;code&gt;default&lt;/code&gt; veya &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Bucket Adı</bucket-label>
+        <bucket-hint>S3 bucket adı &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Bölge (Region)</region-label>
+        <region-hint>AWS bölgesi, örn. &lt;code&gt;us-east-1&lt;/code&gt; veya &lt;code&gt;eu-central-1&lt;/code&gt; (varsayılan: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Uç Nokta (Endpoint)</endpoint-label>
+        <endpoint-hint>S3 uç nokta ana bilgisayar adı veya URL'si (varsayılan: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Yol Stili Erişimi Zorla</force-path-style-label>
+        <force-path-style-hint>Sanal ana bilgisayar stili URL'ler yerine yol stili S3 URL'leri kullan &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Varsayılan (Hayır)</force-path-style-default>
+        <force-path-style-yes>Evet</force-path-style-yes>
+        <force-path-style-no>Hayır</force-path-style-no>
+        <path-style-pill>Yol stili</path-style-pill>
+        <accesskey-label>Erişim Anahtarı (Access Key)</accesskey-label>
+        <accesskey-add-hint>Yalnızca yazılabilir S3 erişim anahtarı; etkin kök anahtarla şifrelenir &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Mevcut erişim anahtarını korumak için boş bırakın veya değiştirmek için yeni bir değer girin &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Gizli Erişim Anahtarı (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Yalnızca yazılabilir gizli S3 erişim anahtarı; etkin kök anahtarla şifrelenir &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Mevcut gizli anahtarı korumak için boş bırakın veya değiştirmek için yeni bir değer girin &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Geçerli bir yapılandırma adı girin (harf veya rakamla başlayan harfler, rakamlar, tireler, alt çizgiler)</error-name>
+        <error-duplicate>Bu ada sahip bir S3 yapılandırması zaten mevcut</error-duplicate>
+        <error-bucket-required>Bir S3 bucket adı girin</error-bucket-required>
+        <error-accesskey-required>Bir S3 erişim anahtarı girin</error-accesskey-required>
+        <error-secretaccesskey-required>Gizli bir S3 erişim anahtarı girin</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

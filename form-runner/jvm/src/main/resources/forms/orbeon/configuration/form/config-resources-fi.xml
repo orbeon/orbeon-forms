@@ -153,6 +153,45 @@
     <email-section>
         <label>Sähköposti</label>
     </email-section>
+    <s3-section>
+        <label>S3-tallennus</label>
+        <group-label>S3-säiliömääritykset</group-label>
+        <intro>Määritä nimetyt S3-tallennusmääritykset liitetiedostojen tallennukselle (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), sähköpostien S3-arkistoinnille (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) ja &lt;code&gt;send-s3&lt;/code&gt;-prosessitoiminnolle (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>Lisää S3-määritys</add-button>
+        <edit-button>Muokkaa</edit-button>
+        <delete-button>Poista</delete-button>
+        <empty>Tietokantaan ei ole määritetty S3-tallennusmäärityksiä.</empty>
+        <dialog-add-title>Lisää S3-määritys</dialog-add-title>
+        <dialog-edit-title>Muokkaa S3-määritystä</dialog-edit-title>
+        <delete-dialog-title>Poista S3-määritys</delete-dialog-title>
+        <delete-dialog-body-prefix>Poistetaanko S3-tallennusmääritys </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> tietokannasta?</delete-dialog-body-suffix>
+        <name-label>Määrityksen nimi</name-label>
+        <name-hint>Tunniste, johon &lt;code&gt;s3-config&lt;/code&gt; viittaa, esim. &lt;code&gt;default&lt;/code&gt; tai &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Säiliön (bucket) nimi</bucket-label>
+        <bucket-hint>S3-säiliön nimi &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Alue (Region)</region-label>
+        <region-hint>AWS-alue, esim. &lt;code&gt;us-east-1&lt;/code&gt; tai &lt;code&gt;eu-central-1&lt;/code&gt; (oletus: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Päätepiste (Endpoint)</endpoint-label>
+        <endpoint-hint>S3-päätepisteen isäntänimi tai URL-osoite (oletus: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Pakota polkutyylinen käyttö</force-path-style-label>
+        <force-path-style-hint>Käytä polkutyylisiä S3-osoitteita virtuaali-isäntäosoitteiden sijaan &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Oletus (Ei)</force-path-style-default>
+        <force-path-style-yes>Kyllä</force-path-style-yes>
+        <force-path-style-no>Ei</force-path-style-no>
+        <path-style-pill>Polkutyyli</path-style-pill>
+        <accesskey-label>Käyttöavain (Access Key)</accesskey-label>
+        <accesskey-add-hint>Vain kirjoitettava S3-käyttöavain; salataan aktiivisella juuriavaimella &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Jätä tyhjäksi säilyttääksesi nykyisen käyttöavaimen tai syötä uusi arvo korvataksesi sen &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Salainen käyttöavain (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Vain kirjoitettava salainen S3-käyttöavain; salataan aktiivisella juuriavaimella &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Jätä tyhjäksi säilyttääksesi nykyisen salaisen avaimen tai syötä uusi arvo korvataksesi sen &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Anna kelvollinen määrityksen nimi (kirjaimia, numeroita, yhdysmerkkejä, alaviivoja; alettava kirjaimella tai numerolla)</error-name>
+        <error-duplicate>Samanniminen S3-määritys on jo olemassa</error-duplicate>
+        <error-bucket-required>Anna S3-säiliön nimi</error-bucket-required>
+        <error-accesskey-required>Anna S3-käyttöavain</error-accesskey-required>
+        <error-secretaccesskey-required>Anna salainen S3-käyttöavain</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

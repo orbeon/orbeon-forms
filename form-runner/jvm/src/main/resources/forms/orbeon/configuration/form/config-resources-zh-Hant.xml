@@ -153,6 +153,45 @@
     <email-section>
         <label>電子郵件</label>
     </email-section>
+    <s3-section>
+        <label>S3 儲存空間</label>
+        <group-label>S3 儲存貯體設定</group-label>
+        <intro>定義由附件持久化 (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;)、電子郵件 S3 封存 (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) 以及 &lt;code&gt;send-s3&lt;/code&gt; 流程動作 (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;) 參照的命名 S3 儲存空間設定。</intro>
+        <add-button>新增 S3 設定</add-button>
+        <edit-button>編輯</edit-button>
+        <delete-button>刪除</delete-button>
+        <empty>資料庫中尚未定義任何 S3 儲存空間設定。</empty>
+        <dialog-add-title>新增 S3 設定</dialog-add-title>
+        <dialog-edit-title>編輯 S3 設定</dialog-edit-title>
+        <delete-dialog-title>刪除 S3 設定</delete-dialog-title>
+        <delete-dialog-body-prefix>確定要從資料庫中刪除 S3 儲存空間設定 </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> 嗎？</delete-dialog-body-suffix>
+        <name-label>設定名稱</name-label>
+        <name-hint>由 &lt;code&gt;s3-config&lt;/code&gt; 參照的識別碼，例如 &lt;code&gt;default&lt;/code&gt; 或 &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>儲存貯體名稱</bucket-label>
+        <bucket-hint>S3 儲存貯體名稱 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>區域 (Region)</region-label>
+        <region-hint>AWS 區域，例如 &lt;code&gt;us-east-1&lt;/code&gt; 或 &lt;code&gt;eu-central-1&lt;/code&gt;（預設：&lt;code&gt;aws-global&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>端點 (Endpoint)</endpoint-label>
+        <endpoint-hint>S3 端點主機名稱或 URL（預設：&lt;code&gt;s3.amazonaws.com&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>強制路徑樣式存取</force-path-style-label>
+        <force-path-style-hint>使用路徑樣式的 S3 URL 而非虛擬託管樣式 URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>預設 (否)</force-path-style-default>
+        <force-path-style-yes>是</force-path-style-yes>
+        <force-path-style-no>否</force-path-style-no>
+        <path-style-pill>路徑樣式</path-style-pill>
+        <accesskey-label>存取金鑰 (Access Key)</accesskey-label>
+        <accesskey-add-hint>唯寫 S3 存取金鑰；使用目前啟用的根金鑰加密 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>留空以保留目前的存取金鑰，或輸入新值以取代 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>私密存取金鑰 (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>唯寫 S3 私密存取金鑰；使用目前啟用的根金鑰加密 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>留空以保留目前的私密存取金鑰，或輸入新值以取代 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>請輸入有效的設定名稱（以字母或數字開頭，僅限字母、數字、連字號與底線）</error-name>
+        <error-duplicate>已存在同名的 S3 設定</error-duplicate>
+        <error-bucket-required>請輸入 S3 儲存貯體名稱</error-bucket-required>
+        <error-accesskey-required>請輸入 S3 存取金鑰</error-accesskey-required>
+        <error-secretaccesskey-required>請輸入 S3 私密存取金鑰</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

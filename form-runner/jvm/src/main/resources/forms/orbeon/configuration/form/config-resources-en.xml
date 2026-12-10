@@ -153,6 +153,45 @@
     <email-section>
         <label>Email</label>
     </email-section>
+    <s3-section>
+        <label>S3 Storage</label>
+        <group-label>S3 Bucket Configurations</group-label>
+        <intro>Define named S3 storage configurations referenced by attachment persistence (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), email S3 archiving (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;), and the &lt;code&gt;send-s3&lt;/code&gt; process action (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>Add S3 Configuration</add-button>
+        <edit-button>Edit</edit-button>
+        <delete-button>Delete</delete-button>
+        <empty>No S3 storage configurations defined in the database.</empty>
+        <dialog-add-title>Add S3 Configuration</dialog-add-title>
+        <dialog-edit-title>Edit S3 Configuration</dialog-edit-title>
+        <delete-dialog-title>Delete S3 Configuration</delete-dialog-title>
+        <delete-dialog-body-prefix>Delete S3 storage configuration </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> from the database?</delete-dialog-body-suffix>
+        <name-label>Configuration Name</name-label>
+        <name-hint>Identifier referenced by &lt;code&gt;s3-config&lt;/code&gt;, e.g. &lt;code&gt;default&lt;/code&gt; or &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Bucket Name</bucket-label>
+        <bucket-hint>S3 bucket name &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Region</region-label>
+        <region-hint>AWS region, e.g. &lt;code&gt;us-east-1&lt;/code&gt; or &lt;code&gt;eu-central-1&lt;/code&gt; (default: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Endpoint</endpoint-label>
+        <endpoint-hint>S3 endpoint hostname or URL (default: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Force Path-Style Access</force-path-style-label>
+        <force-path-style-hint>Use path-style S3 URLs instead of virtual-hosted-style URLs &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Default (No)</force-path-style-default>
+        <force-path-style-yes>Yes</force-path-style-yes>
+        <force-path-style-no>No</force-path-style-no>
+        <path-style-pill>Path-style</path-style-pill>
+        <accesskey-label>Access Key</accesskey-label>
+        <accesskey-add-hint>Write-only S3 access key; encrypted with the active root key &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Leave blank to keep the current access key, or enter a new value to replace it &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Secret Access Key</secretaccesskey-label>
+        <secretaccesskey-add-hint>Write-only S3 secret access key; encrypted with the active root key &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Leave blank to keep the current secret access key, or enter a new value to replace it &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Enter a valid configuration name (letters, digits, hyphens, underscores, starting with a letter or digit)</error-name>
+        <error-duplicate>An S3 configuration with this name already exists</error-duplicate>
+        <error-bucket-required>Enter an S3 bucket name</error-bucket-required>
+        <error-accesskey-required>Enter an S3 access key</error-accesskey-required>
+        <error-secretaccesskey-required>Enter an S3 secret access key</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

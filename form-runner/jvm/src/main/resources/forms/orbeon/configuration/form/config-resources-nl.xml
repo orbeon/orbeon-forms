@@ -153,6 +153,45 @@
     <email-section>
         <label>E-mail</label>
     </email-section>
+    <s3-section>
+        <label>S3-opslag</label>
+        <group-label>S3-bucketconfiguraties</group-label>
+        <intro>Definieer benoemde S3-opslagconfiguraties voor bijlageopslag (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), S3-archivering van e-mails (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) en de procesactie &lt;code&gt;send-s3&lt;/code&gt; (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>S3-configuratie toevoegen</add-button>
+        <edit-button>Bewerken</edit-button>
+        <delete-button>Verwijderen</delete-button>
+        <empty>Geen S3-opslagconfiguraties gedefinieerd in de database.</empty>
+        <dialog-add-title>S3-configuratie toevoegen</dialog-add-title>
+        <dialog-edit-title>S3-configuratie bewerken</dialog-edit-title>
+        <delete-dialog-title>S3-configuratie verwijderen</delete-dialog-title>
+        <delete-dialog-body-prefix>S3-opslagconfiguratie </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> uit de database verwijderen?</delete-dialog-body-suffix>
+        <name-label>Configuratienaam</name-label>
+        <name-hint>Id waarnaar wordt verwezen door &lt;code&gt;s3-config&lt;/code&gt;, bijv. &lt;code&gt;default&lt;/code&gt; of &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Bucketnaam</bucket-label>
+        <bucket-hint>S3-bucketnaam &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Regio</region-label>
+        <region-hint>AWS-regio, bijv. &lt;code&gt;us-east-1&lt;/code&gt; of &lt;code&gt;eu-central-1&lt;/code&gt; (standaard: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Eindpunt</endpoint-label>
+        <endpoint-hint>Hostnaam of URL van S3-eindpunt (standaard: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Pad-stijl toegang afdwingen</force-path-style-label>
+        <force-path-style-hint>Gebruik padgebaseerde S3-URL's in plaats van virtual-hosted-style URL's &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Standaard (Nee)</force-path-style-default>
+        <force-path-style-yes>Ja</force-path-style-yes>
+        <force-path-style-no>Nee</force-path-style-no>
+        <path-style-pill>Pad-stijl</path-style-pill>
+        <accesskey-label>Toegangssleutel (Access Key)</accesskey-label>
+        <accesskey-add-hint>Alleen-schrijven S3-toegangssleutel; versleuteld met de actieve hoofdsleutel &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Laat leeg om de huidige toegangssleutel te behouden, of voer een nieuwe waarde in om deze te vervangen &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Geheime toegangssleutel (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Alleen-schrijven geheime S3-toegangssleutel; versleuteld met de actieve hoofdsleutel &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Laat leeg om de huidige geheime toegangssleutel te behouden, of voer een nieuwe waarde in om deze te vervangen &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Voer een geldige configuratienaam in (letters, cijfers, koppeltekens, onderstrepingstekens, beginnend met een letter of cijfer)</error-name>
+        <error-duplicate>Er bestaat al een S3-configuratie met deze naam</error-duplicate>
+        <error-bucket-required>Voer een S3-bucketnaam in</error-bucket-required>
+        <error-accesskey-required>Voer een S3-toegangssleutel in</error-accesskey-required>
+        <error-secretaccesskey-required>Voer een geheime S3-toegangssleutel in</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

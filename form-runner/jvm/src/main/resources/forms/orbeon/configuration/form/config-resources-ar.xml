@@ -153,6 +153,45 @@
     <email-section>
         <label>البريد الإلكتروني</label>
     </email-section>
+    <s3-section>
+        <label>تخزين S3</label>
+        <group-label>إعدادات حاويات S3</group-label>
+        <intro>حدّد إعدادات تخزين S3 المسمّاة التي يُشار إليها في حفظ المرفقات (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;)، وأرشفة رسائل البريد الإلكتروني في S3 (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;)، وإجراء العملية &lt;code&gt;send-s3&lt;/code&gt; (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>إضافة إعداد S3</add-button>
+        <edit-button>تعديل</edit-button>
+        <delete-button>حذف</delete-button>
+        <empty>لا توجد إعدادات تخزين S3 معرّفة في قاعدة البيانات.</empty>
+        <dialog-add-title>إضافة إعداد S3</dialog-add-title>
+        <dialog-edit-title>تعديل إعداد S3</dialog-edit-title>
+        <delete-dialog-title>حذف إعداد S3</delete-dialog-title>
+        <delete-dialog-body-prefix>هل تريد حذف إعداد تخزين S3 </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> من قاعدة البيانات؟</delete-dialog-body-suffix>
+        <name-label>اسم الإعداد</name-label>
+        <name-hint>المعرّف المُشار إليه بواسطة &lt;code&gt;s3-config&lt;/code&gt;، مثل &lt;code&gt;default&lt;/code&gt; أو &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>اسم الحاوية (Bucket)</bucket-label>
+        <bucket-hint>اسم حاوية S3 &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>المنطقة (Region)</region-label>
+        <region-hint>منطقة AWS، مثل &lt;code&gt;us-east-1&lt;/code&gt; أو &lt;code&gt;eu-central-1&lt;/code&gt; (الافتراضي: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>نقطة النهاية (Endpoint)</endpoint-label>
+        <endpoint-hint>اسم مضيف أو عنوان URL لنقطة نهاية S3 (الافتراضي: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>فرض الوصول بنمط المسار (Path-Style)</force-path-style-label>
+        <force-path-style-hint>استخدام عناوين S3 بنمط المسار بدلاً من نمط المضيف الافتراضي &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>الافتراضي (لا)</force-path-style-default>
+        <force-path-style-yes>نعم</force-path-style-yes>
+        <force-path-style-no>لا</force-path-style-no>
+        <path-style-pill>نمط المسار</path-style-pill>
+        <accesskey-label>مفتاح الوصول (Access Key)</accesskey-label>
+        <accesskey-add-hint>مفتاح وصول S3 للكتابة فقط؛ يُشفَّر بالمفتاح الجذري النشط &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>اتركه فارغاً للاحتفاظ بمفتاح الوصول الحالي، أو أدخل قيمة جديدة لاستبداله &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>مفتاح الوصول السري (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>مفتاح وصول S3 السري للكتابة فقط؛ يُشفَّر بالمفتاح الجذري النشط &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>اتركه فارغاً للاحتفاظ بالمفتاح السري الحالي، أو أدخل قيمة جديدة لاستبداله &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>أدخل اسم إعداد صالحاً (أحرف لاتينية، أرقام، شرطات، شرطات سفلية، يبدأ بحرف أو رقم)</error-name>
+        <error-duplicate>يوجد بالفعل إعداد S3 بهذا الاسم</error-duplicate>
+        <error-bucket-required>أدخل اسم حاوية S3</error-bucket-required>
+        <error-accesskey-required>أدخل مفتاح وصول S3</error-accesskey-required>
+        <error-secretaccesskey-required>أدخل مفتاح الوصول السري لـ S3</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

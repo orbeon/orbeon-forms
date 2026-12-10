@@ -153,6 +153,45 @@
     <email-section>
         <label>E-post</label>
     </email-section>
+    <s3-section>
+        <label>S3-lagring</label>
+        <group-label>S3-bucket-konfigurationer</group-label>
+        <intro>Definiera namngivna S3-lagringskonfigurationer för bilagelagring (&lt;code&gt;oxf.fr.persistence.s3.s3-config&lt;/code&gt;), S3-arkivering av e-post (&lt;code&gt;oxf.fr.email.s3-config.*.*&lt;/code&gt;) och processåtgärden &lt;code&gt;send-s3&lt;/code&gt; (&lt;code&gt;oxf.fr.send-s3.s3-config.*.*&lt;/code&gt;).</intro>
+        <add-button>Lägg till S3-konfiguration</add-button>
+        <edit-button>Redigera</edit-button>
+        <delete-button>Ta bort</delete-button>
+        <empty>Inga S3-lagringskonfigurationer definierade i databasen.</empty>
+        <dialog-add-title>Lägg till S3-konfiguration</dialog-add-title>
+        <dialog-edit-title>Redigera S3-konfiguration</dialog-edit-title>
+        <delete-dialog-title>Ta bort S3-konfiguration</delete-dialog-title>
+        <delete-dialog-body-prefix>Ta bort S3-lagringskonfigurationen </delete-dialog-body-prefix>
+        <delete-dialog-body-suffix> från databasen?</delete-dialog-body-suffix>
+        <name-label>Konfigurationsnamn</name-label>
+        <name-hint>Identifierare som refereras av &lt;code&gt;s3-config&lt;/code&gt;, t.ex. &lt;code&gt;default&lt;/code&gt; eller &lt;code&gt;form-submissions-bucket&lt;/code&gt;</name-hint>
+        <bucket-label>Bucket-namn</bucket-label>
+        <bucket-hint>S3-bucket-namn &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.bucket&lt;/code&gt;</bucket-hint>
+        <region-label>Region</region-label>
+        <region-hint>AWS-region, t.ex. &lt;code&gt;us-east-1&lt;/code&gt; eller &lt;code&gt;eu-central-1&lt;/code&gt; (standard: &lt;code&gt;aws-global&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.region&lt;/code&gt;</region-hint>
+        <endpoint-label>Slutpunkt (Endpoint)</endpoint-label>
+        <endpoint-hint>Värdnamn eller URL för S3-slutpunkt (standard: &lt;code&gt;s3.amazonaws.com&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.endpoint&lt;/code&gt;</endpoint-hint>
+        <force-path-style-label>Tvinga sökvägsbaserad åtkomst</force-path-style-label>
+        <force-path-style-hint>Använd sökvägsbaserade S3-URL:er i stället för virtual-hosted-style URL:er &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.force-path-style&lt;/code&gt;</force-path-style-hint>
+        <force-path-style-default>Standard (Nej)</force-path-style-default>
+        <force-path-style-yes>Ja</force-path-style-yes>
+        <force-path-style-no>Nej</force-path-style-no>
+        <path-style-pill>Sökvägsstil</path-style-pill>
+        <accesskey-label>Åtkomstnyckel (Access Key)</accesskey-label>
+        <accesskey-add-hint>Skrivskyddad S3-åtkomstnyckel; krypterad med den aktiva rotnyckeln &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-add-hint>
+        <accesskey-edit-hint>Lämna tomt för att behålla nuvarande åtkomstnyckel, eller ange ett nytt värde för att ersätta den &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.accesskey&lt;/code&gt;</accesskey-edit-hint>
+        <secretaccesskey-label>Hemlig åtkomstnyckel (Secret Access Key)</secretaccesskey-label>
+        <secretaccesskey-add-hint>Skrivskyddad hemlig S3-åtkomstnyckel; krypterad med den aktiva rotnyckeln &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-add-hint>
+        <secretaccesskey-edit-hint>Lämna tomt för att behålla nuvarande hemliga nyckel, eller ange ett nytt värde för att ersätta den &lt;code class="fr-config-prop-name"&gt;oxf.fr.s3.*.secretaccesskey&lt;/code&gt;</secretaccesskey-edit-hint>
+        <error-name>Ange ett giltigt konfigurationsnamn (bokstäver, siffror, bindestreck, understreck, som börjar med bokstav eller siffra)</error-name>
+        <error-duplicate>En S3-konfiguration med detta namn finns redan</error-duplicate>
+        <error-bucket-required>Ange ett S3-bucket-namn</error-bucket-required>
+        <error-accesskey-required>Ange en S3-åtkomstnyckel</error-accesskey-required>
+        <error-secretaccesskey-required>Ange en hemlig S3-åtkomstnyckel</error-secretaccesskey-required>
+    </s3-section>
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>

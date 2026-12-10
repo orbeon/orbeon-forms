@@ -707,6 +707,9 @@
             <filtered-count>{0,number,integer} sur {1,number,integer} modèles</filtered-count>
             <empty>Aucun modèle correspondant.</empty>
         </template-search>
+        <template-description>
+            <empty>Aucune description disponible.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Paramètres du contrôle: "{1}" / "{0}" ({2})</label>

@@ -2280,9 +2280,10 @@ body.orbeon {
 
         .fb-dialog-form-settings-fields {
 
-            @fbTemplateCardHeight  : 172px;
-            @fbTemplateCardsGap    : 1em;
-            @fbTemplateCardsPadding: 5px;
+            @fbTemplateCardHeight       : 172px;
+            @fbTemplateCardsGap         : 1em;
+            @fbTemplateCardsPadding     : 5px;
+            @fbTemplateDescriptionHeight: clamp(6.5em, 16dvh, 9.5em);
 
             // Only constrain/scroll when the active, *visible* pane shows the template cards; a plain
             // :has() would also match when the pane is hidden (.xforms-disabled) and clip taller tabs
@@ -2372,10 +2373,73 @@ body.orbeon {
                         }
                     }
 
-                    & > .fb-form-description {
+                    & > .fb-form-description-scroll-wrapper:not(.xforms-disabled) {
+                        position: relative;
+                        display: flex;
+                        flex-direction: column;
+                        flex: 0 0 @fbTemplateDescriptionHeight;
+                        height: @fbTemplateDescriptionHeight;
                         margin-top: .75em;
                         margin-bottom: 0;
-                        flex-shrink: 0;
+
+                        &::before,
+                        &::after {
+                            content: "";
+                            position: absolute;
+                            left: 1px;
+                            right: 1px;
+                            height: 20px;
+                            pointer-events: none;
+                            opacity: 0;
+                            transition: opacity 150ms ease;
+                            z-index: 1;
+                        }
+
+                        &::before {
+                            top: 1px;
+                            border-top-left-radius: var(--orbeon-alert-border-radius);
+                            border-top-right-radius: var(--orbeon-alert-border-radius);
+                            background: linear-gradient(to bottom, var(--orbeon-alert-background-color), transparent);
+                        }
+
+                        &::after {
+                            bottom: 1px;
+                            border-bottom-left-radius: var(--orbeon-alert-border-radius);
+                            border-bottom-right-radius: var(--orbeon-alert-border-radius);
+                            background: linear-gradient(to top, var(--orbeon-alert-background-color), transparent);
+                        }
+
+                        &.fb-scroll-top::before,
+                        &.fb-scroll-bottom::after {
+                            opacity: 1;
+                        }
+
+                        & > .fb-form-description {
+                            flex: 1 1 auto;
+                            min-height: 0;
+                            height: 100%;
+                            margin: 0;
+                            box-sizing: border-box;
+                            overflow-y: auto;
+                            overscroll-behavior: contain;
+                            scrollbar-gutter: stable;
+                        }
+
+                        .fb-form-description-body {
+                            p, ul, ol {
+                                margin-top: 0;
+                                margin-bottom: .4em;
+
+                                &:last-child {
+                                    margin-bottom: 0;
+                                }
+                            }
+                        }
+
+                        .fb-form-description-empty:not(.xforms-disabled) {
+                            color: var(--orbeon-fb-muted-color);
+                            font-style: italic;
+                        }
                     }
                 }
             }
@@ -2423,6 +2487,7 @@ body.orbeon {
                 max-height: ~"calc(2 * @{fbTemplateCardHeight} + @{fbTemplateCardsGap} + 2 * @{fbTemplateCardsPadding})";
                 padding: @fbTemplateCardsPadding; // so that selection outline/shadow is not clipped
                 overflow-y: auto;
+                overscroll-behavior: contain;
                 outline: none;
             }
 
@@ -2613,9 +2678,6 @@ body.orbeon {
                 }
             }
 
-            .fb-form-description {
-                margin-top: 1em;
-            }
         }
 
         div[class ^= "fb-settings-mode-"] {

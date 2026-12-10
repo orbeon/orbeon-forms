@@ -709,6 +709,9 @@
             <filtered-count>{0,number,integer} av {1,number,integer} mallar</filtered-count>
             <empty>Inga matchande mallar.</empty>
         </template-search>
+        <template-description>
+            <empty>Ingen beskrivning tillgänglig.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Inställningar för kontroll: "{1}" / "{0}" ({2})</label>

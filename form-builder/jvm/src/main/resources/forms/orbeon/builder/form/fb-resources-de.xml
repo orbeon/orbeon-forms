@@ -701,6 +701,9 @@
             <filtered-count>{0,number,integer} von {1,number,integer} Vorlagen</filtered-count>
             <empty>Keine passenden Vorlagen.</empty>
         </template-search>
+        <template-description>
+            <empty>Keine Beschreibung verfügbar.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Einstellungen Steuerelemente: "{1}" / "{0}" ({2})</label>

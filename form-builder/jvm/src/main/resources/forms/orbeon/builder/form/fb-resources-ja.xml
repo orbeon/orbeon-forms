@@ -709,6 +709,9 @@
             <filtered-count>{0,number,integer} / {1,number,integer} 件のテンプレート</filtered-count>
             <empty>一致するテンプレートがありません。</empty>
         </template-search>
+        <template-description>
+            <empty>説明はありません。</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>コントロール設定: "{1}" / "{0}" ({2})</label>

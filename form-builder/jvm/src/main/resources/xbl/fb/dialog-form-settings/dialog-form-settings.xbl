@@ -1353,21 +1353,39 @@
 
                                 <!-- Languages are not separated, so we cannot see the description in the current language :( -->
                                 <xf:var
+                                    name="has-any-description"
+                                    value="exists(instance('template-forms')/*/description[xxf:non-blank()])"/>
+
+                                <xf:var
                                     name="description-opt"
                                     value="
                                         let $descriptions := $filtered-templates[index('form-template-repeat')]/description[xxf:non-blank()]
                                         return
                                             ($descriptions[@xml:lang = $lang], $descriptions)[1]/xxf:trim()"/>
 
-                                <!-- Same heuristic as in the Form Builder Summary page -->
+                                <!-- Keep a fixed-height description area whenever any template has a description so
+                                     moving between templates never resizes the dialog or shifts the cards grid. -->
                                 <xf:group
                                     xxf:element="div"
-                                    ref="$description-opt"
-                                    class="alert fb-form-description">
-
-                                    <xf:var name="is-html" value="starts-with(., '&lt;div')"/>
-                                    <xf:output value=".[    $is-html ]" mediatype="text/html"/>
-                                    <xf:output value=".[not($is-html)]"                      />
+                                    ref=".[$has-any-description]"
+                                    class="fb-form-description-scroll-wrapper">
+                                    <xh:div class="alert fb-form-description">
+                                        <!-- Same heuristic as in the Form Builder Summary page -->
+                                        <xf:group
+                                            xxf:element="div"
+                                            ref="$description-opt"
+                                            class="fb-form-description-body">
+                                            <xf:var name="is-html" value="starts-with(., '&lt;div')"/>
+                                            <xf:output value=".[    $is-html ]" mediatype="text/html"/>
+                                            <xf:output value=".[not($is-html)]"                      />
+                                        </xf:group>
+                                        <xf:group
+                                            xxf:element="div"
+                                            ref=".[empty($description-opt)]"
+                                            class="fb-form-description-empty">
+                                            <xf:output value="$resources/dialog-form-settings/template-description/empty"/>
+                                        </xf:group>
+                                    </xh:div>
                                 </xf:group>
 
                             </fr:tab>

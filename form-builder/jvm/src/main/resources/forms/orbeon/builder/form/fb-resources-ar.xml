@@ -709,6 +709,9 @@
             <filtered-count>{0,number,integer} من {1,number,integer} قوالب</filtered-count>
             <empty>لا توجد قوالب مطابقة.</empty>
         </template-search>
+        <template-description>
+            <empty>لا يوجد وصف متاح.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>إعدادات عنصر التحكم: "{1}" / "{0}" ({2})</label>

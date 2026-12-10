@@ -697,6 +697,9 @@
             <filtered-count>{0,number,integer} di {1,number,integer} modelli</filtered-count>
             <empty>Nessun modello corrispondente.</empty>
         </template-search>
+        <template-description>
+            <empty>Nessuna descrizione disponibile.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Impostazioni di controllo: "{1}" / "{0}" ({2})</label>

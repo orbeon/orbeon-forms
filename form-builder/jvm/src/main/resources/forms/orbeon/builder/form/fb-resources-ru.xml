@@ -689,6 +689,9 @@
             <filtered-count>{0,number,integer} из {1,number,integer} шаблонов</filtered-count>
             <empty>Нет подходящих шаблонов.</empty>
         </template-search>
+        <template-description>
+            <empty>Описание отсутствует.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Настройки элемента: "{1}" / "{0}" ({2})</label>

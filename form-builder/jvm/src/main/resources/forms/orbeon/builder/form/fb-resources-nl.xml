@@ -690,6 +690,9 @@
             <filtered-count>{0,number,integer} van {1,number,integer} sjablonen</filtered-count>
             <empty>Geen overeenkomende sjablonen.</empty>
         </template-search>
+        <template-description>
+            <empty>Geen beschrijving beschikbaar.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Control-instellingen: "{1}" / "{0}" ({2})</label>

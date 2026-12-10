@@ -709,6 +709,9 @@
             <filtered-count>{0,number,integer} of {1,number,integer} templates</filtered-count>
             <empty>No matching templates.</empty>
         </template-search>
+        <template-description>
+            <empty>No description available.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Control Settings: "{1}" / "{0}" ({2})</label>

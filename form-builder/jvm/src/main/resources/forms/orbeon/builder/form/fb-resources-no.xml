@@ -689,6 +689,9 @@
             <filtered-count>{0,number,integer} av {1,number,integer} maler</filtered-count>
             <empty>Ingen samsvarende maler.</empty>
         </template-search>
+        <template-description>
+            <empty>Ingen beskrivelse tilgjengelig.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Rediger elementdetaljer: "{1}" / "{0}" ({2})</label>

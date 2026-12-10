@@ -18,6 +18,7 @@ object FormSettings {
 
     private object EventSupport extends EventListenerSupport
     private var cardsObserverOpt: Option[MutationObserver] = None
+    private var descriptionObserverOpt: Option[MutationObserver] = None
 
     private val RepeatSelectedClasses = (1 to 4).map(i => s"xforms-repeat-selected-item-$i")
 
@@ -75,16 +76,27 @@ object FormSettings {
           button.click()
         }
 
-      def updateScrollIndicators(): Unit =
+      def updateScrollIndicatorsFor(wrapperSelector: String, containerSelector: String): Unit =
         for {
-          wrapper   <- containerElem.querySelectorOpt(".fb-template-cards-scroll-wrapper")
-          container <- containerElem.querySelectorOpt(".fb-template-cards-container")
+          wrapper   <- containerElem.querySelectorOpt(wrapperSelector)
+          container <- containerElem.querySelectorOpt(containerSelector)
         } {
           val canScrollTop    = container.scrollTop > 2
           val canScrollBottom = container.scrollTop + container.clientHeight < container.scrollHeight - 2
           wrapper.toggleClass("fb-scroll-top", canScrollTop)
           wrapper.toggleClass("fb-scroll-bottom", canScrollBottom)
         }
+
+      def updateCardsScrollIndicators(): Unit =
+        updateScrollIndicatorsFor(".fb-template-cards-scroll-wrapper", ".fb-template-cards-container")
+
+      def updateDescriptionScrollIndicators(): Unit =
+        updateScrollIndicatorsFor(".fb-form-description-scroll-wrapper", ".fb-form-description")
+
+      def updateAllScrollIndicators(): Unit = {
+        updateCardsScrollIndicators()
+        updateDescriptionScrollIndicators()
+      }
 
       if (isNew) {
         EventSupport.addListener[KeyboardEvent](containerElem, "keydown", e => {
@@ -140,26 +152,47 @@ object FormSettings {
         })
 
         for (container <- containerElem.querySelectorOpt(".fb-template-cards-container")) {
-          EventSupport.addListener[Event](container, "scroll", _ => updateScrollIndicators())
+          EventSupport.addListener[Event](container, "scroll", _ => updateCardsScrollIndicators())
         }
-        EventSupport.addListener[Event](dom.window, "resize", _ => updateScrollIndicators())
+        for (description <- containerElem.querySelectorOpt(".fb-form-description")) {
+          EventSupport.addListener[Event](description, "scroll", _ => updateDescriptionScrollIndicators())
+        }
+        EventSupport.addListener[Event](dom.window, "resize", _ => updateAllScrollIndicators())
 
         for (cardsEl <- containerElem.querySelectorOpt(".fb-template-cards")) {
           val observer = new MutationObserver((_, _) => {
-            dom.window.requestAnimationFrame(_ => updateScrollIndicators())
+            dom.window.requestAnimationFrame(_ => updateCardsScrollIndicators())
           })
           val init = js.Dynamic.literal(childList = true).asInstanceOf[MutationObserverInit]
           observer.observe(cardsEl, init)
           cardsObserverOpt = Some(observer)
         }
 
-        dom.window.requestAnimationFrame(_ => updateScrollIndicators())
+        for (descriptionEl <- containerElem.querySelectorOpt(".fb-form-description")) {
+          val observer = new MutationObserver((_, _) => {
+            descriptionEl.scrollTop = 0
+            dom.window.requestAnimationFrame(_ => updateDescriptionScrollIndicators())
+          })
+          val init = js.Dynamic.literal(
+            childList       = true,
+            subtree         = true,
+            characterData   = true,
+            attributes      = true,
+            attributeFilter = js.Array("class")
+          ).asInstanceOf[MutationObserverInit]
+          observer.observe(descriptionEl, init)
+          descriptionObserverOpt = Some(observer)
+        }
+
+        dom.window.requestAnimationFrame(_ => updateAllScrollIndicators())
       }
     }
 
     def dialogClosing(): Unit = {
       cardsObserverOpt.foreach(_.disconnect())
       cardsObserverOpt = None
+      descriptionObserverOpt.foreach(_.disconnect())
+      descriptionObserverOpt = None
       EventSupport.clearAllListeners()
     }
   }

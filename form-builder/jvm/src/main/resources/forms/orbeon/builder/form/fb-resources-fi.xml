@@ -710,6 +710,9 @@
             <filtered-count>{0,number,integer} / {1,number,integer} mallia</filtered-count>
             <empty>Ei vastaavia malleja.</empty>
         </template-search>
+        <template-description>
+            <empty>Kuvausta ei ole saatavilla.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Kontrolliyksityiskohdat: "{1}" / "{0}" ({2})</label>

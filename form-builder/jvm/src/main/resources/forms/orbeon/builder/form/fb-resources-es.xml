@@ -689,6 +689,9 @@
             <filtered-count>{0,number,integer} de {1,number,integer} plantillas</filtered-count>
             <empty>No hay plantillas coincidentes.</empty>
         </template-search>
+        <template-description>
+            <empty>No hay descripción disponible.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Configuración de Controles: "{1}" / "{0}" ({2})</label>

@@ -709,6 +709,9 @@
             <filtered-count>{0,number,integer} z {1,number,integer} szablonów</filtered-count>
             <empty>Brak pasujących szablonów.</empty>
         </template-search>
+        <template-description>
+            <empty>Brak opisu.</empty>
+        </template-description>
     </dialog-form-settings>
     <dialog-control-settings>
         <label>Ustawienia kontrolki: "{1}" / "{0}" ({2})</label>

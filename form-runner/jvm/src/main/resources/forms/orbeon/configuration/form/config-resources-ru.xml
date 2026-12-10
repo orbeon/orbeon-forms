@@ -243,9 +243,9 @@
         <secret-name-label>Имя секрета</secret-name-label>
         <secret-name-hint>Идентификатор, передаваемый в fr:secret('name'), напр. crm-token</secret-name-hint>
         <secret-access-label>Доступ из форм</secret-access-label>
-        <secret-access-none-item>Только сервер — Недоступно формам (только JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Только HTTP-сервисы — Исходящие HTTP/HTTPS-запросы и заголовки send() через fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>XPath формы — Любое серверное выражение XPath в соответствующих формах через fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>Недоступно формам (только JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Исходящие HTTP/HTTPS-запросы и заголовки send() через fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Любое серверное выражение XPath в соответствующих формах через fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Авторы форм в соответствующих областях могут прочитать этот секрет в серверных формулах XPath (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), что может привести к его копированию в данные формы. Предпочитайте вариант &lt;strong&gt;Только HTTP-сервисы&lt;/strong&gt;, когда секрет используется только в исходящих HTTP-заголовках или аутентификации.</secret-xpath-warning>
         <secret-allowed-urls-label>Разрешённые префиксы URL (необязательно)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Ограничьте исходящие адреса HTTP/HTTPS (напр. https://api.example.com/v1/). Оставьте пустым, чтобы разрешить любой исходящий URL HTTP/HTTPS.</secret-allowed-urls-hint>

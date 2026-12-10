@@ -243,9 +243,9 @@
         <secret-name-label>密钥名称</secret-name-label>
         <secret-name-hint>传递给 fr:secret('name') 的标识符，例如 crm-token</secret-name-hint>
         <secret-access-label>表单访问权限</secret-access-label>
-        <secret-access-none-item>仅限服务端 — 表单不可访问（仅 JVM PropertySet）</secret-access-none-item>
-        <secret-access-service-item>仅限 HTTP 服务 — 通过 fr:secret() 用于出站 HTTP/HTTPS 提交和 send() 请求头</secret-access-service-item>
-        <secret-access-xpath-item>表单 XPath — 通过 fr:secret() 用于匹配表单中的任意服务端 XPath 表达式</secret-access-xpath-item>
+        <secret-access-none-hint>表单不可访问（仅 JVM PropertySet）</secret-access-none-hint>
+        <secret-access-service-hint>通过 fr:secret() 用于出站 HTTP/HTTPS 提交和 send() 请求头</secret-access-service-hint>
+        <secret-access-xpath-hint>通过 fr:secret() 用于匹配表单中的任意服务端 XPath 表达式</secret-access-xpath-hint>
         <secret-xpath-warning>匹配作用域内的表单作者可以在服务端 XPath 公式（&lt;code&gt;calculate&lt;/code&gt;、&lt;code&gt;xf:setvalue&lt;/code&gt;、&lt;code&gt;xf:output&lt;/code&gt;）中读取此密钥，这可能将其复制到表单数据中。若密钥仅用于出站 HTTP 请求头或身份验证，请优先选择&lt;strong&gt;仅限 HTTP 服务&lt;/strong&gt;。</secret-xpath-warning>
         <secret-allowed-urls-label>允许的 URL 前缀（可选）</secret-allowed-urls-label>
         <secret-allowed-urls-hint>限制出站 HTTP/HTTPS 目标地址（例如 https://api.example.com/v1/）。留空则允许任意出站 HTTP/HTTPS URL。</secret-allowed-urls-hint>

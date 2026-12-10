@@ -243,9 +243,9 @@
         <secret-name-label>Namn på hemlighet</secret-name-label>
         <secret-name-hint>Identifierare som skickas till fr:secret('name'), t.ex. crm-token</secret-name-hint>
         <secret-access-label>Formuläråtkomst</secret-access-label>
-        <secret-access-none-item>Endast server — Inte tillgänglig för formulär (endast JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Endast HTTP-tjänster — Utgående HTTP/HTTPS-sändningar och send()-huvuden via fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>Formulär-XPath — Alla XPath-uttryck på serversidan i matchande formulär via fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>Inte tillgänglig för formulär (endast JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Utgående HTTP/HTTPS-sändningar och send()-huvuden via fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Alla XPath-uttryck på serversidan i matchande formulär via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Formulärförfattare i matchande omfång kan läsa denna hemlighet i XPath-formler på serversidan (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), vilket kan kopiera in den i formulärdata. Föredra &lt;strong&gt;Endast HTTP-tjänster&lt;/strong&gt; när hemligheten bara används i utgående HTTP-huvuden eller autentisering.</secret-xpath-warning>
         <secret-allowed-urls-label>Tillåtna URL-prefix (valfritt)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Begränsa utgående HTTP/HTTPS-mål (t.ex. https://api.example.com/v1/). Lämna tomt för att tillåta alla utgående HTTP/HTTPS-URL:er.</secret-allowed-urls-hint>

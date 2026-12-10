@@ -243,9 +243,9 @@
         <secret-name-label>اسم السر</secret-name-label>
         <secret-name-hint>المعرّف الممرّر إلى fr:secret('name')، مثل crm-token</secret-name-hint>
         <secret-access-label>وصول النماذج</secret-access-label>
-        <secret-access-none-item>الخادم فقط — غير متاح للنماذج (JVM PropertySet فقط)</secret-access-none-item>
-        <secret-access-service-item>خدمات HTTP فقط — إرسالات HTTP/HTTPS الصادرة وترويسات send() عبر fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>XPath للنموذج — أي تعبير XPath على الخادم في النماذج المطابقة عبر fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>غير متاح للنماذج (JVM PropertySet فقط)</secret-access-none-hint>
+        <secret-access-service-hint>إرسالات HTTP/HTTPS الصادرة وترويسات send() عبر fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>أي تعبير XPath على الخادم في النماذج المطابقة عبر fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>يمكن لمؤلفي النماذج في النطاقات المطابقة قراءة هذا السر في صيغ XPath على الخادم (&lt;code&gt;calculate&lt;/code&gt; و&lt;code&gt;xf:setvalue&lt;/code&gt; و&lt;code&gt;xf:output&lt;/code&gt;)، مما قد ينسخه إلى بيانات النموذج. فضّل خيار &lt;strong&gt;خدمات HTTP فقط&lt;/strong&gt; عندما يُستخدم السر فقط في ترويسات HTTP الصادرة أو المصادقة.</secret-xpath-warning>
         <secret-allowed-urls-label>بادئات عناوين URL المسموح بها (اختياري)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>قيّد وجهات HTTP/HTTPS الصادرة (مثل https://api.example.com/v1/). اتركه فارغًا للسماح بأي عنوان URL صادر عبر HTTP/HTTPS.</secret-allowed-urls-hint>

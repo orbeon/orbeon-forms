@@ -243,9 +243,9 @@
         <secret-name-label>Nombre del secreto</secret-name-label>
         <secret-name-hint>Identificador pasado a fr:secret('name'), p. ej. crm-token</secret-name-hint>
         <secret-access-label>Acceso desde formularios</secret-access-label>
-        <secret-access-none-item>Solo servidor — No accesible para formularios (solo JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Solo servicios HTTP — Envíos HTTP/HTTPS salientes y cabeceras de send() mediante fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>XPath del formulario — Cualquier expresión XPath en el servidor en formularios coincidentes mediante fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>No accesible para formularios (solo JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Envíos HTTP/HTTPS salientes y cabeceras de send() mediante fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Cualquier expresión XPath en el servidor en formularios coincidentes mediante fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Los autores de formularios en ámbitos coincidentes pueden leer este secreto en fórmulas XPath del servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), lo que podría copiarlo en los datos del formulario. Prefiera &lt;strong&gt;Solo servicios HTTP&lt;/strong&gt; siempre que el secreto solo se utilice en cabeceras o autenticación HTTP saliente.</secret-xpath-warning>
         <secret-allowed-urls-label>Prefijos de URL permitidos (opcional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restrinja los destinos HTTP/HTTPS salientes (p. ej. https://api.example.com/v1/). Déjelo vacío para permitir cualquier URL HTTP/HTTPS saliente.</secret-allowed-urls-hint>

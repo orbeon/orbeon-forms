@@ -243,9 +243,9 @@
         <secret-name-label>Naam van geheim</secret-name-label>
         <secret-name-hint>Identifier doorgegeven aan fr:secret('name'), bijv. crm-token</secret-name-hint>
         <secret-access-label>Formuliertoegang</secret-access-label>
-        <secret-access-none-item>Alleen server — Niet toegankelijk voor formulieren (alleen JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Alleen HTTP-services — Uitgaande HTTP/HTTPS-verzendingen en send()-headers via fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>Formulier-XPath — Elke server-side XPath-expressie in overeenkomende formulieren via fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>Niet toegankelijk voor formulieren (alleen JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Uitgaande HTTP/HTTPS-verzendingen en send()-headers via fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Elke server-side XPath-expressie in overeenkomende formulieren via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Formulierauteurs in overeenkomende bereiken kunnen dit geheim lezen in server-side XPath-formules (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), waardoor het in formuliergegevens kan worden gekopieerd. Gebruik bij voorkeur &lt;strong&gt;Alleen HTTP-services&lt;/strong&gt; wanneer het geheim alleen voor uitgaande HTTP-headers of authenticatie wordt gebruikt.</secret-xpath-warning>
         <secret-allowed-urls-label>Toegestane URL-voorvoegsels (optioneel)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Beperk uitgaande HTTP/HTTPS-bestemmingen (bijv. https://api.example.com/v1/). Laat leeg om elke uitgaande HTTP/HTTPS-URL toe te staan.</secret-allowed-urls-hint>

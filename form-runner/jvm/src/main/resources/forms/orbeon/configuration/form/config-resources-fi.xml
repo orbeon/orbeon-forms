@@ -243,9 +243,9 @@
         <secret-name-label>Salaisuuden nimi</secret-name-label>
         <secret-name-hint>Funktiolle fr:secret('name') annettava tunniste, esim. crm-token</secret-name-hint>
         <secret-access-label>Käyttö lomakkeista</secret-access-label>
-        <secret-access-none-item>Vain palvelin — Ei lomakkeiden käytettävissä (vain JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Vain HTTP-palvelut — Lähtevät HTTP/HTTPS-lähetykset ja send()-otsakkeet fr:secret()-funktiolla</secret-access-service-item>
-        <secret-access-xpath-item>Lomakkeen XPath — Mikä tahansa palvelinpuolen XPath-lauseke vastaavissa lomakkeissa fr:secret()-funktiolla</secret-access-xpath-item>
+        <secret-access-none-hint>Ei lomakkeiden käytettävissä (vain JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Lähtevät HTTP/HTTPS-lähetykset ja send()-otsakkeet fr:secret()-funktiolla</secret-access-service-hint>
+        <secret-access-xpath-hint>Mikä tahansa palvelinpuolen XPath-lauseke vastaavissa lomakkeissa fr:secret()-funktiolla</secret-access-xpath-hint>
         <secret-xpath-warning>Vastaavien laajuuksien lomakesuunnittelijat voivat lukea tämän salaisuuden palvelinpuolen XPath-kaavoissa (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), mikä voi kopioida sen lomaketietoihin. Suosi vaihtoehtoa &lt;strong&gt;Vain HTTP-palvelut&lt;/strong&gt;, kun salaisuutta käytetään vain lähtevissä HTTP-otsakkeissa tai todennuksessa.</secret-xpath-warning>
         <secret-allowed-urls-label>Sallitut URL-etuliitteet (valinnainen)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Rajoita lähteviä HTTP/HTTPS-kohteita (esim. https://api.example.com/v1/). Jätä tyhjäksi salliaksesi kaikki lähtevät HTTP/HTTPS-osoitteet.</secret-allowed-urls-hint>

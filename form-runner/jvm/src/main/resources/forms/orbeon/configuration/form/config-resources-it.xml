@@ -243,9 +243,9 @@
         <secret-name-label>Nome del segreto</secret-name-label>
         <secret-name-hint>Identificatore passato a fr:secret('name'), ad es. crm-token</secret-name-hint>
         <secret-access-label>Accesso dai moduli</secret-access-label>
-        <secret-access-none-item>Solo server — Non accessibile ai moduli (solo JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Solo servizi HTTP — Invii HTTP/HTTPS in uscita e intestazioni send() tramite fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>XPath del modulo — Qualsiasi espressione XPath lato server nei moduli corrispondenti tramite fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>Non accessibile ai moduli (solo JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Invii HTTP/HTTPS in uscita e intestazioni send() tramite fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Qualsiasi espressione XPath lato server nei moduli corrispondenti tramite fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Gli autori dei moduli negli ambiti corrispondenti possono leggere questo segreto nelle formule XPath lato server (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), copiandolo potenzialmente nei dati del modulo. Preferisci &lt;strong&gt;Solo servizi HTTP&lt;/strong&gt; quando il segreto serve solo per intestazioni o autenticazione HTTP in uscita.</secret-xpath-warning>
         <secret-allowed-urls-label>Prefissi URL consentiti (facoltativo)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Limita le destinazioni HTTP/HTTPS in uscita (ad es. https://api.example.com/v1/). Lascia vuoto per consentire qualsiasi URL HTTP/HTTPS in uscita.</secret-allowed-urls-hint>

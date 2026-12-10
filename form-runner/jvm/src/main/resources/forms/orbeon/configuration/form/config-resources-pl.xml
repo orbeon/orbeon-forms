@@ -243,9 +243,9 @@
         <secret-name-label>Nazwa sekretu</secret-name-label>
         <secret-name-hint>Identyfikator przekazywany do fr:secret('name'), np. crm-token</secret-name-hint>
         <secret-access-label>Dostęp z formularzy</secret-access-label>
-        <secret-access-none-item>Tylko serwer — Niedostępny dla formularzy (tylko JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Tylko usługi HTTP — Wychodzące żądania HTTP/HTTPS i nagłówki send() przez fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>XPath formularza — Dowolne wyrażenie XPath po stronie serwera w pasujących formularzach przez fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>Niedostępny dla formularzy (tylko JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Wychodzące żądania HTTP/HTTPS i nagłówki send() przez fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Dowolne wyrażenie XPath po stronie serwera w pasujących formularzach przez fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Autorzy formularzy w pasujących zakresach mogą odczytać ten sekret w formułach XPath po stronie serwera (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), co mogłoby skopiować go do danych formularza. Wybieraj &lt;strong&gt;Tylko usługi HTTP&lt;/strong&gt;, gdy sekret służy wyłącznie do wychodzących nagłówków HTTP lub uwierzytelniania.</secret-xpath-warning>
         <secret-allowed-urls-label>Dozwolone prefiksy adresów URL (opcjonalnie)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Ogranicz wychodzące adresy docelowe HTTP/HTTPS (np. https://api.example.com/v1/). Pozostaw puste, aby zezwolić na dowolny wychodzący adres URL HTTP/HTTPS.</secret-allowed-urls-hint>

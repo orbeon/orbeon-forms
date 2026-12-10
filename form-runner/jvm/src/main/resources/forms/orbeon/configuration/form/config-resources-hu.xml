@@ -243,9 +243,9 @@
         <secret-name-label>Titok neve</secret-name-label>
         <secret-name-hint>Az fr:secret('name') részére átadott azonosító, pl. crm-token</secret-name-hint>
         <secret-access-label>Űrlaphozzáférés</secret-access-label>
-        <secret-access-none-item>Csak szerver — Űrlapok számára nem érhető el (csak JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Csak HTTP-szolgáltatások — Kimenő HTTP/HTTPS-küldések és send() fejlécek az fr:secret() segítségével</secret-access-service-item>
-        <secret-access-xpath-item>Űrlap XPath — Bármely szerveroldali XPath-kifejezés az illeszkedő űrlapokban az fr:secret() segítségével</secret-access-xpath-item>
+        <secret-access-none-hint>Űrlapok számára nem érhető el (csak JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Kimenő HTTP/HTTPS-küldések és send() fejlécek az fr:secret() segítségével</secret-access-service-hint>
+        <secret-access-xpath-hint>Bármely szerveroldali XPath-kifejezés az illeszkedő űrlapokban az fr:secret() segítségével</secret-access-xpath-hint>
         <secret-xpath-warning>Az illeszkedő hatókörök űrlapszerzői kiolvashatják ezt a titkot szerveroldali XPath-képletekben (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), ami átmásolhatja azt az űrlapadatokba. Részesítse előnyben a &lt;strong&gt;Csak HTTP-szolgáltatások&lt;/strong&gt; beállítást, ha a titok csak kimenő HTTP-fejlécekhez vagy hitelesítéshez szükséges.</secret-xpath-warning>
         <secret-allowed-urls-label>Engedélyezett URL-előtagok (opcionális)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Korlátozza a kimenő HTTP/HTTPS célállomásokat (pl. https://api.example.com/v1/). Hagyja üresen bármely kimenő HTTP/HTTPS URL engedélyezéséhez.</secret-allowed-urls-hint>

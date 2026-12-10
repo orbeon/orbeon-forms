@@ -243,9 +243,9 @@
         <secret-name-label>Nom del secret</secret-name-label>
         <secret-name-hint>Identificador passat a fr:secret('name'), p. ex. crm-token</secret-name-hint>
         <secret-access-label>Accés des dels formularis</secret-access-label>
-        <secret-access-none-item>Només servidor — No accessible per als formularis (només JVM PropertySet)</secret-access-none-item>
-        <secret-access-service-item>Només serveis HTTP — Enviaments HTTP/HTTPS de sortida i capçaleres send() mitjançant fr:secret()</secret-access-service-item>
-        <secret-access-xpath-item>XPath del formulari — Qualsevol expressió XPath al servidor en formularis coincidents mitjançant fr:secret()</secret-access-xpath-item>
+        <secret-access-none-hint>No accessible per als formularis (només JVM PropertySet)</secret-access-none-hint>
+        <secret-access-service-hint>Enviaments HTTP/HTTPS de sortida i capçaleres send() mitjançant fr:secret()</secret-access-service-hint>
+        <secret-access-xpath-hint>Qualsevol expressió XPath al servidor en formularis coincidents mitjançant fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Els autors de formularis dels àmbits coincidents poden llegir aquest secret en fórmules XPath al servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), cosa que el podria copiar a les dades del formulari. Preferiu &lt;strong&gt;Només serveis HTTP&lt;/strong&gt; sempre que el secret només s'utilitzi en capçaleres o autenticació HTTP de sortida.</secret-xpath-warning>
         <secret-allowed-urls-label>Prefixos d'URL permesos (opcional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restringiu les destinacions HTTP/HTTPS de sortida (p. ex. https://api.example.com/v1/). Deixeu-ho buit per permetre qualsevol URL HTTP/HTTPS de sortida.</secret-allowed-urls-hint>

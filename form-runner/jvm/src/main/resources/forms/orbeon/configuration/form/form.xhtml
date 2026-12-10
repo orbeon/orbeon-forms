@@ -701,17 +701,59 @@
             .orbeon .fr-config-scope-dialog {
                 width: 460px;
                 max-width: calc(100vw - 32px);
+                margin-top: 24px;
+                max-height: calc(100dvh - 48px);
+            }
+            .orbeon .fr-config-scope-dialog &gt; .xxforms-dialog-head {
+                padding: 4px 18px;
+                flex-shrink: 0;
+            }
+            .orbeon .fr-config-scope-dialog &gt; .xxforms-dialog-body {
+                padding: 16px 18px 14px;
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
             }
             .orbeon .fr-config-scope-dialog-body {
                 display: flex;
                 flex-direction: column;
-                gap: 12px;
-                padding-top: 4px;
+                gap: 16px;
+            }
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-control,
+            .orbeon .fr-config-scope-dialog-field &gt; .xbl-component,
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-group:not(.xforms-disabled) &gt; .xforms-control,
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-group:not(.xforms-disabled) &gt; .xbl-component {
+                display: block;
+                width: 100%;
+            }
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-control &gt; .xforms-label,
+            .orbeon .fr-config-scope-dialog-field &gt; .xbl-component &gt; .xforms-label,
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-group:not(.xforms-disabled) &gt; .xforms-control &gt; .xforms-label,
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-group:not(.xforms-disabled) &gt; .xbl-component &gt; .xforms-label,
+            .orbeon .fr-config-secret-input-row .xforms-label {
+                display: table;
+                margin: 0 0 6px 0;
+                line-height: 1.35;
+                font-weight: 500;
+                color: var(--orbeon-base-strong-color);
+            }
+            .orbeon .fr-config-scope-dialog-field &gt; .xbl-fr-checkbox-input &gt; .xforms-label {
+                display: none;
+            }
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-control &gt; .xforms-hint,
+            .orbeon .fr-config-scope-dialog-field &gt; .xbl-component &gt; .xforms-hint,
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-group:not(.xforms-disabled) &gt; .xforms-control &gt; .xforms-hint,
+            .orbeon .fr-config-scope-dialog-field &gt; .xforms-group:not(.xforms-disabled) &gt; .xbl-component &gt; .xforms-hint,
+            .orbeon .fr-config-secret-input-row .xforms-hint {
+                margin-top: 6px;
+                line-height: 1.4;
             }
             .orbeon .fr-config-scope-dialog-field select,
-            .orbeon .fr-config-scope-dialog-field input[type="text"] {
+            .orbeon .fr-config-scope-dialog-field input[type="text"],
+            .orbeon .fr-config-scope-dialog-field input[type="password"] {
                 width: 100%;
                 box-sizing: border-box;
+                margin: 0;
             }
             .orbeon .fr-config-scope-dialog .xbl-fr-open-select .xforms-select-appearance-full:not(:has(.xforms-selected, .xforms-deselected)) {
                 display: none;
@@ -727,16 +769,19 @@
             .orbeon .fr-config-scope-dialog-error {
                 color: var(--orbeon-error-color);
                 font-size: 12px;
-                margin-top: 2px;
+                margin-top: 4px;
             }
             .orbeon .fr-config-scope-dialog-buttons {
                 display: flex;
                 align-items: center;
                 justify-content: flex-end;
                 gap: 12px;
-                margin-top: 14px;
-                padding-top: 10px;
+                margin-top: 4px;
+                padding-top: 14px;
                 border-top: 1px solid var(--orbeon-base-border-color);
+            }
+            .orbeon .fr-config-scope-dialog-buttons .xforms-trigger {
+                margin: 0;
             }
             /* Inline Override Checkbox + Control in Grid Cells */
             .orbeon .fr-grid-td.fr-config-has-override {
@@ -1559,33 +1604,69 @@
             }
             /* Secret and Operational Password Modal Dialogs */
             .orbeon .fr-config-secret-dialog {
-                width: 520px;
+                width: 540px;
                 max-width: calc(100vw - 32px);
             }
             .orbeon .fr-config-secret-input-row {
-                display: flex;
-                align-items: flex-start;
-                gap: 6px;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                column-gap: 6px;
+                align-items: center;
             }
-            .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main {
-                flex: 1 1 auto;
-                min-width: 0;
+            .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main,
+            .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main &gt; .xforms-group:not(.xforms-disabled),
+            .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main &gt; .xforms-group:not(.xforms-disabled) &gt; .xforms-control:not(.xforms-disabled) {
+                display: contents;
             }
-            .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main input[type="password"],
-            .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main input[type="text"] {
+            .orbeon .fr-config-secret-input-row .xforms-label {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                justify-self: start;
+            }
+            .orbeon .fr-config-secret-input-row input[type="password"],
+            .orbeon .fr-config-secret-input-row input[type="text"] {
+                grid-column: 1;
+                grid-row: 2;
                 width: 100%;
                 box-sizing: border-box;
+                margin: 0;
                 font-family: var(--orbeon-code-font-family);
             }
             .orbeon .fr-config-secret-input-tools {
+                grid-column: 2;
+                grid-row: 2;
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding-top: 22px;
+                gap: 6px;
                 flex-shrink: 0;
+            }
+            .orbeon .fr-config-secret-input-row .xforms-alert {
+                grid-column: 1 / -1;
+                grid-row: 3;
+            }
+            .orbeon .fr-config-secret-input-row .xforms-hint {
+                grid-column: 1 / -1;
+                grid-row: 4;
             }
             .orbeon .fr-config-secret-input-tools .xforms-trigger {
                 margin: 0;
+            }
+            .orbeon .fr-config-secret-input-tools .xforms-trigger button.btn {
+                box-sizing: border-box;
+                height: var(--orbeon-control-height);
+                min-height: var(--orbeon-control-height);
+                padding: 0 10px;
+                border-radius: var(--orbeon-control-border-radius);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                font-weight: 500;
+                white-space: nowrap;
+            }
+            .orbeon .fr-config-secret-input-tools .fr-config-secret-icon-tool button.btn {
+                min-width: var(--orbeon-control-height);
+                padding: 0;
             }
             .orbeon .fr-config-strength-box {
                 display: flex;
@@ -1642,6 +1723,12 @@
                 border: 1px solid var(--orbeon-pill-warning-border-color);
                 background-color: var(--orbeon-pill-warning-background-color);
                 color: var(--orbeon-base-color);
+            }
+            .orbeon .fr-config-scope-dialog-field &gt; :not(.fr-config-dialog-callout) + .fr-config-dialog-callout {
+                margin-top: 10px;
+            }
+            .orbeon .fr-config-scope-dialog-field &gt; .fr-config-dialog-callout + :not(.fr-config-dialog-callout) {
+                margin-top: 10px;
             }
             .orbeon .fr-config-dialog-callout-danger {
                 border-color: var(--orbeon-pill-error-border-color);
@@ -9393,24 +9480,24 @@
                                     </xf:group>
                                 </xh:div>
                                 <xh:div class="fr-config-secret-input-tools">
-                                    <xf:trigger id="toggle-reveal-system-password-button" appearance="xxf:mini">
+                                    <xf:trigger id="toggle-reveal-system-password-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
                                         <xf:label>
                                             <xh:i class="fa fa-fw {if (reveal = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
                                         </xf:label>
                                         <xf:hint value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
                                         <xf:setvalue event="DOMActivate" ref="reveal" value="if (. = 'true') then 'false' else 'true'"/>
                                     </xf:trigger>
-                                    <xf:trigger id="generate-system-password-button" appearance="xxf:mini">
+                                    <xf:trigger id="generate-system-password-button" appearance="xxf:outline">
                                         <xf:label>
                                             <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
-                                            <xf:output value="concat(' ', $form-resources/encryption-section/generate)"/>
+                                            <xf:output ref="$form-resources/encryption-section/generate"/>
                                         </xf:label>
                                         <xf:action event="DOMActivate">
                                             <xf:setvalue ref="password" value="frf:generateStrongPassword()"/>
                                             <xf:setvalue ref="reveal"   value="'true'"/>
                                         </xf:action>
                                     </xf:trigger>
-                                    <xf:trigger id="copy-system-password-button" appearance="xxf:mini">
+                                    <xf:trigger id="copy-system-password-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
                                         <xf:label>
                                             <xh:i class="fa fa-fw fa-copy" aria-hidden="true"/>
                                         </xf:label>
@@ -9846,18 +9933,21 @@
 
                         <!-- Form Access Level -->
                         <xh:div class="fr-config-scope-dialog-field">
-                            <xf:select1 id="user-secret-access-control" ref="access" appearance="full">
+                            <xf:select1 id="user-secret-access-control" ref="access" appearance="cards">
                                 <xf:label ref="$form-resources/encryption-section/secret-access-label"/>
                                 <xf:item>
-                                    <xf:label ref="$form-resources/encryption-section/secret-access-none-item"/>
+                                    <xf:label ref="$form-resources/encryption-section/access-none"/>
+                                    <xf:hint ref="$form-resources/encryption-section/secret-access-none-hint"/>
                                     <xf:value>none</xf:value>
                                 </xf:item>
                                 <xf:item>
-                                    <xf:label ref="$form-resources/encryption-section/secret-access-service-item"/>
+                                    <xf:label ref="$form-resources/encryption-section/access-service"/>
+                                    <xf:hint ref="$form-resources/encryption-section/secret-access-service-hint"/>
                                     <xf:value>service</xf:value>
                                 </xf:item>
                                 <xf:item>
-                                    <xf:label ref="$form-resources/encryption-section/secret-access-xpath-item"/>
+                                    <xf:label ref="$form-resources/encryption-section/access-xpath"/>
+                                    <xf:hint ref="$form-resources/encryption-section/secret-access-xpath-hint"/>
                                     <xf:value>xpath</xf:value>
                                 </xf:item>
                             </xf:select1>
@@ -9899,24 +9989,24 @@
                                     </xf:group>
                                 </xh:div>
                                 <xh:div class="fr-config-secret-input-tools">
-                                    <xf:trigger id="toggle-reveal-user-secret-button" appearance="xxf:mini">
+                                    <xf:trigger id="toggle-reveal-user-secret-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
                                         <xf:label>
                                             <xh:i class="fa fa-fw {if (reveal = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
                                         </xf:label>
                                         <xf:hint value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
                                         <xf:setvalue event="DOMActivate" ref="reveal" value="if (. = 'true') then 'false' else 'true'"/>
                                     </xf:trigger>
-                                    <xf:trigger id="generate-user-secret-button" appearance="xxf:mini">
+                                    <xf:trigger id="generate-user-secret-button" appearance="xxf:outline">
                                         <xf:label>
                                             <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
-                                            <xf:output value="concat(' ', $form-resources/encryption-section/generate)"/>
+                                            <xf:output ref="$form-resources/encryption-section/generate"/>
                                         </xf:label>
                                         <xf:action event="DOMActivate">
                                             <xf:setvalue ref="secret-value" value="frf:generateStrongPassword()"/>
                                             <xf:setvalue ref="reveal"       value="'true'"/>
                                         </xf:action>
                                     </xf:trigger>
-                                    <xf:trigger id="copy-user-secret-button" appearance="xxf:mini">
+                                    <xf:trigger id="copy-user-secret-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
                                         <xf:label>
                                             <xh:i class="fa fa-fw fa-copy" aria-hidden="true"/>
                                         </xf:label>

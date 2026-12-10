@@ -2999,7 +2999,8 @@ class ConfigurationPropertiesTest
                 // 4. Add User-Defined Secret with `service` access and allowed URL prefix
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-user-secret-button").get.effectiveId)
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-name-control").get.effectiveId, "crm-api-token")
-                val accessSelect = resolveObject[XFormsSelect1Control]("user-secret-access-control").get
+                val accessCtrl   = resolveObject[XFormsSingleNodeControl]("user-secret-access-control").get
+                val accessSelect = ControlsIterator(accessCtrl, includeSelf = true).collectFirst { case c: XFormsSelect1Control => c }.get
                 val serviceItem  = accessSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("service")).get._1
                 setControlValueWithEventSearchNested(accessSelect.effectiveId, serviceItem.externalValue(accessSelect.mustEncodeValues))
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-allowed-urls-control").get.effectiveId, "https://api.crm.acme.com/v1/")

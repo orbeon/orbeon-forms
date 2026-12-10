@@ -592,9 +592,6 @@ object FormBuilderXPathApi {
     // things around, otherwise if the XForms document is recreated new automatic ids
     // are generated for objects without id.
     FormBuilder.annotateGridsAndCells(ctx.bodyElem)
-
-    // 2. Select the first td if any
-    ctx.bodyElem descendant GridTest descendant CellTest take 1 foreach selectCell
   }
 
   //@XPathFunction
@@ -868,13 +865,19 @@ object FormBuilderXPathApi {
     allowEmptyCell : Boolean
   ): Unit = {
     implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
-    findCellsByDirection(
-      currentCellElem,
-      Option(startCellElem),
-      Direction.withName(direction),
-      allowEmptyCell
-    ).headOption.foreach { td =>
-      selectCell(td)
+    Option(currentCellElem) match {
+      case Some(currentCell) =>
+        findCellsByDirection(
+          currentCell,
+          Option(startCellElem),
+          Direction.withName(direction),
+          allowEmptyCell
+        ).headOption.foreach(selectCell)
+      case None =>
+        (ctx.bodyElem descendant GridTest descendant CellTest).headOption.foreach { firstCell =>
+          selectCell(firstCell)
+          selectStartCell(firstCell)
+        }
     }
   }
 

@@ -192,6 +192,7 @@ class ItemsetTest
       withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
 
         val doc = ctx.formDefinitionRootElem
+        ToolboxOps.selectFirstCellInContainer(ctx.bodyElem)
 
         // Add a new radio control, and return the resources that were created for that control
         def resourceForNewControl(): Elem = {

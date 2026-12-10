@@ -61,6 +61,7 @@ object FormBuilderApp extends App {
     SectionGridEditor
     RowEditor
     SectionLabelEditor
+    CellSelection
     ControlEditor
     ControlLabelHintTextEditor
     DynamicChoicesPlaceholder.init()

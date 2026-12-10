@@ -140,10 +140,7 @@
             select="
                 concat('fr-grid-', $th-td-tr),
                 '{$class-value}'[$use-class],
-                (
-                    concat('{''fb-selected''[xxf:get-variable(''fr-form-model'', ''selected-cell'') = ''', $id, ''']}'),
-                    'xforms-activable'
-                )[$is-editable and $th-td-tr = 'td'] (: for cell selection :)
+                concat('{''fb-selected''[xxf:get-variable(''fr-form-model'', ''selected-cell'') = ''', $id, ''']}')[$is-editable and $th-td-tr = 'td'] (: for cell selection :)
             "/>
     </xsl:function>
 

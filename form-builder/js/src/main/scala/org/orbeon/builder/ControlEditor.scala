@@ -305,13 +305,14 @@ object ControlEditor {
   for (((cssClass, _), ops) <- SplitMergeCssClassDirectionOps) {
     val iconElOpt = controlEditorLeft().querySelectorOpt(s".$cssClass")
     iconElOpt.foreach { iconEl =>
-      iconEl.addEventListener("click", (_: dom.Event) => {
+      iconEl.addEventListener("click", (event: dom.Event) => {
+        event.preventDefault()
+        event.stopPropagation()
         if (! iconEl.hasClass("disabled"))
           currentCellOpt.foreach { currentCell =>
             ops(currentCell.el.id)
           }
-      }
-      )
+      })
     }
   }
 

@@ -220,7 +220,7 @@
                                 name="control-element"
                                 value="xxf:control-element(event('xxf:absolute-targetid'))"/>
 
-                            <xf:action if="xxf:split($control-element/@class) = 'xforms-activable'">
+                            <xf:action if="xxf:split($control-element/@class) = 'fr-grid-td'">
                                 <xf:var
                                     name="new-selected-cell-id"
                                     value="

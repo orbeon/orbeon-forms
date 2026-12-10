@@ -53,7 +53,7 @@ class ConfigurationSecretCryptoTest
   describe("Envelope format (`v1:local:<kid>:<base64>`) and policy-bound AAD") {
 
     it("must encrypt to `v1:local:<8-hex-kid>:<base64-OF01>` with distinct IVs and round-trip cleanly") {
-      withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek1)) {
+      withTestEnvironment(Map(RootPasswordEnv -> Kek1)) {
         assert(ConfigurationSecretCrypto.isKekAvailable)
         val Some((scheme, activeKid)) = ConfigurationSecretCrypto.activeKekInfoOpt: @unchecked
         assert(scheme == "local")
@@ -78,7 +78,7 @@ class ConfigurationSecretCryptoTest
     }
 
     it("must bind property name and foreign extension attributes into AES-GCM AAD to prevent relocation or policy escalation") {
-      withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek1)) {
+      withTestEnvironment(Map(RootPasswordEnv -> Kek1)) {
         val propName = "custom.crm.token"
         val extAttrs = Map(
           AccessAttr     -> "service",
@@ -125,7 +125,7 @@ class ConfigurationSecretCryptoTest
 
       // Initial state: Active = Kek1
       val (kid1, envUnderKek1, fp1) =
-        withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek1)) {
+        withTestEnvironment(Map(RootPasswordEnv -> Kek1)) {
           val k1  = ConfigurationSecretCrypto.activeKekInfoOpt.get._2
           val env = ConfigurationSecretCrypto.encrypt(propName, "whsec_initial_secret_value", origExt)
           assert(ConfigurationSecretCrypto.inspectKekStatus(propName, env, origExt) == KekStatus.Active("local", k1))
@@ -135,8 +135,8 @@ class ConfigurationSecretCryptoTest
       // Phase 1 & 2: Active = Kek2, Fallback = Kek1
       val (kid2, rewrappedEnv, fp2) =
         withTestEnvironment(Map(
-          ConfigurationPasswordEnv         -> Kek2,
-          ConfigurationPasswordFallbackEnv -> Kek1
+          RootPasswordEnv         -> Kek2,
+          RootPasswordFallbackEnv -> Kek1
         )) {
           val k2 = ConfigurationSecretCrypto.activeKekInfoOpt.get._2
           assert(k2 != kid1)
@@ -160,7 +160,7 @@ class ConfigurationSecretCryptoTest
         }
 
       // Phase 3: Remove Fallback Kek1 (Active = Kek2 only)
-      withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek2)) {
+      withTestEnvironment(Map(RootPasswordEnv -> Kek2)) {
         assert(ConfigurationSecretCrypto.keyringFingerprint != fp2)
         assert(
           ConfigurationSecretCrypto.decrypt("custom.billing.v2.webhook-secret", rewrappedEnv, newExt) ==
@@ -199,9 +199,9 @@ class ConfigurationSecretCryptoTest
         }
       assert(bootGeneralKid == withTestEnvironment(Map.empty)(ConfigurationSecretCrypto.activeKekInfoOpt.get._2))
 
-      // 2. Introduce dedicated `ORBEON_CRYPTO_CONFIGURATION_PASSWORD` without setting any `.read-fallback`:
+      // 2. Introduce dedicated `ORBEON_CRYPTO_ROOT_PASSWORD` without setting any `.read-fallback`:
       // boot `oxf.crypto.password` must automatically remain in the fallback keyring!
-      withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek2)) {
+      withTestEnvironment(Map(RootPasswordEnv -> Kek2)) {
         val dedicatedKid = ConfigurationSecretCrypto.activeKekInfoOpt.get._2
         assert(dedicatedKid != bootGeneralKid)
         assert(
@@ -218,13 +218,13 @@ class ConfigurationSecretCryptoTest
         Files.write(activeFile, s"$Kek1\n".getBytes(StandardCharsets.UTF_8))
         Files.write(fallbackFile, s"$Kek3\r\n".getBytes(StandardCharsets.UTF_8))
 
-        // Inject a competing `oxf.crypto.configuration.password` via non-boot `DynamicTestPropertyProvider` — must be ignored!
+        // Inject a competing `oxf.crypto.root.password` via non-boot `DynamicTestPropertyProvider` — must be ignored!
         DynamicTestPropertyProvider.withOverrides(
-          ConfigurationPasswordProperty -> ("string", "NonBootInjectedPassword!9999999999")
+          RootPasswordProperty -> ("string", "NonBootInjectedPassword!9999999999")
         ) {
           withTestEnvironment(Map(
-            ConfigurationPasswordFileEnv         -> activeFile.toString,
-            ConfigurationPasswordFallbackFileEnv -> fallbackFile.toString
+            RootPasswordFileEnv         -> activeFile.toString,
+            RootPasswordFallbackFileEnv -> fallbackFile.toString
           )) {
             val fpBefore = ConfigurationSecretCrypto.keyringFingerprint
             val env1     = ConfigurationSecretCrypto.encrypt("custom.mounted.secret", "mounted-value")
@@ -248,8 +248,8 @@ class ConfigurationSecretCryptoTest
         // Also confirm non-boot `DynamicTestPropertyProvider` cannot override boot `oxf.crypto.password` when no env is set
         val bootKid = withTestEnvironment(Map.empty)(ConfigurationSecretCrypto.activeKekInfoOpt.get._2)
         DynamicTestPropertyProvider.withOverrides(
-          ConfigurationPasswordProperty -> ("string", "NonBootInjectedPassword!9999999999"),
-          GeneralPasswordProperty       -> ("string", "AnotherNonBootPassword!8888888888")
+          RootPasswordProperty    -> ("string", "NonBootInjectedPassword!9999999999"),
+          GeneralPasswordProperty -> ("string", "AnotherNonBootPassword!8888888888")
         ) {
           withTestEnvironment(Map.empty) {
             assert(ConfigurationSecretCrypto.activeKekInfoOpt.get._2 == bootKid)
@@ -257,7 +257,7 @@ class ConfigurationSecretCryptoTest
         }
 
         // Missing `*_FILE` path must fail fast with ConfigurationException on encrypt
-        withTestEnvironment(Map(ConfigurationPasswordFileEnv -> "/nonexistent/orbeon/kek.secret")) {
+        withTestEnvironment(Map(RootPasswordFileEnv -> "/nonexistent/orbeon/kek.secret")) {
           intercept[ConfigurationException] {
             ConfigurationSecretCrypto.encrypt("custom.mounted.secret", "should-fail")
           }
@@ -284,14 +284,14 @@ class ConfigurationSecretCryptoTest
 
       val envAt10k =
         withTestBootPropertySet(lowIterFipsBootPs) {
-          withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek1)) {
+          withTestEnvironment(Map(RootPasswordEnv -> Kek1)) {
             ConfigurationSecretCrypto.encrypt("custom.fips.secret", "encrypted-at-10k-iterations")
           }
         }
 
       // Unwrap when boot properties use a different KDF iteration count (25,000)
       withTestBootPropertySet(highIterFipsBootPs) {
-        withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek1)) {
+        withTestEnvironment(Map(RootPasswordEnv -> Kek1)) {
           assert(ConfigurationSecretCrypto.decrypt("custom.fips.secret", envAt10k).map(_._1) == Success("encrypted-at-10k-iterations"))
         }
 
@@ -301,7 +301,7 @@ class ConfigurationSecretCryptoTest
           ("oxf.crypto.check-password-strength", XMLConstants.XS_BOOLEAN_QNAME, "false")
         )
         withTestBootPropertySet(noStrengthCheckFipsBootPs) {
-          withTestEnvironment(Map(ConfigurationPasswordEnv -> "Short14Bytes!X")) {
+          withTestEnvironment(Map(RootPasswordEnv -> "Short14Bytes!X")) {
             intercept[ConfigurationException] {
               ConfigurationSecretCrypto.encrypt("custom.fips.secret", "blocked")
             }
@@ -314,20 +314,20 @@ class ConfigurationSecretCryptoTest
       val weakLegacyKek = "password1234567890"
       val legacyWeakEnvelope =
         withTestBootPropertySet(makeBootPropertySet(("oxf.crypto.check-password-strength", XMLConstants.XS_BOOLEAN_QNAME, "false"))) {
-          withTestEnvironment(Map(ConfigurationPasswordEnv -> weakLegacyKek)) {
+          withTestEnvironment(Map(RootPasswordEnv -> weakLegacyKek)) {
             ConfigurationSecretCrypto.encrypt("custom.legacy.secret", "rotate-me-safely")
           }
         }
 
-      withTestEnvironment(Map(ConfigurationPasswordEnv -> weakLegacyKek)) {
+      withTestEnvironment(Map(RootPasswordEnv -> weakLegacyKek)) {
         intercept[ConfigurationException] {
           ConfigurationSecretCrypto.encrypt("custom.legacy.secret", "blocked-weak-active")
         }
       }
 
       withTestEnvironment(Map(
-        ConfigurationPasswordEnv         -> Kek2,
-        ConfigurationPasswordFallbackEnv -> weakLegacyKek
+        RootPasswordEnv         -> Kek2,
+        RootPasswordFallbackEnv -> weakLegacyKek
       )) {
         assert(
           ConfigurationSecretCrypto.decrypt("custom.legacy.secret", legacyWeakEnvelope) match {
@@ -341,10 +341,10 @@ class ConfigurationSecretCryptoTest
     it("must block all `oxf.crypto.*` and `oxf.xforms.password` properties and report unknown schemes clearly") {
       val forbiddenNames = List(
         "oxf.crypto.password",
-        "oxf.crypto.configuration.password",
-        "oxf.crypto.configuration.password.read-fallback",
-        "oxf.crypto.configuration.provider",
-        "oxf.crypto.configuration.aws-kms.key-id",
+        "oxf.crypto.root.password",
+        "oxf.crypto.root.password.read-fallback",
+        "oxf.crypto.root.provider",
+        "oxf.crypto.root.aws-kms.key-id",
         "oxf.crypto.fips-mode",
         "oxf.crypto.kdf.iterations",
         "oxf.crypto.check-password-strength",
@@ -358,7 +358,7 @@ class ConfigurationSecretCryptoTest
       )
       for (name <- forbiddenNames) {
         assert(ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name), s"Expected `$name` to be forbidden")
-        withTestEnvironment(Map(ConfigurationPasswordEnv -> Kek1)) {
+        withTestEnvironment(Map(RootPasswordEnv -> Kek1)) {
           intercept[ForbiddenDatabasePropertyException] {
             ConfigurationSecretCrypto.encrypt(name, "attempt")
           }
@@ -397,21 +397,21 @@ class ConfigurationSecretCryptoTest
       val simulatedEnv = Map(
         "ORBEON_APP_REGION"                      -> "eu-west-1",
         "S3_TEST_SECRETACCESSKEY"                -> "s3-boot-secret",
-        ConfigurationPasswordEnv                 -> Kek1,
-        ConfigurationPasswordFallbackEnv         -> Kek2,
-        ConfigurationPasswordFileEnv             -> "/run/secrets/orbeon_kek",
-        ConfigurationPasswordFallbackFileEnv     -> "/run/secrets/orbeon_kek_prev",
-        "orbeon_crypto_configuration_password"   -> Kek1,
+        RootPasswordEnv                          -> Kek1,
+        RootPasswordFallbackEnv                  -> Kek2,
+        RootPasswordFileEnv                      -> "/run/secrets/orbeon_root_key",
+        RootPasswordFallbackFileEnv              -> "/run/secrets/orbeon_root_key_prev",
+        "orbeon_crypto_root_password"            -> Kek1,
         "ORBEON_CRYPTO_CUSTOM_FUTURE_SECRET"     -> "future-secret"
       )
 
       val blockedQueries = List(
-        ConfigurationPasswordEnv,
-        ConfigurationPasswordFallbackEnv,
-        ConfigurationPasswordFileEnv,
-        ConfigurationPasswordFallbackFileEnv,
-        "orbeon_crypto_configuration_password",
-        "  ORBEON_CRYPTO_CONFIGURATION_PASSWORD  ",
+        RootPasswordEnv,
+        RootPasswordFallbackEnv,
+        RootPasswordFileEnv,
+        RootPasswordFallbackFileEnv,
+        "orbeon_crypto_root_password",
+        "  ORBEON_CRYPTO_ROOT_PASSWORD  ",
         "ORBEON_CRYPTO_CUSTOM_FUTURE_SECRET"
       )
 

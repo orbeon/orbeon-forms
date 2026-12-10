@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Şifreleme ve Sırlar</label>
-        <kek-missing-title>Anahtar Şifreleme Anahtarı (KEK) Yapılandırılmadı</kek-missing-title>
-        <kek-missing-body>Operasyonel parolaları ve sırları veritabanında şifreli olarak saklamak için &lt;code&gt;properties-local.xml&lt;/code&gt; içinde &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; özelliğini (veya &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) yapılandırın. &lt;code&gt;properties-local.xml&lt;/code&gt; içindeki mevcut ayarlar değişmeden çalışmaya devam eder.</kek-missing-body>
-        <kek-missing-inline>Bu parolayı veritabanında ayarlamak veya geçersiz kılmak için &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; ya da &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; yapılandırın.</kek-missing-inline>
-        <kek-fallback-title>KEK Döndürme Bekliyor</kek-fallback-title>
-        <kek-fallback-body-prefix>Yedek KEK ile şifrelenmiş sırlar: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Bunları etkin KEK ile yeniden şifreleyin ve döndürmeyi tamamlamak için Kaydet'e tıklayın.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Sırları Etkin KEK ile Yeniden Şifrele</kek-rewrap-button>
+        <kek-missing-title>Kök Anahtar Yapılandırılmadı</kek-missing-title>
+        <kek-missing-body>Operasyonel parolaları ve sırları veritabanında şifreli olarak saklamak için &lt;code&gt;properties-local.xml&lt;/code&gt; içinde &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; özelliğini (veya &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) yapılandırın. &lt;code&gt;properties-local.xml&lt;/code&gt; içindeki mevcut ayarlar değişmeden çalışmaya devam eder.</kek-missing-body>
+        <kek-missing-inline>Bu parolayı veritabanında ayarlamak veya geçersiz kılmak için &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; ya da &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; yapılandırın.</kek-missing-inline>
+        <kek-fallback-title>Kök Anahtar Döndürme Bekliyor</kek-fallback-title>
+        <kek-fallback-body-prefix>Yedek kök anahtar ile şifrelenmiş sırlar: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Bunları etkin kök anahtar ile yeniden şifreleyin ve döndürmeyi tamamlamak için Kaydet'e tıklayın.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Sırları Etkin Kök Anahtar ile Yeniden Şifrele</kek-rewrap-button>
         <kek-unreadable-title>Sırların Şifresi Çözülemiyor</kek-unreadable-title>
         <kek-unreadable-body-prefix>Okunamayan veritabanı sırları: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Önceki KEK'i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; içinde geri yükleyin veya etkilenen sırları değiştirin.</kek-unreadable-body-suffix>
-        <active-kek-label>Etkin KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Önceki kök anahtarı &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; içinde geri yükleyin veya etkilenen sırları değiştirin.</kek-unreadable-body-suffix>
+        <active-kek-label>Etkin Kök Anahtar:</active-kek-label>
         <status-encrypted-db>Veritabanında Şifreli</status-encrypted-db>
-        <status-fallback-kek>Yedek KEK</status-fallback-kek>
+        <status-fallback-kek>Yedek Kök Anahtar</status-fallback-kek>
         <status-unreadable>Şifre Çözülemiyor</status-unreadable>
         <status-boot>properties-local.xml içinde yapılandırıldı</status-boot>
         <status-overrides-boot>properties-local.xml ayarını geçersiz kılar</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Değiştir</replace-fallback>
         <clear-fallback>Yedeği Temizle</clear-fallback>
         <remove-password>Kaldır</remove-password>
-        <kek-required-hint>Veritabanında şifreli sırlar saklamak için önce bir Anahtar Şifreleme Anahtarı (KEK) yapılandırın</kek-required-hint>
+        <kek-required-hint>Veritabanında şifreli sırlar saklamak için önce bir kök anahtar yapılandırın</kek-required-hint>
         <user-secrets-group>Kullanıcı Tanımlı Sırlar</user-secrets-group>
         <user-secrets-intro>Şifreli API belirteçlerini, HTTP servisi kimlik bilgilerini ve sunucu özelliklerini saklayın. HTTP Servisleri veya Form XPath erişimine sahip sırlar &lt;code&gt;fr:secret('name')&lt;/code&gt; ile okunur.</user-secrets-intro>
         <add-secret>Sır Ekle</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>İzin Verilen URL Önekleri (İsteğe Bağlı)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Giden HTTP/HTTPS hedeflerini kısıtlayın (örn. https://api.example.com/v1/). Herhangi bir giden HTTP/HTTPS URL'sine izin vermek için boş bırakın.</secret-allowed-urls-hint>
         <secret-value-label>Sır Değeri</secret-value-label>
-        <secret-value-add-hint>Salt yazılır değer; etkin KEK ile anında şifrelenir</secret-value-add-hint>
+        <secret-value-add-hint>Salt yazılır değer; etkin kök anahtar ile anında şifrelenir</secret-value-add-hint>
         <secret-value-edit-hint>Mevcut şifreli değeri korumak için boş bırakın veya değiştirmek için yeni bir değer girin</secret-value-edit-hint>
         <error-secret-name>Geçerli bir sır adı girin (harf veya rakamla başlayan harfler, rakamlar, kısa çizgiler, alt çizgiler)</error-secret-name>
-        <error-secret-property-name>Geçerli bir sunucu özelliği adı girin (KEK özellikleri ve özel operasyonel parolalar buraya girilemez)</error-secret-property-name>
+        <error-secret-property-name>Geçerli bir sunucu özelliği adı girin (kök anahtar özellikleri ve özel operasyonel parolalar buraya girilemez)</error-secret-property-name>
         <error-secret-duplicate>Bu kapsamda aynı ad ve profil kümesine sahip bir sır zaten mevcut</error-secret-duplicate>
         <error-secret-urls>Sorgu dizeleri, parçalar, kimlik bilgileri veya ".." bölümleri içermeyen geçerli http:// veya https:// URL önekleri girin</error-secret-urls>
         <error-secret-value-required>Bir sır değeri girin</error-secret-value-required>

@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Szyfrowanie i sekrety</label>
-        <kek-missing-title>Klucz szyfrowania kluczy (KEK) nie jest skonfigurowany</kek-missing-title>
-        <kek-missing-body>Skonfiguruj &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; (lub &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), aby przechowywać hasła operacyjne i sekrety w postaci zaszyfrowanej w bazie danych. Istniejące ustawienia w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; działają nadal bez zmian.</kek-missing-body>
-        <kek-missing-inline>Skonfiguruj &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; lub &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt;, aby ustawić lub nadpisać to hasło w bazie danych.</kek-missing-inline>
-        <kek-fallback-title>Oczekująca rotacja klucza KEK</kek-fallback-title>
-        <kek-fallback-body-prefix>Sekrety zaszyfrowane zapasowym kluczem KEK: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Zaszyfruj je ponownie aktywnym kluczem KEK i kliknij Zapisz, aby zakończyć rotację.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Zaszyfruj ponownie sekrety aktywnym kluczem KEK</kek-rewrap-button>
+        <kek-missing-title>Klucz główny nie jest skonfigurowany</kek-missing-title>
+        <kek-missing-body>Skonfiguruj &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; (lub &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), aby przechowywać hasła operacyjne i sekrety w postaci zaszyfrowanej w bazie danych. Istniejące ustawienia w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; działają nadal bez zmian.</kek-missing-body>
+        <kek-missing-inline>Skonfiguruj &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; lub &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt;, aby ustawić lub nadpisać to hasło w bazie danych.</kek-missing-inline>
+        <kek-fallback-title>Oczekująca rotacja klucza głównego</kek-fallback-title>
+        <kek-fallback-body-prefix>Sekrety zaszyfrowane zapasowym kluczem głównym: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Zaszyfruj je ponownie aktywnym kluczem głównym i kliknij Zapisz, aby zakończyć rotację.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Zaszyfruj ponownie sekrety aktywnym kluczem głównym</kek-rewrap-button>
         <kek-unreadable-title>Nie można odszyfrować sekretów</kek-unreadable-title>
         <kek-unreadable-body-prefix>Nieczytelne sekrety w bazie danych: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Przywróć poprzedni klucz KEK we właściwości &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; lub zastąp dotknięte sekrety.</kek-unreadable-body-suffix>
-        <active-kek-label>Aktywny KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Przywróć poprzedni klucz główny we właściwości &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; lub zastąp dotknięte sekrety.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktywny klucz główny:</active-kek-label>
         <status-encrypted-db>Zaszyfrowano w bazie danych</status-encrypted-db>
-        <status-fallback-kek>Zapasowy KEK</status-fallback-kek>
+        <status-fallback-kek>Zapasowy klucz główny</status-fallback-kek>
         <status-unreadable>Nie można odszyfrować</status-unreadable>
         <status-boot>Skonfigurowano w properties-local.xml</status-boot>
         <status-overrides-boot>Nadpisuje properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Zastąp</replace-fallback>
         <clear-fallback>Wyczyść hasło zapasowe</clear-fallback>
         <remove-password>Usuń</remove-password>
-        <kek-required-hint>Najpierw skonfiguruj klucz szyfrowania kluczy (KEK), aby przechowywać zaszyfrowane sekrety w bazie danych</kek-required-hint>
+        <kek-required-hint>Najpierw skonfiguruj klucz główny, aby przechowywać zaszyfrowane sekrety w bazie danych</kek-required-hint>
         <user-secrets-group>Sekrety zdefiniowane przez użytkownika</user-secrets-group>
         <user-secrets-intro>Przechowuj zaszyfrowane tokeny API, poświadczenia usług HTTP i właściwości serwera. Sekrety z dostępem dla usług HTTP lub XPath formularza odczytuje się funkcją &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Dodaj sekret</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Dozwolone prefiksy adresów URL (opcjonalnie)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Ogranicz wychodzące adresy docelowe HTTP/HTTPS (np. https://api.example.com/v1/). Pozostaw puste, aby zezwolić na dowolny wychodzący adres URL HTTP/HTTPS.</secret-allowed-urls-hint>
         <secret-value-label>Wartość sekretu</secret-value-label>
-        <secret-value-add-hint>Wartość tylko do zapisu; szyfrowana natychmiast aktywnym kluczem KEK</secret-value-add-hint>
+        <secret-value-add-hint>Wartość tylko do zapisu; szyfrowana natychmiast aktywnym kluczem głównym</secret-value-add-hint>
         <secret-value-edit-hint>Pozostaw puste, aby zachować bieżącą zaszyfrowaną wartość, lub wpisz nową wartość, aby ją zastąpić</secret-value-edit-hint>
         <error-secret-name>Wprowadź prawidłową nazwę sekretu (litery, cyfry, myślniki, podkreślenia, zaczynającą się od litery lub cyfry)</error-secret-name>
-        <error-secret-property-name>Wprowadź prawidłową nazwę właściwości serwera (właściwości KEK i dedykowanych haseł operacyjnych nie można tu podawać)</error-secret-property-name>
+        <error-secret-property-name>Wprowadź prawidłową nazwę właściwości serwera (właściwości klucza głównego i dedykowanych haseł operacyjnych nie można tu podawać)</error-secret-property-name>
         <error-secret-duplicate>Sekret o tej nazwie i zestawie profili już istnieje w tym zakresie</error-secret-duplicate>
         <error-secret-urls>Wprowadź prawidłowe prefiksy URL http:// lub https:// bez parametrów zapytania, fragmentów, poświadczeń ani segmentów ".."</error-secret-urls>
         <error-secret-value-required>Wprowadź wartość sekretu</error-secret-value-required>

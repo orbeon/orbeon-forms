@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Encriptação e segredos</label>
-        <kek-missing-title>Chave de encriptação de chaves (KEK) não configurada</kek-missing-title>
-        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; em &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) para guardar palavras-passe operacionais e segredos encriptados na base de dados. As definições existentes em &lt;code&gt;properties-local.xml&lt;/code&gt; continuam a funcionar sem alterações.</kek-missing-body>
-        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; para definir ou substituir esta palavra-passe na base de dados.</kek-missing-inline>
-        <kek-fallback-title>Rotação de KEK pendente</kek-fallback-title>
-        <kek-fallback-body-prefix>Segredos encriptados com uma KEK de recurso: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Volte a encriptá-los com a KEK ativa e clique em Guardar para concluir a rotação.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Reencriptar segredos com a KEK ativa</kek-rewrap-button>
+        <kek-missing-title>Chave raiz não configurada</kek-missing-title>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; em &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) para guardar palavras-passe operacionais e segredos encriptados na base de dados. As definições existentes em &lt;code&gt;properties-local.xml&lt;/code&gt; continuam a funcionar sem alterações.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; para definir ou substituir esta palavra-passe na base de dados.</kek-missing-inline>
+        <kek-fallback-title>Rotação da chave raiz pendente</kek-fallback-title>
+        <kek-fallback-body-prefix>Segredos encriptados com uma chave raiz de recurso: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Volte a encriptá-los com a chave raiz ativa e clique em Guardar para concluir a rotação.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Reencriptar segredos com a chave raiz ativa</kek-rewrap-button>
         <kek-unreadable-title>Não é possível desencriptar alguns segredos</kek-unreadable-title>
         <kek-unreadable-body-prefix>Segredos ilegíveis na base de dados: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaure a KEK anterior em &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; ou substitua os segredos afetados.</kek-unreadable-body-suffix>
-        <active-kek-label>KEK ativa:</active-kek-label>
+        <kek-unreadable-body-suffix>. Restaure a chave raiz anterior em &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; ou substitua os segredos afetados.</kek-unreadable-body-suffix>
+        <active-kek-label>Chave raiz ativa:</active-kek-label>
         <status-encrypted-db>Encriptado na base de dados</status-encrypted-db>
-        <status-fallback-kek>KEK de recurso</status-fallback-kek>
+        <status-fallback-kek>Chave raiz de recurso</status-fallback-kek>
         <status-unreadable>Não é possível desencriptar</status-unreadable>
         <status-boot>Configurado em properties-local.xml</status-boot>
         <status-overrides-boot>Substitui properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Substituir</replace-fallback>
         <clear-fallback>Limpar recurso</clear-fallback>
         <remove-password>Remover</remove-password>
-        <kek-required-hint>Configure primeiro uma chave de encriptação de chaves (KEK) para guardar segredos encriptados na base de dados</kek-required-hint>
+        <kek-required-hint>Configure primeiro uma chave raiz para guardar segredos encriptados na base de dados</kek-required-hint>
         <user-secrets-group>Segredos definidos pelo utilizador</user-secrets-group>
         <user-secrets-intro>Guarde tokens de API, credenciais de serviços HTTP e propriedades de servidor encriptados. Os segredos com acesso a serviços HTTP ou XPath do formulário são lidos com &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Adicionar segredo</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Prefixos de URL permitidos (opcional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restringir destinos HTTP/HTTPS de saída (p. ex. https://api.example.com/v1/). Deixe vazio para permitir qualquer URL HTTP/HTTPS de saída.</secret-allowed-urls-hint>
         <secret-value-label>Valor do segredo</secret-value-label>
-        <secret-value-add-hint>Valor só de escrita; encriptado imediatamente com a KEK ativa</secret-value-add-hint>
+        <secret-value-add-hint>Valor só de escrita; encriptado imediatamente com a chave raiz ativa</secret-value-add-hint>
         <secret-value-edit-hint>Deixe em branco para manter o valor encriptado atual, ou introduza um novo valor para o substituir</secret-value-edit-hint>
         <error-secret-name>Introduza um nome de segredo válido (letras, dígitos, hífenes, sublinhados, começando por letra ou dígito)</error-secret-name>
-        <error-secret-property-name>Introduza um nome válido de propriedade de servidor (propriedades KEK e palavras-passe operacionais dedicadas não podem ser introduzidas aqui)</error-secret-property-name>
+        <error-secret-property-name>Introduza um nome válido de propriedade de servidor (propriedades da chave raiz e palavras-passe operacionais dedicadas não podem ser introduzidas aqui)</error-secret-property-name>
         <error-secret-duplicate>Já existe um segredo com este nome e conjunto de perfis neste âmbito</error-secret-duplicate>
         <error-secret-urls>Introduza prefixos de URL http:// ou https:// válidos sem query strings, fragmentos, credenciais ou segmentos ".."</error-secret-urls>
         <error-secret-value-required>Introduza um valor para o segredo</error-secret-value-required>

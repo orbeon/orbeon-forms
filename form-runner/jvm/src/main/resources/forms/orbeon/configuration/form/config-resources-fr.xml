@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Chiffrement et secrets</label>
-        <kek-missing-title>Clé de chiffrement de clés (KEK) non configurée</kek-missing-title>
-        <kek-missing-body>Configurez &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; dans &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) pour stocker les mots de passe opérationnels et les secrets chiffrés dans la base de données. Les paramètres existants dans &lt;code&gt;properties-local.xml&lt;/code&gt; continuent de fonctionner sans modification.</kek-missing-body>
-        <kek-missing-inline>Configurez &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; pour définir ou surcharger ce mot de passe dans la base de données.</kek-missing-inline>
-        <kek-fallback-title>Rotation de la KEK en attente</kek-fallback-title>
-        <kek-fallback-body-prefix>Secrets chiffrés avec une KEK de repli : </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Rechiffrez-les avec la KEK active puis cliquez sur Enregistrer pour terminer la rotation.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Rechiffrer les secrets avec la KEK active</kek-rewrap-button>
+        <kek-missing-title>Clé racine non configurée</kek-missing-title>
+        <kek-missing-body>Configurez &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; dans &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) pour stocker les mots de passe opérationnels et les secrets chiffrés dans la base de données. Les paramètres existants dans &lt;code&gt;properties-local.xml&lt;/code&gt; continuent de fonctionner sans modification.</kek-missing-body>
+        <kek-missing-inline>Configurez &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; pour définir ou surcharger ce mot de passe dans la base de données.</kek-missing-inline>
+        <kek-fallback-title>Rotation de la clé racine en attente</kek-fallback-title>
+        <kek-fallback-body-prefix>Secrets chiffrés avec une clé racine de repli : </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Rechiffrez-les avec la clé racine active puis cliquez sur Enregistrer pour terminer la rotation.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Rechiffrer les secrets avec la clé racine active</kek-rewrap-button>
         <kek-unreadable-title>Impossible de déchiffrer certains secrets</kek-unreadable-title>
         <kek-unreadable-body-prefix>Secrets illisibles dans la base de données : </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaurez la KEK précédente dans &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; ou remplacez les secrets concernés.</kek-unreadable-body-suffix>
-        <active-kek-label>KEK active :</active-kek-label>
+        <kek-unreadable-body-suffix>. Restaurez la clé racine précédente dans &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; ou remplacez les secrets concernés.</kek-unreadable-body-suffix>
+        <active-kek-label>Clé racine active :</active-kek-label>
         <status-encrypted-db>Chiffré en base de données</status-encrypted-db>
-        <status-fallback-kek>KEK de repli</status-fallback-kek>
+        <status-fallback-kek>Clé racine de repli</status-fallback-kek>
         <status-unreadable>Déchiffrement impossible</status-unreadable>
         <status-boot>Configuré dans properties-local.xml</status-boot>
         <status-overrides-boot>Surcharge properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Remplacer</replace-fallback>
         <clear-fallback>Effacer le repli</clear-fallback>
         <remove-password>Supprimer</remove-password>
-        <kek-required-hint>Configurez d'abord une clé de chiffrement de clés (KEK) pour stocker des secrets chiffrés en base de données</kek-required-hint>
+        <kek-required-hint>Configurez d'abord une clé racine pour stocker des secrets chiffrés en base de données</kek-required-hint>
         <user-secrets-group>Secrets définis par l'utilisateur</user-secrets-group>
         <user-secrets-intro>Stockez des jetons d'API, identifiants de services HTTP et propriétés serveur chiffrés. Les secrets accessibles aux services HTTP ou au XPath des formulaires se lisent avec &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Ajouter un secret</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Préfixes d'URL autorisés (facultatif)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restreindre les destinations HTTP/HTTPS sortantes (p. ex. https://api.example.com/v1/). Laissez vide pour autoriser toute URL HTTP/HTTPS sortante.</secret-allowed-urls-hint>
         <secret-value-label>Valeur du secret</secret-value-label>
-        <secret-value-add-hint>Valeur en écriture seule ; chiffrée immédiatement avec la KEK active</secret-value-add-hint>
+        <secret-value-add-hint>Valeur en écriture seule ; chiffrée immédiatement avec la clé racine active</secret-value-add-hint>
         <secret-value-edit-hint>Laissez vide pour conserver la valeur chiffrée actuelle, ou saisissez une nouvelle valeur pour la remplacer</secret-value-edit-hint>
         <error-secret-name>Saisissez un nom de secret valide (lettres, chiffres, tirets, tirets bas, commençant par une lettre ou un chiffre)</error-secret-name>
-        <error-secret-property-name>Saisissez un nom de propriété serveur valide (les propriétés KEK et les mots de passe opérationnels dédiés ne peuvent pas être saisis ici)</error-secret-property-name>
+        <error-secret-property-name>Saisissez un nom de propriété serveur valide (les propriétés de clé racine et les mots de passe opérationnels dédiés ne peuvent pas être saisis ici)</error-secret-property-name>
         <error-secret-duplicate>Un secret portant ce nom et cet ensemble de profils existe déjà dans cette portée</error-secret-duplicate>
         <error-secret-urls>Saisissez des préfixes d'URL http:// ou https:// valides sans chaîne de requête, fragment, identifiants ni segments ".."</error-secret-urls>
         <error-secret-value-required>Saisissez une valeur de secret</error-secret-value-required>

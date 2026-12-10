@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Salaus ja salaisuudet</label>
-        <kek-missing-title>Avainten salausavainta (KEK) ei ole määritetty</kek-missing-title>
-        <kek-missing-body>Määritä &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; tiedostossa &lt;code&gt;properties-local.xml&lt;/code&gt; (tai &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), jotta käyttösalasanat ja salaisuudet voidaan tallentaa salattuina tietokantaan. Tiedoston &lt;code&gt;properties-local.xml&lt;/code&gt; nykyiset asetukset toimivat edelleen ennallaan.</kek-missing-body>
-        <kek-missing-inline>Määritä &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; tai &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; asettaaksesi tai korvataksesi tämän salasanan tietokannassa.</kek-missing-inline>
-        <kek-fallback-title>KEK-avaimen vaihto odottaa</kek-fallback-title>
-        <kek-fallback-body-prefix>Vara-KEK-avaimella salatut salaisuudet: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Salaa ne uudelleen aktiivisella KEK-avaimella ja viimeistele vaihto napsauttamalla Tallenna.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Salaa salaisuudet uudelleen aktiivisella KEK-avaimella</kek-rewrap-button>
+        <kek-missing-title>Juuriavainta ei ole määritetty</kek-missing-title>
+        <kek-missing-body>Määritä &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; tiedostossa &lt;code&gt;properties-local.xml&lt;/code&gt; (tai &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), jotta käyttösalasanat ja salaisuudet voidaan tallentaa salattuina tietokantaan. Tiedoston &lt;code&gt;properties-local.xml&lt;/code&gt; nykyiset asetukset toimivat edelleen ennallaan.</kek-missing-body>
+        <kek-missing-inline>Määritä &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; tai &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; asettaaksesi tai korvataksesi tämän salasanan tietokannassa.</kek-missing-inline>
+        <kek-fallback-title>Juuriavaimen vaihto odottaa</kek-fallback-title>
+        <kek-fallback-body-prefix>Varajuuriavaimella salatut salaisuudet: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Salaa ne uudelleen aktiivisella juuriavaimella ja viimeistele vaihto napsauttamalla Tallenna.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Salaa salaisuudet uudelleen aktiivisella juuriavaimella</kek-rewrap-button>
         <kek-unreadable-title>Salaisuuksia ei voida purkaa</kek-unreadable-title>
         <kek-unreadable-body-prefix>Lukukelvottomat tietokantasalaisuudet: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Palauta aiempi KEK ominaisuuteen &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; tai korvaa kyseiset salaisuudet.</kek-unreadable-body-suffix>
-        <active-kek-label>Aktiivinen KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Palauta aiempi juuriavain ominaisuuteen &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; tai korvaa kyseiset salaisuudet.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiivinen juuriavain:</active-kek-label>
         <status-encrypted-db>Salattu tietokantaan</status-encrypted-db>
-        <status-fallback-kek>Vara-KEK</status-fallback-kek>
+        <status-fallback-kek>Varajuuriavain</status-fallback-kek>
         <status-unreadable>Ei voida purkaa</status-unreadable>
         <status-boot>Määritetty tiedostossa properties-local.xml</status-boot>
         <status-overrides-boot>Korvaa tiedoston properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Korvaa</replace-fallback>
         <clear-fallback>Tyhjennä varasalasana</clear-fallback>
         <remove-password>Poista</remove-password>
-        <kek-required-hint>Määritä ensin avainten salausavain (KEK), jotta salattuja salaisuuksia voidaan tallentaa tietokantaan</kek-required-hint>
+        <kek-required-hint>Määritä ensin juuriavain, jotta salattuja salaisuuksia voidaan tallentaa tietokantaan</kek-required-hint>
         <user-secrets-group>Käyttäjän määrittämät salaisuudet</user-secrets-group>
         <user-secrets-intro>Tallenna salattuja API-tunnisteita, HTTP-palveluiden tunnistetietoja ja palvelinominaisuuksia. HTTP-palveluille tai lomakkeen XPathille sallitut salaisuudet luetaan funktiolla &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Lisää salaisuus</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Sallitut URL-etuliitteet (valinnainen)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Rajoita lähteviä HTTP/HTTPS-kohteita (esim. https://api.example.com/v1/). Jätä tyhjäksi salliaksesi kaikki lähtevät HTTP/HTTPS-osoitteet.</secret-allowed-urls-hint>
         <secret-value-label>Salaisuuden arvo</secret-value-label>
-        <secret-value-add-hint>Vain kirjoitettava arvo; salataan välittömästi aktiivisella KEK-avaimella</secret-value-add-hint>
+        <secret-value-add-hint>Vain kirjoitettava arvo; salataan välittömästi aktiivisella juuriavaimella</secret-value-add-hint>
         <secret-value-edit-hint>Jätä tyhjäksi säilyttääksesi nykyisen salatun arvon tai syötä uusi arvo korvataksesi sen</secret-value-edit-hint>
         <error-secret-name>Syötä kelvollinen salaisuuden nimi (kirjaimia, numeroita, yhdysmerkkejä, alaviivoja; alkaa kirjaimella tai numerolla)</error-secret-name>
-        <error-secret-property-name>Syötä kelvollinen palvelinominaisuuden nimi (KEK-ominaisuuksia ja erillisiä käyttösalasanoja ei voi syöttää tähän)</error-secret-property-name>
+        <error-secret-property-name>Syötä kelvollinen palvelinominaisuuden nimi (juuriavaimen ominaisuuksia ja erillisiä käyttösalasanoja ei voi syöttää tähän)</error-secret-property-name>
         <error-secret-duplicate>Salaisuus tällä nimellä ja profiilijoukolla on jo olemassa tässä laajuudessa</error-secret-duplicate>
         <error-secret-urls>Syötä kelvollisia http://- tai https://-URL-etuliitteitä ilman kyselymerkkijonoja, fragmentteja, tunnistetietoja tai ".."-osia</error-secret-urls>
         <error-secret-value-required>Syötä salaisuuden arvo</error-secret-value-required>

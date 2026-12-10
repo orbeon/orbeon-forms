@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Titkosítás és titkok</label>
-        <kek-missing-title>Kulcstitkosító kulcs (KEK) nincs beállítva</kek-missing-title>
-        <kek-missing-body>Állítsa be az &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; tulajdonságot a &lt;code&gt;properties-local.xml&lt;/code&gt; fájlban (vagy az &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt; változót), hogy az üzemi jelszavakat és titkokat titkosítva tárolja az adatbázisban. A &lt;code&gt;properties-local.xml&lt;/code&gt; meglévő beállításai változatlanul működnek tovább.</kek-missing-body>
-        <kek-missing-inline>Állítsa be az &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; vagy &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; értéket a jelszó adatbázisbeli megadásához vagy felülbírálásához.</kek-missing-inline>
-        <kek-fallback-title>KEK-kulcsforgatás folyamatban</kek-fallback-title>
-        <kek-fallback-body-prefix>Tartalék KEK-kel titkosított titkok: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Titkosítsa újra őket az aktív KEK-kel, majd kattintson a Mentés gombra a forgatás befejezéséhez.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Titkok újratitkosítása az aktív KEK-kel</kek-rewrap-button>
+        <kek-missing-title>Gyökérkulcs nincs beállítva</kek-missing-title>
+        <kek-missing-body>Állítsa be az &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; tulajdonságot a &lt;code&gt;properties-local.xml&lt;/code&gt; fájlban (vagy az &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt; változót), hogy az üzemi jelszavakat és titkokat titkosítva tárolja az adatbázisban. A &lt;code&gt;properties-local.xml&lt;/code&gt; meglévő beállításai változatlanul működnek tovább.</kek-missing-body>
+        <kek-missing-inline>Állítsa be az &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; vagy &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; értéket a jelszó adatbázisbeli megadásához vagy felülbírálásához.</kek-missing-inline>
+        <kek-fallback-title>Gyökérkulcs-forgatás folyamatban</kek-fallback-title>
+        <kek-fallback-body-prefix>Tartalék gyökérkulccsal titkosított titkok: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Titkosítsa újra őket az aktív gyökérkulccsal, majd kattintson a Mentés gombra a forgatás befejezéséhez.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Titkok újratitkosítása az aktív gyökérkulccsal</kek-rewrap-button>
         <kek-unreadable-title>Egyes titkok nem fejthetők vissza</kek-unreadable-title>
         <kek-unreadable-body-prefix>Olvashatatlan adatbázis-titkok: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Állítsa vissza az előző KEK-et az &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; tulajdonságban, vagy cserélje le az érintett titkokat.</kek-unreadable-body-suffix>
-        <active-kek-label>Aktív KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Állítsa vissza az előző gyökérkulcsot az &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; tulajdonságban, vagy cserélje le az érintett titkokat.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktív gyökérkulcs:</active-kek-label>
         <status-encrypted-db>Adatbázisban titkosítva</status-encrypted-db>
-        <status-fallback-kek>Tartalék KEK</status-fallback-kek>
+        <status-fallback-kek>Tartalék gyökérkulcs</status-fallback-kek>
         <status-unreadable>Nem fejthető vissza</status-unreadable>
         <status-boot>Beállítva a properties-local.xml fájlban</status-boot>
         <status-overrides-boot>Felülírja a properties-local.xml fájlt</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Csere</replace-fallback>
         <clear-fallback>Tartalék törlése</clear-fallback>
         <remove-password>Eltávolítás</remove-password>
-        <kek-required-hint>Először állítson be egy kulcstitkosító kulcsot (KEK) a titkosított titkok adatbázisban történő tárolásához</kek-required-hint>
+        <kek-required-hint>Először állítson be egy gyökérkulcsot a titkosított titkok adatbázisban történő tárolásához</kek-required-hint>
         <user-secrets-group>Felhasználó által meghatározott titkok</user-secrets-group>
         <user-secrets-intro>Tároljon titkosított API-tokeneket, HTTP-szolgáltatási hitelesítő adatokat és szervertulajdonságokat. A HTTP-szolgáltatások vagy az űrlap XPath számára engedélyezett titkok az &lt;code&gt;fr:secret('name')&lt;/code&gt; függvénnyel olvashatók.</user-secrets-intro>
         <add-secret>Titok hozzáadása</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Engedélyezett URL-előtagok (opcionális)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Korlátozza a kimenő HTTP/HTTPS célállomásokat (pl. https://api.example.com/v1/). Hagyja üresen bármely kimenő HTTP/HTTPS URL engedélyezéséhez.</secret-allowed-urls-hint>
         <secret-value-label>Titok értéke</secret-value-label>
-        <secret-value-add-hint>Csak írható érték; azonnal titkosításra kerül az aktív KEK-kel</secret-value-add-hint>
+        <secret-value-add-hint>Csak írható érték; azonnal titkosításra kerül az aktív gyökérkulccsal</secret-value-add-hint>
         <secret-value-edit-hint>Hagyja üresen a jelenlegi titkosított érték megtartásához, vagy adjon meg új értéket a cseréhez</secret-value-edit-hint>
         <error-secret-name>Adjon meg érvényes titoknevet (betűk, számjegyek, kötőjelek, aláhúzások, betűvel vagy számjeggyel kezdve)</error-secret-name>
-        <error-secret-property-name>Adjon meg érvényes szervertulajdonság-nevet (KEK-tulajdonságok és kiemelt üzemi jelszavak itt nem adhatók meg)</error-secret-property-name>
+        <error-secret-property-name>Adjon meg érvényes szervertulajdonság-nevet (gyökérkulcs-tulajdonságok és kiemelt üzemi jelszavak itt nem adhatók meg)</error-secret-property-name>
         <error-secret-duplicate>Ebben a hatókörben már létezik ilyen nevű és profilkészletű titok</error-secret-duplicate>
         <error-secret-urls>Adjon meg érvényes http:// vagy https:// URL-előtagokat lekérdezési karakterlánc, töredék, hitelesítő adatok és ".." szegmensek nélkül</error-secret-urls>
         <error-secret-value-required>Adja meg a titok értékét</error-secret-value-required>

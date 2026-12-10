@@ -2768,7 +2768,7 @@ class ConfigurationPropertiesTest
       assert(! FormRunnerConfiguration.isValidUserSecretName("has.dot"))
 
       assert(FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.email.smtp.credentials.password.*.*"))
-      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.crypto.configuration.password"))
+      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.crypto.root.password"))
       assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.field-encryption.password"))
       assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.secret.crm.*.*"))
 
@@ -2788,11 +2788,11 @@ class ConfigurationPropertiesTest
       def bootPs(activeKek: String, fallbackOpt: Option[String] = None, bootFallbackFieldPwdOpt: Option[String] = None): PropertySet = {
         val base =
           List(
-            PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordProperty, XMLConstants.XS_STRING_QNAME, activeKek),
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootPasswordProperty, XMLConstants.XS_STRING_QNAME, activeKek),
             PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000")
           ) ++
           fallbackOpt.map(fb =>
-            PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordFallbackProperty, XMLConstants.XS_STRING_QNAME, fb)
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootPasswordFallbackProperty, XMLConstants.XS_STRING_QNAME, fb)
           ) ++
           bootFallbackFieldPwdOpt.map(fp =>
             PropertyParams(Map.empty, "oxf.fr.field-encryption.password.read-fallback", XMLConstants.XS_STRING_QNAME, fp)
@@ -2927,7 +2927,7 @@ class ConfigurationPropertiesTest
       val bootProps =
         PropertySet.forTests(
           List(
-            PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordProperty, XMLConstants.XS_STRING_QNAME, kek1),
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootPasswordProperty, XMLConstants.XS_STRING_QNAME, kek1),
             PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000"),
             PropertyParams(Map.empty, "oxf.fr.field-encryption.password", XMLConstants.XS_STRING_QNAME, step1BootFieldPass)
           )

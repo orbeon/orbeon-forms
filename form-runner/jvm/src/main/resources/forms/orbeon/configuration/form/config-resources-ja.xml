@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>暗号化とシークレット</label>
-        <kek-missing-title>鍵暗号化鍵（KEK）が設定されていません</kek-missing-title>
-        <kek-missing-body>運用パスワードやシークレットをデータベースに暗号化して保存するには、&lt;code&gt;properties-local.xml&lt;/code&gt; で &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt;（または &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;）を設定してください。&lt;code&gt;properties-local.xml&lt;/code&gt; の既存の設定はそのまま機能し続けます。</kek-missing-body>
-        <kek-missing-inline>このパスワードをデータベースに設定または上書きするには、&lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; または &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; を設定してください。</kek-missing-inline>
-        <kek-fallback-title>KEK ローテーション保留中</kek-fallback-title>
-        <kek-fallback-body-prefix>フォールバック KEK で暗号化されているシークレット数: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>。アクティブな KEK で再暗号化し、「保存」をクリックしてローテーションを完了してください。</kek-fallback-body-suffix>
-        <kek-rewrap-button>アクティブな KEK でシークレットを再暗号化</kek-rewrap-button>
+        <kek-missing-title>ルートキーが設定されていません</kek-missing-title>
+        <kek-missing-body>運用パスワードやシークレットをデータベースに暗号化して保存するには、&lt;code&gt;properties-local.xml&lt;/code&gt; で &lt;code&gt;oxf.crypto.root.password&lt;/code&gt;（または &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;）を設定してください。&lt;code&gt;properties-local.xml&lt;/code&gt; の既存の設定はそのまま機能し続けます。</kek-missing-body>
+        <kek-missing-inline>このパスワードをデータベースに設定または上書きするには、&lt;code&gt;oxf.crypto.root.password&lt;/code&gt; または &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; を設定してください。</kek-missing-inline>
+        <kek-fallback-title>ルートキーのローテーション保留中</kek-fallback-title>
+        <kek-fallback-body-prefix>フォールバックルートキーで暗号化されているシークレット数: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>。アクティブなルートキーで再暗号化し、「保存」をクリックしてローテーションを完了してください。</kek-fallback-body-suffix>
+        <kek-rewrap-button>アクティブなルートキーでシークレットを再暗号化</kek-rewrap-button>
         <kek-unreadable-title>シークレットを復号できません</kek-unreadable-title>
         <kek-unreadable-body-prefix>復号できないデータベース内シークレット数: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>。&lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; に以前の KEK を復元するか、該当するシークレットを置き換えてください。</kek-unreadable-body-suffix>
-        <active-kek-label>アクティブ KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>。&lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; に以前のルートキーを復元するか、該当するシークレットを置き換えてください。</kek-unreadable-body-suffix>
+        <active-kek-label>アクティブなルートキー:</active-kek-label>
         <status-encrypted-db>データベースで暗号化済み</status-encrypted-db>
-        <status-fallback-kek>フォールバック KEK</status-fallback-kek>
+        <status-fallback-kek>フォールバックルートキー</status-fallback-kek>
         <status-unreadable>復号不可</status-unreadable>
         <status-boot>properties-local.xml で設定済み</status-boot>
         <status-overrides-boot>properties-local.xml を上書き</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>置換</replace-fallback>
         <clear-fallback>フォールバックを消去</clear-fallback>
         <remove-password>削除</remove-password>
-        <kek-required-hint>データベースに暗号化されたシークレットを保存するには、先に鍵暗号化鍵（KEK）を設定してください</kek-required-hint>
+        <kek-required-hint>データベースに暗号化されたシークレットを保存するには、先にルートキーを設定してください</kek-required-hint>
         <user-secrets-group>ユーザー定義シークレット</user-secrets-group>
         <user-secrets-intro>暗号化された API トークン、HTTP サービス認証情報、サーバープロパティを保存します。HTTP サービスまたはフォーム XPath アクセスを持つシークレットは &lt;code&gt;fr:secret('name')&lt;/code&gt; で参照できます。</user-secrets-intro>
         <add-secret>シークレットを追加</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>許可する URL プレフィックス（任意）</secret-allowed-urls-label>
         <secret-allowed-urls-hint>送信 HTTP/HTTPS の宛先を制限します（例: https://api.example.com/v1/）。空欄にすると任意の送信 HTTP/HTTPS URL を許可します。</secret-allowed-urls-hint>
         <secret-value-label>シークレット値</secret-value-label>
-        <secret-value-add-hint>書き込み専用の値。アクティブな KEK で即座に暗号化されます</secret-value-add-hint>
+        <secret-value-add-hint>書き込み専用の値。アクティブなルートキーで即座に暗号化されます</secret-value-add-hint>
         <secret-value-edit-hint>現在の暗号化された値を維持する場合は空欄のままにし、置き換える場合は新しい値を入力してください</secret-value-edit-hint>
         <error-secret-name>有効なシークレット名を入力してください（英数字で始まる英数字、ハイフン、アンダースコア）</error-secret-name>
-        <error-secret-property-name>有効なサーバープロパティ名を入力してください（KEK プロパティや専用の運用パスワードはここに入力できません）</error-secret-property-name>
+        <error-secret-property-name>有効なサーバープロパティ名を入力してください（ルートキーのプロパティや専用の運用パスワードはここに入力できません）</error-secret-property-name>
         <error-secret-duplicate>このスコープには同じ名前とプロファイルセットのシークレットが既に存在します</error-secret-duplicate>
         <error-secret-urls>クエリ文字列、フラグメント、認証情報、または ".." セグメントを含まない有効な http:// または https:// URL プレフィックスを入力してください</error-secret-urls>
         <error-secret-value-required>シークレット値を入力してください</error-secret-value-required>

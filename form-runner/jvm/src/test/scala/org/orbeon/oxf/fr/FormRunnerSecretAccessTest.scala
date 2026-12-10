@@ -145,7 +145,7 @@ class FormRunnerSecretAccessTest
              |        encrypted="true"
              |        value="$fieldEncEnv"/>
              |    <!-- Forbidden boot crypto property -->
-             |    <property as="xs:string" name="oxf.crypto.configuration.password" value="Evil-Boot-Override!"/>
+             |    <property as="xs:string" name="oxf.crypto.root.password" value="Evil-Boot-Override!"/>
              |    <property as="xs:boolean" name="oxf.crypto.fips-mode" value="false"/>
              |    <!-- Unencrypted sensitive & user-secret properties must be rejected -->
              |    <property as="xs:string" name="oxf.fr.s3.secretaccesskey" value="plaintext-aws-secret"/>
@@ -173,7 +173,7 @@ class FormRunnerSecretAccessTest
         assert(crmProp.extensionAttributes == crmExt)
 
         // Forbidden, plaintext-sensitive, and policy-escalated system properties were dropped
-        assert(ps.getPropertyOpt("oxf.crypto.configuration.password").isEmpty)
+        assert(ps.getPropertyOpt("oxf.crypto.root.password").isEmpty)
         assert(ps.getPropertyOpt("oxf.crypto.fips-mode").isEmpty)
         assert(ps.getPropertyOpt("oxf.fr.s3.secretaccesskey").isEmpty)
         assert(ps.getPropertyOpt("oxf.fr.secret.leaked.*.*").isEmpty)
@@ -521,10 +521,10 @@ class FormRunnerSecretAccessTest
     ): T = {
       val params =
         List(
-          PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordProperty, XS_STRING_QNAME, activeKek),
+          PropertyParams(Map.empty, ConfigurationSecretCrypto.RootPasswordProperty, XS_STRING_QNAME, activeKek),
           PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", QName("integer", org.orbeon.oxf.xml.XMLConstants.XSD_NAMESPACE), "1000")
         ) ++ fallbackKekOpt.map(fb =>
-          PropertyParams(Map.empty, ConfigurationSecretCrypto.ConfigurationPasswordFallbackProperty, XS_STRING_QNAME, fb)
+          PropertyParams(Map.empty, ConfigurationSecretCrypto.RootPasswordFallbackProperty, XS_STRING_QNAME, fb)
         )
 
       ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {

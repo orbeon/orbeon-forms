@@ -186,7 +186,7 @@ object PersistencePropertyProvider {
                 status match {
                   case KekStatus.Fallback(scheme, kid, activeScheme, activeKid) =>
                     PropertyLoader.logger.warn(
-                      s"Configuration secret `$name` was decrypted using fallback KEK `$scheme:$kid` (active KEK is `$activeScheme:$activeKid`); re-encrypt secrets in `/fr/orbeon/configuration` before removing fallback KEK"
+                      s"Configuration secret `$name` was decrypted using fallback root key `$scheme:$kid` (active root key is `$activeScheme:$activeKid`); re-encrypt secrets in `/fr/orbeon/configuration` before removing fallback root key"
                     )
                   case _ =>
                 }

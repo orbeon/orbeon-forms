@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Kryptering og hemmeligheder</label>
-        <kek-missing-title>Nøgle-krypteringsnøgle (KEK) er ikke konfigureret</kek-missing-title>
-        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) for at gemme driftsadgangskoder og hemmeligheder krypteret i databasen. Eksisterende indstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsætter med at virke uændret.</kek-missing-body>
-        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; for at angive eller tilsidesætte denne adgangskode i databasen.</kek-missing-inline>
-        <kek-fallback-title>KEK-rotation afventer</kek-fallback-title>
-        <kek-fallback-body-prefix>Hemmeligheder krypteret med en reserve-KEK: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Genkrypter dem med den aktive KEK, og klik på Gem for at fuldføre rotationen.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Genkrypter hemmeligheder med aktiv KEK</kek-rewrap-button>
+        <kek-missing-title>Rodnøgle er ikke konfigureret</kek-missing-title>
+        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) for at gemme driftsadgangskoder og hemmeligheder krypteret i databasen. Eksisterende indstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsætter med at virke uændret.</kek-missing-body>
+        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; for at angive eller tilsidesætte denne adgangskode i databasen.</kek-missing-inline>
+        <kek-fallback-title>Rotation af rodnøgle afventer</kek-fallback-title>
+        <kek-fallback-body-prefix>Hemmeligheder krypteret med en reserverodnøgle: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Genkrypter dem med den aktive rodnøgle, og klik på Gem for at fuldføre rotationen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Genkrypter hemmeligheder med aktiv rodnøgle</kek-rewrap-button>
         <kek-unreadable-title>Hemmeligheder kan ikke dekrypteres</kek-unreadable-title>
         <kek-unreadable-body-prefix>Ulæselige databasehemmeligheder: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Gendan den forrige KEK i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt;, eller erstat de berørte hemmeligheder.</kek-unreadable-body-suffix>
-        <active-kek-label>Aktiv KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Gendan den forrige rodnøgle i &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt;, eller erstat de berørte hemmeligheder.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiv rodnøgle:</active-kek-label>
         <status-encrypted-db>Krypteret i databasen</status-encrypted-db>
-        <status-fallback-kek>Reserve-KEK</status-fallback-kek>
+        <status-fallback-kek>Reserverodnøgle</status-fallback-kek>
         <status-unreadable>Kan ikke dekrypteres</status-unreadable>
         <status-boot>Konfigureret i properties-local.xml</status-boot>
         <status-overrides-boot>Tilsidesætter properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Erstat</replace-fallback>
         <clear-fallback>Ryd reserve</clear-fallback>
         <remove-password>Fjern</remove-password>
-        <kek-required-hint>Konfigurer først en nøgle-krypteringsnøgle (KEK) for at gemme krypterede hemmeligheder i databasen</kek-required-hint>
+        <kek-required-hint>Konfigurer først en rodnøgle for at gemme krypterede hemmeligheder i databasen</kek-required-hint>
         <user-secrets-group>Brugerdefinerede hemmeligheder</user-secrets-group>
         <user-secrets-intro>Gem krypterede API-tokens, legitimationsoplysninger til HTTP-tjenester og serveregenskaber. Hemmeligheder med adgang for HTTP-tjenester eller formular-XPath læses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Tilføj hemmelighed</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Tilladte URL-præfikser (valgfrit)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Begræns udgående HTTP/HTTPS-destinationer (f.eks. https://api.example.com/v1/). Lad feltet stå tomt for at tillade enhver udgående HTTP/HTTPS-URL.</secret-allowed-urls-hint>
         <secret-value-label>Hemmelig værdi</secret-value-label>
-        <secret-value-add-hint>Kun-skrivbar værdi; krypteres straks med den aktive KEK</secret-value-add-hint>
+        <secret-value-add-hint>Kun-skrivbar værdi; krypteres straks med den aktive rodnøgle</secret-value-add-hint>
         <secret-value-edit-hint>Lad feltet stå tomt for at beholde den nuværende krypterede værdi, eller indtast en ny værdi for at erstatte den</secret-value-edit-hint>
         <error-secret-name>Indtast et gyldigt hemmelighedsnavn (bogstaver, cifre, bindestreger, understregninger, startende med bogstav eller ciffer)</error-secret-name>
-        <error-secret-property-name>Indtast et gyldigt serveregenskabsnavn (KEK-egenskaber og dedikerede driftsadgangskoder kan ikke angives her)</error-secret-property-name>
+        <error-secret-property-name>Indtast et gyldigt serveregenskabsnavn (rodnøgleegenskaber og dedikerede driftsadgangskoder kan ikke angives her)</error-secret-property-name>
         <error-secret-duplicate>En hemmelighed med dette navn og profilsæt findes allerede i dette område</error-secret-duplicate>
         <error-secret-urls>Indtast gyldige http://- eller https://-URL-præfikser uden forespørgselsstrenge, fragmenter, legitimationsoplysninger eller ".."-segmenter</error-secret-urls>
         <error-secret-value-required>Indtast en hemmelig værdi</error-secret-value-required>

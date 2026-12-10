@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Шифрование и секреты</label>
-        <kek-missing-title>Ключ шифрования ключей (KEK) не настроен</kek-missing-title>
-        <kek-missing-body>Настройте &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; в &lt;code&gt;properties-local.xml&lt;/code&gt; (или &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), чтобы хранить рабочие пароли и секреты в базе данных в зашифрованном виде. Существующие параметры в &lt;code&gt;properties-local.xml&lt;/code&gt; продолжают работать без изменений.</kek-missing-body>
-        <kek-missing-inline>Настройте &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; или &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt;, чтобы задать или переопределить этот пароль в базе данных.</kek-missing-inline>
-        <kek-fallback-title>Ожидается ротация KEK</kek-fallback-title>
-        <kek-fallback-body-prefix>Секреты, зашифрованные резервным KEK: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Перешифруйте их активным KEK и нажмите «Сохранить», чтобы завершить ротацию.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Перешифровать секреты активным KEK</kek-rewrap-button>
+        <kek-missing-title>Корневой ключ не настроен</kek-missing-title>
+        <kek-missing-body>Настройте &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; в &lt;code&gt;properties-local.xml&lt;/code&gt; (или &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), чтобы хранить рабочие пароли и секреты в базе данных в зашифрованном виде. Существующие параметры в &lt;code&gt;properties-local.xml&lt;/code&gt; продолжают работать без изменений.</kek-missing-body>
+        <kek-missing-inline>Настройте &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; или &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt;, чтобы задать или переопределить этот пароль в базе данных.</kek-missing-inline>
+        <kek-fallback-title>Ожидается ротация корневого ключа</kek-fallback-title>
+        <kek-fallback-body-prefix>Секреты, зашифрованные резервным корневым ключом: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Перешифруйте их активным корневым ключом и нажмите «Сохранить», чтобы завершить ротацию.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Перешифровать секреты активным корневым ключом</kek-rewrap-button>
         <kek-unreadable-title>Не удаётся расшифровать секреты</kek-unreadable-title>
         <kek-unreadable-body-prefix>Нечитаемые секреты в базе данных: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Восстановите предыдущий KEK в &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; или замените затронутые секреты.</kek-unreadable-body-suffix>
-        <active-kek-label>Активный KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Восстановите предыдущий корневой ключ в &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; или замените затронутые секреты.</kek-unreadable-body-suffix>
+        <active-kek-label>Активный корневой ключ:</active-kek-label>
         <status-encrypted-db>Зашифровано в БД</status-encrypted-db>
-        <status-fallback-kek>Резервный KEK</status-fallback-kek>
+        <status-fallback-kek>Резервный корневой ключ</status-fallback-kek>
         <status-unreadable>Невозможно расшифровать</status-unreadable>
         <status-boot>Настроено в properties-local.xml</status-boot>
         <status-overrides-boot>Переопределяет properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Заменить</replace-fallback>
         <clear-fallback>Очистить резервный</clear-fallback>
         <remove-password>Удалить</remove-password>
-        <kek-required-hint>Сначала настройте ключ шифрования ключей (KEK), чтобы хранить зашифрованные секреты в базе данных</kek-required-hint>
+        <kek-required-hint>Сначала настройте корневой ключ, чтобы хранить зашифрованные секреты в базе данных</kek-required-hint>
         <user-secrets-group>Пользовательские секреты</user-secrets-group>
         <user-secrets-intro>Храните зашифрованные API-токены, учётные данные HTTP-сервисов и серверные свойства. Секреты с доступом для HTTP-сервисов или XPath формы читаются с помощью &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Добавить секрет</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Разрешённые префиксы URL (необязательно)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Ограничьте исходящие адреса HTTP/HTTPS (напр. https://api.example.com/v1/). Оставьте пустым, чтобы разрешить любой исходящий URL HTTP/HTTPS.</secret-allowed-urls-hint>
         <secret-value-label>Значение секрета</secret-value-label>
-        <secret-value-add-hint>Значение только для записи; немедленно шифруется активным KEK</secret-value-add-hint>
+        <secret-value-add-hint>Значение только для записи; немедленно шифруется активным корневым ключом</secret-value-add-hint>
         <secret-value-edit-hint>Оставьте пустым, чтобы сохранить текущее зашифрованное значение, или введите новое значение для замены</secret-value-edit-hint>
         <error-secret-name>Введите допустимое имя секрета (буквы, цифры, дефисы, подчёркивания; начинается с буквы или цифры)</error-secret-name>
-        <error-secret-property-name>Введите допустимое имя свойства сервера (свойства KEK и выделенные рабочие пароли нельзя указывать здесь)</error-secret-property-name>
+        <error-secret-property-name>Введите допустимое имя свойства сервера (свойства корневого ключа и выделенные рабочие пароли нельзя указывать здесь)</error-secret-property-name>
         <error-secret-duplicate>Секрет с таким именем и набором профилей уже существует в этой области</error-secret-duplicate>
         <error-secret-urls>Введите допустимые префиксы URL http:// или https:// без строк запроса, фрагментов, учётных данных и сегментов ".."</error-secret-urls>
         <error-secret-value-required>Введите значение секрета</error-secret-value-required>

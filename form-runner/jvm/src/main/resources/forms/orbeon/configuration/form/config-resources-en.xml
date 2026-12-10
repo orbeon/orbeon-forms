@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Encryption &amp; Secrets</label>
-        <kek-missing-title>Key Encryption Key (KEK) Not Configured</kek-missing-title>
-        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (or &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) to store operational passwords and secrets encrypted in the database. Existing settings in &lt;code&gt;properties-local.xml&lt;/code&gt; continue to work unchanged.</kek-missing-body>
-        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; or &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; to set or override this password in the database.</kek-missing-inline>
-        <kek-fallback-title>KEK Rotation Pending</kek-fallback-title>
-        <kek-fallback-body-prefix>Secrets encrypted with a fallback KEK: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Re-encrypt them with the active KEK and click Save to complete rotation.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Re-encrypt Secrets with Active KEK</kek-rewrap-button>
+        <kek-missing-title>Root Key Not Configured</kek-missing-title>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (or &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) to store operational passwords and secrets encrypted in the database. Existing settings in &lt;code&gt;properties-local.xml&lt;/code&gt; continue to work unchanged.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; or &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; to set or override this password in the database.</kek-missing-inline>
+        <kek-fallback-title>Root Key Rotation Pending</kek-fallback-title>
+        <kek-fallback-body-prefix>Secrets encrypted with a fallback root key: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Re-encrypt them with the active root key and click Save to complete rotation.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Re-encrypt Secrets with Active Root Key</kek-rewrap-button>
         <kek-unreadable-title>Secrets Cannot Be Decrypted</kek-unreadable-title>
         <kek-unreadable-body-prefix>Unreadable database secrets: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restore the previous KEK in &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; or replace the affected secrets.</kek-unreadable-body-suffix>
-        <active-kek-label>Active KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Restore the previous root key in &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; or replace the affected secrets.</kek-unreadable-body-suffix>
+        <active-kek-label>Active Root Key:</active-kek-label>
         <status-encrypted-db>Encrypted in Database</status-encrypted-db>
-        <status-fallback-kek>Fallback KEK</status-fallback-kek>
+        <status-fallback-kek>Fallback Root Key</status-fallback-kek>
         <status-unreadable>Cannot Decrypt</status-unreadable>
         <status-boot>Configured in properties-local.xml</status-boot>
         <status-overrides-boot>Overrides properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Replace</replace-fallback>
         <clear-fallback>Clear Fallback</clear-fallback>
         <remove-password>Remove</remove-password>
-        <kek-required-hint>Configure a Key Encryption Key (KEK) first to store encrypted secrets in the database</kek-required-hint>
+        <kek-required-hint>Configure a root key first to store encrypted secrets in the database</kek-required-hint>
         <user-secrets-group>User-Defined Secrets</user-secrets-group>
         <user-secrets-intro>Store encrypted API tokens, HTTP service credentials, and server properties. Form secrets with HTTP Services or Form XPath access are read with &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Add Secret</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Allowed URL Prefixes (Optional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restrict outbound HTTP/HTTPS destinations (e.g. https://api.example.com/v1/). Leave empty to allow any outbound HTTP/HTTPS URL.</secret-allowed-urls-hint>
         <secret-value-label>Secret Value</secret-value-label>
-        <secret-value-add-hint>Write-only secret value; encrypted immediately with the active KEK</secret-value-add-hint>
+        <secret-value-add-hint>Write-only secret value; encrypted immediately with the active root key</secret-value-add-hint>
         <secret-value-edit-hint>Leave blank to keep the current encrypted secret value, or enter a new value to replace it</secret-value-edit-hint>
         <error-secret-name>Enter a valid secret name (letters, digits, hyphens, underscores, starting with a letter or digit)</error-secret-name>
-        <error-secret-property-name>Enter a valid server property name (KEK properties and curated operational passwords cannot be entered here)</error-secret-property-name>
+        <error-secret-property-name>Enter a valid server property name (root key properties and curated operational passwords cannot be entered here)</error-secret-property-name>
         <error-secret-duplicate>A secret with this name and profile set already exists in this scope</error-secret-duplicate>
         <error-secret-urls>Enter valid http:// or https:// URL prefixes without query strings, fragments, credentials, or ".." segments</error-secret-urls>
         <error-secret-value-required>Enter a secret value</error-secret-value-required>

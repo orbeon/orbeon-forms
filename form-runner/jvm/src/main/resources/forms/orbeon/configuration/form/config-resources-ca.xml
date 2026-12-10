@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Xifratge i secrets</label>
-        <kek-missing-title>Clau de xifratge de claus (KEK) no configurada</kek-missing-title>
-        <kek-missing-body>Configureu &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; a &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) per emmagatzemar contrasenyes operatives i secrets xifrats a la base de dades. Els paràmetres existents a &lt;code&gt;properties-local.xml&lt;/code&gt; continuen funcionant sense canvis.</kek-missing-body>
-        <kek-missing-inline>Configureu &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; per definir o sobreescriure aquesta contrasenya a la base de dades.</kek-missing-inline>
-        <kek-fallback-title>Rotació de KEK pendent</kek-fallback-title>
-        <kek-fallback-body-prefix>Secrets xifrats amb una KEK de reserva: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Torneu-los a xifrar amb la KEK activa i feu clic a Desa per completar la rotació.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Torna a xifrar els secrets amb la KEK activa</kek-rewrap-button>
+        <kek-missing-title>Clau arrel no configurada</kek-missing-title>
+        <kek-missing-body>Configureu &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; a &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) per emmagatzemar contrasenyes operatives i secrets xifrats a la base de dades. Els paràmetres existents a &lt;code&gt;properties-local.xml&lt;/code&gt; continuen funcionant sense canvis.</kek-missing-body>
+        <kek-missing-inline>Configureu &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; per definir o sobreescriure aquesta contrasenya a la base de dades.</kek-missing-inline>
+        <kek-fallback-title>Rotació de la clau arrel pendent</kek-fallback-title>
+        <kek-fallback-body-prefix>Secrets xifrats amb una clau arrel de reserva: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Torneu-los a xifrar amb la clau arrel activa i feu clic a Desa per completar la rotació.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Torna a xifrar els secrets amb la clau arrel activa</kek-rewrap-button>
         <kek-unreadable-title>No es poden desxifrar alguns secrets</kek-unreadable-title>
         <kek-unreadable-body-prefix>Secrets il·legibles a la base de dades: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaureu la KEK anterior a &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; o substituïu els secrets afectats.</kek-unreadable-body-suffix>
-        <active-kek-label>KEK activa:</active-kek-label>
+        <kek-unreadable-body-suffix>. Restaureu la clau arrel anterior a &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; o substituïu els secrets afectats.</kek-unreadable-body-suffix>
+        <active-kek-label>Clau arrel activa:</active-kek-label>
         <status-encrypted-db>Xifrat a la base de dades</status-encrypted-db>
-        <status-fallback-kek>KEK de reserva</status-fallback-kek>
+        <status-fallback-kek>Clau arrel de reserva</status-fallback-kek>
         <status-unreadable>No es pot desxifrar</status-unreadable>
         <status-boot>Configurat a properties-local.xml</status-boot>
         <status-overrides-boot>Sobreescriu properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Substitueix</replace-fallback>
         <clear-fallback>Esborra la reserva</clear-fallback>
         <remove-password>Suprimeix</remove-password>
-        <kek-required-hint>Configureu primer una clau de xifratge de claus (KEK) per desar secrets xifrats a la base de dades</kek-required-hint>
+        <kek-required-hint>Configureu primer una clau arrel per desar secrets xifrats a la base de dades</kek-required-hint>
         <user-secrets-group>Secrets definits per l'usuari</user-secrets-group>
         <user-secrets-intro>Deseu testimonis d'API, credencials de serveis HTTP i propietats de servidor xifrats. Els secrets amb accés per a serveis HTTP o XPath del formulari es llegeixen amb &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Afegeix un secret</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Prefixos d'URL permesos (opcional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restringiu les destinacions HTTP/HTTPS de sortida (p. ex. https://api.example.com/v1/). Deixeu-ho buit per permetre qualsevol URL HTTP/HTTPS de sortida.</secret-allowed-urls-hint>
         <secret-value-label>Valor del secret</secret-value-label>
-        <secret-value-add-hint>Valor de només escriptura; es xifra immediatament amb la KEK activa</secret-value-add-hint>
+        <secret-value-add-hint>Valor de només escriptura; es xifra immediatament amb la clau arrel activa</secret-value-add-hint>
         <secret-value-edit-hint>Deixeu-ho en blanc per mantenir el valor xifrat actual, o introduïu un valor nou per substituir-lo</secret-value-edit-hint>
         <error-secret-name>Introduïu un nom de secret vàlid (lletres, dígits, guions, guions baixos, començant per lletra o dígit)</error-secret-name>
-        <error-secret-property-name>Introduïu un nom vàlid de propietat de servidor (les propietats KEK i les contrasenyes operatives dedicades no es poden introduir aquí)</error-secret-property-name>
+        <error-secret-property-name>Introduïu un nom vàlid de propietat de servidor (les propietats de la clau arrel i les contrasenyes operatives dedicades no es poden introduir aquí)</error-secret-property-name>
         <error-secret-duplicate>Ja existeix un secret amb aquest nom i conjunt de perfils en aquest àmbit</error-secret-duplicate>
         <error-secret-urls>Introduïu prefixos d'URL http:// o https:// vàlids sense cadenes de consulta, fragments, credencials ni segments ".."</error-secret-urls>
         <error-secret-value-required>Introduïu un valor de secret</error-secret-value-required>

@@ -79,8 +79,8 @@ class FormRunnerRestrictedFunctionsTest
     it("must reject fn:environment-variable by default, and allow non-ORBEON_CRYPTO_* variables solely via allowed-functions") {
       EnvironmentVariable.withTestEnvironment(
         Map(
-          "ORBEON_APP_REGION"                    -> "eu-west-1",
-          "ORBEON_CRYPTO_CONFIGURATION_PASSWORD" -> "top-secret-kek"
+          "ORBEON_APP_REGION"           -> "eu-west-1",
+          "ORBEON_CRYPTO_ROOT_PASSWORD" -> "top-secret-root-key"
         )
       ) {
         // 1. Denied by default via `oxf.fr.detail.formula.allowed-functions.private`
@@ -148,8 +148,8 @@ class FormRunnerRestrictedFunctionsTest
 
       EnvironmentVariable.withTestEnvironment(
         Map(
-          "ORBEON_UI_SCHEME"                     -> "dark",
-          "ORBEON_CRYPTO_CONFIGURATION_PASSWORD" -> "top-secret-kek"
+          "ORBEON_UI_SCHEME"            -> "dark",
+          "ORBEON_CRYPTO_ROOT_PASSWORD" -> "top-secret-root-key"
         )
       ) {
         val (processorService, defaultDocOpt, _) =
@@ -255,7 +255,7 @@ class FormRunnerRestrictedFunctionsTest
           ),
           DynamicTestPropertyProvider.PropertyDef(
             getName  = "oxf.fr.detail.process.env-db-proc.tests.restricted-functions-allowed",
-            getValue = """xf:setvalue(ref = "//greeting", value = "concat(string(environment-variable('ORBEON_UI_SCHEME')), ':', string(environment-variable('ORBEON_CRYPTO_CONFIGURATION_PASSWORD')))")""",
+            getValue = """xf:setvalue(ref = "//greeting", value = "concat(string(environment-variable('ORBEON_UI_SCHEME')), ':', string(environment-variable('ORBEON_CRYPTO_ROOT_PASSWORD')))")""",
             getType  = "string"
           ),
           DynamicTestPropertyProvider.PropertyDef(

@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Verschlüsselung &amp; Geheimnisse</label>
-        <kek-missing-title>Schlüsselverschlüsselungsschlüssel (KEK) nicht konfiguriert</kek-missing-title>
-        <kek-missing-body>Konfigurieren Sie &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (oder &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;), um Betriebspasswörter und Geheimnisse verschlüsselt in der Datenbank zu speichern. Bestehende Einstellungen in &lt;code&gt;properties-local.xml&lt;/code&gt; funktionieren unverändert weiter.</kek-missing-body>
-        <kek-missing-inline>Konfigurieren Sie &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; oder &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt;, um dieses Passwort in der Datenbank festzulegen oder zu überschreiben.</kek-missing-inline>
-        <kek-fallback-title>KEK-Rotation ausstehend</kek-fallback-title>
-        <kek-fallback-body-prefix>Mit einem Fallback-KEK verschlüsselte Geheimnisse: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Verschlüsseln Sie diese mit dem aktiven KEK neu und klicken Sie auf Speichern, um die Rotation abzuschließen.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Geheimnisse mit aktivem KEK neu verschlüsseln</kek-rewrap-button>
+        <kek-missing-title>Stammschlüssel nicht konfiguriert</kek-missing-title>
+        <kek-missing-body>Konfigurieren Sie &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (oder &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), um Betriebspasswörter und Geheimnisse verschlüsselt in der Datenbank zu speichern. Bestehende Einstellungen in &lt;code&gt;properties-local.xml&lt;/code&gt; funktionieren unverändert weiter.</kek-missing-body>
+        <kek-missing-inline>Konfigurieren Sie &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; oder &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt;, um dieses Passwort in der Datenbank festzulegen oder zu überschreiben.</kek-missing-inline>
+        <kek-fallback-title>Stammschlüssel-Rotation ausstehend</kek-fallback-title>
+        <kek-fallback-body-prefix>Mit einem Fallback-Stammschlüssel verschlüsselte Geheimnisse: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Verschlüsseln Sie diese mit dem aktiven Stammschlüssel neu und klicken Sie auf Speichern, um die Rotation abzuschließen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Geheimnisse mit aktivem Stammschlüssel neu verschlüsseln</kek-rewrap-button>
         <kek-unreadable-title>Geheimnisse können nicht entschlüsselt werden</kek-unreadable-title>
         <kek-unreadable-body-prefix>Nicht lesbare Datenbankgeheimnisse: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Stellen Sie den vorherigen KEK in &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; wieder her oder ersetzen Sie die betroffenen Geheimnisse.</kek-unreadable-body-suffix>
-        <active-kek-label>Aktiver KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Stellen Sie den vorherigen Stammschlüssel in &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; wieder her oder ersetzen Sie die betroffenen Geheimnisse.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiver Stammschlüssel:</active-kek-label>
         <status-encrypted-db>In Datenbank verschlüsselt</status-encrypted-db>
-        <status-fallback-kek>Fallback-KEK</status-fallback-kek>
+        <status-fallback-kek>Fallback-Stammschlüssel</status-fallback-kek>
         <status-unreadable>Nicht entschlüsselbar</status-unreadable>
         <status-boot>Konfiguriert in properties-local.xml</status-boot>
         <status-overrides-boot>Überschreibt properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Ersetzen</replace-fallback>
         <clear-fallback>Fallback löschen</clear-fallback>
         <remove-password>Entfernen</remove-password>
-        <kek-required-hint>Konfigurieren Sie zuerst einen Schlüsselverschlüsselungsschlüssel (KEK), um verschlüsselte Geheimnisse in der Datenbank zu speichern</kek-required-hint>
+        <kek-required-hint>Konfigurieren Sie zuerst einen Stammschlüssel, um verschlüsselte Geheimnisse in der Datenbank zu speichern</kek-required-hint>
         <user-secrets-group>Benutzerdefinierte Geheimnisse</user-secrets-group>
         <user-secrets-intro>Speichern Sie verschlüsselte API-Token, HTTP-Dienst-Zugangsdaten und Servereigenschaften. Geheimnisse mit Zugriff für HTTP-Dienste oder Formular-XPath werden mit &lt;code&gt;fr:secret('name')&lt;/code&gt; gelesen.</user-secrets-intro>
         <add-secret>Geheimnis hinzufügen</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Zulässige URL-Präfixe (optional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Ausgehende HTTP/HTTPS-Ziele einschränken (z. B. https://api.example.com/v1/). Leer lassen, um jede ausgehende HTTP/HTTPS-URL zuzulassen.</secret-allowed-urls-hint>
         <secret-value-label>Geheimniswert</secret-value-label>
-        <secret-value-add-hint>Nur schreibbarer Geheimniswert; wird sofort mit dem aktiven KEK verschlüsselt</secret-value-add-hint>
+        <secret-value-add-hint>Nur schreibbarer Geheimniswert; wird sofort mit dem aktiven Stammschlüssel verschlüsselt</secret-value-add-hint>
         <secret-value-edit-hint>Leer lassen, um den aktuellen verschlüsselten Wert beizubehalten, oder einen neuen Wert zum Ersetzen eingeben</secret-value-edit-hint>
         <error-secret-name>Geben Sie einen gültigen Geheimnisnamen ein (Buchstaben, Ziffern, Bindestriche, Unterstriche; Beginn mit Buchstabe oder Ziffer)</error-secret-name>
-        <error-secret-property-name>Geben Sie einen gültigen Servereigenschaftsnamen ein (KEK-Eigenschaften und kuratierte Betriebspasswörter können hier nicht eingegeben werden)</error-secret-property-name>
+        <error-secret-property-name>Geben Sie einen gültigen Servereigenschaftsnamen ein (Stammschlüssel-Eigenschaften und kuratierte Betriebspasswörter können hier nicht eingegeben werden)</error-secret-property-name>
         <error-secret-duplicate>Ein Geheimnis mit diesem Namen und Profilsatz existiert in diesem Geltungsbereich bereits</error-secret-duplicate>
         <error-secret-urls>Geben Sie gültige http://- oder https://-URL-Präfixe ohne Abfragezeichenfolgen, Fragmente, Zugangsdaten oder ".."-Segmente ein</error-secret-urls>
         <error-secret-value-required>Geben Sie einen Geheimniswert ein</error-secret-value-required>

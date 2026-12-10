@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Cifrado y secretos</label>
-        <kek-missing-title>Clave de cifrado de claves (KEK) no configurada</kek-missing-title>
-        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; en &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) para almacenar contraseñas operativas y secretos cifrados en la base de datos. Los ajustes existentes en &lt;code&gt;properties-local.xml&lt;/code&gt; siguen funcionando sin cambios.</kek-missing-body>
-        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; u &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; para establecer o sobrescribir esta contraseña en la base de datos.</kek-missing-inline>
-        <kek-fallback-title>Rotación de KEK pendiente</kek-fallback-title>
-        <kek-fallback-body-prefix>Secretos cifrados con una KEK de respaldo: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Vuelva a cifrarlos con la KEK activa y haga clic en Guardar para completar la rotación.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Volver a cifrar secretos con la KEK activa</kek-rewrap-button>
+        <kek-missing-title>Clave raíz no configurada</kek-missing-title>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; en &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) para almacenar contraseñas operativas y secretos cifrados en la base de datos. Los ajustes existentes en &lt;code&gt;properties-local.xml&lt;/code&gt; siguen funcionando sin cambios.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; u &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; para establecer o sobrescribir esta contraseña en la base de datos.</kek-missing-inline>
+        <kek-fallback-title>Rotación de clave raíz pendiente</kek-fallback-title>
+        <kek-fallback-body-prefix>Secretos cifrados con una clave raíz de respaldo: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Vuelva a cifrarlos con la clave raíz activa y haga clic en Guardar para completar la rotación.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Volver a cifrar secretos con la clave raíz activa</kek-rewrap-button>
         <kek-unreadable-title>No se pueden descifrar algunos secretos</kek-unreadable-title>
         <kek-unreadable-body-prefix>Secretos ilegibles en la base de datos: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaure la KEK anterior en &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; o reemplace los secretos afectados.</kek-unreadable-body-suffix>
-        <active-kek-label>KEK activa:</active-kek-label>
+        <kek-unreadable-body-suffix>. Restaure la clave raíz anterior en &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; o reemplace los secretos afectados.</kek-unreadable-body-suffix>
+        <active-kek-label>Clave raíz activa:</active-kek-label>
         <status-encrypted-db>Cifrado en base de datos</status-encrypted-db>
-        <status-fallback-kek>KEK de respaldo</status-fallback-kek>
+        <status-fallback-kek>Clave raíz de respaldo</status-fallback-kek>
         <status-unreadable>No se puede descifrar</status-unreadable>
         <status-boot>Configurado en properties-local.xml</status-boot>
         <status-overrides-boot>Sobrescribe properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Reemplazar</replace-fallback>
         <clear-fallback>Borrar respaldo</clear-fallback>
         <remove-password>Eliminar</remove-password>
-        <kek-required-hint>Configure primero una clave de cifrado de claves (KEK) para almacenar secretos cifrados en la base de datos</kek-required-hint>
+        <kek-required-hint>Configure primero una clave raíz para almacenar secretos cifrados en la base de datos</kek-required-hint>
         <user-secrets-group>Secretos definidos por el usuario</user-secrets-group>
         <user-secrets-intro>Almacene tokens de API, credenciales de servicios HTTP y propiedades de servidor cifrados. Los secretos con acceso para servicios HTTP o XPath de formularios se leen con &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Añadir secreto</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Prefijos de URL permitidos (opcional)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Restrinja los destinos HTTP/HTTPS salientes (p. ej. https://api.example.com/v1/). Déjelo vacío para permitir cualquier URL HTTP/HTTPS saliente.</secret-allowed-urls-hint>
         <secret-value-label>Valor del secreto</secret-value-label>
-        <secret-value-add-hint>Valor de solo escritura; se cifra inmediatamente con la KEK activa</secret-value-add-hint>
+        <secret-value-add-hint>Valor de solo escritura; se cifra inmediatamente con la clave raíz activa</secret-value-add-hint>
         <secret-value-edit-hint>Déjelo en blanco para conservar el valor cifrado actual, o introduzca un nuevo valor para reemplazarlo</secret-value-edit-hint>
         <error-secret-name>Introduzca un nombre de secreto válido (letras, dígitos, guiones, guiones bajos, comenzando por letra o dígito)</error-secret-name>
-        <error-secret-property-name>Introduzca un nombre válido de propiedad de servidor (las propiedades KEK y las contraseñas operativas dedicadas no pueden introducirse aquí)</error-secret-property-name>
+        <error-secret-property-name>Introduzca un nombre válido de propiedad de servidor (las propiedades de clave raíz y las contraseñas operativas dedicadas no pueden introducirse aquí)</error-secret-property-name>
         <error-secret-duplicate>Ya existe un secreto con este nombre y conjunto de perfiles en este ámbito</error-secret-duplicate>
         <error-secret-urls>Introduzca prefijos de URL http:// o https:// válidos sin cadenas de consulta, fragmentos, credenciales ni segmentos ".."</error-secret-urls>
         <error-secret-value-required>Introduzca un valor de secreto</error-secret-value-required>

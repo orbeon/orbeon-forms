@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>加密與密鑰</label>
-        <kek-missing-title>尚未設定金鑰加密金鑰 (KEK)</kek-missing-title>
-        <kek-missing-body>請在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中設定 &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt;（或設定 &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;），以將維運密碼與密鑰加密儲存於資料庫中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的既有設定仍會維持運作。</kek-missing-body>
-        <kek-missing-inline>請設定 &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; 以在資料庫中設定或覆寫此密碼。</kek-missing-inline>
-        <kek-fallback-title>待完成 KEK 輪替</kek-fallback-title>
-        <kek-fallback-body-prefix>以備援 KEK 加密的密鑰數量：</kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>。請使用目前啟用的 KEK 重新加密，並點擊「儲存」以完成輪替。</kek-fallback-body-suffix>
-        <kek-rewrap-button>使用啟用中的 KEK 重新加密密鑰</kek-rewrap-button>
+        <kek-missing-title>尚未設定根金鑰</kek-missing-title>
+        <kek-missing-body>請在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中設定 &lt;code&gt;oxf.crypto.root.password&lt;/code&gt;（或設定 &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;），以將維運密碼與密鑰加密儲存於資料庫中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的既有設定仍會維持運作。</kek-missing-body>
+        <kek-missing-inline>請設定 &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; 以在資料庫中設定或覆寫此密碼。</kek-missing-inline>
+        <kek-fallback-title>待完成根金鑰輪替</kek-fallback-title>
+        <kek-fallback-body-prefix>以備援根金鑰加密的密鑰數量：</kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>。請使用目前啟用的根金鑰重新加密，並點擊「儲存」以完成輪替。</kek-fallback-body-suffix>
+        <kek-rewrap-button>使用啟用中的根金鑰重新加密密鑰</kek-rewrap-button>
         <kek-unreadable-title>無法解密部分密鑰</kek-unreadable-title>
         <kek-unreadable-body-prefix>無法讀取的資料庫密鑰數量：</kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>。請在 &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; 中還原先前的 KEK，或替換受影響的密鑰。</kek-unreadable-body-suffix>
-        <active-kek-label>啟用中的 KEK：</active-kek-label>
+        <kek-unreadable-body-suffix>。請在 &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; 中還原先前的根金鑰，或替換受影響的密鑰。</kek-unreadable-body-suffix>
+        <active-kek-label>啟用中的根金鑰：</active-kek-label>
         <status-encrypted-db>已於資料庫加密</status-encrypted-db>
-        <status-fallback-kek>備援 KEK</status-fallback-kek>
+        <status-fallback-kek>備援根金鑰</status-fallback-kek>
         <status-unreadable>無法解密</status-unreadable>
         <status-boot>已於 properties-local.xml 設定</status-boot>
         <status-overrides-boot>覆寫 properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>替換</replace-fallback>
         <clear-fallback>清除備援密碼</clear-fallback>
         <remove-password>移除</remove-password>
-        <kek-required-hint>請先設定金鑰加密金鑰 (KEK)，才能在資料庫中儲存加密密鑰</kek-required-hint>
+        <kek-required-hint>請先設定根金鑰，才能在資料庫中儲存加密密鑰</kek-required-hint>
         <user-secrets-group>使用者自訂密鑰</user-secrets-group>
         <user-secrets-intro>儲存加密的 API 權杖、HTTP 服務憑證與伺服器屬性。具備「僅限 HTTP 服務」或「表單 XPath」存取權限的密鑰可透過 &lt;code&gt;fr:secret('name')&lt;/code&gt; 讀取。</user-secrets-intro>
         <add-secret>新增密鑰</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>允許的 URL 前綴（選填）</secret-allowed-urls-label>
         <secret-allowed-urls-hint>限制對外 HTTP/HTTPS 目的地（例如 https://api.example.com/v1/）。留空則允許任何對外 HTTP/HTTPS URL。</secret-allowed-urls-hint>
         <secret-value-label>密鑰值</secret-value-label>
-        <secret-value-add-hint>唯寫密鑰值；將立即以啟用中的 KEK 加密</secret-value-add-hint>
+        <secret-value-add-hint>唯寫密鑰值；將立即以啟用中的根金鑰加密</secret-value-add-hint>
         <secret-value-edit-hint>留空以保留目前加密的密鑰值，或輸入新值加以替換</secret-value-edit-hint>
         <error-secret-name>請輸入有效的密鑰名稱（英數字、連字號、底線，且以英母或數字開頭）</error-secret-name>
-        <error-secret-property-name>請輸入有效的伺服器屬性名稱（此處不得輸入 KEK 屬性與專用維運密碼）</error-secret-property-name>
+        <error-secret-property-name>請輸入有效的伺服器屬性名稱（此處不得輸入根金鑰屬性與專用維運密碼）</error-secret-property-name>
         <error-secret-duplicate>此範圍中已存在相同名稱與設定檔組合的密鑰</error-secret-duplicate>
         <error-secret-urls>請輸入有效的 http:// 或 https:// URL 前綴（不得包含查詢字串、片段、憑證或 ".." 區段）</error-secret-urls>
         <error-secret-value-required>請輸入密鑰值</error-secret-value-required>

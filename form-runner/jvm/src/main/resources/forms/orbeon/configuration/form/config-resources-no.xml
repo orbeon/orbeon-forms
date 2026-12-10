@@ -163,19 +163,19 @@
     </security-section>
     <encryption-section>
         <label>Kryptering og hemmeligheter</label>
-        <kek-missing-title>Nøkkel-krypteringsnøkkel (KEK) er ikke konfigurert</kek-missing-title>
-        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE&lt;/code&gt;) for å lagre driftspassord og hemmeligheter kryptert i databasen. Eksisterende innstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsetter å fungere uendret.</kek-missing-body>
-        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.configuration.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_CONFIGURATION_PASSWORD&lt;/code&gt; for å angi eller overstyre dette passordet i databasen.</kek-missing-inline>
-        <kek-fallback-title>KEK-rotasjon venter</kek-fallback-title>
-        <kek-fallback-body-prefix>Hemmeligheter kryptert med en reserve-KEK: </kek-fallback-body-prefix>
-        <kek-fallback-body-suffix>. Krypter dem på nytt med den aktive KEK-en og klikk på Lagre for å fullføre rotasjonen.</kek-fallback-body-suffix>
-        <kek-rewrap-button>Krypter hemmeligheter på nytt med aktiv KEK</kek-rewrap-button>
+        <kek-missing-title>Rotnøkkel er ikke konfigurert</kek-missing-title>
+        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) for å lagre driftspassord og hemmeligheter kryptert i databasen. Eksisterende innstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsetter å fungere uendret.</kek-missing-body>
+        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; for å angi eller overstyre dette passordet i databasen.</kek-missing-inline>
+        <kek-fallback-title>Rotnøkkelrotasjon venter</kek-fallback-title>
+        <kek-fallback-body-prefix>Hemmeligheter kryptert med en reserverotnøkkel: </kek-fallback-body-prefix>
+        <kek-fallback-body-suffix>. Krypter dem på nytt med den aktive rotnøkkelen og klikk på Lagre for å fullføre rotasjonen.</kek-fallback-body-suffix>
+        <kek-rewrap-button>Krypter hemmeligheter på nytt med aktiv rotnøkkel</kek-rewrap-button>
         <kek-unreadable-title>Hemmeligheter kan ikke dekrypteres</kek-unreadable-title>
         <kek-unreadable-body-prefix>Uleselige databasehemmeligheter: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Gjenopprett forrige KEK i &lt;code&gt;oxf.crypto.configuration.password.read-fallback&lt;/code&gt; eller erstatt de berørte hemmelighetene.</kek-unreadable-body-suffix>
-        <active-kek-label>Aktiv KEK:</active-kek-label>
+        <kek-unreadable-body-suffix>. Gjenopprett forrige rotnøkkel i &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; eller erstatt de berørte hemmelighetene.</kek-unreadable-body-suffix>
+        <active-kek-label>Aktiv rotnøkkel:</active-kek-label>
         <status-encrypted-db>Kryptert i databasen</status-encrypted-db>
-        <status-fallback-kek>Reserve-KEK</status-fallback-kek>
+        <status-fallback-kek>Reserverotnøkkel</status-fallback-kek>
         <status-unreadable>Kan ikke dekrypteres</status-unreadable>
         <status-boot>Konfigurert i properties-local.xml</status-boot>
         <status-overrides-boot>Overstyrer properties-local.xml</status-overrides-boot>
@@ -196,7 +196,7 @@
         <replace-fallback>Erstatt</replace-fallback>
         <clear-fallback>Tøm reserve</clear-fallback>
         <remove-password>Fjern</remove-password>
-        <kek-required-hint>Konfigurer først en nøkkel-krypteringsnøkkel (KEK) for å lagre krypterte hemmeligheter i databasen</kek-required-hint>
+        <kek-required-hint>Konfigurer først en rotnøkkel for å lagre krypterte hemmeligheter i databasen</kek-required-hint>
         <user-secrets-group>Brukerdefinerte hemmeligheter</user-secrets-group>
         <user-secrets-intro>Lagre krypterte API-tokener, påloggingsdetaljer for HTTP-tjenester og serveregenskaper. Hemmeligheter med tilgang for HTTP-tjenester eller skjema-XPath leses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Legg til hemmelighet</add-secret>
@@ -255,10 +255,10 @@
         <secret-allowed-urls-label>Tillatte URL-prefikser (valgfritt)</secret-allowed-urls-label>
         <secret-allowed-urls-hint>Begrens utgående HTTP/HTTPS-mål (f.eks. https://api.example.com/v1/). La stå tomt for å tillate enhver utgående HTTP/HTTPS-URL.</secret-allowed-urls-hint>
         <secret-value-label>Hemmelig verdi</secret-value-label>
-        <secret-value-add-hint>Kun-skrivbar verdi; krypteres umiddelbart med aktiv KEK</secret-value-add-hint>
+        <secret-value-add-hint>Kun-skrivbar verdi; krypteres umiddelbart med aktiv rotnøkkel</secret-value-add-hint>
         <secret-value-edit-hint>La stå tomt for å beholde nåværende kryptert verdi, eller oppgi en ny verdi for å erstatte den</secret-value-edit-hint>
         <error-secret-name>Oppgi et gyldig navn på hemmeligheten (bokstaver, sifre, bindestreker, understreker, som starter med bokstav eller siffer)</error-secret-name>
-        <error-secret-property-name>Oppgi et gyldig serveregenskapsnavn (KEK-egenskaper og dedikerte driftspassord kan ikke angis her)</error-secret-property-name>
+        <error-secret-property-name>Oppgi et gyldig serveregenskapsnavn (rotnøkkelegenskaper og dedikerte driftspassord kan ikke angis her)</error-secret-property-name>
         <error-secret-duplicate>En hemmelighet med dette navnet og profilsettet finnes allerede i dette omfanget</error-secret-duplicate>
         <error-secret-urls>Oppgi gyldige http://- eller https://-URL-prefikser uten spørrestrenger, fragmenter, påloggingsinfo eller ".."-segmenter</error-secret-urls>
         <error-secret-value-required>Oppgi en hemmelig verdi</error-secret-value-required>

@@ -36,17 +36,17 @@ object ConfigurationSecretCrypto {
   val EnvelopeVersionV1: String = "v1"
   val LocalScheme      : String = "local"
 
-  // Boot-only KEK properties (never loaded from `PersistencePropertyProvider`)
-  val ConfigurationPasswordProperty        : String = "oxf.crypto.configuration.password"
-  val ConfigurationPasswordFallbackProperty: String = "oxf.crypto.configuration.password.read-fallback"
-  val GeneralPasswordProperty              : String = "oxf.crypto.password"
-  val ConfigurationProviderProperty        : String = "oxf.crypto.configuration.provider"
+  // Boot-only root key properties (never loaded from `PersistencePropertyProvider`)
+  val RootPasswordProperty        : String = "oxf.crypto.root.password"
+  val RootPasswordFallbackProperty: String = "oxf.crypto.root.password.read-fallback"
+  val GeneralPasswordProperty     : String = "oxf.crypto.password"
+  val RootProviderProperty        : String = "oxf.crypto.root.provider"
 
-  // Boot-only KEK environment variables (`*_FILE` takes precedence over direct env var)
-  val ConfigurationPasswordFileEnv        : String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD_FILE"
-  val ConfigurationPasswordEnv            : String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD"
-  val ConfigurationPasswordFallbackFileEnv: String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD_READ_FALLBACK_FILE"
-  val ConfigurationPasswordFallbackEnv    : String = "ORBEON_CRYPTO_CONFIGURATION_PASSWORD_READ_FALLBACK"
+  // Boot-only root key environment variables (`*_FILE` takes precedence over direct env var)
+  val RootPasswordFileEnv         : String = "ORBEON_CRYPTO_ROOT_PASSWORD_FILE"
+  val RootPasswordEnv             : String = "ORBEON_CRYPTO_ROOT_PASSWORD"
+  val RootPasswordFallbackFileEnv : String = "ORBEON_CRYPTO_ROOT_PASSWORD_READ_FALLBACK_FILE"
+  val RootPasswordFallbackEnv     : String = "ORBEON_CRYPTO_ROOT_PASSWORD_READ_FALLBACK"
 
   sealed trait KekStatus
   object KekStatus {
@@ -79,14 +79,14 @@ object ConfigurationSecretCrypto {
     extends SecretCryptoException(message)
 
   final class UnsupportedSchemeException(val scheme: String)
-    extends SecretCryptoException(s"Unsupported configuration secret KEK scheme: `$scheme`")
+    extends SecretCryptoException(s"Unsupported configuration secret root key scheme: `$scheme`")
 
   final class UnknownKeyIdException(
     val scheme      : String,
     val kid         : String,
     val activeKidOpt: Option[String]
   ) extends SecretCryptoException(
-    s"No matching KEK found for scheme `$scheme` and key id `$kid` (active key id: ${activeKidOpt.map(k => s"`$k`").getOrElse("none")})"
+    s"No matching root key found for scheme `$scheme` and key id `$kid` (active key id: ${activeKidOpt.map(k => s"`$k`").getOrElse("none")})"
   )
 
   final class AuthenticationFailedException(
@@ -293,7 +293,7 @@ object ConfigurationSecretCrypto {
 
     val DefaultKdfIterations             = 310000
     val FipsMinPasswordBytes             = 15
-    val KekKidHmacInfo                   = "orbeon-configuration-kek-id-v1"
+    val KekKidHmacInfo                   = "orbeon-root-key-id-v1"
     val KidHexLength                     = 8 // 4 bytes = 8 lowercase hex chars
 
     val envGetterOverride      : ThreadLocal[String => Option[String]] = new ThreadLocal
@@ -360,13 +360,13 @@ object ConfigurationSecretCrypto {
           catch {
             case NonFatal(e) =>
               val ex = new ConfigurationException(
-                s"Unable to read KEK secret file configured in `$fileEnvName` at `$filePathStr`: ${e.getMessage}"
+                s"Unable to read root key file configured in `$fileEnvName` at `$filePathStr`: ${e.getMessage}"
               )
               ex.initCause(e)
               throw ex
           }
         val secret = rawContent.trimAllToOpt.getOrElse(
-          throw new ConfigurationException(s"KEK secret file configured in `$fileEnvName` at `$filePathStr` is empty")
+          throw new ConfigurationException(s"Root key file configured in `$fileEnvName` at `$filePathStr` is empty")
         )
         fileEnvName -> secret
       }
@@ -394,13 +394,13 @@ object ConfigurationSecretCrypto {
     ): LocalKek = {
       if (fipsMode && password.getBytes(CharsetNames.Utf8).length < FipsMinPasswordBytes)
         throw new ConfigurationException(
-          s"KEK password from `$sourceName` must be at least $FipsMinPasswordBytes UTF-8 bytes in FIPS mode"
+          s"Root password from `$sourceName` must be at least $FipsMinPasswordBytes UTF-8 bytes in FIPS mode"
         )
 
       val kid = computeKid(password)
 
-      // Enforce entropy check on the active KEK when enabled; do not block `.read-fallback` KEKs on entropy
-      // so administrators can always decrypt and rotate off a legacy low-entropy KEK.
+      // Enforce entropy check on the active root password when enabled; do not block `.read-fallback` root passwords on entropy
+      // so administrators can always decrypt and rotate off a legacy low-entropy root password.
       if (isActive && checkStrength) {
         val isStrong =
           validatedActiveKeks.computeIfAbsent(
@@ -408,7 +408,7 @@ object ConfigurationSecretCrypto {
             _ => java.lang.Boolean.valueOf(PasswordChecker.checkAndLog(sourceName, password))
           )
         if (! isStrong.booleanValue())
-          throw new ConfigurationException(s"Invalid KEK password for `$sourceName`, see log for details")
+          throw new ConfigurationException(s"Invalid root password for `$sourceName`, see log for details")
       }
 
       LocalKek(sourceName, password, kid)
@@ -425,9 +425,9 @@ object ConfigurationSecretCrypto {
         val checkStrength = isBootPasswordStrengthChecked(ps)
 
         val dedicatedActiveRawOpt =
-          readSecretFromFileEnvOpt(ConfigurationPasswordFileEnv, env)
-            .orElse(readSecretFromEnvOpt(ConfigurationPasswordEnv, env))
-            .orElse(readSecretFromBootPropertyOpt(ConfigurationPasswordProperty, ps))
+          readSecretFromFileEnvOpt(RootPasswordFileEnv, env)
+            .orElse(readSecretFromEnvOpt(RootPasswordEnv, env))
+            .orElse(readSecretFromBootPropertyOpt(RootPasswordProperty, ps))
 
         val generalActiveRawOpt =
           readSecretFromBootPropertyOpt(GeneralPasswordProperty, ps)
@@ -444,12 +444,12 @@ object ConfigurationSecretCrypto {
           }
 
         val explicitFallbackRaws = List(
-          readSecretFromFileEnvOpt(ConfigurationPasswordFallbackFileEnv, env),
-          readSecretFromEnvOpt(ConfigurationPasswordFallbackEnv, env),
-          readSecretFromBootPropertyOpt(ConfigurationPasswordFallbackProperty, ps)
+          readSecretFromFileEnvOpt(RootPasswordFallbackFileEnv, env),
+          readSecretFromEnvOpt(RootPasswordFallbackEnv, env),
+          readSecretFromBootPropertyOpt(RootPasswordFallbackProperty, ps)
         ).flatten
 
-        // When a dedicated `configuration` KEK is active, automatically include `oxf.crypto.password`
+        // When a dedicated `root` key is active, automatically include `oxf.crypto.password`
         // from `properties-local.xml` in the fallback keyring for zero-friction adoption.
         val implicitGeneralFallbackRaws =
           if (usingDedicatedActive)
@@ -494,7 +494,7 @@ object ConfigurationSecretCrypto {
         val activeKek =
           keyring.activeOpt.getOrElse(
             throw new MissingKekException(
-              s"Cannot encrypt `$propertyName`: no configuration KEK is configured (set `$ConfigurationPasswordEnv`, `$ConfigurationPasswordProperty`, or `$GeneralPasswordProperty`)"
+              s"Cannot encrypt `$propertyName`: no root key is configured (set `$RootPasswordFileEnv`, `$RootPasswordEnv`, `$RootPasswordProperty`, or `$GeneralPasswordProperty`)"
             )
           )
         val ciphertext =
@@ -523,7 +523,7 @@ object ConfigurationSecretCrypto {
               if (keyring.activeOpt.isEmpty && keyring.fallbacks.isEmpty)
                 Failure(
                   new MissingKekException(
-                    s"Cannot decrypt `$propertyName`: no configuration KEK is configured"
+                    s"Cannot decrypt `$propertyName`: no root key is configured"
                   )
                 )
               else
@@ -577,12 +577,12 @@ object ConfigurationSecretCrypto {
     def activeProvider: KekProvider = {
       val providerName =
         bootPropertySet
-          .getNonBlankString(ConfigurationProviderProperty)
+          .getNonBlankString(RootProviderProperty)
           .getOrElse(LocalScheme)
 
       registeredProviders.getOrElse(
         providerName,
-        throw new ConfigurationException(s"Unsupported `$ConfigurationProviderProperty` value: `$providerName`")
+        throw new ConfigurationException(s"Unsupported `$RootProviderProperty` value: `$providerName`")
       )
     }
   }

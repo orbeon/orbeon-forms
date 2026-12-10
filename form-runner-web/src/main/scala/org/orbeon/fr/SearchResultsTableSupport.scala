@@ -246,8 +246,8 @@ object SearchResultsTableSupport {
     val MetadataStageMinCh       = 14.0
     val MetadataStageMaxCh       = 24.0
     val MetadataHeadroomCh       = 1.0
-    val StatusMinCh              = 18.0
-    val StatusHeadroomCh         = 2.0
+    val StatusMinCh              = 14.0
+    val StatusHeadroomCh         = 1.0
     val VersionMaxCh             = 16.0
     val DynamicEmptyFloorCh      = 12.0
     val DynamicMaxCh             = 28.0
@@ -1414,13 +1414,14 @@ object SearchResultsTableSupport {
       ) extends CellTruncationPlan
 
       case class StatusPillsCollapsePlan(
-        cellElem     : html.Element,
-        pillsElem    : html.Element,
-        pills        : Vector[html.Element],
-        availWidthPx : Int,
-        visibleSet   : Set[Int],
-        hiddenCount  : Int,
-        generation   : Int
+        cellElem            : html.Element,
+        pillsElem           : html.Element,
+        pills               : Vector[html.Element],
+        availWidthPx        : Int,
+        visibleSet          : Set[Int],
+        hiddenCount         : Int,
+        triggerAfterLeading : Boolean,
+        generation          : Int
       ) extends CellTruncationPlan
     }
 
@@ -1507,7 +1508,7 @@ object SearchResultsTableSupport {
             restoreAllStatusPills(pillsElem, pills)
             recordPillsLayoutMemo(pillsElem, availWidthPx, generation)
 
-          case CellTruncationPlan.StatusPillsCollapsePlan(cellElem, pillsElem, pills, availWidthPx, visibleSet, hiddenCount, generation) =>
+          case CellTruncationPlan.StatusPillsCollapsePlan(cellElem, pillsElem, pills, availWidthPx, visibleSet, hiddenCount, triggerAfterLeading, generation) =>
             clearCellTextTruncationAttrs(cellElem)
             val triggerBtn = getOrCreateOverflowTrigger(pillsElem)
 
@@ -1518,7 +1519,7 @@ object SearchResultsTableSupport {
               if (visibleSet.contains(idx)) {
                 if (pill.hasClass(PillCollapsedClass))
                   pill.classList.remove(PillCollapsedClass)
-                val targetOrder = if (idx == 0) "0" else "2"
+                val targetOrder = if (triggerAfterLeading || idx == 0) "0" else "2"
                 if (pill.style.getPropertyValue("order") != targetOrder)
                   pill.style.setProperty("order", targetOrder)
               } else {
@@ -1611,39 +1612,72 @@ object SearchResultsTableSupport {
               if (naturalTotal <= availWidth + 0.5) {
                 CellTruncationPlan.StatusPillsRestorePlan(elem, pillsElem, pills, availWidthPx, generation)
               } else {
-                // Span / latest-preserving selection (`O(k)` upward scan where `k` is the max pills fitting `availWidth`):
-                // 1. Keep `P_0` + latest `m - 1` pills (`[v1] [+k] ... [v_n]`) for largest fitting `m >= 2`
-                // 2. Else keep latest pill `P_{n-1}` (`[+(n-1)] [v_n]`)
-                // 3. Else collapse all into `[+n]`
-                var m       = 2
-                var tailSum = 0.0
-                var bestM   = -1
-                while (m <= n - 1) {
-                  tailSum += widths(n - (m - 1))
-                  val pillsAndGapsW = widths(0) + tailSum + m * gap
-                  if (pillsAndGapsW > availWidth + 0.5) {
-                    m = n // Monotonic lower bound exceeded: no larger `m` can fit
-                  } else {
-                    val hiddenCount = n - m
-                    val triggerW    = triggerWidthForHiddenCount(wrapperElemOpt, stateOpt, hiddenCount)
-                    if (pillsAndGapsW + triggerW <= availWidth + 0.5)
-                      bestM = m
-                    m += 1
-                  }
-                }
-
+                val isVersionPills = pills.forall(_.hasClass("fr-version-badge"))
                 val chosenIndices: Vector[Int] =
-                  if (bestM >= 2) {
-                    0 +: ((n - (bestM - 1)) until n).toVector
+                  if (isVersionPills) {
+                    // Span / latest-preserving selection (`O(k)` upward scan where `k` is the max pills fitting `availWidth`):
+                    // 1. Keep `P_0` + latest `m - 1` pills (`[v1] [+k] ... [v_n]`) for largest fitting `m >= 2`
+                    // 2. Else keep latest pill `P_{n-1}` (`[+(n-1)] [v_n]`)
+                    // 3. Else collapse all into `[+n]`
+                    var m       = 2
+                    var tailSum = 0.0
+                    var bestM   = -1
+                    while (m <= n - 1) {
+                      tailSum += widths(n - (m - 1))
+                      val pillsAndGapsW = widths(0) + tailSum + m * gap
+                      if (pillsAndGapsW > availWidth + 0.5) {
+                        m = n // Monotonic lower bound exceeded: no larger `m` can fit
+                      } else {
+                        val hiddenCount = n - m
+                        val triggerW    = triggerWidthForHiddenCount(wrapperElemOpt, stateOpt, hiddenCount)
+                        if (pillsAndGapsW + triggerW <= availWidth + 0.5)
+                          bestM = m
+                        m += 1
+                      }
+                    }
+
+                    if (bestM >= 2) {
+                      0 +: ((n - (bestM - 1)) until n).toVector
+                    } else {
+                      val latestTriggerW = triggerWidthForHiddenCount(wrapperElemOpt, stateOpt, n - 1)
+                      if (widths(n - 1) + latestTriggerW + gap <= availWidth + 0.5) Vector(n - 1)
+                      else Vector.empty
+                    }
                   } else {
-                    val latestTriggerW = triggerWidthForHiddenCount(wrapperElemOpt, stateOpt, n - 1)
-                    if (widths(n - 1) + latestTriggerW + gap <= availWidth + 0.5) Vector(n - 1)
-                    else Vector.empty
+                    // Leading / priority-preserving selection for non-version status pills (e.g. `[Available] [Library] [Newer]`):
+                    // Keep the largest leading prefix `P_0 .. P_{m-1}` that fits alongside `[+(n-m)]`, else collapse all into `[+n]`
+                    var m         = 1
+                    var prefixSum = 0.0
+                    var bestM     = 0
+                    while (m <= n - 1) {
+                      prefixSum += widths(m - 1)
+                      val pillsAndGapsW = prefixSum + m * gap
+                      if (pillsAndGapsW > availWidth + 0.5) {
+                        m = n // Monotonic lower bound exceeded: no larger `m` can fit
+                      } else {
+                        val hiddenCount = n - m
+                        val triggerW    = triggerWidthForHiddenCount(wrapperElemOpt, stateOpt, hiddenCount)
+                        if (pillsAndGapsW + triggerW <= availWidth + 0.5)
+                          bestM = m
+                        m += 1
+                      }
+                    }
+
+                    (0 until bestM).toVector
                   }
 
                 val visibleSet  = chosenIndices.toSet
                 val hiddenCount = n - visibleSet.size
-                CellTruncationPlan.StatusPillsCollapsePlan(elem, pillsElem, pills, availWidthPx, visibleSet, hiddenCount, generation)
+                CellTruncationPlan.StatusPillsCollapsePlan(
+                  cellElem            = elem,
+                  pillsElem           = pillsElem,
+                  pills               = pills,
+                  availWidthPx        = availWidthPx,
+                  visibleSet          = visibleSet,
+                  hiddenCount         = hiddenCount,
+                  triggerAfterLeading = ! isVersionPills,
+                  generation          = generation
+                )
               }
             }
           }

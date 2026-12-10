@@ -633,9 +633,9 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       val cols = colWidthsByKey(table)
       assert(cols.size == 9)
       assert(cols("_selection") == "36px")
-      // Local Status uses `18 * 8 + 24 = 168px` floor; Remote Status (`180 + 16 = 196px`) stays independent
-      assert(cols("meta:status") == "168px")
-      assert(cols("meta:status#1") == "196px")
+      // Local Status uses `14 * 8 + 24 = 136px` floor; Remote Status (`180 + 8 = 188px`) stays independent
+      assert(cols("meta:status") == "136px")
+      assert(cols("meta:status#1") == "188px")
       assert(cols("meta:last-modified") == "108px")
       assert(cols("meta:last-modified#1") == "108px")
       assert(cols("dyn:0") == "auto")
@@ -861,6 +861,100 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       assert(colWidthsByKey(table)("dyn:2") == "214px")
       assert(visiblePillLabelsInVisualOrder() == List("v1", "v2", "v3", "v4", "v5"))
       assert(triggerBtn.hasAttribute("hidden"))
+    }
+
+    it("must collapse overflowing non-version status pills in `td.fr-status` by preserving leading pills before `+N`") {
+      SearchResultsTableSupport.resetAllStates()
+      dom.window.sessionStorage.clear()
+      dom.document.body.innerHTML =
+        """<form class="xforms-form">
+          |  <div class="fr-forms-admin">
+          |    <div class="fr-search-results fr-table-frame" role="region" aria-label="Forms Admin">
+          |      <table class="fr-forms-table table table-condensed">
+          |        <thead>
+          |          <tr>
+          |            <th id="th-status" class="fr-status" scope="col">
+          |              <span class="fr-sortable-th"><button class="btn-link" type="button"><span class="xforms-output">Status</span></button></span>
+          |            </th>
+          |            <th id="th-title" class="fr-title" scope="col">
+          |              <span class="fr-sortable-th"><button class="btn-link" type="button"><span class="xforms-output">Form Title</span></button></span>
+          |            </th>
+          |          </tr>
+          |        </thead>
+          |        <tbody>
+          |          <tr>
+          |            <td id="td-status" class="fr-status" style="padding-left: 12px; padding-right: 12px;">
+          |              <div class="fr-status-pills">
+          |                <span id="p-avail" class="xforms-trigger fr-table-pill fr-pill-success">
+          |                  <button class="btn-link" type="button"><span class="visually-hidden">Status: </span><span class="xforms-output">Available</span></button>
+          |                </span>
+          |                <span id="p-lib" class="xforms-trigger fr-table-pill fr-pill-info">
+          |                  <button class="btn-link" type="button"><span class="visually-hidden">Form Name: </span><span class="xforms-output">Library</span></button>
+          |                </span>
+          |                <span id="p-newer" class="xforms-output fr-table-pill fr-pill-warning">
+          |                  <output class="xforms-output-output">Newer</output>
+          |                </span>
+          |              </div>
+          |            </td>
+          |            <td class="fr-title" style="padding-left: 12px; padding-right: 12px;"><span class="xforms-output">Library Form</span></td>
+          |          </tr>
+          |        </tbody>
+          |      </table>
+          |    </div>
+          |  </div>
+          |</form>""".stripMargin
+      dom.document.body.className = "orbeon"
+
+      val wrapper   = dom.document.querySelectorT(".fr-search-results")
+      val table     = dom.document.querySelectorT(".fr-forms-table")
+      val statusTd  = dom.document.getElementById("td-status").asInstanceOf[html.Element]
+      val pillsElem = statusTd.querySelectorT(".fr-status-pills")
+
+      defineNumericProp(wrapper, "clientWidth", 1000)
+      mockRect(table.querySelectorT("#th-status"), 98.0)
+      mockRect(table.querySelectorT("#th-title"),  260.0)
+      mockRect(dom.document.getElementById("p-avail"), 72.0)
+      mockRect(dom.document.getElementById("p-lib"),   60.0)
+      mockRect(dom.document.getElementById("p-newer"), 58.0)
+
+      def visiblePillLabelsInVisualOrder(): List[String] =
+        pillsElem
+          .childrenT
+          .zipWithIndex
+          .filter { case (el, _) =>
+            ! el.hasAttribute("hidden") && ! el.hasClass(SearchResultsTableSupport.PillCollapsedClass)
+          }
+          .sortBy { case (el, domIdx) =>
+            val orderNum = Option(el.style.getPropertyValue("order")).flatMap(_.toIntOption).getOrElse(0)
+            (orderNum, domIdx)
+          }
+          .map { case (el, _) =>
+            val clone = el.cloneNodeT(deep = true)
+            clone.querySelectorAllT(".visually-hidden").foreach(_.remove())
+            clone.textContent.trim
+          }
+          .toList
+
+      // 1. At `136px` cell width (`112px` inner): keeps primary `Available` + `+2` (`72 + 5 + 34 = 111 <= 112`)
+      defineNumericProp(statusTd, "clientWidth", 136)
+      SearchResultsTableSupport.syncTable(table)
+      assert(colWidthsByKey(table)("meta:status") == "136px")
+      assert(visiblePillLabelsInVisualOrder() == List("Available", "+2"))
+
+      // 2. At `204px` cell width (`180px` inner): keeps `Available` + `Library` + `+1` (`72 + 60 + 10 + 34 = 176 <= 180`)
+      defineNumericProp(statusTd, "clientWidth", 204)
+      SearchResultsTableSupport.syncTable(table)
+      assert(visiblePillLabelsInVisualOrder() == List("Available", "Library", "+1"))
+
+      // 3. At `230px` cell width (`206px` inner): all 3 pills fit inline (`72 + 60 + 58 + 10 = 200 <= 206`)
+      defineNumericProp(statusTd, "clientWidth", 230)
+      SearchResultsTableSupport.syncTable(table)
+      assert(visiblePillLabelsInVisualOrder() == List("Available", "Library", "Newer"))
+
+      // 4. At `100px` cell width (`76px` inner): falls back to `[+3]`
+      defineNumericProp(statusTd, "clientWidth", 100)
+      SearchResultsTableSupport.syncTable(table)
+      assert(visiblePillLabelsInVisualOrder() == List("+3"))
     }
 
     it("must avoid layout thrashing and redundant measurements across many rows with 58 published versions") {

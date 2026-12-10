@@ -2297,6 +2297,7 @@ body.orbeon {
                 max-height: ~"calc(2 * @{fbTemplateCardHeight} + @{fbTemplateCardsGap} + 2 * @{fbTemplateCardsPadding})";
                 padding: @fbTemplateCardsPadding; // so that selection outline/shadow is not clipped
                 overflow-y: auto;
+                outline: none;
             }
 
             .fb-template-empty:not(.xforms-disabled) {
@@ -2320,16 +2321,23 @@ body.orbeon {
                     height: @fbTemplateCardHeight;
                     display: flex;
                     flex-direction: column;
-                    border: 1px solid var(--orbeon-base-border-color);
+                    border: 1px solid var(--orbeon-choice-card-border-color);
                     padding: .5em;
-                    border-radius: 10px;
+                    border-radius: var(--orbeon-control-border-radius);
+                    background-color: var(--orbeon-choice-card-background-color);
+                    color: var(--orbeon-choice-card-color);
                     row-gap: 4px;
                     overflow: hidden;
                     box-sizing: border-box;
                     cursor: pointer;
+                    transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                                border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                                color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                                box-shadow var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
-                    &:hover:not(.xforms-repeat-selected-item-1) {
-                        border-color: var(--orbeon-focus-border-color);
+                    &:hover:not(.xforms-repeat-selected-item-1, .xforms-repeat-selected-item-2, .xforms-repeat-selected-item-3, .xforms-repeat-selected-item-4) {
+                        background-color: var(--orbeon-choice-hover-background-color);
+                        color: var(--orbeon-control-color);
                     }
 
                     &.fb-builtin-template {
@@ -2340,8 +2348,21 @@ body.orbeon {
                         }
                     }
 
-                    &.xforms-repeat-selected-item-1 {
-                        .focusFieldDecorations();
+                    &:is(.xforms-repeat-selected-item-1, .xforms-repeat-selected-item-2, .xforms-repeat-selected-item-3, .xforms-repeat-selected-item-4) {
+                        background-color: var(--orbeon-choice-selected-background-color);
+                        border-color: var(--orbeon-choice-selected-border-color);
+                        color: var(--orbeon-choice-selected-color);
+                        box-shadow: var(--orbeon-choice-selected-box-shadow);
+
+                        .fb-template-title {
+                            border-bottom-color: var(--orbeon-choice-selected-border-color);
+                        }
+
+                        @media (forced-colors: active) {
+                            border-color: Highlight;
+                            outline: 2px solid Highlight;
+                            outline-offset: -2px;
+                        }
                     }
 
                     .fb-template-title {
@@ -2355,7 +2376,8 @@ body.orbeon {
                         line-height: 1.25;
                         height: 2.5em;
                         padding-bottom: .3em;
-                        border-bottom: 1px solid var(--orbeon-base-border-color);
+                        border-bottom: 1px solid var(--orbeon-choice-card-border-color);
+                        transition: border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
                     }
                     .fb-template-thumbnail:not(.xforms-disabled) {
                         flex: 1;

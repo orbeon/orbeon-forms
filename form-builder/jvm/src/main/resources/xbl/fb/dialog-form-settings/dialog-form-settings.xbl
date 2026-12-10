@@ -432,11 +432,8 @@
                 </xf:dispatch>
                 <!-- Explicit focus is necessary or the tab might not consistently open -->
                 <xf:setfocus
-                    if="$is-new-form and $show-templates and count(instance('template-forms')/*) gt 8"
-                    control="fb-template-search-input"/>
-                <xf:setfocus
-                    if="$is-new-form and $show-templates and count(instance('template-forms')/*) le 8"
-                    control="fb-template-cards-container"/>
+                    if="$is-new-form and $show-templates"
+                    control="fb-continue-button"/>
                 <xf:setfocus
                     if="$is-new-form and not($show-templates)"
                     control="fb-general-settings-grid"/>
@@ -691,12 +688,7 @@
                 <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
                     <xf:property name="tab-index" value="1"/>
                 </xf:dispatch>
-                <xf:setfocus
-                    if="count(instance('template-forms')/*) gt 8"
-                    control="fb-template-search-input"/>
-                <xf:setfocus
-                    if="count(instance('template-forms')/*) le 8"
-                    control="fb-template-cards-container"/>
+                <xf:setfocus control="fb-continue-button"/>
             </xbl:handler>
 
             <xbl:handler observer="dialog" event="xxforms-dialog-close" phase="target">
@@ -1151,9 +1143,6 @@
                                 value="string-join($remaining-app-names, ' ')"
                                 xxf:tunnel="true"/>
                         </xf:send>
-                        <xf:setfocus
-                            if="empty($remaining-app-names) and $i/mode = 'new' and $show-templates and instance('navigation') = 'templates' and count(instance('template-forms')/*) gt 8"
-                            control="fb-template-search-input"/>
                     </xf:action>
                 </xf:submission>
 
@@ -1398,7 +1387,7 @@
 
                                 <!-- Make this an `xf:group` so we can focus on it -->
                                 <xh:div class="fb-template-cards-scroll-wrapper">
-                                    <xf:group xxf:element="div" class="fb-template-cards-container" id="fb-template-cards-container">
+                                    <xf:group xxf:element="div" class="fb-template-cards-container" id="fb-template-cards-container" tabindex="-1">
                                         <xh:div class="fb-template-cards">
 
                                             <xf:repeat ref="$filtered-templates" id="form-template-repeat">

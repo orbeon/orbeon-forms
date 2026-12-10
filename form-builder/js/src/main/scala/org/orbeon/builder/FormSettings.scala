@@ -19,6 +19,11 @@ object FormSettings {
     private object EventSupport extends EventListenerSupport
     private var cardsObserverOpt: Option[MutationObserver] = None
 
+    private val RepeatSelectedClasses = (1 to 4).map(i => s"xforms-repeat-selected-item-$i")
+
+    private def isSelectedCard(card: html.Element): Boolean =
+      card.hasAnyClass(RepeatSelectedClasses*)
+
     private val KeyMapping = Map(
       "ArrowLeft"  -> Direction.Left,
       "ArrowRight" -> Direction.Right,
@@ -47,7 +52,7 @@ object FormSettings {
 
         val cols = cardsPerRow(cards)
 
-        Some(cards.indexWhere(_.hasClass("xforms-repeat-selected-item-1")))
+        Some(cards.indexWhere(isSelectedCard))
           .filter(_ >= 0)
           .flatMap { index =>
 
@@ -127,7 +132,7 @@ object FormSettings {
               case _                  => None
             }
             for (card <- cardOpt) {
-              if (! card.hasClass("xforms-repeat-selected-item-1"))
+              if (! isSelectedCard(card))
                 card.click()
               activateStartEditing()
             }

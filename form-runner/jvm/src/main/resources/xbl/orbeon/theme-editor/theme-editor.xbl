@@ -4039,9 +4039,10 @@
                               </xf:action>
                               <xf:delete ref="$i/*"/>
                               <xf:insert context="$i" origin="$ui/opened/*[1]/*"/>
-                              <!-- The refresh first lets the edited theme follow the theme of the scope, if that theme
-                                   got its name back. Then the edited theme is set back to the one of when the editor
-                                   opened. -->
+                              <!-- Undoing a rename can change the theme of the scope. At the next refresh, the editor
+                                   then switches to that theme (see `fr-theme-editor-scope-theme`). So refresh now, and
+                                   only then put back the theme which was edited when the editor opened: otherwise the
+                                   switch would win. -->
                               <xf:refresh/>
                               <xf:setvalue ref="$edited" value="$ui/opened/@edited"/>
                               <xf:dispatch name="fr-close" targetid="fr-theme-editor"/>

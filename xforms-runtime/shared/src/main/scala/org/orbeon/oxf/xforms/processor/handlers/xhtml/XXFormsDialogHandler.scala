@@ -2,6 +2,7 @@ package org.orbeon.oxf.xforms.processor.handlers.xhtml
 
 import cats.syntax.option.*
 import org.orbeon.oxf.xforms.analysis.ElementAnalysis
+import org.orbeon.oxf.xforms.analysis.controls.{LHHA, StaticLHHASupport}
 import org.orbeon.oxf.xforms.control.XFormsControl
 import org.orbeon.oxf.xforms.control.controls.XXFormsDialogControl
 import org.orbeon.oxf.xforms.processor.handlers.{HandlerContext, XFormsBaseHandler}
@@ -9,6 +10,7 @@ import org.orbeon.oxf.xml.SaxSupport.*
 import org.orbeon.oxf.xml.{XMLConstants, XMLReceiver, XMLUtils}
 import org.orbeon.xforms.XFormsNames
 import org.xml.sax.Attributes
+import org.xml.sax.helpers.AttributesImpl
 
 
 /**
@@ -78,10 +80,30 @@ class XXFormsDialogHandler(
       else
         None
 
-    receiver.startElement(XMLConstants.XHTML_NAMESPACE_URI, "dialog", dialogQName, XFormsBaseHandler.getIdClassXHTMLAttributes(containingDocument, attributes, classes.toString, effectiveDialogId.some))
+    // The head shows the label and gives the dialog its accessible name. Its id follows the scheme of other label ids,
+    // so it can't collide with a control id. When the label changes, the client replaces the content of the head, so
+    // the name follows.
+    val headIdOpt =
+      elementAnalysis match {
+        case s: StaticLHHASupport if s.hasDirectLhha(LHHA.Label) =>
+          XFormsBaseHandler.getLHHACIdWithNs(containingDocument, effectiveDialogId, XFormsBaseHandlerXHTML.LHHACodes(LHHA.Label)).some
+        case _ =>
+          None
+      }
+
+    val dialogAtts = XFormsBaseHandler.getIdClassXHTMLAttributes(containingDocument, attributes, classes.toString, effectiveDialogId.some)
+
+    // Keep a name given by the author
+    if (dialogAtts.getValue("aria-labelledby") == null && dialogAtts.getValue("aria-label") == null)
+      headIdOpt.foreach(dialogAtts.addOrReplace("aria-labelledby", _))
+
+    receiver.startElement(XMLConstants.XHTML_NAMESPACE_URI, "dialog", dialogQName, dialogAtts)
 
     // Child `xh:div` for label
-    receiver.startElement(XMLConstants.XHTML_NAMESPACE_URI, "div", divQName, newAttributes(XFormsNames.CLASS_QNAME, "xxforms-dialog-head"))
+    val headAtts = new AttributesImpl
+    headAtts.addOrReplace(XFormsNames.CLASS_QNAME, "xxforms-dialog-head")
+    headIdOpt.foreach(headAtts.addOrReplace(XFormsNames.ID_QNAME, _))
+    receiver.startElement(XMLConstants.XHTML_NAMESPACE_URI, "div", divQName, headAtts)
     XFormsBaseHandlerXHTML.outputLabelTextIfNotEmpty(labelValueOpt, xhtmlPrefix, mustOutputHTMLFragment = false, Option(dialogXFormsControl.getLocationData))
     receiver.endElement(XMLConstants.XHTML_NAMESPACE_URI, "div", divQName)
 

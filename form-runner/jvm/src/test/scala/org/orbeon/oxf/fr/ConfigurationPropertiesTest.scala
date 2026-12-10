@@ -4342,6 +4342,21 @@ class ConfigurationPropertiesTest
         "oxf.fr.detail.captcha.component.hr.onboarding" -> "fr:on-premise-captcha",
         "oxf.fr.detail.captcha.component.qa.legacy"     -> "reCAPTCHA2"
       ))
+
+      // 3. Global `oxf.fr.detail.captcha.component.*.*` must not enable Captcha on internal `orbeon/*` forms
+      DynamicTestPropertyProvider.withDefinitionOverrides(
+        DynamicTestPropertyProvider.PropertyDef(
+          getName       = "oxf.fr.detail.captcha.component.*.*",
+          getValue      = "fr:recaptcha",
+          getType       = "string",
+          getNamespaces = Map("fr" -> XMLNames.FR).asJava
+        )
+      ) {
+        assert(FormRunner.captchaComponent("acme", "order").toSeq            == Seq(XMLNames.FR, "fr:recaptcha"))
+        assert(FormRunner.captchaComponent("orbeon", "builder").isEmpty)
+        assert(FormRunner.captchaComponent("orbeon", "configuration").isEmpty)
+        assert(FormRunner.captchaComponent("orbeon", "theme-preview").isEmpty)
+      }
     }
   }
 }

@@ -595,12 +595,11 @@ body.orbeon {
             gap: 2px;
             margin-top: 3px;
             padding: 3px;
-            background-color: var(--orbeon-tab-background-color);
-            border: var(--orbeon-tab-border-width) solid var(--orbeon-tab-border-color);
+            background-color: var(--orbeon-fb-canvas-overlay-background-color);
+            backdrop-filter: blur(6px);
+            border: var(--orbeon-fb-canvas-overlay-border-width) solid var(--orbeon-fb-canvas-overlay-border-color);
             border-radius: var(--orbeon-body-decorations-border-radius);
-            box-shadow:
-                0 0 0 2px var(--orbeon-form-background-color),
-                0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 14%, transparent);
+            box-shadow: var(--orbeon-fb-canvas-overlay-box-shadow);
 
             .fa,
             .fb-row-action,
@@ -614,7 +613,7 @@ body.orbeon {
                 line-height: 18px;
                 padding: 0;
                 font-size: 12px;
-                color: var(--orbeon-fb-navbar-color);
+                color: var(--orbeon-fb-canvas-overlay-color);
                 border-radius: calc(var(--orbeon-body-decorations-border-radius) - 3px);
                 transition: background-color 100ms ease, color 100ms ease;
 
@@ -634,13 +633,13 @@ body.orbeon {
                 }
 
                 &.active {
-                    color: var(--orbeon-fb-active-color);
-                    background-color: var(--orbeon-fb-hover-background-color);
+                    color: var(--orbeon-fb-canvas-overlay-hover-color);
+                    background-color: var(--orbeon-fb-canvas-overlay-hover-background-color);
                 }
 
                 &:not([class ~= 'disabled']):hover {
-                    color: var(--orbeon-base-color);
-                    background-color: var(--orbeon-fb-hover-background-color);
+                    color: var(--orbeon-fb-canvas-overlay-hover-color);
+                    background-color: var(--orbeon-fb-canvas-overlay-hover-background-color);
                 }
             }
 
@@ -683,7 +682,7 @@ body.orbeon {
                 width: 14px;
                 height: 1px;
                 margin: 1px 0;
-                background-color: var(--orbeon-tab-border-color);
+                background-color: var(--orbeon-fb-canvas-overlay-divider-color);
             }
         }
     }
@@ -728,24 +727,25 @@ body.orbeon {
 
     .fb-control-editor-top {
         box-sizing: border-box;
-        z-index: 2;
+        z-index: 3;
         //transform: rotate(-3deg); // experiment to visually clarify that this is overlay information
         div {
             display: block;
-            margin-left: 0;
-            margin-bottom: 5px;
-            padding: 1px 6px;
-            font-size: 11.5px;
-            line-height: 15px;
-            color: var(--orbeon-fb-active-surface-color);
-            background-color: var(--orbeon-fb-active-surface-background-color);
-            border: 1px solid var(--orbeon-fb-active-surface-border-color);
-            border-radius: 3px;
-            box-shadow:
-                0 0 0 2px var(--orbeon-form-background-color),
-                0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 12%, transparent);
+            margin-left: -1px;
+            margin-bottom: 0;
+            padding: 1px 6px 2px;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 14px;
+            color: var(--orbeon-fb-canvas-badge-color);
+            background-color: var(--orbeon-fb-canvas-badge-background-color);
+            border: 1px solid var(--orbeon-fb-canvas-badge-border-color);
+            border-bottom: 0;
+            border-radius: 4px 4px 0 0;
         }
         &.fb-is-separate-label div {
+            color: var(--orbeon-fb-canvas-surface-color);
+            background-color: var(--orbeon-fb-canvas-surface-background-color);
             border-style: dashed;
         }
     }
@@ -836,7 +836,7 @@ body.orbeon {
         line-height: 18px;
         color: var(--orbeon-base-color);
         background-color: var(--orbeon-tab-background-color);
-        border: 1px solid var(--orbeon-fb-active-color);
+        border: 1px solid var(--orbeon-fb-canvas-accent-color);
         border-left-width: 3px;
         border-radius: var(--orbeon-body-decorations-border-radius);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -852,7 +852,7 @@ body.orbeon {
             min-width: 0;
 
             .fa {
-                color: var(--orbeon-fb-active-color);
+                color: var(--orbeon-fb-canvas-accent-color);
                 flex-shrink: 0;
             }
 
@@ -947,7 +947,7 @@ body.orbeon {
     }
 
     .fr-section-container.fb-dnd-drop-into {
-        outline: 1px dashed var(--orbeon-focus-border-color);
+        outline: 1px dashed var(--orbeon-fb-canvas-accent-color);
         outline-offset: -1px;
     }
 
@@ -1074,7 +1074,7 @@ body.orbeon {
 
         &::after {
             border-radius: 9999px;
-            background-color: var(--orbeon-focus-border-color);
+            background-color: var(--orbeon-fb-canvas-accent-color);
             box-shadow: 0 0 0 1px var(--orbeon-form-background-color);
             opacity: 0.85;
             transition:
@@ -1150,13 +1150,13 @@ body.orbeon {
         // Hovering a movable wall handle: expand line to full length and enlarge/glow pill
         &:not(.fb-grid-dnd-wall-target):hover {
             &::before {
-                background-color: var(--orbeon-focus-border-color);
-                box-shadow: 0 0 0 2px var(--orbeon-focus-highlight-color);
+                background-color: var(--orbeon-fb-canvas-accent-color);
+                box-shadow: 0 0 0 2px var(--orbeon-fb-canvas-highlight-color);
                 opacity: 1;
             }
             &::after {
                 opacity: 1;
-                box-shadow: 0 0 0 1px var(--orbeon-form-background-color), 0 0 0 4px var(--orbeon-focus-highlight-color);
+                box-shadow: 0 0 0 1px var(--orbeon-form-background-color), 0 0 0 4px var(--orbeon-fb-canvas-highlight-color);
             }
             &.fb-grid-dnd-wall-vertical {
                 &::before {
@@ -1193,12 +1193,12 @@ body.orbeon {
             }
             &.fb-grid-dnd-wall-vertical::before {
                 width: 0;
-                border-left: 2px dashed var(--orbeon-focus-border-color);
+                border-left: 2px dashed var(--orbeon-fb-canvas-accent-color);
                 transform: translateX(-50%) scaleY(1);
             }
             &.fb-grid-dnd-wall-horizontal::before {
                 height: 0;
-                border-top: 2px dashed var(--orbeon-focus-border-color);
+                border-top: 2px dashed var(--orbeon-fb-canvas-accent-color);
                 transform: translateY(-50%) scaleX(1);
             }
         }
@@ -1206,13 +1206,13 @@ body.orbeon {
         // Active / closest drop target while dragging: solid glowing snap bar + pill
         &.fb-grid-dnd-wall-drop {
             &::before {
-                background-color: var(--orbeon-focus-border-color);
-                box-shadow: 0 0 0 3px var(--orbeon-focus-highlight-color);
+                background-color: var(--orbeon-fb-canvas-accent-color);
+                box-shadow: 0 0 0 3px var(--orbeon-fb-canvas-highlight-color);
                 opacity: 1;
             }
             &::after {
                 opacity: 1;
-                box-shadow: 0 0 0 1px var(--orbeon-form-background-color), 0 0 0 4px var(--orbeon-focus-highlight-color);
+                box-shadow: 0 0 0 1px var(--orbeon-form-background-color), 0 0 0 4px var(--orbeon-fb-canvas-highlight-color);
             }
             &.fb-grid-dnd-wall-vertical {
                 &::before {
@@ -1275,7 +1275,7 @@ body.orbeon {
             content: "";
             position: absolute;
             border-radius: 9999px;
-            background-color: var(--orbeon-focus-border-color);
+            background-color: var(--orbeon-fb-canvas-accent-color);
             opacity: 0.3;
         }
 
@@ -6209,12 +6209,27 @@ body.orbeon {
                             pointer-events: none;
                             border-radius: inherit;
                             box-shadow: var(--orbeon-fb-selected-box-shadow);
-                            z-index: 1; // Highlight to show over grey background for hover cell
+                            z-index: 2; // Highlight to show over hover outline
+                        }
+
+                        .fb-control-editor-top div {
+                            margin-left: -2px;
                         }
                     }
 
-                    &:hover:not(.fb-selected) { // Grey background on hover on non-selected cell, to indicate it can be selected
-                        background-color: var(--orbeon-fb-hover-background-color);
+                    &:hover:not(.fb-selected) { // Highlight on hover on non-selected cell, to indicate it can be selected
+                        background-color: var(--orbeon-fb-canvas-hover-background-color);
+                        border-radius: var(--orbeon-fb-selected-border-radius);
+
+                        &::after {
+                            content: "";
+                            position: absolute;
+                            inset: 0;
+                            pointer-events: none;
+                            border-radius: inherit;
+                            box-shadow: var(--orbeon-fb-canvas-hover-box-shadow);
+                            z-index: 1;
+                        }
                     }
                 }
 
@@ -6440,22 +6455,25 @@ body.orbeon {
                             display: inline-flex;
                             align-items: center;
                             gap: 2px;
-                            height: 16px;
-                            padding: 0 4px;
+                            height: 17px;
+                            padding: 0 5px;
                             font-size: 10px;
-                            line-height: 14px;
-                            color: var(--orbeon-fb-active-color);
-                            background-color: var(--orbeon-form-background-color);
-                            border: 1px solid var(--orbeon-base-border-color);
-                            border-radius: 3px;
+                            line-height: 15px;
+                            color: var(--orbeon-fb-canvas-overlay-color);
+                            background-color: var(--orbeon-fb-canvas-overlay-background-color);
+                            backdrop-filter: blur(4px);
+                            border: var(--orbeon-fb-canvas-overlay-border-width) solid var(--orbeon-fb-canvas-overlay-border-color);
+                            border-radius: 4px;
+                            box-shadow: var(--orbeon-fb-canvas-cell-badge-box-shadow);
                             box-sizing: border-box;
                             white-space: nowrap;
-                            opacity: 0.85;
-                            transition: opacity 100ms ease, border-color 100ms ease;
+                            cursor: pointer;
+                            transition: background-color 100ms ease, color 100ms ease, box-shadow 100ms ease;
 
                             &:hover {
-                                opacity: 1;
-                                border-color: var(--orbeon-fb-active-color);
+                                color: var(--orbeon-fb-canvas-overlay-hover-color);
+                                background-color: var(--orbeon-fb-canvas-overlay-hover-background-color);
+                                box-shadow: var(--orbeon-fb-canvas-cell-badge-hover-box-shadow);
                             }
 
                             &.xforms-hidden {
@@ -6480,7 +6498,7 @@ body.orbeon {
                             }
 
                             .fb-badge-req {
-                                color: var(--orbeon-error-color);
+                                color: inherit;
                                 font-weight: bold;
                                 font-size: 11px;
                                 line-height: 1;
@@ -6496,12 +6514,6 @@ body.orbeon {
                                 }
                             }
                         }
-                    }
-
-                    &:hover > .fb-control-cell-badges .fb-control-cell-badge,
-                    &.fb-selected > .fb-control-cell-badges .fb-control-cell-badge {
-                        opacity: 1;
-                        border-color: var(--orbeon-fb-active-color);
                     }
 
                     & > .gu-transit ~ .fb-control-cell-badges {
@@ -7256,9 +7268,9 @@ body.orbeon {
         &:hover,
         &:focus-visible {
             opacity: 1;
-            border-color: var(--orbeon-fb-active-color);
-            color: var(--orbeon-fb-active-color);
-            background-color: var(--orbeon-fb-hover-background-color);
+            border-color: var(--orbeon-fb-canvas-surface-border-color);
+            color: var(--orbeon-fb-canvas-surface-color);
+            background-color: var(--orbeon-fb-canvas-surface-background-color);
             transform: scale(1.06);
         }
 

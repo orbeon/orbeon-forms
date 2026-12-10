@@ -132,6 +132,9 @@
     <attachments-section>
         <label>添付ファイル</label>
     </attachments-section>
+    <captcha-section>
+        <label>CAPTCHA</label>
+    </captcha-section>
     <landing-section>
         <label>ランディングページ</label>
     </landing-section>
@@ -379,9 +382,15 @@
     <detail-error-summary-group>
         <label>エラー概要</label>
     </detail-error-summary-group>
-    <detail-captcha-group>
-        <label>CAPTCHA</label>
-    </detail-captcha-group>
+    <captcha-general-group>
+        <label>全般</label>
+    </captcha-general-group>
+    <captcha-recaptcha-group>
+        <label>reCAPTCHA</label>
+    </captcha-recaptcha-group>
+    <captcha-friendly-captcha-group>
+        <label>Friendly Captcha</label>
+    </captcha-friendly-captcha-group>
     <detail-focus-group>
         <label>フォーカス・ヒント・タブ移動</label>
     </detail-focus-group>

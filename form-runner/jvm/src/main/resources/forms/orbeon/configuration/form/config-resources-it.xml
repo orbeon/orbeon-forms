@@ -132,6 +132,9 @@
     <attachments-section>
         <label>Allegati</label>
     </attachments-section>
+    <captcha-section>
+        <label>Captcha</label>
+    </captcha-section>
     <landing-section>
         <label>Pagina Landing</label>
     </landing-section>
@@ -379,9 +382,15 @@
     <detail-error-summary-group>
         <label>Riepilogo errori</label>
     </detail-error-summary-group>
-    <detail-captcha-group>
-        <label>Captcha</label>
-    </detail-captcha-group>
+    <captcha-general-group>
+        <label>Generale</label>
+    </captcha-general-group>
+    <captcha-recaptcha-group>
+        <label>reCAPTCHA</label>
+    </captcha-recaptcha-group>
+    <captcha-friendly-captcha-group>
+        <label>Friendly Captcha</label>
+    </captcha-friendly-captcha-group>
     <detail-focus-group>
         <label>Fuoco, suggerimenti e tabulazione</label>
     </detail-focus-group>

@@ -624,6 +624,7 @@ trait FormRunnerConfiguration {
   def isValidUserSecretName(name: String): Boolean =
     FormRunnerSecretAccess.isValidSecretName(Option(name).map(_.trimAllToEmpty).getOrElse(""))
 
+
   //@XPathFunction
   def isAllowedPlaintextCustomPropertyName(name: String): Boolean =
     FormRunnerConfiguration.checkAllowedPlaintextCustomPropertyName(name)
@@ -805,7 +806,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   val ScopedSystemSecrets: List[ScopedSystemSecretDef] = List(
     ScopedSystemSecretDef(
       key                   = "recaptcha-v2-private-key",
-      category              = "detail",
+      category              = "captcha",
       baseName              = FormRunnerSecretAccess.RecaptchaV2PrivateKeyBaseProperty,
       legacyGlobalNames     = List(
         FormRunnerSecretAccess.RecaptchaV2PrivateKeyBaseProperty,
@@ -816,13 +817,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     ScopedSystemSecretDef(
       key               = "recaptcha-v3-private-key",
-      category          = "detail",
+      category          = "captcha",
       baseName          = FormRunnerSecretAccess.RecaptchaV3PrivateKeyBaseProperty,
       legacyGlobalNames = List(FormRunnerSecretAccess.RecaptchaV3PrivateKeyBaseProperty)
     ),
     ScopedSystemSecretDef(
       key               = "friendly-captcha-private-key",
-      category          = "detail",
+      category          = "captcha",
       baseName          = FormRunnerSecretAccess.FriendlyCaptchaPrivateKeyBaseProperty,
       legacyGlobalNames = List(FormRunnerSecretAccess.FriendlyCaptchaPrivateKeyBaseProperty)
     ),
@@ -927,6 +928,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       "formulas",
       "lease",
       "attachments",
+      "captcha",
       "admin",
       "pdf",
       "email",
@@ -1563,7 +1565,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key             = "captcha-component",
-      category        = "detail",
+      category        = "captcha",
       baseName        = "oxf.fr.detail.captcha.component",
       xsType          = XsString,
       hasAppForm      = true,
@@ -1573,7 +1575,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key          = "captcha-location",
-      category     = "detail",
+      category     = "captcha",
       baseName     = "oxf.fr.detail.captcha.location",
       xsType       = XsString,
       hasAppForm   = true,
@@ -1582,7 +1584,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "captcha-visible",
-      category      = "detail",
+      category      = "captcha",
       baseName      = "oxf.fr.detail.captcha.visible",
       xsType        = XsString,
       hasAppForm    = true,
@@ -1592,7 +1594,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "recaptcha-v2-public-key",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.recaptcha.v2.public-key",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1603,7 +1605,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "recaptcha-v3-public-key",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.recaptcha.v3.public-key",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1613,7 +1615,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "recaptcha-v3-score-threshold",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.recaptcha.v3.score-threshold",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1624,7 +1626,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "recaptcha-theme",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.recaptcha.theme",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1634,7 +1636,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "friendly-captcha-public-key",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.friendly-captcha.public-key",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1644,7 +1646,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "friendly-captcha-start-mode",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.friendly-captcha.start-mode",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1654,7 +1656,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "friendly-captcha-script-url",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.friendly-captcha.script-url",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1664,7 +1666,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "friendly-captcha-server-endpoint",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.friendly-captcha.server-endpoint",
       xsType               = XsString,
       hasAppForm           = true,
@@ -1674,7 +1676,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key                  = "friendly-captcha-client-endpoint",
-      category             = "detail",
+      category             = "captcha",
       baseName             = "oxf.xforms.xbl.fr.friendly-captcha.client-endpoint",
       xsType               = XsString,
       hasAppForm           = true,

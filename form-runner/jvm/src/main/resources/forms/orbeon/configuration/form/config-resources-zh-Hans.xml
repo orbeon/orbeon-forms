@@ -132,6 +132,9 @@
     <attachments-section>
         <label>附件</label>
     </attachments-section>
+    <captcha-section>
+        <label>验证码</label>
+    </captcha-section>
     <landing-section>
         <label>起始页</label>
     </landing-section>
@@ -379,9 +382,15 @@
     <detail-error-summary-group>
         <label>错误摘要</label>
     </detail-error-summary-group>
-    <detail-captcha-group>
-        <label>验证码</label>
-    </detail-captcha-group>
+    <captcha-general-group>
+        <label>常规</label>
+    </captcha-general-group>
+    <captcha-recaptcha-group>
+        <label>reCAPTCHA</label>
+    </captcha-recaptcha-group>
+    <captcha-friendly-captcha-group>
+        <label>Friendly Captcha</label>
+    </captcha-friendly-captcha-group>
     <detail-focus-group>
         <label>焦点、提示与 Tab 顺序</label>
     </detail-focus-group>

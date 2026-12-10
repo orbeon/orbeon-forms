@@ -132,6 +132,9 @@
     <attachments-section>
         <label>Ekler</label>
     </attachments-section>
+    <captcha-section>
+        <label>CAPTCHA</label>
+    </captcha-section>
     <landing-section>
         <label>Başlangıç Sayfası</label>
     </landing-section>
@@ -379,9 +382,15 @@
     <detail-error-summary-group>
         <label>Hata Özeti</label>
     </detail-error-summary-group>
-    <detail-captcha-group>
-        <label>CAPTCHA</label>
-    </detail-captcha-group>
+    <captcha-general-group>
+        <label>Genel</label>
+    </captcha-general-group>
+    <captcha-recaptcha-group>
+        <label>reCAPTCHA</label>
+    </captcha-recaptcha-group>
+    <captcha-friendly-captcha-group>
+        <label>Friendly Captcha</label>
+    </captcha-friendly-captcha-group>
     <detail-focus-group>
         <label>Odak, İpuçları ve Sekme Sırası</label>
     </detail-focus-group>

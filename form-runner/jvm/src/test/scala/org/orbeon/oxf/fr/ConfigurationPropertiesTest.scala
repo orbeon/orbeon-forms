@@ -1207,12 +1207,12 @@ class ConfigurationPropertiesTest
         withTestExternalContext { implicit ec =>
           withFormRunnerDocument(processorService, doc) {
             val initialControlCount = doc.controls.getCurrentControlTree.effectiveIdsToControls.size
-            assert(initialControlCount < 1600, s"Expected < 1600 live controls on initial load, got $initialControlCount")
+            assert(initialControlCount < 1750, s"Expected < 1750 live controls on initial load, got $initialControlCount")
 
             val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
             assert(tabsCtrl.allowExternalEvent("fr-tabbable-mount-tab"))
 
-            // All 25 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
+            // All 27 category tab labels must still render on initial load while only Tab 1 (`system-tab`) body is mounted
             val tabLabels =
               ControlsIterator(tabsCtrl, includeSelf = false)
                 .collect { case c: XFormsValueControl if c.isRelevant => Option(c.getValue(EventCollector.Throw)).getOrElse("") }
@@ -1234,7 +1234,7 @@ class ConfigurationPropertiesTest
               dispatch(
                 name        = "fr-tabbable-mount-tab",
                 effectiveId = tabsCtrl.effectiveId,
-                properties  = Map("tab-position" -> Some("16"))
+                properties  = Map("tab-position" -> Some("17"))
               )
             }
             val afterPdfMountCount = doc.controls.getCurrentControlTree.effectiveIdsToControls.size
@@ -3133,9 +3133,9 @@ class ConfigurationPropertiesTest
             // Must not leak into <custom-properties>
             assert(root.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
 
-            // Legacy bare Captcha public key & threshold matched curated detail properties
-            assert(root.element("curated").element("detail").element("recaptcha-v2-public-key").attributeValue("value") == "legacy-v2-site-key")
-            assert(root.element("curated").element("detail").element("recaptcha-v3-score-threshold").attributeValue("value") == "0.7")
+            // Legacy bare Captcha public key & threshold matched curated captcha properties
+            assert(root.element("curated").element("captcha").element("recaptcha-v2-public-key").attributeValue("value") == "legacy-v2-site-key")
+            assert(root.element("curated").element("captcha").element("recaptcha-v3-score-threshold").attributeValue("value") == "0.7")
 
             // Global secrets & exact boot detection (`oxf.fr.email.smtp.credentials.*.*` is `"boot"` on Global, `"none"` on `acme / order`!)
             assert(root.element("system-secrets").element("fb-mcp-token-password").attributeValue("kek-status") == "active")
@@ -3227,7 +3227,7 @@ class ConfigurationPropertiesTest
                     .filter(c => c.getId == staticId && c.isRelevant)
                     .toList
 
-                mountCategoryTabs(doc, "detail-tab", "email-tab", "ai-tab", "mcp-tab")
+                mountCategoryTabs(doc, "detail-tab", "captcha-tab", "email-tab", "ai-tab", "mcp-tab")
 
                 // 1. MCP Token Password enforces >= 15 bytes + entropy and shows Generate button
                 activateControlWithEvent(resolveObject[XFormsControl]("set-fb-mcp-token-password-button").get.effectiveId)
@@ -3259,7 +3259,7 @@ class ConfigurationPropertiesTest
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                // 4. Add `acme / order` override scope and configure scoped reCAPTCHA v2 Private Key (`detail-captcha-secrets-repeat` iteration 1)
+                // 4. Add `acme / order` override scope and configure scoped reCAPTCHA v2 Private Key (`captcha-recaptcha-secrets-repeat` iteration 1)
                 activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
                 val levelSel  = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
                 val appFormIt = levelSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
@@ -3272,9 +3272,11 @@ class ConfigurationPropertiesTest
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "selected-scope").stringValue != "__global__")
 
-                val captchaSecretButtons = controlsById("set-detail-captcha-secret-button")
-                assert(captchaSecretButtons.size == 3)
-                activateControlWithEvent(captchaSecretButtons.head.effectiveId)
+                val recaptchaSecretButtons       = controlsById("set-recaptcha-secret-button")
+                val friendlyCaptchaSecretButtons = controlsById("set-friendly-captcha-secret-button")
+                assert(recaptchaSecretButtons.size == 2)
+                assert(friendlyCaptchaSecretButtons.size == 1)
+                activateControlWithEvent(recaptchaSecretButtons.head.effectiveId)
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortRecaptchaKey)
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
@@ -4268,7 +4270,7 @@ class ConfigurationPropertiesTest
         )
 
       val canonicalConfig = FormRunnerConfiguration.propertiesDomToConfigurationDom(canonicalDoc)
-      val globalCaptcha   = canonicalConfig.getRootElement.element("curated").element("detail").element("captcha-component")
+      val globalCaptcha   = canonicalConfig.getRootElement.element("curated").element("captcha").element("captcha-component")
       assert(globalCaptcha.attributeValue("override")  == "true")
       assert(globalCaptcha.attributeValue("value")     == "fr:recaptcha")
       assert(globalCaptcha.attributeValue("selection") == "fr:recaptcha")
@@ -4280,8 +4282,8 @@ class ConfigurationPropertiesTest
           .map(e => (e.attributeValue("app"), e.attributeValue("form")) -> e)
           .toMap
 
-      assert(overridesByScope(("acme", "order")).element("curated").element("detail").element("captcha-component").attributeValue("selection") == "fr:friendly-captcha")
-      assert(overridesByScope(("hr", "onboarding")).element("curated").element("detail").element("captcha-component").attributeValue("selection") == "fr:on-premise-captcha")
+      assert(overridesByScope(("acme", "order")).element("curated").element("captcha").element("captcha-component").attributeValue("selection") == "fr:friendly-captcha")
+      assert(overridesByScope(("hr", "onboarding")).element("curated").element("captcha").element("captcha-component").attributeValue("selection") == "fr:on-premise-captcha")
 
       val canonicalOutDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(canonicalConfig)
       val parsedPropSet   = PropertyStore.parse(canonicalOutDoc, "").globalPropertySet
@@ -4314,16 +4316,16 @@ class ConfigurationPropertiesTest
       val legacyRoot   = legacyConfig.getRootElement
       assert(legacyRoot.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
 
-      val legacyGlobalDetail = legacyRoot.element("curated").element("detail")
-      assert(legacyGlobalDetail.element("captcha-component").attributeValue("selection") == "fr:recaptcha")
-      assert(legacyGlobalDetail.element("captcha-location").attributeValue("selection")  == "inside-wizard")
-      assert(legacyGlobalDetail.element("captcha-visible").attributeValue("value")       == "fr:mode() = 'new'")
+      val legacyGlobalCaptcha = legacyRoot.element("curated").element("captcha")
+      assert(legacyGlobalCaptcha.element("captcha-component").attributeValue("selection") == "fr:recaptcha")
+      assert(legacyGlobalCaptcha.element("captcha-location").attributeValue("selection")  == "inside-wizard")
+      assert(legacyGlobalCaptcha.element("captcha-visible").attributeValue("value")       == "fr:mode() = 'new'")
 
       val legacyOverrides =
         legacyRoot
           .element("app-form-overrides")
           .elements("override")
-          .map(e => (e.attributeValue("app"), e.attributeValue("form")) -> e.element("curated").element("detail"))
+          .map(e => (e.attributeValue("app"), e.attributeValue("form")) -> e.element("curated").element("captcha"))
           .toMap
 
       assert(legacyOverrides(("acme", "order")).element("captcha-component").attributeValue("selection") == "fr:on-premise-captcha")

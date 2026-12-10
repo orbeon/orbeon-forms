@@ -38,6 +38,41 @@ object FormRunnerSecretAccess {
   val FieldEncryptionPasswordProperty        : String = "oxf.fr.field-encryption.password"
   val FieldEncryptionPasswordFallbackProperty: String = "oxf.fr.field-encryption.password.read-fallback"
   val AccessTokenPasswordProperty            : String = "oxf.fr.access-token.password"
+  val FbMcpTokenPasswordProperty             : String = "oxf.fb.mcp.token.password"
+  val FrMcpTokenPasswordProperty             : String = "oxf.fr.mcp.token.password"
+  val FbAiProxyApiKeyProperty                : String = "oxf.fb.ai.proxy.api-key"
+  val FbAiProxyCaptchaPrivateKeyProperty     : String = "oxf.fb.ai.proxy.friendly-captcha.private-key"
+  val FrAiProxyApiKeyProperty                : String = "oxf.fr.ai.proxy.api-key"
+  val FrAiProxyCaptchaPrivateKeyProperty     : String = "oxf.fr.ai.proxy.friendly-captcha.private-key"
+
+  val EmailSmtpCredentialsBaseProperty       : String = "oxf.fr.email.smtp.credentials"
+  val EmailSendGridApiKeyBaseProperty        : String = "oxf.fr.email.sendgrid.api-key"
+  val RecaptchaV2PrivateKeyBaseProperty      : String = "oxf.xforms.xbl.fr.recaptcha.v2.private-key"
+  val RecaptchaLegacyPrivateKeyBaseProperty  : String = "oxf.xforms.xbl.fr.recaptcha.private-key"
+  val RecaptchaV3PrivateKeyBaseProperty      : String = "oxf.xforms.xbl.fr.recaptcha.v3.private-key"
+  val FriendlyCaptchaPrivateKeyBaseProperty  : String = "oxf.xforms.xbl.fr.friendly-captcha.private-key"
+
+  val AllowedGlobalEncryptedSystemProperties: Set[String] = Set(
+    FieldEncryptionPasswordProperty,
+    FieldEncryptionPasswordFallbackProperty,
+    AccessTokenPasswordProperty,
+    FbMcpTokenPasswordProperty,
+    FrMcpTokenPasswordProperty,
+    FbAiProxyApiKeyProperty,
+    FbAiProxyCaptchaPrivateKeyProperty,
+    FrAiProxyApiKeyProperty,
+    FrAiProxyCaptchaPrivateKeyProperty
+  )
+
+  // `(basePropertyName, allowBareGlobalWithoutAppForm)`
+  val AllowedScopedEncryptedSystemBases: List[(String, Boolean)] = List(
+    EmailSmtpCredentialsBaseProperty      -> false,
+    EmailSendGridApiKeyBaseProperty       -> false,
+    RecaptchaV2PrivateKeyBaseProperty     -> true,
+    RecaptchaLegacyPrivateKeyBaseProperty -> true,
+    RecaptchaV3PrivateKeyBaseProperty     -> true,
+    FriendlyCaptchaPrivateKeyBaseProperty -> true
+  )
 
   sealed trait SecretAccess {
     def entryName: String
@@ -76,16 +111,28 @@ object FormRunnerSecretAccess {
   def isHardLockedServerOnlyProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
     ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) ||
-      trimmed == AccessTokenPasswordProperty                       ||
-      trimmed == FieldEncryptionPasswordProperty                   ||
+      isAllowedEncryptedSystemProperty(trimmed)                    ||
       trimmed.startsWith(FieldEncryptionPasswordProperty + ".")
   }
 
   def isAllowedEncryptedSystemProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
-    trimmed == AccessTokenPasswordProperty            ||
-      trimmed == FieldEncryptionPasswordProperty      ||
-      trimmed == FieldEncryptionPasswordFallbackProperty
+    AllowedGlobalEncryptedSystemProperties.contains(trimmed) ||
+      AllowedScopedEncryptedSystemBases.exists { case (base, allowBare) =>
+        (allowBare && trimmed == base) || {
+          val prefix = base + "."
+          trimmed.startsWith(prefix) && {
+            trimmed.substring(prefix.length).splitTo[List](".") match {
+              case List(app, form) =>
+                app.nonEmpty && form.nonEmpty                        &&
+                  AppForm(app, form) != AppForm.FormBuilder          &&
+                  AppForm(app, form) != AppForm.FormConfiguration
+              case _ =>
+                false
+            }
+          }
+        }
+      }
   }
 
   def isAllowedEncryptedDatabaseProperty(propertyName: String): Boolean = {

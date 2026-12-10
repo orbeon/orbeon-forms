@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>Введите целое число (-1 — без ограничений, либо 0 или больше) или оставьте поле пустым</optional-integer-or-unlimited>
         <port>Введите допустимый порт TCP (1–65535) или оставьте поле пустым</port>
         <percentage>Введите процент в диапазоне от 0% до 100%</percentage>
+        <unit-interval>Введите число от 0.0 до 1.0</unit-interval>
         <json>Недопустимый синтаксис JSON</json>
         <permissions-json>Заполните все обязательные имена ролей или исправьте ошибки в JSON настройки прав</permissions-json>
         <remote-servers-json>Заполните все обязательные URL серверов или исправьте ошибки в JSON удалённых серверов</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>ИИ-ассистент</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>Резервный пароль только для чтения, используемый для расшифровки существующих данных форм перед их пересохранением с активным паролем &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>Задать пароль</set-password>
         <change-password>Изменить пароль</change-password>
+        <set-secret>Задать секрет</set-secret>
+        <change-secret>Изменить секрет</change-secret>
         <rotate-password>Ротировать пароль</rotate-password>
         <set-fallback-password>Задать резервный пароль для чтения…</set-fallback-password>
         <replace-fallback>Заменить</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>Задать рабочий пароль</password-dialog-set-title>
         <password-dialog-rotate-title>Ротировать пароль шифрования полей</password-dialog-rotate-title>
         <password-dialog-change-title>Изменить рабочий пароль</password-dialog-change-title>
+        <secret-dialog-set-title>Задать секрет</secret-dialog-set-title>
+        <secret-dialog-change-title>Изменить секрет</secret-dialog-change-title>
         <password-label>Новый пароль</password-label>
         <password-hint>Требуется не менее 15 байт UTF-8 и высокая энтропия</password-hint>
         <show>Показать</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>Удалить секрет</clear-user-secret-title>
         <clear-user-secret-body-prefix>Удалить зашифрованный секрет </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> из этой области?</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>Удалить секрет из базы данных</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>Удалить переопределение в базе данных для </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix>?</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>Добавить зашифрованный секрет</secret-dialog-add-title>
         <secret-dialog-edit-title>Изменить зашифрованный секрет</secret-dialog-edit-title>
         <secret-name-label>Имя секрета</secret-name-label>
@@ -423,8 +434,11 @@
         <title>Параметры диалога «Настройка прав»</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>ИИ-ассистент</label>
+        <label>ИИ-ассистент Form Builder</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>ИИ-ассистент Form Runner</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Сервер MCP Form Builder</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>Нет</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>Видимость защитного кода (Captcha)</label>
         <hint>Логическое значение или выражение XPath, определяющее показ защитного кода &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>Публичный ключ reCAPTCHA v2</label>
+        <hint>Ключ сайта reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>Приватный ключ reCAPTCHA v2</label>
+        <hint>Секретный ключ reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>Публичный ключ reCAPTCHA v3</label>
+        <hint>Ключ сайта reCAPTCHA v3 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>Приватный ключ reCAPTCHA v3</label>
+        <hint>Секретный ключ reCAPTCHA v3 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>Порог оценки reCAPTCHA v3</label>
+        <hint>Минимальная оценка reCAPTCHA v3 от 0.0 до 1.0 для прохождения проверки &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>Тема reCAPTCHA</label>
+        <hint>Цветовая тема виджета reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Светлая)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Светлая</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>Тёмная</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Публичный ключ Friendly Captcha</label>
+        <hint>Ключ сайта Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Приватный ключ Friendly Captcha</label>
+        <hint>Секретный API-ключ Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Режим запуска Friendly Captcha</label>
+        <hint>Когда начинается решение задачи Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Автоматически)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Автоматически</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>При фокусе</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>Вручную</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>URL скрипта Friendly Captcha</label>
+        <hint>URL пакета JavaScript виджета Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>URL серверной проверки Friendly Captcha</label>
+        <hint>Пользовательский URL конечной точки серверной проверки Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>URL клиентской задачи Friendly Captcha</label>
+        <hint>Пользовательский URL конечной точки клиентской задачи Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>Включить ИИ-ассистента на странице формы</label>
+        <hint>Показывать панель ИИ-ассистента на страницах форм Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Нет)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Да</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Нет</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>Форма-одиночка</label>
         <hint>Разрешить только один документ данных для этой формы &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>Нет</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>Имя пользователя SMTP</label>
         <hint>Имя пользователя для аутентификации SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>Пароль SMTP</label>
+        <hint>Пароль для аутентификации на SMTP-сервере &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>API-ключ SendGrid</label>
+        <hint>API-ключ, используемый при отправке писем через SendGrid &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>Шифрование SMTP</label>
         <hint>Протокол шифрования для SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>Нет</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>Нет (сразу открыть редактор)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>Запросов на одну проверку Captcha</label>
         <hint>Число запросов к ИИ, предоставляемых за одно решённое задание Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>API-ключ запросов ИИ</label>
+        <hint>API-ключ, отправляемый конечной точке ИИ для Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Приватный ключ Friendly Captcha</label>
+        <hint>Необязательный секретный ключ Friendly Captcha для защиты лимита запросов ИИ в Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>Включить прокси ИИ-ассистента</label>
+        <hint>Включить встроенный прокси ИИ-ассистента в Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Нет)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Да</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Нет</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>URL конечной точки генерации ИИ</label>
+        <hint>URL конечной точки чата, совместимой с OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>Имя модели ИИ</label>
+        <hint>Идентификатор модели, передаваемый конечной точке генерации ИИ &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>Макс. число запросов на клиента в час</label>
+        <hint>Часовой лимит запросов к ИИ на одного клиента (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>Макс. общее число запросов в сутки</label>
+        <hint>Общий суточный лимит запросов к ИИ для всех пользователей (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>Макс. число токенов на клиента в час</label>
+        <hint>Часовой лимит токенов ИИ на одного клиента (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>Макс. общее число токенов в сутки</label>
+        <hint>Общий суточный лимит токенов ИИ для всех пользователей (0 — без ограничений) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>Макс. размер тела запроса</label>
+        <hint>Максимальный размер тела запроса к ИИ в байтах &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>Макс. число сообщений диалога</label>
+        <hint>Максимальное число сообщений диалога, передаваемых в одном запросе к ИИ &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>Макс. число токенов ответа</label>
+        <hint>Максимальное число токенов генерации в одном ответе ИИ &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>Макс. число вызовов инструментов на запрос</label>
+        <hint>Максимальное число шагов вызова инструментов MCP для одного запроса пользователя &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Открытый ключ Friendly Captcha</label>
+        <hint>Необязательный ключ сайта Friendly Captcha для защиты ИИ-ассистента от превышения частоты запросов &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>Запросов на одну проверку Captcha</label>
+        <hint>Число запросов к ИИ, предоставляемых за одно решённое задание Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>API-ключ запросов ИИ</label>
+        <hint>API-ключ, отправляемый конечной точке ИИ для Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Приватный ключ Friendly Captcha</label>
+        <hint>Необязательный секретный ключ Friendly Captcha для защиты лимита запросов ИИ в Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Включить сервер MCP Form Builder</label>
         <hint>Включить сервер протокола контекста модели (MCP) для Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Срок действия токена MCP Form Builder (минуты)</label>
         <hint>Срок действия в минутах для токенов MCP Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Пароль токенов MCP Form Builder</label>
+        <hint>Пароль для подписи и проверки токенов MCP Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Включить сервер MCP Form Runner</label>
         <hint>Включить сервер протокола контекста модели (MCP) для Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Срок действия токена MCP Form Runner (минуты)</label>
         <hint>Срок действия в минутах для токенов MCP Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Пароль токенов MCP Form Runner</label>
+        <hint>Пароль для подписи и проверки токенов MCP Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>Формат ввода даты</label>
         <hint>Маска формата ввода даты, например &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; или &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

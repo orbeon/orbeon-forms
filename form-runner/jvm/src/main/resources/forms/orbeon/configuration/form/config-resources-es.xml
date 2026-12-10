@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>Introduzca un número entero (-1 para ilimitado, o 0 o mayor) o déjelo en blanco</optional-integer-or-unlimited>
         <port>Introduzca un puerto TCP válido (1–65535) o déjelo en blanco</port>
         <percentage>Introduzca un porcentaje entre 0 % y 100 %</percentage>
+        <unit-interval>Introduzca un número entre 0.0 y 1.0</unit-interval>
         <json>Sintaxis JSON no válida</json>
         <permissions-json>Complete todos los nombres de rol obligatorios o corrija el JSON de permisos no válido</permissions-json>
         <remote-servers-json>Complete todas las URL de servidor obligatorias o corrija el JSON de servidores remotos no válido</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>Asistente de IA</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>Contraseña de respaldo de solo lectura para descifrar datos existentes antes de volver a guardarlos con la contraseña activa &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>Establecer contraseña</set-password>
         <change-password>Cambiar contraseña</change-password>
+        <set-secret>Establecer secreto</set-secret>
+        <change-secret>Cambiar secreto</change-secret>
         <rotate-password>Rotar contraseña</rotate-password>
         <set-fallback-password>Establecer contraseña de respaldo de lectura…</set-fallback-password>
         <replace-fallback>Reemplazar</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>Establecer contraseña operativa</password-dialog-set-title>
         <password-dialog-rotate-title>Rotar contraseña de cifrado de campos</password-dialog-rotate-title>
         <password-dialog-change-title>Cambiar contraseña operativa</password-dialog-change-title>
+        <secret-dialog-set-title>Establecer secreto</secret-dialog-set-title>
+        <secret-dialog-change-title>Cambiar secreto</secret-dialog-change-title>
         <password-label>Nueva contraseña</password-label>
         <password-hint>Se requieren al menos 15 bytes UTF-8 y una entropía alta</password-hint>
         <show>Mostrar</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>Eliminar secreto</clear-user-secret-title>
         <clear-user-secret-body-prefix>¿Eliminar el secreto cifrado </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> de este ámbito?</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>Eliminar secreto de la base de datos</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>¿Eliminar la anulación en base de datos para </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix>?</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>Añadir secreto cifrado</secret-dialog-add-title>
         <secret-dialog-edit-title>Editar secreto cifrado</secret-dialog-edit-title>
         <secret-name-label>Nombre del secreto</secret-name-label>
@@ -423,8 +434,11 @@
         <title>Opciones del diálogo Permisos</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>Asistente de IA</label>
+        <label>Asistente de IA de Form Builder</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>Asistente de IA de Form Runner</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Servidor MCP de Form Builder</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>Ninguno</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>Visibilidad del captcha</label>
         <hint>Valor booleano o expresión XPath que controla cuándo se muestra el captcha &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>Clave pública de reCAPTCHA v2</label>
+        <hint>Clave de sitio de reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>Clave privada de reCAPTCHA v2</label>
+        <hint>Clave secreta de reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>Clave pública de reCAPTCHA v3</label>
+        <hint>Clave de sitio de reCAPTCHA v3 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>Clave privada de reCAPTCHA v3</label>
+        <hint>Clave secreta de reCAPTCHA v3 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>Umbral de puntuación de reCAPTCHA v3</label>
+        <hint>Puntuación mínima de reCAPTCHA v3 entre 0.0 y 1.0 necesaria para superar la verificación &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>Tema de reCAPTCHA</label>
+        <hint>Tema de color del widget reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (Claro)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Claro</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>Oscuro</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Clave pública de Friendly Captcha</label>
+        <hint>Clave de sitio de Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Clave privada de Friendly Captcha</label>
+        <hint>Clave secreta de API de Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Modo de inicio de Friendly Captcha</label>
+        <hint>Cuándo comienza a resolverse el desafío de Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (Automático)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automático</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Al enfocar</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>Manual</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>URL del script de Friendly Captcha</label>
+        <hint>URL del paquete JavaScript del widget de Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>URL de verificación del servidor de Friendly Captcha</label>
+        <hint>URL personalizada del endpoint de verificación del servidor de Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>URL de desafío del cliente de Friendly Captcha</label>
+        <hint>URL personalizada del endpoint de desafío del cliente de Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>Habilitar asistente de IA en la página de detalle</label>
+        <hint>Mostrar el panel del asistente de IA en las páginas de detalle de Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (No)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sí</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>Formulario de instancia única</label>
         <hint>Permitir un único documento de datos para este formulario &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>Ninguno</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>Nombre de usuario SMTP</label>
         <hint>Nombre de usuario para la autenticación SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>Contraseña SMTP</label>
+        <hint>Contraseña utilizada para autenticarse ante el servidor SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>Clave de API de SendGrid</label>
+        <hint>Clave de API utilizada cuando el transporte de correo está establecido en SendGrid &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>Cifrado SMTP</label>
         <hint>Protocolo de cifrado para SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>Ninguno</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>Ninguno (Abrir el editor directamente)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>Solicitudes por verificación de captcha</label>
         <hint>Número de solicitudes de IA concedidas por cada desafío de Friendly Captcha resuelto &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>Clave de API de completado de IA</label>
+        <hint>Clave de API enviada al endpoint de completado de IA para Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Clave privada de Friendly Captcha</label>
+        <hint>Clave secreta opcional de Friendly Captcha para proteger la tasa de peticiones de IA en Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>Habilitar proxy del asistente de IA</label>
+        <hint>Habilitar el proxy integrado del asistente de IA en Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (No)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sí</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>URL del punto de enlace de IA</label>
+        <hint>URL del punto de enlace de chat compatible con OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>Nombre del modelo de IA</label>
+        <hint>Identificador del modelo enviado al punto de enlace de IA &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>Máximo de solicitudes por cliente y hora</label>
+        <hint>Límite de solicitudes de IA por cliente y hora (0 para ilimitado) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>Máximo global de solicitudes por día</label>
+        <hint>Límite diario global de solicitudes de IA entre todos los usuarios (0 para ilimitado) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>Máximo de tokens por cliente y hora</label>
+        <hint>Presupuesto de tokens de IA por cliente y hora (0 para ilimitado) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>Máximo global de tokens por día</label>
+        <hint>Presupuesto diario global de tokens de IA entre todos los usuarios (0 para ilimitado) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>Tamaño máximo de carga útil de solicitud</label>
+        <hint>Tamaño máximo en bytes de la carga útil de una solicitud de IA &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>Máximo de mensajes de conversación</label>
+        <hint>Número máximo de mensajes de conversación enviados por solicitud de IA &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>Máximo de tokens de respuesta</label>
+        <hint>Número máximo de tokens generados por respuesta de IA &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>Máximo de turnos de herramientas por instrucción</label>
+        <hint>Número máximo de turnos de llamada a herramientas MCP permitidos para una sola instrucción del usuario &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Clave pública de Friendly Captcha</label>
+        <hint>Clave de sitio opcional de Friendly Captcha para limitar las solicitudes al asistente de IA &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>Solicitudes por verificación de captcha</label>
+        <hint>Número de solicitudes de IA concedidas por cada desafío de Friendly Captcha resuelto &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>Clave de API de completado de IA</label>
+        <hint>Clave de API enviada al endpoint de completado de IA para Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Clave privada de Friendly Captcha</label>
+        <hint>Clave secreta opcional de Friendly Captcha para proteger la tasa de peticiones de IA en Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Habilitar servidor MCP de Form Builder</label>
         <hint>Habilitar el servidor Model Context Protocol (MCP) para Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Validez del token MCP de Form Builder (minutos)</label>
         <hint>Duración de validez en minutos para los tokens MCP de Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Contraseña de tokens MCP de Form Builder</label>
+        <hint>Contraseña utilizada para firmar y verificar tokens MCP de Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Habilitar servidor MCP de Form Runner</label>
         <hint>Habilitar el servidor Model Context Protocol (MCP) para Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Validez del token MCP de Form Runner (minutos)</label>
         <hint>Duración de validez en minutos para los tokens MCP de Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Contraseña de tokens MCP de Form Runner</label>
+        <hint>Contraseña utilizada para firmar y verificar tokens MCP de Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>Formato de entrada de fecha</label>
         <hint>Máscara de formato de entrada de fecha, p. ej. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; o &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

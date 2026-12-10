@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>Adjon meg egy egész számot (-1 a korlátlanhoz, vagy 0 vagy nagyobb), vagy hagyja üresen</optional-integer-or-unlimited>
         <port>Adjon meg érvényes TCP-portot (1–65535), vagy hagyja üresen</port>
         <percentage>Adjon meg egy százalékértéket 0% és 100% között</percentage>
+        <unit-interval>Adjon meg egy 0.0 és 1.0 közötti számot</unit-interval>
         <json>Érvénytelen JSON-szintaxis</json>
         <permissions-json>Töltse ki az összes kötelező szerepkörnevet, vagy javítsa a jogosultságok JSON-kódját</permissions-json>
         <remote-servers-json>Töltse ki az összes kötelező kiszolgáló-URL-t, vagy javítsa a távoli kiszolgálók JSON-kódját</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>MI-asszisztens</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>Csak olvasható tartalék jelszó a meglévő űrlapadatok visszafejtéséhez, mielőtt az aktív jelszóval újra mentésre kerülnek &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>Jelszó beállítása</set-password>
         <change-password>Jelszó módosítása</change-password>
+        <set-secret>Titok beállítása</set-secret>
+        <change-secret>Titok módosítása</change-secret>
         <rotate-password>Jelszó forgatása</rotate-password>
         <set-fallback-password>Olvasási tartalék jelszó beállítása…</set-fallback-password>
         <replace-fallback>Csere</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>Üzemi jelszó beállítása</password-dialog-set-title>
         <password-dialog-rotate-title>Mezőszintű titkosítási jelszó forgatása</password-dialog-rotate-title>
         <password-dialog-change-title>Üzemi jelszó módosítása</password-dialog-change-title>
+        <secret-dialog-set-title>Titok beállítása</secret-dialog-set-title>
+        <secret-dialog-change-title>Titok módosítása</secret-dialog-change-title>
         <password-label>Új jelszó</password-label>
         <password-hint>Legalább 15 UTF-8 bájt és magas entrópia szükséges</password-hint>
         <show>Megjelenítés</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>Titok törlése</clear-user-secret-title>
         <clear-user-secret-body-prefix>Törli a(z) </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> titkosított titkot ebből a hatókörből?</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>Adatbázisbeli titok eltávolítása</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>Eltávolítja az adatbázisbeli felülbírálást a következőhöz: </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix>?</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>Titkosított titok hozzáadása</secret-dialog-add-title>
         <secret-dialog-edit-title>Titkosított titok szerkesztése</secret-dialog-edit-title>
         <secret-name-label>Titok neve</secret-name-label>
@@ -423,8 +434,11 @@
         <title>Jogosultságok párbeszédpanel beállításai</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>MI-asszisztens</label>
+        <label>Form Builder MI-asszisztens</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>Form Runner MI-asszisztens</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP-kiszolgáló</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>Nincs</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>Captcha láthatósága</label>
         <hint>A Captcha megjelenítését vezérlő logikai érték vagy XPath-kifejezés &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>reCAPTCHA v2 nyilvános kulcs</label>
+        <hint>reCAPTCHA v2 webhelykulcs &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>reCAPTCHA v2 privát kulcs</label>
+        <hint>reCAPTCHA v2 titkos kulcs &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>reCAPTCHA v3 nyilvános kulcs</label>
+        <hint>reCAPTCHA v3 webhelykulcs &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>reCAPTCHA v3 privát kulcs</label>
+        <hint>reCAPTCHA v3 titkos kulcs &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>reCAPTCHA v3 pontszámküszöb</label>
+        <hint>Az ellenőrzés teljesítéséhez szükséges minimális reCAPTCHA v3 pontszám 0.0 és 1.0 között &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>reCAPTCHA téma</label>
+        <hint>A reCAPTCHA v2 modul színtémája &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Világos)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Világos</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>Sötét</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Friendly Captcha nyilvános kulcs</label>
+        <hint>Friendly Captcha webhelykulcs &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Friendly Captcha privát kulcs</label>
+        <hint>Friendly Captcha titkos API-kulcs &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Friendly Captcha indítási mód</label>
+        <hint>Mikor kezdődik a Friendly Captcha feladvány megoldása &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Automatikus)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatikus</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Fókuszkor</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>Kézi</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>Friendly Captcha parancsfájl URL</label>
+        <hint>A Friendly Captcha JavaScript modulcsomag URL-címe &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>Friendly Captcha szerveroldali ellenőrzési URL</label>
+        <hint>Egyéni Friendly Captcha szerveroldali ellenőrzési végpont URL-címe &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>Friendly Captcha kliensoldali feladvány URL</label>
+        <hint>Egyéni Friendly Captcha kliensoldali feladvány végpont URL-címe &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>MI-asszisztens engedélyezése a részletező oldalon</label>
+        <hint>Az MI-asszisztens panel megjelenítése a Form Runner részletező oldalain &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Nem)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Igen</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nem</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>Egyetlen példányos (singleton) űrlap</label>
         <hint>Csak egyetlen űrlapadat-dokumentum engedélyezése ehhez az űrlaphoz &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>Nincs</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>SMTP-felhasználónév</label>
         <hint>Felhasználónév az SMTP-hitelesítéshez &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>SMTP-jelszó</label>
+        <hint>Az SMTP-kiszolgálón történő hitelesítéshez használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>SendGrid API-kulcs</label>
+        <hint>SendGrid e-mail-továbbítás esetén használt API-kulcs &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>SMTP-titkosítás</label>
         <hint>Titkosítási protokoll az SMTP-hez &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>Nincs</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>Nincs (szerkesztő közvetlen megnyitása)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>Kérések száma Captcha-ellenőrzésenként</label>
         <hint>Megoldott Friendly Captcha feladatonként engedélyezett MI-kérések száma &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>MI-kiegészítés API-kulcsa</label>
+        <hint>A Form Builder MI-végpontjának küldött API-kulcs &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Friendly Captcha privát kulcs</label>
+        <hint>Opcionális titkos Friendly Captcha kulcs a Form Builder MI sebességkorlátozásához &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>MI-asszisztens proxy engedélyezése</label>
+        <hint>A beépített MI-asszisztens proxy engedélyezése a Form Runner felületén &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Nem)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Igen</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nem</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>MI-kiegészítési végpont URL-címe</label>
+        <hint>OpenAI-kompatibilis csevegés-kiegészítési végpont URL-címe &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>MI-modell neve</label>
+        <hint>Az MI-kiegészítési végpontnak küldött modellazonosító &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>Max. kérés ügyfelenként és óránként</label>
+        <hint>Ügyfelenkénti óránkénti MI-kéréskorlát (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>Max. globális kérés naponta</label>
+        <hint>Minden felhasználóra kiterjedő globális napi MI-kéréskorlát (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>Max. token ügyfelenként és óránként</label>
+        <hint>Ügyfelenkénti óránkénti MI-tokenkeret (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>Max. globális token naponta</label>
+        <hint>Minden felhasználóra kiterjedő globális napi MI-tokenkeret (0 a korlátlanhoz) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>Kérés adatcsomagjának max. mérete</label>
+        <hint>Az MI-kérés adatcsomagjának maximális mérete bájtban &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>Beszélgetési üzenetek max. száma</label>
+        <hint>Egy MI-kérésben elküldött beszélgetési üzenetek maximális száma &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>Válasz max. tokenszáma</label>
+        <hint>MI-válaszonkénti kiegészítési tokenek maximális száma &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>Max. eszközhívási kör utasításonként</label>
+        <hint>Egyetlen felhasználói utasításhoz engedélyezett MCP-eszközhívási körök maximális száma &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Friendly Captcha nyilvános kulcs</label>
+        <hint>Opcionális Friendly Captcha webhelykulcs az MI-asszisztens sebességkorlátozás-védelméhez &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>Kérések száma Captcha-ellenőrzésenként</label>
+        <hint>Megoldott Friendly Captcha feladatonként engedélyezett MI-kérések száma &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>MI-kiegészítés API-kulcsa</label>
+        <hint>A Form Runner MI-végpontjának küldött API-kulcs &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Friendly Captcha privát kulcs</label>
+        <hint>Opcionális titkos Friendly Captcha kulcs a Form Runner MI sebességkorlátozásához &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Form Builder MCP-kiszolgáló engedélyezése</label>
         <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Builder számára &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Form Builder MCP-token érvényessége (perc)</label>
         <hint>A Form Builder MCP-tokenek érvényességi időtartama percben &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Form Builder MCP-tokenek jelszava</label>
+        <hint>A Form Builder MCP-tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Form Runner MCP-kiszolgáló engedélyezése</label>
         <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Runner számára &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Form Runner MCP-token érvényessége (perc)</label>
         <hint>A Form Runner MCP-tokenek érvényességi időtartama percben &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Form Runner MCP-tokenek jelszava</label>
+        <hint>A Form Runner MCP-tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>Dátumbeviteli formátum</label>
         <hint>Dátumbeviteli formátummaszk, pl. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; vagy &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

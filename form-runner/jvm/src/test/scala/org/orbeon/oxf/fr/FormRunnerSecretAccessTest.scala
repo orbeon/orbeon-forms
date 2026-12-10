@@ -125,10 +125,16 @@ class FormRunnerSecretAccessTest
         val crmEnvelope   = ConfigurationSecretCrypto.encrypt(crmName, "live-crm-bearer-secret", crmExt)
         val fieldEncEnv   = ConfigurationSecretCrypto.encrypt("oxf.fr.field-encryption.password", "Field-Enc-Key-2026-Strong!99")
 
-        // Also build a maliciously re-wrapped system key attempting to set `fr:secret-access="xpath"`
-        val escalatedSysExt = Map(FormRunnerSecretAccess.SecretAccessQName -> "xpath")
-        val escalatedSysEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.access-token.password", "Access-Token-Key-2026!", escalatedSysExt)
-        val regularPropEnv  = ConfigurationSecretCrypto.encrypt("oxf.custom.my-regular-prop", "regular-prop-secret")
+        // Also build maliciously re-wrapped system keys attempting to set `fr:secret-access="xpath"`
+        val escalatedSysExt  = Map(FormRunnerSecretAccess.SecretAccessQName -> "xpath")
+        val escalatedSysEnv  = ConfigurationSecretCrypto.encrypt("oxf.fr.access-token.password", "Access-Token-Key-2026!", escalatedSysExt)
+        val escalatedSmtpEnv = ConfigurationSecretCrypto.encrypt("oxf.xforms.xbl.fr.friendly-captcha.private-key.hr.onboarding", "Escalated-Captcha!", escalatedSysExt)
+        val regularPropEnv   = ConfigurationSecretCrypto.encrypt("oxf.custom.my-regular-prop", "regular-prop-secret")
+        val fbMcpEnv         = ConfigurationSecretCrypto.encrypt("oxf.fb.mcp.token.password", "Mcp-Builder-Signing-Pass-2026!")
+        val frAiApiEnv       = ConfigurationSecretCrypto.encrypt("oxf.fr.ai.proxy.api-key", "AIza-ShortKey")
+        val smtpGlobalEnv    = ConfigurationSecretCrypto.encrypt("oxf.fr.email.smtp.credentials.*.*", "smtp-app-pwd")
+        val sendgridScoped   = ConfigurationSecretCrypto.encrypt("oxf.fr.email.sendgrid.api-key.hr.onboarding", "SG.short-token")
+        val recaptchaBare    = ConfigurationSecretCrypto.encrypt("oxf.xforms.xbl.fr.recaptcha.v2.private-key", "6Lc-recaptcha-secret")
 
         val dbXml =
           s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
@@ -145,6 +151,11 @@ class FormRunnerSecretAccessTest
              |        name="oxf.fr.field-encryption.password"
              |        encrypted="true"
              |        value="$fieldEncEnv"/>
+             |    <property as="xs:string" name="oxf.fb.mcp.token.password" encrypted="true" value="$fbMcpEnv"/>
+             |    <property as="xs:string" name="oxf.fr.ai.proxy.api-key" encrypted="true" value="$frAiApiEnv"/>
+             |    <property as="xs:string" name="oxf.fr.email.smtp.credentials.*.*" encrypted="true" value="$smtpGlobalEnv"/>
+             |    <property as="xs:string" name="oxf.fr.email.sendgrid.api-key.hr.onboarding" encrypted="true" value="$sendgridScoped"/>
+             |    <property as="xs:string" name="oxf.xforms.xbl.fr.recaptcha.v2.private-key" encrypted="true" value="$recaptchaBare"/>
              |    <!-- Forbidden boot crypto property -->
              |    <property as="xs:string" name="oxf.crypto.root.key" value="Evil-Boot-Override!"/>
              |    <property as="xs:boolean" name="oxf.crypto.fips-mode" value="false"/>
@@ -153,13 +164,19 @@ class FormRunnerSecretAccessTest
              |    <property as="xs:string" name="oxf.fr.secret.leaked.*.*" value="plaintext-user-secret"/>
              |    <!-- Encrypted regular property must be rejected -->
              |    <property as="xs:string" name="oxf.custom.my-regular-prop" encrypted="true" value="$regularPropEnv"/>
-             |    <!-- Hard-locked system key attempting non-none fr:secret-access must be rejected -->
+             |    <!-- Hard-locked system keys attempting non-none fr:secret-access must be rejected -->
              |    <property
              |        as="xs:string"
              |        name="oxf.fr.access-token.password"
              |        encrypted="true"
              |        fr:secret-access="xpath"
              |        value="$escalatedSysEnv"/>
+             |    <property
+             |        as="xs:string"
+             |        name="oxf.xforms.xbl.fr.friendly-captcha.private-key.hr.onboarding"
+             |        encrypted="true"
+             |        fr:secret-access="xpath"
+             |        value="$escalatedSmtpEnv"/>
              |</properties>""".stripMargin
 
         val rawDefs   = PropertyStore.parseToPropertyDefinitions(IOSupport.readOrbeonDom(dbXml))
@@ -170,6 +187,11 @@ class FormRunnerSecretAccessTest
         // Valid plain and encrypted properties are loaded and unwrapped
         assert(ps.getNonBlankString("oxf.fr.default-language.*.*").contains("fr"))
         assert(ps.getNonBlankString("oxf.fr.field-encryption.password").contains("Field-Enc-Key-2026-Strong!99"))
+        assert(ps.getNonBlankString("oxf.fb.mcp.token.password").contains("Mcp-Builder-Signing-Pass-2026!"))
+        assert(ps.getNonBlankString("oxf.fr.ai.proxy.api-key").contains("AIza-ShortKey"))
+        assert(ps.getNonBlankString("oxf.fr.email.smtp.credentials.*.*").contains("smtp-app-pwd"))
+        assert(ps.getNonBlankString("oxf.fr.email.sendgrid.api-key.hr.onboarding").contains("SG.short-token"))
+        assert(ps.getNonBlankString("oxf.xforms.xbl.fr.recaptcha.v2.private-key").contains("6Lc-recaptcha-secret"))
         val crmProp = ps.getPropertyOpt("oxf.fr.secret.crm-token.hr.onboarding").get
         assert(crmProp.stringValue == "live-crm-bearer-secret")
         assert(crmProp.encrypted)
@@ -182,6 +204,7 @@ class FormRunnerSecretAccessTest
         assert(ps.getPropertyOpt("oxf.fr.secret.leaked.*.*").isEmpty)
         assert(ps.getPropertyOpt("oxf.custom.my-regular-prop").isEmpty)
         assert(ps.getPropertyOpt("oxf.fr.access-token.password").isEmpty)
+        assert(ps.getPropertyOpt("oxf.xforms.xbl.fr.friendly-captcha.private-key.hr.onboarding").isEmpty)
 
         val etagKek1 = PersistencePropertyProvider.buildCompositeETag("http-etag-1")
 

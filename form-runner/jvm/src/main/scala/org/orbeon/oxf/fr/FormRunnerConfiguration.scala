@@ -700,21 +700,25 @@ trait FormRunnerConfiguration {
 object FormRunnerConfiguration extends FormRunnerConfiguration {
 
   case class CuratedPropertyDef(
-    key            : String,
-    category       : String,
-    baseName       : String,
-    xsType         : String,
-    hasAppForm     : Boolean,
-    hasProfiles    : Boolean = false,
-    defaultValue   : String,
-    validationOpt  : Option[String] = None,
-    legacyBaseNames: List[String] = Nil
+    key                 : String,
+    category            : String,
+    baseName            : String,
+    xsType              : String,
+    hasAppForm          : Boolean,
+    hasProfiles         : Boolean        = false,
+    defaultValue        : String,
+    validationOpt       : Option[String] = None,
+    legacyBaseNames     : List[String]   = Nil,
+    acceptBareGlobalName: Boolean        = false
   ) {
     def globalPropertyName: String =
       if (hasAppForm) s"$baseName.*.*" else baseName
 
     def legacyGlobalPropertyNames: List[String] =
-      if (hasAppForm) legacyBaseNames.map(n => s"$n.*.*") else legacyBaseNames
+      if (hasAppForm)
+        legacyBaseNames.flatMap(n => List(s"$n.*.*", n)) ++ Option.when(acceptBareGlobalName)(baseName)
+      else
+        legacyBaseNames
 
     def appFormPropertyName(app: String, form: String): String =
       s"$baseName.$app.$form"
@@ -736,9 +740,31 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   )
 
   case class SystemSecretDef(
-    key         : String,
-    propertyName: String
+    key                   : String,
+    propertyName          : String,
+    requiresStrongPassword: Boolean = true,
+    requiresSavedConfirm  : Boolean = false
   )
+
+  case class ScopedSystemSecretDef(
+    key                  : String,
+    category             : String,
+    baseName             : String,
+    legacyGlobalNames    : List[String] = Nil,
+    legacyScopedBaseNames: List[String] = Nil
+  ) {
+    def globalPropertyName: String =
+      s"$baseName.*.*"
+
+    def scopedPropertyName(app: String, form: String): String =
+      s"$baseName.$app.$form"
+
+    def allAcceptedGlobalNames: List[String] =
+      globalPropertyName :: legacyGlobalNames
+
+    def allAcceptedBaseNames: List[String] =
+      baseName :: legacyScopedBaseNames
+  }
 
   case class SecretEntry(
     name              : String,
@@ -761,13 +787,58 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   private val GeneratedSecretAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 
   val SystemSecrets: List[SystemSecretDef] = List(
-    SystemSecretDef("field-encryption-password",               FormRunnerSecretAccess.FieldEncryptionPasswordProperty),
-    SystemSecretDef("field-encryption-password-read-fallback", FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty),
-    SystemSecretDef("access-token-password",                   FormRunnerSecretAccess.AccessTokenPasswordProperty)
+    SystemSecretDef("field-encryption-password",               FormRunnerSecretAccess.FieldEncryptionPasswordProperty,         requiresStrongPassword = true,  requiresSavedConfirm = true),
+    SystemSecretDef("field-encryption-password-read-fallback", FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty, requiresStrongPassword = true,  requiresSavedConfirm = true),
+    SystemSecretDef("access-token-password",                   FormRunnerSecretAccess.AccessTokenPasswordProperty,             requiresStrongPassword = true,  requiresSavedConfirm = false),
+    SystemSecretDef("fb-mcp-token-password",                   FormRunnerSecretAccess.FbMcpTokenPasswordProperty,              requiresStrongPassword = true,  requiresSavedConfirm = false),
+    SystemSecretDef("fr-mcp-token-password",                   FormRunnerSecretAccess.FrMcpTokenPasswordProperty,              requiresStrongPassword = true,  requiresSavedConfirm = false),
+    SystemSecretDef("fb-ai-proxy-api-key",                     FormRunnerSecretAccess.FbAiProxyApiKeyProperty,                 requiresStrongPassword = false, requiresSavedConfirm = false),
+    SystemSecretDef("fb-ai-captcha-private-key",               FormRunnerSecretAccess.FbAiProxyCaptchaPrivateKeyProperty,      requiresStrongPassword = false, requiresSavedConfirm = false),
+    SystemSecretDef("fr-ai-proxy-api-key",                     FormRunnerSecretAccess.FrAiProxyApiKeyProperty,                 requiresStrongPassword = false, requiresSavedConfirm = false),
+    SystemSecretDef("fr-ai-captcha-private-key",               FormRunnerSecretAccess.FrAiProxyCaptchaPrivateKeyProperty,      requiresStrongPassword = false, requiresSavedConfirm = false)
   )
 
   private val SystemSecretsByPropertyName: Map[String, SystemSecretDef] =
     SystemSecrets.map(s => s.propertyName -> s).toMap
+
+  val ScopedSystemSecrets: List[ScopedSystemSecretDef] = List(
+    ScopedSystemSecretDef(
+      key                   = "recaptcha-v2-private-key",
+      category              = "detail",
+      baseName              = FormRunnerSecretAccess.RecaptchaV2PrivateKeyBaseProperty,
+      legacyGlobalNames     = List(
+        FormRunnerSecretAccess.RecaptchaV2PrivateKeyBaseProperty,
+        s"${FormRunnerSecretAccess.RecaptchaLegacyPrivateKeyBaseProperty}.*.*",
+        FormRunnerSecretAccess.RecaptchaLegacyPrivateKeyBaseProperty
+      ),
+      legacyScopedBaseNames = List(FormRunnerSecretAccess.RecaptchaLegacyPrivateKeyBaseProperty)
+    ),
+    ScopedSystemSecretDef(
+      key               = "recaptcha-v3-private-key",
+      category          = "detail",
+      baseName          = FormRunnerSecretAccess.RecaptchaV3PrivateKeyBaseProperty,
+      legacyGlobalNames = List(FormRunnerSecretAccess.RecaptchaV3PrivateKeyBaseProperty)
+    ),
+    ScopedSystemSecretDef(
+      key               = "friendly-captcha-private-key",
+      category          = "detail",
+      baseName          = FormRunnerSecretAccess.FriendlyCaptchaPrivateKeyBaseProperty,
+      legacyGlobalNames = List(FormRunnerSecretAccess.FriendlyCaptchaPrivateKeyBaseProperty)
+    ),
+    ScopedSystemSecretDef(
+      key      = "email-smtp-credentials",
+      category = "email",
+      baseName = FormRunnerSecretAccess.EmailSmtpCredentialsBaseProperty
+    ),
+    ScopedSystemSecretDef(
+      key      = "email-sendgrid-api-key",
+      category = "email",
+      baseName = FormRunnerSecretAccess.EmailSendGridApiKeyBaseProperty
+    )
+  )
+
+  private val ScopedSystemSecretsByGlobalName: Map[String, ScopedSystemSecretDef] =
+    ScopedSystemSecrets.flatMap(s => s.allAcceptedGlobalNames.map(_ -> s)).toMap
 
   private val XmlnsNamespaceUri = "http://www.w3.org/2000/xmlns/"
 
@@ -860,6 +931,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       "email",
       "import",
       "form-builder",
+      "ai",
       "mcp",
       "security",
       "formats",
@@ -1515,6 +1587,107 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       hasProfiles   = true,
       defaultValue  = "true",
       validationOpt = Some("xpath2-or-avt")
+    ),
+    CuratedPropertyDef(
+      key                  = "recaptcha-v2-public-key",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.recaptcha.v2.public-key",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "",
+      legacyBaseNames      = List("oxf.xforms.xbl.fr.recaptcha.public-key"),
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "recaptcha-v3-public-key",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.recaptcha.v3.public-key",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "recaptcha-v3-score-threshold",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.recaptcha.v3.score-threshold",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "0.5",
+      validationOpt        = Some("unit-interval"),
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "recaptcha-theme",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.recaptcha.theme",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "light",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "friendly-captcha-public-key",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.friendly-captcha.public-key",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "friendly-captcha-start-mode",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.friendly-captcha.start-mode",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "auto",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "friendly-captcha-script-url",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.friendly-captcha.script-url",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "https://cdn.jsdelivr.net/npm/friendly-challenge@0.9.16/widget.min.js",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "friendly-captcha-server-endpoint",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.friendly-captcha.server-endpoint",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key                  = "friendly-captcha-client-endpoint",
+      category             = "detail",
+      baseName             = "oxf.xforms.xbl.fr.friendly-captcha.client-endpoint",
+      xsType               = XsString,
+      hasAppForm           = true,
+      hasProfiles          = true,
+      defaultValue         = "",
+      acceptBareGlobalName = true
+    ),
+    CuratedPropertyDef(
+      key          = "detail-ai-enable",
+      category     = "detail",
+      baseName     = "oxf.fr.detail.ai.enable",
+      xsType       = XsBoolean,
+      hasAppForm   = true,
+      hasProfiles  = true,
+      defaultValue = "false"
     ),
     CuratedPropertyDef(
       key          = "singleton-enabled",
@@ -2649,9 +2822,10 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue  = DefaultPreviewDevicesJson,
       validationOpt = Some("preview-devices-json")
     ),
+    // 9a. AI Assistant Proxies (Form Builder & Form Runner)
     CuratedPropertyDef(
       key          = "fb-ai-proxy-enable",
-      category     = "form-builder",
+      category     = "ai",
       baseName     = "oxf.fb.ai.proxy.enable",
       xsType       = XsBoolean,
       hasAppForm   = false,
@@ -2659,7 +2833,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key          = "fb-ai-proxy-endpoint",
-      category     = "form-builder",
+      category     = "ai",
       baseName     = "oxf.fb.ai.proxy.endpoint",
       xsType       = XsString,
       hasAppForm   = false,
@@ -2667,7 +2841,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key          = "fb-ai-proxy-model",
-      category     = "form-builder",
+      category     = "ai",
       baseName     = "oxf.fb.ai.proxy.model",
       xsType       = XsString,
       hasAppForm   = false,
@@ -2675,7 +2849,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-rate-limit-per-client-hour",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.rate-limit.per-client-per-hour",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2684,7 +2858,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-rate-limit-global-day",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.rate-limit.global-per-day",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2693,7 +2867,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-token-limit-per-client-hour",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.token-limit.per-client-per-hour",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2702,7 +2876,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-token-limit-global-day",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.token-limit.global-per-day",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2711,7 +2885,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-max-request-bytes",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.max-request-bytes",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2720,7 +2894,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-max-messages",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.max-messages",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2729,7 +2903,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-max-completion-tokens",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.max-completion-tokens",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2738,7 +2912,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-max-tool-turns",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.max-tool-turns",
       xsType        = XsInteger,
       hasAppForm    = false,
@@ -2747,7 +2921,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key          = "fb-ai-captcha-public-key",
-      category     = "form-builder",
+      category     = "ai",
       baseName     = "oxf.fb.ai.proxy.friendly-captcha.public-key",
       xsType       = XsString,
       hasAppForm   = false,
@@ -2755,8 +2929,121 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     ),
     CuratedPropertyDef(
       key           = "fb-ai-captcha-max-requests",
-      category      = "form-builder",
+      category      = "ai",
       baseName      = "oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "30",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key          = "fr-ai-proxy-enable",
+      category     = "ai",
+      baseName     = "oxf.fr.ai.proxy.enable",
+      xsType       = XsBoolean,
+      hasAppForm   = false,
+      defaultValue = "false"
+    ),
+    CuratedPropertyDef(
+      key          = "fr-ai-proxy-endpoint",
+      category     = "ai",
+      baseName     = "oxf.fr.ai.proxy.endpoint",
+      xsType       = XsString,
+      hasAppForm   = false,
+      defaultValue = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    ),
+    CuratedPropertyDef(
+      key          = "fr-ai-proxy-model",
+      category     = "ai",
+      baseName     = "oxf.fr.ai.proxy.model",
+      xsType       = XsString,
+      hasAppForm   = false,
+      defaultValue = "gemini-3.8-flash"
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-rate-limit-per-client-hour",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.rate-limit.per-client-per-hour",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "60",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-rate-limit-global-day",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.rate-limit.global-per-day",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "1000",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-token-limit-per-client-hour",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.token-limit.per-client-per-hour",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "50000",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-token-limit-global-day",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.token-limit.global-per-day",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "1000000",
+      validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-max-request-bytes",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.max-request-bytes",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "131072",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-max-messages",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.max-messages",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "80",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-max-completion-tokens",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.max-completion-tokens",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "2048",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-max-tool-turns",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.max-tool-turns",
+      xsType        = XsInteger,
+      hasAppForm    = false,
+      defaultValue  = "25",
+      validationOpt = Some("positive-integer")
+    ),
+    CuratedPropertyDef(
+      key          = "fr-ai-captcha-public-key",
+      category     = "ai",
+      baseName     = "oxf.fr.ai.proxy.friendly-captcha.public-key",
+      xsType       = XsString,
+      hasAppForm   = false,
+      defaultValue = ""
+    ),
+    CuratedPropertyDef(
+      key           = "fr-ai-captcha-max-requests",
+      category      = "ai",
+      baseName      = "oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant",
       xsType        = XsInteger,
       hasAppForm    = false,
       defaultValue  = "30",
@@ -2986,6 +3273,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val globalControlSettings  = mutable.LinkedHashMap.empty[String, mutable.LinkedHashMap[QName, (String, Boolean)]]
     val styleThemes            = mutable.LinkedHashMap.empty[String, StyleThemeState]
     val systemSecretEnvelopes  = mutable.Map.empty[String, String]
+    val globalScopedSecrets    = mutable.Map.empty[String, (String, String)]
     val globalSecrets          = mutable.ListBuffer.empty[SecretEntry]
     val appFormOverrides       = mutable.LinkedHashMap.empty[OverrideScope, mutable.Map[String, String]]
     val appFormDetailButtons   = mutable.LinkedHashMap.empty[OverrideScope, DetailButtonsScopeState]
@@ -2993,6 +3281,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val appFormResourceHtml    = mutable.Map.empty[OverrideScope, mutable.Map[ResourceOverrideKey, Boolean]]
     val appFormProcesses       = mutable.LinkedHashMap.empty[OverrideScope, mutable.LinkedHashMap[String, String]]
     val appFormControlSettings = mutable.LinkedHashMap.empty[OverrideScope, mutable.LinkedHashMap[String, mutable.LinkedHashMap[QName, String]]]
+    val appFormScopedSecrets   = mutable.LinkedHashMap.empty[OverrideScope, mutable.Map[String, (String, String)]]
     val appFormSecrets         = mutable.LinkedHashMap.empty[OverrideScope, mutable.ListBuffer[SecretEntry]]
     val customProperties       = mutable.ListBuffer.empty[CustomProperty]
     val customNamespaces       = mutable.LinkedHashMap.empty[String, String]
@@ -3326,57 +3615,105 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
               systemSecretEnvelopes.put(sysDef.key, value.trim)
 
             case _ =>
-              val onlyFrSecretAttrs =
-                foreignAttrs.forall { case (q, _) =>
-                  q == FormRunnerSecretAccess.SecretAccessQName || q == FormRunnerSecretAccess.SecretAllowedUrlsQName
-                }
-
-              val matchedUserSecretOpt =
-                if (processorName.isEmpty && onlyFrSecretAttrs && name.startsWith(FormRunnerSecretAccess.SecretPropertyPrefix)) {
-                  val suffix = name.substring(FormRunnerSecretAccess.SecretPropertyPrefix.length)
-                  suffix.splitTo[List](".") match {
-                    case List(secretName, app, form)
-                      if FormRunnerSecretAccess.isValidSecretName(secretName) &&
-                         app.nonEmpty && form.nonEmpty                        &&
-                         AppForm(app, form) != AppForm.FormBuilder            &&
-                         AppForm(app, form) != AppForm.FormConfiguration =>
-                      val rawAccessOpt = propElem.attributeValueOpt(FormRunnerSecretAccess.SecretAccessQName).flatMap(_.trimAllToOpt)
-                      val parsedAccess = FormRunnerSecretAccess.SecretAccess.parse(rawAccessOpt, name).entryName
-                      val allowedUrls  =
-                        propElem
-                          .attributeValueOpt(FormRunnerSecretAccess.SecretAllowedUrlsQName)
-                          .map(_.splitTo[List]().mkString(" "))
-                          .getOrElse("")
-                      Some((
-                        app,
-                        form,
-                        SecretEntry(
-                          name               = secretName,
-                          boundPropertyName  = name,
-                          access             = parsedAccess,
-                          explicitAccessNone = rawAccessOpt.contains("none"),
-                          allowedUrls        = if (parsedAccess == "service") allowedUrls else "",
-                          envelope           = value.trim
-                        )
-                      ))
-                    case _ =>
-                      None
-                  }
-                } else {
+              val matchedGlobalScopedOpt =
+                if (profiles.isEmpty && processorName.isEmpty && foreignAttrs.isEmpty)
+                  ScopedSystemSecretsByGlobalName.get(name).filter(s => ! globalScopedSecrets.contains(s.key))
+                else
                   None
-                }
 
-              matchedUserSecretOpt.foreach { case (app, form, entry) =>
-                if (app == "*" && form == "*" && profiles.isEmpty) {
-                  if (! globalSecrets.exists(_.name == entry.name))
-                    globalSecrets += entry
-                } else {
-                  val scope = OverrideScope(app, form, profiles)
-                  appFormOverrides.getOrElseUpdate(scope, mutable.Map.empty)
-                  val list = appFormSecrets.getOrElseUpdate(scope, mutable.ListBuffer.empty)
-                  if (! list.exists(_.name == entry.name))
-                    list += entry
-                }
+              matchedGlobalScopedOpt match {
+                case Some(sDef) =>
+                  globalScopedSecrets.put(sDef.key, (name, value.trim))
+
+                case None =>
+                  val matchedScopedOverrideOpt =
+                    if (processorName.isEmpty && foreignAttrs.isEmpty)
+                      ScopedSystemSecrets.view.flatMap { sDef =>
+                        sDef.allAcceptedBaseNames.view.flatMap { base =>
+                          val prefix = base + "."
+                          if (name.startsWith(prefix)) {
+                            name.substring(prefix.length).splitTo[List](".") match {
+                              case List(app, form)
+                                if app.nonEmpty && form.nonEmpty                        &&
+                                   (app != "*" || form != "*" || profiles.nonEmpty)     &&
+                                   AppForm(app, form) != AppForm.FormBuilder            &&
+                                   AppForm(app, form) != AppForm.FormConfiguration =>
+                                val scope = OverrideScope(app, form, profiles)
+                                if (! appFormScopedSecrets.get(scope).exists(_.contains(sDef.key)))
+                                  Some((scope, sDef))
+                                else
+                                  None
+                              case _ =>
+                                None
+                            }
+                          } else {
+                            None
+                          }
+                        }.headOption
+                      }.headOption
+                    else
+                      None
+
+                  matchedScopedOverrideOpt match {
+                    case Some((scope, sDef)) =>
+                      appFormOverrides.getOrElseUpdate(scope, mutable.Map.empty)
+                      val map = appFormScopedSecrets.getOrElseUpdate(scope, mutable.Map.empty)
+                      map.put(sDef.key, (name, value.trim))
+
+                    case None =>
+                      val onlyFrSecretAttrs =
+                        foreignAttrs.forall { case (q, _) =>
+                          q == FormRunnerSecretAccess.SecretAccessQName || q == FormRunnerSecretAccess.SecretAllowedUrlsQName
+                        }
+
+                      val matchedUserSecretOpt =
+                        if (processorName.isEmpty && onlyFrSecretAttrs && name.startsWith(FormRunnerSecretAccess.SecretPropertyPrefix)) {
+                          val suffix = name.substring(FormRunnerSecretAccess.SecretPropertyPrefix.length)
+                          suffix.splitTo[List](".") match {
+                            case List(secretName, app, form)
+                              if FormRunnerSecretAccess.isValidSecretName(secretName) &&
+                                 app.nonEmpty && form.nonEmpty                        &&
+                                 AppForm(app, form) != AppForm.FormBuilder            &&
+                                 AppForm(app, form) != AppForm.FormConfiguration =>
+                              val rawAccessOpt = propElem.attributeValueOpt(FormRunnerSecretAccess.SecretAccessQName).flatMap(_.trimAllToOpt)
+                              val parsedAccess = FormRunnerSecretAccess.SecretAccess.parse(rawAccessOpt, name).entryName
+                              val allowedUrls  =
+                                propElem
+                                  .attributeValueOpt(FormRunnerSecretAccess.SecretAllowedUrlsQName)
+                                  .map(_.splitTo[List]().mkString(" "))
+                                  .getOrElse("")
+                              Some((
+                                app,
+                                form,
+                                SecretEntry(
+                                  name               = secretName,
+                                  boundPropertyName  = name,
+                                  access             = parsedAccess,
+                                  explicitAccessNone = rawAccessOpt.contains("none"),
+                                  allowedUrls        = if (parsedAccess == "service") allowedUrls else "",
+                                  envelope           = value.trim
+                                )
+                              ))
+                            case _ =>
+                              None
+                          }
+                        } else {
+                          None
+                        }
+
+                      matchedUserSecretOpt.foreach { case (app, form, entry) =>
+                        if (app == "*" && form == "*" && profiles.isEmpty) {
+                          if (! globalSecrets.exists(_.name == entry.name))
+                            globalSecrets += entry
+                        } else {
+                          val scope = OverrideScope(app, form, profiles)
+                          appFormOverrides.getOrElseUpdate(scope, mutable.Map.empty)
+                          val list = appFormSecrets.getOrElseUpdate(scope, mutable.ListBuffer.empty)
+                          if (! list.exists(_.name == entry.name))
+                            list += entry
+                        }
+                      }
+                  }
               }
           }
         } else if (
@@ -3477,6 +3814,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     for ((name, theme) <- styleThemes)
       appendStyleThemeElem(themesElem, name, theme.base.getOrElse(""), theme.variables)
     appendSystemSecretsBlock(configRoot, systemSecretEnvelopes)
+    appendScopedSecretsBlock(configRoot, globalScopedSecrets, "*", "*", "")
     appendSecretsBlock(configRoot, globalSecrets.toList)
 
     // 2. Application / Form / Profile overrides
@@ -3502,6 +3840,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         overrideElem,
         appFormControlSettings.getOrElse(scope, Map.empty),
         catalog
+      )
+      appendScopedSecretsBlock(
+        overrideElem,
+        appFormScopedSecrets.getOrElse(scope, Map.empty),
+        scope.app,
+        scope.form,
+        scope.profiles
       )
       appendSecretsBlock(
         overrideElem,
@@ -3555,6 +3900,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     appendResourcesBlock(templateOverride, Map.empty, Map.empty)
     appendProcessesBlock(templateOverride, Map.empty)
     appendControlSettingsBlock(templateOverride, Map.empty, catalog)
+    appendScopedSecretsBlock(templateOverride, Map.empty, "*", "*", "")
     appendSecretsBlock(templateOverride, Nil)
 
     appendEmptyCustomProperty(templatesElem)
@@ -3963,19 +4309,29 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         }
     }
 
-  private def externalSourceForSystemSecret(propertyName: String, hasDbEnvelope: Boolean): String = {
-    val inBoot = ConfigurationSecretCrypto.bootPropertyStringOpt(propertyName).isDefined
+  private def externalSourceForCandidates(
+    candidateNames: List[String],
+    profileOpt    : Option[String],
+    hasDbEnvelope : Boolean
+  ): String = {
+    val inBoot =
+      candidateNames.exists(n => ConfigurationSecretCrypto.bootExactPropertyStringOpt(n, profileOpt).isDefined)
 
     if (inBoot) {
       "boot"
     } else if (! hasDbEnvelope) {
-      val inCombined =
+      val combinedPsOpt =
         Try(CoreCrossPlatformSupport.properties)
           .toOption
           .orElse(Try(Properties.instance.getPropertySet).toOption)
-          .flatMap(_.getPropertyOpt(propertyName))
-          .flatMap(_.nonBlankStringValue)
-          .isDefined
+      val inCombined =
+        candidateNames.exists { n =>
+          combinedPsOpt
+            .flatMap(_.getPropertyOpt(n, profileOpt))
+            .filter(p => p.name == n && (profileOpt.isEmpty || p.profiles.contains(profileOpt.get)))
+            .flatMap(_.nonBlankStringValue)
+            .isDefined
+        }
       if (inCombined) "external" else "none"
     } else {
       "none"
@@ -3996,15 +4352,58 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     for (sysDef <- SystemSecrets) {
       val elem        = sysElem.addElement(sysDef.key)
       val envelope    = envelopes.getOrElse(sysDef.key, "").trim
-      val externalSrc = externalSourceForSystemSecret(sysDef.propertyName, envelope.nonEmpty)
+      val externalSrc = externalSourceForCandidates(List(sysDef.propertyName), None, envelope.nonEmpty)
       val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(sysDef.propertyName, envelope, Map.empty)
 
-      elem.addAttribute("name",            sysDef.propertyName)
-      elem.addAttribute("envelope",        envelope)
-      elem.addAttribute("external-source", externalSrc)
-      elem.addAttribute("kek-status",      kekStatus)
-      elem.addAttribute("kek-scheme",      kekScheme)
-      elem.addAttribute("kek-kid",         kekKid)
+      elem.addAttribute("name",                     sysDef.propertyName)
+      elem.addAttribute("requires-strong-password", sysDef.requiresStrongPassword.toString)
+      elem.addAttribute("requires-saved-confirm",   sysDef.requiresSavedConfirm.toString)
+      elem.addAttribute("envelope",                 envelope)
+      elem.addAttribute("external-source",          externalSrc)
+      elem.addAttribute("kek-status",               kekStatus)
+      elem.addAttribute("kek-scheme",               kekScheme)
+      elem.addAttribute("kek-kid",                  kekKid)
+    }
+  }
+
+  private def appendScopedSecretsBlock(
+    parent   : Element,
+    envelopes: scala.collection.Map[String, (String, String)],
+    app      : String,
+    form     : String,
+    profiles : String
+  ): Unit = {
+    val containerElem  = parent.addElement("scoped-secrets")
+    val isGlobalUnprof = app == "*" && form == "*" && profiles.isEmpty
+    val firstProfileOpt = profiles.splitTo[List]().headOption
+
+    for (sDef <- ScopedSystemSecrets) {
+      val canonicalName = if (isGlobalUnprof) sDef.globalPropertyName else sDef.scopedPropertyName(app, form)
+      val (boundName, envelope) =
+        envelopes.get(sDef.key) match {
+          case Some((bn, env)) => (bn.trimAllToOpt.getOrElse(canonicalName), env.trim)
+          case None            => (canonicalName, "")
+        }
+      val candidates =
+        if (isGlobalUnprof)
+          sDef.allAcceptedGlobalNames
+        else
+          sDef.allAcceptedBaseNames.map(b => s"$b.$app.$form")
+
+      val externalSrc = externalSourceForCandidates(candidates, firstProfileOpt, envelope.nonEmpty)
+      val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(boundName, envelope, Map.empty)
+
+      val elem = containerElem.addElement(sDef.key)
+      elem.addAttribute("category",                 sDef.category)
+      elem.addAttribute("name",                     canonicalName)
+      elem.addAttribute("bound-property-name",      boundName)
+      elem.addAttribute("requires-strong-password", "false")
+      elem.addAttribute("requires-saved-confirm",   "false")
+      elem.addAttribute("envelope",                 envelope)
+      elem.addAttribute("external-source",          externalSrc)
+      elem.addAttribute("kek-status",               kekStatus)
+      elem.addAttribute("kek-scheme",               kekScheme)
+      elem.addAttribute("kek-kid",                  kekKid)
     }
   }
 
@@ -4235,6 +4634,37 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           }
         }
 
+      def rewrapScopedSecretsContainer(scopedElemOpt: Option[Element], app: String, form: String): Unit =
+        for {
+          scopedElem <- scopedElemOpt.toList
+          sDef       <- ScopedSystemSecrets
+          elem       <- Option(scopedElem.element(sDef.key))
+          envelope   <- elem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+        } {
+          val targetPropName = sDef.scopedPropertyName(app, form)
+          val boundPropName  = elem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(targetPropName)
+          ConfigurationSecretCrypto.rewrapToActiveKek(
+            fromPropertyName = boundPropName,
+            toPropertyName   = targetPropName,
+            envelope         = envelope
+          ) match {
+            case Success(rewrapped) =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(targetPropName, rewrapped, Map.empty)
+              elem.addAttribute("name",                targetPropName)
+              elem.addAttribute("bound-property-name", targetPropName)
+              elem.addAttribute("envelope",            rewrapped)
+              elem.addAttribute("kek-status",          status)
+              elem.addAttribute("kek-scheme",          scheme)
+              elem.addAttribute("kek-kid",             kid)
+            case Failure(_) =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(boundPropName, envelope, Map.empty)
+              elem.addAttribute("kek-status", status)
+              elem.addAttribute("kek-scheme", scheme)
+              elem.addAttribute("kek-kid",    kid)
+          }
+        }
+
+      rewrapScopedSecretsContainer(Option(configRoot.element("scoped-secrets")), "*", "*")
       rewrapSecretContainer(Option(configRoot.element("secrets")), "*", "*")
       for {
         overridesElem <- Option(configRoot.element("app-form-overrides")).toList
@@ -4242,6 +4672,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       } {
         val app  = overrideElem.attributeValueOpt("app").flatMap(_.trimAllToOpt).getOrElse("*")
         val form = overrideElem.attributeValueOpt("form").flatMap(_.trimAllToOpt).getOrElse("*")
+        rewrapScopedSecretsContainer(Option(overrideElem.element("scoped-secrets")), app, form)
         rewrapSecretContainer(Option(overrideElem.element("secrets")), app, form)
       }
     }
@@ -4300,7 +4731,32 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         elem.addAttribute("form", form)
         elem.addAttribute("profiles", profiles)
 
-        // If an override's app or form was renamed in the Scope dialog, re-wrap any scoped user secrets so their AAD stays bound to the new scope
+        // If an override's app or form was renamed in the Scope dialog, re-wrap any scoped system or user secrets so their AAD stays bound to the new scope
+        for {
+          scopedElem <- Option(elem.element("scoped-secrets")).toList
+          sDef       <- ScopedSystemSecrets
+          sElem      <- Option(scopedElem.element(sDef.key))
+        } {
+          val targetPropName = sDef.scopedPropertyName(app, form)
+          sElem.addAttribute("name", targetPropName)
+          sElem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt) match {
+            case Some(envelope) =>
+              val boundPropName = sElem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(targetPropName)
+              if (boundPropName != targetPropName) {
+                ConfigurationSecretCrypto.rewrapToActiveKek(boundPropName, targetPropName, envelope).foreach { rewrapped =>
+                  val (status, scheme, kid) = inspectEnvelopeMetadata(targetPropName, rewrapped, Map.empty)
+                  sElem.addAttribute("envelope",            rewrapped)
+                  sElem.addAttribute("bound-property-name", targetPropName)
+                  sElem.addAttribute("kek-status",          status)
+                  sElem.addAttribute("kek-scheme",          scheme)
+                  sElem.addAttribute("kek-kid",             kid)
+                }
+              }
+            case None =>
+              sElem.addAttribute("bound-property-name", targetPropName)
+          }
+        }
+
         for {
           secretsElem <- Option(elem.element("secrets")).toList
           secretElem  <- secretsElem.elements("secret")
@@ -4354,6 +4810,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           appendResourcesBlock(parentElem, Map.empty, Map.empty)
           appendProcessesBlock(parentElem, Map.empty)
           parentElem.addElement("control-settings")
+          appendScopedSecretsBlock(parentElem, Map.empty, app, "*", "")
           parentElem.addElement("secrets")
           seenScopes += parentScope
           keptElems  += parentElem
@@ -4382,6 +4839,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           appendResourcesBlock(parentElem, Map.empty, Map.empty)
           appendProcessesBlock(parentElem, Map.empty)
           parentElem.addElement("control-settings")
+          appendScopedSecretsBlock(parentElem, Map.empty, app, form, "")
           parentElem.addElement("secrets")
           seenScopes += parentScope
           keptElems  += parentElem
@@ -4694,6 +5152,27 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         encrypted = true
       )
 
+      def appendScopedSecretProperties(scopedElemOpt: Option[Element], app: String, form: String, scopeProfiles: String = ""): Unit =
+        for {
+          scopedElem <- scopedElemOpt.toList
+          sDef       <- ScopedSystemSecrets
+          elem       <- Option(scopedElem.element(sDef.key)).toList
+          envelope   <- elem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
+        } {
+          val fallbackName =
+            if (app == "*" && form == "*" && scopeProfiles.isEmpty) sDef.globalPropertyName
+            else sDef.scopedPropertyName(app, form)
+          val emittedName = elem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(fallbackName)
+          appendProperty(
+            name      = emittedName,
+            xsType    = XsString,
+            value     = envelope,
+            profiles  = scopeProfiles,
+            encrypted = true
+          )
+        }
+
+      appendScopedSecretProperties(Option(configRoot.element("scoped-secrets")), "*", "*")
       appendSecretProperties(Option(configRoot.element("secrets")), "*", "*")
 
       // 2. Application / Form / Profile overrides
@@ -4723,6 +5202,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           appendResourceProperties(Option(overrideElem.element("resources")), app, form)
         appendProcessProperties(Option(overrideElem.element("processes")), app, form, profiles)
         appendControlSettingsProperties(Option(overrideElem.element("control-settings")), app, form, profiles)
+        appendScopedSecretProperties(Option(overrideElem.element("scoped-secrets")), app, form, profiles)
         appendSecretProperties(Option(overrideElem.element("secrets")), app, form, profiles)
       }
 

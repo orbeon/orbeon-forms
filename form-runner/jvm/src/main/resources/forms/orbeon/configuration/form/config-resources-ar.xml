@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>أدخل عددًا صحيحًا (-1 لغير محدود، أو 0 أو أكبر) أو اترك الحقل فارغًا</optional-integer-or-unlimited>
         <port>أدخل منفذ TCP صالحًا (1–65535) أو اترك الحقل فارغًا</port>
         <percentage>أدخل نسبة مئوية بين 0% و100%</percentage>
+        <unit-interval>أدخل رقمًا بين 0.0 و 1.0</unit-interval>
         <json>صيغة JSON غير صالحة</json>
         <permissions-json>أكمل جميع أسماء الأدوار المطلوبة أو أصلح صيغة JSON غير الصالحة للأذونات</permissions-json>
         <remote-servers-json>أكمل جميع عناوين URL المطلوبة للخوادم أو أصلح صيغة JSON غير الصالحة للخوادم البعيدة</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>المساعد الذكي (AI)</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>كلمة مرور احتياطية للقراءة فقط تُستخدم لفك تشفير بيانات النماذج الحالية قبل إعادة حفظها بكلمة المرور النشطة &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>تعيين كلمة المرور</set-password>
         <change-password>تغيير كلمة المرور</change-password>
+        <set-secret>تعيين السر</set-secret>
+        <change-secret>تغيير السر</change-secret>
         <rotate-password>تدوير كلمة المرور</rotate-password>
         <set-fallback-password>تعيين كلمة مرور احتياطية للقراءة…</set-fallback-password>
         <replace-fallback>استبدال</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>تعيين كلمة المرور التشغيلية</password-dialog-set-title>
         <password-dialog-rotate-title>تدوير كلمة مرور تشفير الحقول</password-dialog-rotate-title>
         <password-dialog-change-title>تغيير كلمة المرور التشغيلية</password-dialog-change-title>
+        <secret-dialog-set-title>تعيين السر</secret-dialog-set-title>
+        <secret-dialog-change-title>تغيير السر</secret-dialog-change-title>
         <password-label>كلمة المرور الجديدة</password-label>
         <password-hint>يلزم 15 بايت UTF-8 على الأقل وعشوائية قوية</password-hint>
         <show>إظهار</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>حذف السر</clear-user-secret-title>
         <clear-user-secret-body-prefix>هل تريد حذف السر المشفّر </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> من هذا النطاق؟</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>إزالة السر من قاعدة البيانات</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>هل تريد إزالة تجاوز قاعدة البيانات لـ </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix>؟</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>إضافة سر مشفّر</secret-dialog-add-title>
         <secret-dialog-edit-title>تعديل السر المشفّر</secret-dialog-edit-title>
         <secret-name-label>اسم السر</secret-name-label>
@@ -423,8 +434,11 @@
         <title>خيارات مربع حوار الأذونات</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>المساعد الذكي (AI)</label>
+        <label>المساعد الذكي لـ Form Builder</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>المساعد الذكي لـ Form Runner</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>خادم MCP لـ Form Builder</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>بلا</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>ظهور التحقق البشري (CAPTCHA)</label>
         <hint>قيمة منطقية أو تعبير XPath للتحكم في وقت إظهار التحقق البشري &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>المفتاح العام لـ reCAPTCHA v2</label>
+        <hint>مفتاح الموقع لـ reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>المفتاح الخاص لـ reCAPTCHA v2</label>
+        <hint>المفتاح السري لـ reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>المفتاح العام لـ reCAPTCHA v3</label>
+        <hint>مفتاح الموقع لـ reCAPTCHA v3 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>المفتاح الخاص لـ reCAPTCHA v3</label>
+        <hint>المفتاح السري لـ reCAPTCHA v3 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>حد درجة reCAPTCHA v3</label>
+        <hint>الحد الأدنى لدرجة reCAPTCHA v3 بين 0.0 و 1.0 المطلوب لاجتياز التحقق &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>سمة reCAPTCHA</label>
+        <hint>سمة الألوان لعنصر reCAPTCHA v2 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (فاتح)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>فاتح</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>داكن</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>المفتاح العام لـ Friendly Captcha</label>
+        <hint>مفتاح الموقع لـ Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>المفتاح الخاص لـ Friendly Captcha</label>
+        <hint>مفتاح API السري لـ Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>وضع بدء Friendly Captcha</label>
+        <hint>متى يبدأ حل تحدي Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (تلقائي)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>تلقائي</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>عند التركيز</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>يدوي</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>عنوان URL لبرنامج Friendly Captcha النصي</label>
+        <hint>عنوان URL لحزمة JavaScript الخاصة بعنصر Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>عنوان URL للتحقق من الخادم لـ Friendly Captcha</label>
+        <hint>عنوان URL مخصص لنقطة نهاية التحقق من الخادم لـ Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>عنوان URL للغز العميل لـ Friendly Captcha</label>
+        <hint>عنوان URL مخصص لنقطة نهاية لغز العميل لـ Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>تفعيل المساعد الذكي في صفحة التفاصيل</label>
+        <hint>إظهار لوحة المساعد الذكي في صفحات تفاصيل Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (لا)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>نعم</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>لا</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>نموذج فردي</label>
         <hint>السماح بمستند بيانات واحد فقط لهذا النموذج &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>بلا</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>اسم مستخدم SMTP</label>
         <hint>اسم المستخدم لمصادقة SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>كلمة مرور SMTP</label>
+        <hint>كلمة المرور المستخدمة للمصادقة مع خادم SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>مفتاح API لـ SendGrid</label>
+        <hint>مفتاح API المستخدم عند ضبط نقل البريد الإلكتروني على SendGrid &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>تشفير SMTP</label>
         <hint>بروتوكول التشفير لـ SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>بلا</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>بلا (فتح المحرر مباشرةً)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>عدد الطلبات لكل تحقق CAPTCHA</label>
         <hint>عدد طلبات الذكاء الاصطناعي الممنوحة لكل تحدٍّ محلول من Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>مفتاح API لإكمال الذكاء الاصطناعي</label>
+        <hint>مفتاح API المرسل إلى نقطة نهاية الذكاء الاصطناعي لـ Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>المفتاح الخاص لـ Friendly Captcha</label>
+        <hint>مفتاح Friendly Captcha السري الاختياري لحماية معدل طلبات الذكاء الاصطناعي في Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>تفعيل وكيل المساعد الذكي (AI)</label>
+        <hint>تفعيل وكيل المساعد الذكي المدمج في Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (لا)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>نعم</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>لا</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>عنوان URL لنقطة نهاية إكمال الذكاء الاصطناعي</label>
+        <hint>عنوان URL لنقطة نهاية إكمال المحادثة المتوافقة مع OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>اسم نموذج الذكاء الاصطناعي</label>
+        <hint>معرّف النموذج المُرسَل إلى نقطة نهاية إكمال الذكاء الاصطناعي &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>الحد الأقصى للطلبات لكل عميل في الساعة</label>
+        <hint>حد معدل طلبات الذكاء الاصطناعي في الساعة لكل عميل (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>الحد الأقصى الإجمالي للطلبات في اليوم</label>
+        <hint>الحد اليومي الإجمالي لطلبات الذكاء الاصطناعي عبر جميع المستخدمين (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>الحد الأقصى للرموز لكل عميل في الساعة</label>
+        <hint>ميزانية رموز الذكاء الاصطناعي في الساعة لكل عميل (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>الحد الأقصى الإجمالي للرموز في اليوم</label>
+        <hint>الميزانية اليومية الإجمالية لرموز الذكاء الاصطناعي عبر جميع المستخدمين (0 لغير محدود) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>الحجم الأقصى لحمولة الطلب</label>
+        <hint>الحجم الأقصى لحمولة طلب الذكاء الاصطناعي بالبايت &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>الحد الأقصى لرسائل المحادثة</label>
+        <hint>الحد الأقصى لرسائل المحادثة المُرسَلة في كل طلب ذكاء اصطناعي &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>الحد الأقصى لرموز الإكمال</label>
+        <hint>الحد الأقصى لرموز الإكمال لكل استجابة من الذكاء الاصطناعي &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>الحد الأقصى لجولات استدعاء الأدوات لكل مطالبة</label>
+        <hint>الحد الأقصى لجولات استدعاء أدوات MCP المسموح بها لمطالبة مستخدم واحدة &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>المفتاح العام لـ Friendly Captcha</label>
+        <hint>مفتاح موقع Friendly Captcha الاختياري لحماية معدل طلبات المساعد الذكي &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>عدد الطلبات لكل تحقق CAPTCHA</label>
+        <hint>عدد طلبات الذكاء الاصطناعي الممنوحة لكل تحدٍّ محلول من Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>مفتاح API لإكمال الذكاء الاصطناعي</label>
+        <hint>مفتاح API المرسل إلى نقطة نهاية الذكاء الاصطناعي لـ Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>المفتاح الخاص لـ Friendly Captcha</label>
+        <hint>مفتاح Friendly Captcha السري الاختياري لحماية معدل طلبات الذكاء الاصطناعي في Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>تفعيل خادم MCP لـ Form Builder</label>
         <hint>تفعيل خادم بروتوكول سياق النموذج (MCP) لـ Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>صلاحية رمز MCP لـ Form Builder (دقائق)</label>
         <hint>مدة الصلاحية بالدقائق لرموز MCP الخاصة بـ Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>كلمة مرور رموز MCP لـ Form Builder</label>
+        <hint>كلمة المرور المستخدمة لتوقيع رموز MCP الخاصة بـ Form Builder والتحقق منها &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>تفعيل خادم MCP لـ Form Runner</label>
         <hint>تفعيل خادم بروتوكول سياق النموذج (MCP) لـ Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>صلاحية رمز MCP لـ Form Runner (دقائق)</label>
         <hint>مدة الصلاحية بالدقائق لرموز MCP الخاصة بـ Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>كلمة مرور رموز MCP لـ Form Runner</label>
+        <hint>كلمة المرور المستخدمة لتوقيع رموز MCP الخاصة بـ Form Runner والتحقق منها &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>تنسيق إدخال التاريخ</label>
         <hint>قناع تنسيق إدخال التاريخ، مثل &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; أو &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

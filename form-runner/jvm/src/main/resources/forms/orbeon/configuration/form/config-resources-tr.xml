@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>Bir tam sayı girin (sınırsız için -1 veya 0 ya da daha büyük) veya boş bırakın</optional-integer-or-unlimited>
         <port>Geçerli bir TCP bağlantı noktası (1–65535) girin veya boş bırakın</port>
         <percentage>%0 ile %100 arasında bir yüzde girin</percentage>
+        <unit-interval>0.0 ile 1.0 arasında bir sayı girin</unit-interval>
         <json>Geçersiz JSON sözdizimi</json>
         <permissions-json>Gerekli tüm rol adlarını tamamlayın veya geçersiz izin JSON verisini düzeltin</permissions-json>
         <remote-servers-json>Gerekli tüm sunucu URL'lerini tamamlayın veya geçersiz uzak sunucular JSON verisini düzeltin</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>Yapay Zeka Asistanı</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>Mevcut form verileri etkin parolayla yeniden kaydedilmeden önce şifresini çözmek için kullanılan salt okunur yedek parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>Parola Ayarla</set-password>
         <change-password>Parolayı Değiştir</change-password>
+        <set-secret>Gizli Değer Ayarla</set-secret>
+        <change-secret>Gizli Değeri Değiştir</change-secret>
         <rotate-password>Parolayı Döndür</rotate-password>
         <set-fallback-password>Okuma Yedeği Parolası Ayarla…</set-fallback-password>
         <replace-fallback>Değiştir</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>Operasyonel Parola Ayarla</password-dialog-set-title>
         <password-dialog-rotate-title>Alan Düzeyinde Şifreleme Parolasını Döndür</password-dialog-rotate-title>
         <password-dialog-change-title>Operasyonel Parolayı Değiştir</password-dialog-change-title>
+        <secret-dialog-set-title>Gizli Değer Ayarla</secret-dialog-set-title>
+        <secret-dialog-change-title>Gizli Değeri Değiştir</secret-dialog-change-title>
         <password-label>Yeni Parola</password-label>
         <password-hint>En az 15 UTF-8 bayt ve yüksek entropi gereklidir</password-hint>
         <show>Göster</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>Sırrı Sil</clear-user-secret-title>
         <clear-user-secret-body-prefix>Şifreli sır </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> bu kapsamdan silinsin mi?</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>Veritabanı Gizli Değerini Kaldır</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>Özellik </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix> için veritabanı geçersiz kılmasını kaldırmak istiyor musunuz?</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>Şifreli Sır Ekle</secret-dialog-add-title>
         <secret-dialog-edit-title>Şifreli Sırrı Düzenle</secret-dialog-edit-title>
         <secret-name-label>Sır Adı</secret-name-label>
@@ -423,8 +434,11 @@
         <title>İzinler İletişim Kutusu Seçenekleri</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>Yapay Zeka Asistanı</label>
+        <label>Form Builder Yapay Zeka Asistanı</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>Form Runner Yapay Zeka Asistanı</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP Sunucusu</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>Yok</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>CAPTCHA Görünürlüğü</label>
         <hint>CAPTCHA'nın ne zaman gösterileceğini denetleyen mantıksal değer veya XPath ifadesi &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>reCAPTCHA v2 Genel Anahtarı</label>
+        <hint>reCAPTCHA v2 site anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>reCAPTCHA v2 Özel Anahtarı</label>
+        <hint>reCAPTCHA v2 gizli anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>reCAPTCHA v3 Genel Anahtarı</label>
+        <hint>reCAPTCHA v3 site anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>reCAPTCHA v3 Özel Anahtarı</label>
+        <hint>reCAPTCHA v3 gizli anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>reCAPTCHA v3 Puan Eşiği</label>
+        <hint>Doğrulamayı geçmek için gereken 0.0 ile 1.0 arasındaki en düşük reCAPTCHA v3 puanı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>reCAPTCHA Teması</label>
+        <hint>reCAPTCHA v2 bileşeninin renk teması &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Açık)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Açık</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>Koyu</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Friendly Captcha Genel Anahtarı</label>
+        <hint>Friendly Captcha site anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Friendly Captcha Özel Anahtarı</label>
+        <hint>Friendly Captcha gizli API anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Friendly Captcha Başlatma Modu</label>
+        <hint>Friendly Captcha doğrulamasının çözülmeye başlayacağı zaman &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Otomatik)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Otomatik</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Odaklanıldığında</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>Manuel</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>Friendly Captcha Betik URL'si</label>
+        <hint>Friendly Captcha JavaScript bileşen paketinin URL'si &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>Friendly Captcha Sunucu Doğrulama URL'si</label>
+        <hint>Özel Friendly Captcha sunucu doğrulama uç noktası URL'si &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>Friendly Captcha İstemci Bulmaca URL'si</label>
+        <hint>Özel Friendly Captcha istemci bulmaca uç noktası URL'si &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>Ayrıntı Sayfasında Yapay Zeka Asistanını Etkinleştir</label>
+        <hint>Form Runner ayrıntı sayfalarında yapay zeka asistanı panelini göster &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Hayır)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Evet</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Hayır</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>Tekil Form</label>
         <hint>Bu form için yalnızca tek bir form veri belgesine izin ver &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>Yok</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>SMTP Kullanıcı Adı</label>
         <hint>SMTP kimlik doğrulaması için kullanıcı adı &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>SMTP Parolası</label>
+        <hint>SMTP sunucusunda kimlik doğrulaması için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>SendGrid API Anahtarı</label>
+        <hint>E-posta iletimi SendGrid olarak ayarlandığında kullanılan API anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>SMTP Şifrelemesi</label>
         <hint>SMTP için şifreleme protokolü &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>Yok</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>Yok (Doğrudan Düzenleyiciyi Aç)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>CAPTCHA Doğrulaması Başına İstek Sayısı</label>
         <hint>Çözülen her Friendly Captcha doğrulaması başına tanınan yapay zeka isteği sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>Yapay Zeka Tamamlama API Anahtarı</label>
+        <hint>Form Builder için yapay zeka tamamlama uç noktasına gönderilen API anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Friendly Captcha Özel Anahtarı</label>
+        <hint>Form Builder yapay zeka hız koruması için isteğe bağlı Friendly Captcha gizli anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>Yapay Zeka Asistanı Vekil Sunucusunu Etkinleştir</label>
+        <hint>Form Runner'da yerleşik yapay zeka asistanı vekil sunucusunu etkinleştir &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Hayır)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Evet</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Hayır</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>Yapay Zeka Tamamlama Uç Noktası URL'si</label>
+        <hint>OpenAI uyumlu sohbet tamamlama uç noktası URL'si &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>Yapay Zeka Model Adı</label>
+        <hint>Yapay zeka tamamlama uç noktasına gönderilen model tanımlayıcısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>İstemci Başına Saatlik Maks. İstek Sayısı</label>
+        <hint>İstemci başına saatlik yapay zeka istek sınırı (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>Günlük Maks. Genel İstek Sayısı</label>
+        <hint>Tüm kullanıcılar genelinde günlük yapay zeka istek sınırı (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>İstemci Başına Saatlik Maks. Jeton Sayısı</label>
+        <hint>İstemci başına saatlik yapay zeka jeton bütçesi (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>Günlük Maks. Genel Jeton Sayısı</label>
+        <hint>Tüm kullanıcılar genelinde günlük yapay zeka jeton bütçesi (sınırsız için 0) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>Maks. İstek Yükü Boyutu</label>
+        <hint>Bayt cinsinden maksimum yapay zeka istek yükü boyutu &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>Maks. Sohbet Mesajı Sayısı</label>
+        <hint>Yapay zeka isteği başına gönderilen maksimum sohbet mesajı sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>Maks. Tamamlama Jetonu Sayısı</label>
+        <hint>Yapay zeka yanıtı başına maksimum tamamlama jetonu sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>İstem Başına Maks. Araç Çağrısı Turu</label>
+        <hint>Tek bir kullanıcı istemi için izin verilen maksimum MCP araç çağırma turu sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Friendly Captcha Açık Anahtarı</label>
+        <hint>Yapay zeka asistanı hız koruması için isteğe bağlı Friendly Captcha site anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>CAPTCHA Doğrulaması Başına İstek Sayısı</label>
+        <hint>Çözülen her Friendly Captcha doğrulaması başına tanınan yapay zeka isteği sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>Yapay Zeka Tamamlama API Anahtarı</label>
+        <hint>Form Runner için yapay zeka tamamlama uç noktasına gönderilen API anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Friendly Captcha Özel Anahtarı</label>
+        <hint>Form Runner yapay zeka hız koruması için isteğe bağlı Friendly Captcha gizli anahtarı &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Form Builder MCP Sunucusunu Etkinleştir</label>
         <hint>Form Builder için Model Bağlam Protokolü (MCP) sunucusunu etkinleştir &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Form Builder MCP Belirteci Geçerlilik Süresi (Dakika)</label>
         <hint>Form Builder MCP belirteçleri için dakika cinsinden geçerlilik süresi &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Form Builder MCP Belirteci Parolası</label>
+        <hint>Form Builder MCP belirteçlerini imzalamak ve doğrulamak için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Form Runner MCP Sunucusunu Etkinleştir</label>
         <hint>Form Runner için Model Bağlam Protokolü (MCP) sunucusunu etkinleştir &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Form Runner MCP Belirteci Geçerlilik Süresi (Dakika)</label>
         <hint>Form Runner MCP belirteçleri için dakika cinsinden geçerlilik süresi &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Form Runner MCP Belirteci Parolası</label>
+        <hint>Form Runner MCP belirteçlerini imzalamak ve doğrulamak için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>Tarih Giriş Formatı</label>
         <hint>Tarih giriş formatı maskesi, örn. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; veya &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

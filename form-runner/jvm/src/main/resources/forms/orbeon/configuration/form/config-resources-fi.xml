@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>Syötä kokonaisluku (-1 rajoittamaton tai vähintään 0) tai jätä tyhjäksi</optional-integer-or-unlimited>
         <port>Syötä kelvollinen TCP-portti (1–65535) tai jätä tyhjäksi</port>
         <percentage>Syötä prosenttiosuus väliltä 0 % – 100 %</percentage>
+        <unit-interval>Syötä luku väliltä 0.0–1.0</unit-interval>
         <json>Virheellinen JSON-syntaksi</json>
         <permissions-json>Täytä kaikki pakolliset roolinimet tai korjaa virheellinen käyttöoikeuksien JSON</permissions-json>
         <remote-servers-json>Täytä kaikki pakolliset palvelimen URL-osoitteet tai korjaa virheellinen etäpalvelimien JSON</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>Tekoälyavustaja</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>Vain luku -varasalasana aiemmin tallennettujen lomaketietojen purkamiseen ennen uudelleentallennusta aktiivisella salasanalla &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>Aseta salasana</set-password>
         <change-password>Vaihda salasana</change-password>
+        <set-secret>Aseta salaisuus</set-secret>
+        <change-secret>Vaihda salaisuus</change-secret>
         <rotate-password>Kierrätä salasana</rotate-password>
         <set-fallback-password>Aseta lukuvarasalasana…</set-fallback-password>
         <replace-fallback>Korvaa</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>Aseta käyttösalasana</password-dialog-set-title>
         <password-dialog-rotate-title>Kierrätä kenttätason salauksen salasana</password-dialog-rotate-title>
         <password-dialog-change-title>Vaihda käyttösalasana</password-dialog-change-title>
+        <secret-dialog-set-title>Aseta salaisuus</secret-dialog-set-title>
+        <secret-dialog-change-title>Vaihda salaisuus</secret-dialog-change-title>
         <password-label>Uusi salasana</password-label>
         <password-hint>Vähintään 15 UTF-8-tavua ja vahva entropia vaaditaan</password-hint>
         <show>Näytä</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>Poista salaisuus</clear-user-secret-title>
         <clear-user-secret-body-prefix>Poistetaanko salattu salaisuus </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> tästä laajuudesta?</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>Poista tietokantasalaisuus</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>Poistetaanko tietokantakorvaus asetukselle </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix>?</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>Lisää salattu salaisuus</secret-dialog-add-title>
         <secret-dialog-edit-title>Muokkaa salattua salaisuutta</secret-dialog-edit-title>
         <secret-name-label>Salaisuuden nimi</secret-name-label>
@@ -423,8 +434,11 @@
         <title>Käyttöoikeusikkunan asetukset</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>Tekoälyavustaja</label>
+        <label>Form Builder -tekoälyavustaja</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>Form Runner -tekoälyavustaja</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP -palvelin</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>Ei mitään</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>Captcha-näkyvyys</label>
         <hint>Totuusarvo tai XPath-lauseke, joka ohjaa Captchan näyttämistä &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>reCAPTCHA v2 julkinen avain</label>
+        <hint>reCAPTCHA v2 -sivustoavain &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>reCAPTCHA v2 yksityinen avain</label>
+        <hint>reCAPTCHA v2 salainen avain &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>reCAPTCHA v3 julkinen avain</label>
+        <hint>reCAPTCHA v3 -sivustoavain &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>reCAPTCHA v3 yksityinen avain</label>
+        <hint>reCAPTCHA v3 salainen avain &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>reCAPTCHA v3 -pisteraja</label>
+        <hint>Vähimmäispistemäärä väliltä 0.0–1.0 reCAPTCHA v3 -tarkistuksen läpäisyyn &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>reCAPTCHA-teema</label>
+        <hint>reCAPTCHA v2 -widgetin väriteema &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Vaalea)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Vaalea</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>Tumma</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Friendly Captcha julkinen avain</label>
+        <hint>Friendly Captcha -sivustoavain &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Friendly Captcha yksityinen avain</label>
+        <hint>Friendly Captcha -API-salaisuusavain &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Friendly Captcha -käynnistystila</label>
+        <hint>Milloin Friendly Captcha -haasteen ratkaisu käynnistyy &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Automaattinen)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automaattinen</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Kohdistettaessa</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>Manuaalinen</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>Friendly Captcha -komentosarjan URL</label>
+        <hint>Friendly Captcha JavaScript-widgetpaketin URL-osoite &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>Friendly Captcha -palvelinvahvistuksen URL</label>
+        <hint>Mukautettu Friendly Captcha -palvelinvahvistuksen päätepisteen URL &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>Friendly Captcha -asiakastehtävän URL</label>
+        <hint>Mukautettu Friendly Captcha -asiakastehtävän päätepisteen URL &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>Ota tekoälyavustaja käyttöön lomakesivulla</label>
+        <hint>Näytä tekoälyavustajapaneeli Form Runnerin lomakesivuilla &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Ei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>Singleton-lomake</label>
         <hint>Salli vain yksi lomaketietoasiakirja tälle lomakkeelle &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>Ei mitään</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>SMTP-käyttäjätunnus</label>
         <hint>Käyttäjätunnus SMTP-todennukseen &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>SMTP-salasana</label>
+        <hint>SMTP-palvelimeen tunnistautumiseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>SendGrid API-avain</label>
+        <hint>API-avain, jota käytetään sähköpostinvälityksen ollessa SendGrid &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>SMTP-salaus</label>
         <hint>SMTP-yhteyden salausprotokolla &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>Ei mitään</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>Ei mitään (avaa editori suoraan)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>Pyynnöt Captcha-vahvistusta kohden</label>
         <hint>Ratkaistua Friendly Captcha -haastetta kohden myönnettävien tekoälypyyntöjen määrä &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>Tekoälytäydennyksen API-avain</label>
+        <hint>Form Builderin tekoälypäätepisteelle lähetettävä API-avain &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Friendly Captcha yksityinen avain</label>
+        <hint>Valinnainen salainen Friendly Captcha -avain Form Builderin tekoälyn nopeusrajoitukseen &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>Ota tekoälyavustajan välityspalvelin käyttöön</label>
+        <hint>Ota sisäänrakennettu tekoälyavustajan välityspalvelin käyttöön Form Runnerissa &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Ei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>Tekoälytäydennyksen päätepisteen URL</label>
+        <hint>OpenAI-yhteensopiva keskustelutäydennysten päätepisteen URL-osoite &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>Tekoälymallin nimi</label>
+        <hint>Tekoälytäydennyksen päätepisteelle lähetettävä mallin tunniste &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>Enimmäispyynnöt asiakasta ja tuntia kohden</label>
+        <hint>Asiakaskohtainen tekoälypyyntöjen tuntiraja (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>Globaalit enimmäispyynnöt päivässä</label>
+        <hint>Kaikkien käyttäjien yhteinen päivittäinen tekoälypyyntöraja (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>Enimmäistokenit asiakasta ja tuntia kohden</label>
+        <hint>Asiakaskohtainen tekoälytokenien tuntikiintiö (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>Globaalit enimmäistokenit päivässä</label>
+        <hint>Kaikkien käyttäjien yhteinen päivittäinen tekoälytokenien kiintiö (0 rajoittamaton) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>Pyynnön sisällön enimmäiskoko</label>
+        <hint>Tekoälypyynnön sisällön enimmäiskoko tavuina &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>Keskusteluviestien enimmäismäärä</label>
+        <hint>Tekoälypyyntöä kohden lähetettävien keskusteluviestien enimmäismäärä &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>Vastauksen enimmäistokenit</label>
+        <hint>Tekoälyvastauksen täydennystokenien enimmäismäärä &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>Työkalukutsujen enimmäismäärä kehotetta kohden</label>
+        <hint>Yhtä käyttäjäkehotetta kohden sallittujen MCP-työkalukutsukierrosten enimmäismäärä &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Friendly Captcha -julkisavain</label>
+        <hint>Valinnainen Friendly Captcha -sivustoavain tekoälyavustajan käyttörajoitussuojaukseen &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>Pyynnöt Captcha-vahvistusta kohden</label>
+        <hint>Ratkaistua Friendly Captcha -haastetta kohden myönnettävien tekoälypyyntöjen määrä &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>Tekoälytäydennyksen API-avain</label>
+        <hint>Form Runnerin tekoälypäätepisteelle lähetettävä API-avain &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Friendly Captcha yksityinen avain</label>
+        <hint>Valinnainen salainen Friendly Captcha -avain Form Runnerin tekoälyn nopeusrajoitukseen &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Ota Form Builder MCP -palvelin käyttöön</label>
         <hint>Ota Model Context Protocol (MCP) -palvelin käyttöön Form Builder -työkalulle &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Form Builder MCP -valtuutustunnuksen voimassaoloaika (minuuttia)</label>
         <hint>Form Builder MCP -valtuutustunnusten voimassaoloaika minuutteina &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Form Builder MCP -tunnisteiden salasana</label>
+        <hint>Form Builder MCP -tunnisteiden allekirjoitukseen ja tarkistukseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Ota Form Runner MCP -palvelin käyttöön</label>
         <hint>Ota Model Context Protocol (MCP) -palvelin käyttöön Form Runner -ympäristölle &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Form Runner MCP -valtuutustunnuksen voimassaoloaika (minuuttia)</label>
         <hint>Form Runner MCP -valtuutustunnusten voimassaoloaika minuutteina &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Form Runner MCP -tunnisteiden salasana</label>
+        <hint>Form Runner MCP -tunnisteiden allekirjoitukseen ja tarkistukseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>Päivämäärän syöttömuoto</label>
         <hint>Päivämäärän syöttömuotomaski, esim. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; tai &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

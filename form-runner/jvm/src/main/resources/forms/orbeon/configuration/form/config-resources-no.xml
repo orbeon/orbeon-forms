@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>Skriv inn et heltall (-1 for ubegrenset, eller 0 eller større), eller la feltet stå tomt</optional-integer-or-unlimited>
         <port>Skriv inn en gyldig TCP-port (1–65535), eller la feltet stå tomt</port>
         <percentage>Skriv inn en prosentandel mellom 0 % og 100 %</percentage>
+        <unit-interval>Skriv inn et tall mellom 0.0 og 1.0</unit-interval>
         <json>Ugyldig JSON-syntaks</json>
         <permissions-json>Fyll ut alle påkrevde rollenavn eller rett ugyldig JSON for tillatelser</permissions-json>
         <remote-servers-json>Fyll ut alle påkrevde server-URL-er eller rett ugyldig JSON for eksterne servere</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>AI-assistent</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>Skrivebeskyttet reservepassord brukt til å dekryptere eksisterende skjemadata før de lagres på nytt med det aktive passordet &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>Angi passord</set-password>
         <change-password>Endre passord</change-password>
+        <set-secret>Angi hemmelighet</set-secret>
+        <change-secret>Endre hemmelighet</change-secret>
         <rotate-password>Roter passord</rotate-password>
         <set-fallback-password>Angi lesereserve-passord…</set-fallback-password>
         <replace-fallback>Erstatt</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>Angi driftspassord</password-dialog-set-title>
         <password-dialog-rotate-title>Roter passord for feltkryptering</password-dialog-rotate-title>
         <password-dialog-change-title>Endre driftspassord</password-dialog-change-title>
+        <secret-dialog-set-title>Angi hemmelighet</secret-dialog-set-title>
+        <secret-dialog-change-title>Endre hemmelighet</secret-dialog-change-title>
         <password-label>Nytt passord</password-label>
         <password-hint>Minst 15 UTF-8-byte og høy entropi kreves</password-hint>
         <show>Vis</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>Slett hemmelighet</clear-user-secret-title>
         <clear-user-secret-body-prefix>Slette den krypterte hemmeligheten </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> fra dette omfanget?</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>Fjern databasehemmelighet</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>Fjerne databaseoverstyringen for </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix>?</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>Legg til kryptert hemmelighet</secret-dialog-add-title>
         <secret-dialog-edit-title>Rediger kryptert hemmelighet</secret-dialog-edit-title>
         <secret-name-label>Navn på hemmelighet</secret-name-label>
@@ -423,8 +434,11 @@
         <title>Alternativer i dialogboksen Tillatelser</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>AI-assistent</label>
+        <label>Form Builder AI-assistent</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>Form Runner AI-assistent</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP-server</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>Ingen</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>Captcha-synlighet</label>
         <hint>Boolsk verdi eller XPath-uttrykk som styrer når captcha vises &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>reCAPTCHA v2 offentlig nøkkel</label>
+        <hint>reCAPTCHA v2-nettstedsnøkkel &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>reCAPTCHA v2 privat nøkkel</label>
+        <hint>reCAPTCHA v2 hemmelig nøkkel &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>reCAPTCHA v3 offentlig nøkkel</label>
+        <hint>reCAPTCHA v3-nettstedsnøkkel &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>reCAPTCHA v3 privat nøkkel</label>
+        <hint>reCAPTCHA v3 hemmelig nøkkel &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>reCAPTCHA v3-poenggrense</label>
+        <hint>Minste reCAPTCHA v3-poengsum mellom 0.0 og 1.0 som kreves for å bestå verifisering &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>reCAPTCHA-tema</label>
+        <hint>Fargetema for reCAPTCHA v2-widgeten &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Lys)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Lys</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>Mørk</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Friendly Captcha offentlig nøkkel</label>
+        <hint>Friendly Captcha-nettstedsnøkkel &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Friendly Captcha privat nøkkel</label>
+        <hint>Friendly Captcha hemmelig API-nøkkel &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Friendly Captcha-startmodus</label>
+        <hint>Når Friendly Captcha-utfordringen begynner å løses &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Automatisk)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatisk</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Ved fokus</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>Manuell</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>Friendly Captcha-skript-URL</label>
+        <hint>URL til JavaScript-widgetpakken for Friendly Captcha &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>Friendly Captcha-serververifiserings-URL</label>
+        <hint>Egendefinert endepunkt-URL for Friendly Captcha-serververifisering &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>Friendly Captcha-klientoppgave-URL</label>
+        <hint>Egendefinert endepunkt-URL for Friendly Captcha-klientoppgaver &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>Aktiver AI-assistent på detaljsiden</label>
+        <hint>Vis AI-assistentpanelet på Form Runner-detaljsider &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nei</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>Enkeltskjema</label>
         <hint>Tillat kun ett skjemadatadokument for dette skjemaet &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>Ingen</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>SMTP-brukernavn</label>
         <hint>Brukernavn for SMTP-autentisering &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>SMTP-passord</label>
+        <hint>Passord brukt til autentisering mot SMTP-serveren &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>SendGrid API-nøkkel</label>
+        <hint>API-nøkkel brukt når e-posttransport er satt til SendGrid &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>SMTP-kryptering</label>
         <hint>Krypteringsprotokoll for SMTP &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>Ingen</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>Ingen (Åpne redigeringsverktøy direkte)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>Forespørsler per Captcha-bekreftelse</label>
         <hint>Antall AI-forespørsler som innvilges per løst Friendly Captcha-oppgave &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>API-nøkkel for AI-fullføring</label>
+        <hint>API-nøkkel sendt til AI-fullføringsendepunktet for Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Friendly Captcha privat nøkkel</label>
+        <hint>Valgfri hemmelig Friendly Captcha-nøkkel for AI-hastighetsbeskyttelse i Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>Aktiver AI-assistentproxy</label>
+        <hint>Aktiver den innebygde AI-assistentproxyen i Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nei</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>URL for AI-endepunkt</label>
+        <hint>OpenAI-kompatibel URL for chattfullføringsendepunkt &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>AI-modellnavn</label>
+        <hint>Modell-ID som sendes til AI-endepunktet &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>Maks. forespørsler per klient per time</label>
+        <hint>Grense for AI-forespørsler per klient per time (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>Maks. globale forespørsler per dag</label>
+        <hint>Global daglig grense for AI-forespørsler på tvers av alle brukere (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>Maks. tokens per klient per time</label>
+        <hint>Timebudsjett for AI-tokens per klient (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>Maks. globale tokens per dag</label>
+        <hint>Globalt daglig budsjett for AI-tokens på tvers av alle brukere (0 for ubegrenset) &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>Maks. størrelse på forespørselsdata</label>
+        <hint>Maksimal størrelse i byte for AI-forespørselsdata &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>Maks. samtalemeldinger</label>
+        <hint>Maksimalt antall samtalemeldinger som sendes per AI-forespørsel &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>Maks. svartokens</label>
+        <hint>Maksimalt antall genererte tokens per AI-svar &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>Maks. verktøykall per forespørsel</label>
+        <hint>Maksimalt antall runder med MCP-verktøykall tillatt for én enkelt brukerforespørsel &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Offentlig nøkkel for Friendly Captcha</label>
+        <hint>Valgfri nettstedsnøkkel for Friendly Captcha for hastighetsbeskyttelse av AI-assistenten &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>Forespørsler per Captcha-bekreftelse</label>
+        <hint>Antall AI-forespørsler som innvilges per løst Friendly Captcha-oppgave &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>API-nøkkel for AI-fullføring</label>
+        <hint>API-nøkkel sendt til AI-fullføringsendepunktet for Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Friendly Captcha privat nøkkel</label>
+        <hint>Valgfri hemmelig Friendly Captcha-nøkkel for AI-hastighetsbeskyttelse i Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Aktiver MCP-server for Form Builder</label>
         <hint>Aktiver Model Context Protocol (MCP)-serveren for Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Gyldighet for tilgangspollett til Form Builder MCP (minutter)</label>
         <hint>Gyldighetstid i minutter for tilgangspolletter til Form Builder MCP &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Passord for Form Builder MCP-tokener</label>
+        <hint>Passord brukt til å signere og verifisere Form Builder MCP-tokener &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Aktiver MCP-server for Form Runner</label>
         <hint>Aktiver Model Context Protocol (MCP)-serveren for Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Gyldighet for tilgangspollett til Form Runner MCP (minutter)</label>
         <hint>Gyldighetstid i minutter for tilgangspolletter til Form Runner MCP &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Passord for Form Runner MCP-tokener</label>
+        <hint>Passord brukt til å signere og verifisere Form Runner MCP-tokener &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>Datoinndataformat</label>
         <hint>Maske for datoinndataformat, f.eks. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; eller &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

@@ -52,6 +52,7 @@
         <optional-integer-or-unlimited>请输入整数（-1 表示无限制，或 0 及以上），或留空</optional-integer-or-unlimited>
         <port>请输入有效的 TCP 端口（1–65535）或留空</port>
         <percentage>请输入 0% 到 100% 之间的百分比</percentage>
+        <unit-interval>请输入 0.0 到 1.0 之间的数字</unit-interval>
         <json>无效的 JSON 语法</json>
         <permissions-json>请填写所有必填角色名称或修正无效的权限 JSON</permissions-json>
         <remote-servers-json>请填写所有必填服务器 URL 或修正无效的远程服务器 JSON</remote-servers-json>
@@ -152,6 +153,9 @@
     <form-builder-section>
         <label>Form Builder</label>
     </form-builder-section>
+    <ai-section>
+        <label>AI 助手</label>
+    </ai-section>
     <mcp-section>
         <label>MCP</label>
     </mcp-section>
@@ -191,6 +195,8 @@
         <field-encryption-fallback-hint>只读回退密码，用于在现有表单数据使用活动密码重新保存之前对其进行解密 &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password.read-fallback&lt;/code&gt;</field-encryption-fallback-hint>
         <set-password>设置密码</set-password>
         <change-password>更改密码</change-password>
+        <set-secret>设置机密</set-secret>
+        <change-secret>更改机密</change-secret>
         <rotate-password>轮换密码</rotate-password>
         <set-fallback-password>设置只读回退密码…</set-fallback-password>
         <replace-fallback>替换</replace-fallback>
@@ -208,6 +214,8 @@
         <password-dialog-set-title>设置运维密码</password-dialog-set-title>
         <password-dialog-rotate-title>轮换字段级加密密码</password-dialog-rotate-title>
         <password-dialog-change-title>更改运维密码</password-dialog-change-title>
+        <secret-dialog-set-title>设置机密</secret-dialog-set-title>
+        <secret-dialog-change-title>更改机密</secret-dialog-change-title>
         <password-label>新密码</password-label>
         <password-hint>至少需要 15 个 UTF-8 字节且具备高熵值</password-hint>
         <show>显示</show>
@@ -238,6 +246,9 @@
         <clear-user-secret-title>删除密钥</clear-user-secret-title>
         <clear-user-secret-body-prefix>确定从此作用域删除加密密钥 </clear-user-secret-body-prefix>
         <clear-user-secret-body-suffix> 吗？</clear-user-secret-body-suffix>
+        <clear-curated-secret-title>移除数据库机密</clear-curated-secret-title>
+        <clear-curated-secret-body-prefix>是否移除 </clear-curated-secret-body-prefix>
+        <clear-curated-secret-body-suffix> 的数据库覆盖配置？</clear-curated-secret-body-suffix>
         <secret-dialog-add-title>添加加密密钥</secret-dialog-add-title>
         <secret-dialog-edit-title>编辑加密密钥</secret-dialog-edit-title>
         <secret-name-label>密钥名称</secret-name-label>
@@ -423,8 +434,11 @@
         <title>权限对话框选项</title>
     </fb-permissions-card>
     <fb-ai-group>
-        <label>AI 助手</label>
+        <label>Form Builder AI 助手</label>
     </fb-ai-group>
+    <fr-ai-group>
+        <label>Form Runner AI 助手</label>
+    </fr-ai-group>
     <fb-mcp-group>
         <label>Form Builder MCP 服务器</label>
     </fb-mcp-group>
@@ -1195,7 +1209,7 @@
         </item>
         <item>
             <label>无</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>reCAPTCHA v2</label>
@@ -1234,6 +1248,98 @@
         <label>验证码可见性</label>
         <hint>控制何时显示验证码的布尔值或 XPath 表达式 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.captcha.visible.*.*&lt;/code&gt;</hint>
     </captcha-visible>
+    <recaptcha-v2-public-key>
+        <label>reCAPTCHA v2 公钥</label>
+        <hint>reCAPTCHA v2 站点密钥 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-public-key>
+    <recaptcha-v2-private-key>
+        <label>reCAPTCHA v2 私钥</label>
+        <hint>reCAPTCHA v2 机密密钥 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v2-private-key>
+    <recaptcha-v3-public-key>
+        <label>reCAPTCHA v3 公钥</label>
+        <hint>reCAPTCHA v3 站点密钥 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.public-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-public-key>
+    <recaptcha-v3-private-key>
+        <label>reCAPTCHA v3 私钥</label>
+        <hint>reCAPTCHA v3 机密密钥 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.private-key.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-private-key>
+    <recaptcha-v3-score-threshold>
+        <label>reCAPTCHA v3 分数阈值</label>
+        <hint>通过验证所需的 0.0 到 1.0 之间的最低 reCAPTCHA v3 分数 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.v3.score-threshold.*.*&lt;/code&gt;</hint>
+    </recaptcha-v3-score-threshold>
+    <recaptcha-theme>
+        <label>reCAPTCHA 主题</label>
+        <hint>reCAPTCHA v2 小部件颜色主题 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.recaptcha.theme.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (浅色)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>浅色</label>
+            <value>light</value>
+        </item>
+        <item>
+            <label>深色</label>
+            <value>dark</value>
+        </item>
+    </recaptcha-theme>
+    <friendly-captcha-public-key>
+        <label>Friendly Captcha 公钥</label>
+        <hint>Friendly Captcha 站点密钥 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.public-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-public-key>
+    <friendly-captcha-private-key>
+        <label>Friendly Captcha 私钥</label>
+        <hint>Friendly Captcha API 机密密钥 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.private-key.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-private-key>
+    <friendly-captcha-start-mode>
+        <label>Friendly Captcha 启动模式</label>
+        <hint>何时开始求解 Friendly Captcha 验证挑战 &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.start-mode.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (自动)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>自动</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>获得焦点时</label>
+            <value>focus</value>
+        </item>
+        <item>
+            <label>手动</label>
+            <value>none</value>
+        </item>
+    </friendly-captcha-start-mode>
+    <friendly-captcha-script-url>
+        <label>Friendly Captcha 脚本 URL</label>
+        <hint>Friendly Captcha JavaScript 小部件脚本包的 URL &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.script-url.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-script-url>
+    <friendly-captcha-server-endpoint>
+        <label>Friendly Captcha 服务器验证 URL</label>
+        <hint>自定义 Friendly Captcha 服务器验证端点 URL &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.server-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-server-endpoint>
+    <friendly-captcha-client-endpoint>
+        <label>Friendly Captcha 客户端谜题 URL</label>
+        <hint>自定义 Friendly Captcha 客户端谜题端点 URL &lt;code class="fr-config-prop-name"&gt;oxf.xforms.xbl.fr.friendly-captcha.client-endpoint.*.*&lt;/code&gt;</hint>
+    </friendly-captcha-client-endpoint>
+    <detail-ai-enable>
+        <label>在详情页启用 AI 助手</label>
+        <hint>在 Form Runner 详情页显示 AI 助手面板 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.ai.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (否)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>是</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>否</label>
+            <value>false</value>
+        </item>
+    </detail-ai-enable>
     <singleton-enabled>
         <label>单例表单</label>
         <hint>仅允许此表单存在一份表单数据文档 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.singleton.enabled.*.*&lt;/code&gt;</hint>
@@ -1953,7 +2059,7 @@
         </item>
         <item>
             <label>无</label>
-            <value></value>
+            <value />
         </item>
     </home-table-link-to>
     <home-search-options-opened-on-load>
@@ -2356,6 +2462,14 @@
         <label>SMTP 用户名</label>
         <hint>用于 SMTP 身份验证的用户名 &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.username.*.*&lt;/code&gt;</hint>
     </email-smtp-username>
+    <email-smtp-credentials>
+        <label>SMTP 密码</label>
+        <hint>用于向 SMTP 服务器进行身份验证的密码 &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.credentials.*.*&lt;/code&gt;</hint>
+    </email-smtp-credentials>
+    <email-sendgrid-api-key>
+        <label>SendGrid API 密钥</label>
+        <hint>邮件传输方式设为 SendGrid 时使用的 API 密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.sendgrid.api-key.*.*&lt;/code&gt;</hint>
+    </email-sendgrid-api-key>
     <email-smtp-encryption>
         <label>SMTP 加密</label>
         <hint>SMTP 加密协议 &lt;code class="fr-config-prop-name"&gt;oxf.fr.email.smtp.encryption.*.*&lt;/code&gt;</hint>
@@ -2365,7 +2479,7 @@
         </item>
         <item>
             <label>无</label>
-            <value></value>
+            <value />
         </item>
         <item>
             <label>TLS (STARTTLS)</label>
@@ -2864,7 +2978,7 @@
         </item>
         <item>
             <label>无 (直接打开编辑器)</label>
-            <value></value>
+            <value />
         </item>
     </fb-new-form-wizard-steps>
     <fb-section-close>
@@ -2939,6 +3053,86 @@
         <label>每次验证码验证允许的请求数</label>
         <hint>每完成一次 Friendly Captcha 验证所授予的 AI 请求次数 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
     </fb-ai-captcha-max-requests>
+    <fb-ai-proxy-api-key>
+        <label>AI 补全 API 密钥</label>
+        <hint>发送至 Form Builder AI 补全端点的 API 密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fb-ai-proxy-api-key>
+    <fb-ai-captcha-private-key>
+        <label>Friendly Captcha 私钥</label>
+        <hint>用于 Form Builder AI 速率保护的可选 Friendly Captcha 机密密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fb-ai-captcha-private-key>
+    <fr-ai-proxy-enable>
+        <label>启用 AI 助手代理</label>
+        <hint>在 Form Runner 中启用内置 AI 助手代理 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.enable&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (否)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>是</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>否</label>
+            <value>false</value>
+        </item>
+    </fr-ai-proxy-enable>
+    <fr-ai-proxy-endpoint>
+        <label>AI 补全端点 URL</label>
+        <hint>兼容 OpenAI 的聊天补全端点 URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>
+    </fr-ai-proxy-endpoint>
+    <fr-ai-proxy-model>
+        <label>AI 模型名称</label>
+        <hint>发送到 AI 补全端点的模型标识符 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.model&lt;/code&gt;</hint>
+    </fr-ai-proxy-model>
+    <fr-ai-rate-limit-per-client-hour>
+        <label>每客户端每小时最大请求数</label>
+        <hint>每个客户端每小时的 AI 请求速率限制（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-per-client-hour>
+    <fr-ai-rate-limit-global-day>
+        <label>每日全局最大请求数</label>
+        <hint>跨所有用户的每日全局 AI 请求速率限制（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.rate-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-rate-limit-global-day>
+    <fr-ai-token-limit-per-client-hour>
+        <label>每客户端每小时最大令牌数</label>
+        <hint>每个客户端每小时的 AI 令牌预算（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.per-client-per-hour&lt;/code&gt;</hint>
+    </fr-ai-token-limit-per-client-hour>
+    <fr-ai-token-limit-global-day>
+        <label>每日全局最大令牌数</label>
+        <hint>跨所有用户的每日全局 AI 令牌预算（0 表示无限制） &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.token-limit.global-per-day&lt;/code&gt;</hint>
+    </fr-ai-token-limit-global-day>
+    <fr-ai-max-request-bytes>
+        <label>最大请求负载大小</label>
+        <hint>AI 请求负载的最大大小（字节） &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-request-bytes&lt;/code&gt;</hint>
+    </fr-ai-max-request-bytes>
+    <fr-ai-max-messages>
+        <label>最大对话消息数</label>
+        <hint>每次 AI 请求发送的最大对话消息数 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-messages&lt;/code&gt;</hint>
+    </fr-ai-max-messages>
+    <fr-ai-max-completion-tokens>
+        <label>最大补全令牌数</label>
+        <hint>每次 AI 响应的最大补全令牌数 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-completion-tokens&lt;/code&gt;</hint>
+    </fr-ai-max-completion-tokens>
+    <fr-ai-max-tool-turns>
+        <label>每次提示的最大工具调用轮数</label>
+        <hint>单个用户提示允许的最大 MCP 工具调用轮数 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.max-tool-turns&lt;/code&gt;</hint>
+    </fr-ai-max-tool-turns>
+    <fr-ai-captcha-public-key>
+        <label>Friendly Captcha 公钥</label>
+        <hint>用于 AI 助手速率保护的可选 Friendly Captcha 站点密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.public-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-public-key>
+    <fr-ai-captcha-max-requests>
+        <label>每次验证码验证允许的请求数</label>
+        <hint>每完成一次 Friendly Captcha 验证所授予的 AI 请求次数 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.max-requests-per-grant&lt;/code&gt;</hint>
+    </fr-ai-captcha-max-requests>
+    <fr-ai-proxy-api-key>
+        <label>AI 补全 API 密钥</label>
+        <hint>发送至 Form Runner AI 补全端点的 API 密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.api-key&lt;/code&gt;</hint>
+    </fr-ai-proxy-api-key>
+    <fr-ai-captcha-private-key>
+        <label>Friendly Captcha 私钥</label>
+        <hint>用于 Form Runner AI 速率保护的可选 Friendly Captcha 机密密钥 &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.friendly-captcha.private-key&lt;/code&gt;</hint>
+    </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>启用 Form Builder MCP 服务器</label>
         <hint>启用 Form Builder 的模型上下文协议 (MCP) 服务器 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
@@ -2975,6 +3169,10 @@
         <label>Form Builder MCP 令牌有效期 (分钟)</label>
         <hint>Form Builder MCP 令牌的有效时长（分钟） &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
     </fb-mcp-token-validity>
+    <fb-mcp-token-password>
+        <label>Form Builder MCP 令牌密码</label>
+        <hint>用于签名和验证 Form Builder MCP 令牌的密码 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
+    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>启用 Form Runner MCP 服务器</label>
         <hint>启用 Form Runner 的模型上下文协议 (MCP) 服务器 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
@@ -3011,6 +3209,10 @@
         <label>Form Runner MCP 令牌有效期 (分钟)</label>
         <hint>Form Runner MCP 令牌的有效时长（分钟） &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
     </fr-mcp-token-validity>
+    <fr-mcp-token-password>
+        <label>Form Runner MCP 令牌密码</label>
+        <hint>用于签名和验证 Form Runner MCP 令牌的密码 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </fr-mcp-token-password>
     <format-input-date>
         <label>日期输入格式</label>
         <hint>日期输入格式掩码，例如 &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; 或 &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

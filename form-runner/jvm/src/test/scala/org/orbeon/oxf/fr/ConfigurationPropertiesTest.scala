@@ -21,7 +21,7 @@ import org.orbeon.oxf.fr.process.SimpleProcess
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.http.HttpMethod.GET
 import org.orbeon.oxf.properties.{Properties, PropertyLoader, PropertySet, PropertyStore}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
 import org.orbeon.oxf.util.ConfigurationSecretCrypto
 import org.orbeon.oxf.webapp.ProcessorService
 import org.orbeon.oxf.xforms.action.XFormsAPI
@@ -2664,7 +2664,7 @@ class ConfigurationPropertiesTest
       val wizardStepsEl = curated.element("form-builder").element("fb-new-form-wizard-steps")
       assert(wizardStepsEl.attributeValue("selection") == "templates general-settings")
 
-      val aiPayloadBytesEl = curated.element("form-builder").element("fb-ai-max-request-bytes")
+      val aiPayloadBytesEl = curated.element("ai").element("fb-ai-max-request-bytes")
       assert(aiPayloadBytesEl.attributeValue("override") == "true")
       assert(aiPayloadBytesEl.attributeValue("value") == "256000")
 
@@ -3052,6 +3052,262 @@ class ConfigurationPropertiesTest
                 assert(PropertySet.isSensitiveProperty(crmProp))
                 assert(crmProp.extensionAttributes.get(FormRunnerSecretAccess.SecretAccessQName).contains("service"))
                 assert(crmProp.extensionAttributes.get(FormRunnerSecretAccess.SecretAllowedUrlsQName).contains("https://api.crm.acme.com/v1/"))
+              }
+            }
+          }
+          PersistencePropertyProvider.invalidateCache()
+        }
+      }
+    }
+
+    it("must round-trip Phase A.1 built-in global and scoped secrets, legacy bare Captcha names, scope renames, and acme:map control settings (#2745)") {
+      // 1. Verify `acme:map` XBL control settings discovery only when `acme:map` is enabled in the toolbox
+      assert(! ControlSettingsSupport.currentCatalog().byQName.contains("acme:map"))
+
+      DynamicTestPropertyProvider.withDefinitionOverrides(
+        DynamicTestPropertyProvider.PropertyDef(
+          getName  = "oxf.fb.toolbox.group.acme.uri.*.*",
+          getValue = "oxf:/xbl/acme/map/map.xbl",
+          getType  = "string"
+        )
+      ) {
+        val mapCatalog = ControlSettingsSupport.currentCatalog()
+        val mapDesc    = mapCatalog.byQName("acme:map")
+        assert(mapDesc.displayNames.size == 20)
+        assert(mapDesc.displayName("en") == "Map")
+        assert(mapDesc.displayName("fr") == "Carte")
+        assert(mapDesc.resolveSetting("key").exists(_.xsType == "xs:string"))
+
+        val mapPropsIn =
+          IOSupport.readOrbeonDom(
+            """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              |    <property as="xs:string" name="oxf.xforms.xbl.acme.map.key" value="AIza-Maps-Global-Browser-Key"/>
+              |    <property as="xs:string" name="oxf.xforms.xbl.acme.map.key.acme.order" value="AIza-Maps-Order-Browser-Key"/>
+              |</properties>""".stripMargin
+          )
+        val mapConfigDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(mapPropsIn)
+        assert(mapConfigDoc.getRootElement.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
+        val mapRoundTrip = FormRunnerConfiguration.configurationDomToPropertiesDom(mapConfigDoc)
+        val mapByName    = mapRoundTrip.getRootElement.elements("property").map(p => p.attributeValue("name") -> p.attributeValue("value")).toMap
+        assert(mapByName("oxf.xforms.xbl.acme.map.key.*.*") == "AIza-Maps-Global-Browser-Key")
+        assert(mapByName("oxf.xforms.xbl.acme.map.key.acme.order") == "AIza-Maps-Order-Browser-Key")
+      }
+
+      // 2. Verify global & scoped Phase A.1 secrets, legacy bare Captcha names, scope rename AAD re-wrapping, and KEK rotation
+      val kek1 = "Phase-A1-Primary-Root-Key-2026!"
+      val kek2 = "Phase-A1-Rotated-Root-Key-2027!"
+
+      def bootPs(active: String, fallbackOpt: Option[String] = None): PropertySet =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyProperty, XMLConstants.XS_STRING_QNAME, active),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000"),
+            PropertyParams(Map.empty, "oxf.fr.email.smtp.credentials.*.*", XMLConstants.XS_STRING_QNAME, "boot-global-smtp-pwd")
+          ) ++ fallbackOpt.map(fb =>
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyFallbackProperty, XMLConstants.XS_STRING_QNAME, fb)
+          )
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        val propsDocV1 =
+          ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek1)) {
+            val fbMcpEnv       = ConfigurationSecretCrypto.encrypt("oxf.fb.mcp.token.password", "Builder-MCP-Strong-Token-2026!")
+            val frAiEnv        = ConfigurationSecretCrypto.encrypt("oxf.fr.ai.proxy.api-key", "AIza-FR-Key")
+            val legacyRecapEnv = ConfigurationSecretCrypto.encrypt("oxf.xforms.xbl.fr.recaptcha.private-key", "legacy-v2-secret")
+            val scopedSendgrid = ConfigurationSecretCrypto.encrypt("oxf.fr.email.sendgrid.api-key.acme.order", "SG.acme-order-secret")
+
+            val inXml =
+              s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                 |    <property as="xs:string" name="oxf.fb.mcp.token.password" encrypted="true" value="$fbMcpEnv"/>
+                 |    <property as="xs:string" name="oxf.fr.ai.proxy.api-key" encrypted="true" value="$frAiEnv"/>
+                 |    <property as="xs:string" name="oxf.xforms.xbl.fr.recaptcha.private-key" encrypted="true" value="$legacyRecapEnv"/>
+                 |    <property as="xs:string" name="oxf.xforms.xbl.fr.recaptcha.public-key" value="legacy-v2-site-key"/>
+                 |    <property as="xs:string" name="oxf.xforms.xbl.fr.recaptcha.v3.score-threshold" value="0.7"/>
+                 |    <property as="xs:boolean" name="oxf.fr.detail.ai.enable.acme.order" value="true"/>
+                 |    <property as="xs:string" name="oxf.fr.email.sendgrid.api-key.acme.order" encrypted="true" value="$scopedSendgrid"/>
+                 |</properties>""".stripMargin
+
+            val configDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inXml))
+            val root      = configDoc.getRootElement
+
+            // Must not leak into <custom-properties>
+            assert(root.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
+
+            // Legacy bare Captcha public key & threshold matched curated detail properties
+            assert(root.element("curated").element("detail").element("recaptcha-v2-public-key").attributeValue("value") == "legacy-v2-site-key")
+            assert(root.element("curated").element("detail").element("recaptcha-v3-score-threshold").attributeValue("value") == "0.7")
+
+            // Global secrets & exact boot detection (`oxf.fr.email.smtp.credentials.*.*` is `"boot"` on Global, `"none"` on `acme / order`!)
+            assert(root.element("system-secrets").element("fb-mcp-token-password").attributeValue("kek-status") == "active")
+            assert(root.element("system-secrets").element("fr-ai-proxy-api-key").attributeValue("kek-status") == "active")
+            assert(root.element("scoped-secrets").element("email-smtp-credentials").attributeValue("external-source") == "boot")
+
+            val globalRecap = root.element("scoped-secrets").element("recaptcha-v2-private-key")
+            assert(globalRecap.attributeValue("kek-status") == "active")
+            assert(globalRecap.attributeValue("bound-property-name") == "oxf.xforms.xbl.fr.recaptcha.private-key")
+
+            val acmeOrder =
+              root.element("app-form-overrides").elements("override")
+                .find(e => e.attributeValue("app") == "acme" && e.attributeValue("form") == "order")
+                .get
+            // Exact boot lookup must not falsely mark child scope as `external-source="boot"` due to wildcard `*.*`
+            assert(acmeOrder.element("scoped-secrets").element("email-smtp-credentials").attributeValue("external-source") == "none")
+            assert(acmeOrder.element("scoped-secrets").element("email-sendgrid-api-key").attributeValue("kek-status") == "active")
+            assert(acmeOrder.element("curated").element("detail").element("detail-ai-enable").attributeValue("value") == "true")
+
+            // Rename scope `acme / order` -> `acme / claim` and verify `<scoped-secrets>` AAD is re-bound automatically
+            acmeOrder.addAttribute("form", "claim")
+            FormRunnerConfiguration.normalizeOverridesDom(configDoc)
+
+            FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
+          }
+
+        // Rotate KEK_1 -> KEK_2 and verify `rewrapAllSecretsInConfigurationDom` re-wraps `<scoped-secrets>` and canonicalizes legacy bare Captcha names to `.*.*`
+        val rewrappedDoc =
+          ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2, fallbackOpt = Some(kek1))) {
+            val configFallback = FormRunnerConfiguration.propertiesDomToConfigurationDom(propsDocV1)
+            val root           = configFallback.getRootElement
+            assert(root.element("scoped-secrets").element("recaptcha-v2-private-key").attributeValue("kek-status") == "fallback")
+            val acmeClaim =
+              root.element("app-form-overrides").elements("override")
+                .find(e => e.attributeValue("app") == "acme" && e.attributeValue("form") == "claim")
+                .get
+            assert(acmeClaim.element("scoped-secrets").element("email-sendgrid-api-key").attributeValue("kek-status") == "fallback")
+
+            FormRunnerConfiguration.rewrapAllSecretsInConfigurationDom(configFallback)
+            assert(root.element("scoped-secrets").element("recaptcha-v2-private-key").attributeValue("kek-status") == "active")
+            assert(root.element("scoped-secrets").element("recaptcha-v2-private-key").attributeValue("bound-property-name") == "oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*")
+            assert(acmeClaim.element("scoped-secrets").element("email-sendgrid-api-key").attributeValue("kek-status") == "active")
+
+            FormRunnerConfiguration.configurationDomToPropertiesDom(configFallback)
+          }
+
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2)) {
+          val byName = rewrappedDoc.getRootElement.elements("property").map(p => p.attributeValue("name") -> p).toMap
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fb.mcp.token.password", byName("oxf.fb.mcp.token.password").attributeValue("value")).get._1 == "Builder-MCP-Strong-Token-2026!")
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.ai.proxy.api-key", byName("oxf.fr.ai.proxy.api-key").attributeValue("value")).get._1 == "AIza-FR-Key")
+          assert(ConfigurationSecretCrypto.decrypt("oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*", byName("oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*").attributeValue("value")).get._1 == "legacy-v2-secret")
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.email.sendgrid.api-key.acme.claim", byName("oxf.fr.email.sendgrid.api-key.acme.claim").attributeValue("value")).get._1 == "SG.acme-order-secret")
+        }
+      }
+    }
+
+    it("must set strong MCP token passwords and short vendor secrets (AI, Email, Captcha) across global and override scopes in orbeon/configuration UI (#2745)") {
+      val kek1               = "Phase-A1-UI-Root-Key-Secret-2026!"
+      val strongMcpPass      = "Mcp-FormBuilder-Signing-2026!"
+      val shortVendorAiKey   = "AIzaShort1"
+      val shortVendorSmtpPwd = "smtpPwd9!"
+      val shortRecaptchaKey  = "6LcSecret1"
+      val allPlaintexts      = List(strongMcpPass, shortVendorAiKey, shortVendorSmtpPwd, shortRecaptchaKey)
+
+      val bootProps =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyProperty, XMLConstants.XS_STRING_QNAME, kek1),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000")
+          )
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootProps) {
+          withTempSQLite { connection =>
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app  = "orbeon",
+                form = "configuration",
+                mode = "new"
+              )
+
+            val doc = docOpt.get
+
+            withTestExternalContext { implicit ec =>
+              withFormRunnerDocument(processorService, doc) {
+                def controlsById(staticId: String): List[XFormsControl] =
+                  ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                    .filter(c => c.getId == staticId && c.isRelevant)
+                    .toList
+
+                mountCategoryTabs(doc, "detail-tab", "email-tab", "ai-tab", "mcp-tab")
+
+                // 1. MCP Token Password enforces >= 15 bytes + entropy and shows Generate button
+                activateControlWithEvent(resolveObject[XFormsControl]("set-fb-mcp-token-password-button").get.effectiveId)
+                assert(resolveObject[XFormsControl]("generate-system-password-button").exists(_.isRelevant))
+                val mcpInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
+                setControlValueWithEventSearchNested(mcpInput.effectiveId, "short-mcp")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                setControlValueWithEventSearchNested(mcpInput.effectiveId, strongMcpPass)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                // 2. Vendor AI API Key (`fr-ai-secrets-repeat` iteration 1 = `fr-ai-proxy-api-key`) hides Generate and accepts short vendor values
+                val frAiButtons = controlsById("set-fr-ai-secret-button")
+                assert(frAiButtons.size == 2)
+                activateControlWithEvent(frAiButtons.head.effectiveId)
+                assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortVendorAiKey)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                // 3. Global SMTP Password (`email-transport-secrets-repeat` iteration 1 = `email-smtp-credentials`) accepts short vendor values
+                val emailSecretButtons = controlsById("set-email-transport-secret-button")
+                assert(emailSecretButtons.size == 2)
+                activateControlWithEvent(emailSecretButtons.head.effectiveId)
+                assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortVendorSmtpPwd)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                // 4. Add `acme / order` override scope and configure scoped reCAPTCHA v2 Private Key (`detail-captcha-secrets-repeat` iteration 1)
+                activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+                val levelSel  = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+                val appFormIt = levelSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
+                setControlValueWithEventSearchNested(levelSel.effectiveId, appFormIt.externalValue(levelSel.mustEncodeValues))
+                doc.withOutermostActionHandler {
+                  val uiRoot = instance("fr-configuration-ui-instance").get.rootElement
+                  XFormsAPI.setvalue(uiRoot / "scope-dialog" / "app",  "acme")
+                  XFormsAPI.setvalue(uiRoot / "scope-dialog" / "form", "order")
+                }
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "selected-scope").stringValue != "__global__")
+
+                val captchaSecretButtons = controlsById("set-detail-captcha-secret-button")
+                assert(captchaSecretButtons.size == 3)
+                activateControlWithEvent(captchaSecretButtons.head.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortRecaptchaKey)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                // 5. Save and audit zero plaintext leakage
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+
+                for (instId <- List("fr-form-instance", "fr-configuration-instance", "fr-configuration-ui-instance")) {
+                  val xmlDump = instanceToString(instance(instId).get)
+                  for (plain <- allPlaintexts)
+                    assert(! xmlDump.contains(plain), s"Plaintext leaked into XForms instance `$instId`")
+                }
+              }
+
+              var savedRawXml = ""
+              useAndClose(connection.prepareStatement("SELECT xml FROM orbeon_form_data WHERE app = 'orbeon' AND form = 'configuration'")) { ps =>
+                useAndClose(ps.executeQuery()) { rs =>
+                  assert(rs.next())
+                  savedRawXml = rs.getString(1)
+                  for (plain <- allPlaintexts)
+                    assert(! savedRawXml.contains(plain), "Plaintext secret leaked into orbeon_form_data XML")
+                }
+              }
+
+              ProcessorService.withProcessorService(processorService) {
+                PersistencePropertyProvider.invalidateCache()
+                ec.getRequest.getAttributesMap.remove(PropertyLoader.RequestPropertiesAttributeName)
+
+                val combinedProps = PropertyLoader.getPropertyStore(Option(ec.getRequest)).globalPropertySet
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fb.mcp.token.password").contains(strongMcpPass))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.ai.proxy.api-key").contains(shortVendorAiKey))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.smtp.credentials.*.*").contains(shortVendorSmtpPwd))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.xforms.xbl.fr.recaptcha.v2.private-key.acme.order").contains(shortRecaptchaKey), s"savedRawXml=$savedRawXml")
               }
             }
           }

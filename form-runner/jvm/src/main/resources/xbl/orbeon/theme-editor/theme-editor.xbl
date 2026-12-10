@@ -3646,7 +3646,7 @@
                             <xh:details class="fr-theme-editor-levels {'fr-theme-editor-flat'[$flat]}">
                                 <xh:summary class="fr-theme-editor-fold">
                                     <xf:output value="fr:r('all-variables')"/>
-                                    <xh:span class="fr-theme-editor-family-set {'xforms-hidden'[empty($set-names)]}" title="{fr:r('set-title')}"><xf:output value="count($set-names)"/></xh:span>
+                                    <xh:span class="fr-theme-editor-family-set {'xforms-hidden'[empty($set-names)]}" title="{fr:r('set-title')}"><xh:span class="visually-hidden">, </xh:span><xf:output value="count($set-names)"/><xh:span class="visually-hidden"> <xf:output value="fr:r('set-title')"/></xh:span></xh:span>
                                 </xh:summary>
 
                                 <xh:div class="fr-theme-editor-search">
@@ -3692,8 +3692,8 @@
                                                     <!-- A family without a resource shows the prefix of its names, as
                                                          written -->
                                                     <xh:span class="fr-theme-editor-family-label {'fr-theme-editor-family-prefix'[$family/@label != '']}"><xf:output value="if ($family/@label != '') then $family/@label else fr:r(concat('family-', $family/@name))"/></xh:span>
-                                                    <xh:span class="fr-theme-editor-family-count"><xf:output value="count($family/variable)"/></xh:span>
-                                                    <xh:span class="fr-theme-editor-family-set {'xforms-hidden'[$set = 0]}" title="{fr:r('set-title')}"><xf:output value="$set"/></xh:span>
+                                                    <xh:span class="fr-theme-editor-family-count"><xh:span class="visually-hidden">, </xh:span><xf:output value="count($family/variable)"/></xh:span>
+                                                    <xh:span class="fr-theme-editor-family-set {'xforms-hidden'[$set = 0]}" title="{fr:r('set-title')}"><xh:span class="visually-hidden">, </xh:span><xf:output value="$set"/><xh:span class="visually-hidden"> <xf:output value="fr:r('set-title')"/></xh:span></xh:span>
                                                 </xf:label>
                                                 <xf:setvalue
                                                     event="DOMActivate"

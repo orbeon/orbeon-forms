@@ -745,6 +745,7 @@ object ThemeEditor {
           dom.window.requestAnimationFrame { _ =>
             paintScheduled = false
             paintSettings()
+            paintFamilies()
             paintSwatches()
           }
         }
@@ -756,6 +757,13 @@ object ThemeEditor {
           swatch.style.setProperty(SwatchVar, hex)
         swatch.toggleClass("fr-theme-editor-not-color", hex.isEmpty && isColor)
       }
+
+      // The button of a family of variables says whether the family is open
+      private def paintFamilies(): Unit =
+        root.querySelectorAllT(".fr-theme-editor-family").foreach { family =>
+          family.querySelectorOpt(".fr-theme-editor-family-head button")
+            .foreach(_.setAttribute("aria-expanded", family.hasClass("fr-theme-editor-family-open").toString))
+        }
 
       // XForms gives the fields of the main variables their values. This adds what only the browser can give them.
       private def paintSettings(): Unit = {

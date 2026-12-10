@@ -716,7 +716,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
     def legacyGlobalPropertyNames: List[String] =
       if (hasAppForm)
-        legacyBaseNames.flatMap(n => List(s"$n.*.*", n)) ++ Option.when(acceptBareGlobalName)(baseName)
+        legacyBaseNames.flatMap(n => if (acceptBareGlobalName) List(s"$n.*.*", n) else List(s"$n.*.*")) ++
+          Option.when(acceptBareGlobalName)(baseName)
       else
         legacyBaseNames
 
@@ -1561,13 +1562,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue = "true"
     ),
     CuratedPropertyDef(
-      key          = "captcha-component",
-      category     = "detail",
-      baseName     = "oxf.fr.detail.captcha.component",
-      xsType       = XsString,
-      hasAppForm   = true,
-      hasProfiles = true,
-      defaultValue = ""
+      key             = "captcha-component",
+      category        = "detail",
+      baseName        = "oxf.fr.detail.captcha.component",
+      xsType          = XsString,
+      hasAppForm      = true,
+      hasProfiles     = true,
+      defaultValue    = "",
+      legacyBaseNames = List("oxf.fr.detail.captcha")
     ),
     CuratedPropertyDef(
       key          = "captcha-location",
@@ -3740,26 +3742,28 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
               val matchedAppForm =
                 if (foreignAttrs.isEmpty && processorName.isEmpty)
                   CuratedAppFormList.view.flatMap { c =>
-                    val prefix = c.baseName + "."
-                    if (c.xsType == asType && (profiles.isEmpty || c.hasProfiles) && name.startsWith(prefix)) {
-                      val suffix = name.substring(prefix.length)
-                      suffix.splitTo[List](".") match {
-                        case List(app, form)
-                          if app.nonEmpty && form.nonEmpty &&
-                             (app != "*" || form != "*" || profiles.nonEmpty) &&
-                             AppForm(app, form) != AppForm.FormBuilder        &&
-                             AppForm(app, form) != AppForm.FormConfiguration =>
-                          val scope = OverrideScope(app, form, profiles)
-                          if (! appFormOverrides.get(scope).exists(_.contains(c.key)))
-                            Some((scope, c, value))
-                          else
+                    (c.baseName :: c.legacyBaseNames).view.flatMap { base =>
+                      val prefix = base + "."
+                      if (c.xsType == asType && (profiles.isEmpty || c.hasProfiles) && name.startsWith(prefix)) {
+                        val suffix = name.substring(prefix.length)
+                        suffix.splitTo[List](".") match {
+                          case List(app, form)
+                            if app.nonEmpty && form.nonEmpty &&
+                               (app != "*" || form != "*" || profiles.nonEmpty) &&
+                               AppForm(app, form) != AppForm.FormBuilder        &&
+                               AppForm(app, form) != AppForm.FormConfiguration =>
+                            val scope = OverrideScope(app, form, profiles)
+                            if (! appFormOverrides.get(scope).exists(_.contains(c.key)))
+                              Some((scope, c, value))
+                            else
+                              None
+                          case _ =>
                             None
-                        case _ =>
-                          None
+                        }
+                      } else {
+                        None
                       }
-                    } else {
-                      None
-                    }
+                    }.headOption
                   }.headOption
                 else
                   None
@@ -3951,6 +3955,18 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         .getOrElse((bytes.toString, "B"))
     }
 
+  private def normalizeCuratedValue(key: String, rawValue: String): String =
+    if (MultiTokenSelectionKeys(key))
+      rawValue.splitTo[List]().mkString(" ")
+    else if (key == "captcha-component")
+      rawValue.trimAllToEmpty match {
+        case "reCAPTCHA"                          => "fr:recaptcha"
+        case "SimpleCaptcha" | "OnPremiseCaptcha" => "fr:on-premise-captcha"
+        case other                                => other
+      }
+    else
+      rawValue
+
   private def appendCuratedBlock(parent: Element, values: scala.collection.Map[String, String], appFormOnly: Boolean): Unit = {
     val curatedElem = parent.addElement("curated")
     for (category <- Categories) {
@@ -3968,7 +3984,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           val rawOverrideOpt = values.get(c.key)
           rawOverrideOpt match {
             case Some(v) =>
-              val norm = if (MultiTokenSelectionKeys(c.key)) v.splitTo[List]().mkString(" ") else v
+              val norm = normalizeCuratedValue(c.key, v)
               elem.addAttribute("override", "true")
               elem.addAttribute("value", norm)
               elem.addAttribute("selection", norm)

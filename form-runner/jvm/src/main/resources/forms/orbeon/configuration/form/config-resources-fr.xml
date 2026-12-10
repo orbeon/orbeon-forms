@@ -1212,12 +1212,16 @@
             <value />
         </item>
         <item>
-            <label>reCAPTCHA v2</label>
-            <value>reCAPTCHA2</value>
+            <label>reCAPTCHA</label>
+            <value>fr:recaptcha</value>
         </item>
         <item>
-            <label>SimpleCaptcha</label>
-            <value>SimpleCaptcha</value>
+            <label>Friendly Captcha</label>
+            <value>fr:friendly-captcha</value>
+        </item>
+        <item>
+            <label>Captcha local (On-Premise)</label>
+            <value>fr:on-premise-captcha</value>
         </item>
     </captcha-component>
     <captcha-location>

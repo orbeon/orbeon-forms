@@ -4253,5 +4253,95 @@ class ConfigurationPropertiesTest
         assert(response.statusCode == status, url)
       }
     }
+
+    it("must round-trip canonical captcha component QNames and normalize legacy captcha property names and tokens (#2745)") {
+      // 1. Canonical QNames (`fr:recaptcha`, `fr:friendly-captcha`, `fr:on-premise-captcha`) round-trip with `xmlns:fr`
+      val canonicalDoc =
+        IOSupport.readOrbeonDom(
+          """<properties
+            |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.component.*.*"           value="fr:recaptcha"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.component.acme.order"    value="fr:friendly-captcha"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.component.hr.onboarding" value="fr:on-premise-captcha"/>
+            |</properties>""".stripMargin
+        )
+
+      val canonicalConfig = FormRunnerConfiguration.propertiesDomToConfigurationDom(canonicalDoc)
+      val globalCaptcha   = canonicalConfig.getRootElement.element("curated").element("detail").element("captcha-component")
+      assert(globalCaptcha.attributeValue("override")  == "true")
+      assert(globalCaptcha.attributeValue("value")     == "fr:recaptcha")
+      assert(globalCaptcha.attributeValue("selection") == "fr:recaptcha")
+
+      val overridesByScope =
+        canonicalConfig.getRootElement
+          .element("app-form-overrides")
+          .elements("override")
+          .map(e => (e.attributeValue("app"), e.attributeValue("form")) -> e)
+          .toMap
+
+      assert(overridesByScope(("acme", "order")).element("curated").element("detail").element("captcha-component").attributeValue("selection") == "fr:friendly-captcha")
+      assert(overridesByScope(("hr", "onboarding")).element("curated").element("detail").element("captcha-component").attributeValue("selection") == "fr:on-premise-captcha")
+
+      val canonicalOutDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(canonicalConfig)
+      val parsedPropSet   = PropertyStore.parse(canonicalOutDoc, "").globalPropertySet
+      for ((propName, expectedVal) <- List(
+        "oxf.fr.detail.captcha.component.*.*"           -> "fr:recaptcha",
+        "oxf.fr.detail.captcha.component.acme.order"    -> "fr:friendly-captcha",
+        "oxf.fr.detail.captcha.component.hr.onboarding" -> "fr:on-premise-captcha"
+      )) {
+        val prop = parsedPropSet.getPropertyOpt(propName).get
+        assert(prop.stringValue == expectedVal)
+        assert(prop.namespaces.get("fr").contains(XMLNames.FR))
+      }
+
+      // 2. Legacy `oxf.fr.detail.captcha.*` property names and legacy tokens (`reCAPTCHA`, `SimpleCaptcha`, `OnPremiseCaptcha`)
+      //    normalize cleanly without colliding with `captcha.location` / `captcha.visible`, and without migrating `reCAPTCHA2`
+      val legacyDoc =
+        IOSupport.readOrbeonDom(
+          """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.*.*"                 value="reCAPTCHA"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.acme.order"          value="SimpleCaptcha"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.hr.onboarding"       value="OnPremiseCaptcha"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.component.qa.legacy" value="reCAPTCHA2"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.location.*.*"        value="inside-wizard"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.location.acme.order" value="inside-wizard-last-page"/>
+            |    <property as="xs:string" name="oxf.fr.detail.captcha.visible.*.*"         value="fr:mode() = 'new'"/>
+            |</properties>""".stripMargin
+        )
+
+      val legacyConfig = FormRunnerConfiguration.propertiesDomToConfigurationDom(legacyDoc)
+      val legacyRoot   = legacyConfig.getRootElement
+      assert(legacyRoot.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
+
+      val legacyGlobalDetail = legacyRoot.element("curated").element("detail")
+      assert(legacyGlobalDetail.element("captcha-component").attributeValue("selection") == "fr:recaptcha")
+      assert(legacyGlobalDetail.element("captcha-location").attributeValue("selection")  == "inside-wizard")
+      assert(legacyGlobalDetail.element("captcha-visible").attributeValue("value")       == "fr:mode() = 'new'")
+
+      val legacyOverrides =
+        legacyRoot
+          .element("app-form-overrides")
+          .elements("override")
+          .map(e => (e.attributeValue("app"), e.attributeValue("form")) -> e.element("curated").element("detail"))
+          .toMap
+
+      assert(legacyOverrides(("acme", "order")).element("captcha-component").attributeValue("selection") == "fr:on-premise-captcha")
+      assert(legacyOverrides(("acme", "order")).element("captcha-location").attributeValue("selection")  == "inside-wizard-last-page")
+      assert(legacyOverrides(("hr", "onboarding")).element("captcha-component").attributeValue("selection") == "fr:on-premise-captcha")
+      assert(legacyOverrides(("qa", "legacy")).element("captcha-component").attributeValue("value") == "reCAPTCHA2")
+
+      val legacyOutDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(legacyConfig)
+      val outByName    = legacyOutDoc.getRootElement.elements("property").map(e => e.attributeValue("name") -> e.attributeValue("value")).toMap
+      assert(outByName == Map(
+        "oxf.fr.detail.captcha.component.*.*"           -> "fr:recaptcha",
+        "oxf.fr.detail.captcha.location.*.*"            -> "inside-wizard",
+        "oxf.fr.detail.captcha.visible.*.*"             -> "fr:mode() = 'new'",
+        "oxf.fr.detail.captcha.component.acme.order"    -> "fr:on-premise-captcha",
+        "oxf.fr.detail.captcha.location.acme.order"     -> "inside-wizard-last-page",
+        "oxf.fr.detail.captcha.component.hr.onboarding" -> "fr:on-premise-captcha",
+        "oxf.fr.detail.captcha.component.qa.legacy"     -> "reCAPTCHA2"
+      ))
+    }
   }
 }

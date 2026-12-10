@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Kryptering og hemmeligheder</label>
         <kek-missing-title>Rodnøgle er ikke konfigureret</kek-missing-title>
-        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) for at gemme driftsadgangskoder og hemmeligheder krypteret i databasen. Eksisterende indstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsætter med at virke uændret.</kek-missing-body>
-        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; for at angive eller tilsidesætte denne adgangskode i databasen.</kek-missing-inline>
+        <kek-missing-body>Konfigurer &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) for at gemme driftsadgangskoder og hemmeligheder krypteret i databasen. Eksisterende indstillinger i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsætter med at virke uændret.</kek-missing-body>
+        <kek-missing-inline>Konfigurer &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; for at angive eller tilsidesætte denne adgangskode i databasen.</kek-missing-inline>
         <kek-fallback-title>Rotation af rodnøgle afventer</kek-fallback-title>
         <kek-fallback-body-prefix>Hemmeligheder krypteret med en reserverodnøgle: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Genkrypter dem med den aktive rodnøgle, og klik på Gem for at fuldføre rotationen.</kek-fallback-body-suffix>
         <kek-rewrap-button>Genkrypter hemmeligheder med aktiv rodnøgle</kek-rewrap-button>
         <kek-unreadable-title>Hemmeligheder kan ikke dekrypteres</kek-unreadable-title>
         <kek-unreadable-body-prefix>Ulæselige databasehemmeligheder: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Gendan den forrige rodnøgle i &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt;, eller erstat de berørte hemmeligheder.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Gendan den forrige rodnøgle i &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt;, eller erstat de berørte hemmeligheder.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiv rodnøgle:</active-kek-label>
         <status-encrypted-db>Krypteret i databasen</status-encrypted-db>
         <status-fallback-kek>Reserverodnøgle</status-fallback-kek>

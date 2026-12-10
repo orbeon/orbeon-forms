@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Шифрование и секреты</label>
         <kek-missing-title>Корневой ключ не настроен</kek-missing-title>
-        <kek-missing-body>Настройте &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; в &lt;code&gt;properties-local.xml&lt;/code&gt; (или &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), чтобы хранить рабочие пароли и секреты в базе данных в зашифрованном виде. Существующие параметры в &lt;code&gt;properties-local.xml&lt;/code&gt; продолжают работать без изменений.</kek-missing-body>
-        <kek-missing-inline>Настройте &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; или &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt;, чтобы задать или переопределить этот пароль в базе данных.</kek-missing-inline>
+        <kek-missing-body>Настройте &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; в &lt;code&gt;properties-local.xml&lt;/code&gt; (или &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;), чтобы хранить рабочие пароли и секреты в базе данных в зашифрованном виде. Существующие параметры в &lt;code&gt;properties-local.xml&lt;/code&gt; продолжают работать без изменений.</kek-missing-body>
+        <kek-missing-inline>Настройте &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; или &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt;, чтобы задать или переопределить этот пароль в базе данных.</kek-missing-inline>
         <kek-fallback-title>Ожидается ротация корневого ключа</kek-fallback-title>
         <kek-fallback-body-prefix>Секреты, зашифрованные резервным корневым ключом: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Перешифруйте их активным корневым ключом и нажмите «Сохранить», чтобы завершить ротацию.</kek-fallback-body-suffix>
         <kek-rewrap-button>Перешифровать секреты активным корневым ключом</kek-rewrap-button>
         <kek-unreadable-title>Не удаётся расшифровать секреты</kek-unreadable-title>
         <kek-unreadable-body-prefix>Нечитаемые секреты в базе данных: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Восстановите предыдущий корневой ключ в &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; или замените затронутые секреты.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Восстановите предыдущий корневой ключ в &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; или замените затронутые секреты.</kek-unreadable-body-suffix>
         <active-kek-label>Активный корневой ключ:</active-kek-label>
         <status-encrypted-db>Зашифровано в БД</status-encrypted-db>
         <status-fallback-kek>Резервный корневой ключ</status-fallback-kek>

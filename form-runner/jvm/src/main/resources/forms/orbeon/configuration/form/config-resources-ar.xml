@@ -164,15 +164,15 @@
     <encryption-section>
         <label>التشفير والأسرار</label>
         <kek-missing-title>المفتاح الجذري غير مُكوَّن</kek-missing-title>
-        <kek-missing-body>قم بتكوين &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; في &lt;code&gt;properties-local.xml&lt;/code&gt; (أو &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) لتخزين كلمات المرور التشغيلية والأسرار مشفّرة في قاعدة البيانات. تستمر الإعدادات الحالية في &lt;code&gt;properties-local.xml&lt;/code&gt; في العمل دون تغيير.</kek-missing-body>
-        <kek-missing-inline>قم بتكوين &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; أو &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; لتعيين كلمة المرور هذه أو تجاوزها في قاعدة البيانات.</kek-missing-inline>
+        <kek-missing-body>قم بتكوين &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; في &lt;code&gt;properties-local.xml&lt;/code&gt; (أو &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) لتخزين كلمات المرور التشغيلية والأسرار مشفّرة في قاعدة البيانات. تستمر الإعدادات الحالية في &lt;code&gt;properties-local.xml&lt;/code&gt; في العمل دون تغيير.</kek-missing-body>
+        <kek-missing-inline>قم بتكوين &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; أو &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; لتعيين كلمة المرور هذه أو تجاوزها في قاعدة البيانات.</kek-missing-inline>
         <kek-fallback-title>تدوير المفتاح الجذري قيد الانتظار</kek-fallback-title>
         <kek-fallback-body-prefix>الأسرار المشفّرة بمفتاح جذري احتياطي: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. أعد تشفيرها باستخدام المفتاح الجذري النشط وانقر على حفظ لإكمال التدوير.</kek-fallback-body-suffix>
         <kek-rewrap-button>إعادة تشفير الأسرار بالمفتاح الجذري النشط</kek-rewrap-button>
         <kek-unreadable-title>يتعذر فك تشفير بعض الأسرار</kek-unreadable-title>
         <kek-unreadable-body-prefix>أسرار قاعدة البيانات غير القابلة للقراءة: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. استعد المفتاح الجذري السابق في &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; أو استبدل الأسرار المتأثرة.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. استعد المفتاح الجذري السابق في &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; أو استبدل الأسرار المتأثرة.</kek-unreadable-body-suffix>
         <active-kek-label>المفتاح الجذري النشط:</active-kek-label>
         <status-encrypted-db>مشفّر في قاعدة البيانات</status-encrypted-db>
         <status-fallback-kek>مفتاح جذري احتياطي</status-fallback-kek>

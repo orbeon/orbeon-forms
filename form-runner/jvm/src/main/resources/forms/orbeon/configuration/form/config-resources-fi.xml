@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Salaus ja salaisuudet</label>
         <kek-missing-title>Juuriavainta ei ole määritetty</kek-missing-title>
-        <kek-missing-body>Määritä &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; tiedostossa &lt;code&gt;properties-local.xml&lt;/code&gt; (tai &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), jotta käyttösalasanat ja salaisuudet voidaan tallentaa salattuina tietokantaan. Tiedoston &lt;code&gt;properties-local.xml&lt;/code&gt; nykyiset asetukset toimivat edelleen ennallaan.</kek-missing-body>
-        <kek-missing-inline>Määritä &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; tai &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; asettaaksesi tai korvataksesi tämän salasanan tietokannassa.</kek-missing-inline>
+        <kek-missing-body>Määritä &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; tiedostossa &lt;code&gt;properties-local.xml&lt;/code&gt; (tai &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;), jotta käyttösalasanat ja salaisuudet voidaan tallentaa salattuina tietokantaan. Tiedoston &lt;code&gt;properties-local.xml&lt;/code&gt; nykyiset asetukset toimivat edelleen ennallaan.</kek-missing-body>
+        <kek-missing-inline>Määritä &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; tai &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; asettaaksesi tai korvataksesi tämän salasanan tietokannassa.</kek-missing-inline>
         <kek-fallback-title>Juuriavaimen vaihto odottaa</kek-fallback-title>
         <kek-fallback-body-prefix>Varajuuriavaimella salatut salaisuudet: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Salaa ne uudelleen aktiivisella juuriavaimella ja viimeistele vaihto napsauttamalla Tallenna.</kek-fallback-body-suffix>
         <kek-rewrap-button>Salaa salaisuudet uudelleen aktiivisella juuriavaimella</kek-rewrap-button>
         <kek-unreadable-title>Salaisuuksia ei voida purkaa</kek-unreadable-title>
         <kek-unreadable-body-prefix>Lukukelvottomat tietokantasalaisuudet: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Palauta aiempi juuriavain ominaisuuteen &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; tai korvaa kyseiset salaisuudet.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Palauta aiempi juuriavain ominaisuuteen &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; tai korvaa kyseiset salaisuudet.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiivinen juuriavain:</active-kek-label>
         <status-encrypted-db>Salattu tietokantaan</status-encrypted-db>
         <status-fallback-kek>Varajuuriavain</status-fallback-kek>

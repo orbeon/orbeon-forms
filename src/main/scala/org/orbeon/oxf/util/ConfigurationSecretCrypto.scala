@@ -37,16 +37,16 @@ object ConfigurationSecretCrypto {
   val LocalScheme      : String = "local"
 
   // Boot-only root key properties (never loaded from `PersistencePropertyProvider`)
-  val RootPasswordProperty        : String = "oxf.crypto.root.password"
-  val RootPasswordFallbackProperty: String = "oxf.crypto.root.password.read-fallback"
-  val GeneralPasswordProperty     : String = "oxf.crypto.password"
-  val RootProviderProperty        : String = "oxf.crypto.root.provider"
+  val RootKeyProperty        : String = "oxf.crypto.root.key"
+  val RootKeyFallbackProperty: String = "oxf.crypto.root.key.read-fallback"
+  val GeneralPasswordProperty: String = "oxf.crypto.password"
+  val RootProviderProperty   : String = "oxf.crypto.root.provider"
 
   // Boot-only root key environment variables (`*_FILE` takes precedence over direct env var)
-  val RootPasswordFileEnv         : String = "ORBEON_CRYPTO_ROOT_PASSWORD_FILE"
-  val RootPasswordEnv             : String = "ORBEON_CRYPTO_ROOT_PASSWORD"
-  val RootPasswordFallbackFileEnv : String = "ORBEON_CRYPTO_ROOT_PASSWORD_READ_FALLBACK_FILE"
-  val RootPasswordFallbackEnv     : String = "ORBEON_CRYPTO_ROOT_PASSWORD_READ_FALLBACK"
+  val RootKeyFileEnv         : String = "ORBEON_CRYPTO_ROOT_KEY_FILE"
+  val RootKeyEnv             : String = "ORBEON_CRYPTO_ROOT_KEY"
+  val RootKeyFallbackFileEnv : String = "ORBEON_CRYPTO_ROOT_KEY_READ_FALLBACK_FILE"
+  val RootKeyFallbackEnv     : String = "ORBEON_CRYPTO_ROOT_KEY_READ_FALLBACK"
 
   sealed trait KekStatus
   object KekStatus {
@@ -394,13 +394,13 @@ object ConfigurationSecretCrypto {
     ): LocalKek = {
       if (fipsMode && password.getBytes(CharsetNames.Utf8).length < FipsMinPasswordBytes)
         throw new ConfigurationException(
-          s"Root password from `$sourceName` must be at least $FipsMinPasswordBytes UTF-8 bytes in FIPS mode"
+          s"Root key from `$sourceName` must be at least $FipsMinPasswordBytes UTF-8 bytes in FIPS mode"
         )
 
       val kid = computeKid(password)
 
-      // Enforce entropy check on the active root password when enabled; do not block `.read-fallback` root passwords on entropy
-      // so administrators can always decrypt and rotate off a legacy low-entropy root password.
+      // Enforce entropy check on the active root key when enabled; do not block `.read-fallback` root keys on entropy
+      // so administrators can always decrypt and rotate off a legacy low-entropy root key.
       if (isActive && checkStrength) {
         val isStrong =
           validatedActiveKeks.computeIfAbsent(
@@ -408,7 +408,7 @@ object ConfigurationSecretCrypto {
             _ => java.lang.Boolean.valueOf(PasswordChecker.checkAndLog(sourceName, password))
           )
         if (! isStrong.booleanValue())
-          throw new ConfigurationException(s"Invalid root password for `$sourceName`, see log for details")
+          throw new ConfigurationException(s"Invalid root key for `$sourceName`, see log for details")
       }
 
       LocalKek(sourceName, password, kid)
@@ -425,9 +425,9 @@ object ConfigurationSecretCrypto {
         val checkStrength = isBootPasswordStrengthChecked(ps)
 
         val dedicatedActiveRawOpt =
-          readSecretFromFileEnvOpt(RootPasswordFileEnv, env)
-            .orElse(readSecretFromEnvOpt(RootPasswordEnv, env))
-            .orElse(readSecretFromBootPropertyOpt(RootPasswordProperty, ps))
+          readSecretFromFileEnvOpt(RootKeyFileEnv, env)
+            .orElse(readSecretFromEnvOpt(RootKeyEnv, env))
+            .orElse(readSecretFromBootPropertyOpt(RootKeyProperty, ps))
 
         val generalActiveRawOpt =
           readSecretFromBootPropertyOpt(GeneralPasswordProperty, ps)
@@ -444,9 +444,9 @@ object ConfigurationSecretCrypto {
           }
 
         val explicitFallbackRaws = List(
-          readSecretFromFileEnvOpt(RootPasswordFallbackFileEnv, env),
-          readSecretFromEnvOpt(RootPasswordFallbackEnv, env),
-          readSecretFromBootPropertyOpt(RootPasswordFallbackProperty, ps)
+          readSecretFromFileEnvOpt(RootKeyFallbackFileEnv, env),
+          readSecretFromEnvOpt(RootKeyFallbackEnv, env),
+          readSecretFromBootPropertyOpt(RootKeyFallbackProperty, ps)
         ).flatten
 
         // When a dedicated `root` key is active, automatically include `oxf.crypto.password`
@@ -494,7 +494,7 @@ object ConfigurationSecretCrypto {
         val activeKek =
           keyring.activeOpt.getOrElse(
             throw new MissingKekException(
-              s"Cannot encrypt `$propertyName`: no root key is configured (set `$RootPasswordFileEnv`, `$RootPasswordEnv`, `$RootPasswordProperty`, or `$GeneralPasswordProperty`)"
+              s"Cannot encrypt `$propertyName`: no root key is configured (set `$RootKeyFileEnv`, `$RootKeyEnv`, `$RootKeyProperty`, or `$GeneralPasswordProperty`)"
             )
           )
         val ciphertext =

@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Encriptação e segredos</label>
         <kek-missing-title>Chave raiz não configurada</kek-missing-title>
-        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; em &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) para guardar palavras-passe operacionais e segredos encriptados na base de dados. As definições existentes em &lt;code&gt;properties-local.xml&lt;/code&gt; continuam a funcionar sem alterações.</kek-missing-body>
-        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; para definir ou substituir esta palavra-passe na base de dados.</kek-missing-inline>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; em &lt;code&gt;properties-local.xml&lt;/code&gt; (ou &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) para guardar palavras-passe operacionais e segredos encriptados na base de dados. As definições existentes em &lt;code&gt;properties-local.xml&lt;/code&gt; continuam a funcionar sem alterações.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; ou &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; para definir ou substituir esta palavra-passe na base de dados.</kek-missing-inline>
         <kek-fallback-title>Rotação da chave raiz pendente</kek-fallback-title>
         <kek-fallback-body-prefix>Segredos encriptados com uma chave raiz de recurso: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Volte a encriptá-los com a chave raiz ativa e clique em Guardar para concluir a rotação.</kek-fallback-body-suffix>
         <kek-rewrap-button>Reencriptar segredos com a chave raiz ativa</kek-rewrap-button>
         <kek-unreadable-title>Não é possível desencriptar alguns segredos</kek-unreadable-title>
         <kek-unreadable-body-prefix>Segredos ilegíveis na base de dados: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaure a chave raiz anterior em &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; ou substitua os segredos afetados.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Restaure a chave raiz anterior em &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; ou substitua os segredos afetados.</kek-unreadable-body-suffix>
         <active-kek-label>Chave raiz ativa:</active-kek-label>
         <status-encrypted-db>Encriptado na base de dados</status-encrypted-db>
         <status-fallback-kek>Chave raiz de recurso</status-fallback-kek>

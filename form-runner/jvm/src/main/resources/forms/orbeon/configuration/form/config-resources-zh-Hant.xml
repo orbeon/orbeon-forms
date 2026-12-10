@@ -164,15 +164,15 @@
     <encryption-section>
         <label>加密與密鑰</label>
         <kek-missing-title>尚未設定根金鑰</kek-missing-title>
-        <kek-missing-body>請在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中設定 &lt;code&gt;oxf.crypto.root.password&lt;/code&gt;（或設定 &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;），以將維運密碼與密鑰加密儲存於資料庫中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的既有設定仍會維持運作。</kek-missing-body>
-        <kek-missing-inline>請設定 &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; 以在資料庫中設定或覆寫此密碼。</kek-missing-inline>
+        <kek-missing-body>請在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中設定 &lt;code&gt;oxf.crypto.root.key&lt;/code&gt;（或設定 &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;），以將維運密碼與密鑰加密儲存於資料庫中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的既有設定仍會維持運作。</kek-missing-body>
+        <kek-missing-inline>請設定 &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; 以在資料庫中設定或覆寫此密碼。</kek-missing-inline>
         <kek-fallback-title>待完成根金鑰輪替</kek-fallback-title>
         <kek-fallback-body-prefix>以備援根金鑰加密的密鑰數量：</kek-fallback-body-prefix>
         <kek-fallback-body-suffix>。請使用目前啟用的根金鑰重新加密，並點擊「儲存」以完成輪替。</kek-fallback-body-suffix>
         <kek-rewrap-button>使用啟用中的根金鑰重新加密密鑰</kek-rewrap-button>
         <kek-unreadable-title>無法解密部分密鑰</kek-unreadable-title>
         <kek-unreadable-body-prefix>無法讀取的資料庫密鑰數量：</kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>。請在 &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; 中還原先前的根金鑰，或替換受影響的密鑰。</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>。請在 &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; 中還原先前的根金鑰，或替換受影響的密鑰。</kek-unreadable-body-suffix>
         <active-kek-label>啟用中的根金鑰：</active-kek-label>
         <status-encrypted-db>已於資料庫加密</status-encrypted-db>
         <status-fallback-kek>備援根金鑰</status-fallback-kek>

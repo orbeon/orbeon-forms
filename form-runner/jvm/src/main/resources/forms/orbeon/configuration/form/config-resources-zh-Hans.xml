@@ -164,15 +164,15 @@
     <encryption-section>
         <label>加密与密钥</label>
         <kek-missing-title>未配置根密钥</kek-missing-title>
-        <kek-missing-body>请在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中配置 &lt;code&gt;oxf.crypto.root.password&lt;/code&gt;（或设置 &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;），以便将运维密码和密钥加密存储在数据库中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的现有设置将继续照常工作。</kek-missing-body>
-        <kek-missing-inline>请配置 &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; 以在数据库中设置或覆盖此密码。</kek-missing-inline>
+        <kek-missing-body>请在 &lt;code&gt;properties-local.xml&lt;/code&gt; 中配置 &lt;code&gt;oxf.crypto.root.key&lt;/code&gt;（或设置 &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;），以便将运维密码和密钥加密存储在数据库中。&lt;code&gt;properties-local.xml&lt;/code&gt; 中的现有设置将继续照常工作。</kek-missing-body>
+        <kek-missing-inline>请配置 &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; 或 &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; 以在数据库中设置或覆盖此密码。</kek-missing-inline>
         <kek-fallback-title>待完成根密钥轮换</kek-fallback-title>
         <kek-fallback-body-prefix>使用回退根密钥加密的密钥数量：</kek-fallback-body-prefix>
         <kek-fallback-body-suffix>。请使用当前活动根密钥重新加密并点击“保存”以完成轮换。</kek-fallback-body-suffix>
         <kek-rewrap-button>使用活动根密钥重新加密密钥</kek-rewrap-button>
         <kek-unreadable-title>无法解密部分密钥</kek-unreadable-title>
         <kek-unreadable-body-prefix>无法读取的数据库密钥数量：</kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>。请在 &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; 中恢复先前的根密钥，或替换受影响的密钥。</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>。请在 &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; 中恢复先前的根密钥，或替换受影响的密钥。</kek-unreadable-body-suffix>
         <active-kek-label>活动根密钥：</active-kek-label>
         <status-encrypted-db>已在数据库中加密</status-encrypted-db>
         <status-fallback-kek>回退根密钥</status-fallback-kek>

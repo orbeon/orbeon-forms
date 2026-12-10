@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Crittografia e segreti</label>
         <kek-missing-title>Chiave radice non configurata</kek-missing-title>
-        <kek-missing-body>Configura &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (oppure &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) per archiviare password operative e segreti crittografati nel database. Le impostazioni esistenti in &lt;code&gt;properties-local.xml&lt;/code&gt; continuano a funzionare invariate.</kek-missing-body>
-        <kek-missing-inline>Configura &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; per impostare o sovrascrivere questa password nel database.</kek-missing-inline>
+        <kek-missing-body>Configura &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; in &lt;code&gt;properties-local.xml&lt;/code&gt; (oppure &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) per archiviare password operative e segreti crittografati nel database. Le impostazioni esistenti in &lt;code&gt;properties-local.xml&lt;/code&gt; continuano a funzionare invariate.</kek-missing-body>
+        <kek-missing-inline>Configura &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; per impostare o sovrascrivere questa password nel database.</kek-missing-inline>
         <kek-fallback-title>Rotazione chiave radice in sospeso</kek-fallback-title>
         <kek-fallback-body-prefix>Segreti crittografati con una chiave radice di fallback: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Ricrittografali con la chiave radice attiva e fai clic su Salva per completare la rotazione.</kek-fallback-body-suffix>
         <kek-rewrap-button>Ricrittografa segreti con chiave radice attiva</kek-rewrap-button>
         <kek-unreadable-title>Impossibile decrittografare alcuni segreti</kek-unreadable-title>
         <kek-unreadable-body-prefix>Segreti del database illeggibili: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Ripristina la chiave radice precedente in &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; oppure sostituisci i segreti interessati.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Ripristina la chiave radice precedente in &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; oppure sostituisci i segreti interessati.</kek-unreadable-body-suffix>
         <active-kek-label>Chiave radice attiva:</active-kek-label>
         <status-encrypted-db>Crittografato nel database</status-encrypted-db>
         <status-fallback-kek>Chiave radice di fallback</status-fallback-kek>

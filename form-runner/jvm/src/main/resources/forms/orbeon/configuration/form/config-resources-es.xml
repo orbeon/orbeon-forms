@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Cifrado y secretos</label>
         <kek-missing-title>Clave raíz no configurada</kek-missing-title>
-        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; en &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) para almacenar contraseñas operativas y secretos cifrados en la base de datos. Los ajustes existentes en &lt;code&gt;properties-local.xml&lt;/code&gt; siguen funcionando sin cambios.</kek-missing-body>
-        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; u &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; para establecer o sobrescribir esta contraseña en la base de datos.</kek-missing-inline>
+        <kek-missing-body>Configure &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; en &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) para almacenar contraseñas operativas y secretos cifrados en la base de datos. Los ajustes existentes en &lt;code&gt;properties-local.xml&lt;/code&gt; siguen funcionando sin cambios.</kek-missing-body>
+        <kek-missing-inline>Configure &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; u &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; para establecer o sobrescribir esta contraseña en la base de datos.</kek-missing-inline>
         <kek-fallback-title>Rotación de clave raíz pendiente</kek-fallback-title>
         <kek-fallback-body-prefix>Secretos cifrados con una clave raíz de respaldo: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Vuelva a cifrarlos con la clave raíz activa y haga clic en Guardar para completar la rotación.</kek-fallback-body-suffix>
         <kek-rewrap-button>Volver a cifrar secretos con la clave raíz activa</kek-rewrap-button>
         <kek-unreadable-title>No se pueden descifrar algunos secretos</kek-unreadable-title>
         <kek-unreadable-body-prefix>Secretos ilegibles en la base de datos: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaure la clave raíz anterior en &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; o reemplace los secretos afectados.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Restaure la clave raíz anterior en &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; o reemplace los secretos afectados.</kek-unreadable-body-suffix>
         <active-kek-label>Clave raíz activa:</active-kek-label>
         <status-encrypted-db>Cifrado en base de datos</status-encrypted-db>
         <status-fallback-kek>Clave raíz de respaldo</status-fallback-kek>

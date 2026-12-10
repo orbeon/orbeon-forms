@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Titkosítás és titkok</label>
         <kek-missing-title>Gyökérkulcs nincs beállítva</kek-missing-title>
-        <kek-missing-body>Állítsa be az &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; tulajdonságot a &lt;code&gt;properties-local.xml&lt;/code&gt; fájlban (vagy az &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt; változót), hogy az üzemi jelszavakat és titkokat titkosítva tárolja az adatbázisban. A &lt;code&gt;properties-local.xml&lt;/code&gt; meglévő beállításai változatlanul működnek tovább.</kek-missing-body>
-        <kek-missing-inline>Állítsa be az &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; vagy &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; értéket a jelszó adatbázisbeli megadásához vagy felülbírálásához.</kek-missing-inline>
+        <kek-missing-body>Állítsa be az &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; tulajdonságot a &lt;code&gt;properties-local.xml&lt;/code&gt; fájlban (vagy az &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt; változót), hogy az üzemi jelszavakat és titkokat titkosítva tárolja az adatbázisban. A &lt;code&gt;properties-local.xml&lt;/code&gt; meglévő beállításai változatlanul működnek tovább.</kek-missing-body>
+        <kek-missing-inline>Állítsa be az &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; vagy &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; értéket a jelszó adatbázisbeli megadásához vagy felülbírálásához.</kek-missing-inline>
         <kek-fallback-title>Gyökérkulcs-forgatás folyamatban</kek-fallback-title>
         <kek-fallback-body-prefix>Tartalék gyökérkulccsal titkosított titkok: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Titkosítsa újra őket az aktív gyökérkulccsal, majd kattintson a Mentés gombra a forgatás befejezéséhez.</kek-fallback-body-suffix>
         <kek-rewrap-button>Titkok újratitkosítása az aktív gyökérkulccsal</kek-rewrap-button>
         <kek-unreadable-title>Egyes titkok nem fejthetők vissza</kek-unreadable-title>
         <kek-unreadable-body-prefix>Olvashatatlan adatbázis-titkok: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Állítsa vissza az előző gyökérkulcsot az &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; tulajdonságban, vagy cserélje le az érintett titkokat.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Állítsa vissza az előző gyökérkulcsot az &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; tulajdonságban, vagy cserélje le az érintett titkokat.</kek-unreadable-body-suffix>
         <active-kek-label>Aktív gyökérkulcs:</active-kek-label>
         <status-encrypted-db>Adatbázisban titkosítva</status-encrypted-db>
         <status-fallback-kek>Tartalék gyökérkulcs</status-fallback-kek>

@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Şifreleme ve Sırlar</label>
         <kek-missing-title>Kök Anahtar Yapılandırılmadı</kek-missing-title>
-        <kek-missing-body>Operasyonel parolaları ve sırları veritabanında şifreli olarak saklamak için &lt;code&gt;properties-local.xml&lt;/code&gt; içinde &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; özelliğini (veya &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) yapılandırın. &lt;code&gt;properties-local.xml&lt;/code&gt; içindeki mevcut ayarlar değişmeden çalışmaya devam eder.</kek-missing-body>
-        <kek-missing-inline>Bu parolayı veritabanında ayarlamak veya geçersiz kılmak için &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; ya da &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; yapılandırın.</kek-missing-inline>
+        <kek-missing-body>Operasyonel parolaları ve sırları veritabanında şifreli olarak saklamak için &lt;code&gt;properties-local.xml&lt;/code&gt; içinde &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; özelliğini (veya &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) yapılandırın. &lt;code&gt;properties-local.xml&lt;/code&gt; içindeki mevcut ayarlar değişmeden çalışmaya devam eder.</kek-missing-body>
+        <kek-missing-inline>Bu parolayı veritabanında ayarlamak veya geçersiz kılmak için &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; ya da &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; yapılandırın.</kek-missing-inline>
         <kek-fallback-title>Kök Anahtar Döndürme Bekliyor</kek-fallback-title>
         <kek-fallback-body-prefix>Yedek kök anahtar ile şifrelenmiş sırlar: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Bunları etkin kök anahtar ile yeniden şifreleyin ve döndürmeyi tamamlamak için Kaydet'e tıklayın.</kek-fallback-body-suffix>
         <kek-rewrap-button>Sırları Etkin Kök Anahtar ile Yeniden Şifrele</kek-rewrap-button>
         <kek-unreadable-title>Sırların Şifresi Çözülemiyor</kek-unreadable-title>
         <kek-unreadable-body-prefix>Okunamayan veritabanı sırları: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Önceki kök anahtarı &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; içinde geri yükleyin veya etkilenen sırları değiştirin.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Önceki kök anahtarı &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; içinde geri yükleyin veya etkilenen sırları değiştirin.</kek-unreadable-body-suffix>
         <active-kek-label>Etkin Kök Anahtar:</active-kek-label>
         <status-encrypted-db>Veritabanında Şifreli</status-encrypted-db>
         <status-fallback-kek>Yedek Kök Anahtar</status-fallback-kek>

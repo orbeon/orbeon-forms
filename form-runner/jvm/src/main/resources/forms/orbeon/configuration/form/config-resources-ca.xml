@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Xifratge i secrets</label>
         <kek-missing-title>Clau arrel no configurada</kek-missing-title>
-        <kek-missing-body>Configureu &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; a &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) per emmagatzemar contrasenyes operatives i secrets xifrats a la base de dades. Els paràmetres existents a &lt;code&gt;properties-local.xml&lt;/code&gt; continuen funcionant sense canvis.</kek-missing-body>
-        <kek-missing-inline>Configureu &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; per definir o sobreescriure aquesta contrasenya a la base de dades.</kek-missing-inline>
+        <kek-missing-body>Configureu &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; a &lt;code&gt;properties-local.xml&lt;/code&gt; (o &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) per emmagatzemar contrasenyes operatives i secrets xifrats a la base de dades. Els paràmetres existents a &lt;code&gt;properties-local.xml&lt;/code&gt; continuen funcionant sense canvis.</kek-missing-body>
+        <kek-missing-inline>Configureu &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; o &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; per definir o sobreescriure aquesta contrasenya a la base de dades.</kek-missing-inline>
         <kek-fallback-title>Rotació de la clau arrel pendent</kek-fallback-title>
         <kek-fallback-body-prefix>Secrets xifrats amb una clau arrel de reserva: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Torneu-los a xifrar amb la clau arrel activa i feu clic a Desa per completar la rotació.</kek-fallback-body-suffix>
         <kek-rewrap-button>Torna a xifrar els secrets amb la clau arrel activa</kek-rewrap-button>
         <kek-unreadable-title>No es poden desxifrar alguns secrets</kek-unreadable-title>
         <kek-unreadable-body-prefix>Secrets il·legibles a la base de dades: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Restaureu la clau arrel anterior a &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; o substituïu els secrets afectats.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Restaureu la clau arrel anterior a &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; o substituïu els secrets afectats.</kek-unreadable-body-suffix>
         <active-kek-label>Clau arrel activa:</active-kek-label>
         <status-encrypted-db>Xifrat a la base de dades</status-encrypted-db>
         <status-fallback-kek>Clau arrel de reserva</status-fallback-kek>

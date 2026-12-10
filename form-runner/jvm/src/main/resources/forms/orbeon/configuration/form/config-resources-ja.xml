@@ -164,15 +164,15 @@
     <encryption-section>
         <label>暗号化とシークレット</label>
         <kek-missing-title>ルートキーが設定されていません</kek-missing-title>
-        <kek-missing-body>運用パスワードやシークレットをデータベースに暗号化して保存するには、&lt;code&gt;properties-local.xml&lt;/code&gt; で &lt;code&gt;oxf.crypto.root.password&lt;/code&gt;（または &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;）を設定してください。&lt;code&gt;properties-local.xml&lt;/code&gt; の既存の設定はそのまま機能し続けます。</kek-missing-body>
-        <kek-missing-inline>このパスワードをデータベースに設定または上書きするには、&lt;code&gt;oxf.crypto.root.password&lt;/code&gt; または &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; を設定してください。</kek-missing-inline>
+        <kek-missing-body>運用パスワードやシークレットをデータベースに暗号化して保存するには、&lt;code&gt;properties-local.xml&lt;/code&gt; で &lt;code&gt;oxf.crypto.root.key&lt;/code&gt;（または &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;）を設定してください。&lt;code&gt;properties-local.xml&lt;/code&gt; の既存の設定はそのまま機能し続けます。</kek-missing-body>
+        <kek-missing-inline>このパスワードをデータベースに設定または上書きするには、&lt;code&gt;oxf.crypto.root.key&lt;/code&gt; または &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; を設定してください。</kek-missing-inline>
         <kek-fallback-title>ルートキーのローテーション保留中</kek-fallback-title>
         <kek-fallback-body-prefix>フォールバックルートキーで暗号化されているシークレット数: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>。アクティブなルートキーで再暗号化し、「保存」をクリックしてローテーションを完了してください。</kek-fallback-body-suffix>
         <kek-rewrap-button>アクティブなルートキーでシークレットを再暗号化</kek-rewrap-button>
         <kek-unreadable-title>シークレットを復号できません</kek-unreadable-title>
         <kek-unreadable-body-prefix>復号できないデータベース内シークレット数: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>。&lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; に以前のルートキーを復元するか、該当するシークレットを置き換えてください。</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>。&lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; に以前のルートキーを復元するか、該当するシークレットを置き換えてください。</kek-unreadable-body-suffix>
         <active-kek-label>アクティブなルートキー:</active-kek-label>
         <status-encrypted-db>データベースで暗号化済み</status-encrypted-db>
         <status-fallback-kek>フォールバックルートキー</status-fallback-kek>

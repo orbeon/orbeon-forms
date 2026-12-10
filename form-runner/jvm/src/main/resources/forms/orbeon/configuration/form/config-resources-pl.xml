@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Szyfrowanie i sekrety</label>
         <kek-missing-title>Klucz główny nie jest skonfigurowany</kek-missing-title>
-        <kek-missing-body>Skonfiguruj &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; (lub &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;), aby przechowywać hasła operacyjne i sekrety w postaci zaszyfrowanej w bazie danych. Istniejące ustawienia w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; działają nadal bez zmian.</kek-missing-body>
-        <kek-missing-inline>Skonfiguruj &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; lub &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt;, aby ustawić lub nadpisać to hasło w bazie danych.</kek-missing-inline>
+        <kek-missing-body>Skonfiguruj &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; (lub &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;), aby przechowywać hasła operacyjne i sekrety w postaci zaszyfrowanej w bazie danych. Istniejące ustawienia w pliku &lt;code&gt;properties-local.xml&lt;/code&gt; działają nadal bez zmian.</kek-missing-body>
+        <kek-missing-inline>Skonfiguruj &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; lub &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt;, aby ustawić lub nadpisać to hasło w bazie danych.</kek-missing-inline>
         <kek-fallback-title>Oczekująca rotacja klucza głównego</kek-fallback-title>
         <kek-fallback-body-prefix>Sekrety zaszyfrowane zapasowym kluczem głównym: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Zaszyfruj je ponownie aktywnym kluczem głównym i kliknij Zapisz, aby zakończyć rotację.</kek-fallback-body-suffix>
         <kek-rewrap-button>Zaszyfruj ponownie sekrety aktywnym kluczem głównym</kek-rewrap-button>
         <kek-unreadable-title>Nie można odszyfrować sekretów</kek-unreadable-title>
         <kek-unreadable-body-prefix>Nieczytelne sekrety w bazie danych: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Przywróć poprzedni klucz główny we właściwości &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; lub zastąp dotknięte sekrety.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Przywróć poprzedni klucz główny we właściwości &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; lub zastąp dotknięte sekrety.</kek-unreadable-body-suffix>
         <active-kek-label>Aktywny klucz główny:</active-kek-label>
         <status-encrypted-db>Zaszyfrowano w bazie danych</status-encrypted-db>
         <status-fallback-kek>Zapasowy klucz główny</status-fallback-kek>

@@ -164,15 +164,15 @@
     <encryption-section>
         <label>Kryptering och hemligheter</label>
         <kek-missing-title>Rotnyckel är inte konfigurerad</kek-missing-title>
-        <kek-missing-body>Konfigurera &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD_FILE&lt;/code&gt;) för att lagra driftlösenord och hemligheter krypterade i databasen. Befintliga inställningar i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsätter att fungera oförändrat.</kek-missing-body>
-        <kek-missing-inline>Konfigurera &lt;code&gt;oxf.crypto.root.password&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_ROOT_PASSWORD&lt;/code&gt; för att ange eller åsidosätta detta lösenord i databasen.</kek-missing-inline>
+        <kek-missing-body>Konfigurera &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; i &lt;code&gt;properties-local.xml&lt;/code&gt; (eller &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; / &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY_FILE&lt;/code&gt;) för att lagra driftlösenord och hemligheter krypterade i databasen. Befintliga inställningar i &lt;code&gt;properties-local.xml&lt;/code&gt; fortsätter att fungera oförändrat.</kek-missing-body>
+        <kek-missing-inline>Konfigurera &lt;code&gt;oxf.crypto.root.key&lt;/code&gt; eller &lt;code&gt;ORBEON_CRYPTO_ROOT_KEY&lt;/code&gt; för att ange eller åsidosätta detta lösenord i databasen.</kek-missing-inline>
         <kek-fallback-title>Rotnyckelrotation väntar</kek-fallback-title>
         <kek-fallback-body-prefix>Hemligheter krypterade med en reservrotnyckel: </kek-fallback-body-prefix>
         <kek-fallback-body-suffix>. Kryptera om dem med den aktiva rotnyckeln och klicka på Spara för att slutföra rotationen.</kek-fallback-body-suffix>
         <kek-rewrap-button>Kryptera om hemligheter med aktiv rotnyckel</kek-rewrap-button>
         <kek-unreadable-title>Hemligheter kan inte dekrypteras</kek-unreadable-title>
         <kek-unreadable-body-prefix>Oläsbara databashemligheter: </kek-unreadable-body-prefix>
-        <kek-unreadable-body-suffix>. Återställ föregående rotnyckel i &lt;code&gt;oxf.crypto.root.password.read-fallback&lt;/code&gt; eller ersätt de berörda hemligheterna.</kek-unreadable-body-suffix>
+        <kek-unreadable-body-suffix>. Återställ föregående rotnyckel i &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; eller ersätt de berörda hemligheterna.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiv rotnyckel:</active-kek-label>
         <status-encrypted-db>Krypterad i databasen</status-encrypted-db>
         <status-fallback-kek>Reservrotnyckel</status-fallback-kek>

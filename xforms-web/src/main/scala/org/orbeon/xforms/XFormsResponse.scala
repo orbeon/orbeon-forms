@@ -16,6 +16,7 @@ import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
 import scalatags.JsDom
 import scalatags.JsDom.all.*
 
+import scala.collection.mutable
 import scala.concurrent.duration.{span as _, *}
 import scala.scalajs.js
 import scala.scalajs.js.Dynamic.global as g
@@ -1094,7 +1095,6 @@ object XFormsResponse {
   }
 
   // TODO:
-  //  - Resolve nested `optgroup`s.
   //  - use direct serialization/deserialization instead of custom JSON.
   //    See `XFormsSelect1Control.outputAjaxDiffUseClientValue()`.
 
@@ -1108,37 +1108,45 @@ object XFormsResponse {
         val selectedValues =
           select.options.filter(_.selected).map(_.value)
 
-        def generateItem(itemElement: ItemsetItem): Option[html.Element] = {
+        val topLevelElements = mutable.ListBuffer.empty[html.Element]
+        var currentOptgroupOpt: Option[html.OptGroup] = None
+
+        def appendItem(itemElement: ItemsetItem): Unit = {
 
           val classOpt = itemElement.attributes.toOption.flatMap(_.get("class"))
 
           (itemElement.children.toOption, itemElement.value.toOption) match {
             case (None, Some(value)) =>
-              Some(
+              val option =
                 dom.document.createOptionElement.kestrel { option =>
                   option.value     = value
                   option.selected  = itemElement.value.exists(selectedValues.contains)
                   option.innerHTML = itemElement.label.getOrElse("")
                   classOpt.foreach(option.className = _)
                 }
-              )
+              currentOptgroupOpt match {
+                case Some(optgroup) => optgroup.appendChild(option)
+                case None           => topLevelElements += option
+              }
             case (Some(children), None) =>
-              Some(
+              val optgroup =
                 dom.document.createOptGroupElement.kestrel { optgroup =>
                   optgroup.label = itemElement.label.getOrElse("")
                   classOpt.foreach(optgroup.className = _)
-                  optgroup.replaceChildren(children.toList.flatMap(generateItem)*)
                 }
-              )
+              topLevelElements += optgroup
+              currentOptgroupOpt = Some(optgroup)
+              children.foreach(appendItem)
+              currentOptgroupOpt = None
             case (Some(_), Some(_)) | (None, None) =>
               // This should not happen
               logger.error(s"Invalid itemset item has children and a value")
               dom.console.log(itemElement)
-              None
           }
         }
 
-        select.replaceChildren(itemsetTree.toList.flatMap(generateItem)*)
+        itemsetTree.foreach(appendItem)
+        select.replaceChildren(topLevelElements.toSeq*)
 
       case _ =>
         // This should not happen but if it does we'd like to know about it without entirely stopping the

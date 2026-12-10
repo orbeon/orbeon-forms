@@ -132,6 +132,7 @@ object ItemsetSupport {
 
                     // Node stack tracks the relative position of the current node wrt ancestor nodes
                     var levelAndStack: (Int, List[om.Item]) = (0, Nil)
+                    val savedContainer = currentContainer
 
                     for (currentPosition <- 1 to currentSequence.size)
                       withIteration(currentPosition) { currentXPathItem =>
@@ -151,6 +152,8 @@ object ItemsetSupport {
                         }
 
                       }(contextStack)
+
+                    currentContainer = savedContainer
                   case XFORMS_CHOICES_QNAME =>
 
                     contextStack.pushBinding(elem, getElementEffectiveId(parentEffectiveId, elem), elem.scope, select1Control, failFastCollector)

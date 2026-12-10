@@ -2869,6 +2869,11 @@ class ConfigurationPropertiesTest
             assert(discardButtons.isEmpty)
             assert(themes == List("acme-sales" -> "2026", "kept" -> "acme-sales"))
             assert(edited == "kept")
+            // The editor shows this theme again, and not the one which Cancel removed
+            assert(output("fr-theme-editor-picker").contains("kept"))
+            openEditor()
+            assert(output("fr-theme-editor-picker").contains("kept"))
+            activate("fr-theme-editor-cancel")
             assert(appearance(configRoot, "style-theme")        == ("true" -> "acme-sales"))
             assert(appearance(configRoot, "global-style-theme") == ("true" -> "acme-sales"))
           }

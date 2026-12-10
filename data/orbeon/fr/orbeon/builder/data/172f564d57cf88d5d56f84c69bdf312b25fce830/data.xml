@@ -148,9 +148,9 @@
                     <application-name>orbeon-features</application-name>
                     <form-name>wizard-and-navigation</form-name>
                     <title xml:lang="en">Wizard Modes, Section Status &amp; Conditional Steps</title>
-                    <description xml:lang="en" mediatype="text/html">&lt;p&gt;Global Tech Expo exhibitor onboarding — an interactive guide to the multi-page &lt;em&gt;Wizard&lt;/em&gt; view, featuring left-hand table of contents, section status indicators, individually navigable subsections, conditional wizard steps, and a live QR pass summary.&lt;/p&gt;</description>
+                    <description xml:lang="en" mediatype="text/html">&lt;div&gt;Global Tech Expo exhibitor onboarding — an interactive guide to the multi-page &lt;em&gt;Wizard&lt;/em&gt; view, featuring left-hand table of contents, section status indicators, individually navigable subsections, conditional wizard steps, and a live QR pass summary.&lt;/div&gt;</description>
                     <title xml:lang="fr">Assistant multi-étapes, statut des sections et étapes conditionnelles</title>
-                    <description xml:lang="fr" mediatype="text/html">&lt;p&gt;Inscription exposant au salon Global Tech Expo — guide interactif de l'&lt;em&gt;Assistant multi-étapes&lt;/em&gt; avec table des matières latérale, indicateurs d'état des sections, navigation par sous-sections, étapes conditionnelles et badge QR dynamique.&lt;/p&gt;</description>
+                    <description xml:lang="fr" mediatype="text/html">&lt;div&gt;Inscription exposant au salon Global Tech Expo — guide interactif de l'&lt;em&gt;Assistant multi-étapes&lt;/em&gt; avec table des matières latérale, indicateurs d'état des sections, navigation par sous-sections, étapes conditionnelles et badge QR dynamique.&lt;/div&gt;</description>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
                     <thumbnail filename="wizard-and-navigation.webp" mediatype="image/webp" size="10618">/fr/service/persistence/crud/orbeon/builder/data/172f564d57cf88d5d56f84c69bdf312b25fce830/32c0ed557d4be549a7f30e59a842cdfaca1ad709.bin</thumbnail>

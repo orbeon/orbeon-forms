@@ -140,11 +140,18 @@ trait FormRunnerSummary {
   private val FilterOut: String => ElemFilter =
     s => if (s == "a") ElemFilter.Remove else ElemFilter.Keep
 
+  // Heuristic for HTML descriptions; match `<div` / `<p` followed by whitespace or `>` so attributes work
+  // while avoiding false positives on plain text like `<price>`.
+  private val HtmlStartRegex = """^<(?:div|p)[\s>]""".r
+
+  private def looksLikeHtml(trimmed: String): Boolean =
+    HtmlStartRegex.findFirstIn(trimmed).isDefined
+
   //@XPathFunction
   def maybeFilterHtml(htmlString: String): String =
     htmlString
       .trimAllToOpt
-      .filter(_.startsWith("<div")) // heuristic; don't close `<div>` so that it works if there are attributes
+      .filter(looksLikeHtml)
       .map(HtmlParsing.sanitizeHtmlString(_, FilterOut))
       .getOrElse(htmlString)
 
@@ -153,7 +160,7 @@ trait FormRunnerSummary {
     Option(htmlOrPlainString)
       .flatMap(_.trimAllToOpt)
       .map { trimmed =>
-        if (trimmed.startsWith("<div")) // heuristic; don't close `<div>` so that it works if there are attributes
+        if (looksLikeHtml(trimmed))
           HtmlParsing.sanitizeHtmlString(trimmed)
         else
           trimmed.escapeXmlMinimal

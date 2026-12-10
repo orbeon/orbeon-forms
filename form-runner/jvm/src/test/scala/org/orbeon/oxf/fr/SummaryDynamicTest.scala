@@ -68,6 +68,21 @@ class SummaryDynamicTest
       assert(sanitized.contains("<b>World</b>"))
       assert(sanitized.contains("""<a href="https://orbeon.com">Orbeon</a>"""))
       assert(! sanitized.contains("<script"))
+
+      val sanitizedParagraph =
+        FormRunnerSummary.plainOrFilteredHtml(
+          """<p>Hello <em>World</em> <code>code</code><script>alert(1)</script></p>"""
+        )
+      assert(sanitizedParagraph.contains("<em>World</em>"))
+      assert(sanitizedParagraph.contains("<code>code</code>"))
+      assert(! sanitizedParagraph.contains("<script"))
+
+      val sanitizedParagraphWithAttr =
+        FormRunnerSummary.plainOrFilteredHtml("""<p class="lead">Hello <b>World</b></p>""")
+      assert(sanitizedParagraphWithAttr.contains("<b>World</b>"))
+
+      // Plain text starting with `<p...` that is not a `<p>` tag must still be escaped
+      assert(FormRunnerSummary.plainOrFilteredHtml("<price> < 10") == "&lt;price&gt; &lt; 10")
     }
   }
 

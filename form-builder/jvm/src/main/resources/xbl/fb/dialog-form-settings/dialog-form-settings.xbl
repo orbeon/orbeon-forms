@@ -1379,9 +1379,7 @@
                                             xxf:element="div"
                                             ref="$description-opt"
                                             class="fb-form-description-body">
-                                            <xf:var name="is-html" value="starts-with(., '&lt;div')"/>
-                                            <xf:output value=".[    $is-html ]" mediatype="text/html"/>
-                                            <xf:output value=".[not($is-html)]"                      />
+                                            <xf:output value="frf:plainOrFilteredHtml(.)" mediatype="text/html"/>
                                         </xf:group>
                                         <xf:group
                                             xxf:element="div"

@@ -52,28 +52,28 @@
             > a {
                 display: block;
                 text-align: center;
-                padding: 4px 12px;
+                padding: 5px 12px;
                 line-height: 20px;
                 font-weight: 500;
-                border: 1px solid transparent;
+                border: none;
                 border-radius: calc(var(--orbeon-body-decorations-border-radius) - 2px);
                 text-decoration: none;
-                transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+                transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
             }
 
             &.active > a,
             &.active > a:hover {
-                background-color: var(--orbeon-tab-active-background-color);
-                color: var(--orbeon-tab-active-color);
-                border-color: var(--orbeon-tab-active-border-color);
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+                background-color: var(--orbeon-tab-background-color);
+                color: var(--orbeon-base-color);
+                border: none;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
                 cursor: default;
             }
 
             &:not(.active) > a {
                 background-color: transparent;
                 color: var(--orbeon-tab-inactive-color);
-                border-color: transparent;
+                border: none;
                 cursor: pointer;
 
                 &:hover {

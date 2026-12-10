@@ -159,6 +159,11 @@ object PersistencePropertyProvider {
           } else {
             Some(defn)
           }
+        } else if (! FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty(name)) {
+          PropertyLoader.logger.error(
+            s"Rejecting unsupported encrypted regular property `$name` in database configuration"
+          )
+          None
         } else {
           val extAttrs =
             try PropertyStore.extensionAttributesFromDefinition(defn)

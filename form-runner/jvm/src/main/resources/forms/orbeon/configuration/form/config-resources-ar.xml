@@ -64,7 +64,7 @@
         <pdf-header-footer-json>تكوين JSON لرأس/تذييل PDF غير صالح</pdf-header-footer-json>
         <preview-devices-json>تكوين JSON غير صالح لأجهزة المعاينة</preview-devices-json>
         <positive-duration>أدخل مدة موجبة</positive-duration>
-        <sensitive-custom-property>لا يمكن تخزين الخصائص الحساسة والأسرار كنص عادي في الخصائص المخصصة. قم بتكوينها بدلاً من ذلك في التشفير والأسرار.</sensitive-custom-property>
+        <sensitive-custom-property>لا يمكن تخزين الخصائص الحساسة والأسرار كنص عادي في الخصائص المخصصة. قم بتكوين الأسرار المعرّفة من قِبل المستخدم في التشفير والأسرار، أو خصائص الخادم في إعداداتها المخصصة أو في properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>غير محدود</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>إزالة</remove-password>
         <kek-required-hint>قم أولاً بتكوين مفتاح جذري لتخزين الأسرار المشفّرة في قاعدة البيانات</kek-required-hint>
         <user-secrets-group>الأسرار المعرّفة من قِبل المستخدم</user-secrets-group>
-        <user-secrets-intro>خزّن رموز API وبيانات اعتماد خدمات HTTP وخصائص الخادم المشفّرة. تُقرأ الأسرار المتاحة لخدمات HTTP أو XPath للنموذج باستخدام &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>خزّن رموز API وبيانات اعتماد خدمات HTTP المشفّرة. تُقرأ الأسرار المتاحة لخدمات HTTP أو XPath للنموذج باستخدام &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>إضافة سر</add-secret>
         <edit-secret>تعديل</edit-secret>
         <delete-secret>حذف</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> من هذا النطاق؟</clear-user-secret-body-suffix>
         <secret-dialog-add-title>إضافة سر مشفّر</secret-dialog-add-title>
         <secret-dialog-edit-title>تعديل السر المشفّر</secret-dialog-edit-title>
-        <secret-kind-label>نوع السر</secret-kind-label>
-        <secret-kind-user>سر نموذج / تكامل (fr:secret)</secret-kind-user>
-        <secret-kind-property>خاصية خادم مشفّرة (oxf.*)</secret-kind-property>
         <secret-name-label>اسم السر</secret-name-label>
         <secret-name-hint>المعرّف الممرّر إلى fr:secret('name')، مثل crm-token</secret-name-hint>
-        <secret-property-name-label>اسم الخاصية</secret-property-name-label>
-        <secret-property-name-hint>الاسم الكامل لخاصية الخادم، مثل oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>وصول النماذج</secret-access-label>
         <secret-access-none-item>الخادم فقط — غير متاح للنماذج (JVM PropertySet فقط)</secret-access-none-item>
         <secret-access-service-item>خدمات HTTP فقط — إرسالات HTTP/HTTPS الصادرة وترويسات send() عبر fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>قيمة للكتابة فقط؛ تُشفَّر فورًا بالمفتاح الجذري النشط</secret-value-add-hint>
         <secret-value-edit-hint>اتركه فارغًا للاحتفاظ بالقيمة المشفّرة الحالية، أو أدخل قيمة جديدة لاستبدالها</secret-value-edit-hint>
         <error-secret-name>أدخل اسم سر صالحًا (أحرف وأرقام وشرطات وشرطات سفلية، يبدأ بحرف أو رقم)</error-secret-name>
-        <error-secret-property-name>أدخل اسم خاصية خادم صالحًا (لا يمكن إدخال خصائص المفتاح الجذري وكلمات المرور التشغيلية المخصصة هنا)</error-secret-property-name>
-        <error-secret-duplicate>يوجد بالفعل سر بهذا الاسم ومجموعة ملفات التعريف في هذا النطاق</error-secret-duplicate>
+        <error-secret-duplicate>يوجد بالفعل سر بهذا الاسم في هذا النطاق</error-secret-duplicate>
         <error-secret-urls>أدخل بادئات عناوين URL صالحة بـ http:// أو https:// بدون سلاسل استعلام أو أجزاء أو بيانات اعتماد أو مقاطع ".."</error-secret-urls>
         <error-secret-value-required>أدخل قيمة للسر</error-secret-value-required>
     </encryption-section>

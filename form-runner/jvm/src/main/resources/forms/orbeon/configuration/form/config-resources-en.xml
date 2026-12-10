@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Invalid PDF header/footer JSON configuration</pdf-header-footer-json>
         <preview-devices-json>Invalid preview devices JSON configuration</preview-devices-json>
         <positive-duration>Enter a positive duration</positive-duration>
-        <sensitive-custom-property>Sensitive properties and secrets cannot be stored in plaintext in Custom Properties. Configure them in Encryption &amp; Secrets instead.</sensitive-custom-property>
+        <sensitive-custom-property>Sensitive properties and secrets cannot be stored in plaintext in Custom Properties. Configure user-defined secrets in Encryption &amp; Secrets, or server properties in their dedicated settings or properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Unlimited</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Remove</remove-password>
         <kek-required-hint>Configure a root key first to store encrypted secrets in the database</kek-required-hint>
         <user-secrets-group>User-Defined Secrets</user-secrets-group>
-        <user-secrets-intro>Store encrypted API tokens, HTTP service credentials, and server properties. Form secrets with HTTP Services or Form XPath access are read with &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Store encrypted API tokens and HTTP service credentials. Form secrets with HTTP Services or Form XPath access are read with &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Add Secret</add-secret>
         <edit-secret>Edit</edit-secret>
         <delete-secret>Delete</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> from this scope?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Add Encrypted Secret</secret-dialog-add-title>
         <secret-dialog-edit-title>Edit Encrypted Secret</secret-dialog-edit-title>
-        <secret-kind-label>Secret Type</secret-kind-label>
-        <secret-kind-user>Form / Integration Secret (fr:secret)</secret-kind-user>
-        <secret-kind-property>Encrypted Server Property (oxf.*)</secret-kind-property>
         <secret-name-label>Secret Name</secret-name-label>
         <secret-name-hint>Identifier passed to fr:secret('name'), e.g. crm-token</secret-name-hint>
-        <secret-property-name-label>Property Name</secret-property-name-label>
-        <secret-property-name-hint>Full server property name, e.g. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Form Access</secret-access-label>
         <secret-access-none-item>Server only — Not accessible to forms (JVM PropertySet only)</secret-access-none-item>
         <secret-access-service-item>HTTP Services only — Outbound HTTP/HTTPS submissions and send() headers via fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Write-only secret value; encrypted immediately with the active root key</secret-value-add-hint>
         <secret-value-edit-hint>Leave blank to keep the current encrypted secret value, or enter a new value to replace it</secret-value-edit-hint>
         <error-secret-name>Enter a valid secret name (letters, digits, hyphens, underscores, starting with a letter or digit)</error-secret-name>
-        <error-secret-property-name>Enter a valid server property name (root key properties and curated operational passwords cannot be entered here)</error-secret-property-name>
-        <error-secret-duplicate>A secret with this name and profile set already exists in this scope</error-secret-duplicate>
+        <error-secret-duplicate>A secret with this name already exists in this scope</error-secret-duplicate>
         <error-secret-urls>Enter valid http:// or https:// URL prefixes without query strings, fragments, credentials, or ".." segments</error-secret-urls>
         <error-secret-value-required>Enter a secret value</error-secret-value-required>
     </encryption-section>

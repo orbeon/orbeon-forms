@@ -1721,19 +1721,13 @@
                     <clear-secret-dialog>
                         <open>false</open>
                         <target/>
-                        <secret-kind/>
                         <secret-name/>
-                        <secret-profiles/>
                     </clear-secret-dialog>
                     <user-secret-dialog>
                         <open>false</open>
                         <mode>add</mode>
-                        <original-kind>user</original-kind>
                         <original-name/>
-                        <original-profiles/>
-                        <kind>user</kind>
                         <name/>
-                        <profiles/>
                         <access>none</access>
                         <allowed-urls/>
                         <secret-value/>
@@ -7466,11 +7460,9 @@
                                                             </xf:label>
                                                             <xf:action event="DOMActivate">
                                                                 <xf:var name="cdlg" value="instance('fr-configuration-ui-instance')/clear-secret-dialog"/>
-                                                                <xf:setvalue ref="$cdlg/target"          value="'access-token-password'"/>
-                                                                <xf:setvalue ref="$cdlg/secret-kind"     value="''"/>
-                                                                <xf:setvalue ref="$cdlg/secret-name"     value="''"/>
-                                                                <xf:setvalue ref="$cdlg/secret-profiles" value="''"/>
-                                                                <xf:setvalue ref="$cdlg/open"            value="'true'"/>
+                                                                <xf:setvalue ref="$cdlg/target"      value="'access-token-password'"/>
+                                                                <xf:setvalue ref="$cdlg/secret-name" value="''"/>
+                                                                <xf:setvalue ref="$cdlg/open"        value="'true'"/>
                                                                 <xxf:show dialog="fr-config-clear-secret-dialog"/>
                                                             </xf:action>
                                                         </xf:trigger>
@@ -7815,11 +7807,9 @@
                                                                             </xf:label>
                                                                             <xf:action event="DOMActivate">
                                                                                 <xf:var name="cdlg" value="instance('fr-configuration-ui-instance')/clear-secret-dialog"/>
-                                                                                <xf:setvalue ref="$cdlg/target"          value="'field-encryption-password-read-fallback'"/>
-                                                                                <xf:setvalue ref="$cdlg/secret-kind"     value="''"/>
-                                                                                <xf:setvalue ref="$cdlg/secret-name"     value="''"/>
-                                                                                <xf:setvalue ref="$cdlg/secret-profiles" value="''"/>
-                                                                                <xf:setvalue ref="$cdlg/open"            value="'true'"/>
+                                                                                <xf:setvalue ref="$cdlg/target"      value="'field-encryption-password-read-fallback'"/>
+                                                                                <xf:setvalue ref="$cdlg/secret-name" value="''"/>
+                                                                                <xf:setvalue ref="$cdlg/open"        value="'true'"/>
                                                                                 <xxf:show dialog="fr-config-clear-secret-dialog"/>
                                                                             </xf:action>
                                                                         </xf:trigger>
@@ -7874,7 +7864,7 @@
                                                     $normalized-filter = '' or
                                                     $encryption-tab-header-matches-filter or
                                                     contains(
-                                                        lower-case(concat(@name, ' ', @bound-property-name, ' ', @access, ' ', @allowed-urls, ' ', @profiles, ' oxf.fr.secret fr:secret')),
+                                                        lower-case(concat(@name, ' ', @bound-property-name, ' ', @access, ' ', @allowed-urls, ' oxf.fr.secret fr:secret')),
                                                         $normalized-filter
                                                     )
                                                 ]"/>
@@ -7918,20 +7908,16 @@
                                                     <xf:hint value="if ($kek-available) then '' else $form-resources/encryption-section/kek-required-hint"/>
                                                     <xf:action event="DOMActivate" if="frf:isConfigurationKekAvailable()">
                                                         <xf:var name="udlg" value="instance('fr-configuration-ui-instance')/user-secret-dialog"/>
-                                                        <xf:setvalue ref="$udlg/mode"              value="'add'"/>
-                                                        <xf:setvalue ref="$udlg/original-kind"     value="'user'"/>
-                                                        <xf:setvalue ref="$udlg/original-name"     value="''"/>
-                                                        <xf:setvalue ref="$udlg/original-profiles" value="''"/>
-                                                        <xf:setvalue ref="$udlg/kind"              value="'user'"/>
-                                                        <xf:setvalue ref="$udlg/name"              value="''"/>
-                                                        <xf:setvalue ref="$udlg/profiles"          value="''"/>
-                                                        <xf:setvalue ref="$udlg/access"            value="'none'"/>
-                                                        <xf:setvalue ref="$udlg/allowed-urls"      value="''"/>
-                                                        <xf:setvalue ref="$udlg/secret-value"      value="''"/>
-                                                        <xf:setvalue ref="$udlg/reveal"            value="'false'"/>
-                                                        <xf:setvalue ref="$udlg/show-errors"       value="'false'"/>
-                                                        <xf:setvalue ref="$udlg/error"             value="''"/>
-                                                        <xf:setvalue ref="$udlg/open"              value="'true'"/>
+                                                        <xf:setvalue ref="$udlg/mode"          value="'add'"/>
+                                                        <xf:setvalue ref="$udlg/original-name" value="''"/>
+                                                        <xf:setvalue ref="$udlg/name"          value="''"/>
+                                                        <xf:setvalue ref="$udlg/access"        value="'none'"/>
+                                                        <xf:setvalue ref="$udlg/allowed-urls"  value="''"/>
+                                                        <xf:setvalue ref="$udlg/secret-value"  value="''"/>
+                                                        <xf:setvalue ref="$udlg/reveal"        value="'false'"/>
+                                                        <xf:setvalue ref="$udlg/show-errors"   value="'false'"/>
+                                                        <xf:setvalue ref="$udlg/error"         value="''"/>
+                                                        <xf:setvalue ref="$udlg/open"          value="'true'"/>
                                                         <xxf:show dialog="fr-config-user-secret-dialog"/>
                                                     </xf:action>
                                                 </xf:trigger>
@@ -7945,16 +7931,14 @@
                                                 <xh:div class="fr-config-secrets-list">
                                                     <xf:repeat id="configured-user-secrets-repeat" ref="$matching-secrets">
                                                         <xf:var name="sec"          value="."/>
-                                                        <xf:var name="sec-kind"     value="string(@kind)"/>
                                                         <xf:var name="sec-name"     value="string(@name)"/>
-                                                        <xf:var name="sec-profiles" value="string(@profiles)"/>
-                                                        <xf:var name="sec-access"   value="if ($sec-kind = 'user') then string(@access) else 'none'"/>
+                                                        <xf:var name="sec-access"   value="string(@access)"/>
                                                         <xf:var name="sec-urls"     value="string(@allowed-urls)"/>
                                                         <xf:var name="sec-status"   value="string(@kek-status)"/>
                                                         <xf:var name="sec-kid-lbl"  value="if (xxf:non-blank(@kek-scheme) and xxf:non-blank(@kek-kid)) then concat(@kek-scheme, ':', @kek-kid) else string(@kek-kid)"/>
                                                         <xf:var
                                                             name="sec-prop-name"
-                                                            value="if ($sec-kind = 'user') then concat('oxf.fr.secret.', $sec-name, '.', $scope-app-for-secrets, '.', $scope-form-for-secrets) else $sec-name"/>
+                                                            value="concat('oxf.fr.secret.', $sec-name, '.', $scope-app-for-secrets, '.', $scope-form-for-secrets)"/>
 
                                                         <xh:div class="fr-config-secret-card">
                                                             <xh:div class="fr-config-secret-card-header">
@@ -8004,10 +7988,6 @@
                                                                                     $form-resources/encryption-section/status-unreadable
                                                                             "/>
                                                                     </xh:span>
-                                                                    <!-- Profiles Badge (for kind = 'property') -->
-                                                                    <xh:span class="fr-config-profile-badge {'xforms-hidden'[$sec-kind != 'property' or xxf:is-blank($sec-profiles)]}">
-                                                                        <xf:output value="$sec-profiles"/>
-                                                                    </xh:span>
                                                                 </xh:div>
                                                                 <xh:div class="fr-config-secret-card-actions">
                                                                     <xf:trigger
@@ -8021,20 +8001,16 @@
                                                                         <xf:hint value="if ($kek-available) then '' else $form-resources/encryption-section/kek-required-hint"/>
                                                                         <xf:action event="DOMActivate" if="frf:isConfigurationKekAvailable()">
                                                                             <xf:var name="udlg" value="instance('fr-configuration-ui-instance')/user-secret-dialog"/>
-                                                                            <xf:setvalue ref="$udlg/mode"              value="'edit'"/>
-                                                                            <xf:setvalue ref="$udlg/original-kind"     value="$sec-kind"/>
-                                                                            <xf:setvalue ref="$udlg/original-name"     value="$sec-name"/>
-                                                                            <xf:setvalue ref="$udlg/original-profiles" value="$sec-profiles"/>
-                                                                            <xf:setvalue ref="$udlg/kind"              value="$sec-kind"/>
-                                                                            <xf:setvalue ref="$udlg/name"              value="$sec-name"/>
-                                                                            <xf:setvalue ref="$udlg/profiles"          value="$sec-profiles"/>
-                                                                            <xf:setvalue ref="$udlg/access"            value="$sec-access"/>
-                                                                            <xf:setvalue ref="$udlg/allowed-urls"      value="$sec-urls"/>
-                                                                            <xf:setvalue ref="$udlg/secret-value"      value="''"/>
-                                                                            <xf:setvalue ref="$udlg/reveal"            value="'false'"/>
-                                                                            <xf:setvalue ref="$udlg/show-errors"       value="'false'"/>
-                                                                            <xf:setvalue ref="$udlg/error"             value="''"/>
-                                                                            <xf:setvalue ref="$udlg/open"              value="'true'"/>
+                                                                            <xf:setvalue ref="$udlg/mode"          value="'edit'"/>
+                                                                            <xf:setvalue ref="$udlg/original-name" value="$sec-name"/>
+                                                                            <xf:setvalue ref="$udlg/name"          value="$sec-name"/>
+                                                                            <xf:setvalue ref="$udlg/access"        value="$sec-access"/>
+                                                                            <xf:setvalue ref="$udlg/allowed-urls"  value="$sec-urls"/>
+                                                                            <xf:setvalue ref="$udlg/secret-value"  value="''"/>
+                                                                            <xf:setvalue ref="$udlg/reveal"        value="'false'"/>
+                                                                            <xf:setvalue ref="$udlg/show-errors"   value="'false'"/>
+                                                                            <xf:setvalue ref="$udlg/error"         value="''"/>
+                                                                            <xf:setvalue ref="$udlg/open"          value="'true'"/>
                                                                             <xxf:show dialog="fr-config-user-secret-dialog"/>
                                                                         </xf:action>
                                                                     </xf:trigger>
@@ -8047,11 +8023,9 @@
                                                                         </xf:label>
                                                                         <xf:action event="DOMActivate">
                                                                             <xf:var name="cdlg" value="instance('fr-configuration-ui-instance')/clear-secret-dialog"/>
-                                                                            <xf:setvalue ref="$cdlg/target"          value="'user-secret'"/>
-                                                                            <xf:setvalue ref="$cdlg/secret-kind"     value="$sec-kind"/>
-                                                                            <xf:setvalue ref="$cdlg/secret-name"     value="$sec-name"/>
-                                                                            <xf:setvalue ref="$cdlg/secret-profiles" value="$sec-profiles"/>
-                                                                            <xf:setvalue ref="$cdlg/open"            value="'true'"/>
+                                                                            <xf:setvalue ref="$cdlg/target"      value="'user-secret'"/>
+                                                                            <xf:setvalue ref="$cdlg/secret-name" value="$sec-name"/>
+                                                                            <xf:setvalue ref="$cdlg/open"        value="'true'"/>
                                                                             <xxf:show dialog="fr-config-clear-secret-dialog"/>
                                                                         </xf:action>
                                                                     </xf:trigger>
@@ -8062,10 +8036,10 @@
                                                                 <xh:code class="fr-config-prop-name">
                                                                     <xf:output value="$sec-prop-name"/>
                                                                 </xh:code>
-                                                                <xh:span class="fr-config-secret-xpath-chip {'xforms-hidden'[$sec-kind != 'user' or $sec-access = 'none']}">
+                                                                <xh:span class="fr-config-secret-xpath-chip {'xforms-hidden'[$sec-access = 'none']}">
                                                                     <xf:output value="concat('fr:secret(''', $sec-name, ''')')"/>
                                                                 </xh:span>
-                                                                <xf:group ref=".[$sec-kind = 'user' and $sec-access = 'service']">
+                                                                <xf:group ref=".[$sec-access = 'service']">
                                                                     <xh:span class="{'xforms-hidden'[xxf:non-blank($sec-urls)]}">
                                                                         <xf:output ref="$form-resources/encryption-section/any-outbound-url"/>
                                                                     </xh:span>
@@ -9771,10 +9745,8 @@
                                     <xf:action if="$ctarget = 'user-secret'">
                                         <xf:var name="sel-id"     value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
                                         <xf:var name="scope-node" value="(instance('fr-configuration-instance')/app-form-overrides/override[@id = $sel-id], instance('fr-configuration-instance'))[1]"/>
-                                        <xf:var name="k"          value="string(secret-kind)"/>
                                         <xf:var name="n"          value="string(secret-name)"/>
-                                        <xf:var name="p"          value="string(secret-profiles)"/>
-                                        <xf:delete ref="$scope-node/secrets/secret[@kind = $k and @name = $n and @profiles = $p]"/>
+                                        <xf:delete ref="$scope-node/secrets/secret[@name = $n]"/>
                                     </xf:action>
                                     <xf:setvalue ref="open" value="'false'"/>
                                     <xf:rebuild/>
@@ -9831,38 +9803,15 @@
                         <xf:var name="scope-node"  value="($ov-node, instance('fr-configuration-instance'))[1]"/>
                         <xf:var name="scope-app"   value="if ($in-global) then '*' else string($ov-node/@app)"/>
                         <xf:var name="scope-form"  value="if ($in-global) then '*' else string($ov-node/@form)"/>
-                        <xf:var name="eff-kind"    value="if ($in-global) then string(kind) else 'user'"/>
                         <xf:var name="eff-name"    value="xxf:trim(name)"/>
-                        <xf:var name="eff-access"  value="if ($eff-kind = 'user') then string(access) else 'none'"/>
-                        <xf:var name="eff-urls"    value="if ($eff-kind = 'user' and $eff-access = 'service') then string-join(xxf:split(allowed-urls), ' ') else ''"/>
-                        <xf:var name="eff-profs"   value="if ($eff-kind = 'property') then string-join(distinct-values(xxf:split(profiles)), ' ') else ''"/>
-                        <xf:var name="eff-profs-k" value="string-join(xxf:sort(distinct-values(xxf:split($eff-profs)), ., 'text', 'ascending'), ' ')"/>
-                        <xf:var name="orig-profs-k" value="string-join(xxf:sort(distinct-values(xxf:split(original-profiles)), ., 'text', 'ascending'), ' ')"/>
-
-                        <xf:var
-                            name="known-profiles"
-                            value="
-                                xxf:sort(
-                                    distinct-values((
-                                        frf:configuredPropertyProfiles(),
-                                        for $p in instance('fr-configuration-instance')/app-form-overrides/override/@profiles return xxf:split($p),
-                                        for $p in instance('fr-configuration-instance')/secrets/secret/@profiles return xxf:split($p),
-                                        for $p in instance('fr-configuration-instance')/custom-properties/property/@profiles return xxf:split($p)
-                                    )[xxf:non-blank()]),
-                                    .,
-                                    'text',
-                                    'ascending'
-                                )"/>
+                        <xf:var name="eff-access"  value="string(access)"/>
+                        <xf:var name="eff-urls"    value="if ($eff-access = 'service') then string-join(xxf:split(allowed-urls), ' ') else ''"/>
 
                         <xf:var
                             name="orig-secret"
                             value="
                                 if ($is-edit) then
-                                    $scope-node/secrets/secret[
-                                        @kind = $udlg/original-kind and
-                                        @name = $udlg/original-name and
-                                        string-join(xxf:sort(distinct-values(xxf:split(@profiles)), ., 'text', 'ascending'), ' ') = $orig-profs-k
-                                    ][1]
+                                    $scope-node/secrets/secret[@name = $udlg/original-name][1]
                                 else
                                     ()"/>
                         <xf:var
@@ -9870,62 +9819,33 @@
                             value="$is-edit and exists($orig-secret) and $orig-secret/@kek-status = ('active', 'fallback')"/>
                         <xf:var
                             name="name-valid"
-                            value="if ($eff-kind = 'user') then frf:isValidUserSecretName($eff-name) else frf:isValidEncryptedServerPropertyName($eff-name)"/>
+                            value="frf:isValidUserSecretName($eff-name)"/>
                         <xf:var
                             name="urls-valid"
                             value="$eff-access != 'service' or frf:areValidSecretAllowedUrls($eff-urls)"/>
                         <xf:var
-                            name="profiles-valid"
-                            value="$eff-kind != 'property' or xxf:is-blank($eff-profs) or (every $p in xxf:split($eff-profs) satisfies $p castable as xs:NMTOKEN)"/>
-                        <xf:var
                             name="duplicate-secret"
-                            value="
-                                exists(
-                                    ($scope-node/secrets/secret except $orig-secret)[
-                                        @kind = $eff-kind and
-                                        @name = $eff-name and
-                                        string-join(xxf:sort(distinct-values(xxf:split(@profiles)), ., 'text', 'ascending'), ' ') = $eff-profs-k
-                                    ]
-                                )"/>
+                            value="exists(($scope-node/secrets/secret except $orig-secret)[@name = $eff-name])"/>
                         <xf:var
                             name="value-valid"
                             value="xxf:non-blank(secret-value) or $can-keep-existing-value"/>
 
-                        <!-- Secret Kind (Global Settings, Add Mode) -->
-                        <xf:group ref=".[$in-global and not($is-edit)]" class="fr-config-scope-dialog-field">
-                            <xf:select1 id="user-secret-kind-control" ref="kind" appearance="full">
-                                <xf:label ref="$form-resources/encryption-section/secret-kind-label"/>
-                                <xf:item>
-                                    <xf:label ref="$form-resources/encryption-section/secret-kind-user"/>
-                                    <xf:value>user</xf:value>
-                                </xf:item>
-                                <xf:item>
-                                    <xf:label ref="$form-resources/encryption-section/secret-kind-property"/>
-                                    <xf:value>property</xf:value>
-                                </xf:item>
-                                <xf:action event="xforms-value-changed" if="context() = 'property'">
-                                    <xf:setvalue ref="../access"       value="'none'"/>
-                                    <xf:setvalue ref="../allowed-urls" value="''"/>
-                                </xf:action>
-                            </xf:select1>
-                        </xf:group>
-
-                        <!-- Secret Name / Property Name -->
+                        <!-- Secret Name -->
                         <xh:div class="fr-config-scope-dialog-field">
                             <xf:input id="user-secret-name-control" ref="name" incremental="true">
-                                <xf:label value="if ($eff-kind = 'user') then $form-resources/encryption-section/secret-name-label else $form-resources/encryption-section/secret-property-name-label"/>
-                                <xf:hint value="if ($eff-kind = 'user') then $form-resources/encryption-section/secret-name-hint else $form-resources/encryption-section/secret-property-name-hint"/>
+                                <xf:label ref="$form-resources/encryption-section/secret-name-label"/>
+                                <xf:hint ref="$form-resources/encryption-section/secret-name-hint"/>
                             </xf:input>
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $name-valid]}">
-                                <xf:output value="if ($eff-kind = 'user') then $form-resources/encryption-section/error-secret-name else $form-resources/encryption-section/error-secret-property-name"/>
+                                <xf:output ref="$form-resources/encryption-section/error-secret-name"/>
                             </xh:div>
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($duplicate-secret)]}">
                                 <xf:output ref="$form-resources/encryption-section/error-secret-duplicate"/>
                             </xh:div>
                         </xh:div>
 
-                        <!-- Form Access Level (User Secrets Only) -->
-                        <xf:group ref=".[$eff-kind = 'user']" class="fr-config-scope-dialog-field">
+                        <!-- Form Access Level -->
+                        <xh:div class="fr-config-scope-dialog-field">
                             <xf:select1 id="user-secret-access-control" ref="access" appearance="full">
                                 <xf:label ref="$form-resources/encryption-section/secret-access-label"/>
                                 <xf:item>
@@ -9948,31 +9868,16 @@
                                     <xf:output mediatype="text/html" ref="$form-resources/encryption-section/secret-xpath-warning"/>
                                 </xh:div>
                             </xh:div>
-                        </xf:group>
+                        </xh:div>
 
                         <!-- Allowed URL Prefixes (HTTP Services Only) -->
-                        <xf:group ref=".[$eff-kind = 'user' and $eff-access = 'service']" class="fr-config-scope-dialog-field">
+                        <xf:group ref=".[$eff-access = 'service']" class="fr-config-scope-dialog-field">
                             <fr:tags-input id="user-secret-allowed-urls-control" ref="allowed-urls">
                                 <xf:label ref="$form-resources/encryption-section/secret-allowed-urls-label"/>
                                 <xf:hint ref="$form-resources/encryption-section/secret-allowed-urls-hint"/>
                             </fr:tags-input>
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $urls-valid]}">
                                 <xf:output ref="$form-resources/encryption-section/error-secret-urls"/>
-                            </xh:div>
-                        </xf:group>
-
-                        <!-- Optional Profiles (Encrypted Server Properties Only) -->
-                        <xf:group ref=".[$eff-kind = 'property']" class="fr-config-scope-dialog-field">
-                            <fr:open-select id="user-secret-profiles-control" ref="profiles" appearance="full">
-                                <xf:label ref="$form-resources/scopes/profiles-label"/>
-                                <xf:hint ref="$form-resources/scopes/profiles-hint"/>
-                                <xf:itemset ref="$known-profiles">
-                                    <xf:label ref="context()"/>
-                                    <xf:value ref="context()"/>
-                                </xf:itemset>
-                            </fr:open-select>
-                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $profiles-valid]}">
-                                <xf:output ref="$form-resources/scopes/error-profiles"/>
                             </xh:div>
                         </xf:group>
 
@@ -10050,21 +9955,21 @@
                             <xf:trigger id="confirm-user-secret-dialog-button" appearance="xxf:primary">
                                 <xf:label ref="$form-resources/encryption-section/apply"/>
                                 <xf:action event="DOMActivate">
-                                    <xf:var name="cur-valid" value="$name-valid and $urls-valid and $profiles-valid and not($duplicate-secret) and $value-valid"/>
+                                    <xf:var name="cur-valid" value="$name-valid and $urls-valid and not($duplicate-secret) and $value-valid"/>
                                     <xf:action if="not($cur-valid)">
                                         <xf:setvalue ref="show-errors" value="'true'"/>
                                     </xf:action>
                                     <xf:action if="$cur-valid">
                                         <xf:var
                                             name="target-prop-name"
-                                            value="if ($eff-kind = 'user') then concat('oxf.fr.secret.', $eff-name, '.', $scope-app, '.', $scope-form) else $eff-name"/>
+                                            value="concat('oxf.fr.secret.', $eff-name, '.', $scope-app, '.', $scope-form)"/>
                                         <xf:var
                                             name="crypto-res"
                                             value="
                                                 if (xxf:non-blank(secret-value)) then
                                                     frf:encryptConfigurationSecretXml(
                                                         $target-prop-name,
-                                                        $eff-kind = 'user',
+                                                        true(),
                                                         string(secret-value),
                                                         $eff-access,
                                                         $eff-urls
@@ -10072,12 +9977,12 @@
                                                 else
                                                     frf:rewrapConfigurationSecretXml(
                                                         string($orig-secret/@bound-property-name),
-                                                        string($orig-secret/@kind) = 'user',
+                                                        true(),
                                                         string($orig-secret/@access),
                                                         string($orig-secret/@allowed-urls),
                                                         string($orig-secret/@explicit-access-none) = 'true',
                                                         $target-prop-name,
-                                                        $eff-kind = 'user',
+                                                        true(),
                                                         $eff-access,
                                                         $eff-urls,
                                                         string($orig-secret/@envelope)
@@ -10096,10 +10001,8 @@
                                                 origin="xf:element('secrets')"/>
 
                                             <xf:action if="$is-edit and exists($orig-secret)">
-                                                <xf:setvalue ref="$orig-secret/@kind"                 value="$eff-kind"/>
                                                 <xf:setvalue ref="$orig-secret/@name"                 value="$eff-name"/>
                                                 <xf:setvalue ref="$orig-secret/@bound-property-name"  value="$target-prop-name"/>
-                                                <xf:setvalue ref="$orig-secret/@profiles"             value="$eff-profs"/>
                                                 <xf:setvalue ref="$orig-secret/@access"               value="$eff-access"/>
                                                 <xf:setvalue ref="$orig-secret/@explicit-access-none" value="'false'"/>
                                                 <xf:setvalue ref="$orig-secret/@allowed-urls"         value="$eff-urls"/>
@@ -10117,11 +10020,8 @@
                                                     xf:element(
                                                         'secret',
                                                         (
-                                                            xf:attribute('kind',                 $eff-kind),
                                                             xf:attribute('name',                 $eff-name),
                                                             xf:attribute('bound-property-name',  $target-prop-name),
-                                                            xf:attribute('profiles',             $eff-profs),
-                                                            xf:attribute('processor-name',       ''),
                                                             xf:attribute('access',               $eff-access),
                                                             xf:attribute('explicit-access-none', 'false'),
                                                             xf:attribute('allowed-urls',         $eff-urls),

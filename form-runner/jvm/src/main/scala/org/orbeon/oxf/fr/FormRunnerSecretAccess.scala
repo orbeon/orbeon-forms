@@ -81,6 +81,21 @@ object FormRunnerSecretAccess {
       trimmed.startsWith(FieldEncryptionPasswordProperty + ".")
   }
 
+  def isAllowedEncryptedSystemProperty(propertyName: String): Boolean = {
+    val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    trimmed == AccessTokenPasswordProperty            ||
+      trimmed == FieldEncryptionPasswordProperty      ||
+      trimmed == FieldEncryptionPasswordFallbackProperty
+  }
+
+  def isAllowedEncryptedDatabaseProperty(propertyName: String): Boolean = {
+    val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    if (ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed))
+      false
+    else
+      isAllowedEncryptedSystemProperty(trimmed) || isUserSecretPropertyName(trimmed)
+  }
+
   // User-defined secret names must be a single clean identifier token (no `.` segment separators or `*` wildcards).
   def isValidSecretName(secretName: String): Boolean =
     (secretName ne null)       &&

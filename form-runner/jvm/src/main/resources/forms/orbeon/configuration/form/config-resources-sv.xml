@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Ogiltig JSON-konfiguration för PDF-sidhuvud/-sidfot</pdf-header-footer-json>
         <preview-devices-json>Ogiltig JSON-konfiguration för förhandsgranskningsenheter</preview-devices-json>
         <positive-duration>Ange en positiv varaktighet</positive-duration>
-        <sensitive-custom-property>Känsliga egenskaper och hemligheter får inte sparas i klartext under Anpassade egenskaper. Konfigurera dem i stället under Kryptering och hemligheter.</sensitive-custom-property>
+        <sensitive-custom-property>Känsliga egenskaper och hemligheter får inte sparas i klartext under Anpassade egenskaper. Konfigurera användardefinierade hemligheter under Kryptering och hemligheter, eller serveregenskaper i deras respektive inställningar eller i properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Obegränsat</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Ta bort</remove-password>
         <kek-required-hint>Konfigurera först en rotnyckel för att lagra krypterade hemligheter i databasen</kek-required-hint>
         <user-secrets-group>Användardefinierade hemligheter</user-secrets-group>
-        <user-secrets-intro>Lagra krypterade API-token, inloggningsuppgifter för HTTP-tjänster och serveregenskaper. Hemligheter med åtkomst för HTTP-tjänster eller formulär-XPath läses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Lagra krypterade API-token och inloggningsuppgifter för HTTP-tjänster. Hemligheter med åtkomst för HTTP-tjänster eller formulär-XPath läses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Lägg till hemlighet</add-secret>
         <edit-secret>Redigera</edit-secret>
         <delete-secret>Ta bort</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> från detta omfång?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Lägg till krypterad hemlighet</secret-dialog-add-title>
         <secret-dialog-edit-title>Redigera krypterad hemlighet</secret-dialog-edit-title>
-        <secret-kind-label>Typ av hemlighet</secret-kind-label>
-        <secret-kind-user>Formulär- / integrationshemlighet (fr:secret)</secret-kind-user>
-        <secret-kind-property>Krypterad serveregenskap (oxf.*)</secret-kind-property>
         <secret-name-label>Namn på hemlighet</secret-name-label>
         <secret-name-hint>Identifierare som skickas till fr:secret('name'), t.ex. crm-token</secret-name-hint>
-        <secret-property-name-label>Egenskapsnamn</secret-property-name-label>
-        <secret-property-name-hint>Fullständigt namn på serveregenskap, t.ex. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Formuläråtkomst</secret-access-label>
         <secret-access-none-item>Endast server — Inte tillgänglig för formulär (endast JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Endast HTTP-tjänster — Utgående HTTP/HTTPS-sändningar och send()-huvuden via fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Endast skrivbart värde; krypteras omedelbart med aktiv rotnyckel</secret-value-add-hint>
         <secret-value-edit-hint>Lämna tomt för att behålla det nuvarande krypterade värdet, eller ange ett nytt värde för att ersätta det</secret-value-edit-hint>
         <error-secret-name>Ange ett giltigt namn på hemligheten (bokstäver, siffror, bindestreck, understreck, som börjar med bokstav eller siffra)</error-secret-name>
-        <error-secret-property-name>Ange ett giltigt serveregenskapsnamn (rotnyckelegenskaper och dedikerade driftlösenord kan inte anges här)</error-secret-property-name>
-        <error-secret-duplicate>En hemlighet med detta namn och denna profiluppsättning finns redan i detta omfång</error-secret-duplicate>
+        <error-secret-duplicate>En hemlighet med detta namn finns redan i detta omfång</error-secret-duplicate>
         <error-secret-urls>Ange giltiga http://- eller https://-URL-prefix utan frågesträngar, fragment, inloggningsuppgifter eller ".."-segment</error-secret-urls>
         <error-secret-value-required>Ange ett hemligt värde</error-secret-value-required>
     </encryption-section>

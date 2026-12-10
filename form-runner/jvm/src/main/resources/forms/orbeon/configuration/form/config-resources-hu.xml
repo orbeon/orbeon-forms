@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Érvénytelen PDF fejléc/lábléc JSON-konfiguráció</pdf-header-footer-json>
         <preview-devices-json>Érvénytelen előnézeti eszközök JSON-konfiguráció</preview-devices-json>
         <positive-duration>Adjon meg pozitív időtartamot</positive-duration>
-        <sensitive-custom-property>Érzékeny tulajdonságok és titkok nem tárolhatók egyszerű szövegként az Egyéni tulajdonságok között. Állítsa be őket inkább a Titkosítás és titkok lapon.</sensitive-custom-property>
+        <sensitive-custom-property>Érzékeny tulajdonságok és titkok nem tárolhatók egyszerű szövegként az Egyéni tulajdonságok között. A felhasználói titkokat a Titkosítás és titkok lapon, a szervertulajdonságokat pedig a saját beállításaiknál vagy a properties-local.xml fájlban állítsa be.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Korlátlan</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Eltávolítás</remove-password>
         <kek-required-hint>Először állítson be egy gyökérkulcsot a titkosított titkok adatbázisban történő tárolásához</kek-required-hint>
         <user-secrets-group>Felhasználó által meghatározott titkok</user-secrets-group>
-        <user-secrets-intro>Tároljon titkosított API-tokeneket, HTTP-szolgáltatási hitelesítő adatokat és szervertulajdonságokat. A HTTP-szolgáltatások vagy az űrlap XPath számára engedélyezett titkok az &lt;code&gt;fr:secret('name')&lt;/code&gt; függvénnyel olvashatók.</user-secrets-intro>
+        <user-secrets-intro>Tároljon titkosított API-tokeneket és HTTP-szolgáltatási hitelesítő adatokat. A HTTP-szolgáltatások vagy az űrlap XPath számára engedélyezett titkok az &lt;code&gt;fr:secret('name')&lt;/code&gt; függvénnyel olvashatók.</user-secrets-intro>
         <add-secret>Titok hozzáadása</add-secret>
         <edit-secret>Szerkesztés</edit-secret>
         <delete-secret>Törlés</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> titkosított titkot ebből a hatókörből?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Titkosított titok hozzáadása</secret-dialog-add-title>
         <secret-dialog-edit-title>Titkosított titok szerkesztése</secret-dialog-edit-title>
-        <secret-kind-label>Titok típusa</secret-kind-label>
-        <secret-kind-user>Űrlap- / integrációs titok (fr:secret)</secret-kind-user>
-        <secret-kind-property>Titkosított szervertulajdonság (oxf.*)</secret-kind-property>
         <secret-name-label>Titok neve</secret-name-label>
         <secret-name-hint>Az fr:secret('name') részére átadott azonosító, pl. crm-token</secret-name-hint>
-        <secret-property-name-label>Tulajdonság neve</secret-property-name-label>
-        <secret-property-name-hint>Teljes szervertulajdonság-név, pl. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Űrlaphozzáférés</secret-access-label>
         <secret-access-none-item>Csak szerver — Űrlapok számára nem érhető el (csak JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Csak HTTP-szolgáltatások — Kimenő HTTP/HTTPS-küldések és send() fejlécek az fr:secret() segítségével</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Csak írható érték; azonnal titkosításra kerül az aktív gyökérkulccsal</secret-value-add-hint>
         <secret-value-edit-hint>Hagyja üresen a jelenlegi titkosított érték megtartásához, vagy adjon meg új értéket a cseréhez</secret-value-edit-hint>
         <error-secret-name>Adjon meg érvényes titoknevet (betűk, számjegyek, kötőjelek, aláhúzások, betűvel vagy számjeggyel kezdve)</error-secret-name>
-        <error-secret-property-name>Adjon meg érvényes szervertulajdonság-nevet (gyökérkulcs-tulajdonságok és kiemelt üzemi jelszavak itt nem adhatók meg)</error-secret-property-name>
-        <error-secret-duplicate>Ebben a hatókörben már létezik ilyen nevű és profilkészletű titok</error-secret-duplicate>
+        <error-secret-duplicate>Ebben a hatókörben már létezik ilyen nevű titok</error-secret-duplicate>
         <error-secret-urls>Adjon meg érvényes http:// vagy https:// URL-előtagokat lekérdezési karakterlánc, töredék, hitelesítő adatok és ".." szegmensek nélkül</error-secret-urls>
         <error-secret-value-required>Adja meg a titok értékét</error-secret-value-required>
     </encryption-section>

@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Virheellinen PDF-ylä-/alatunnisteen JSON-määritys</pdf-header-footer-json>
         <preview-devices-json>Virheellinen esikatselulaitteiden JSON-määritys</preview-devices-json>
         <positive-duration>Anna positiivinen kesto</positive-duration>
-        <sensitive-custom-property>Arkaluonteisia ominaisuuksia ja salaisuuksia ei voi tallentaa selkokielisinä Mukautettuihin ominaisuuksiin. Määritä ne sen sijaan kohdassa Salaus ja salaisuudet.</sensitive-custom-property>
+        <sensitive-custom-property>Arkaluonteisia ominaisuuksia ja salaisuuksia ei voi tallentaa selkokielisinä Mukautettuihin ominaisuuksiin. Määritä käyttäjän salaisuudet kohdassa Salaus ja salaisuudet tai palvelinominaisuudet niiden omissa asetuksissa tai tiedostossa properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Rajoittamaton</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Poista</remove-password>
         <kek-required-hint>Määritä ensin juuriavain, jotta salattuja salaisuuksia voidaan tallentaa tietokantaan</kek-required-hint>
         <user-secrets-group>Käyttäjän määrittämät salaisuudet</user-secrets-group>
-        <user-secrets-intro>Tallenna salattuja API-tunnisteita, HTTP-palveluiden tunnistetietoja ja palvelinominaisuuksia. HTTP-palveluille tai lomakkeen XPathille sallitut salaisuudet luetaan funktiolla &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Tallenna salattuja API-tunnisteita ja HTTP-palveluiden tunnistetietoja. HTTP-palveluille tai lomakkeen XPathille sallitut salaisuudet luetaan funktiolla &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Lisää salaisuus</add-secret>
         <edit-secret>Muokkaa</edit-secret>
         <delete-secret>Poista</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> tästä laajuudesta?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Lisää salattu salaisuus</secret-dialog-add-title>
         <secret-dialog-edit-title>Muokkaa salattua salaisuutta</secret-dialog-edit-title>
-        <secret-kind-label>Salaisuuden tyyppi</secret-kind-label>
-        <secret-kind-user>Lomake- / integraatiosalaisuus (fr:secret)</secret-kind-user>
-        <secret-kind-property>Salattu palvelinominaisuus (oxf.*)</secret-kind-property>
         <secret-name-label>Salaisuuden nimi</secret-name-label>
         <secret-name-hint>Funktiolle fr:secret('name') annettava tunniste, esim. crm-token</secret-name-hint>
-        <secret-property-name-label>Ominaisuuden nimi</secret-property-name-label>
-        <secret-property-name-hint>Palvelinominaisuuden koko nimi, esim. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Käyttö lomakkeista</secret-access-label>
         <secret-access-none-item>Vain palvelin — Ei lomakkeiden käytettävissä (vain JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Vain HTTP-palvelut — Lähtevät HTTP/HTTPS-lähetykset ja send()-otsakkeet fr:secret()-funktiolla</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Vain kirjoitettava arvo; salataan välittömästi aktiivisella juuriavaimella</secret-value-add-hint>
         <secret-value-edit-hint>Jätä tyhjäksi säilyttääksesi nykyisen salatun arvon tai syötä uusi arvo korvataksesi sen</secret-value-edit-hint>
         <error-secret-name>Syötä kelvollinen salaisuuden nimi (kirjaimia, numeroita, yhdysmerkkejä, alaviivoja; alkaa kirjaimella tai numerolla)</error-secret-name>
-        <error-secret-property-name>Syötä kelvollinen palvelinominaisuuden nimi (juuriavaimen ominaisuuksia ja erillisiä käyttösalasanoja ei voi syöttää tähän)</error-secret-property-name>
-        <error-secret-duplicate>Salaisuus tällä nimellä ja profiilijoukolla on jo olemassa tässä laajuudessa</error-secret-duplicate>
+        <error-secret-duplicate>Salaisuus tällä nimellä on jo olemassa tässä laajuudessa</error-secret-duplicate>
         <error-secret-urls>Syötä kelvollisia http://- tai https://-URL-etuliitteitä ilman kyselymerkkijonoja, fragmentteja, tunnistetietoja tai ".."-osia</error-secret-urls>
         <error-secret-value-required>Syötä salaisuuden arvo</error-secret-value-required>
     </encryption-section>

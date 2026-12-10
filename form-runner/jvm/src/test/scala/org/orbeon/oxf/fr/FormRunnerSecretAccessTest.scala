@@ -128,6 +128,7 @@ class FormRunnerSecretAccessTest
         // Also build a maliciously re-wrapped system key attempting to set `fr:secret-access="xpath"`
         val escalatedSysExt = Map(FormRunnerSecretAccess.SecretAccessQName -> "xpath")
         val escalatedSysEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.access-token.password", "Access-Token-Key-2026!", escalatedSysExt)
+        val regularPropEnv  = ConfigurationSecretCrypto.encrypt("oxf.custom.my-regular-prop", "regular-prop-secret")
 
         val dbXml =
           s"""<properties xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
@@ -150,6 +151,8 @@ class FormRunnerSecretAccessTest
              |    <!-- Unencrypted sensitive & user-secret properties must be rejected -->
              |    <property as="xs:string" name="oxf.fr.s3.secretaccesskey" value="plaintext-aws-secret"/>
              |    <property as="xs:string" name="oxf.fr.secret.leaked.*.*" value="plaintext-user-secret"/>
+             |    <!-- Encrypted regular property must be rejected -->
+             |    <property as="xs:string" name="oxf.custom.my-regular-prop" encrypted="true" value="$regularPropEnv"/>
              |    <!-- Hard-locked system key attempting non-none fr:secret-access must be rejected -->
              |    <property
              |        as="xs:string"
@@ -172,11 +175,12 @@ class FormRunnerSecretAccessTest
         assert(crmProp.encrypted)
         assert(crmProp.extensionAttributes == crmExt)
 
-        // Forbidden, plaintext-sensitive, and policy-escalated system properties were dropped
+        // Forbidden, plaintext-sensitive, encrypted-regular, and policy-escalated system properties were dropped
         assert(ps.getPropertyOpt("oxf.crypto.root.key").isEmpty)
         assert(ps.getPropertyOpt("oxf.crypto.fips-mode").isEmpty)
         assert(ps.getPropertyOpt("oxf.fr.s3.secretaccesskey").isEmpty)
         assert(ps.getPropertyOpt("oxf.fr.secret.leaked.*.*").isEmpty)
+        assert(ps.getPropertyOpt("oxf.custom.my-regular-prop").isEmpty)
         assert(ps.getPropertyOpt("oxf.fr.access-token.password").isEmpty)
 
         val etagKek1 = PersistencePropertyProvider.buildCompositeETag("http-etag-1")

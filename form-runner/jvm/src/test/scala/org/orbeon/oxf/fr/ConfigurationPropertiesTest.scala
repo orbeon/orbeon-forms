@@ -2767,13 +2767,8 @@ class ConfigurationPropertiesTest
       assert(! FormRunnerConfiguration.isValidUserSecretName("-leading-dash"))
       assert(! FormRunnerConfiguration.isValidUserSecretName("has.dot"))
 
-      assert(FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.email.smtp.credentials.password.*.*"))
-      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.crypto.root.key"))
-      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.field-encryption.password"))
-      assert(! FormRunnerConfiguration.isValidEncryptedServerPropertyName("oxf.fr.secret.crm.*.*"))
-
       assert(FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.custom.my-endpoint"))
-      assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.fr.email.smtp.credentials.password.*.*"))
+      assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.fr.email.smtp.credentials.*.*"))
       assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.fr.secret.crm.*.*"))
       assert(! FormRunnerConfiguration.isAllowedPlaintextCustomPropertyName("oxf.crypto.password"))
 
@@ -2810,7 +2805,11 @@ class ConfigurationPropertiesTest
             val crmEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.secret.crm-token.*.*", "crm-bearer-value-1", crmExt)
             val sigExt = FormRunnerConfiguration.buildUserSecretExtMap("xpath", "")
             val sigEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.secret.signing-key.acme.order", "order-hmac-key-1", sigExt)
-            val smtpEnv = ConfigurationSecretCrypto.encrypt("oxf.fr.email.smtp.credentials.password.*.*", "smtp-password-1")
+            val unsupportedRegularEnc = ConfigurationSecretCrypto.encrypt("oxf.custom.regular-prop", "regular-prop-value")
+
+            // Direct calls to `encryptSecretToResultDom` on regular properties must be rejected
+            val rejectedEncDom = FormRunnerConfiguration.encryptSecretToResultDom("oxf.custom.regular-prop", isUserSecret = false, "val", "none", "")
+            assert(rejectedEncDom.getRootElement.attributeValue("ok") == "false")
 
             val xml =
               s"""<properties
@@ -2821,7 +2820,7 @@ class ConfigurationPropertiesTest
                  |    <property as="xs:string" name="oxf.fr.access-token.password" encrypted="true" value="$atpEnv"/>
                  |    <property as="xs:string" name="oxf.fr.secret.crm-token.*.*" encrypted="true" fr:secret-access="service" fr:secret-allowed-urls="https://api.crm.acme.com/v1/" value="$crmEnv"/>
                  |    <property as="xs:string" name="oxf.fr.secret.signing-key.acme.order" profiles="internal" encrypted="true" fr:secret-access="xpath" value="$sigEnv"/>
-                 |    <property as="xs:string" name="oxf.fr.email.smtp.credentials.password.*.*" profiles="prod" encrypted="true" value="$smtpEnv"/>
+                 |    <property as="xs:string" name="oxf.custom.regular-prop" encrypted="true" value="$unsupportedRegularEnc"/>
                  |    <property as="xs:string" name="oxf.custom.endpoint" acme:owner="platform" value="https://api.acme.example.org"/>
                  |</properties>""".stripMargin
 
@@ -2837,13 +2836,12 @@ class ConfigurationPropertiesTest
             assert(sysElem.element("field-encryption-password-read-fallback").attributeValue("external-source") == "boot")
 
             val globalSecrets = root.element("secrets").elements("secret").map(e => e.attributeValue("name") -> e).toMap
-            assert(globalSecrets("crm-token").attributeValue("kind") == "user")
+            assert(globalSecrets.keySet == Set("crm-token"))
             assert(globalSecrets("crm-token").attributeValue("access") == "service")
             assert(globalSecrets("crm-token").attributeValue("allowed-urls") == "https://api.crm.acme.com/v1/")
             assert(globalSecrets("crm-token").attributeValue("kek-status") == "active")
-            assert(globalSecrets("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("kind") == "property")
-            assert(globalSecrets("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("profiles") == "prod")
-            assert(globalSecrets("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("access") == "none")
+            // Unsupported encrypted regular property must not appear in `<secrets>` or `<custom-properties>`
+            assert(! root.element("custom-properties").elements("property").exists(_.attributeValue("name") == "oxf.custom.regular-prop"))
 
             val acmeOrderInt =
               root.element("app-form-overrides").elements("override")
@@ -2911,7 +2909,7 @@ class ConfigurationPropertiesTest
               FormRunnerConfiguration.buildUserSecretExtMap("xpath", "")
             ).get._1 == "order-hmac-key-1"
           )
-          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.email.smtp.credentials.password.*.*", byName("oxf.fr.email.smtp.credentials.password.*.*").attributeValue("value")).get._1 == "smtp-password-1")
+          assert(! byName.contains("oxf.custom.regular-prop"))
         }
       }
     }

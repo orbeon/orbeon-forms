@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Ugyldig JSON-konfigurasjon for PDF-topptekst/-bunntekst</pdf-header-footer-json>
         <preview-devices-json>Ugyldig JSON-konfigurasjon for forhåndsvisningsenheter</preview-devices-json>
         <positive-duration>Angi en positiv varighet</positive-duration>
-        <sensitive-custom-property>Sensitive egenskaper og hemmeligheter kan ikke lagres i klartekst under Egendefinerte egenskaper. Konfigurer dem under Kryptering og hemmeligheter i stedet.</sensitive-custom-property>
+        <sensitive-custom-property>Sensitive egenskaper og hemmeligheter kan ikke lagres i klartekst under Egendefinerte egenskaper. Konfigurer brukerdefinerte hemmeligheter under Kryptering og hemmeligheter, eller serveregenskaper i deres egne innstillinger eller i properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ubegrenset</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Fjern</remove-password>
         <kek-required-hint>Konfigurer først en rotnøkkel for å lagre krypterte hemmeligheter i databasen</kek-required-hint>
         <user-secrets-group>Brukerdefinerte hemmeligheter</user-secrets-group>
-        <user-secrets-intro>Lagre krypterte API-tokener, påloggingsdetaljer for HTTP-tjenester og serveregenskaper. Hemmeligheter med tilgang for HTTP-tjenester eller skjema-XPath leses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Lagre krypterte API-tokener og påloggingsdetaljer for HTTP-tjenester. Hemmeligheter med tilgang for HTTP-tjenester eller skjema-XPath leses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Legg til hemmelighet</add-secret>
         <edit-secret>Rediger</edit-secret>
         <delete-secret>Slett</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> fra dette omfanget?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Legg til kryptert hemmelighet</secret-dialog-add-title>
         <secret-dialog-edit-title>Rediger kryptert hemmelighet</secret-dialog-edit-title>
-        <secret-kind-label>Hemmelighetstype</secret-kind-label>
-        <secret-kind-user>Skjema- / integrasjonshemmelighet (fr:secret)</secret-kind-user>
-        <secret-kind-property>Kryptert serveregenskap (oxf.*)</secret-kind-property>
         <secret-name-label>Navn på hemmelighet</secret-name-label>
         <secret-name-hint>Identifikator sendt til fr:secret('name'), f.eks. crm-token</secret-name-hint>
-        <secret-property-name-label>Egenskapsnavn</secret-property-name-label>
-        <secret-property-name-hint>Fullt navn på serveregenskap, f.eks. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Skjematilgang</secret-access-label>
         <secret-access-none-item>Kun server — Ikke tilgjengelig for skjemaer (kun JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Kun HTTP-tjenester — Utgående HTTP/HTTPS-innsendinger og send()-headere via fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Kun-skrivbar verdi; krypteres umiddelbart med aktiv rotnøkkel</secret-value-add-hint>
         <secret-value-edit-hint>La stå tomt for å beholde nåværende kryptert verdi, eller oppgi en ny verdi for å erstatte den</secret-value-edit-hint>
         <error-secret-name>Oppgi et gyldig navn på hemmeligheten (bokstaver, sifre, bindestreker, understreker, som starter med bokstav eller siffer)</error-secret-name>
-        <error-secret-property-name>Oppgi et gyldig serveregenskapsnavn (rotnøkkelegenskaper og dedikerte driftspassord kan ikke angis her)</error-secret-property-name>
-        <error-secret-duplicate>En hemmelighet med dette navnet og profilsettet finnes allerede i dette omfanget</error-secret-duplicate>
+        <error-secret-duplicate>En hemmelighet med dette navnet finnes allerede i dette omfanget</error-secret-duplicate>
         <error-secret-urls>Oppgi gyldige http://- eller https://-URL-prefikser uten spørrestrenger, fragmenter, påloggingsinfo eller ".."-segmenter</error-secret-urls>
         <error-secret-value-required>Oppgi en hemmelig verdi</error-secret-value-required>
     </encryption-section>

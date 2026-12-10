@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Configuración JSON de encabezado/pie de página PDF no válida</pdf-header-footer-json>
         <preview-devices-json>Configuración JSON de dispositivos de vista previa no válida</preview-devices-json>
         <positive-duration>Introduzca una duración positiva</positive-duration>
-        <sensitive-custom-property>Las propiedades sensibles y los secretos no pueden almacenarse en texto plano en Propiedades personalizadas. Configúrelos en Cifrado y secretos.</sensitive-custom-property>
+        <sensitive-custom-property>Las propiedades sensibles y los secretos no pueden almacenarse en texto plano en Propiedades personalizadas. Configure los secretos definidos por el usuario en Cifrado y secretos, o las propiedades de servidor en sus ajustes dedicados o en properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ilimitado</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Eliminar</remove-password>
         <kek-required-hint>Configure primero una clave raíz para almacenar secretos cifrados en la base de datos</kek-required-hint>
         <user-secrets-group>Secretos definidos por el usuario</user-secrets-group>
-        <user-secrets-intro>Almacene tokens de API, credenciales de servicios HTTP y propiedades de servidor cifrados. Los secretos con acceso para servicios HTTP o XPath de formularios se leen con &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Almacene tokens de API y credenciales de servicios HTTP cifrados. Los secretos con acceso para servicios HTTP o XPath de formularios se leen con &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Añadir secreto</add-secret>
         <edit-secret>Editar</edit-secret>
         <delete-secret>Eliminar</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> de este ámbito?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Añadir secreto cifrado</secret-dialog-add-title>
         <secret-dialog-edit-title>Editar secreto cifrado</secret-dialog-edit-title>
-        <secret-kind-label>Tipo de secreto</secret-kind-label>
-        <secret-kind-user>Secreto de formulario / integración (fr:secret)</secret-kind-user>
-        <secret-kind-property>Propiedad de servidor cifrada (oxf.*)</secret-kind-property>
         <secret-name-label>Nombre del secreto</secret-name-label>
         <secret-name-hint>Identificador pasado a fr:secret('name'), p. ej. crm-token</secret-name-hint>
-        <secret-property-name-label>Nombre de la propiedad</secret-property-name-label>
-        <secret-property-name-hint>Nombre completo de la propiedad de servidor, p. ej. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Acceso desde formularios</secret-access-label>
         <secret-access-none-item>Solo servidor — No accesible para formularios (solo JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Solo servicios HTTP — Envíos HTTP/HTTPS salientes y cabeceras de send() mediante fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Valor de solo escritura; se cifra inmediatamente con la clave raíz activa</secret-value-add-hint>
         <secret-value-edit-hint>Déjelo en blanco para conservar el valor cifrado actual, o introduzca un nuevo valor para reemplazarlo</secret-value-edit-hint>
         <error-secret-name>Introduzca un nombre de secreto válido (letras, dígitos, guiones, guiones bajos, comenzando por letra o dígito)</error-secret-name>
-        <error-secret-property-name>Introduzca un nombre válido de propiedad de servidor (las propiedades de clave raíz y las contraseñas operativas dedicadas no pueden introducirse aquí)</error-secret-property-name>
-        <error-secret-duplicate>Ya existe un secreto con este nombre y conjunto de perfiles en este ámbito</error-secret-duplicate>
+        <error-secret-duplicate>Ya existe un secreto con este nombre en este ámbito</error-secret-duplicate>
         <error-secret-urls>Introduzca prefijos de URL http:// o https:// válidos sin cadenas de consulta, fragmentos, credenciales ni segmentos ".."</error-secret-urls>
         <error-secret-value-required>Introduzca un valor de secreto</error-secret-value-required>
     </encryption-section>

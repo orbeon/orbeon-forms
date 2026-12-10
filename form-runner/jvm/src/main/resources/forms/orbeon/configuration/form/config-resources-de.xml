@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Ungültige JSON-Konfiguration für PDF-Kopf-/Fußzeilen</pdf-header-footer-json>
         <preview-devices-json>Ungültige JSON-Konfiguration für Vorschaugeräte</preview-devices-json>
         <positive-duration>Geben Sie eine positive Dauer ein</positive-duration>
-        <sensitive-custom-property>Sensible Eigenschaften und Geheimnisse dürfen in Benutzerdefinierten Eigenschaften nicht im Klartext gespeichert werden. Konfigurieren Sie diese stattdessen unter Verschlüsselung &amp; Geheimnisse.</sensitive-custom-property>
+        <sensitive-custom-property>Sensible Eigenschaften und Geheimnisse dürfen in Benutzerdefinierten Eigenschaften nicht im Klartext gespeichert werden. Konfigurieren Sie benutzerdefinierte Geheimnisse unter Verschlüsselung &amp; Geheimnisse oder Servereigenschaften in deren jeweiligen Einstellungen bzw. in properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Unbegrenzt</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Entfernen</remove-password>
         <kek-required-hint>Konfigurieren Sie zuerst einen Stammschlüssel, um verschlüsselte Geheimnisse in der Datenbank zu speichern</kek-required-hint>
         <user-secrets-group>Benutzerdefinierte Geheimnisse</user-secrets-group>
-        <user-secrets-intro>Speichern Sie verschlüsselte API-Token, HTTP-Dienst-Zugangsdaten und Servereigenschaften. Geheimnisse mit Zugriff für HTTP-Dienste oder Formular-XPath werden mit &lt;code&gt;fr:secret('name')&lt;/code&gt; gelesen.</user-secrets-intro>
+        <user-secrets-intro>Speichern Sie verschlüsselte API-Token und HTTP-Dienst-Zugangsdaten. Geheimnisse mit Zugriff für HTTP-Dienste oder Formular-XPath werden mit &lt;code&gt;fr:secret('name')&lt;/code&gt; gelesen.</user-secrets-intro>
         <add-secret>Geheimnis hinzufügen</add-secret>
         <edit-secret>Bearbeiten</edit-secret>
         <delete-secret>Löschen</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> aus diesem Geltungsbereich löschen?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Verschlüsseltes Geheimnis hinzufügen</secret-dialog-add-title>
         <secret-dialog-edit-title>Verschlüsseltes Geheimnis bearbeiten</secret-dialog-edit-title>
-        <secret-kind-label>Geheimnistyp</secret-kind-label>
-        <secret-kind-user>Formular- / Integrationsgeheimnis (fr:secret)</secret-kind-user>
-        <secret-kind-property>Verschlüsselte Servereigenschaft (oxf.*)</secret-kind-property>
         <secret-name-label>Geheimnisname</secret-name-label>
         <secret-name-hint>An fr:secret('name') übergebener Bezeichner, z. B. crm-token</secret-name-hint>
-        <secret-property-name-label>Eigenschaftsname</secret-property-name-label>
-        <secret-property-name-hint>Vollständiger Servereigenschaftsname, z. B. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Formularzugriff</secret-access-label>
         <secret-access-none-item>Nur Server — Für Formulare nicht zugänglich (nur JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Nur HTTP-Dienste — Ausgehende HTTP/HTTPS-Übermittlungen und send()-Header über fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Nur schreibbarer Geheimniswert; wird sofort mit dem aktiven Stammschlüssel verschlüsselt</secret-value-add-hint>
         <secret-value-edit-hint>Leer lassen, um den aktuellen verschlüsselten Wert beizubehalten, oder einen neuen Wert zum Ersetzen eingeben</secret-value-edit-hint>
         <error-secret-name>Geben Sie einen gültigen Geheimnisnamen ein (Buchstaben, Ziffern, Bindestriche, Unterstriche; Beginn mit Buchstabe oder Ziffer)</error-secret-name>
-        <error-secret-property-name>Geben Sie einen gültigen Servereigenschaftsnamen ein (Stammschlüssel-Eigenschaften und kuratierte Betriebspasswörter können hier nicht eingegeben werden)</error-secret-property-name>
-        <error-secret-duplicate>Ein Geheimnis mit diesem Namen und Profilsatz existiert in diesem Geltungsbereich bereits</error-secret-duplicate>
+        <error-secret-duplicate>Ein Geheimnis mit diesem Namen existiert in diesem Geltungsbereich bereits</error-secret-duplicate>
         <error-secret-urls>Geben Sie gültige http://- oder https://-URL-Präfixe ohne Abfragezeichenfolgen, Fragmente, Zugangsdaten oder ".."-Segmente ein</error-secret-urls>
         <error-secret-value-required>Geben Sie einen Geheimniswert ein</error-secret-value-required>
     </encryption-section>

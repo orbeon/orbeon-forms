@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Geçersiz PDF üstbilgi/altbilgi JSON yapılandırması</pdf-header-footer-json>
         <preview-devices-json>Geçersiz önizleme cihazları JSON yapılandırması</preview-devices-json>
         <positive-duration>Pozitif bir süre girin</positive-duration>
-        <sensitive-custom-property>Hassas özellikler ve sırlar Özel Özellikler bölümünde düz metin olarak saklanamaz. Bunları Şifreleme ve Sırlar bölümünde yapılandırın.</sensitive-custom-property>
+        <sensitive-custom-property>Hassas özellikler ve sırlar Özel Özellikler bölümünde düz metin olarak saklanamaz. Kullanıcı tanımlı sırları Şifreleme ve Sırlar bölümünde, sunucu özelliklerini ise ilgili ayarlarında veya properties-local.xml dosyasında yapılandırın.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Sınırsız</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Kaldır</remove-password>
         <kek-required-hint>Veritabanında şifreli sırlar saklamak için önce bir kök anahtar yapılandırın</kek-required-hint>
         <user-secrets-group>Kullanıcı Tanımlı Sırlar</user-secrets-group>
-        <user-secrets-intro>Şifreli API belirteçlerini, HTTP servisi kimlik bilgilerini ve sunucu özelliklerini saklayın. HTTP Servisleri veya Form XPath erişimine sahip sırlar &lt;code&gt;fr:secret('name')&lt;/code&gt; ile okunur.</user-secrets-intro>
+        <user-secrets-intro>Şifreli API belirteçlerini ve HTTP servisi kimlik bilgilerini saklayın. HTTP Servisleri veya Form XPath erişimine sahip sırlar &lt;code&gt;fr:secret('name')&lt;/code&gt; ile okunur.</user-secrets-intro>
         <add-secret>Sır Ekle</add-secret>
         <edit-secret>Düzenle</edit-secret>
         <delete-secret>Sil</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> bu kapsamdan silinsin mi?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Şifreli Sır Ekle</secret-dialog-add-title>
         <secret-dialog-edit-title>Şifreli Sırrı Düzenle</secret-dialog-edit-title>
-        <secret-kind-label>Sır Türü</secret-kind-label>
-        <secret-kind-user>Form / Entegrasyon Sırrı (fr:secret)</secret-kind-user>
-        <secret-kind-property>Şifreli Sunucu Özelliği (oxf.*)</secret-kind-property>
         <secret-name-label>Sır Adı</secret-name-label>
         <secret-name-hint>fr:secret('name') çağrısına iletilen tanımlayıcı, örn. crm-token</secret-name-hint>
-        <secret-property-name-label>Özellik Adı</secret-property-name-label>
-        <secret-property-name-hint>Tam sunucu özelliği adı, örn. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Form Erişimi</secret-access-label>
         <secret-access-none-item>Yalnızca sunucu — Formlardan erişilemez (yalnızca JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Yalnızca HTTP Servisleri — fr:secret() aracılığıyla giden HTTP/HTTPS gönderimleri ve send() üstbilgileri</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Salt yazılır değer; etkin kök anahtar ile anında şifrelenir</secret-value-add-hint>
         <secret-value-edit-hint>Mevcut şifreli değeri korumak için boş bırakın veya değiştirmek için yeni bir değer girin</secret-value-edit-hint>
         <error-secret-name>Geçerli bir sır adı girin (harf veya rakamla başlayan harfler, rakamlar, kısa çizgiler, alt çizgiler)</error-secret-name>
-        <error-secret-property-name>Geçerli bir sunucu özelliği adı girin (kök anahtar özellikleri ve özel operasyonel parolalar buraya girilemez)</error-secret-property-name>
-        <error-secret-duplicate>Bu kapsamda aynı ad ve profil kümesine sahip bir sır zaten mevcut</error-secret-duplicate>
+        <error-secret-duplicate>Bu kapsamda aynı ada sahip bir sır zaten mevcut</error-secret-duplicate>
         <error-secret-urls>Sorgu dizeleri, parçalar, kimlik bilgileri veya ".." bölümleri içermeyen geçerli http:// veya https:// URL önekleri girin</error-secret-urls>
         <error-secret-value-required>Bir sır değeri girin</error-secret-value-required>
     </encryption-section>

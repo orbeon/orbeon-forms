@@ -64,7 +64,7 @@
         <pdf-header-footer-json>PDF ヘッダー／フッターの JSON 設定が無効です</pdf-header-footer-json>
         <preview-devices-json>プレビューデバイスの JSON 設定が無効です</preview-devices-json>
         <positive-duration>正の期間を入力してください</positive-duration>
-        <sensitive-custom-property>機密プロパティやシークレットを「カスタムプロパティ」に平文で保存することはできません。「暗号化とシークレット」で設定してください。</sensitive-custom-property>
+        <sensitive-custom-property>機密プロパティやシークレットを「カスタムプロパティ」に平文で保存することはできません。ユーザー定義シークレットは「暗号化とシークレット」で、サーバープロパティは専用の設定項目または properties-local.xml で設定してください。</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>無制限</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>削除</remove-password>
         <kek-required-hint>データベースに暗号化されたシークレットを保存するには、先にルートキーを設定してください</kek-required-hint>
         <user-secrets-group>ユーザー定義シークレット</user-secrets-group>
-        <user-secrets-intro>暗号化された API トークン、HTTP サービス認証情報、サーバープロパティを保存します。HTTP サービスまたはフォーム XPath アクセスを持つシークレットは &lt;code&gt;fr:secret('name')&lt;/code&gt; で参照できます。</user-secrets-intro>
+        <user-secrets-intro>暗号化された API トークンおよび HTTP サービス認証情報を保存します。HTTP サービスまたはフォーム XPath アクセスを持つシークレットは &lt;code&gt;fr:secret('name')&lt;/code&gt; で参照できます。</user-secrets-intro>
         <add-secret>シークレットを追加</add-secret>
         <edit-secret>編集</edit-secret>
         <delete-secret>削除</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> をこのスコープから削除しますか？</clear-user-secret-body-suffix>
         <secret-dialog-add-title>暗号化シークレットの追加</secret-dialog-add-title>
         <secret-dialog-edit-title>暗号化シークレットの編集</secret-dialog-edit-title>
-        <secret-kind-label>シークレットの種類</secret-kind-label>
-        <secret-kind-user>フォーム / 連携シークレット (fr:secret)</secret-kind-user>
-        <secret-kind-property>暗号化サーバープロパティ (oxf.*)</secret-kind-property>
         <secret-name-label>シークレット名</secret-name-label>
         <secret-name-hint>fr:secret('name') に渡す識別子（例: crm-token）</secret-name-hint>
-        <secret-property-name-label>プロパティ名</secret-property-name-label>
-        <secret-property-name-hint>サーバープロパティの完全名（例: oxf.fr.email.smtp.credentials.password.*.*）</secret-property-name-hint>
         <secret-access-label>フォームからのアクセス</secret-access-label>
         <secret-access-none-item>サーバー専用 — フォームからはアクセス不可（JVM PropertySet のみ）</secret-access-none-item>
         <secret-access-service-item>HTTP サービスのみ — fr:secret() による送信 HTTP/HTTPS サブミッションおよび send() ヘッダー</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>書き込み専用の値。アクティブなルートキーで即座に暗号化されます</secret-value-add-hint>
         <secret-value-edit-hint>現在の暗号化された値を維持する場合は空欄のままにし、置き換える場合は新しい値を入力してください</secret-value-edit-hint>
         <error-secret-name>有効なシークレット名を入力してください（英数字で始まる英数字、ハイフン、アンダースコア）</error-secret-name>
-        <error-secret-property-name>有効なサーバープロパティ名を入力してください（ルートキーのプロパティや専用の運用パスワードはここに入力できません）</error-secret-property-name>
-        <error-secret-duplicate>このスコープには同じ名前とプロファイルセットのシークレットが既に存在します</error-secret-duplicate>
+        <error-secret-duplicate>このスコープには同じ名前のシークレットが既に存在します</error-secret-duplicate>
         <error-secret-urls>クエリ文字列、フラグメント、認証情報、または ".." セグメントを含まない有効な http:// または https:// URL プレフィックスを入力してください</error-secret-urls>
         <error-secret-value-required>シークレット値を入力してください</error-secret-value-required>
     </encryption-section>

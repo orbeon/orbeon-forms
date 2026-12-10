@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Ugyldig JSON-konfiguration for PDF-sidehoved/-sidefod</pdf-header-footer-json>
         <preview-devices-json>Ugyldig JSON-konfiguration for forhåndsvisningsenheder</preview-devices-json>
         <positive-duration>Indtast en positiv varighed</positive-duration>
-        <sensitive-custom-property>Følsomme egenskaber og hemmeligheder kan ikke gemmes i klartekst under Brugerdefinerede egenskaber. Konfigurer dem i stedet under Kryptering og hemmeligheder.</sensitive-custom-property>
+        <sensitive-custom-property>Følsomme egenskaber og hemmeligheder kan ikke gemmes i klartekst under Brugerdefinerede egenskaber. Konfigurer brugerdefinerede hemmeligheder under Kryptering og hemmeligheder, eller serveregenskaber i deres dedikerede indstillinger eller i properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Ubegrænset</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Fjern</remove-password>
         <kek-required-hint>Konfigurer først en rodnøgle for at gemme krypterede hemmeligheder i databasen</kek-required-hint>
         <user-secrets-group>Brugerdefinerede hemmeligheder</user-secrets-group>
-        <user-secrets-intro>Gem krypterede API-tokens, legitimationsoplysninger til HTTP-tjenester og serveregenskaber. Hemmeligheder med adgang for HTTP-tjenester eller formular-XPath læses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Gem krypterede API-tokens og legitimationsoplysninger til HTTP-tjenester. Hemmeligheder med adgang for HTTP-tjenester eller formular-XPath læses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Tilføj hemmelighed</add-secret>
         <edit-secret>Rediger</edit-secret>
         <delete-secret>Slet</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> fra dette område?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Tilføj krypteret hemmelighed</secret-dialog-add-title>
         <secret-dialog-edit-title>Rediger krypteret hemmelighed</secret-dialog-edit-title>
-        <secret-kind-label>Hemmelighedstype</secret-kind-label>
-        <secret-kind-user>Formular- / integrationshemmelighed (fr:secret)</secret-kind-user>
-        <secret-kind-property>Krypteret serveregenskab (oxf.*)</secret-kind-property>
         <secret-name-label>Hemmelighedsnavn</secret-name-label>
         <secret-name-hint>Identifikator sendt til fr:secret('name'), f.eks. crm-token</secret-name-hint>
-        <secret-property-name-label>Egenskabsnavn</secret-property-name-label>
-        <secret-property-name-hint>Fuldt navn på serveregenskab, f.eks. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Formularadgang</secret-access-label>
         <secret-access-none-item>Kun server — Ikke tilgængelig for formularer (kun JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Kun HTTP-tjenester — Udgående HTTP/HTTPS-indsendelser og send()-headere via fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Kun-skrivbar værdi; krypteres straks med den aktive rodnøgle</secret-value-add-hint>
         <secret-value-edit-hint>Lad feltet stå tomt for at beholde den nuværende krypterede værdi, eller indtast en ny værdi for at erstatte den</secret-value-edit-hint>
         <error-secret-name>Indtast et gyldigt hemmelighedsnavn (bogstaver, cifre, bindestreger, understregninger, startende med bogstav eller ciffer)</error-secret-name>
-        <error-secret-property-name>Indtast et gyldigt serveregenskabsnavn (rodnøgleegenskaber og dedikerede driftsadgangskoder kan ikke angives her)</error-secret-property-name>
-        <error-secret-duplicate>En hemmelighed med dette navn og profilsæt findes allerede i dette område</error-secret-duplicate>
+        <error-secret-duplicate>En hemmelighed med dette navn findes allerede i dette område</error-secret-duplicate>
         <error-secret-urls>Indtast gyldige http://- eller https://-URL-præfikser uden forespørgselsstrenge, fragmenter, legitimationsoplysninger eller ".."-segmenter</error-secret-urls>
         <error-secret-value-required>Indtast en hemmelig værdi</error-secret-value-required>
     </encryption-section>

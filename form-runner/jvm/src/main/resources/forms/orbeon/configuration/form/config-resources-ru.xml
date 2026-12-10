@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Некорректная JSON-конфигурация верхнего/нижнего колонтитула PDF</pdf-header-footer-json>
         <preview-devices-json>Недопустимая конфигурация JSON устройств предпросмотра</preview-devices-json>
         <positive-duration>Введите положительную длительность</positive-duration>
-        <sensitive-custom-property>Конфиденциальные свойства и секреты нельзя хранить в открытом виде в разделе «Пользовательские свойства». Настройте их в разделе «Шифрование и секреты».</sensitive-custom-property>
+        <sensitive-custom-property>Конфиденциальные свойства и секреты нельзя хранить в открытом виде в разделе «Пользовательские свойства». Настройте пользовательские секреты в разделе «Шифрование и секреты», а свойства сервера — в соответствующих разделах настроек или в properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Без ограничений</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Удалить</remove-password>
         <kek-required-hint>Сначала настройте корневой ключ, чтобы хранить зашифрованные секреты в базе данных</kek-required-hint>
         <user-secrets-group>Пользовательские секреты</user-secrets-group>
-        <user-secrets-intro>Храните зашифрованные API-токены, учётные данные HTTP-сервисов и серверные свойства. Секреты с доступом для HTTP-сервисов или XPath формы читаются с помощью &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Храните зашифрованные API-токены и учётные данные HTTP-сервисов. Секреты с доступом для HTTP-сервисов или XPath формы читаются с помощью &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Добавить секрет</add-secret>
         <edit-secret>Изменить</edit-secret>
         <delete-secret>Удалить</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> из этой области?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Добавить зашифрованный секрет</secret-dialog-add-title>
         <secret-dialog-edit-title>Изменить зашифрованный секрет</secret-dialog-edit-title>
-        <secret-kind-label>Тип секрета</secret-kind-label>
-        <secret-kind-user>Секрет формы / интеграции (fr:secret)</secret-kind-user>
-        <secret-kind-property>Зашифрованное свойство сервера (oxf.*)</secret-kind-property>
         <secret-name-label>Имя секрета</secret-name-label>
         <secret-name-hint>Идентификатор, передаваемый в fr:secret('name'), напр. crm-token</secret-name-hint>
-        <secret-property-name-label>Имя свойства</secret-property-name-label>
-        <secret-property-name-hint>Полное имя серверного свойства, напр. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Доступ из форм</secret-access-label>
         <secret-access-none-item>Только сервер — Недоступно формам (только JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Только HTTP-сервисы — Исходящие HTTP/HTTPS-запросы и заголовки send() через fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Значение только для записи; немедленно шифруется активным корневым ключом</secret-value-add-hint>
         <secret-value-edit-hint>Оставьте пустым, чтобы сохранить текущее зашифрованное значение, или введите новое значение для замены</secret-value-edit-hint>
         <error-secret-name>Введите допустимое имя секрета (буквы, цифры, дефисы, подчёркивания; начинается с буквы или цифры)</error-secret-name>
-        <error-secret-property-name>Введите допустимое имя свойства сервера (свойства корневого ключа и выделенные рабочие пароли нельзя указывать здесь)</error-secret-property-name>
-        <error-secret-duplicate>Секрет с таким именем и набором профилей уже существует в этой области</error-secret-duplicate>
+        <error-secret-duplicate>Секрет с таким именем уже существует в этой области</error-secret-duplicate>
         <error-secret-urls>Введите допустимые префиксы URL http:// или https:// без строк запроса, фрагментов, учётных данных и сегментов ".."</error-secret-urls>
         <error-secret-value-required>Введите значение секрета</error-secret-value-required>
     </encryption-section>

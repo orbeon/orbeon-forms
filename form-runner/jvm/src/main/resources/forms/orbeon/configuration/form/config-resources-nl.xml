@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Ongeldige JSON-configuratie voor PDF-koptekst/-voettekst</pdf-header-footer-json>
         <preview-devices-json>Ongeldige JSON-configuratie voor voorbeeldapparaten</preview-devices-json>
         <positive-duration>Voer een positieve duur in</positive-duration>
-        <sensitive-custom-property>Gevoelige eigenschappen en geheimen mogen niet als platte tekst in Aangepaste eigenschappen worden opgeslagen. Configureer ze in plaats daarvan onder Versleuteling &amp; geheimen.</sensitive-custom-property>
+        <sensitive-custom-property>Gevoelige eigenschappen en geheimen mogen niet als platte tekst in Aangepaste eigenschappen worden opgeslagen. Configureer door de gebruiker gedefinieerde geheimen onder Versleuteling &amp; geheimen, of servereigenschappen in hun eigen instellingen of in properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Onbeperkt</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Verwijderen</remove-password>
         <kek-required-hint>Configureer eerst een rootsleutel om versleutelde geheimen in de database op te slaan</kek-required-hint>
         <user-secrets-group>Door gebruiker gedefinieerde geheimen</user-secrets-group>
-        <user-secrets-intro>Sla versleutelde API-tokens, inloggegevens voor HTTP-services en servereigenschappen op. Geheimen met toegang voor HTTP-services of formulier-XPath worden gelezen met &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Sla versleutelde API-tokens en inloggegevens voor HTTP-services op. Geheimen met toegang voor HTTP-services of formulier-XPath worden gelezen met &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Geheim toevoegen</add-secret>
         <edit-secret>Bewerken</edit-secret>
         <delete-secret>Verwijderen</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> uit dit bereik verwijderen?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Versleuteld geheim toevoegen</secret-dialog-add-title>
         <secret-dialog-edit-title>Versleuteld geheim bewerken</secret-dialog-edit-title>
-        <secret-kind-label>Type geheim</secret-kind-label>
-        <secret-kind-user>Formulier- / integratiegeheim (fr:secret)</secret-kind-user>
-        <secret-kind-property>Versleutelde servereigenschap (oxf.*)</secret-kind-property>
         <secret-name-label>Naam van geheim</secret-name-label>
         <secret-name-hint>Identifier doorgegeven aan fr:secret('name'), bijv. crm-token</secret-name-hint>
-        <secret-property-name-label>Eigenschapsnaam</secret-property-name-label>
-        <secret-property-name-hint>Volledige naam van servereigenschap, bijv. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Formuliertoegang</secret-access-label>
         <secret-access-none-item>Alleen server — Niet toegankelijk voor formulieren (alleen JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Alleen HTTP-services — Uitgaande HTTP/HTTPS-verzendingen en send()-headers via fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Alleen-schrijven waarde; wordt direct versleuteld met de actieve rootsleutel</secret-value-add-hint>
         <secret-value-edit-hint>Laat leeg om de huidige versleutelde waarde te behouden, of voer een nieuwe waarde in om deze te vervangen</secret-value-edit-hint>
         <error-secret-name>Voer een geldige geheimnaam in (letters, cijfers, koppeltekens, onderstrepingstekens, beginnend met een letter of cijfer)</error-secret-name>
-        <error-secret-property-name>Voer een geldige servereigenschapsnaam in (rootsleuteleigenschappen en vaste operationele wachtwoorden kunnen hier niet worden ingevoerd)</error-secret-property-name>
-        <error-secret-duplicate>Er bestaat in dit bereik al een geheim met deze naam en profielset</error-secret-duplicate>
+        <error-secret-duplicate>Er bestaat in dit bereik al een geheim met deze naam</error-secret-duplicate>
         <error-secret-urls>Voer geldige http://- of https://-URL-voorvoegsels in zonder queryreeksen, fragmenten, inloggegevens of ".."-segmenten</error-secret-urls>
         <error-secret-value-required>Voer een geheime waarde in</error-secret-value-required>
     </encryption-section>

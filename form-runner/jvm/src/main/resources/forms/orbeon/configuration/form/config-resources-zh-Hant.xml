@@ -64,7 +64,7 @@
         <pdf-header-footer-json>無效的 PDF 頁首/頁尾 JSON 設定</pdf-header-footer-json>
         <preview-devices-json>無效的預覽裝置 JSON 設定</preview-devices-json>
         <positive-duration>請輸入正數時間長度</positive-duration>
-        <sensitive-custom-property>敏感屬性與密鑰不得以明文形式儲存在「自訂屬性」中，請改於「加密與密鑰」中設定。</sensitive-custom-property>
+        <sensitive-custom-property>敏感屬性與密鑰不得以明文形式儲存在「自訂屬性」中。請於「加密與密鑰」中設定使用者定義密鑰，或於對應的專用設定及 properties-local.xml 中設定伺服器屬性。</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>無限制</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>移除</remove-password>
         <kek-required-hint>請先設定根金鑰，才能在資料庫中儲存加密密鑰</kek-required-hint>
         <user-secrets-group>使用者自訂密鑰</user-secrets-group>
-        <user-secrets-intro>儲存加密的 API 權杖、HTTP 服務憑證與伺服器屬性。具備「僅限 HTTP 服務」或「表單 XPath」存取權限的密鑰可透過 &lt;code&gt;fr:secret('name')&lt;/code&gt; 讀取。</user-secrets-intro>
+        <user-secrets-intro>儲存加密的 API 權杖與 HTTP 服務憑證。具備「僅限 HTTP 服務」或「表單 XPath」存取權限的密鑰可透過 &lt;code&gt;fr:secret('name')&lt;/code&gt; 讀取。</user-secrets-intro>
         <add-secret>新增密鑰</add-secret>
         <edit-secret>編輯</edit-secret>
         <delete-secret>刪除</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> 嗎？</clear-user-secret-body-suffix>
         <secret-dialog-add-title>新增加密密鑰</secret-dialog-add-title>
         <secret-dialog-edit-title>編輯加密密鑰</secret-dialog-edit-title>
-        <secret-kind-label>密鑰類型</secret-kind-label>
-        <secret-kind-user>表單 / 整合密鑰 (fr:secret)</secret-kind-user>
-        <secret-kind-property>加密伺服器屬性 (oxf.*)</secret-kind-property>
         <secret-name-label>密鑰名稱</secret-name-label>
         <secret-name-hint>傳遞給 fr:secret('name') 的識別碼，例如 crm-token</secret-name-hint>
-        <secret-property-name-label>屬性名稱</secret-property-name-label>
-        <secret-property-name-hint>完整的伺服器屬性名稱，例如 oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>表單存取權限</secret-access-label>
         <secret-access-none-item>僅限伺服器 — 表單不可存取（僅 JVM PropertySet）</secret-access-none-item>
         <secret-access-service-item>僅限 HTTP 服務 — 透過 fr:secret() 用於對外 HTTP/HTTPS 送出與 send() 標頭</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>唯寫密鑰值；將立即以啟用中的根金鑰加密</secret-value-add-hint>
         <secret-value-edit-hint>留空以保留目前加密的密鑰值，或輸入新值加以替換</secret-value-edit-hint>
         <error-secret-name>請輸入有效的密鑰名稱（英數字、連字號、底線，且以英母或數字開頭）</error-secret-name>
-        <error-secret-property-name>請輸入有效的伺服器屬性名稱（此處不得輸入根金鑰屬性與專用維運密碼）</error-secret-property-name>
-        <error-secret-duplicate>此範圍中已存在相同名稱與設定檔組合的密鑰</error-secret-duplicate>
+        <error-secret-duplicate>此範圍中已存在同名密鑰</error-secret-duplicate>
         <error-secret-urls>請輸入有效的 http:// 或 https:// URL 前綴（不得包含查詢字串、片段、憑證或 ".." 區段）</error-secret-urls>
         <error-secret-value-required>請輸入密鑰值</error-secret-value-required>
     </encryption-section>

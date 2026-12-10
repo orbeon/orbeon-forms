@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Nieprawidłowa konfiguracja JSON nagłówka/stopki PDF</pdf-header-footer-json>
         <preview-devices-json>Nieprawidłowa konfiguracja JSON urządzeń podglądu</preview-devices-json>
         <positive-duration>Wprowadź dodatni czas trwania</positive-duration>
-        <sensitive-custom-property>Wrażliwych właściwości i sekretów nie można zapisywać otwartym tekstem we Właściwościach niestandardowych. Skonfiguruj je w sekcji Szyfrowanie i sekrety.</sensitive-custom-property>
+        <sensitive-custom-property>Wrażliwych właściwości i sekretów nie można zapisywać otwartym tekstem we Właściwościach niestandardowych. Skonfiguruj sekrety użytkownika w sekcji Szyfrowanie i sekrety, a właściwości serwera w ich dedykowanych ustawieniach lub w pliku properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Bez limitu</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Usuń</remove-password>
         <kek-required-hint>Najpierw skonfiguruj klucz główny, aby przechowywać zaszyfrowane sekrety w bazie danych</kek-required-hint>
         <user-secrets-group>Sekrety zdefiniowane przez użytkownika</user-secrets-group>
-        <user-secrets-intro>Przechowuj zaszyfrowane tokeny API, poświadczenia usług HTTP i właściwości serwera. Sekrety z dostępem dla usług HTTP lub XPath formularza odczytuje się funkcją &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Przechowuj zaszyfrowane tokeny API i poświadczenia usług HTTP. Sekrety z dostępem dla usług HTTP lub XPath formularza odczytuje się funkcją &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Dodaj sekret</add-secret>
         <edit-secret>Edytuj</edit-secret>
         <delete-secret>Usuń</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> z tego zakresu?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Dodaj zaszyfrowany sekret</secret-dialog-add-title>
         <secret-dialog-edit-title>Edytuj zaszyfrowany sekret</secret-dialog-edit-title>
-        <secret-kind-label>Typ sekretu</secret-kind-label>
-        <secret-kind-user>Sekret formularza / integracji (fr:secret)</secret-kind-user>
-        <secret-kind-property>Zaszyfrowana właściwość serwera (oxf.*)</secret-kind-property>
         <secret-name-label>Nazwa sekretu</secret-name-label>
         <secret-name-hint>Identyfikator przekazywany do fr:secret('name'), np. crm-token</secret-name-hint>
-        <secret-property-name-label>Nazwa właściwości</secret-property-name-label>
-        <secret-property-name-hint>Pełna nazwa właściwości serwera, np. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Dostęp z formularzy</secret-access-label>
         <secret-access-none-item>Tylko serwer — Niedostępny dla formularzy (tylko JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Tylko usługi HTTP — Wychodzące żądania HTTP/HTTPS i nagłówki send() przez fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Wartość tylko do zapisu; szyfrowana natychmiast aktywnym kluczem głównym</secret-value-add-hint>
         <secret-value-edit-hint>Pozostaw puste, aby zachować bieżącą zaszyfrowaną wartość, lub wpisz nową wartość, aby ją zastąpić</secret-value-edit-hint>
         <error-secret-name>Wprowadź prawidłową nazwę sekretu (litery, cyfry, myślniki, podkreślenia, zaczynającą się od litery lub cyfry)</error-secret-name>
-        <error-secret-property-name>Wprowadź prawidłową nazwę właściwości serwera (właściwości klucza głównego i dedykowanych haseł operacyjnych nie można tu podawać)</error-secret-property-name>
-        <error-secret-duplicate>Sekret o tej nazwie i zestawie profili już istnieje w tym zakresie</error-secret-duplicate>
+        <error-secret-duplicate>Sekret o tej nazwie już istnieje w tym zakresie</error-secret-duplicate>
         <error-secret-urls>Wprowadź prawidłowe prefiksy URL http:// lub https:// bez parametrów zapytania, fragmentów, poświadczeń ani segmentów ".."</error-secret-urls>
         <error-secret-value-required>Wprowadź wartość sekretu</error-secret-value-required>
     </encryption-section>

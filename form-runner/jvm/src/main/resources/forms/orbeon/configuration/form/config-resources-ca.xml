@@ -64,7 +64,7 @@
         <pdf-header-footer-json>Configuració JSON de capçalera/peu de pàgina PDF no vàlida</pdf-header-footer-json>
         <preview-devices-json>Configuració JSON de dispositius de previsualització no vàlida</preview-devices-json>
         <positive-duration>Introduïu una durada positiva</positive-duration>
-        <sensitive-custom-property>Les propietats sensibles i els secrets no es poden desar en text pla a Propietats personalitzades. Configureu-los a Xifratge i secrets.</sensitive-custom-property>
+        <sensitive-custom-property>Les propietats sensibles i els secrets no es poden desar en text pla a Propietats personalitzades. Configureu els secrets definits per l'usuari a Xifratge i secrets, o les propietats de servidor als seus paràmetres dedicats o a properties-local.xml.</sensitive-custom-property>
     </alerts>
     <size-modes>
         <unlimited>Il·limitat</unlimited>
@@ -198,7 +198,7 @@
         <remove-password>Suprimeix</remove-password>
         <kek-required-hint>Configureu primer una clau arrel per desar secrets xifrats a la base de dades</kek-required-hint>
         <user-secrets-group>Secrets definits per l'usuari</user-secrets-group>
-        <user-secrets-intro>Deseu testimonis d'API, credencials de serveis HTTP i propietats de servidor xifrats. Els secrets amb accés per a serveis HTTP o XPath del formulari es llegeixen amb &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
+        <user-secrets-intro>Deseu testimonis d'API i credencials de serveis HTTP xifrats. Els secrets amb accés per a serveis HTTP o XPath del formulari es llegeixen amb &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>
         <add-secret>Afegeix un secret</add-secret>
         <edit-secret>Edita</edit-secret>
         <delete-secret>Suprimeix</delete-secret>
@@ -240,13 +240,8 @@
         <clear-user-secret-body-suffix> d'aquest àmbit?</clear-user-secret-body-suffix>
         <secret-dialog-add-title>Afegeix un secret xifrat</secret-dialog-add-title>
         <secret-dialog-edit-title>Edita el secret xifrat</secret-dialog-edit-title>
-        <secret-kind-label>Tipus de secret</secret-kind-label>
-        <secret-kind-user>Secret de formulari / integració (fr:secret)</secret-kind-user>
-        <secret-kind-property>Propietat de servidor xifrada (oxf.*)</secret-kind-property>
         <secret-name-label>Nom del secret</secret-name-label>
         <secret-name-hint>Identificador passat a fr:secret('name'), p. ex. crm-token</secret-name-hint>
-        <secret-property-name-label>Nom de la propietat</secret-property-name-label>
-        <secret-property-name-hint>Nom complet de la propietat de servidor, p. ex. oxf.fr.email.smtp.credentials.password.*.*</secret-property-name-hint>
         <secret-access-label>Accés des dels formularis</secret-access-label>
         <secret-access-none-item>Només servidor — No accessible per als formularis (només JVM PropertySet)</secret-access-none-item>
         <secret-access-service-item>Només serveis HTTP — Enviaments HTTP/HTTPS de sortida i capçaleres send() mitjançant fr:secret()</secret-access-service-item>
@@ -258,8 +253,7 @@
         <secret-value-add-hint>Valor de només escriptura; es xifra immediatament amb la clau arrel activa</secret-value-add-hint>
         <secret-value-edit-hint>Deixeu-ho en blanc per mantenir el valor xifrat actual, o introduïu un valor nou per substituir-lo</secret-value-edit-hint>
         <error-secret-name>Introduïu un nom de secret vàlid (lletres, dígits, guions, guions baixos, començant per lletra o dígit)</error-secret-name>
-        <error-secret-property-name>Introduïu un nom vàlid de propietat de servidor (les propietats de la clau arrel i les contrasenyes operatives dedicades no es poden introduir aquí)</error-secret-property-name>
-        <error-secret-duplicate>Ja existeix un secret amb aquest nom i conjunt de perfils en aquest àmbit</error-secret-duplicate>
+        <error-secret-duplicate>Ja existeix un secret amb aquest nom en aquest àmbit</error-secret-duplicate>
         <error-secret-urls>Introduïu prefixos d'URL http:// o https:// vàlids sense cadenes de consulta, fragments, credencials ni segments ".."</error-secret-urls>
         <error-secret-value-required>Introduïu un valor de secret</error-secret-value-required>
     </encryption-section>

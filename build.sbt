@@ -227,10 +227,12 @@ val deployProxyPortletWar          = taskKey[File]("Package and copy the Form Ru
 val fastLinkBundle                 = taskKey[ScalaJsBundle]("Performs fast Scala.js linking and resolves the output bundle.")
 val fullLinkMinJS                  = taskKey[ScalaJsBundle]("Performs full Scala.js linking and minifies the output with Terser.")
 val fastOrFullLinkJS               = taskKey[ScalaJsBundle]("Performs either fast or full Scala.js linking.")
+val lintXPath                      = taskKey[Unit]("Lint XPath expressions and XSLT stylesheets across XForms, XSLT, XPL, properties, page-flow, and demo forms.")
 
 val orbeonVersionFromProperties    = settingKey[String]("Orbeon Forms version from system properties.")
 val orbeonEditionFromProperties    = settingKey[String]("Orbeon Forms edition from system properties.")
 val preferFastOptJS                = settingKey[Boolean]("Prefer fast Scala.js-specific optimizations (for development).")
+val skipLintXPath                  = settingKey[Boolean]("Skip XPath linting.")
 val liferayDeployDir               = settingKey[File]("Local Liferay deploy directory for publishing the proxy portlet WAR.")
 val liferayFormRunnerUrl           = settingKey[String]("Local Form Runner URL configured in the proxy portlet WAR.")
 val liferayPackages                = settingKey[String]("Packages to use in the proxy portlet WAR ('javax' or 'jakarta').")
@@ -245,6 +247,7 @@ historyPath                 := Some((LocalRootProject / target).value / ".histor
 preferFastOptJS             := booleanSystemProperty("orbeon.prefer-fast-opt-js")
 skipUglify                  := booleanSystemProperty("orbeon.skip-uglify")
 skipLintCss                 := booleanSystemProperty("orbeon.skip-lint-css")
+skipLintXPath               := booleanSystemProperty("orbeon.skip-lint-xpath")
 liferayDeployDir            := file(sys.props.getOrElse("orbeon.liferay.deploy-dir", DefaultLiferayDeployDir))
 liferayFormRunnerUrl        := sys.props.getOrElse("orbeon.liferay.form-runner-url", DefaultLiferayFormRunnerUrl)
 liferayPackages             := sys.props.getOrElse("orbeon.liferay.packages",        DefaultLiferayPackages)
@@ -1686,5 +1689,28 @@ lazy val root = (project in file("."))
     publish                       := Def.uncached(()),
     publishLocal                  := Def.uncached(()),
     deployProxyPortletWar         := Def.uncached((formRunnerProxyPortletWar / deployProxyPortletWar).value),
+    lintXPath                     := Def.taskDyn {
+      if (skipLintXPath.value) {
+        Def.task(())
+      } else {
+        Def.task {
+          Def.uncached {
+            val log             = streams.value.log
+            val rootDir         = Path.absolute((LocalRootProject / baseDirectory).value)
+            val r               = (formBuilderJVM / Test / runner).value
+            val cp              = (formBuilderJVM / Test / fullClasspath).value
+            given FileConverter = fileConverter.value
+            r.run(
+              "org.orbeon.oxf.xpathlint.XPathLinterMain",
+              cp.files,
+              Seq(rootDir.getAbsolutePath),
+              log
+            ).failed.foreach { e =>
+              throw new MessageOnlyException(s"XPath lint failed: ${e.getMessage}")
+            }
+          }
+        }
+      }
+    }.value,
     crossScalaVersions            := Nil // "crossScalaVersions must be set to Nil on the aggregating project"
   )

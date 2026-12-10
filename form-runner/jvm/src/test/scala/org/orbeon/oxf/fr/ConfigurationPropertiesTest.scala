@@ -3198,8 +3198,9 @@ class ConfigurationPropertiesTest
       val strongMcpPass      = "Mcp-FormBuilder-Signing-2026!"
       val shortVendorAiKey   = "AIzaShort1"
       val shortVendorSmtpPwd = "smtpPwd9!"
+      val shortSendgridKey   = "SG.acmeOrderKey1"
       val shortRecaptchaKey  = "6LcSecret1"
-      val allPlaintexts      = List(strongMcpPass, shortVendorAiKey, shortVendorSmtpPwd, shortRecaptchaKey)
+      val allPlaintexts      = List(strongMcpPass, shortVendorAiKey, shortVendorSmtpPwd, shortSendgridKey, shortRecaptchaKey)
 
       val bootProps =
         PropertySet.forTests(
@@ -3251,16 +3252,18 @@ class ConfigurationPropertiesTest
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                // 3. Global SMTP Password (`email-transport-secrets-repeat` iteration 1 = `email-smtp-credentials`) accepts short vendor values
+                // 3. Global SMTP Password (`email-transport-secrets-repeat` shows only `email-smtp-credentials` when `transport = smtp`)
+                assert(resolveObject[XFormsValueControl]("email-smtp-host-value-control").exists(_.isRelevant))
                 val emailSecretButtons = controlsById("set-email-transport-secret-button")
-                assert(emailSecretButtons.size == 2)
+                assert(emailSecretButtons.size == 1)
                 activateControlWithEvent(emailSecretButtons.head.effectiveId)
                 assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortVendorSmtpPwd)
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                // 4. Add `acme / order` override scope and configure scoped reCAPTCHA v2 Private Key (`captcha-recaptcha-secrets-repeat` iteration 1)
+                // 4. Add `acme / order` override scope, switch Email Transport to `sendgrid` (revealing `SendGrid API Key` and hiding SMTP fields),
+                //    and configure scoped SendGrid API Key + reCAPTCHA v2 Private Key
                 activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
                 val levelSel  = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
                 val appFormIt = levelSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
@@ -3272,6 +3275,17 @@ class ConfigurationPropertiesTest
                 }
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "selected-scope").stringValue != "__global__")
+
+                val transportSel = resolveObject[XFormsSelect1Control]("email-transport-value-control").get
+                val sendgridItem = transportSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("sendgrid")).get._1
+                setControlValueWithEventSearchNested(transportSel.effectiveId, sendgridItem.externalValue(transportSel.mustEncodeValues))
+                assert(resolveObject[XFormsValueControl]("email-smtp-host-value-control").forall(! _.isRelevant))
+                val sendgridSecretButtons = controlsById("set-email-transport-secret-button")
+                assert(sendgridSecretButtons.size == 1)
+                activateControlWithEvent(sendgridSecretButtons.head.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortSendgridKey)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
                 val recaptchaSecretButtons       = controlsById("set-recaptcha-secret-button")
                 val friendlyCaptchaSecretButtons = controlsById("set-friendly-captcha-secret-button")
@@ -3310,6 +3324,8 @@ class ConfigurationPropertiesTest
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fb.mcp.token.password").contains(strongMcpPass))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.ai.proxy.api-key").contains(shortVendorAiKey))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.smtp.credentials.*.*").contains(shortVendorSmtpPwd))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.transport.acme.order").contains("sendgrid"))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.sendgrid.api-key.acme.order").contains(shortSendgridKey))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.xforms.xbl.fr.recaptcha.v2.private-key.acme.order").contains(shortRecaptchaKey), s"savedRawXml=$savedRawXml")
               }
             }

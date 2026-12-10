@@ -8,18 +8,19 @@
         .xbl-fr-date, .xbl-fr-time {
             // 11em is the natural width of a date field: side by side only when both placeholders can show in full
             flex: 1 1 11em;
-        }
 
-        .fr-view & {
-            .xbl-fr-date, .xbl-fr-time {
-                // Labels for date and time fields are for accessibility
-                .xforms-label {
-                    overflow : hidden;
-                    display  : block;
-                    height   : 0;
-                    width    : 0;
-                    margin   : 0;
-                }
+            // Labels for date and time fields are for accessibility
+            > .xforms-label {
+                display    : block !important;
+                position   : absolute !important;
+                clip-path  : inset(50%) !important;
+                overflow   : hidden !important;
+                width      : 1px !important;
+                height     : 1px !important;
+                margin     : -1px !important;
+                padding    : 0 !important;
+                border     : 0 !important;
+                white-space: nowrap !important;
             }
         }
     }

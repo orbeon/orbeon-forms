@@ -97,6 +97,7 @@
         <insert-grid>infoga rutnät</insert-grid>
         <delete-row>ta bort rad</delete-row>
         <insert-row>infoga rad</insert-row>
+        <move-row>flytta rad</move-row>
         <control-settings>kontrollinställningar</control-settings>
         <move-wall>flytta avdelare</move-wall>
         <split-cell>dela cell</split-cell>
@@ -304,6 +305,9 @@
     <insert-column-right-icon>
         <label>Ny kolumn till höger</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Flytta rad</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Ny rad ovanför</label>
     </insert-row-above-icon>

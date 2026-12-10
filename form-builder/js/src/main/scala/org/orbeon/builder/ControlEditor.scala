@@ -25,8 +25,6 @@ import org.orbeon.xforms.XFormsUI
 import org.scalajs.dom
 import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
 
-import scala.util.chaining.*
-
 
 object ControlEditor {
 
@@ -40,11 +38,11 @@ object ControlEditor {
   private val ControlActionNames             = List("delete", "edit-details", "edit-items", "label-left", "label-top")
   private var currentCellOpt : Option[Block] = None
 
-  private val controlEditorLeft : () => html.Element = memoizeIfFound(".fb-control-editor-left")
-  private val controlEditorRight: () => html.Element = memoizeIfFound(".fb-control-editor-right")
-  private val controlEditorTop  : () => html.Element = memoizeIfFound(".fb-control-editor-top")
+  private val controlEditorLeft : () => Option[html.Element] = memoizeIfFoundOpt(".fb-control-editor-left")
+  private val controlEditorRight: () => Option[html.Element] = memoizeIfFoundOpt(".fb-control-editor-right")
+  private val controlEditorTop  : () => Option[html.Element] = memoizeIfFoundOpt(".fb-control-editor-top")
 
-  private def controlEditors: List[html.Element] = controlEditorLeft() :: controlEditorRight() :: controlEditorTop() :: Nil
+  private def controlEditors: List[html.Element] = List(controlEditorLeft(), controlEditorRight(), controlEditorTop()).flatten
 
   def isSeparateLabelElem(elem: html.Element): Boolean =
     elem.hasClass("xforms-label") &&
@@ -142,12 +140,13 @@ object ControlEditor {
 
     def showAndPositionLeftOrRightEditor(
       editor    : html.Element,
-      offsetLeft: => Double // by name so that this can be computed after `show()` (#7669)
+      offsetLeft: => Double, // by name so that this can be computed after `show()` (#7669)
+      top       : Double = cell.top
     ): Unit = {
       editor.show()
       editor.setOffset(DomSupport.Offset(
         left = cell.left - Position.scrollLeft + offsetLeft,
-        top  = cell.top  - Position.scrollTop
+        top  = top       - Position.scrollTop
       ))
     }
 
@@ -183,91 +182,111 @@ object ControlEditor {
 
     // Control/right editor is only shown when the cell isn't empty
     if (firstControlElemWithNameOpt.isEmpty) {
-      controlEditorRight().hide()
-      controlEditorTop().hide()
+      controlEditorRight().foreach(_.hide())
+      controlEditorTop().foreach(_.hide())
     }
 
     firstControlElemWithNameOpt.foreach { case (controlEl, controlName, isSepLabel) =>
 
-      // Right editor: must be appended inside `controlEl` so Dragula sees `.fb-control-handle` as a descendant of `controlEl`
-      controlEl.append(controlEditorRight())
+      controlEditorRight().foreach { rightEditor =>
+        // Right editor: must be appended inside `controlEl` so Dragula sees `.fb-control-handle` as a descendant of `controlEl`
+        controlEl.append(rightEditor)
 
-      val gridElOpt        = cell.el.closestOpt(".fr-grid")
-      val hasSeparateLabel = ! isSepLabel && gridElOpt.exists(gridHasSeparateLabelFor(_, controlName))
-      val canMoveLeft      = ! isSepLabel && ! isViewMode && canControlMoveLabelLeft(cell.el, controlEl, controlName)
-      val canMoveTop       = ! isViewMode && (isSepLabel || hasSeparateLabel)
+        val gridElOpt        = cell.el.closestOpt(".fr-grid")
+        val hasSeparateLabel = ! isSepLabel && gridElOpt.exists(gridHasSeparateLabelFor(_, controlName))
+        val canMoveLeft      = ! isSepLabel && ! isViewMode && canControlMoveLabelLeft(cell.el, controlEl, controlName)
+        val canMoveTop       = ! isViewMode && (isSepLabel || hasSeparateLabel)
 
-      // Show/hide itemset icon
-      controlEditorRight()
-        .querySelectorOpt(".fb-control-edit-items")
-        .foreach(_.toggleClass("xforms-disabled", isSepLabel || ! controlEl.hasClass("fb-itemset")))
+        // Show/hide itemset icon
+        rightEditor
+          .querySelectorOpt(".fb-control-edit-items")
+          .foreach(_.toggleClass("xforms-disabled", isSepLabel || ! controlEl.hasClass("fb-itemset")))
 
-      // Show/hide label placement icons
-      controlEditorRight()
-        .querySelectorOpt(".fb-control-label-left")
-        .foreach(_.toggleClass("xforms-disabled", ! canMoveLeft))
+        // Show/hide label placement icons
+        rightEditor
+          .querySelectorOpt(".fb-control-label-left")
+          .foreach(_.toggleClass("xforms-disabled", ! canMoveLeft))
 
-      controlEditorRight()
-        .querySelectorOpt(".fb-control-label-top")
-        .foreach(_.toggleClass("xforms-disabled", ! canMoveTop))
+        rightEditor
+          .querySelectorOpt(".fb-control-label-top")
+          .foreach(_.toggleClass("xforms-disabled", ! canMoveTop))
 
-      // Hide destructive delete icon on a separate label cell (`.fb-control-label-top` moves it back to top)
-      controlEditorRight()
-        .querySelectorOpt(".fb-control-delete")
-        .foreach(el => if (isViewMode || isSepLabel) el.hide() else el.show())
+        // Hide destructive delete icon on a separate label cell (`.fb-control-label-top` moves it back to top)
+        rightEditor
+          .querySelectorOpt(".fb-control-delete")
+          .foreach(el => if (isViewMode || isSepLabel) el.hide() else el.show())
 
-      controlEditorRight()
-        .querySelectorOpt(".fb-control-handle")
-        .foreach(el => if (isViewMode) el.hide() else el.show())
+        rightEditor
+          .querySelectorOpt(".fb-control-handle")
+          .foreach(el => if (isViewMode) el.hide() else el.show())
 
-      showAndPositionLeftOrRightEditor(controlEditorRight(), cell.width)
+        showAndPositionLeftOrRightEditor(rightEditor, cell.width)
+      }
 
-      // Top editor: append to `cell.el` when `isSepLabel` so badge text never pollutes `<label>`'s `innerText`/`innerHTML`
-      (if (isSepLabel) cell.el else controlEl).append(controlEditorTop())
-      controlEditorTop().toggleClass("fb-is-separate-label", isSepLabel)
+      controlEditorTop().foreach { topEditor =>
+        // Top editor: append to `cell.el` when `isSepLabel` so badge text never pollutes `<label>`'s `innerText`/`innerHTML`
+        (if (isSepLabel) cell.el else controlEl).append(topEditor)
+        topEditor.toggleClass("fb-is-separate-label", isSepLabel)
 
-      val badgeText =
-        if (isSepLabel) {
-          val suffix =
-            controlEditorTop()
-              .querySelectorOpt(".fb-separate-label-suffix")
-              .flatMap(XFormsUI.getCurrentValue(_).toOption)
-              .filter(_.nonEmpty)
-              .getOrElse("label")
-          s"$controlName ($suffix)"
-        } else
-          controlName
+        val badgeText =
+          if (isSepLabel) {
+            val suffix =
+              topEditor
+                .querySelectorOpt(".fb-separate-label-suffix")
+                .flatMap(XFormsUI.getCurrentValue(_).toOption)
+                .filter(_.nonEmpty)
+                .getOrElse("label")
+            s"$controlName ($suffix)"
+          } else
+            controlName
 
-      controlEditorTop().childrenT.head.textContent = badgeText
-      showAndPositionTopEditor(controlEditorTop(), 0)
+        topEditor.childrenT.headOption.foreach(_.textContent = badgeText)
+        showAndPositionTopEditor(topEditor, 0)
+      }
     }
 
     // Cell/left editor
     if (! isViewMode) {
-      val leftHost =
-        firstControlElemWithNameOpt match {
-          case Some((el, _, false)) => el
-          case _                    => cell.el
+      controlEditorLeft().foreach { leftEditor =>
+        val leftHost =
+          firstControlElemWithNameOpt match {
+            case Some((el, _, false)) => el
+            case _                    => cell.el
+          }
+        leftHost.append(leftEditor)
+
+        // Show only applicable split/merge icons
+        val allowedDirections = Cell.canChangeSize(cell.el)
+        for (((cssClass, direction), _) <- SplitMergeCssClassDirectionOps) {
+          val enabled = allowedDirections.contains(direction)
+          leftEditor.querySelectorOpt(s".$cssClass").foreach { icon =>
+            icon.toggleClass("disabled", ! enabled)
+            icon.style.display = if (enabled) "" else "none"
+          }
         }
-      leftHost.append(controlEditorLeft())
-      showAndPositionLeftOrRightEditor(controlEditorLeft(), -controlEditorLeft().outerWidth)
 
-      // Enable/disable split/merge icons
-      val allowedDirections = {
-        Cell.canChangeSize(cell.el)
-      }
-      for (((cssClass, direction), _) <- SplitMergeCssClassDirectionOps) {
-        val disableIcon = ! allowedDirections.contains(direction)
-        val icon = controlEditorLeft().querySelectorT(s".$cssClass")
-        icon.toggleClass("disabled", disableIcon)
-      }
+        // Update horizontal and vertical alignment button states
+        updateHorizontalAlignButton(cell.el)
+        updateVerticalAlignButton(cell.el)
 
-      // Update horizontal and vertical alignment button states
-      updateHorizontalAlignButton(cell.el)
-      updateVerticalAlignButton(cell.el)
+        val isLeftmostCell = HtmlElementCellOps.x(cell.el).getOrElse(1) == 1
+        val leftTop =
+          if (isLeftmostCell)
+            RowEditor.prepareCombinedRowIconsForCell(cell, leftEditor).getOrElse(cell.top)
+          else {
+            RowEditor.clearCombinedRowIcons(leftEditor)
+            cell.top
+          }
+
+        showAndPositionLeftOrRightEditor(leftEditor, -leftEditor.outerWidth, top = leftTop)
+
+        if (! isLeftmostCell)
+          RowEditor.refreshStandaloneRowEditor()
+      }
     }
 
     SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
+    SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = true)
   }
 
   private def canCellHorizontalAlign(cellEl: html.Element): Boolean =
@@ -300,21 +319,23 @@ object ControlEditor {
     }
 
   private def updateHorizontalAlignButton(cellEl: html.Element): Unit =
-    controlEditorLeft().querySelectorOpt(".fb-cell-halign").foreach { btn =>
-      val enabled      = canCellHorizontalAlign(cellEl)
-      val defaultAlign = defaultCellHorizontalAlign(cellEl)
-      val align        = if (enabled) cellHorizontalAlign(cellEl) else "full"
-      val labelKey     = if (enabled) align else "disabled"
+    controlEditorLeft().foreach { leftEditor =>
+      leftEditor.querySelectorOpt(".fb-cell-halign").foreach { btn =>
+        val enabled      = canCellHorizontalAlign(cellEl)
+        val defaultAlign = defaultCellHorizontalAlign(cellEl)
+        val align        = if (enabled) cellHorizontalAlign(cellEl) else "full"
+        val labelKey     = if (enabled) align else "disabled"
 
-      btn.setAttribute("data-halign", align)
-      btn.toggleClass("disabled", ! enabled)
-      btn.setAttribute("aria-disabled", (! enabled).toString)
-      btn.toggleClass("active", enabled && align != defaultAlign)
-      controlEditorLeft()
-        .querySelectorOpt(s".fb-cell-halign-label-$labelKey")
-        .flatMap(XFormsUI.getCurrentValue(_).toOption)
-        .filter(_.nonEmpty)
-        .foreach(btn.title = _)
+        btn.setAttribute("data-halign", align)
+        btn.toggleClass("disabled", ! enabled)
+        btn.setAttribute("aria-disabled", (! enabled).toString)
+        btn.toggleClass("active", enabled && align != defaultAlign)
+        leftEditor
+          .querySelectorOpt(s".fb-cell-halign-label-$labelKey")
+          .flatMap(XFormsUI.getCurrentValue(_).toOption)
+          .filter(_.nonEmpty)
+          .foreach(btn.title = _)
+      }
     }
 
   private def cellVerticalAlign(cellEl: html.Element): String =
@@ -333,50 +354,68 @@ object ControlEditor {
     }
 
   private def updateVerticalAlignButton(cellEl: html.Element): Unit =
-    controlEditorLeft().querySelectorOpt(".fb-cell-valign").foreach { btn =>
-      val align = cellVerticalAlign(cellEl)
-      btn.setAttribute("data-valign", align)
-      btn.toggleClass("active", align != "top")
-      controlEditorLeft()
-        .querySelectorOpt(s".fb-cell-valign-label-$align")
-        .flatMap(XFormsUI.getCurrentValue(_).toOption)
-        .filter(_.nonEmpty)
-        .foreach(btn.title = _)
+    controlEditorLeft().foreach { leftEditor =>
+      leftEditor.querySelectorOpt(".fb-cell-valign").foreach { btn =>
+        val align = cellVerticalAlign(cellEl)
+        btn.setAttribute("data-valign", align)
+        btn.toggleClass("active", align != "top")
+        leftEditor
+          .querySelectorOpt(s".fb-cell-valign-label-$align")
+          .flatMap(XFormsUI.getCurrentValue(_).toOption)
+          .filter(_.nonEmpty)
+          .foreach(btn.title = _)
+      }
     }
 
   private def hideEditors(): Unit = {
-    controlEditorLeft().hide()
-    controlEditorRight().hide()
-    controlEditorTop().hide()
+    RowEditor.clearRowDndHover()
+    controlEditorLeft().foreach(_.hide())
+    controlEditorRight().foreach(_.hide())
+    controlEditorTop().foreach(_.hide())
     SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = false)
+    SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
   }
+
+  private[builder] def isLeftmostCurrentCell: Boolean =
+    ! masked && currentCellOpt.exists(c => HtmlElementCellOps.x(c.el).getOrElse(1) == 1)
+
+  private[builder] def currentCellBlockOpt: Option[Block] =
+    if (masked) None else currentCellOpt
+
+  private[builder] def isPointerInsideLeftEditor(top: Double, left: Double): Boolean =
+    controlEditorLeft().exists { editor =>
+      editor.isConnected && editor.isVisible && Position.isPosInsideBlock(Block(editor), top, left)
+    }
+
+  private[builder] def leftEditorBlockInGridOpt(sectionGridEl: html.Element): Option[Block] =
+    controlEditorLeft()
+      .filter(editor => editor.isConnected && editor.isVisible && sectionGridEl.contains(editor))
+      .map(Block(_))
 
   private[builder] def rightEditorRightEdgeAtGridTopOpt(
     gridContainerEl : html.Element,
     handleHeight    : Double
-  ): Option[Double] = {
-    val editor = controlEditorRight()
-    if (editor.isConnected && editor.isVisible && gridContainerEl.contains(editor)) {
-      val editorBlock = Block(editor)
-      val gridOffset  = Position.adjustedOffset(gridContainerEl)
-      if (editorBlock.top < gridOffset.top + handleHeight)
-        Some(editorBlock.left + editorBlock.width)
-      else
-        None
-    } else {
-      None
-    }
-  }
+  ): Option[Double] =
+    controlEditorRight()
+      .filter(editor => editor.isConnected && editor.isVisible && gridContainerEl.contains(editor))
+      .flatMap { editor =>
+        val editorBlock = Block(editor)
+        val gridOffset  = Position.adjustedOffset(gridContainerEl)
+        if (editorBlock.top < gridOffset.top + handleHeight)
+          Some(editorBlock.left + editorBlock.width)
+        else
+          None
+      }
 
   def detachRightEditorIfInside(elem: html.Element): Unit =
-    if (elem.contains(controlEditorRight())) {
-      controlEditorRight().hide()
-      elem.parentElementOpt.foreach(_.append(controlEditorRight()))
+    controlEditorRight().filter(elem.contains).foreach { rightEditor =>
+      rightEditor.hide()
+      elem.parentElementOpt.foreach(_.append(rightEditor))
     }
 
   // Control actions
   ControlActionNames.foreach { actionName =>
-    val actionEl = controlEditorRight().querySelectorOpt(s".fb-control-$actionName")
+    val actionEl = controlEditorRight().flatMap(_.querySelectorOpt(s".fb-control-$actionName"))
     actionEl.foreach(_.addEventListener("click", (event: dom.Event) => {
       event.preventDefault()
       event.stopPropagation()
@@ -406,7 +445,7 @@ object ControlEditor {
 
   // Expand/shrink actions
   for (((cssClass, _), ops) <- SplitMergeCssClassDirectionOps) {
-    val iconElOpt = controlEditorLeft().querySelectorOpt(s".$cssClass")
+    val iconElOpt = controlEditorLeft().flatMap(_.querySelectorOpt(s".$cssClass"))
     iconElOpt.foreach { iconEl =>
       iconEl.addEventListener("click", (_: dom.Event) => {
         if (! iconEl.hasClass("disabled"))
@@ -419,7 +458,7 @@ object ControlEditor {
   }
 
   // Cell horizontal alignment action
-  controlEditorLeft().querySelectorOpt(".fb-cell-halign").foreach { btnEl =>
+  controlEditorLeft().flatMap(_.querySelectorOpt(".fb-cell-halign")).foreach { btnEl =>
     btnEl.addEventListener("click", (event: dom.Event) => {
       event.preventDefault()
       event.stopPropagation()
@@ -435,7 +474,7 @@ object ControlEditor {
   }
 
   // Cell vertical alignment action
-  controlEditorLeft().querySelectorOpt(".fb-cell-valign").foreach { btnEl =>
+  controlEditorLeft().flatMap(_.querySelectorOpt(".fb-cell-valign")).foreach { btnEl =>
     btnEl.addEventListener("click", (event: dom.Event) => {
       event.preventDefault()
       event.stopPropagation()
@@ -449,12 +488,19 @@ object ControlEditor {
   }
 
   // Keep a reference when found, as elements can be removed from the DOM, for instance by full updates
-  private def memoizeIfFound(selector: String): () => html.Element = {
+  private def memoizeIfFoundOpt(selector: String): () => Option[html.Element] = {
     var memoOpt: Option[html.Element] = None
     () =>
       memoOpt match {
-        case Some(memo) => memo
-        case _          => dom.document.querySelectorT(selector).ensuring(_ ne null).tap(r => memoOpt = Some(r))
+        case some @ Some(memo) if memo.isConnected => some
+        case existingOpt =>
+          dom.document.querySelectorOpt(selector) match {
+            case found @ Some(_) =>
+              memoOpt = found
+              found
+            case None =>
+              existingOpt
+          }
       }
   }
 }

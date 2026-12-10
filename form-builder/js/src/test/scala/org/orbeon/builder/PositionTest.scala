@@ -55,14 +55,14 @@ class PositionTest extends AnyFunSpecLike {
       host.innerHTML =
         """<div class="fb-main">
           |  <div class="fb-main-inner">
-          |    <div class="xbl-fr-section" id="section-1">
+          |    <div class="xbl-fr-section" id="pos-section-1">
           |      <div class="fr-section-title"><span class="fr-section-label">Section 1</span></div>
           |      <div class="fr-section-container">
-          |        <div class="xbl-fr-grid" id="grid-1">
+          |        <div class="xbl-fr-grid" id="pos-grid-1">
           |          <div class="fr-grid fr-editable">
-          |            <div class="fr-grid-body" id="grid-1-body">
-          |              <div class="fr-grid-td fb-selected" id="cell-1-1">
-          |                <div id="control-1-control" class="xforms-control fb-itemset">
+          |            <div class="fr-grid-body" id="pos-grid-1-body">
+          |              <div class="fr-grid-td fb-selected" id="pos-cell-1-1">
+          |                <div id="pos-control-1-control" class="xforms-control fb-itemset">
           |                  <div class="fb-control-editor-left">
           |                    <div class="fb-control-editor-left-pill">
           |                      <i class="fb-x-merge fa fa-long-arrow-right"></i>
@@ -75,16 +75,16 @@ class PositionTest extends AnyFunSpecLike {
           |                  </div>
           |                </div>
           |              </div>
-          |              <div class="fr-grid-td" id="cell-1-2"></div>
-          |              <div class="fr-grid-td" id="cell-2-1"></div>
-          |              <div class="fr-grid-td" id="cell-2-2"></div>
+          |              <div class="fr-grid-td" id="pos-cell-1-2"></div>
+          |              <div class="fr-grid-td" id="pos-cell-2-1"></div>
+          |              <div class="fr-grid-td" id="pos-cell-2-2"></div>
           |            </div>
           |          </div>
           |        </div>
-          |        <div class="xbl-fr-grid" id="grid-2">
+          |        <div class="xbl-fr-grid" id="pos-grid-2">
           |          <div class="fr-grid fr-editable">
-          |            <div class="fr-grid-body" id="grid-2-body">
-          |              <div class="fr-grid-td" id="cell-3-1"></div>
+          |            <div class="fr-grid-body" id="pos-grid-2-body">
+          |              <div class="fr-grid-td" id="pos-cell-3-1"></div>
           |            </div>
           |          </div>
           |        </div>
@@ -95,17 +95,17 @@ class PositionTest extends AnyFunSpecLike {
       dom.document.body.appendChild(host)
       try {
         val fbMainInner = host.querySelectorT(".fb-main-inner")
-        val section1    = host.querySelectorT("#section-1")
+        val section1    = host.querySelectorT("#pos-section-1")
         val sectionLbl  = host.querySelectorT(".fr-section-label")
-        val grid1       = host.querySelectorT("#grid-1")
-        val grid1Body   = host.querySelectorT("#grid-1-body")
-        val cell11      = host.querySelectorT("#cell-1-1")
-        val cell12      = host.querySelectorT("#cell-1-2")
-        val cell21      = host.querySelectorT("#cell-2-1")
-        val cell22      = host.querySelectorT("#cell-2-2")
-        val grid2       = host.querySelectorT("#grid-2")
-        val grid2Body   = host.querySelectorT("#grid-2-body")
-        val cell31      = host.querySelectorT("#cell-3-1")
+        val grid1       = host.querySelectorT("#pos-grid-1")
+        val grid1Body   = host.querySelectorT("#pos-grid-1-body")
+        val cell11      = host.querySelectorT("#pos-cell-1-1")
+        val cell12      = host.querySelectorT("#pos-cell-1-2")
+        val cell21      = host.querySelectorT("#pos-cell-2-1")
+        val cell22      = host.querySelectorT("#pos-cell-2-2")
+        val grid2       = host.querySelectorT("#pos-grid-2")
+        val grid2Body   = host.querySelectorT("#pos-grid-2-body")
+        val cell31      = host.querySelectorT("#pos-cell-3-1")
         val leftEditor  = host.querySelectorT(".fb-control-editor-left")
         val leftPill    = host.querySelectorT(".fb-control-editor-left-pill")
         val rightEditor = host.querySelectorT(".fb-control-editor-right")
@@ -151,7 +151,7 @@ class PositionTest extends AnyFunSpecLike {
         assert(Position.findInCache(BlockCache.cellCache, top = 130.0, left = 82.0).isEmpty)
         assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 100.0).map(_.el).contains(cell11))
         assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 82.0).map(_.el).contains(cell11))
-        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 130.0, left = 82.0).map(_.el.id).contains("grid-1-body"))
+        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 130.0, left = 82.0).map(_.el.id).contains("pos-grid-1-body"))
 
         // Outside right palette overlapping cell-1-2 (8px bridge at left = 408, pill at left = 424)
         assert(Position.findInCache(BlockCache.cellCache, top = 130.0, left = 424.0).map(_.el).contains(cell12))
@@ -192,7 +192,7 @@ class PositionTest extends AnyFunSpecLike {
         assert(Position.findInCache(BlockCache.sectionGridCache, top = 299.0, left = 424.0).map(_.el).contains(grid2))
         assert(Position.findUnderPointer(BlockCache.cellCache, top = 299.0, left = 424.0).map(_.el).contains(cell21))
         assert(Position.findUnderPointer(BlockCache.sectionGridCache, top = 299.0, left = 424.0).map(_.el).contains(grid1))
-        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 299.0, left = 424.0).map(_.el.id).contains("grid-1-body"))
+        assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 299.0, left = 424.0).map(_.el.id).contains("pos-grid-1-body"))
       }
     }
 
@@ -205,6 +205,49 @@ class PositionTest extends AnyFunSpecLike {
         stubHiddenRect(rightEditor)
         stubHiddenRect(rightPill)
         assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 424.0).map(_.el).contains(cell12))
+      }
+    }
+
+    it("keeps the owning grid and grid body active when hovering the standalone row editor pill") {
+      withGridDom { (_, cell12, _, _, grid1, _, _, _) =>
+        val leftEditor = dom.document.querySelectorT(".fb-control-editor-left")
+        val leftPill   = dom.document.querySelectorT(".fb-control-editor-left-pill")
+        // Hovering interior cell-1-2 (left = 405..705): left cell pill is next to cell-1-2 (left = 372..405),
+        // while standalone `.fb-row-editor` sits at the left edge of grid-1-body (left = 71..104)
+        cell12.appendChild(leftEditor)
+        stubVisibleRect(leftEditor, left = 372, top = 100, width = 33, height = 89)
+        stubVisibleRect(leftPill,   left = 372, top = 103, width = 28, height = 86)
+
+        val rowEditor = dom.document.createElementT("div")
+        rowEditor.className = "fb-row-editor"
+        val rowPill = dom.document.createElementT("div")
+        rowEditor.appendChild(rowPill)
+        dom.document.body.appendChild(rowEditor)
+        try {
+          stubVisibleRect(rowEditor, left = 71, top = 100, width = 33, height = 86)
+          stubVisibleRect(rowPill,   left = 71, top = 100, width = 28, height = 86)
+
+          // Ensure RowEditor is initialized, then move pointer inside cell-1-2 so RowEditor records currentGridBodyOpt
+          val _ = RowEditor
+          Position.pointerPos = Offset(left = 450.0, top = 130.0)
+          Position.notifyOffsetMayHaveChanged()
+
+          rowEditor.show()
+          stubVisibleRect(rowEditor, left = 71, top = 100, width = 33, height = 86)
+          stubVisibleRect(rowPill,   left = 71, top = 100, width = 28, height = 86)
+
+          // Pointer on cell-1-2's outside left cell pill (left = 385) resolves to cell-1-2
+          assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 385.0).map(_.el).contains(cell12))
+
+          // Pointer on standalone `.fb-row-editor` to the left of grid-1-body (left = 82 < 104):
+          // cellCache is None, while gridBodyCache and sectionGridCache remain on grid-1
+          assert(Position.findUnderPointer(BlockCache.cellCache, top = 130.0, left = 82.0).isEmpty)
+          assert(Position.findUnderPointer(BlockCache.gridBodyCache, top = 130.0, left = 82.0).map(_.el.id).contains("pos-grid-1-body"))
+          assert(Position.findUnderPointer(BlockCache.sectionGridCache, top = 130.0, left = 82.0).map(_.el).contains(grid1))
+        } finally {
+          Position.pointerPos = Offset(left = 0.0, top = 0.0)
+          rowEditor.remove()
+        }
       }
     }
   }

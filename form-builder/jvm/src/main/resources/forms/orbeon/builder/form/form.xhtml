@@ -903,6 +903,38 @@
                             <xh:div class="fb-control-editor-left">
                                 <xh:div>
                                     <xh:i
+                                        class="fb-row-handle fa fa-grip-vertical fa-fw"
+                                        role="button"
+                                        title="{$fb-resources/move-row-icon/label}"/>
+                                    <xh:span
+                                        class="fb-row-action fb-row-insert-above"
+                                        role="button"
+                                        title="{$fb-resources/insert-row-above-icon/label}">
+                                        <xh:svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:path d="M5.25 0.75H6.75V2.75H8.75V4.25H6.75V6.25H5.25V4.25H3.25V2.75H5.25V0.75Z" fill="currentColor"/>
+                                            <xh:rect x="1.25" y="7.75" width="9.5" height="3" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                        </xh:svg>
+                                    </xh:span>
+                                    <xh:span
+                                        class="fb-row-action fb-row-delete"
+                                        role="button"
+                                        title="{$fb-resources/delete-row-icon/label}">
+                                        <xh:svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1" y="3.25" width="10" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                            <xh:rect x="3.5" y="5.25" width="5" height="1.5" rx="0.5" fill="currentColor"/>
+                                        </xh:svg>
+                                    </xh:span>
+                                    <xh:span
+                                        class="fb-row-action fb-row-insert-below"
+                                        role="button"
+                                        title="{$fb-resources/insert-row-below-icon/label}">
+                                        <xh:svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1.25" y="1.25" width="9.5" height="3" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                            <xh:path d="M5.25 5.75H6.75V7.75H8.75V9.25H6.75V11.25H5.25V9.25H3.25V7.75H5.25V5.75Z" fill="currentColor"/>
+                                        </xh:svg>
+                                    </xh:span>
+                                    <xh:div class="fb-editor-divider"/>
+                                    <xh:i
                                         class="fb-x-merge fa fa-long-arrow-right fa-fw"
                                         role="button"
                                         title="{$fb-resources/merge-right-icon/label}"/>
@@ -1077,21 +1109,39 @@
                             </xh:div>
 
                             <xh:div class="fb-row-editor">
-                                <!-- Insert row above -->
-                                <xh:i
-                                    class="fb-row-insert-above fa fa-chevron-up fa-fw"
-                                    role="button"
-                                    title="{$fb-resources/insert-row-above-icon/label}"/>
-                                <!-- Delete row -->
-                                <xh:i
-                                    class="fb-row-delete fa fa-minus-circle fa-fw"
-                                    role="button"
-                                    title="{$fb-resources/delete-row-icon/label}"/>
-                                <!-- Insert row below -->
-                                <xh:i
-                                    class="fb-row-insert-below fa fa-chevron-down fa-fw"
-                                    role="button"
-                                    title="{$fb-resources/insert-row-below-icon/label}"/>
+                                <xh:div>
+                                    <xh:i
+                                        class="fb-row-handle fa fa-grip-vertical fa-fw"
+                                        role="button"
+                                        title="{$fb-resources/move-row-icon/label}"/>
+                                    <xh:span
+                                        class="fb-row-action fb-row-insert-above"
+                                        role="button"
+                                        title="{$fb-resources/insert-row-above-icon/label}">
+                                        <xh:svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:path d="M5.25 0.75H6.75V2.75H8.75V4.25H6.75V6.25H5.25V4.25H3.25V2.75H5.25V0.75Z" fill="currentColor"/>
+                                            <xh:rect x="1.25" y="7.75" width="9.5" height="3" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                        </xh:svg>
+                                    </xh:span>
+                                    <xh:span
+                                        class="fb-row-action fb-row-delete"
+                                        role="button"
+                                        title="{$fb-resources/delete-row-icon/label}">
+                                        <xh:svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1" y="3.25" width="10" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                            <xh:rect x="3.5" y="5.25" width="5" height="1.5" rx="0.5" fill="currentColor"/>
+                                        </xh:svg>
+                                    </xh:span>
+                                    <xh:span
+                                        class="fb-row-action fb-row-insert-below"
+                                        role="button"
+                                        title="{$fb-resources/insert-row-below-icon/label}">
+                                        <xh:svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                                            <xh:rect x="1.25" y="1.25" width="9.5" height="3" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                                            <xh:path d="M5.25 5.75H6.75V7.75H8.75V9.25H6.75V11.25H5.25V9.25H3.25V7.75H5.25V5.75Z" fill="currentColor"/>
+                                        </xh:svg>
+                                    </xh:span>
+                                </xh:div>
                             </xh:div>
 
                         </xf:group>

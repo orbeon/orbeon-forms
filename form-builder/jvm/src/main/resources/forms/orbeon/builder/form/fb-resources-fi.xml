@@ -97,6 +97,7 @@
         <insert-grid>ruudukon lisäys</insert-grid>
         <delete-row>rivin poisto</delete-row>
         <insert-row>rivin lisäys</insert-row>
+        <move-row>rivin siirto</move-row>
         <control-settings>kontrollin asetukset</control-settings>
         <move-wall>seinän siirto</move-wall>
         <split-cell>solun jakaminen</split-cell>
@@ -305,6 +306,9 @@
     <insert-column-right-icon>
         <label>Lisää sarake oikealle</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Siirrä rivi</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Lisää rivi yläpuolelle</label>
     </insert-row-above-icon>

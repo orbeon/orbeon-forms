@@ -97,6 +97,7 @@
         <insert-grid>إدراج شبكة</insert-grid>
         <delete-row>حذف صف</delete-row>
         <insert-row>إدراج صف</insert-row>
+        <move-row>نقل صف</move-row>
         <control-settings>إعدادات عنصر التحكم</control-settings>
         <move-wall>تحريك الحاجز</move-wall>
         <split-cell>تقسيم الخلية</split-cell>
@@ -304,6 +305,9 @@
     <insert-column-right-icon>
         <label>إدراج عمود إلى اليمين</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>نقل الصف</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>إدراج صف فوق</label>
     </insert-row-above-icon>

@@ -166,6 +166,11 @@ object FormBuilderRpcApiImpl extends FormBuilderRpcApi {
       FormBuilder.rowDelete(controlId, position - 1) foreach Undo.pushUserUndoAction
   }
 
+  def rowMove(controlId: String, fromRowPos0: Int, toRowPos0: Int): Future[Unit] = Future.successful {
+    implicit val ctx = FormBuilderDocContext()
+    FormBuilder.rowMove(controlId, fromRowPos0, toRowPos0) foreach Undo.pushUserUndoAction
+  }
+
   def moveWall(cellId: String, startSide: Direction, target: Int): Future[Unit] = Future.successful {
     implicit val ctx = FormBuilderDocContext()
     FormBuilder.moveWall(resolveId(cellId).get, startSide, target) foreach Undo.pushUserUndoAction

@@ -148,6 +148,14 @@ object Position {
         else
           containerCache.elems.find(_.el.contains(editor))
       }
+      .orElse {
+        if (containerCache eq BlockCache.cellCache)
+          None
+        else
+          RowEditor
+            .activeStandaloneRowEditorGridBodyOpt(top, left)
+            .flatMap(gridBodyEl => containerCache.elems.find(_.el.contains(gridBodyEl)))
+      }
       .orElse(findInCache(containerCache, top, left))
 
   // Container is either a section or grid; calls listeners passing old/new container
@@ -163,8 +171,8 @@ object Position {
       val left = pointerPos.left + Position.scrollLeft
       val dialogVisible = dom.document.querySelectorAll("dialog[open]").length > 0
       val newContainer =
-        if (dialogVisible || ContainerDnD.isDragging)
-          // Ignore container under the pointer if a dialog is visible or a container is being dragged
+        if (dialogVisible || ContainerDnD.isDragging || RowEditor.isDragging)
+          // Ignore container under the pointer if a dialog is visible or a container/row is being dragged
           None
         else
           findUnderPointer(containerCache, top, left)

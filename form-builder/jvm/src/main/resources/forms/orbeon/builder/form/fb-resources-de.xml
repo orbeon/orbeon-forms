@@ -89,6 +89,7 @@
         <insert-grid>Tabelle einfügen</insert-grid>
         <delete-row>Zeile entfernen</delete-row>
         <insert-row>Zeile einfügen</insert-row>
+        <move-row>Zeile verschieben</move-row>
         <control-settings>Steuerelement-Einstellungen</control-settings>
         <move-wall>Zelle ändern</move-wall>
         <split-cell>Zelle teilen</split-cell>
@@ -296,6 +297,9 @@
     <insert-column-right-icon>
         <label>Spalte rechts einfügen</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Zeile verschieben</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Zeile darüber einfügen</label>
     </insert-row-above-icon>

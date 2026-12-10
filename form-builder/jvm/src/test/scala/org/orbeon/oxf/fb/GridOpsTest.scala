@@ -364,6 +364,31 @@ class GridOpsTest
         )
 
         assert(beforeS == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
+
+        // Multi-row DnD shift across 2 rows (0 -> 2 shifts intermediate row 1 up rather than swapping 0 and 2)
+        assert(
+          Cell.movableTargetRowIndices(
+            Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = false, transpose = false).cells,
+            fromRowPos0 = 0
+          ) == IndexedSeq(0, 1, 2)
+        )
+
+        FormBuilder.rowMove(
+          gridId      = gridElem.id,
+          fromRowPos0 = 0,
+          toRowPos0   = 2
+        )
+
+        assert(afterS2 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
+
+        // Inverse multi-row shift (2 -> 0, as used by Undo) restores the original order
+        FormBuilder.rowMove(
+          gridId      = gridElem.id,
+          fromRowPos0 = 2,
+          toRowPos0   = 0
+        )
+
+        assert(beforeS == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
       }
     }
 
@@ -444,6 +469,7 @@ class GridOpsTest
       }
     }
   }
+
   describe("Cell horizontal alignment and justification") {
     it("must resolve capabilities, omit defaults, and clean up horizontal-align on delete or incompatible conversion") {
       withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>

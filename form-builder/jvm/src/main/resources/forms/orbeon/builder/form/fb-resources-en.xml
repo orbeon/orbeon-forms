@@ -97,6 +97,7 @@
         <insert-grid>insert grid</insert-grid>
         <delete-row>delete row</delete-row>
         <insert-row>insert row</insert-row>
+        <move-row>move row</move-row>
         <control-settings>control settings</control-settings>
         <move-wall>move wall</move-wall>
         <split-cell>split cell</split-cell>
@@ -304,6 +305,9 @@
     <insert-column-right-icon>
         <label>Insert Column to the Right</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Move Row</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Insert Row Above</label>
     </insert-row-above-icon>

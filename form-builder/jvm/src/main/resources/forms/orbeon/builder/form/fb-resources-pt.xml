@@ -78,6 +78,7 @@
         <insert-grid>inserir grelha</insert-grid>
         <delete-row>apagar linha</delete-row>
         <insert-row>inserir linha</insert-row>
+        <move-row>mover linha</move-row>
         <control-settings>configurações do controlo</control-settings>
         <move-wall>mover parede</move-wall>
         <split-cell>dividir célula</split-cell>
@@ -285,6 +286,9 @@
     <insert-column-right-icon>
         <label>Adicionar coluna à direita</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Mover Linha</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Adicionar Linha Acima</label>
     </insert-row-above-icon>

@@ -28,39 +28,88 @@ import org.scalajs.dom.html
 
 object SectionGridEditor {
 
-  def sectionGridEditorContainer : html.Element  = dom.document.querySelectorT(".fb-section-grid-editor")
-  def gridMoveHandleContainer    : html.Element  = dom.document.querySelectorT(".fb-grid-move-handle")
-  var currentSectionGridOpt      : Option[Block] = None
-  private var gridMoveHandleLeft : Double        = 0.0
+  def sectionGridEditorContainer       : html.Element         = dom.document.querySelectorT(".fb-section-grid-editor")
+  def sectionGridEditorContainerOpt    : Option[html.Element] = dom.document.querySelectorOpt(".fb-section-grid-editor")
+  def gridMoveHandleContainer          : html.Element         = dom.document.querySelectorT(".fb-grid-move-handle")
+  def gridMoveHandleContainerOpt       : Option[html.Element] = dom.document.querySelectorOpt(".fb-grid-move-handle")
+  var currentSectionGridOpt            : Option[Block]        = None
+  private var gridMoveHandleLeft       : Double               = 0.0
+  private var sectionGridEditorRight   : Double               = Double.MaxValue
+
+  def updateSectionGridEditorPosition(allowUnshiftInLeftGutter: Boolean): Unit =
+    for {
+      sectionGridBody <- currentSectionGridOpt
+      editor          <- sectionGridEditorContainerOpt
+      if editor.isVisible
+      frBody          <- dom.document.querySelectorOpt(".fr-body")
+    } locally {
+      val frBodyOffset = Position.adjustedOffset(frBody)
+      val defaultRight = frBodyOffset.left
+      val editorTop    = sectionGridBody.top
+      val editorBottom = editorTop + editor.outerHeight
+
+      val targetRight =
+        if (sectionGridBody.el.matches(BlockCache.GridSelector)) {
+          val candidates =
+            List(
+              ControlEditor.leftEditorBlockInGridOpt(sectionGridBody.el),
+              RowEditor.standaloneRowEditorBlockForGridOpt(sectionGridBody.el)
+            ).flatten
+
+          val overlappingMinLeftOpt =
+            candidates
+              .filter(b => b.top < editorBottom && b.top + b.height > editorTop)
+              .map(_.left)
+              .minOption
+
+          overlappingMinLeftOpt match {
+            case Some(minLeft) if minLeft < defaultRight =>
+              minLeft
+            case _ =>
+              val pointerLeft         = Position.pointerPos.left + Position.scrollLeft
+              val keepShiftedInGutter = ! allowUnshiftInLeftGutter && pointerLeft <= defaultRight && sectionGridEditorRight < defaultRight
+              if (keepShiftedInGutter) sectionGridEditorRight else defaultRight
+          }
+        } else {
+          defaultRight
+        }
+
+      sectionGridEditorRight = targetRight
+      editor.setOffset(
+        DomSupport.Offset(
+          left = targetRight - editor.outerWidth - Position.scrollLeft,
+          top  = editorTop                       - Position.scrollTop
+        )
+      )
+    }
 
   def updateGridMoveHandlePosition(allowUnshiftInRightGutter: Boolean): Unit =
-    currentSectionGridOpt
-      .filter(_.el.matches(BlockCache.GridSelector))
-      .foreach { sectionGridBody =>
-        sectionGridBody.el.childrenT(".fr-grid").headOption.foreach { container =>
-          val handle = gridMoveHandleContainer
-          if (handle.isVisible) {
-            val containerOffset = Position.adjustedOffset(container)
-            val gridRight       = containerOffset.left + container.outerWidth
-            val targetLeft      =
-              ControlEditor.rightEditorRightEdgeAtGridTopOpt(container, handle.outerHeight) match {
-                case Some(editorRight) =>
-                  Math.max(gridRight, editorRight)
-                case None =>
-                  val pointerLeft       = Position.pointerPos.left + Position.scrollLeft
-                  val keepShiftedInGutter = ! allowUnshiftInRightGutter && pointerLeft >= gridRight && gridMoveHandleLeft > gridRight
-                  if (keepShiftedInGutter) gridMoveHandleLeft else gridRight
-              }
-            gridMoveHandleLeft = targetLeft
-            handle.setOffset(
-              DomSupport.Offset(
-                left = targetLeft          - Position.scrollLeft,
-                top  = containerOffset.top - Position.scrollTop
-              )
-            )
-          }
+    for {
+      sectionGridBody <- currentSectionGridOpt
+      if sectionGridBody.el.matches(BlockCache.GridSelector)
+      container       <- sectionGridBody.el.childrenT(".fr-grid").headOption
+      handle          <- gridMoveHandleContainerOpt
+      if handle.isVisible
+    } locally {
+      val containerOffset = Position.adjustedOffset(container)
+      val gridRight       = containerOffset.left + container.outerWidth
+      val targetLeft      =
+        ControlEditor.rightEditorRightEdgeAtGridTopOpt(container, handle.outerHeight) match {
+          case Some(editorRight) =>
+            Math.max(gridRight, editorRight)
+          case None =>
+            val pointerLeft         = Position.pointerPos.left + Position.scrollLeft
+            val keepShiftedInGutter = ! allowUnshiftInRightGutter && pointerLeft >= gridRight && gridMoveHandleLeft > gridRight
+            if (keepShiftedInGutter) gridMoveHandleLeft else gridRight
         }
-      }
+      gridMoveHandleLeft = targetLeft
+      handle.setOffset(
+        DomSupport.Offset(
+          left = targetLeft          - Position.scrollLeft,
+          top  = containerOffset.top - Position.scrollTop
+        )
+      )
+    }
 
   def canContainerMove(container: html.Element): Boolean =
     ! FormRunnerUtils.isViewMode(container) &&
@@ -75,10 +124,10 @@ object SectionGridEditor {
       false
 
   private def allIcons: collection.Seq[html.Element] =
-    sectionGridEditorContainer.querySelectorAllT(".fa")
+    sectionGridEditorContainerOpt.toList.flatMap(_.querySelectorAllT(".fa"))
 
   private def allIconsWith(selector: String): collection.Seq[html.Element] =
-    sectionGridEditorContainer.querySelectorAllT(selector)
+    sectionGridEditorContainerOpt.toList.flatMap(_.querySelectorAllT(selector))
 
   locally {
 
@@ -113,25 +162,17 @@ object SectionGridEditor {
             frGrid.classList.remove("fb-hover")
             frGrid.classList.remove("fb-grid-dnd-hover")
           }
-        gridMoveHandleContainer.hide()
+        gridMoveHandleContainerOpt.foreach(_.hide())
       },
       becomesCurrent = (sectionGridBody: Block) => {
         currentSectionGridOpt = Some(sectionGridBody)
         val isViewMode        = FormRunnerUtils.isViewMode(sectionGridBody.el)
 
-        // Position the editor
-        sectionGridEditorContainer.show()
-        sectionGridEditorContainer.setOffset(
-          DomSupport.Offset(
-            // Use `.fr-body` left rather than the section left to account for sub-sections indentation
-            left = dom.document.querySelectorT(".fr-body").getOffset.left - sectionGridEditorContainer.outerWidth,
-            top  = sectionGridBody.top - Position.scrollTop
-          )
-        )
-
-        // Start by hiding all the icons
+        // Show the editor and reset its icons before positioning so `outerHeight` reflects the visible icons
+        sectionGridEditorRight = Double.MaxValue
+        sectionGridEditorContainerOpt.foreach(_.show())
         allIcons.foreach(_.hide())
-        gridMoveHandleContainer.hide()
+        gridMoveHandleContainerOpt.foreach(_.hide())
 
         def showMoveDeleteIcons(container: html.Element): Unit = {
 
@@ -162,9 +203,8 @@ object SectionGridEditor {
             val isFocused = SectionFocus.isFocused(sectionGridBody.el)
             val labelOutputSelector = if (isFocused) ".fb-unfocus-section-label" else ".fb-focus-section-label"
             val titleOpt =
-              sectionGridEditorContainer
-                .childrenT(labelOutputSelector)
-                .headOption
+              sectionGridEditorContainerOpt
+                .flatMap(_.childrenT(labelOutputSelector).headOption)
                 .flatMap(XFormsUI.getCurrentValue(_).toOption)
             allIconsWith(ContainerFocus.className).foreach { icon =>
               icon.classList.toggle("active", isFocused)
@@ -190,34 +230,39 @@ object SectionGridEditor {
               allIconsWith(GridLabelsTop.className).foreach(_.show())
           }
           if (canContainerMove(container)) {
-            val handle = gridMoveHandleContainer
-            handle.dataset("orbeonContainerId") = sectionGridBody.el.id
-            gridMoveHandleLeft = 0.0
-            handle.show()
-            updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
+            gridMoveHandleContainerOpt.foreach { handle =>
+              handle.dataset("orbeonContainerId") = sectionGridBody.el.id
+              gridMoveHandleLeft = 0.0
+              handle.show()
+              updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
+            }
           }
         }
+
+        updateSectionGridEditorPosition(allowUnshiftInLeftGutter = true)
       }
     )
 
-    gridMoveHandleContainer.addEventListener(
-      "mouseenter",
-      (_: dom.Event) =>
-        currentSectionGridOpt
-          .filter(_.el.matches(BlockCache.GridSelector))
-          .foreach(_.el.childrenT(".fr-grid").foreach(_.classList.add("fb-grid-dnd-hover")))
-    )
-    gridMoveHandleContainer.addEventListener(
-      "mouseleave",
-      (_: dom.Event) =>
-        currentSectionGridOpt
-          .filter(_.el.matches(BlockCache.GridSelector))
-          .foreach(_.el.childrenT(".fr-grid").foreach(_.classList.remove("fb-grid-dnd-hover")))
-    )
+    gridMoveHandleContainerOpt.foreach { handle =>
+      handle.addEventListener(
+        "mouseenter",
+        (_: dom.Event) =>
+          currentSectionGridOpt
+            .filter(_.el.matches(BlockCache.GridSelector))
+            .foreach(_.el.childrenT(".fr-grid").foreach(_.classList.add("fb-grid-dnd-hover")))
+      )
+      handle.addEventListener(
+        "mouseleave",
+        (_: dom.Event) =>
+          currentSectionGridOpt
+            .filter(_.el.matches(BlockCache.GridSelector))
+            .foreach(_.el.childrenT(".fr-grid").foreach(_.classList.remove("fb-grid-dnd-hover")))
+      )
+    }
 
     BlockCache.onExitFbMainOrOffsetMayHaveChanged { () =>
-      sectionGridEditorContainer.hide()
-      gridMoveHandleContainer.hide()
+      sectionGridEditorContainerOpt.foreach(_.hide())
+      gridMoveHandleContainerOpt.foreach(_.hide())
       currentSectionGridOpt = None
     }
 

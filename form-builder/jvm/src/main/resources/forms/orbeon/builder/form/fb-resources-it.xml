@@ -85,6 +85,7 @@
         <insert-grid>inserisci griglia</insert-grid>
         <delete-row>elimina riga</delete-row>
         <insert-row>inserisci riga</insert-row>
+        <move-row>sposta riga</move-row>
         <control-settings>impostazioni controllo</control-settings>
         <move-wall>sposta separatore</move-wall>
         <split-cell>dividi cella</split-cell>
@@ -292,6 +293,9 @@
     <insert-column-right-icon>
         <label>Inserisci colonna a destra</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Sposta riga</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Inserisci riga sopra</label>
     </insert-row-above-icon>

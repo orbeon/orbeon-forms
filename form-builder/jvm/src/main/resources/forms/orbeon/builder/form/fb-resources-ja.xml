@@ -97,6 +97,7 @@
         <insert-grid>グリッドを追加</insert-grid>
         <delete-row>行を削除</delete-row>
         <insert-row>行を追加</insert-row>
+        <move-row>行を移動</move-row>
         <control-settings>コントロール設定</control-settings>
         <move-wall>壁を移動</move-wall>
         <split-cell>セルを分割</split-cell>
@@ -304,6 +305,9 @@
     <insert-column-right-icon>
         <label>右に列を追加</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>行を移動</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>上に行を追加</label>
     </insert-row-above-icon>

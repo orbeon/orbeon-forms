@@ -42,6 +42,7 @@ trait FormBuilderRpcApi {
 
   def rowInsert           (controlId: String, position: Int, aboveBelowString: String): Future[Unit]
   def rowDelete           (controlId: String, position: Int): Future[Unit]
+  def rowMove             (controlId: String, fromRowPos0: Int, toRowPos0: Int): Future[Unit]
 
   def moveWall            (cellId: String, startSide: Direction, target: Int): Future[Unit]
   def splitY              (cellId: String): Future[Unit]

@@ -95,6 +95,7 @@
         <insert-grid>insertion de grille</insert-grid>
         <delete-row>suppression d'une rangée</delete-row>
         <insert-row>insertion d'une rangée</insert-row>
+        <move-row>déplacement d'une rangée</move-row>
         <control-settings>réglage du contrôle</control-settings>
         <move-wall>déplacement de la séparation</move-wall>
         <split-cell>partage de cellule</split-cell>
@@ -302,6 +303,9 @@
     <insert-column-right-icon>
         <label>Insérer colonne à droite</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Déplacer la rangée</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Insérer rangée dessus</label>
     </insert-row-above-icon>

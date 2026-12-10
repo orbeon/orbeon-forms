@@ -15,156 +15,528 @@ package org.orbeon.builder
 
 import enumeratum.EnumEntry.Hyphencase
 import enumeratum.{Enum, EnumEntry}
+import org.orbeon.builder.HtmlElementCell.*
 import org.orbeon.builder.rpc.FormBuilderRpcClient
 import org.orbeon.datatypes.{AboveBelow, Orientation}
+import org.orbeon.fr.DropIndicatorDnD.*
+import org.orbeon.fr.FormRunnerUtils
+import org.orbeon.oxf.fr.{Cell, ControlOps}
 import org.orbeon.oxf.util.CoreUtils.*
-import org.scalajs.dom.html
+import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.web.DomSupport
 import org.orbeon.web.DomSupport.*
 import org.scalajs.dom
+import org.scalajs.dom.html
+import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
 
 import scala.collection.immutable
-import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
-import org.orbeon.fr.FormRunnerUtils
-import org.orbeon.web.DomSupport
 
 
 object RowEditor {
 
-  private var currentGridBodyOpt  : Option[Block] = None
-  private var currentRowPosOpt    : Option[Int]   = None
-  private def rowEditorContainer  : html.Element  = dom.document.querySelectorT(".fb-row-editor")
+  case class RowTrack(rowIndex0: Int, top: Double, bottom: Double)
+
+  case class RowState(
+    gridEl     : html.Element,
+    frGridEl   : html.Element,
+    gridBodyEl : html.Element,
+    rowIndex0  : Int,
+    rowTop     : Double,
+    rowBottom  : Double,
+    canDelete  : Boolean,
+    canMove    : Boolean
+  )
+
+  private var currentGridBodyOpt : Option[Block]    = None
+  private var activeRowStateOpt  : Option[RowState] = None
+  private var masked             : Boolean          = false
+
+  private def rowEditorContainerOpt : Option[html.Element] = dom.document.querySelectorOpt(".fb-row-editor")
+
+  def isDragging: Boolean = RowDnD.controller.isDragging
+
+  private[builder] def activeStandaloneRowEditorGridBodyOpt(top: Double, left: Double): Option[html.Element] =
+    if ((dom.document.body ne null) && dom.document.body.hasClass("gu-unselectable"))
+      None
+    else
+      for {
+        editor     <- rowEditorContainerOpt
+        if editor.isConnected && editor.isVisible && editor.childrenT.headOption.exists(_.isVisible)
+        if Position.isPosInsideBlock(Block(editor), top, left)
+        gridBody   <- currentGridBodyOpt.map(_.el).filter(_.isConnected)
+      } yield gridBody
+
+  private[builder] def standaloneRowEditorBlockForGridOpt(sectionGridEl: html.Element): Option[Block] =
+    for {
+      editor   <- rowEditorContainerOpt
+      if editor.isConnected && editor.isVisible
+      gridBody <- currentGridBodyOpt.map(_.el).filter(_.isConnected)
+      if sectionGridEl.contains(gridBody)
+    } yield Block(editor)
 
   private def withCurrentGridBody[T](f: Block => T): Option[T] =
-    currentGridBodyOpt flatMap { currentGridBody =>
+    currentGridBodyOpt.flatMap { currentGridBody =>
       // Check the current grid is still in the document, as we might have an outdated reference in case we read it in
       // `onUnderPointerChange`, since the current grid is also updated in another listener to `onUnderPointerChange`
-      val gridIsInDocument = currentGridBody.el.isConnected
-      gridIsInDocument.option(f(currentGridBody))
+      currentGridBody.el.isConnected.option(f(currentGridBody))
     }
 
-  sealed trait RowEditor extends EnumEntry with Hyphencase {
+  sealed trait RowAction extends EnumEntry with Hyphencase {
     def classNameSelector = s".fb-row-$entryName"
   }
-  object RowEditor extends Enum[RowEditor] {
-    val values: immutable.IndexedSeq[RowEditor] = findValues
-    case object InsertAbove extends RowEditor
-    case object Delete      extends RowEditor
-    case object InsertBelow extends RowEditor
+  object RowAction extends Enum[RowAction] {
+    val values: immutable.IndexedSeq[RowAction] = findValues
+    case object InsertAbove extends RowAction
+    case object Delete      extends RowAction
+    case object InsertBelow extends RowAction
   }
 
-  import RowEditor.*
+  import RowAction.*
+
+  def mask(): Unit = {
+    masked = true
+    clearRowDndHover()
+    rowEditorContainerOpt.foreach(_.hide())
+  }
+
+  def unmask(): Unit = {
+    masked = false
+    refreshStandaloneRowEditor()
+  }
+
+  private def rowGapPx(gridBodyEl: html.Element): Double =
+    DomSupport.parseDoubleIgnoreTail(dom.window.getComputedStyle(gridBodyEl).getPropertyValue("row-gap")).getOrElse(0d)
+
+  private def computeRowTracks(gridBodyEl: html.Element, gridBodyTop: Double): List[RowTrack] = {
+    val heights = Position.tracksWidth(gridBodyEl, Orientation.Horizontal)
+    val gap     = rowGapPx(gridBodyEl)
+    var cursor  = gridBodyTop
+    heights.zipWithIndex.map { case (h, idx) =>
+      val top    = cursor
+      val bottom = top + h
+      cursor     = bottom + gap
+      RowTrack(idx, top, bottom)
+    }
+  }
+
+  private def findTrackForTop(tracks: List[RowTrack], top: Double): Option[RowTrack] =
+    tracks.find { track =>
+      track.top <= top && top <= track.bottom
+    }.orElse {
+      // Bridge small `row-gap` spaces between adjacent tracks
+      if (tracks.nonEmpty && top >= tracks.head.top && top <= tracks.last.bottom)
+        tracks.minByOption(t => Math.min(Math.abs(top - t.top), Math.abs(top - t.bottom)))
+      else
+        None
+    }
+
+  private def buildRowState(gridBodyEl: html.Element, track: RowTrack, totalRows: Int): Option[RowState] =
+    gridBodyEl.closestOpt(BlockCache.GridSelector).flatMap { gridEl =>
+      gridBodyEl.closestOpt(".fr-grid").map { frGridEl =>
+        val canDelete = totalRows > 1 && frGridEl.hasClass("fb-can-delete-row")
+        val canMove   =
+          totalRows > 1 && {
+            val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
+            Cell.canRowMoveTo(gridModel.cells, track.rowIndex0, track.rowIndex0 - 1) ||
+            Cell.canRowMoveTo(gridModel.cells, track.rowIndex0, track.rowIndex0 + 1)
+          }
+        RowState(
+          gridEl     = gridEl,
+          frGridEl   = frGridEl,
+          gridBodyEl = gridBodyEl,
+          rowIndex0  = track.rowIndex0,
+          rowTop     = track.top,
+          rowBottom  = track.bottom,
+          canDelete  = canDelete,
+          canMove    = canMove
+        )
+      }
+    }
+
+  private def syncRowIconsInContainer(containerEl: html.Element, stateOpt: Option[RowState]): Unit = {
+    def setDisplay(selector: String, visible: Boolean): Unit =
+      containerEl.querySelectorAllT(selector).foreach(_.style.display = if (visible) "" else "none")
+
+    stateOpt match {
+      case Some(state) =>
+        containerEl.querySelectorAllT(".fb-row-handle").foreach { handle =>
+          handle.style.display = if (state.canMove) "" else "none"
+          handle.dataset("orbeonGridId")    = state.gridEl.id
+          handle.dataset("orbeonRowIndex0") = state.rowIndex0.toString
+        }
+        setDisplay(InsertAbove.classNameSelector, visible = true)
+        setDisplay(Delete.classNameSelector,      visible = state.canDelete)
+        setDisplay(InsertBelow.classNameSelector, visible = true)
+        setDisplay(".fb-editor-divider",          visible = true)
+
+      case None =>
+        setDisplay(".fb-row-handle",              visible = false)
+        setDisplay(InsertAbove.classNameSelector, visible = false)
+        setDisplay(Delete.classNameSelector,      visible = false)
+        setDisplay(InsertBelow.classNameSelector, visible = false)
+        setDisplay(".fb-editor-divider",          visible = false)
+    }
+  }
+
+  private[builder] def prepareCombinedRowIconsForCell(
+    cell              : Block,
+    leftCellEditorEl  : html.Element
+  ): Option[Double] =
+    cell.el.closestOpt(BlockCache.GridBodySelector).flatMap { gridBodyEl =>
+      val gridBodyTop = Position.adjustedOffset(gridBodyEl).top
+      val tracks      = computeRowTracks(gridBodyEl, gridBodyTop)
+      val cellY0      = HtmlElementCellOps.y(cell.el).getOrElse(1) - 1
+      val cellH       = HtmlElementCellOps.h(cell.el).getOrElse(1)
+      val cellTracks  = tracks.filter(t => t.rowIndex0 >= cellY0 && t.rowIndex0 < cellY0 + cellH)
+      val pointerTop  = Position.pointerPos.top + Position.scrollTop
+
+      val targetTrackOpt =
+        if (cellTracks.size <= 1)
+          cellTracks.headOption.orElse(tracks.lift(cellY0))
+        else
+          findTrackForTop(cellTracks, pointerTop).orElse(cellTracks.headOption)
+
+      val stateOpt = targetTrackOpt.flatMap(buildRowState(gridBodyEl, _, tracks.size))
+      activeRowStateOpt = stateOpt
+      syncRowIconsInContainer(leftCellEditorEl, stateOpt)
+      rowEditorContainerOpt.foreach(_.hide())
+      stateOpt.map(_.rowTop)
+    }
+
+  private[builder] def clearCombinedRowIcons(leftCellEditorEl: html.Element): Unit =
+    syncRowIconsInContainer(leftCellEditorEl, None)
+
+  def clearRowDndHover(): Unit =
+    dom.document.querySelectorAllT(".fr-grid-td.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
+
+  private def setRowDndHover(active: Boolean): Unit = {
+    clearRowDndHover()
+    if (active)
+      activeRowStateOpt.foreach { state =>
+        rowCellsForHighlight(state.gridBodyEl, state.rowIndex0)
+          .foreach(_.classList.add("fb-row-dnd-hover"))
+      }
+  }
+
+  private def rowCellsForHighlight(gridBodyEl: html.Element, rowIndex0: Int): List[html.Element] =
+    gridBodyEl.childrenT(".fr-grid-td").toList.filter { cellEl =>
+      val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
+      val h  = HtmlElementCellOps.h(cellEl).getOrElse(1)
+      y0 == rowIndex0 && h == 1
+    }
 
   Position.currentContainerChanged(
     containerCache = BlockCache.gridBodyCache,
-    wasCurrent     = (_: Block) => (),
+    wasCurrent     = (_: Block) => {
+      clearRowDndHover()
+      rowEditorContainerOpt.foreach(_.hide())
+      currentGridBodyOpt = None
+      SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
+    },
     becomesCurrent = (sectionGridBody: Block) => currentGridBodyOpt = Some(sectionGridBody)
   )
 
-  // Position row editor
-  Position.onUnderPointerChange(() => {
-    withCurrentGridBody { currentGridBody =>
-
-      case class TopBottom(top: Double, bottom: Double)
-
-      if (! FormRunnerUtils.isViewMode(currentGridBody.el)) {
-
-        // For each row track, find its top/bottom
-        val rowsTopBottom = {
-          val gridBodyTop = currentGridBody.top
-          val zero = List(TopBottom(0, gridBodyTop))
-          val rowsHeight = Position.tracksWidth(currentGridBody.el, Orientation.Horizontal)
-          rowsHeight.foldLeft(zero) { (soFar: List[TopBottom], rowHeight: Double) =>
-            val lastBottom = soFar.last.bottom
-            val newTopBottom = TopBottom(lastBottom, lastBottom + rowHeight)
-            soFar :+ newTopBottom
-          }.drop(1)
-        }
-
-        // Find top/bottom of the row track the pointer is on
-        val pointerRowTopBottomIndexOpt = {
-          val rawPointerTop = Position.pointerPos.top  + Position.scrollTop
-          val pointerLeft   = Position.pointerPos.left + Position.scrollLeft
-          val pointerTop    =
-            Position.activeCellEditorCellBlockOpt(rawPointerTop, pointerLeft)
-              .filter(cellBlock => currentGridBody.el.contains(cellBlock.el))
-              .map { cellBlock =>
-                val maxTop = Math.max(cellBlock.top, cellBlock.top + cellBlock.height - 1)
-                Math.min(Math.max(rawPointerTop, cellBlock.top), maxTop)
-              }
-              .getOrElse(rawPointerTop)
-          rowsTopBottom.zipWithIndex.find { case (topBottom, _) =>
-            topBottom.top <= pointerTop && pointerTop <= topBottom.bottom
-          }
-        }
-
-        // Find where to position the row editor on the left
-        val gridEl = currentGridBody.el.closestT(BlockCache.GridSelector)
-        val containerLeft = gridEl.getOffset.left
-
-        // Position row editor
-        pointerRowTopBottomIndexOpt.foreach(pointerRowTopBottom => {
-
-          val rowTop    = pointerRowTopBottom._1.top
-          val rowBottom = pointerRowTopBottom._1.bottom
-          val rowHeight = rowBottom - rowTop
-          val rowIndex  = pointerRowTopBottom._2
-
-          rowEditorContainer.show()
-          rowEditorContainer.setOffset(
-            offset = DomSupport.Offset(
-              left = containerLeft,
-              top  = rowTop - Position.scrollTop
-            )
-          )
-
-          rowEditorContainer.childrenT.foreach(_.hide())
-
-          def positionElWithClass(selector: String, topOffset: html.Element => Double): Unit = {
-            val elem = rowEditorContainer.childrenT(selector).head
-            elem.show()
-            elem.setOffset(
-              offset = DomSupport.Offset(
-                left = containerLeft,
-                top  = topOffset(elem) - Position.scrollTop
-              )
-            )
-          }
-
-          currentRowPosOpt = Some(rowIndex + 1)
-          positionElWithClass(RowEditor.InsertAbove.classNameSelector, _ => rowTop)
-          if (currentGridBody.el.closestT(".fr-grid").matches(".fb-can-delete-row"))
-            positionElWithClass(RowEditor.Delete.classNameSelector, e => rowTop + rowHeight/2 - e.contentHeightOrZero/2)
-          positionElWithClass(RowEditor.InsertBelow.classNameSelector, e => rowBottom - e.contentHeightOrZero)
-        })
-      }
+  def refreshStandaloneRowEditor(): Unit = {
+    if (masked || isDragging || ContainerDnD.isDragging) {
+      rowEditorContainerOpt.foreach(_.hide())
+      return
     }
-  })
 
-  BlockCache.onExitFbMainOrOffsetMayHaveChanged { () =>
-    rowEditorContainer.hide()
-    currentGridBodyOpt = None
-  }
+    val pointerTop  = Position.pointerPos.top  + Position.scrollTop
+    val pointerLeft = Position.pointerPos.left + Position.scrollLeft
 
-  dom.document.addEventListener("click", (clickEvent: dom.Event) => {
-    RowEditor.values foreach { rowEditor =>
-      val iconEl = rowEditorContainer.childrenT(rowEditor.classNameSelector)
-      if (iconEl.contains(clickEvent.targetT)) {
-        withCurrentGridBody { currentGridBody =>
-          currentRowPosOpt foreach { currentRowPos =>
+    if (ControlEditor.isLeftmostCurrentCell) {
+      rowEditorContainerOpt.foreach(_.hide())
+      // For multi-row (`h > 1`) leftmost cells, keep the combined pill aligned with the hovered row track
+      if (! ControlEditor.isPointerInsideLeftEditor(pointerTop, pointerLeft)) {
+        for {
+          cell       <- ControlEditor.currentCellBlockOpt
+          if HtmlElementCellOps.h(cell.el).getOrElse(1) > 1
+          gridBodyEl <- cell.el.closestOpt(BlockCache.GridBodySelector)
+          tracks     =  computeRowTracks(gridBodyEl, Position.adjustedOffset(gridBodyEl).top)
+          track      <- findTrackForTop(tracks, pointerTop)
+          if ! activeRowStateOpt.exists(_.rowIndex0 == track.rowIndex0)
+        } locally {
+          ControlEditor.refreshEditors()
+        }
+      }
+      return
+    }
 
-            val gridEl    = currentGridBody.el.closestT(BlockCache.GridSelector)
-            val controlId = gridEl.id
-            val client    = FormBuilderRpcClient.api
+    withCurrentGridBody { currentGridBody =>
+      if (FormRunnerUtils.isViewMode(currentGridBody.el)) {
+        rowEditorContainerOpt.foreach(_.hide())
+      } else {
+        // Keep the active row locked while the pointer is inside the standalone row pill itself
+        val onStandaloneRowPill =
+          rowEditorContainerOpt.exists(el => el.isVisible && Position.isPosInsideBlock(Block(el), pointerTop, pointerLeft))
 
-            rowEditor match {
-              case InsertAbove => client.rowInsert(controlId, currentRowPos, AboveBelow.Above.entryName)
-              case Delete      => client.rowDelete(controlId, currentRowPos)
-              case InsertBelow => client.rowInsert(controlId, currentRowPos, AboveBelow.Below.entryName)
+        if (! onStandaloneRowPill) {
+          val liveGridBodyBlock = Block(currentGridBody.el)
+          val insideGridBody =
+            Position.isPosInsideBlock(liveGridBodyBlock, pointerTop, pointerLeft) ||
+            Position.activeCellEditorCellBlockOpt(pointerTop, pointerLeft).exists(c => currentGridBody.el.contains(c.el))
+
+          if (! insideGridBody) {
+            clearRowDndHover()
+            rowEditorContainerOpt.foreach(_.hide())
+            SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
+          } else {
+            val effectiveTop =
+              Position.activeCellEditorCellBlockOpt(pointerTop, pointerLeft)
+                .filter(cellBlock => currentGridBody.el.contains(cellBlock.el))
+                .map { cellBlock =>
+                  val maxTop = Math.max(cellBlock.top, cellBlock.top + cellBlock.height - 1)
+                  Math.min(Math.max(pointerTop, cellBlock.top), maxTop)
+                }
+                .getOrElse(pointerTop)
+
+            val tracks   = computeRowTracks(liveGridBodyBlock.el, liveGridBodyBlock.top)
+            val stateOpt = findTrackForTop(tracks, effectiveTop).flatMap(buildRowState(liveGridBodyBlock.el, _, tracks.size))
+
+            activeRowStateOpt = stateOpt
+
+            stateOpt match {
+              case Some(state) =>
+                rowEditorContainerOpt.foreach { editor =>
+                  syncRowIconsInContainer(editor, Some(state))
+                  editor.show()
+                  editor.setOffset(
+                    DomSupport.Offset(
+                      left = liveGridBodyBlock.left - Position.scrollLeft - editor.outerWidth,
+                      top  = state.rowTop           - Position.scrollTop
+                    )
+                  )
+                  SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = true)
+                }
+
+              case None =>
+                rowEditorContainerOpt.foreach(_.hide())
+                SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
             }
           }
         }
       }
     }
-  })
+  }
 
+  // Position row editor on pointer/layout changes
+  Position.onUnderPointerChange(() => refreshStandaloneRowEditor())
+
+  // Row insert/delete clicks (works for both standalone `.fb-row-editor` and combined `.fb-control-editor-left`)
+  dom.document.addEventListener(
+    "click",
+    (clickEvent: dom.Event) => {
+      val targetElOpt = Option(clickEvent.target).collect { case el: html.Element => el }
+      targetElOpt.foreach { targetEl =>
+        RowAction.values.foreach { action =>
+          if (targetEl.closestOpt(action.classNameSelector).isDefined) {
+            clickEvent.preventDefault()
+            clickEvent.stopPropagation()
+            activeRowStateOpt
+              .filter(_.gridEl.isConnected)
+              .foreach { state =>
+                val controlId = state.gridEl.id
+                val rowPos1   = state.rowIndex0 + 1
+                val client    = FormBuilderRpcClient.api
+
+                action match {
+                  case InsertAbove => client.rowInsert(controlId, rowPos1, AboveBelow.Above.entryName)
+                  case Delete      => if (state.canDelete) client.rowDelete(controlId, rowPos1)
+                  case InsertBelow => client.rowInsert(controlId, rowPos1, AboveBelow.Below.entryName)
+                }
+              }
+          }
+        }
+      }
+    },
+    useCapture = true
+  )
+
+  // Highlight target row when hovering `.fb-row-handle`
+  dom.document.addEventListener(
+    "mouseover",
+    (e: dom.Event) =>
+      if (! isDragging && Option(e.target).collect { case el: html.Element => el }.exists(_.closestOpt(".fb-row-handle").isDefined))
+        setRowDndHover(active = true)
+  )
+  dom.document.addEventListener(
+    "mouseout",
+    (e: dom.Event) =>
+      if (Option(e.target).collect { case el: html.Element => el }.exists(_.closestOpt(".fb-row-handle").isDefined))
+        setRowDndHover(active = false)
+  )
+
+  // Pointer-based Row Drag-and-Drop
+  private object RowDnD {
+
+    case class DragContext(
+      gridEl           : html.Element,
+      frGridEl         : html.Element,
+      gridBodyEl       : html.Element,
+      draggedRowIndex0 : Int
+    )
+
+    private var dropTargets         : List[LinearDropTarget]   = Nil
+    private var activeDropTargetOpt : Option[LinearDropTarget] = None
+    private var ghostElOpt          : Option[html.Element]     = None
+    private var dimmedCells         : List[html.Element]       = Nil
+
+    val controller: PointerDragController[DragContext] =
+      new PointerDragController[DragContext](
+        overlayAnchorEl     = _.gridEl,
+        scrollContainerOpt  = ctx => dom.document.querySelectorOpt(".fb-main").orElse(findVerticalScrollContainerOpt(ctx.gridEl)),
+        allowWindowScroll   = _ => true,
+        suppressClickOnDrop = true,
+        onStartDrag         = startDrag,
+        onDragMove          = updateGhostAndIndicator,
+        onScrolled          = recomputeDropTargets,
+        onDrop              = performDrop,
+        onCleanup           = (_, _) => cleanupVisuals()
+      )
+
+    dom.document.addEventListener(
+      "pointerdown",
+      (event: dom.PointerEvent) => {
+        if (event.button == 0 && ! controller.isActiveOrPending && ! ContainerDnD.isDragging) {
+          for {
+            handleEl  <- Option(event.target).collect { case el: html.Element => el }.flatMap(_.closestOpt(".fb-row-handle"))
+            state     <- resolveDragContextOpt(handleEl)
+            if ! FormRunnerUtils.isViewMode(state.gridEl)
+          } locally {
+            event.preventDefault()
+            controller.beginPending(
+              event        = event,
+              captureElOpt = Some(handleEl),
+              state        = state
+            )
+          }
+        }
+      }
+    )
+
+    private def resolveDragContextOpt(handleEl: html.Element): Option[DragContext] = {
+      val fromDatasetOpt =
+        for {
+          gridId     <- handleEl.dataset.get("orbeonGridId")
+          rowIdxStr  <- handleEl.dataset.get("orbeonRowIndex0")
+          rowIndex0  <- rowIdxStr.toIntOption
+          gridEl     <- dom.document.getElementByIdOpt(gridId)
+          frGridEl   <- gridEl.childrenT(".fr-grid").headOption
+          gridBodyEl <- frGridEl.querySelectorOpt(BlockCache.GridBodySelector)
+        } yield DragContext(gridEl, frGridEl, gridBodyEl, rowIndex0)
+
+      fromDatasetOpt.orElse {
+        activeRowStateOpt.map(s => DragContext(s.gridEl, s.frGridEl, s.gridBodyEl, s.rowIndex0))
+      }
+    }
+
+    private def recomputeDropTargets(ctx: DragContext): Unit = {
+      val gridModel      = Cell.analyze12ColumnGridAndFillHoles(ctx.gridBodyEl, simplify = false, transpose = false)
+      val movableIndices = Cell.movableTargetRowIndices(gridModel.cells, ctx.draggedRowIndex0)
+      val gridBodyRect   = ctx.gridBodyEl.getBoundingClientRect()
+      val heights        = Position.tracksWidth(ctx.gridBodyEl, Orientation.Horizontal)
+      val gap            = rowGapPx(ctx.gridBodyEl)
+      var cursor         = gridBodyRect.top
+      val bounds         =
+        heights.toIndexedSeq.map { h =>
+          val top    = cursor
+          val bottom = top + h
+          cursor     = bottom + gap
+          (top, bottom)
+        }
+
+      dropTargets =
+        computeLinearDropTargetsFromRects(
+          containerLeft      = gridBodyRect.left,
+          containerWidth     = gridBodyRect.width,
+          itemTopsAndBottoms = bounds,
+          movableIndices     = movableIndices,
+          draggedIndex       = ctx.draggedRowIndex0
+        )
+    }
+
+    private def rowGhostLabel(gridBodyEl: html.Element, rowIndex0: Int): String = {
+      val cells = rowCellsForHighlight(gridBodyEl, rowIndex0)
+      val names =
+        cells.flatMap { cellEl =>
+          cellEl.childrenT.collectFirst {
+            case el if el.hasAttribute("id") && ControlOps.controlNameFromControlOrLabelIdOpt(el.id).isDefined =>
+              el.querySelectorOpt(".xforms-label")
+                .map(_.textContent.trimAllToEmpty)
+                .filter(_.nonEmpty)
+                .orElse(
+                  if (ControlEditor.isSeparateLabelElem(el))
+                    el.textContent.trimAllToOpt
+                  else
+                    None
+                )
+                .orElse(ControlOps.controlNameFromControlOrLabelIdOpt(el.id))
+                .getOrElse("")
+          }.filter(_.nonEmpty)
+        }
+
+      val prefix = s"#${rowIndex0 + 1}"
+      if (names.isEmpty)
+        prefix
+      else {
+        val shown  = names.take(2).mkString(", ")
+        val suffix = if (names.size > 2) s" +${names.size - 2}" else ""
+        s"$prefix · $shown$suffix"
+      }
+    }
+
+    private def startDrag(ctx: DragContext): Boolean = {
+      recomputeDropTargets(ctx)
+      if (! dropTargets.exists(! _.isOriginalPosition)) {
+        dropTargets = Nil
+        false
+      } else {
+        clearRowDndHover()
+        ControlEditor.mask()
+        RowEditor.mask()
+        SectionGridEditor.sectionGridEditorContainerOpt.foreach(_.hide())
+        SectionGridEditor.gridMoveHandleContainerOpt.foreach(_.hide())
+
+        dimmedCells = rowCellsForHighlight(ctx.gridBodyEl, ctx.draggedRowIndex0)
+        dimmedCells.foreach(_.classList.add(SourceClass))
+
+        ghostElOpt = Some(
+          createPillGhost(
+            hostEl    = overlayHostEl(ctx.gridEl),
+            iconClass = "fa-grip-vertical",
+            labelText = rowGhostLabel(ctx.gridBodyEl, ctx.draggedRowIndex0)
+          )
+        )
+        true
+      }
+    }
+
+    private def updateGhostAndIndicator(ctx: DragContext, clientX: Double, clientY: Double): Option[IndicatorLine] = {
+      ghostElOpt.foreach(updatePillGhost(_, clientX, clientY))
+      activeDropTargetOpt = dropTargets.minByOption(t => Math.abs(clientY - t.boundaryY))
+      activeDropTargetOpt.map(_.toIndicatorLine)
+    }
+
+    private def performDrop(ctx: DragContext): Unit =
+      for {
+        target        <- activeDropTargetOpt
+        targetRowIdx0 <- target.targetIndexOpt
+        if targetRowIdx0 != ctx.draggedRowIndex0
+      } locally {
+        FormBuilderRpcClient.api.rowMove(ctx.gridEl.id, ctx.draggedRowIndex0, targetRowIdx0)
+      }
+
+    private def cleanupVisuals(): Unit = {
+      dimmedCells.foreach(_.classList.remove(SourceClass))
+      dimmedCells = Nil
+      ghostElOpt.foreach(_.remove())
+      ghostElOpt = None
+      dropTargets = Nil
+      activeDropTargetOpt = None
+      RowEditor.unmask()
+      ControlEditor.unmask()
+      Position.notifyOffsetMayHaveChanged()
+    }
+  }
 }

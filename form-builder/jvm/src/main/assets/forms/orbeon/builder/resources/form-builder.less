@@ -20,7 +20,7 @@
 @fbNavbarHeight: 44px;
 @fbBottomHeight: 54px;
 @fbControlToolbarHeight: 38px;
-@fbGridIconsGutter: 60px;
+@fbGridIconsGutter: 0px;
 @fbIconsHeight: 18px;
 @fbGridRowMinHeight: 84px;
 
@@ -520,7 +520,7 @@ body.orbeon {
             flex-grow: 1;     // So the main area takes all the space available (except for the lease banner)
 
             .container-fluid {
-                padding: 0 64px 0 40px; // Additional padding on the sides, to leave space for outside icons and handles
+                padding: 0 64px; // Additional padding on the sides, to leave space for outside icons and handles
             }
         }
     }
@@ -584,7 +584,8 @@ body.orbeon {
     .fb-section-grid-editor,
     .fb-grid-move-handle,
     .fb-control-editor-left,
-    .fb-control-editor-right {
+    .fb-control-editor-right,
+    .fb-row-editor {
         z-index: 5; // Above grid wall handles (2/3) and empty-cell quick-insert button (4) when overflowing a cell
 
         &> div {
@@ -602,6 +603,7 @@ body.orbeon {
                 0 2px 6px color-mix(in oklab, var(--orbeon-base-color) 14%, transparent);
 
             .fa,
+            .fb-row-action,
             .fb-cell-halign,
             .fb-cell-valign {
                 display: inline-flex;
@@ -668,12 +670,21 @@ body.orbeon {
                 &[data-valign = 'middle'] .fb-valign-icon-middle { display: block; }
                 &[data-valign = 'bottom'] .fb-valign-icon-bottom { display: block; }
             }
-        }
-    }
 
-    .fb-row-editor {
-        .fa {
-            width: 18px;
+            .fb-row-action {
+                cursor: pointer;
+
+                svg {
+                    display: block;
+                }
+            }
+
+            .fb-editor-divider {
+                width: 14px;
+                height: 1px;
+                margin: 1px 0;
+                background-color: var(--orbeon-tab-border-color);
+            }
         }
     }
 
@@ -694,7 +705,8 @@ body.orbeon {
         }
     }
     .fb-control-editor-left,
-    .fb-control-editor-right {
+    .fb-control-editor-right,
+    .fb-row-editor {
         pointer-events: none; // Don't let outer spacing cover adjacent vertical grid wall handles
 
         &> div {
@@ -702,7 +714,8 @@ body.orbeon {
             margin-top: 0;
         }
     }
-    .fb-control-editor-left {
+    .fb-control-editor-left,
+    .fb-row-editor {
         padding-left: 0;
         padding-right: 5px;
         padding-top: 0;
@@ -913,11 +926,18 @@ body.orbeon {
 
     // Change mouse pointer when over "move" icon, as an additional hint
     .fr-body .fb-control-editor-right .fb-control-handle,
-    .fb-container-move-handle {
+    .fb-container-move-handle,
+    .fb-row-handle {
         cursor: grab;
         touch-action: none;
         -webkit-user-select: none;
         user-select: none;
+    }
+
+    .fr-grid-td.fb-row-dnd-hover {
+        background-color: var(--orbeon-fb-hover-background-color);
+        outline: 1px dashed var(--orbeon-focus-border-color);
+        outline-offset: -1px;
     }
 
     .fr-grid.fb-grid-dnd-hover {

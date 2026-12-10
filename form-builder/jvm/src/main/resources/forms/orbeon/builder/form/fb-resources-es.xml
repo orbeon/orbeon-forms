@@ -77,6 +77,7 @@
         <insert-grid>insertar grilla</insert-grid>
         <delete-row>eliminar fila</delete-row>
         <insert-row>insertar fila</insert-row>
+        <move-row>mover fila</move-row>
         <control-settings>configuración de control</control-settings>
         <move-wall>mover borde</move-wall>
         <split-cell>dividir celda</split-cell>
@@ -284,6 +285,9 @@
     <insert-column-right-icon>
         <label>Insertar Columna a la Derecha</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Mover Fila</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Insertar Fila Arriba</label>
     </insert-row-above-icon>

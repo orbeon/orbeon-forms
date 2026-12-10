@@ -508,6 +508,56 @@ object Cell {
     }
   }
 
+  def isSingleHeightCell[Underlying](cell: Cell[Underlying]): Boolean =
+    cell match {
+      case Cell(Some(_), None,         _, _, 1, _)                  => true
+      case Cell(Some(_), Some(origin), _, y, 1, _) if origin.y == y => true
+      case _                                                        => false
+    }
+
+  private def originUnderlyingOpt[Underlying](cell: Cell[Underlying]): Option[Underlying] =
+    cell match {
+      case Cell(Some(u), None,                            _, _, _, _) => Some(u)
+      case Cell(Some(_), Some(Cell(uOpt, _, _, _, _, _)), _, _, _, _) => uOpt
+      case _                                                          => None
+    }
+
+  def areRowsCompatibleForMove[Underlying](
+    rowA: List[Cell[Underlying]],
+    rowB: List[Cell[Underlying]]
+  ): Boolean =
+    rowA.length == rowB.length &&
+      rowA.zip(rowB).forall { case (cellA, cellB) =>
+        if (isSingleHeightCell(cellA) && isSingleHeightCell(cellB))
+          true
+        else
+          ! isSingleHeightCell(cellA) &&
+          ! isSingleHeightCell(cellB) &&
+          originUnderlyingOpt(cellA).exists(originUnderlyingOpt(cellB).contains)
+      }
+
+  def canRowMoveTo[Underlying](
+    allCells   : List[List[Cell[Underlying]]],
+    fromRowPos0: Int,
+    toRowPos0  : Int
+  ): Boolean =
+    allCells.indices.contains(fromRowPos0) &&
+    allCells.indices.contains(toRowPos0)   &&
+    fromRowPos0 != toRowPos0               && {
+      val intermediateAndTarget =
+        if (fromRowPos0 < toRowPos0)
+          (fromRowPos0 + 1) to toRowPos0
+        else
+          toRowPos0 until fromRowPos0
+      intermediateAndTarget.forall(k => areRowsCompatibleForMove(allCells(fromRowPos0), allCells(k)))
+    }
+
+  def movableTargetRowIndices[Underlying](
+    allCells   : List[List[Cell[Underlying]]],
+    fromRowPos0: Int
+  ): IndexedSeq[Int] =
+    allCells.indices.filter(to0 => to0 == fromRowPos0 || canRowMoveTo(allCells, fromRowPos0, to0))
+
   // For tests
   // 2025-10-01: Use `id` attribute for identifying "same" underlying elements, instead of underlying object identity,
   // as in the case of delete/insert, new underlying object can be created.

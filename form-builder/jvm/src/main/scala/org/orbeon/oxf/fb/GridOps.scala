@@ -298,60 +298,31 @@ trait GridOps extends ContainerOps {
     require(fromRowPos0 >= 0)
     require(toRowPos0 >= 0)
 
-    val gridElem     = containerById(gridId)
-    val gridModel    = Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = false, transpose = false)
-    val allCells     = gridModel.cells
+    val gridElem      = containerById(gridId)
+    val gridModel     = Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = false, transpose = false)
+    val allCells      = gridModel.cells
     val adjustedFrom0 = fromRowPos0 % allCells.size
     val adjustedTo0   = toRowPos0   % allCells.size
 
-    def isSingleHeightCell(cell: Cell[NodeInfo]): Boolean =
-      cell match {
-        case Cell(Some(_), None,         _, _, 1, _)                  => true  // start of single-height cell
-        case Cell(Some(_), Some(origin), _, y, 1, _) if origin.y == y => true  // part of single-height cell
-        case _                                                        => false // everything else
-      }
-
-    // For now, we allow the move/swap only if:
-    // - cells are single-height cells
-    // - or if not, matching cells on both rows have the same origin cell
-    // We shouldn't have holes, so no `u == None` for either cell.
-    def compatibleMove =
-      allCells(adjustedFrom0)
-        .zip(allCells(adjustedTo0))
-        .forall {
-          case (
-              fromCell,
-              toCell
-            ) if isSingleHeightCell(fromCell) && isSingleHeightCell(toCell) => true
-          case (
-              Cell(Some(_),        Some(fromCellOrigin),                      _, _, _, _),
-              Cell(Some(_),        Some(toCellOrigin),                        _, _, _, _)
-            ) => fromCellOrigin.u eq toCellOrigin.u
-          case (
-              Cell(Some(_),        Some(Cell(Some(fromNode), _, _, _, _, _)), _, _, _, _),
-              Cell(Some(toNode),   None,                                      _, _, _, _)
-            ) => fromNode == toNode
-          case (
-              Cell(Some(fromNode), None,                                      _, _, _, _),
-              Cell(Some(_),        Some(Cell(Some(toNode), _, _, _, _, _)),   _, _, _, _)
-            ) => fromNode == toNode
-          case _ =>
-            false
-        }
-
-    (adjustedFrom0 < allCells.size && adjustedTo0 < allCells.size && adjustedFrom0 != adjustedTo0 && compatibleMove) flatOption
+    Cell.canRowMoveTo(allCells, adjustedFrom0, adjustedTo0) flatOption
       withDebugGridOperation("move row") {
 
-        val undo = MoveRow(gridId, fromRowPos0, toRowPos0)
+        val undo = MoveRow(gridId, adjustedFrom0, adjustedTo0)
 
-        def updateY(from0: Int, to0: Int): Unit =
-          allCells(from0).foreach {
-          case Cell(Some(u), None, _, _, 1, _) => NodeInfoCellOps.updateY(u, to0 + 1)
-          case _ =>
-        }
+        def updateY(row0: Int, newPos1: Int): Unit =
+          allCells(row0).foreach {
+            case Cell(Some(u), None, _, _, 1, _) => NodeInfoCellOps.updateY(u, newPos1)
+            case _ =>
+          }
 
-        updateY(adjustedFrom0, adjustedTo0)
-        updateY(adjustedTo0, adjustedFrom0)
+        updateY(adjustedFrom0, adjustedTo0 + 1)
+
+        if (adjustedFrom0 < adjustedTo0)
+          for (k <- (adjustedFrom0 + 1) to adjustedTo0)
+            updateY(k, k)
+        else
+          for (k <- adjustedTo0 until adjustedFrom0)
+            updateY(k, k + 2)
 
         // We want the underlying elements to be in the correct order in the XML, so re-sort all cells
         locally {

@@ -77,6 +77,7 @@
         <insert-grid>sett inn rutenett</insert-grid>
         <delete-row>slett rad</delete-row>
         <insert-row>sett inn rad</insert-row>
+        <move-row>flytt rad</move-row>
         <control-settings>kontrollinnstillinger</control-settings>
         <move-wall>flytt vegg</move-wall>
         <split-cell>del celle</split-cell>
@@ -284,6 +285,9 @@
     <insert-column-right-icon>
         <label>Legg til kolonne til høyre</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Flytt rad</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Legg til rad over</label>
     </insert-row-above-icon>

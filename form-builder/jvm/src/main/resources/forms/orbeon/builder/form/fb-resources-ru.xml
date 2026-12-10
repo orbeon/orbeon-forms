@@ -77,6 +77,7 @@
         <insert-grid>вставка сетки</insert-grid>
         <delete-row>удаление строки</delete-row>
         <insert-row>вставка строки</insert-row>
+        <move-row>перемещение строки</move-row>
         <control-settings>настройки элемента</control-settings>
         <move-wall>перемещение разделителя</move-wall>
         <split-cell>разделение ячейки</split-cell>
@@ -284,6 +285,9 @@
     <insert-column-right-icon>
         <label>Вставить столбец справа</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Переместить строку</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Вставить строку сверху</label>
     </insert-row-above-icon>

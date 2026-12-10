@@ -78,6 +78,7 @@
         <insert-grid>voeg grid toe</insert-grid>
         <delete-row>verwijder rij</delete-row>
         <insert-row>voeg rij toe</insert-row>
+        <move-row>verplaats rij</move-row>
         <control-settings>control instellingen</control-settings>
         <move-wall>verwijder muur</move-wall>
         <split-cell>splits cel</split-cell>
@@ -285,6 +286,9 @@
     <insert-column-right-icon>
         <label>Kolom rechts toevoegen</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Verplaats rij</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Rij boven toevoegen</label>
     </insert-row-above-icon>

@@ -97,6 +97,7 @@
         <insert-grid>wstawienie siatki</insert-grid>
         <delete-row>usunięcie wiersza</delete-row>
         <insert-row>wstawienie wiersza</insert-row>
+        <move-row>przeniesienie wiersza</move-row>
         <control-settings>ustawienia kontrolki</control-settings>
         <move-wall>przesunięcie granicy</move-wall>
         <split-cell>podzielenie komórki</split-cell>
@@ -304,6 +305,9 @@
     <insert-column-right-icon>
         <label>Wstaw kolumnę po prawej</label>
     </insert-column-right-icon>
+    <move-row-icon>
+        <label>Przenieś wiersz</label>
+    </move-row-icon>
     <insert-row-above-icon>
         <label>Wstaw wiersz powyżej</label>
     </insert-row-above-icon>

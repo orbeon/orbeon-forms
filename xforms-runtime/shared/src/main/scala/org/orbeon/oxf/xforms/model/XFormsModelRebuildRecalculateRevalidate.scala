@@ -178,7 +178,7 @@ trait XFormsModelRebuildRecalculateRevalidate {
   // FIXME: See https://github.com/orbeon/orbeon-forms/issues/1650
   protected def doRefresh(): Unit =
     if (containingDocument.controls.isRequireRefresh)
-      container.synchronizeAndRefresh()
+      containingDocument.synchronizeAndRefresh() // the refresh is global, so all the models must be up to date first
 
   private object Private {
 

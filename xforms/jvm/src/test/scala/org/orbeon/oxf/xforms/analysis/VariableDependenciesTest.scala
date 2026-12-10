@@ -108,4 +108,67 @@ class VariableDependenciesTest
       }
     }
   }
+
+  describe("refresh from the model of a component, between a structural change and a value change in the outer model") {
+
+    val TestDoc =
+      <xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+           xmlns:xf="http://www.w3.org/2002/xforms"
+           xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+           xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+           xmlns:xbl="http://www.w3.org/ns/xbl"
+           xmlns:xxbl="http://orbeon.org/oxf/xml/xbl">
+        <xh:head>
+          <xf:model id="model" xxf:xpath-analysis="true">
+            <xf:instance id="instance">
+              <_>
+                <items/>
+                <value>before</value>
+              </_>
+            </xf:instance>
+          </xf:model>
+          <xbl:xbl>
+            <xbl:binding id="fr-foo" element="fr|foo" xxbl:mode="binding">
+              <xbl:handlers>
+                <xbl:handler event="fr-update" phase="target">
+                  <xf:insert context="xxf:binding('fr-foo')" origin="xf:element('item')"/>
+                  <xf:refresh/>
+                  <xf:setvalue ref="xxf:binding('fr-foo')/../value" value="'after'"/>
+                </xbl:handler>
+              </xbl:handlers>
+              <xbl:implementation>
+                <xf:model id="foo-model">
+                  <xf:instance id="foo-instance">
+                    <_/>
+                  </xf:instance>
+                </xf:model>
+              </xbl:implementation>
+              <xbl:template>
+                <xf:group/>
+              </xbl:template>
+            </xbl:binding>
+          </xbl:xbl>
+        </xh:head>
+        <xh:body>
+          <fr:foo id="my-foo" ref="items"/>
+          <xf:output id="my-output" value="value"/>
+        </xh:body>
+      </xh:html>.toDocument
+
+    it("must update the output with the value set after the refresh") {
+      assume(Version.isPE)
+      withTestExternalContext { _ =>
+        withActionAndDoc(setupDocument(TestDoc)) {
+
+          assert(getControlValue("my-output") == "before")
+
+          document.withOutermostActionHandler {
+            dispatch(name = "fr-update", effectiveId = "my-foo")
+          }
+
+          assert(getControlValue("my-output") == "after")
+        }
+      }
+    }
+  }
 }

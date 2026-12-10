@@ -92,10 +92,30 @@ object SearchLogic {
         val controlColumnWithCast = request.provider match {
           case _         => controlColumn
         }
-        (
-          s"(SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?) AS sort_column",
-          Some(StatementPart("", List[Setter]((ps, i) => ps.setString(i, controlPath))))
-        )
+        request.lang match {
+          case SearchLang.Specific(lang) =>
+            (
+              s"""COALESCE(
+                 |    (SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ? AND LOWER(t.lang) = LOWER(?)),
+                 |    (SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ? AND EXISTS (SELECT 1 FROM orbeon_i_control_text t3 WHERE t3.data_id = t.data_id AND t3.control = t.control AND t3.lang IS NOT NULL) AND t.pos = (SELECT MIN(t2.pos) FROM orbeon_i_control_text t2 WHERE t2.data_id = t.data_id AND t2.control = t.control)),
+                 |    (SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?)
+                 |) AS sort_column""".stripMargin,
+              Some(StatementPart(
+                "",
+                List[Setter](
+                  (ps, i) => ps.setString(i, controlPath),
+                  (ps, i) => ps.setString(i, lang),
+                  (ps, i) => ps.setString(i, controlPath),
+                  (ps, i) => ps.setString(i, controlPath)
+                )
+              ))
+            )
+          case SearchLang.None | SearchLang.All =>
+            (
+              s"(SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?) AS sort_column",
+              Some(StatementPart("", List[Setter]((ps, i) => ps.setString(i, controlPath))))
+            )
+        }
       case _ =>
         (
           s"c.${request.orderQuery.sqlColumn} AS sort_column",
@@ -306,6 +326,7 @@ object SearchLogic {
              |    c.*,
              |    t.control,
              |    t.pos,
+             |    t.lang,
              |    t.val
              |FROM
              |    (
@@ -331,6 +352,7 @@ object SearchLogic {
               DocumentValue(
                 control = documentsResultSet.getString("control"),
                 pos     = documentsResultSet.getInt("pos"),
+                lang    = Option(documentsResultSet.getString("lang")).flatMap(_.trimAllToOpt),
                 value   = documentsResultSet.getString("val")
               )
             )

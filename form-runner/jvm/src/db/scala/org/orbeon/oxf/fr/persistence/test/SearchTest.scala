@@ -1006,6 +1006,153 @@ class SearchTest
         }
       }
     }
+
+    it("supports localized indexed values with specific lang, fallback, sorting, wildcard `*`, and empty lang (#8192)") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("form definition") { (_, provider) =>
+          val testForm = TestForm(
+            provider,
+            controls = Seq(
+              TestForm.Control("control-1"),
+              TestForm.Control("control-2")
+            )
+          )
+          val version = Specific(1)
+          testForm.putFormDefinition(version)
+
+          val docs = Seq(
+            "doc-1" ->
+              <form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+                <section-1>
+                  <control-1 xml:lang="en">Zebra</control-1>
+                  <control-1 xml:lang="fr">Abeille</control-1>
+                  <control-2>plain-1</control-2>
+                </section-1>
+              </form>.toDocument,
+            "doc-2" ->
+              <form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+                <section-1>
+                  <control-1 xml:lang="en">Apple</control-1>
+                  <control-1 xml:lang="fr">Zèbre</control-1>
+                  <control-2>plain-2</control-2>
+                </section-1>
+              </form>.toDocument,
+            "doc-3" ->
+              <form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+                <section-1>
+                  <control-1 xml:lang="de">Mitte</control-1>
+                  <control-1 xml:lang="fr"/>
+                  <control-2>plain-3</control-2>
+                </section-1>
+              </form>.toDocument
+          )
+
+          docs.foreach { case (docId, doc) =>
+            HttpAssert.put(
+              url          = testForm.formDataURL(docId),
+              version      = version,
+              body         = HttpCall.XML(doc),
+              expectedCode = StatusCode.Created
+            )
+          }
+
+          def runSearch(
+            langElem    : scala.xml.Elem,
+            sortOpt     : Option[String] = None,
+            filterOpt   : Option[String] = None
+          ): List[(String, List[(String, Option[String], String)])] = {
+            val queryElem =
+              <query
+                path="section-1/control-1"
+                match={filterOpt.map(_ => "substring").orNull}
+                sort={sortOpt.orNull}>{filterOpt.getOrElse("")}</query>
+
+            val searchRequest =
+              <search>
+                <query/>
+                {queryElem}
+                <query path="section-1/control-2"/>
+                <drafts>include</drafts>
+                <page-size>10</page-size>
+                <page-number>1</page-number>
+                {langElem}
+              </search>.toDocument
+
+            var parsed: List[(String, List[(String, Option[String], String)])] = Nil
+
+            assertCall(
+              actualRequest = HttpCall.SolicitedRequest(
+                path    = HttpCall.searchURL(provider),
+                version = Unspecified,
+                method  = POST,
+                body    = Some(HttpCall.XML(searchRequest))
+              ),
+              assertResponse = actualResponse => {
+                assert(actualResponse.code == StatusCode.Ok)
+                val root = IOSupport.readOrbeonDom(new ByteArrayInputStream(actualResponse.body)).getRootElement
+                parsed = root.elements("document").map { docElem =>
+                  val name    = docElem.attributeValue("name")
+                  val details = docElem.element("details").elements("detail").map { detailElem =>
+                    val path    = detailElem.attributeValue("path")
+                    val langOpt = Option(detailElem.attributeValue(org.orbeon.oxf.xml.XMLConstants.XML_LANG_QNAME))
+                    (path, langOpt, detailElem.getText)
+                  }.toList
+                  name -> details
+                }.toList
+              }
+            )
+            parsed
+          }
+
+          // 1. Specific language `en` + ascending sort
+          val enAsc = runSearch(<lang>en</lang>, sortOpt = Some("asc"))
+          assert(enAsc.map(_._1) == List("doc-2", "doc-3", "doc-1"))
+          assert(enAsc.toMap.apply("doc-1") == List(("section-1/control-1", Some("en"), "Zebra"), ("section-1/control-2", None, "plain-1")))
+          assert(enAsc.toMap.apply("doc-2") == List(("section-1/control-1", Some("en"), "Apple"), ("section-1/control-2", None, "plain-2")))
+          assert(enAsc.toMap.apply("doc-3") == List(("section-1/control-1", Some("de"), "Mitte"), ("section-1/control-2", None, "plain-3")))
+
+          // 2. Specific language `fr` + ascending and descending sort (blank `fr` on doc-3 falls back to `de`)
+          val frAsc = runSearch(<lang>fr</lang>, sortOpt = Some("asc"))
+          assert(frAsc.map(_._1) == List("doc-1", "doc-3", "doc-2"))
+          assert(frAsc.toMap.apply("doc-1") == List(("section-1/control-1", Some("fr"), "Abeille"), ("section-1/control-2", None, "plain-1")))
+          assert(frAsc.toMap.apply("doc-2") == List(("section-1/control-1", Some("fr"), "Zèbre"),   ("section-1/control-2", None, "plain-2")))
+          assert(frAsc.toMap.apply("doc-3") == List(("section-1/control-1", Some("de"), "Mitte"),   ("section-1/control-2", None, "plain-3")))
+
+          val frDesc = runSearch(<lang>fr</lang>, sortOpt = Some("desc"))
+          assert(frDesc.map(_._1) == List("doc-2", "doc-3", "doc-1"))
+
+          // 3. Wildcard `*` returns all languages separately with `xml:lang`, while non-localized control stays untagged
+          val allLangs = runSearch(<lang>*</lang>).toMap
+          assert(allLangs("doc-1") == List(
+            ("section-1/control-1", Some("en"), "Zebra"),
+            ("section-1/control-1", Some("fr"), "Abeille"),
+            ("section-1/control-2", None,       "plain-1")
+          ))
+          assert(allLangs("doc-2") == List(
+            ("section-1/control-1", Some("en"), "Apple"),
+            ("section-1/control-1", Some("fr"), "Zèbre"),
+            ("section-1/control-2", None,       "plain-2")
+          ))
+          assert(allLangs("doc-3") == List(
+            ("section-1/control-1", Some("de"), "Mitte"),
+            ("section-1/control-2", None,       "plain-3")
+          ))
+
+          // 4. Empty `<lang/>` preserves legacy comma-joined output without `xml:lang`
+          val noLang = runSearch(<lang/>).toMap
+          assert(noLang("doc-1") == List(("section-1/control-1", None, "Zebra, Abeille"), ("section-1/control-2", None, "plain-1")))
+          assert(noLang("doc-3") == List(("section-1/control-1", None, "Mitte"),          ("section-1/control-2", None, "plain-3")))
+
+          // 5. Column filter matches across languages (including fallback-displayed values)
+          val filterFallback = runSearch(<lang>fr</lang>, filterOpt = Some("Mitte"))
+          assert(filterFallback.map(_._1) == List("doc-3"))
+
+          val filterOtherLang = runSearch(<lang>fr</lang>, filterOpt = Some("Zebra"))
+          assert(filterOtherLang.map(_._1) == List("doc-1"))
+          assert(filterOtherLang.head._2.head == ("section-1/control-1", Some("fr"), "Abeille"))
+        }
+      }
+    }
   }
 
   def testWithSimpleValues(

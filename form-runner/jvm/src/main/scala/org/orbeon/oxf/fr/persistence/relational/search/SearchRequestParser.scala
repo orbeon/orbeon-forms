@@ -71,6 +71,13 @@ object SearchRequestParser {
         }
       }
 
+    val lang =
+      searchElement.elemValueOpt("lang").flatMap(_.trimAllToOpt) match {
+        case None      => SearchLang.None
+        case Some("*") => SearchLang.All
+        case Some(l)   => SearchLang.Specific(l)
+      }
+
     SearchRequest(
       provider            = provider,
       appForm             = appForm,
@@ -83,7 +90,8 @@ object SearchRequestParser {
       drafts              = drafts(draftsElOpt, credentials),
       freeTextSearch      = freeTextElOpt.map(_.stringValue).flatMap(trimAllToOpt), // Blank means no search
       anyOfOperations     = SearchLogic.anyOfOperations(searchElement),
-      aroundDocument      = aroundDocumentOpt
+      aroundDocument      = aroundDocumentOpt,
+      lang                = lang
     )
   }
 

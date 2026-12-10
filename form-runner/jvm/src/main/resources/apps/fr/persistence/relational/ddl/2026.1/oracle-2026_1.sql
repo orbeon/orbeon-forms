@@ -109,6 +109,7 @@ CREATE TABLE orbeon_i_control_text (
     data_id             NUMBER                                  NOT NULL,
     control             VARCHAR2(255 CHAR)                      NOT NULL,
     pos                 NUMBER                                  NOT NULL,
+    lang                VARCHAR2(255 CHAR)                              ,
     val                 CLOB                                    NOT NULL,
     FOREIGN KEY         (data_id)                               REFERENCES orbeon_form_data(id),
     CONSTRAINT orbeon_i_control_text_pk PRIMARY KEY (id)

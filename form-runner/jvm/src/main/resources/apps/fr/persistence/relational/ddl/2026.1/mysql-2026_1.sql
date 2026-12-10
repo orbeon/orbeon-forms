@@ -108,6 +108,7 @@ CREATE TABLE orbeon_i_control_text (
     data_id             INT                                                                     NOT NULL,
     pos                 INT                                                                     NOT NULL,
     control             VARCHAR(255)          CHARACTER SET utf8mb4 COLLATE utf8mb4_bin         NOT NULL,
+    lang                VARCHAR(255)          CHARACTER SET utf8mb4 COLLATE utf8mb4_bin                 ,
     val                 MEDIUMTEXT            CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL,
     FOREIGN KEY         (data_id)             REFERENCES orbeon_form_data(id)
 )   ENGINE = InnoDB;

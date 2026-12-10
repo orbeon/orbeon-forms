@@ -127,6 +127,13 @@ case class AroundDocument(
   fallbackPosition: Option[Int]
 )
 
+sealed trait SearchLang
+object SearchLang {
+  case object None                   extends SearchLang
+  case object All                    extends SearchLang
+  case class  Specific(lang: String) extends SearchLang
+}
+
 case class SearchRequest(
   provider           : Provider,
   appForm            : AppForm,
@@ -139,7 +146,8 @@ case class SearchRequest(
   drafts             : Drafts,
   freeTextSearch     : Option[String],
   anyOfOperations    : Option[Set[Operation]],
-  aroundDocument     : Option[AroundDocument] = None
+  aroundDocument     : Option[AroundDocument] = None,
+  lang               : SearchLang             = SearchLang.None
 ) extends SearchRequestCommon {
   val orderQuery: Query =
     queries.filter(_.orderDirection.isDefined) match {

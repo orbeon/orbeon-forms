@@ -22,5 +22,6 @@ ALTER TABLE orbeon_i_control_text ADD COLUMN id INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE orbeon_i_control_text ALTER COLUMN id DROP DEFAULT;
 ALTER TABLE orbeon_i_control_text ALTER COLUMN id SET GENERATED ALWAYS AS IDENTITY;
 ALTER TABLE orbeon_i_control_text ADD PRIMARY KEY (id);
+ALTER TABLE orbeon_i_control_text ADD COLUMN lang VARCHAR(1020);
 
 ALTER TABLE orbeon_organization ADD PRIMARY KEY (id, pos);

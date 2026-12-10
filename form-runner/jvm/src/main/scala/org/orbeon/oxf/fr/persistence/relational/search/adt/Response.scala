@@ -31,6 +31,7 @@ case class DocumentMetadata(
 case class DocumentValue(
   control          : String,
   pos              : Int,
+  lang             : Option[String],
   value            : String
 )
 

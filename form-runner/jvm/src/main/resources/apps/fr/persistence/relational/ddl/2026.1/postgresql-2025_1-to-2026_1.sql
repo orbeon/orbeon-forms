@@ -22,5 +22,6 @@ ALTER TABLE orbeon_i_control_text ADD COLUMN id SERIAL;
 UPDATE orbeon_i_control_text SET id = DEFAULT WHERE id IS NULL;
 ALTER TABLE orbeon_i_control_text ALTER COLUMN id SET NOT NULL;
 ALTER TABLE orbeon_i_control_text ADD PRIMARY KEY (id);
+ALTER TABLE orbeon_i_control_text ADD COLUMN lang VARCHAR(255);
 
 ALTER TABLE orbeon_organization ADD PRIMARY KEY (id, pos);

@@ -893,7 +893,7 @@
                                match="exact">true</query>
                         <page-size/>
                         <page-number>1</page-number>
-                        <lang/>
+                        <lang>*</lang>
                     </search>
                 </xf:instance>
 
@@ -932,16 +932,10 @@
                         <xf:setvalue
                              ref="page-size"
                              value="max(($max-templates - count(instance('template-forms')/*), 0))"/>
-
-                        <xf:setvalue ref="lang" value="'en'"/>
-                        <!-- NOTE: xxf:lang() doesn't seem to work here -->
-    <!--                    <xf:setvalue ref="lang" value="xxf:instance('fr-language-instance')"/>-->
-<!--                        <xf:setvalue-->
-<!--                            ref="instance('fr-landing-form-builder-instance')/@state"-->
-<!--                            value="'loading'"/>-->
                     </xf:action>
 
                     <xf:action event="xforms-submit-done">
+                        <xf:var name="lang" value="fr:lang()"/>
                         <xf:insert
                             context="instance('template-forms')"
                             ref="*"
@@ -952,8 +946,9 @@
                                             (: Exclude library forms :)
                                             details/detail[ends-with(@path, '/form-name')] != 'library'
                                         ],
-                                        (: Sort alphabetically by title :)
-                                        details/detail[ends-with(@path, '/title')],
+                                        (: Sort alphabetically by title in current language, falling back to first title :)
+                                        let $titles := details/detail[ends-with(@path, '/title')]
+                                        return string(($titles[@xml:lang = $lang], $titles)[1]),
                                         'text',
                                         'ascending'
                                     )
@@ -967,19 +962,29 @@
                                             ),
                                             xf:element(
                                                 'app',
-                                                $doc/details/detail[ends-with(@path, '/application-name')]/string()
+                                                $doc/details/detail[ends-with(@path, '/application-name')][1]/string()
                                             ),
-                                            xf:element(
-                                                'title',
-                                                $doc/details/detail[ends-with(@path, '/title')]/string()
-                                            ),
-                                            xf:element(
-                                                'description',
-                                                $doc/details/detail[ends-with(@path, '/description')]/string()
-                                            ),
+                                            for $title in $doc/details/detail[ends-with(@path, '/title')]
+                                            return
+                                                xf:element(
+                                                    'title',
+                                                    (
+                                                        for $l in $title/@xml:lang return xf:attribute('xml:lang', string($l)),
+                                                        $title/string()
+                                                    )
+                                                ),
+                                            for $description in $doc/details/detail[ends-with(@path, '/description')]
+                                            return
+                                                xf:element(
+                                                    'description',
+                                                    (
+                                                        for $l in $description/@xml:lang return xf:attribute('xml:lang', string($l)),
+                                                        $description/string()
+                                                    )
+                                                ),
                                             xf:element(
                                                 'thumbnail',
-                                                $doc/details/detail[ends-with(@path, '/thumbnail')]/string()
+                                                $doc/details/detail[ends-with(@path, '/thumbnail')][1]/string()
                                             )
                                         )
                                     )"/>
@@ -1351,7 +1356,6 @@
                                     </xf:group>
                                 </xh:div>
 
-                                <!-- Languages are not separated, so we cannot see the description in the current language :( -->
                                 <xf:var
                                     name="has-any-description"
                                     value="exists(instance('template-forms')/*/description[xxf:non-blank()])"/>

@@ -385,10 +385,15 @@ trait Reindex extends FormDefinition {
                       val nodeValue = truncateValue(provider, rawValueWithUnit)
                       // For indexing, we are not interested in empty values
                       if (nodeValue.nonEmpty) {
-                        val position = Iterator.from(1)
+                        val nodeLangOpt = node.attValueOpt(XMLConstants.XML_LANG_QNAME).flatMap(_.trimAllToOpt)
+                        val position    = Iterator.from(1)
                         insertIntoControlTextPS.setInt   (position.next(), currentDataRS.getInt("id"))
                         insertIntoControlTextPS.setInt   (position.next(), pos + 1)
                         insertIntoControlTextPS.setString(position.next(), controlXPath)
+                        nodeLangOpt match {
+                          case Some(lang) => insertIntoControlTextPS.setString(position.next(), lang)
+                          case None       => insertIntoControlTextPS.setNull  (position.next(), java.sql.Types.VARCHAR)
+                        }
                         insertIntoControlTextPS.setString(position.next(), nodeValue)
                         insertIntoControlTextPS.addBatch()
                         currentBatchSize = maybeExecuteBatches(insertIntoCurrentPS, insertIntoControlTextPS, currentBatchSize, maxBatchSize)
@@ -468,8 +473,9 @@ trait Reindex extends FormDefinition {
       |           (data_id,
       |            pos,
       |            control,
+      |            lang,
       |            val)
-      |    VALUES (? , ? , ? , ? )
+      |    VALUES (?, ?, ?, ?, ?)
     """.stripMargin
 
   // Prefixes used in Form Builder; prefixes in other documents, for now, are not supported

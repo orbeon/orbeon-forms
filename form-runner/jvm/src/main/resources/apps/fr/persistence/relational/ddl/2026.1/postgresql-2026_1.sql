@@ -106,6 +106,7 @@ CREATE TABLE orbeon_i_control_text (
     data_id             INT          NOT NULL,
     pos                 INT          NOT NULL,
     control             VARCHAR(255) NOT NULL,
+    lang                VARCHAR(255)         ,
     val                 TEXT         NOT NULL,
     FOREIGN KEY         (data_id)    REFERENCES orbeon_form_data(id)
 );

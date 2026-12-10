@@ -13,7 +13,7 @@
  */
 package org.orbeon.oxf.fr.persistence.relational.search
 
-import org.orbeon.oxf.fr.persistence.relational.search.adt.{ControlQuery, Document, SearchRequest}
+import org.orbeon.oxf.fr.persistence.relational.search.adt.{ControlQuery, Document, SearchLang, SearchRequest}
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.{DateUtils, IndentedLogger}
 import org.orbeon.oxf.xml.XMLReceiver
@@ -48,17 +48,44 @@ object SearchResult {
 
             <details>{
               request.queries.collect { case controlQuery: ControlQuery =>
-                  val columnValue = doc.values
-                    // For all the value for the current doc, get the ones for the current column
-                    .filter(_.control == controlQuery.path)
-                    // Sort them in the order in which they appear in the document
-                    .sortBy(_.pos)
-                    // Just get the string value
-                    .map(_.value)
-                    // Return values as comma separated list, to be compatible with 2016.1 and earlier
-                    .mkString(", ")
-                  <detail path={controlQuery.path}>{columnValue}</detail>
-              }
+                val controlValues = doc.values
+                  // For all the values for the current doc, get the ones for the current column
+                  .filter(_.control == controlQuery.path)
+                  // Sort them in the order in which they appear in the document
+                  .sortBy(_.pos)
+
+                if (! controlValues.exists(_.lang.isDefined)) {
+                  // Non-localized control (or repeated grid / un-reindexed data): comma-separated list
+                  // to be compatible with 2016.1 and earlier
+                  List(<detail path={controlQuery.path}>{controlValues.map(_.value).mkString(", ")}</detail>)
+                } else {
+                  request.lang match {
+                    case SearchLang.None =>
+                      List(<detail path={controlQuery.path}>{controlValues.map(_.value).mkString(", ")}</detail>)
+                    case SearchLang.Specific(requestedLang) =>
+                      val matching = controlValues.filter(_.lang.exists(_.equalsIgnoreCase(requestedLang)))
+                      val selected =
+                        if (matching.nonEmpty) {
+                          matching
+                        } else {
+                          val firstLangOpt = controlValues.head.lang
+                          controlValues.filter(_.lang == firstLangOpt)
+                        }
+                      val selectedLangOpt = selected.headOption.flatMap(_.lang)
+                      List(
+                        <detail path={controlQuery.path} xml:lang={selectedLangOpt.map(xml.Text(_))}>{
+                          selected.map(_.value).mkString(", ")
+                        }</detail>
+                      )
+                    case SearchLang.All =>
+                      val langsInOrder = controlValues.map(_.lang).distinct
+                      langsInOrder.map { langOpt =>
+                        val columnValue = controlValues.filter(_.lang == langOpt).map(_.value).mkString(", ")
+                        <detail path={controlQuery.path} xml:lang={langOpt.map(xml.Text(_))}>{columnValue}</detail>
+                      }
+                  }
+                }
+              }.flatten
             }</details>
 
           }</document>

@@ -155,6 +155,7 @@
 
     /* Focus */
     --orbeon-focus-border-color        : #3396ff; /* Blueish */
+    --orbeon-focus-field-border-color  : var(--orbeon-focus-border-color);
     --orbeon-focus-highlight-color     : rgba(0,123,255,.25);
     --orbeon-focus-outline             : 0;
     --orbeon-focus-outline-offset      : 0;
@@ -188,6 +189,7 @@
     --orbeon-choice-hover-background-color   : var(--orbeon-pill-muted-background-color);
     --orbeon-choice-selected-background-color: var(--orbeon-add-on-background-color);
     --orbeon-choice-selected-border-color    : var(--orbeon-control-border-color);
+    --orbeon-choice-selected-color           : var(--orbeon-control-color);
     --orbeon-choice-selected-box-shadow      : none;
 
     /* Field pills and searchable dropdown pickers */
@@ -426,6 +428,9 @@
     --orbeon-fb-dialog-language-dropdown-hover-color: #333;
     --orbeon-fb-active-color                        : #0081c7;
     --orbeon-fb-active-text-color                   : white;
+    --orbeon-fb-active-surface-background-color     : var(--orbeon-form-background-color);
+    --orbeon-fb-active-surface-border-color         : var(--orbeon-fb-active-color);
+    --orbeon-fb-active-surface-color                : var(--orbeon-fb-active-color);
     --orbeon-fb-console-title-color                 : var(--orbeon-base-color);
     --orbeon-fb-console-title-background-color      : #fabb01;
 
@@ -464,8 +469,11 @@
     --orbeon-table-header-sorted-border-color: transparent;
 
     /* Tabs */
-    --orbeon-tab-background-color     : var(--orbeon-form-background-color);
-    --orbeon-tab-bar-background-color : var(--orbeon-base-strong-background-color);
+    --orbeon-tab-background-color       : var(--orbeon-form-background-color);
+    --orbeon-tab-bar-background-color   : var(--orbeon-base-strong-background-color);
+    --orbeon-tab-active-background-color: var(--orbeon-tab-background-color);
+    --orbeon-tab-active-border-color    : transparent;
+    --orbeon-tab-active-color           : var(--orbeon-base-color);
     --orbeon-tab-inactive-color       : var(--orbeon-base-muted-color);
     --orbeon-tab-inactive-hover-color : #333;
     --orbeon-tab-border-color         : var(--orbeon-base-border-color);
@@ -780,6 +788,7 @@
       --orbeon-wpaint-tool-hover-background-color              : @gray-27;
       --orbeon-wpaint-tool-active-background-color             : var(--orbeon-button-primary-background-color);
       --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
+      --orbeon-focus-field-border-color                        : var(--orbeon-focus-border-color);
       --orbeon-checkable-background-color                      : white;
       --orbeon-checkable-checked-background-color              : var(--orbeon-button-primary-background-color);
       --orbeon-checkable-checked-border-color                  : var(--orbeon-button-primary-background-color);
@@ -794,6 +803,7 @@
       --orbeon-choice-hover-background-color                   : var(--orbeon-pill-muted-background-color);
       --orbeon-choice-selected-background-color                : var(--orbeon-add-on-background-color);
       --orbeon-choice-selected-border-color                    : var(--orbeon-control-border-color);
+      --orbeon-choice-selected-color                           : var(--orbeon-control-color);
       --orbeon-field-pill-color                                : var(--orbeon-add-on-color);
       --orbeon-field-pill-background-color                     : var(--orbeon-add-on-background-color);
       --orbeon-field-pill-border-color                         : var(--orbeon-control-border-color);
@@ -907,6 +917,9 @@
       --orbeon-kbd-muted-color                                 : @gray-80;
       --orbeon-fb-dialog-language-dropdown-color               : var(--orbeon-base-muted-color);
       --orbeon-fb-dialog-language-dropdown-hover-color         : @text-light;
+      --orbeon-fb-active-surface-background-color              : var(--orbeon-form-background-color);
+      --orbeon-fb-active-surface-border-color                  : var(--orbeon-fb-active-color);
+      --orbeon-fb-active-surface-color                         : var(--orbeon-fb-active-color);
       --orbeon-fb-console-title-color                          : @base-bg;
       --orbeon-fb-xpath-keyword-color                          : #c586c0;
       --orbeon-fb-xpath-variable-color                         : #4fc1ff;
@@ -934,6 +947,9 @@
       --orbeon-table-header-sorted-color                       : var(--orbeon-base-color);
       --orbeon-tab-background-color                            : var(--orbeon-form-background-color);
       --orbeon-tab-bar-background-color                        : var(--orbeon-base-strong-background-color);
+      --orbeon-tab-active-background-color                     : var(--orbeon-tab-background-color);
+      --orbeon-tab-active-border-color                         : transparent;
+      --orbeon-tab-active-color                                : var(--orbeon-base-color);
       --orbeon-tab-inactive-color                              : var(--orbeon-base-muted-color);
       --orbeon-tab-inactive-hover-color                        : @text-light;
       --orbeon-tab-border-color                                : var(--orbeon-base-border-color);

@@ -858,6 +858,7 @@
   .input-prepend {
     display: flex;
     align-items: stretch;
+    border-radius: var(--orbeon-control-border-radius);
 
     margin-bottom: 0;
 
@@ -866,6 +867,16 @@
     .dropdown-menu,
     .popover {
       font-size: var(--orbeon-base-font-size);
+    }
+
+    // Wrap the focus ring around the fused input + add-on group so an offset outline doesn't cut across the add-on
+    &:has(> input:focus) {
+      .focusDecorations(var(--orbeon-focus-field-outline-offset));
+
+      > input:focus {
+        outline: 0;
+        box-shadow: none;
+      }
     }
 
     // Paint the focus ring above the add-on (port of Bootstrap 2's input:focus { z-index: 2 })

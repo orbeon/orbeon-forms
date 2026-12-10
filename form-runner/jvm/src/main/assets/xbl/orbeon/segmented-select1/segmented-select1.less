@@ -110,7 +110,7 @@
                 .xforms-deselected > label.radio:has(> input[type="radio"]:checked) {
                     background-color: var(--orbeon-choice-selected-background-color);
                     border-color    : var(--orbeon-choice-selected-border-color);
-                    color           : var(--orbeon-control-color);
+                    color           : var(--orbeon-choice-selected-color);
                     box-shadow      : var(--orbeon-choice-selected-box-shadow);
 
                     @media (forced-colors: active) {
@@ -125,9 +125,7 @@
 
                 .xforms-selected > label.radio:has(> input[type="radio"]:focus-visible),
                 .xforms-deselected > label.radio:has(> input[type="radio"]:focus-visible) {
-                    outline       : 2px solid var(--orbeon-focus-border-color);
-                    outline-offset: 1px;
-                    box-shadow    : var(--orbeon-focus-ring);
+                    .focusDecorations();
                     z-index       : 1;
                 }
 

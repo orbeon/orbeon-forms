@@ -117,7 +117,7 @@
                 label.checkbox:has(> input:checked) {
                     background-color: var(--orbeon-choice-selected-background-color);
                     border-color    : var(--orbeon-choice-selected-border-color);
-                    color           : var(--orbeon-control-color);
+                    color           : var(--orbeon-choice-selected-color);
                     box-shadow      : var(--orbeon-choice-selected-box-shadow);
 
                     > span.xforms-hint {
@@ -133,9 +133,7 @@
 
                 label.radio:has(> input:focus-visible),
                 label.checkbox:has(> input:focus-visible) {
-                    outline       : 2px solid var(--orbeon-focus-border-color);
-                    outline-offset: 2px;
-                    box-shadow    : var(--orbeon-focus-ring);
+                    .focusDecorations();
                 }
 
                 label.radio:has(> input:disabled),
@@ -192,7 +190,7 @@
                     .xforms-selected {
                         background-color: var(--orbeon-choice-selected-background-color);
                         border-color    : var(--orbeon-choice-selected-border-color);
-                        color           : var(--orbeon-control-color);
+                        color           : var(--orbeon-choice-selected-color);
                         box-shadow      : var(--orbeon-choice-selected-box-shadow);
 
                         > span.radio > span.xforms-hint,

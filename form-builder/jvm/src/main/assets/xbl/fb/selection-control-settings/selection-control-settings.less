@@ -111,8 +111,7 @@
                     }
 
                     &:focus-visible {
-                        outline: 2px solid var(--orbeon-focus-border-color);
-                        outline-offset: 1px;
+                        .focusDecorations();
                     }
 
                     &:disabled {
@@ -131,7 +130,7 @@
                 &.is-selected button.btn-link {
                     background-color: var(--orbeon-choice-selected-background-color);
                     border-color: var(--orbeon-choice-selected-border-color);
-                    color: var(--orbeon-control-color);
+                    color: var(--orbeon-choice-selected-color);
                     box-shadow: var(--orbeon-choice-selected-box-shadow);
                 }
             }
@@ -273,7 +272,7 @@
                 &.is-selected button.btn-link {
                     background-color: var(--orbeon-choice-selected-background-color);
                     border-color: var(--orbeon-choice-selected-border-color);
-                    color: var(--orbeon-control-color);
+                    color: var(--orbeon-choice-selected-color);
                     box-shadow: var(--orbeon-choice-selected-box-shadow);
                 }
             }

@@ -47,9 +47,10 @@ object RowEditor {
     canMove    : Boolean
   )
 
-  private var currentGridBodyOpt : Option[Block]    = None
-  private var activeRowStateOpt  : Option[RowState] = None
-  private var masked             : Boolean          = false
+  private var currentGridBodyOpt  : Option[Block]        = None
+  private var activeRowStateOpt   : Option[RowState]     = None
+  private var masked              : Boolean              = false
+  private var rowDndHoverFrameOpt : Option[html.Element] = None
 
   private def rowEditorContainerOpt : Option[html.Element] = dom.document.querySelectorOpt(".fb-row-editor")
 
@@ -206,15 +207,39 @@ object RowEditor {
   private[builder] def clearCombinedRowIcons(leftCellEditorEl: html.Element): Unit =
     syncRowIconsInContainer(leftCellEditorEl, None)
 
-  def clearRowDndHover(): Unit =
+  def clearRowDndHover(): Unit = {
     dom.document.querySelectorAllT(".fr-grid-td.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
+    dom.document.querySelectorAllT(".fr-grid.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
+    rowDndHoverFrameOpt.foreach(_.remove())
+    rowDndHoverFrameOpt = None
+  }
 
   private def setRowDndHover(active: Boolean): Unit = {
     clearRowDndHover()
     if (active)
       activeRowStateOpt.foreach { state =>
-        rowCellsForHighlight(state.gridBodyEl, state.rowIndex0)
-          .foreach(_.classList.add("fb-row-dnd-hover"))
+        val cells = rowCellsForHighlight(state.gridBodyEl, state.rowIndex0)
+        if (cells.nonEmpty) {
+          state.frGridEl.classList.add("fb-row-dnd-hover")
+          cells.foreach(_.classList.add("fb-row-dnd-hover"))
+
+          val rects     = cells.map(_.getBoundingClientRect())
+          val minLeft   = rects.map(_.left).min
+          val minTop    = rects.map(_.top).min
+          val maxRight  = rects.map(_.right).max
+          val maxBottom = rects.map(_.bottom).max
+
+          val frame = dom.document.createElementT("div")
+          frame.classList.add("fb-row-dnd-hover-frame")
+          state.frGridEl.append(frame)
+          frame.setOffset(DomSupport.Offset(
+            left = minLeft + dom.window.pageXOffset,
+            top  = minTop  + dom.window.pageYOffset
+          ))
+          frame.style.width  = s"${maxRight - minLeft}px"
+          frame.style.height = s"${maxBottom - minTop}px"
+          rowDndHoverFrameOpt = Some(frame)
+        }
       }
   }
 

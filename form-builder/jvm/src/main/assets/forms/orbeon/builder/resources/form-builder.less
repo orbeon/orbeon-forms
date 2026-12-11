@@ -936,10 +936,23 @@ body.orbeon {
         user-select: none;
     }
 
-    .fr-grid-td.fb-row-dnd-hover {
-        background-color: var(--orbeon-fb-hover-background-color);
-        outline: 1px dashed var(--orbeon-focus-border-color);
-        outline-offset: -1px;
+    .fr-grid.fb-row-dnd-hover {
+        .fb-control-editor-top,
+        .fb-control-editor-right,
+        .fb-grid-dnd-wall-container {
+            display: none !important;
+        }
+    }
+
+    .fb-row-dnd-hover-frame {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        box-sizing: border-box;
+        border: 1.5px dashed var(--orbeon-fb-canvas-accent-color);
+        border-radius: 3px;
+        z-index: 3;
     }
 
     .fr-grid.fb-grid-dnd-hover {
@@ -6283,6 +6296,14 @@ body.orbeon {
 
                         .fb-control-editor-top div {
                             margin-left: -2px;
+                        }
+                    }
+
+                    &.fb-row-dnd-hover {
+                        background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
+
+                        &.fb-selected::after {
+                            opacity: 0;
                         }
                     }
 

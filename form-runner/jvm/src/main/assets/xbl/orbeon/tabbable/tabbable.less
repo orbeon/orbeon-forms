@@ -110,6 +110,21 @@
         border-radius: var(--orbeon-body-decorations-border-radius);
         background-color: var(--orbeon-tab-background-color);
         padding: var(--orbeon-tab-padding);
+
+        &.fr-tabbable-loading {
+            > .tab-pane {
+                pointer-events: none;
+            }
+
+            > .tab-pane.active {
+                // Delay dimming slightly so fast mounts don't flicker
+                animation: fr-tabbable-loading-dim 150ms ease 150ms forwards;
+
+                @media (prefers-reduced-motion: reduce) {
+                    animation-duration: 0ms;
+                }
+            }
+        }
     }
 
     &.xforms-tabbable-appearance-left > .tabs-left {
@@ -146,5 +161,11 @@
                 padding-left: 1px; // prevent radio buttons from being truncated on the left in some cases
             }
         }
+    }
+}
+
+@keyframes fr-tabbable-loading-dim {
+    to {
+        opacity: 0.55;
     }
 }

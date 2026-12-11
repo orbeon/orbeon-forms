@@ -36,6 +36,7 @@ object Tabbable {
 
   private val ActiveClass        = "active"
   private val DefaultTabClass    = "fr-tab-default"
+  private val LoadingClass       = "fr-tabbable-loading"
   private val TabMarkerClass     = "fr-tabbable-tab-marker"
   private val MountedMarkerClass = "fr-tabbable-mounted-marker"
 
@@ -64,6 +65,7 @@ object Tabbable {
     private var dragState             : Option[DragState] = None
     private var drake                 : Option[Drake]     = None
     private var pendingMountPositions : Set[String]       = Set.empty
+    private var pendingSelectionSeq   : Int               = 0
     private val eventListenerSupport = new EventListenerSupport {}
 
     override def init(): Unit = {
@@ -188,6 +190,8 @@ object Tabbable {
       drake foreach (_.destroy())
       drake = None
       pendingMountPositions = Set.empty
+      pendingSelectionSeq += 1
+      setTabContentLoading(loading = false)
     }
 
     def findAllTabPanes: collection.Seq[html.Element] =
@@ -255,7 +259,7 @@ object Tabbable {
         setTooltip(tabPosition - 1, previousTabShortcut)
       }
 
-      // Switch tab
+      // Switch tab header immediately
       val newLi            = allLis(tabPosition)
       val wasAlreadyActive = newLi.matches(ActiveSelector)
       val allTabPanes = newLi
@@ -265,41 +269,102 @@ object Tabbable {
         .filter(_.matches(ExcludeNotVisible))
         .toList
       val newTabPane = allTabPanes(tabPosition)
+
+      val currentActivePaneOpt =
+        containerElem.querySelectorOpt(s":scope > div > .tab-content > .tab-pane.$ActiveClass")
+
       containerElem
-        .querySelectorAllT(s":scope > div > .nav-tabs > li.$ActiveClass, :scope > div > .tab-content > .tab-pane.$ActiveClass")
+        .querySelectorAllT(s":scope > div > .nav-tabs > li.$ActiveClass")
         .foreach(_.classList.remove(ActiveClass))
       newLi.classList.add(ActiveClass)
-      newTabPane.classList.add(ActiveClass)
 
-      maybeMountTabPane(newTabPane)
+      pendingSelectionSeq += 1
+      val selectionSeq = pendingSelectionSeq
+      val shouldNotify = notify && ! wasAlreadyActive
 
-      if (notify && ! wasAlreadyActive)
+      val unmountedTabPosOpt = unmountedTabPositionOpt(newTabPane)
+      val formOpt            = unmountedTabPosOpt.flatMap(_ => Page.findXFormsForm(containerElem))
+
+      val keepPreviousPaneWhileMounting =
+        unmountedTabPosOpt.isDefined &&
+        formOpt.isDefined            &&
+        currentActivePaneOpt.exists(pane => pane != newTabPane && unmountedTabPositionOpt(pane).isEmpty)
+
+      if (keepPreviousPaneWhileMounting)
+        setTabContentLoading(loading = true)
+      else
+        activateTabPane(newTabPane, tabPosition, shouldNotify)
+
+      for {
+        tabPos <- unmountedTabPosOpt
+        form   <- formOpt
+      } {
+        val mountFired = ! pendingMountPositions.contains(tabPos)
+        if (mountFired) {
+          pendingMountPositions += tabPos
+          AjaxClient.fireEvent(
+            AjaxEvent(
+              eventName  = MountTabEvent,
+              targetId   = containerElem.id,
+              form       = Some(form.elem),
+              properties = Map("tab-position" -> tabPos)
+            )
+          )
+        }
+
+        if (mountFired || keepPreviousPaneWhileMounting) {
+          AjaxClient.allEventsProcessedF("tabbable") foreach { _ =>
+            if (mountFired)
+              pendingMountPositions -= tabPos
+
+            if (keepPreviousPaneWhileMounting && selectionSeq == pendingSelectionSeq) {
+              if (
+                ! containerElem.matches(".xforms-disabled") &&
+                containerElem.contains(newTabPane)          &&
+                ! newTabPane.matches(".xforms-disabled")
+              )
+                activateTabPane(newTabPane, tabPosition, shouldNotify)
+              else
+                setTabContentLoading(loading = false)
+            }
+          }
+        }
+      }
+    }
+
+    private def tabContentOpt: Option[html.Element] =
+      containerElem.querySelectorOpt(s":scope > div > $TabContentSelector")
+
+    private def setTabContentLoading(loading: Boolean): Unit =
+      tabContentOpt.foreach { tabContent =>
+        tabContent.classList.toggle(LoadingClass, loading)
+        if (loading) {
+          tabContent.setAttribute("inert", "")
+          tabContent.setAttribute("aria-busy", "true")
+        } else {
+          tabContent.removeAttribute("inert")
+          tabContent.removeAttribute("aria-busy")
+        }
+      }
+
+    private def activateTabPane(
+      tabPane     : Element,
+      tabPosition : Int,
+      shouldNotify: Boolean
+    ): Unit = {
+      setTabContentLoading(loading = false)
+      containerElem
+        .querySelectorAllT(s":scope > div > .tab-content > .tab-pane.$ActiveClass")
+        .foreach(_.classList.remove(ActiveClass))
+      tabPane.classList.add(ActiveClass)
+
+      if (shouldNotify)
         dispatchCustomEvent(
           target    = containerElem,
           name      = TabSelectedEvent,
           detailOpt = tabPosition.asInstanceOf[js.Any]
         )
     }
-
-    private def maybeMountTabPane(tabPane: Element): Unit =
-      for {
-        tabPos <- unmountedTabPositionOpt(tabPane)
-        if ! pendingMountPositions.contains(tabPos)
-        form   <- Page.findXFormsForm(containerElem)
-      } {
-        pendingMountPositions += tabPos
-        AjaxClient.fireEvent(
-          AjaxEvent(
-            eventName  = MountTabEvent,
-            targetId   = containerElem.id,
-            form       = Some(form.elem),
-            properties = Map("tab-position" -> tabPos)
-          )
-        )
-        AjaxClient.allEventsProcessedF("tabbable") foreach { _ =>
-          pendingMountPositions -= tabPos
-        }
-      }
 
     private def getDefaultTabIndex: Int =
       getAllLis.indexWhere(_.hasClass(DefaultTabClass)).max(0)

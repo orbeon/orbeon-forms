@@ -1807,65 +1807,55 @@
                                         </xh:tr>
                                         <xh:tr>
                                             <xh:td>
-                                                <fr:boolean-or-formula
-                                                    id="fb-required-control"
-                                                    ref="$i/validations/validation[@type = 'required']/required"
-                                                    xpath-completion-updates="{{$xpath-completion-updates}}">
-                                                    <xf:label ref="$resources/dialog-control-settings/required/label"/>
-                                                    <xf:hint  ref="$resources/dialog-control-settings/required/hint"/>
-                                                </fr:boolean-or-formula>
-                                            </xh:td>
-                                        </xh:tr>
-                                        <xh:tr>
-                                            <xh:td>
-                                                <xf:select1
-                                                    ref="$i/horizontal-align[@capability = ('natural', 'flexible')]"
-                                                    appearance="segmented"
-                                                    id="fb-horizontal-align-control">
-                                                    <xf:label ref="$resources/dialog-control-settings/horizontal-align/label"/>
-                                                    <xf:item>
-                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/left"/>
-                                                        <xf:value>left</xf:value>
-                                                    </xf:item>
-                                                    <xf:item>
-                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/center"/>
-                                                        <xf:value>center</xf:value>
-                                                    </xf:item>
-                                                    <xf:item>
-                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/right"/>
-                                                        <xf:value>right</xf:value>
-                                                    </xf:item>
-                                                    <xf:itemset ref="$i/horizontal-align[@capability = 'flexible']">
-                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/full"/>
-                                                        <xf:value value="'full'"/>
-                                                    </xf:itemset>
-                                                </xf:select1>
-                                            </xh:td>
-                                        </xh:tr>
-                                        <xh:tr>
-                                            <xh:td>
-                                                <xf:select1 ref="$i/vertical-align" appearance="segmented" id="fb-vertical-align-control">
-                                                    <xf:label ref="$resources/dialog-control-settings/vertical-align/label"/>
-                                                    <xf:item>
-                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/top"/>
-                                                        <xf:value>top</xf:value>
-                                                    </xf:item>
-                                                    <xf:item>
-                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/middle"/>
-                                                        <xf:value>middle</xf:value>
-                                                    </xf:item>
-                                                    <xf:item>
-                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/bottom"/>
-                                                        <xf:value>bottom</xf:value>
-                                                    </xf:item>
-                                                </xf:select1>
-                                            </xh:td>
-                                        </xh:tr>
-                                        <xh:tr>
-                                            <xh:td>
-                                                <xf:group ref=".[$show-pdf-field-name-in-basic]">
-                                                    <xsl:copy-of select="$pdf-field-name-control"/>
-                                                </xf:group>
+                                                <xh:div class="fb-base-tab-segmented-controls">
+                                                    <fr:boolean-or-formula
+                                                        id="fb-required-control"
+                                                        ref="$i/validations/validation[@type = 'required']/required"
+                                                        xpath-completion-updates="{{$xpath-completion-updates}}">
+                                                        <xf:label ref="$resources/dialog-control-settings/required/label"/>
+                                                        <xf:hint  ref="$resources/dialog-control-settings/required/hint"/>
+                                                    </fr:boolean-or-formula>
+                                                    <xf:select1
+                                                        ref="$i/horizontal-align[@capability = ('natural', 'flexible')]"
+                                                        appearance="segmented"
+                                                        id="fb-horizontal-align-control">
+                                                        <xf:label ref="$resources/dialog-control-settings/horizontal-align/label"/>
+                                                        <xf:item>
+                                                            <xf:label ref="$resources/dialog-control-settings/horizontal-align/left"/>
+                                                            <xf:value>left</xf:value>
+                                                        </xf:item>
+                                                        <xf:item>
+                                                            <xf:label ref="$resources/dialog-control-settings/horizontal-align/center"/>
+                                                            <xf:value>center</xf:value>
+                                                        </xf:item>
+                                                        <xf:item>
+                                                            <xf:label ref="$resources/dialog-control-settings/horizontal-align/right"/>
+                                                            <xf:value>right</xf:value>
+                                                        </xf:item>
+                                                        <xf:itemset ref="$i/horizontal-align[@capability = 'flexible']">
+                                                            <xf:label ref="$resources/dialog-control-settings/horizontal-align/full"/>
+                                                            <xf:value value="'full'"/>
+                                                        </xf:itemset>
+                                                    </xf:select1>
+                                                    <xf:select1 ref="$i/vertical-align" appearance="segmented" id="fb-vertical-align-control">
+                                                        <xf:label ref="$resources/dialog-control-settings/vertical-align/label"/>
+                                                        <xf:item>
+                                                            <xf:label ref="$resources/dialog-control-settings/vertical-align/top"/>
+                                                            <xf:value>top</xf:value>
+                                                        </xf:item>
+                                                        <xf:item>
+                                                            <xf:label ref="$resources/dialog-control-settings/vertical-align/middle"/>
+                                                            <xf:value>middle</xf:value>
+                                                        </xf:item>
+                                                        <xf:item>
+                                                            <xf:label ref="$resources/dialog-control-settings/vertical-align/bottom"/>
+                                                            <xf:value>bottom</xf:value>
+                                                        </xf:item>
+                                                    </xf:select1>
+                                                    <xf:group ref=".[$show-pdf-field-name-in-basic]">
+                                                        <xsl:copy-of select="$pdf-field-name-control"/>
+                                                    </xf:group>
+                                                </xh:div>
                                             </xh:td>
                                         </xh:tr>
                                     </fr:grid>

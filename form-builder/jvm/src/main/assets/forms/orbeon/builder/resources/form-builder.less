@@ -3891,6 +3891,54 @@ body.orbeon {
             margin-bottom: 4px; // so that the highlight around "Email Options" is not truncated at the bottom
         }
 
+        .fb-base-tab-segmented-controls {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            row-gap: @frGridDensityMarginCompactTopBottom * 2;
+            margin: @frGridDensityMarginCompactTopBottom @frGridDensityMarginCompactLeftRight;
+
+            .xbl-fr-boolean-or-formula:not(.xforms-disabled),
+            .xbl-fr-boolean-or-formula:not(.xforms-disabled) > .fr-component-group:not(.xforms-disabled),
+            .xbl-fr-segmented-select1:not(.xforms-disabled),
+            .xbl-fr-segmented-select1:not(.xforms-disabled) > .xforms-control.xforms-select1-appearance-full:not(.xforms-disabled),
+            > .xforms-group:not(.xforms-disabled) {
+                display: grid;
+                grid-column: 1 / -1;
+                grid-template-columns: max-content 1fr;
+                grid-template-columns: subgrid;
+            }
+
+            .xbl-fr-boolean-or-formula:not(.xforms-disabled) > .fr-component-group:not(.xforms-disabled) {
+                row-gap: 6px;
+                column-gap: 0;
+            }
+
+            .xbl-fr-boolean-or-formula > :not(.fr-component-group),
+            .xbl-fr-boolean-or-formula > .fr-component-group > :not(.xbl-fr-segmented-select1),
+            .xbl-fr-boolean-or-formula > .fr-component-group .fr-xpath-completion-wrapper,
+            .xbl-fr-segmented-select1 > :not(.xforms-select1-appearance-full),
+            > .xforms-group > :not(.xbl-fr-segmented-select1) {
+                grid-column: 1 / -1;
+            }
+
+            .xbl-fr-segmented-select1 > .xforms-control.xforms-select1-appearance-full > .xforms-items {
+                grid-column: 1;
+                display: flex;
+                width: 100%;
+
+                > .xforms-selected,
+                > .xforms-deselected {
+                    flex: 1 1 auto;
+
+                    > label.radio,
+                    > span.radio {
+                        width: 100%;
+                        white-space: nowrap;
+                    }
+                }
+            }
+        }
+
         .fr-grid .fb-control-settings-alert-block {
             display: flex;
             margin: 4px;

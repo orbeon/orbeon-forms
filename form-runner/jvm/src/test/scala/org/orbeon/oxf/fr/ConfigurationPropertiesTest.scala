@@ -2988,8 +2988,15 @@ class ConfigurationPropertiesTest
                 setControlValueWithEventSearchNested(customNameCtrl.effectiveId, "")
                 assert(customNameCtrl.isValid)
 
+                // 1b. "Set Read-Fallback Password…" must not offer to generate a password
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-fallback-button").get.effectiveId)
+                assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("cancel-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
                 // 2. Rotate Field-Level Encryption Password from Step 1 boot property -> Step 2 DB encrypted + automatic read-fallback promotion
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("generate-system-password-button").exists(_.isRelevant))
 
                 // Weak password must be rejected
                 val sysPwdInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
@@ -4760,8 +4767,9 @@ class ConfigurationPropertiesTest
                 assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass4)
                 assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == rotatedPass3)
 
-                // F.2d: Replacing an existing `read-fallback` directly MUST require typing `REPLACE`
+                // F.2d: Replacing an existing `read-fallback` directly MUST require typing `REPLACE` and must not offer Generate
                 activateControlWithEvent(resolveObject[XFormsControl]("replace-field-encryption-fallback-button").get.effectiveId)
+                assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, replacedFallback)
                 checkBooleanCheckbox("confirm-saved-encryption-password-control")
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)

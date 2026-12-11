@@ -11834,7 +11834,7 @@
                                         </xf:trigger>
                                     </xh:div>
                                 </xh:div>
-                                <xf:trigger id="generate-system-password-button" ref=".[$requires-strong-password]" appearance="xxf:outline">
+                                <xf:trigger id="generate-system-password-button" ref=".[$requires-strong-password and not($is-fbp)]" appearance="xxf:outline">
                                     <xf:label>
                                         <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
                                         <xf:output ref="$form-resources/encryption-section/generate"/>

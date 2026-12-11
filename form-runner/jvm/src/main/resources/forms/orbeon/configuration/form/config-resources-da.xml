@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Ulæselige databasehemmeligheder: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Gendan den forrige rodnøgle i &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt;, eller erstat de berørte hemmeligheder.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiv rodnøgle:</active-kek-label>
+        <active-kek-hint>Aktiv rodnøgle (oxf.crypto.root.key), der bruges til at kryptere databasehemmeligheder ved lagring.</active-kek-hint>
+        <status-root-key>rodnøgle</status-root-key>
         <status-encrypted-db>Krypteret i databasen</status-encrypted-db>
+        <status-encrypted-db-hint>Krypteret i databasen med den aktive rodnøgle (oxf.crypto.root.key). Alle hemmeligheder krypteret med den samme rodnøgle deler dette rodnøgle-id.</status-encrypted-db-hint>
         <status-fallback-kek>Reserverodnøgle</status-fallback-kek>
+        <status-fallback-kek-hint>Krypteret i databasen med en reserverodnøgle (oxf.crypto.root.key.read-fallback). Genkrypter med den aktive rodnøgle, og gem for at fuldføre rotationen.</status-fallback-kek-hint>
         <status-unreadable>Kan ikke dekrypteres</status-unreadable>
         <status-boot>Konfigureret i properties-local.xml</status-boot>
         <status-overrides-boot>Tilsidesætter properties-local.xml</status-overrides-boot>

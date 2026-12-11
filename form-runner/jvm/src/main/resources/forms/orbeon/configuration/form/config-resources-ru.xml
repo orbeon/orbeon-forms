@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Нечитаемые секреты в базе данных: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Восстановите предыдущий корневой ключ в &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; или замените затронутые секреты.</kek-unreadable-body-suffix>
         <active-kek-label>Активный корневой ключ:</active-kek-label>
+        <active-kek-hint>Активный корневой ключ (oxf.crypto.root.key), используемый для шифрования секретов базы данных при хранении.</active-kek-hint>
+        <status-root-key>корневой ключ</status-root-key>
         <status-encrypted-db>Зашифровано в БД</status-encrypted-db>
+        <status-encrypted-db-hint>Зашифровано в базе данных с помощью активного корневого ключа (oxf.crypto.root.key). Все секреты, зашифрованные одним и тем же корневым ключом, имеют один и тот же идентификатор корневого ключа.</status-encrypted-db-hint>
         <status-fallback-kek>Резервный корневой ключ</status-fallback-kek>
+        <status-fallback-kek-hint>Зашифровано в базе данных с помощью резервного корневого ключа (oxf.crypto.root.key.read-fallback). Перешифруйте активным корневым ключом и сохраните, чтобы завершить ротацию.</status-fallback-kek-hint>
         <status-unreadable>Невозможно расшифровать</status-unreadable>
         <status-boot>Настроено в properties-local.xml</status-boot>
         <status-overrides-boot>Переопределяет properties-local.xml</status-overrides-boot>

@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Oläsbara databashemligheter: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Återställ föregående rotnyckel i &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; eller ersätt de berörda hemligheterna.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiv rotnyckel:</active-kek-label>
+        <active-kek-hint>Aktiv rotnyckel (oxf.crypto.root.key) som används för att kryptera databashemligheter i vila.</active-kek-hint>
+        <status-root-key>rotnyckel</status-root-key>
         <status-encrypted-db>Krypterad i databasen</status-encrypted-db>
+        <status-encrypted-db-hint>Krypterad i databasen med den aktiva rotnyckeln (oxf.crypto.root.key). Alla hemligheter som krypterats med samma rotnyckel delar detta rotnyckel-ID.</status-encrypted-db-hint>
         <status-fallback-kek>Reservrotnyckel</status-fallback-kek>
+        <status-fallback-kek-hint>Krypterad i databasen med en reservrotnyckel (oxf.crypto.root.key.read-fallback). Kryptera om med den aktiva rotnyckeln och spara för att slutföra rotationen.</status-fallback-kek-hint>
         <status-unreadable>Kan inte dekryptera</status-unreadable>
         <status-boot>Konfigurerad i properties-local.xml</status-boot>
         <status-overrides-boot>Åsidosätter properties-local.xml</status-overrides-boot>

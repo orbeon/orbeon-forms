@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Unreadable database secrets: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Restore the previous root key in &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; or replace the affected secrets.</kek-unreadable-body-suffix>
         <active-kek-label>Active Root Key:</active-kek-label>
+        <active-kek-hint>Active root key (oxf.crypto.root.key) used to encrypt database secrets at rest.</active-kek-hint>
+        <status-root-key>root key</status-root-key>
         <status-encrypted-db>Encrypted in Database</status-encrypted-db>
+        <status-encrypted-db-hint>Encrypted in the database using the active root key (oxf.crypto.root.key). All secrets encrypted with the same root key share this root key ID.</status-encrypted-db-hint>
         <status-fallback-kek>Fallback Root Key</status-fallback-kek>
+        <status-fallback-kek-hint>Encrypted in the database using a fallback root key (oxf.crypto.root.key.read-fallback). Re-encrypt with the active root key and save to complete rotation.</status-fallback-kek-hint>
         <status-unreadable>Cannot Decrypt</status-unreadable>
         <status-boot>Configured in properties-local.xml</status-boot>
         <status-overrides-boot>Overrides properties-local.xml</status-overrides-boot>

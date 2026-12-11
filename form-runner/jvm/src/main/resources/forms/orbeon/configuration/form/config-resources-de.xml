@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Nicht lesbare Datenbankgeheimnisse: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Stellen Sie den vorherigen Stammschlüssel in &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; wieder her oder ersetzen Sie die betroffenen Geheimnisse.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiver Stammschlüssel:</active-kek-label>
+        <active-kek-hint>Aktiver Stammschlüssel (oxf.crypto.root.key), der zum Verschlüsseln von Datenbankgeheimnissen im Ruhezustand verwendet wird.</active-kek-hint>
+        <status-root-key>Stammschlüssel</status-root-key>
         <status-encrypted-db>In Datenbank verschlüsselt</status-encrypted-db>
+        <status-encrypted-db-hint>In der Datenbank mit dem aktiven Stammschlüssel (oxf.crypto.root.key) verschlüsselt. Alle mit demselben Stammschlüssel verschlüsselten Geheimnisse teilen diese Stammschlüssel-ID.</status-encrypted-db-hint>
         <status-fallback-kek>Fallback-Stammschlüssel</status-fallback-kek>
+        <status-fallback-kek-hint>In der Datenbank mit einem Fallback-Stammschlüssel (oxf.crypto.root.key.read-fallback) verschlüsselt. Mit dem aktiven Stammschlüssel neu verschlüsseln und speichern, um die Rotation abzuschließen.</status-fallback-kek-hint>
         <status-unreadable>Nicht entschlüsselbar</status-unreadable>
         <status-boot>Konfiguriert in properties-local.xml</status-boot>
         <status-overrides-boot>Überschreibt properties-local.xml</status-overrides-boot>

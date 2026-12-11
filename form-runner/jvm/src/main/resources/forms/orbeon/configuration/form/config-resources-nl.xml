@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Onleesbare databasegeheimen: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Herstel de vorige rootsleutel in &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; of vervang de betreffende geheimen.</kek-unreadable-body-suffix>
         <active-kek-label>Actieve rootsleutel:</active-kek-label>
+        <active-kek-hint>Actieve rootsleutel (oxf.crypto.root.key) die wordt gebruikt om databasegeheimen in rust te versleutelen.</active-kek-hint>
+        <status-root-key>rootsleutel</status-root-key>
         <status-encrypted-db>Versleuteld in database</status-encrypted-db>
+        <status-encrypted-db-hint>Versleuteld in de database met de actieve rootsleutel (oxf.crypto.root.key). Alle geheimen die met dezelfde rootsleutel zijn versleuteld, delen deze rootsleutel-ID.</status-encrypted-db-hint>
         <status-fallback-kek>Terugval-rootsleutel</status-fallback-kek>
+        <status-fallback-kek-hint>Versleuteld in de database met een terugval-rootsleutel (oxf.crypto.root.key.read-fallback). Versleutel opnieuw met de actieve rootsleutel en sla op om de rotatie te voltooien.</status-fallback-kek-hint>
         <status-unreadable>Kan niet ontsleutelen</status-unreadable>
         <status-boot>Geconfigureerd in properties-local.xml</status-boot>
         <status-overrides-boot>Overschrijft properties-local.xml</status-overrides-boot>

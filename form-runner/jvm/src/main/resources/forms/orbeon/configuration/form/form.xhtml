@@ -5931,7 +5931,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -5945,7 +5946,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -6152,7 +6153,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -6166,7 +6168,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -7005,7 +7007,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -7019,7 +7022,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -7500,7 +7503,8 @@
                                                                         {'fr-config-secret-pill-warning'[$ak-has-db and $ak-status = 'fallback']}
                                                                         {'fr-config-secret-pill-error'[$ak-has-db and $ak-status = 'unreadable']}
                                                                         {'fr-config-secret-pill-info'[not($ak-has-db) and $ak-ext-src = ('boot', 'external')]}
-                                                                    ">
+                                                                    "
+                                                                    title="{if ($ak-has-db and $ak-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($ak-has-db and $ak-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                                     <xh:i
                                                                         class="
                                                                             fa fa-fw
@@ -7514,7 +7518,7 @@
                                                                     <xf:output
                                                                         value="
                                                                             if ($ak-has-db and $ak-status = 'active') then
-                                                                                concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($ak-kid-lbl)) then concat(' (', $ak-kid-lbl, ')') else '')
+                                                                                concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($ak-kid-lbl)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $ak-kid-lbl, ')') else '')
                                                                             else if ($ak-has-db and $ak-status = 'fallback') then
                                                                                 concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($ak-kid-lbl)) then concat(' (', $ak-kid-lbl, ')') else '')
                                                                             else if ($ak-has-db and $ak-status = 'unreadable') then
@@ -7537,7 +7541,8 @@
                                                                         {'fr-config-secret-pill-warning'[$sk-has-db and $sk-status = 'fallback']}
                                                                         {'fr-config-secret-pill-error'[$sk-has-db and $sk-status = 'unreadable']}
                                                                         {'fr-config-secret-pill-info'[not($sk-has-db) and $sk-ext-src = ('boot', 'external')]}
-                                                                    ">
+                                                                    "
+                                                                    title="{if ($sk-has-db and $sk-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sk-has-db and $sk-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                                     <xh:i
                                                                         class="
                                                                             fa fa-fw
@@ -7551,7 +7556,7 @@
                                                                     <xf:output
                                                                         value="
                                                                             if ($sk-has-db and $sk-status = 'active') then
-                                                                                concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sk-kid-lbl)) then concat(' (', $sk-kid-lbl, ')') else '')
+                                                                                concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sk-kid-lbl)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sk-kid-lbl, ')') else '')
                                                                             else if ($sk-has-db and $sk-status = 'fallback') then
                                                                                 concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sk-kid-lbl)) then concat(' (', $sk-kid-lbl, ')') else '')
                                                                             else if ($sk-has-db and $sk-status = 'unreadable') then
@@ -8416,7 +8421,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -8430,7 +8436,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -8747,7 +8753,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -8761,7 +8768,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -8959,7 +8966,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -8973,7 +8981,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -9149,7 +9157,8 @@
                                                                 {'fr-config-secret-pill-warning'[$sec-has-db and $sec-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$sec-has-db and $sec-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($sec-has-db) and $sec-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($sec-has-db and $sec-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-has-db and $sec-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -9163,7 +9172,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($sec-has-db and $sec-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kek-id-label)) then concat(' (', $sec-kek-id-label, ')') else '')
                                                                     else if ($sec-has-db and $sec-kek-status = 'unreadable') then
@@ -9461,7 +9470,8 @@
                                                                 {'fr-config-secret-pill-warning'[$atp-has-db and $atp-kek-status = 'fallback']}
                                                                 {'fr-config-secret-pill-error'[$atp-has-db and $atp-kek-status = 'unreadable']}
                                                                 {'fr-config-secret-pill-info'[not($atp-has-db) and $atp-ext-src = ('boot', 'external')]}
-                                                            ">
+                                                            "
+                                                            title="{if ($atp-has-db and $atp-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($atp-has-db and $atp-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                             <xh:i
                                                                 class="
                                                                     fa fa-fw
@@ -9475,7 +9485,7 @@
                                                             <xf:output
                                                                 value="
                                                                     if ($atp-has-db and $atp-kek-status = 'active') then
-                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($atp-kek-id-label)) then concat(' (', $atp-kek-id-label, ')') else '')
+                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($atp-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $atp-kek-id-label, ')') else '')
                                                                     else if ($atp-has-db and $atp-kek-status = 'fallback') then
                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($atp-kek-id-label)) then concat(' (', $atp-kek-id-label, ')') else '')
                                                                     else if ($atp-has-db and $atp-kek-status = 'unreadable') then
@@ -9599,6 +9609,12 @@
                                     <xh:h3 class="fr-config-category-title">
                                         <xf:output ref="$form-resources/encryption-section/label"/>
                                     </xh:h3>
+                                    <xh:span
+                                        class="fr-config-secret-pill {'xforms-hidden'[not($kek-available) or xxf:is-blank($active-kek-display)]}"
+                                        title="{$form-resources/encryption-section/active-kek-hint}">
+                                        <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
+                                        <xf:output value="concat($form-resources/encryption-section/active-kek-label, ' ', $active-kek-display)"/>
+                                    </xh:span>
                                 </xh:div>
 
                                 <!-- KEK Status Banners -->
@@ -9632,7 +9648,9 @@
                                                 </xh:div>
                                                 <xh:div class="fr-config-kek-banner-body">
                                                     <xf:output value="concat($form-resources/encryption-section/kek-fallback-body-prefix, $fallback-kek-count, $form-resources/encryption-section/kek-fallback-body-suffix)"/>
-                                                    <xh:span class="fr-config-secret-pill {'xforms-hidden'[xxf:is-blank($active-kek-display)]}">
+                                                    <xh:span
+                                                        class="fr-config-secret-pill {'xforms-hidden'[xxf:is-blank($active-kek-display)]}"
+                                                        title="{$form-resources/encryption-section/active-kek-hint}">
                                                         <xf:output value="concat($form-resources/encryption-section/active-kek-label, ' ', $active-kek-display)"/>
                                                     </xh:span>
                                                 </xh:div>
@@ -9943,7 +9961,8 @@
                                                                             {'fr-config-secret-pill-warning'[$fep-has-db and $fep-kek-status = 'fallback']}
                                                                             {'fr-config-secret-pill-error'[$fep-has-db and $fep-kek-status = 'unreadable']}
                                                                             {'fr-config-secret-pill-info'[not($fep-has-db) and $fep-ext-src = ('boot', 'external')]}
-                                                                        ">
+                                                                        "
+                                                                        title="{if ($fep-has-db and $fep-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($fep-has-db and $fep-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                                         <xh:i
                                                                             class="
                                                                                 fa fa-fw
@@ -9957,7 +9976,7 @@
                                                                         <xf:output
                                                                             value="
                                                                                 if ($fep-has-db and $fep-kek-status = 'active') then
-                                                                                    concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($fep-kek-id-label)) then concat(' (', $fep-kek-id-label, ')') else '')
+                                                                                    concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($fep-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $fep-kek-id-label, ')') else '')
                                                                                 else if ($fep-has-db and $fep-kek-status = 'fallback') then
                                                                                     concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($fep-kek-id-label)) then concat(' (', $fep-kek-id-label, ')') else '')
                                                                                 else if ($fep-has-db and $fep-kek-status = 'unreadable') then
@@ -10078,7 +10097,8 @@
                                                                                 {'fr-config-secret-pill-warning'[$fbp-has-db and $fbp-kek-status = 'fallback']}
                                                                                 {'fr-config-secret-pill-error'[$fbp-has-db and $fbp-kek-status = 'unreadable']}
                                                                                 {'fr-config-secret-pill-info'[not($fbp-has-db) and $fbp-ext-src = ('boot', 'external')]}
-                                                                            ">
+                                                                            "
+                                                                            title="{if ($fbp-has-db and $fbp-kek-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($fbp-has-db and $fbp-kek-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                                             <xh:i
                                                                                 class="
                                                                                     fa fa-fw
@@ -10091,7 +10111,7 @@
                                                                             <xf:output
                                                                                 value="
                                                                                     if ($fbp-has-db and $fbp-kek-status = 'active') then
-                                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($fbp-kek-id-label)) then concat(' (', $fbp-kek-id-label, ')') else '')
+                                                                                        concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($fbp-kek-id-label)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $fbp-kek-id-label, ')') else '')
                                                                                     else if ($fbp-has-db and $fbp-kek-status = 'fallback') then
                                                                                         concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($fbp-kek-id-label)) then concat(' (', $fbp-kek-id-label, ')') else '')
                                                                                     else if ($fbp-has-db and $fbp-kek-status = 'unreadable') then
@@ -10330,14 +10350,15 @@
                                                                             {'fr-config-secret-pill-success'[$sec-status = 'active']}
                                                                             {'fr-config-secret-pill-warning'[$sec-status = 'fallback']}
                                                                             {'fr-config-secret-pill-error'[$sec-status = 'unreadable']}
-                                                                        ">
+                                                                        "
+                                                                        title="{if ($sec-status = 'active') then $form-resources/encryption-section/status-encrypted-db-hint else if ($sec-status = 'fallback') then $form-resources/encryption-section/status-fallback-kek-hint else ''}">
                                                                         <xh:i
                                                                             class="fa fa-fw {if ($sec-status = 'active') then 'fa-shield-halved' else if ($sec-status = 'fallback') then 'fa-rotate' else 'fa-triangle-exclamation'}"
                                                                             aria-hidden="true"/>
                                                                         <xf:output
                                                                             value="
                                                                                 if ($sec-status = 'active') then
-                                                                                    concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kid-lbl)) then concat(' (', $sec-kid-lbl, ')') else '')
+                                                                                    concat($form-resources/encryption-section/status-encrypted-db, if (xxf:non-blank($sec-kid-lbl)) then concat(' (', $form-resources/encryption-section/status-root-key, ' ', $sec-kid-lbl, ')') else '')
                                                                                 else if ($sec-status = 'fallback') then
                                                                                     concat($form-resources/encryption-section/status-fallback-kek, if (xxf:non-blank($sec-kid-lbl)) then concat(' (', $sec-kid-lbl, ')') else '')
                                                                                 else

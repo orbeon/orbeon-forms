@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>復号できないデータベース内シークレット数: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>。&lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; に以前のルートキーを復元するか、該当するシークレットを置き換えてください。</kek-unreadable-body-suffix>
         <active-kek-label>アクティブなルートキー:</active-kek-label>
+        <active-kek-hint>データベース内のシークレットを保存時に暗号化するために使用されるアクティブなルートキー (oxf.crypto.root.key)。</active-kek-hint>
+        <status-root-key>ルートキー</status-root-key>
         <status-encrypted-db>データベースで暗号化済み</status-encrypted-db>
+        <status-encrypted-db-hint>アクティブなルートキー (oxf.crypto.root.key) を使用してデータベース内で暗号化されています。同じルートキーで暗号化されたすべてのシークレットには同じルートキー ID が表示されます。</status-encrypted-db-hint>
         <status-fallback-kek>フォールバックルートキー</status-fallback-kek>
+        <status-fallback-kek-hint>フォールバックルートキー (oxf.crypto.root.key.read-fallback) を使用してデータベース内で暗号化されています。ローテーションを完了するには、アクティブなルートキーで再暗号化して保存してください。</status-fallback-kek-hint>
         <status-unreadable>復号不可</status-unreadable>
         <status-boot>properties-local.xml で設定済み</status-boot>
         <status-overrides-boot>properties-local.xml を上書き</status-overrides-boot>

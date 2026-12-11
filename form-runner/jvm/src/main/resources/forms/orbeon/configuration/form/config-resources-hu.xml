@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Olvashatatlan adatbázis-titkok: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Állítsa vissza az előző gyökérkulcsot az &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; tulajdonságban, vagy cserélje le az érintett titkokat.</kek-unreadable-body-suffix>
         <active-kek-label>Aktív gyökérkulcs:</active-kek-label>
+        <active-kek-hint>Aktív gyökérkulcs (oxf.crypto.root.key), amely az adatbázisban tárolt titkok titkosítására szolgál.</active-kek-hint>
+        <status-root-key>gyökérkulcs</status-root-key>
         <status-encrypted-db>Adatbázisban titkosítva</status-encrypted-db>
+        <status-encrypted-db-hint>Az adatbázisban az aktív gyökérkulccsal (oxf.crypto.root.key) titkosítva. Minden ugyanazzal a gyökérkulccsal titkosított titok ezt a gyökérkulcs-azonosítót jeleníti meg.</status-encrypted-db-hint>
         <status-fallback-kek>Tartalék gyökérkulcs</status-fallback-kek>
+        <status-fallback-kek-hint>Az adatbázisban tartalék gyökérkulccsal (oxf.crypto.root.key.read-fallback) titkosítva. Titkosítsa újra az aktív gyökérkulccsal, majd mentse a kulcsrotáció befejezéséhez.</status-fallback-kek-hint>
         <status-unreadable>Nem fejthető vissza</status-unreadable>
         <status-boot>Beállítva a properties-local.xml fájlban</status-boot>
         <status-overrides-boot>Felülírja a properties-local.xml fájlt</status-overrides-boot>

@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Nieczytelne sekrety w bazie danych: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Przywróć poprzedni klucz główny we właściwości &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; lub zastąp dotknięte sekrety.</kek-unreadable-body-suffix>
         <active-kek-label>Aktywny klucz główny:</active-kek-label>
+        <active-kek-hint>Aktywny klucz główny (oxf.crypto.root.key) używany do szyfrowania sekretów w bazie danych w spoczynku.</active-kek-hint>
+        <status-root-key>klucz główny</status-root-key>
         <status-encrypted-db>Zaszyfrowano w bazie danych</status-encrypted-db>
+        <status-encrypted-db-hint>Zaszyfrowano w bazie danych przy użyciu aktywnego klucza głównego (oxf.crypto.root.key). Wszystkie sekrety zaszyfrowane tym samym kluczem głównym mają ten sam identyfikator klucza głównego.</status-encrypted-db-hint>
         <status-fallback-kek>Zapasowy klucz główny</status-fallback-kek>
+        <status-fallback-kek-hint>Zaszyfrowano w bazie danych przy użyciu zapasowego klucza głównego (oxf.crypto.root.key.read-fallback). Zaszyfruj ponownie aktywnym kluczem głównym i zapisz, aby zakończyć rotację.</status-fallback-kek-hint>
         <status-unreadable>Nie można odszyfrować</status-unreadable>
         <status-boot>Skonfigurowano w properties-local.xml</status-boot>
         <status-overrides-boot>Nadpisuje properties-local.xml</status-overrides-boot>

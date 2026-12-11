@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Okunamayan veritabanı sırları: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Önceki kök anahtarı &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; içinde geri yükleyin veya etkilenen sırları değiştirin.</kek-unreadable-body-suffix>
         <active-kek-label>Etkin Kök Anahtar:</active-kek-label>
+        <active-kek-hint>Veritabanı sırlarını depolama sırasında şifrelemek için kullanılan etkin kök anahtar (oxf.crypto.root.key).</active-kek-hint>
+        <status-root-key>kök anahtar</status-root-key>
         <status-encrypted-db>Veritabanında Şifreli</status-encrypted-db>
+        <status-encrypted-db-hint>Etkin kök anahtar (oxf.crypto.root.key) ile veritabanında şifrelenmiştir. Aynı kök anahtarla şifrelenen tüm sırlar aynı kök anahtar kimliğini paylaşır.</status-encrypted-db-hint>
         <status-fallback-kek>Yedek Kök Anahtar</status-fallback-kek>
+        <status-fallback-kek-hint>Yedek kök anahtar (oxf.crypto.root.key.read-fallback) ile veritabanında şifrelenmiştir. Döndürmeyi tamamlamak için etkin kök anahtarla yeniden şifreleyip kaydedin.</status-fallback-kek-hint>
         <status-unreadable>Şifre Çözülemiyor</status-unreadable>
         <status-boot>properties-local.xml içinde yapılandırıldı</status-boot>
         <status-overrides-boot>properties-local.xml ayarını geçersiz kılar</status-overrides-boot>

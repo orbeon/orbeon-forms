@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Uleselige databasehemmeligheter: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Gjenopprett forrige rotnøkkel i &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; eller erstatt de berørte hemmelighetene.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiv rotnøkkel:</active-kek-label>
+        <active-kek-hint>Aktiv rotnøkkel (oxf.crypto.root.key) som brukes til å kryptere databasehemmeligheter ved lagring.</active-kek-hint>
+        <status-root-key>rotnøkkel</status-root-key>
         <status-encrypted-db>Kryptert i databasen</status-encrypted-db>
+        <status-encrypted-db-hint>Kryptert i databasen med den aktive rotnøkkelen (oxf.crypto.root.key). Alle hemmeligheter kryptert med den samme rotnøkkelen deler denne rotnøkkel-ID-en.</status-encrypted-db-hint>
         <status-fallback-kek>Reserverotnøkkel</status-fallback-kek>
+        <status-fallback-kek-hint>Kryptert i databasen med en reserverotnøkkel (oxf.crypto.root.key.read-fallback). Krypter på nytt med den aktive rotnøkkelen og lagre for å fullføre rotasjonen.</status-fallback-kek-hint>
         <status-unreadable>Kan ikke dekrypteres</status-unreadable>
         <status-boot>Konfigurert i properties-local.xml</status-boot>
         <status-overrides-boot>Overstyrer properties-local.xml</status-overrides-boot>

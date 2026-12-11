@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Segredos ilegíveis na base de dados: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Restaure a chave raiz anterior em &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; ou substitua os segredos afetados.</kek-unreadable-body-suffix>
         <active-kek-label>Chave raiz ativa:</active-kek-label>
+        <active-kek-hint>Chave raiz ativa (oxf.crypto.root.key) utilizada para encriptar em repouso os segredos na base de dados.</active-kek-hint>
+        <status-root-key>chave raiz</status-root-key>
         <status-encrypted-db>Encriptado na base de dados</status-encrypted-db>
+        <status-encrypted-db-hint>Encriptado na base de dados com a chave raiz ativa (oxf.crypto.root.key). Todos os segredos encriptados com a mesma chave raiz partilham este identificador de chave raiz.</status-encrypted-db-hint>
         <status-fallback-kek>Chave raiz de recurso</status-fallback-kek>
+        <status-fallback-kek-hint>Encriptado na base de dados com uma chave raiz de recurso (oxf.crypto.root.key.read-fallback). Volte a encriptar com a chave raiz ativa e guarde para concluir a rotação.</status-fallback-kek-hint>
         <status-unreadable>Não é possível desencriptar</status-unreadable>
         <status-boot>Configurado em properties-local.xml</status-boot>
         <status-overrides-boot>Substitui properties-local.xml</status-overrides-boot>

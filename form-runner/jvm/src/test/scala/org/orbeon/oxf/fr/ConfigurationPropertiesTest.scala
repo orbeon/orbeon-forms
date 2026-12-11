@@ -3029,6 +3029,13 @@ class ConfigurationPropertiesTest
                 assert((afterFepRoot / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue.startsWith("v1:local:"))
                 assert((afterFepRoot / "system-secrets" / "field-encryption-password-read-fallback" /@ "envelope").stringValue.startsWith("v1:local:"))
 
+                val outputValues =
+                  ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                    .collect { case c: XFormsValueControl if c.isRelevant => c.getValue(EventCollector.Throw) }
+                    .toList
+                assert(outputValues.exists(_.startsWith("Active Root Key: local:")))
+                assert(outputValues.count(_.startsWith("Encrypted in Database (root key local:")) >= 2)
+
                 // 3. Set Access Token Password in Authentication & Security (omits "I have saved this password" requirement)
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-access-token-password-button").get.effectiveId)
                 val atpPwdInput = resolveObject[XFormsValueControl]("system-password-secret-control").get

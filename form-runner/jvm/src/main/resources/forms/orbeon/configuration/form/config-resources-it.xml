@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Segreti del database illeggibili: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Ripristina la chiave radice precedente in &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; oppure sostituisci i segreti interessati.</kek-unreadable-body-suffix>
         <active-kek-label>Chiave radice attiva:</active-kek-label>
+        <active-kek-hint>Chiave radice attiva (oxf.crypto.root.key) utilizzata per crittografare a riposo i segreti nel database.</active-kek-hint>
+        <status-root-key>chiave radice</status-root-key>
         <status-encrypted-db>Crittografato nel database</status-encrypted-db>
+        <status-encrypted-db-hint>Crittografato nel database con la chiave radice attiva (oxf.crypto.root.key). Tutti i segreti crittografati con la stessa chiave radice condividono questo ID di chiave radice.</status-encrypted-db-hint>
         <status-fallback-kek>Chiave radice di fallback</status-fallback-kek>
+        <status-fallback-kek-hint>Crittografato nel database con una chiave radice di fallback (oxf.crypto.root.key.read-fallback). Crittografa nuovamente con la chiave radice attiva e salva per completare la rotazione.</status-fallback-kek-hint>
         <status-unreadable>Impossibile decrittografare</status-unreadable>
         <status-boot>Configurato in properties-local.xml</status-boot>
         <status-overrides-boot>Sovrascrive properties-local.xml</status-overrides-boot>

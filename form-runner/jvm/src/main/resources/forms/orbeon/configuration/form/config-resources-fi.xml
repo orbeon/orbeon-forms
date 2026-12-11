@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Lukukelvottomat tietokantasalaisuudet: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Palauta aiempi juuriavain ominaisuuteen &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; tai korvaa kyseiset salaisuudet.</kek-unreadable-body-suffix>
         <active-kek-label>Aktiivinen juuriavain:</active-kek-label>
+        <active-kek-hint>Aktiivinen juuriavain (oxf.crypto.root.key), jota käytetään tietokannan salaisuuksien salaamiseen levossa.</active-kek-hint>
+        <status-root-key>juuriavain</status-root-key>
         <status-encrypted-db>Salattu tietokantaan</status-encrypted-db>
+        <status-encrypted-db-hint>Salattu tietokantaan aktiivisella juuriavaimella (oxf.crypto.root.key). Kaikilla samalla juuriavaimella salatuilla salaisuuksilla on sama juuriavaimen tunnus.</status-encrypted-db-hint>
         <status-fallback-kek>Varajuuriavain</status-fallback-kek>
+        <status-fallback-kek-hint>Salattu tietokantaan varajuuriavaimella (oxf.crypto.root.key.read-fallback). Salaa uudelleen aktiivisella juuriavaimella ja tallenna kierron viimeistelemiseksi.</status-fallback-kek-hint>
         <status-unreadable>Ei voida purkaa</status-unreadable>
         <status-boot>Määritetty tiedostossa properties-local.xml</status-boot>
         <status-overrides-boot>Korvaa tiedoston properties-local.xml</status-overrides-boot>

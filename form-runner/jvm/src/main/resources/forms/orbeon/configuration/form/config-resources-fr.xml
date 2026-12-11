@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Secrets illisibles dans la base de données : </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Restaurez la clé racine précédente dans &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; ou remplacez les secrets concernés.</kek-unreadable-body-suffix>
         <active-kek-label>Clé racine active :</active-kek-label>
+        <active-kek-hint>Clé racine active (oxf.crypto.root.key) utilisée pour chiffrer au repos les secrets dans la base de données.</active-kek-hint>
+        <status-root-key>clé racine</status-root-key>
         <status-encrypted-db>Chiffré en base de données</status-encrypted-db>
+        <status-encrypted-db-hint>Chiffré en base de données avec la clé racine active (oxf.crypto.root.key). Tous les secrets chiffrés avec la même clé racine partagent cet identifiant de clé racine.</status-encrypted-db-hint>
         <status-fallback-kek>Clé racine de repli</status-fallback-kek>
+        <status-fallback-kek-hint>Chiffré en base de données avec une clé racine de repli (oxf.crypto.root.key.read-fallback). Rechiffrez avec la clé racine active et enregistrez pour terminer la rotation.</status-fallback-kek-hint>
         <status-unreadable>Déchiffrement impossible</status-unreadable>
         <status-boot>Configuré dans properties-local.xml</status-boot>
         <status-overrides-boot>Surcharge properties-local.xml</status-overrides-boot>

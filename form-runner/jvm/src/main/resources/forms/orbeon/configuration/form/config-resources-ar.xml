@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>أسرار قاعدة البيانات غير القابلة للقراءة: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. استعد المفتاح الجذري السابق في &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; أو استبدل الأسرار المتأثرة.</kek-unreadable-body-suffix>
         <active-kek-label>المفتاح الجذري النشط:</active-kek-label>
+        <active-kek-hint>المفتاح الجذري النشط (oxf.crypto.root.key) المستخدم لتشفير أسرار قاعدة البيانات أثناء التخزين.</active-kek-hint>
+        <status-root-key>المفتاح الجذري</status-root-key>
         <status-encrypted-db>مشفّر في قاعدة البيانات</status-encrypted-db>
+        <status-encrypted-db-hint>مشفّر في قاعدة البيانات باستخدام المفتاح الجذري النشط (oxf.crypto.root.key). تشترك جميع الأسرار المشفّرة بنفس المفتاح الجذري في معرّف المفتاح الجذري هذا.</status-encrypted-db-hint>
         <status-fallback-kek>مفتاح جذري احتياطي</status-fallback-kek>
+        <status-fallback-kek-hint>مشفّر في قاعدة البيانات باستخدام مفتاح جذري احتياطي (oxf.crypto.root.key.read-fallback). أعد التشفير بالمفتاح الجذري النشط واحفظ لإكمال التدوير.</status-fallback-kek-hint>
         <status-unreadable>يتعذر فك التشفير</status-unreadable>
         <status-boot>مُكوَّن في properties-local.xml</status-boot>
         <status-overrides-boot>يتجاوز properties-local.xml</status-overrides-boot>

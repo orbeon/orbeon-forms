@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>Secrets il·legibles a la base de dades: </kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>. Restaureu la clau arrel anterior a &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; o substituïu els secrets afectats.</kek-unreadable-body-suffix>
         <active-kek-label>Clau arrel activa:</active-kek-label>
+        <active-kek-hint>Clau arrel activa (oxf.crypto.root.key) utilitzada per xifrar en repòs els secrets de la base de dades.</active-kek-hint>
+        <status-root-key>clau arrel</status-root-key>
         <status-encrypted-db>Xifrat a la base de dades</status-encrypted-db>
+        <status-encrypted-db-hint>Xifrat a la base de dades amb la clau arrel activa (oxf.crypto.root.key). Tots els secrets xifrats amb la mateixa clau arrel comparteixen aquest identificador de clau arrel.</status-encrypted-db-hint>
         <status-fallback-kek>Clau arrel de reserva</status-fallback-kek>
+        <status-fallback-kek-hint>Xifrat a la base de dades amb una clau arrel de reserva (oxf.crypto.root.key.read-fallback). Torneu-lo a xifrar amb la clau arrel activa i deseu per completar la rotació.</status-fallback-kek-hint>
         <status-unreadable>No es pot desxifrar</status-unreadable>
         <status-boot>Configurat a properties-local.xml</status-boot>
         <status-overrides-boot>Sobreescriu properties-local.xml</status-overrides-boot>

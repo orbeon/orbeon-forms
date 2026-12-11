@@ -220,8 +220,12 @@
         <kek-unreadable-body-prefix>无法读取的数据库密钥数量：</kek-unreadable-body-prefix>
         <kek-unreadable-body-suffix>。请在 &lt;code&gt;oxf.crypto.root.key.read-fallback&lt;/code&gt; 中恢复先前的根密钥，或替换受影响的密钥。</kek-unreadable-body-suffix>
         <active-kek-label>活动根密钥：</active-kek-label>
+        <active-kek-hint>用于在数据库中静态加密密钥的活动根密钥 (oxf.crypto.root.key)。</active-kek-hint>
+        <status-root-key>根密钥</status-root-key>
         <status-encrypted-db>已在数据库中加密</status-encrypted-db>
+        <status-encrypted-db-hint>使用活动根密钥 (oxf.crypto.root.key) 在数据库中加密。使用同一根密钥加密的所有密钥共享此根密钥 ID。</status-encrypted-db-hint>
         <status-fallback-kek>回退根密钥</status-fallback-kek>
+        <status-fallback-kek-hint>使用回退根密钥 (oxf.crypto.root.key.read-fallback) 在数据库中加密。请使用活动根密钥重新加密并保存以完成轮换。</status-fallback-kek-hint>
         <status-unreadable>无法解密</status-unreadable>
         <status-boot>已在 properties-local.xml 中配置</status-boot>
         <status-overrides-boot>覆盖 properties-local.xml</status-overrides-boot>

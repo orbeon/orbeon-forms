@@ -246,6 +246,47 @@
         <replace-fallback>Remplacer</replace-fallback>
         <clear-fallback>Effacer le repli</clear-fallback>
         <remove-password>Supprimer</remove-password>
+        <import-boot-secret>Importer dans la base</import-boot-secret>
+        <import-boot-secret-hint>Chiffrer la valeur actuelle de properties-local.xml dans la base de données sans la modifier</import-boot-secret-hint>
+        <status-overrides-boot-hint>Chiffré dans la base de données ; après enregistrement, vous pouvez supprimer l'entrée en clair de properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Modifier le mot de passe en attente</change-pending-password>
+        <fallback-already-staged-note>L'ancien mot de passe actif est déjà conservé comme mot de passe de secours en lecture pour cette session. Modifier à nouveau le nouveau mot de passe préserve ce secours.</fallback-already-staged-note>
+        <open-forms-admin>Administration des formulaires</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Enregistrez puis rechiffrez rapidement les données</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Cliquez sur Enregistrer ci-dessous pour activer le nouveau mot de passe de chiffrement des champs, puis rechiffrez les formulaires concernés depuis la page Administration des formulaires.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Rechiffrement recommandé</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Un mot de passe de secours en lecture est actif. Rechiffrez rapidement les formulaires contenant des champs chiffrés depuis la page Administration des formulaires, et n'effacez le mot de passe de secours qu'une fois toutes les données déchiffrables avec le mot de passe actif.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Les champs et pièces jointes chiffrés existants restent chiffrés avec l'ancien mot de passe tant qu'ils n'ont pas été rechiffrés depuis la page Administration des formulaires.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Je comprends que les données chiffrées existantes doivent être rechiffrées rapidement</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Confirmez que vous comprenez que les données chiffrées existantes doivent être rechiffrées rapidement</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Sans conserver l'ancien mot de passe en secours de lecture, les champs et pièces jointes chiffrés existants deviendront immédiatement illisibles après l'enregistrement.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Un mot de passe de secours en lecture est déjà configuré. Une nouvelle rotation l'écrasera : les anciennes données non encore rechiffrées deviendront illisibles.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Remplacer le mot de passe de secours en lecture empêchera de déchiffrer les données existantes chiffrées avec le mot de passe de secours actuel.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Saisissez ROTATE pour confirmer</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Saisissez REPLACE pour confirmer</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Saisissez ROTATE pour confirmer ce changement de mot de passe</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Saisissez REPLACE pour confirmer le remplacement du mot de passe de secours</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Remplacer le mot de passe de secours</replace-fallback-button>
+        <clear-fallback-verify-tip>Conseil : lancez d'abord Vérifier les données chiffrées pour confirmer qu'aucun enregistrement n'utilise encore ce mot de passe de secours.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Vérifier les données chiffrées</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Enregistrez d'abord les modifications de configuration avant de vérifier les enregistrements chiffrés</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Vérification des données chiffrées en cours…</verify-running-title>
+        <verify-running-progress-prefix>Vérifié : </verify-running-progress-prefix>
+        <verify-running-progress-middle> sur </verify-running-progress-middle>
+        <verify-running-progress-suffix> enregistrements chiffrés</verify-running-progress-suffix>
+        <verify-cancel>Annuler</verify-cancel>
+        <verify-all-active-title>Toutes les données chiffrées utilisent le mot de passe actif</verify-all-active-title>
+        <verify-all-active-body-prefix>Vérifié : </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> enregistrements chiffrés. Tous sont déchiffrables avec le mot de passe actif ; vous pouvez effacer le mot de passe de secours en toute sécurité.</verify-all-active-body-suffix>
+        <verify-none-found-body>Aucun champ ni pièce jointe chiffré n'a été trouvé dans la base de données. Vous pouvez effacer le mot de passe de secours en toute sécurité.</verify-none-found-body>
+        <verify-fallback-needed-title>Certains formulaires nécessitent encore le mot de passe de secours</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Enregistrements encore chiffrés avec le mot de passe de secours : </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Rechiffrez ces formulaires depuis la page Administration des formulaires avant d'effacer le mot de passe de secours :</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Données chiffrées illisibles détectées</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Enregistrements chiffrés impossibles à déchiffrer avec le mot de passe actif ou de secours : </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Ne supprimez aucun mot de passe existant tant que le mot de passe correspondant n'a pas été restauré :</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Vérification annulée</verify-cancelled-title>
+        <verify-error-title>Échec de la vérification</verify-error-title>
         <kek-required-hint>Configurez d'abord une clé racine pour stocker des secrets chiffrés en base de données</kek-required-hint>
         <user-secrets-group>Secrets définis par l'utilisateur</user-secrets-group>
         <user-secrets-intro>Stockez des jetons d'API et des identifiants de services HTTP chiffrés. Les secrets accessibles aux services HTTP ou au XPath des formulaires se lisent avec &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

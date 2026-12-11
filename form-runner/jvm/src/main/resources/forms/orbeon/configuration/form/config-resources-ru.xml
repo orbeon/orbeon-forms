@@ -246,6 +246,47 @@
         <replace-fallback>Заменить</replace-fallback>
         <clear-fallback>Очистить резервный</clear-fallback>
         <remove-password>Удалить</remove-password>
+        <import-boot-secret>Импортировать в базу данных</import-boot-secret>
+        <import-boot-secret-hint>Зашифровать текущее значение из properties-local.xml в базе данных без его изменения</import-boot-secret-hint>
+        <status-overrides-boot-hint>Зашифровано в базе данных; после сохранения вы можете удалить открытую запись из properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Изменить ожидающий пароль</change-pending-password>
+        <fallback-already-staged-note>Предыдущий активный пароль уже подготовлен как резервный пароль только для чтения в этом сеансе. Повторное изменение нового пароля сохранит этот резервный пароль.</fallback-already-staged-note>
+        <open-forms-admin>Администрирование форм</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Сохраните и в ближайшее время перешифруйте данные форм</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Нажмите «Сохранить» ниже, чтобы активировать новый пароль шифрования полей, затем перешифруйте формы с зашифрованными полями на странице «Администрирование форм».</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Рекомендуется перешифрование</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Активен резервный пароль для чтения. В ближайшее время перешифруйте формы с зашифрованными полями на странице «Администрирование форм» и очищайте резервный пароль только после того, как все данные будут расшифровываться активным паролем.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Существующие зашифрованные поля и вложения остаются зашифрованными предыдущим паролем до перешифрования на странице «Администрирование форм».</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Я понимаю, что существующие зашифрованные данные форм необходимо вскоре перешифровать</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Подтвердите понимание необходимости скорого перешифрования существующих зашифрованных данных форм</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Без сохранения предыдущего пароля в качестве резервного для чтения существующие зашифрованные поля и вложения станут нечитаемыми сразу после сохранения.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Резервный пароль для чтения уже настроен. Повторная ротация перезапишет его, и более старые, ещё не перешифрованные данные форм станут нечитаемыми.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Замена резервного пароля для чтения сделает невозможной расшифровку существующих данных, зашифрованных текущим резервным паролем.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Введите ROTATE для подтверждения</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Введите REPLACE для подтверждения</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Введите ROTATE для подтверждения смены пароля</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Введите REPLACE для подтверждения замены резервного пароля</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Заменить резервный пароль</replace-fallback-button>
+        <clear-fallback-verify-tip>Совет: сначала выполните «Проверить зашифрованные данные», чтобы убедиться, что сохранённые записи больше не требуют этот резервный пароль.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Проверить зашифрованные данные</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Сначала сохраните изменения конфигурации перед проверкой зашифрованных записей в базе данных</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Проверка зашифрованных данных форм…</verify-running-title>
+        <verify-running-progress-prefix>Проверено </verify-running-progress-prefix>
+        <verify-running-progress-middle> из </verify-running-progress-middle>
+        <verify-running-progress-suffix> зашифрованных записей форм</verify-running-progress-suffix>
+        <verify-cancel>Отмена</verify-cancel>
+        <verify-all-active-title>Все зашифрованные данные используют активный пароль</verify-all-active-title>
+        <verify-all-active-body-prefix>Проверено зашифрованных записей: </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix>. Все записи расшифровываются активным паролем — резервный пароль для чтения можно безопасно очистить.</verify-all-active-body-suffix>
+        <verify-none-found-body>В базе данных не найдено зашифрованных полей или вложений. Резервный пароль для чтения можно безопасно очистить.</verify-none-found-body>
+        <verify-fallback-needed-title>Некоторым формам всё ещё требуется резервный пароль для чтения</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Записи, всё ещё зашифрованные резервным паролем для чтения: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Перешифруйте эти формы на странице «Администрирование форм» перед очисткой резервного пароля:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Обнаружены нечитаемые зашифрованные данные</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Зашифрованные записи, которые не удалось расшифровать ни активным, ни резервным паролем: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Не удаляйте существующие пароли, пока соответствующий пароль не будет восстановлен:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Проверка отменена</verify-cancelled-title>
+        <verify-error-title>Ошибка проверки</verify-error-title>
         <kek-required-hint>Сначала настройте корневой ключ, чтобы хранить зашифрованные секреты в базе данных</kek-required-hint>
         <user-secrets-group>Пользовательские секреты</user-secrets-group>
         <user-secrets-intro>Храните зашифрованные API-токены и учётные данные HTTP-сервисов. Секреты с доступом для HTTP-сервисов или XPath формы читаются с помощью &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

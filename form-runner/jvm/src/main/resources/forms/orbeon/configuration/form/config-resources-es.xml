@@ -246,6 +246,47 @@
         <replace-fallback>Reemplazar</replace-fallback>
         <clear-fallback>Borrar respaldo</clear-fallback>
         <remove-password>Eliminar</remove-password>
+        <import-boot-secret>Importar a la base de datos</import-boot-secret>
+        <import-boot-secret-hint>Cifrar el valor actual de properties-local.xml en la base de datos sin modificarlo</import-boot-secret-hint>
+        <status-overrides-boot-hint>Cifrado en la base de datos; una vez guardado, puede eliminar la entrada en texto plano de properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Cambiar contraseña pendiente</change-pending-password>
+        <fallback-already-staged-note>La contraseña activa anterior ya está preparada como respaldo de solo lectura para esta sesión. Cambiar de nuevo la contraseña nueva mantiene intacto ese respaldo.</fallback-already-staged-note>
+        <open-forms-admin>Administración de formularios</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Guarde y vuelva a cifrar pronto los datos de formularios</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Haga clic en Guardar abajo para activar la nueva contraseña de cifrado de campos y luego vuelva a cifrar los formularios con campos cifrados desde la página Administración de formularios.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Se recomienda volver a cifrar</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Hay una contraseña de respaldo de lectura activa. Vuelva a cifrar pronto los formularios con campos cifrados desde la página Administración de formularios y borre la contraseña de respaldo solo cuando todos los datos se descifren con la contraseña activa.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Los campos y adjuntos cifrados existentes permanecen cifrados con la contraseña anterior hasta que se vuelvan a cifrar desde la página Administración de formularios.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Entiendo que los datos de formularios cifrados existentes deben volverse a cifrar pronto</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Confirme que entiende que los datos cifrados existentes deben volverse a cifrar pronto</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Sin conservar la contraseña anterior como respaldo de solo lectura, los campos y adjuntos cifrados existentes quedarán ilegibles de inmediato al guardar.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Ya hay una contraseña de respaldo de lectura configurada. Rotar de nuevo la sobrescribirá y los datos antiguos aún no recifrados quedarán ilegibles.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Reemplazar la contraseña de respaldo de lectura impedirá descifrar los datos existentes cifrados con la contraseña de respaldo actual.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Escriba ROTATE para confirmar</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Escriba REPLACE para confirmar</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Escriba ROTATE para confirmar este cambio de contraseña</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Escriba REPLACE para confirmar el reemplazo de la contraseña de respaldo</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Reemplazar contraseña de respaldo</replace-fallback-button>
+        <clear-fallback-verify-tip>Consejo: ejecute primero Verificar datos cifrados para confirmar que ningún registro guardado requiere aún esta contraseña de respaldo.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verificar datos cifrados</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Guarde primero los cambios de configuración antes de verificar los registros cifrados de la base de datos</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Verificando datos de formularios cifrados…</verify-running-title>
+        <verify-running-progress-prefix>Comprobados </verify-running-progress-prefix>
+        <verify-running-progress-middle> de </verify-running-progress-middle>
+        <verify-running-progress-suffix> registros de formularios cifrados</verify-running-progress-suffix>
+        <verify-cancel>Cancelar</verify-cancel>
+        <verify-all-active-title>Todos los datos cifrados usan la contraseña activa</verify-all-active-title>
+        <verify-all-active-body-prefix>Verificados </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> registros cifrados. Todos se descifran con la contraseña activa; puede borrar la contraseña de respaldo con seguridad.</verify-all-active-body-suffix>
+        <verify-none-found-body>No se encontraron campos ni adjuntos cifrados en la base de datos. Puede borrar la contraseña de respaldo con seguridad.</verify-none-found-body>
+        <verify-fallback-needed-title>Algunos formularios aún requieren la contraseña de respaldo</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Registros aún cifrados con la contraseña de respaldo de lectura: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Vuelva a cifrar estos formularios desde la página Administración de formularios antes de borrar la contraseña de respaldo:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Se detectaron datos cifrados ilegibles</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Registros cifrados que no pudieron descifrarse ni con la contraseña activa ni con la de respaldo: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. No elimine las contraseñas existentes hasta restaurar la contraseña correspondiente:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verificación cancelada</verify-cancelled-title>
+        <verify-error-title>Error en la verificación</verify-error-title>
         <kek-required-hint>Configure primero una clave raíz para almacenar secretos cifrados en la base de datos</kek-required-hint>
         <user-secrets-group>Secretos definidos por el usuario</user-secrets-group>
         <user-secrets-intro>Almacene tokens de API y credenciales de servicios HTTP cifrados. Los secretos con acceso para servicios HTTP o XPath de formularios se leen con &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

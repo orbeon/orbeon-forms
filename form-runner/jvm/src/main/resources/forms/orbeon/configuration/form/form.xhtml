@@ -1419,6 +1419,10 @@
                 background-color: var(--orbeon-pill-error-background-color);
                 border-color: var(--orbeon-pill-error-border-color);
             }
+            .orbeon .fr-config-kek-banner-success {
+                background-color: var(--orbeon-pill-success-background-color);
+                border-color: var(--orbeon-pill-success-border-color);
+            }
             .orbeon .fr-config-kek-banner-main {
                 display: flex;
                 align-items: flex-start;
@@ -1442,6 +1446,10 @@
             .orbeon .fr-config-kek-banner-error .fr-config-kek-banner-icon,
             .orbeon .fr-config-kek-banner-error .fr-config-kek-banner-title {
                 color: var(--orbeon-pill-error-color);
+            }
+            .orbeon .fr-config-kek-banner-success .fr-config-kek-banner-icon,
+            .orbeon .fr-config-kek-banner-success .fr-config-kek-banner-title {
+                color: var(--orbeon-pill-success-color);
             }
             .orbeon .fr-config-kek-banner-title {
                 font-weight: 600;
@@ -1748,6 +1756,14 @@
                 border-color: var(--orbeon-pill-error-border-color);
                 background-color: var(--orbeon-pill-error-background-color);
             }
+            .orbeon .fr-config-dialog-callout-info {
+                border-color: var(--orbeon-pill-info-border-color);
+                background-color: var(--orbeon-pill-info-background-color);
+            }
+            .orbeon .fr-config-dialog-callout-success {
+                border-color: var(--orbeon-pill-success-border-color);
+                background-color: var(--orbeon-pill-success-background-color);
+            }
             .orbeon .fr-config-dialog-callout i {
                 margin-top: 2px;
                 color: var(--orbeon-pill-warning-color);
@@ -1755,6 +1771,35 @@
             }
             .orbeon .fr-config-dialog-callout-danger i {
                 color: var(--orbeon-pill-error-color);
+            }
+            .orbeon .fr-config-dialog-callout-info i {
+                color: var(--orbeon-pill-info-color);
+            }
+            .orbeon .fr-config-dialog-callout-success i {
+                color: var(--orbeon-pill-success-color);
+            }
+            .orbeon .fr-config-danger-trigger button.btn {
+                background-color: var(--orbeon-button-danger-background-color);
+                color: var(--orbeon-button-danger-color);
+                border-color: var(--orbeon-button-danger-background-color);
+            }
+            .orbeon .fr-config-danger-trigger button.btn:hover,
+            .orbeon .fr-config-danger-trigger button.btn:focus-visible {
+                background-color: var(--orbeon-button-danger-highlight-background-color);
+                color: var(--orbeon-button-danger-color);
+                border-color: var(--orbeon-button-danger-highlight-background-color);
+            }
+            .orbeon .fr-config-verify-forms-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 6px;
+            }
+            .orbeon .fr-config-subgroup-banners {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 10px;
             }
             .orbeon .fr-config-dialog-callout code {
                 padding: 0 4px;
@@ -1805,6 +1850,9 @@
                     <theme-edited/>
                     <theme-page-style/>
                     <kek-ready/>
+                    <field-encryption-rotated-in-session>false</field-encryption-rotated-in-session>
+                    <verify-encryption-polling>false</verify-encryption-polling>
+                    <boot-import-error/>
                     <system-password-dialog>
                         <open>false</open>
                         <scope>global</scope>
@@ -1812,6 +1860,8 @@
                         <password/>
                         <reveal>false</reveal>
                         <move-old-to-fallback>true</move-old-to-fallback>
+                        <reencrypt-confirmed>false</reencrypt-confirmed>
+                        <danger-confirm-text/>
                         <saved-confirmed>false</saved-confirmed>
                         <show-errors>false</show-errors>
                         <error/>
@@ -1856,6 +1906,162 @@
                     </s3-dialog>
                 </ui>
             </xf:instance>
+
+            <!-- Async relational encrypted-data verification status -->
+            <xf:instance id="fr-verify-encryption-instance" xxf:exclude-result-prefixes="#all">
+                <encryption-verification
+                    state="idle"
+                    providers-count="0"
+                    checked-documents="0"
+                    total-documents="0"
+                    active-only-documents="0"
+                    fallback-documents="0"
+                    unreadable-documents="0"
+                    error=""/>
+            </xf:instance>
+
+            <xf:submission
+                id="verify-encryption-kickoff-submission"
+                mode="asynchronous"
+                method="post"
+                serialization="none"
+                replace="none"
+                resource="/fr/service/persistence/verify-encryption"
+                xxf:show-progress="false">
+                <xf:action event="xforms-submit-done xforms-submit-error">
+                    <xf:send submission="verify-encryption-status-submission"/>
+                </xf:action>
+            </xf:submission>
+
+            <xf:submission
+                id="verify-encryption-cancel-submission"
+                method="post"
+                serialization="none"
+                mediatype="application/xml"
+                replace="instance"
+                targetref="instance('fr-verify-encryption-instance')"
+                resource="/fr/service/persistence/verify-encryption?action=cancel"
+                xxf:show-progress="false"/>
+
+            <xf:submission
+                id="verify-encryption-status-submission"
+                method="get"
+                serialization="none"
+                mediatype="application/xml"
+                replace="instance"
+                targetref="instance('fr-verify-encryption-instance')"
+                resource="/fr/service/persistence/verify-encryption"
+                xxf:show-progress="false">
+                <xf:action event="xforms-submit-done">
+                    <xf:action if="instance('fr-verify-encryption-instance')/@state = 'running'">
+                        <xf:action if="instance('fr-configuration-ui-instance')/verify-encryption-polling != 'true'">
+                            <xf:setvalue ref="instance('fr-configuration-ui-instance')/verify-encryption-polling" value="'true'"/>
+                            <xf:dispatch name="fr-verify-encryption-poll" targetid="fr-form-model" delay="1000"/>
+                        </xf:action>
+                    </xf:action>
+                    <xf:action if="instance('fr-verify-encryption-instance')/@state != 'running'">
+                        <xf:setvalue ref="instance('fr-configuration-ui-instance')/verify-encryption-polling" value="'false'"/>
+                    </xf:action>
+                </xf:action>
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/verify-encryption-polling" value="'false'"/>
+                </xf:action>
+            </xf:submission>
+
+            <xf:action event="fr-verify-encryption-poll">
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/verify-encryption-polling" value="'false'"/>
+                <xf:send submission="verify-encryption-status-submission"/>
+            </xf:action>
+
+            <xf:action event="fr-import-boot-secret" if="frf:isConfigurationKekAvailable()">
+                <xf:var name="imp-kind" value="string(event('kind'))"/>
+                <xf:var name="imp-key"  value="string(event('secret-key'))"/>
+                <xf:var name="imp-s3"   value="string(event('s3-name'))"/>
+                <xf:var name="sys-node" value="instance('fr-configuration-instance')/system-secrets"/>
+
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="''"/>
+
+                <xf:action if="$imp-kind = 'system'">
+                    <xf:var name="target-el" value="$sys-node/*[name() = $imp-key]"/>
+                    <xf:var name="res"       value="frf:importBootSecretXml('system', $imp-key, '', '', '')/*"/>
+                    <xf:action if="exists($target-el) and string($res/@ok) = 'true'">
+                        <xf:setvalue ref="$target-el/@envelope"              value="$res/@envelope"/>
+                        <xf:setvalue ref="$target-el/@session-base-envelope" value="$res/@envelope"/>
+                        <xf:setvalue ref="$target-el/@kek-status"            value="$res/@kek-status"/>
+                        <xf:setvalue ref="$target-el/@kek-scheme"            value="$res/@kek-scheme"/>
+                        <xf:setvalue ref="$target-el/@kek-kid"               value="$res/@kek-kid"/>
+                        <xf:setvalue ref="$sys-node/@kek-available"          value="'true'"/>
+                        <xf:setvalue ref="$sys-node/@active-kek"             value="frf:activeConfigurationKekDisplay()"/>
+                    </xf:action>
+                    <xf:action if="string($res/@ok) != 'true'">
+                        <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="string($res/@error)"/>
+                    </xf:action>
+                </xf:action>
+
+                <xf:action if="$imp-kind = 'scoped'">
+                    <xf:var name="sel-id"    value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
+                    <xf:var name="is-glob"   value="$sel-id = '__global__'"/>
+                    <xf:var name="ov-node"   value="instance('fr-configuration-instance')/app-form-overrides/override[@id = $sel-id]"/>
+                    <xf:var name="scope-el"  value="if ($is-glob) then instance('fr-configuration-instance') else $ov-node"/>
+                    <xf:var name="target-el" value="$scope-el/scoped-secrets/*[name() = $imp-key]"/>
+                    <xf:var name="app-arg"   value="if ($is-glob) then '*' else string($ov-node/@app)"/>
+                    <xf:var name="form-arg"  value="if ($is-glob) then '*' else string($ov-node/@form)"/>
+                    <xf:var name="prof-arg"  value="if ($is-glob) then ''  else string($ov-node/@profiles)"/>
+                    <xf:var name="res"       value="frf:importBootSecretXml('scoped', $imp-key, $app-arg, $form-arg, $prof-arg)/*"/>
+                    <xf:action if="exists($target-el) and string($res/@ok) = 'true'">
+                        <xf:setvalue ref="$target-el/@envelope"            value="$res/@envelope"/>
+                        <xf:setvalue ref="$target-el/@bound-property-name" value="$res/@bound-property-name"/>
+                        <xf:setvalue ref="$target-el/@kek-status"          value="$res/@kek-status"/>
+                        <xf:setvalue ref="$target-el/@kek-scheme"          value="$res/@kek-scheme"/>
+                        <xf:setvalue ref="$target-el/@kek-kid"             value="$res/@kek-kid"/>
+                        <xf:setvalue ref="$sys-node/@kek-available"        value="'true'"/>
+                        <xf:setvalue ref="$sys-node/@active-kek"           value="frf:activeConfigurationKekDisplay()"/>
+                    </xf:action>
+                    <xf:action if="string($res/@ok) != 'true'">
+                        <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="string($res/@error)"/>
+                    </xf:action>
+                </xf:action>
+
+                <xf:action if="$imp-kind = 's3'">
+                    <xf:var name="cfg-el" value="instance('fr-configuration-instance')/s3-configs/s3-config[@name = $imp-s3][1]"/>
+                    <xf:action if="exists($cfg-el)">
+                        <xf:var name="imp-ak" value="xxf:is-blank($cfg-el/accesskey/@envelope) and $cfg-el/accesskey/@external-source = 'boot'"/>
+                        <xf:var name="imp-sk" value="xxf:is-blank($cfg-el/secretaccesskey/@envelope) and $cfg-el/secretaccesskey/@external-source = 'boot'"/>
+                        <xf:action if="$imp-ak">
+                            <xf:var name="ak-res" value="frf:importBootSecretXml('s3', 'accesskey', $imp-s3, '', '')/*"/>
+                            <xf:action if="string($ak-res/@ok) = 'true'">
+                                <xf:setvalue ref="$cfg-el/accesskey/@envelope"            value="$ak-res/@envelope"/>
+                                <xf:setvalue ref="$cfg-el/accesskey/@bound-property-name" value="$ak-res/@bound-property-name"/>
+                                <xf:setvalue ref="$cfg-el/accesskey/@kek-status"          value="$ak-res/@kek-status"/>
+                                <xf:setvalue ref="$cfg-el/accesskey/@kek-scheme"          value="$ak-res/@kek-scheme"/>
+                                <xf:setvalue ref="$cfg-el/accesskey/@kek-kid"             value="$ak-res/@kek-kid"/>
+                            </xf:action>
+                            <xf:action if="string($ak-res/@ok) != 'true'">
+                                <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="string($ak-res/@error)"/>
+                            </xf:action>
+                        </xf:action>
+                        <xf:action if="$imp-sk">
+                            <xf:var name="sk-res" value="frf:importBootSecretXml('s3', 'secretaccesskey', $imp-s3, '', '')/*"/>
+                            <xf:action if="string($sk-res/@ok) = 'true'">
+                                <xf:setvalue ref="$cfg-el/secretaccesskey/@envelope"            value="$sk-res/@envelope"/>
+                                <xf:setvalue ref="$cfg-el/secretaccesskey/@bound-property-name" value="$sk-res/@bound-property-name"/>
+                                <xf:setvalue ref="$cfg-el/secretaccesskey/@kek-status"          value="$sk-res/@kek-status"/>
+                                <xf:setvalue ref="$cfg-el/secretaccesskey/@kek-scheme"          value="$sk-res/@kek-scheme"/>
+                                <xf:setvalue ref="$cfg-el/secretaccesskey/@kek-kid"             value="$sk-res/@kek-kid"/>
+                            </xf:action>
+                            <xf:action if="string($sk-res/@ok) != 'true'">
+                                <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="string($sk-res/@error)"/>
+                            </xf:action>
+                        </xf:action>
+                        <xf:setvalue ref="$sys-node/@kek-available" value="'true'"/>
+                        <xf:setvalue ref="$sys-node/@active-kek"    value="frf:activeConfigurationKekDisplay()"/>
+                    </xf:action>
+                </xf:action>
+
+                <xf:rebuild/>
+                <xf:recalculate/>
+                <xf:refresh/>
+            </xf:action>
 
             <!-- Published forms metadata for Application / Form autocomplete in Add/Edit Override dialog -->
             <xf:instance id="fr-published-forms-instance" xxf:exclude-result-prefixes="#all">
@@ -2215,6 +2421,7 @@
             <xf:bind id="fr-configuration-ui-binds" ref="instance('fr-configuration-ui-instance')">
                 <xf:bind ref="kek-ready" readonly="not(frf:isConfigurationKekAvailable())"/>
                 <xf:bind ref="system-password-dialog/move-old-to-fallback" type="xs:boolean"/>
+                <xf:bind ref="system-password-dialog/reencrypt-confirmed" type="xs:boolean"/>
                 <xf:bind ref="system-password-dialog/saved-confirmed" type="xs:boolean"/>
                 <xf:bind ref="s3-dialog/(accesskey | secretaccesskey)" readonly="not(frf:isConfigurationKekAvailable())"/>
             </xf:bind>
@@ -2223,6 +2430,8 @@
             <xf:action
                 event="xforms-model-construct-done fr-data-ready fr-data-reset"
                 if="event('xxf:type') != 'xforms-model-construct-done' or empty(instance('fr-configuration-instance')/*)">
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'false'"/>
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="''"/>
                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/theme-editor" value="frf:isThemeEditorEnabled()"/>
                 <xf:insert
                     ref="instance('fr-configuration-instance')"
@@ -2260,6 +2469,15 @@
             <xf:action event="fr-data-save-done fr-configuration-saved">
                 <xf:action type="xpath">frf:invalidatePersistencePropertiesCache()</xf:action>
                 <xxf:invalidate-instances/>
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'false'"/>
+                <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="''"/>
+                <xf:action iterate="instance('fr-configuration-instance')/system-secrets/*">
+                    <xf:var name="secret-el" value="."/>
+                    <xf:setvalue ref="$secret-el/@saved-envelope"        value="$secret-el/@envelope"/>
+                    <xf:setvalue ref="$secret-el/@session-base-envelope" value="$secret-el/@envelope"/>
+                    <xf:setvalue ref="$secret-el/@saved-configured"      value="string(xxf:non-blank($secret-el/@envelope) or $secret-el/@external-source != 'none')"/>
+                </xf:action>
+                <xf:setvalue ref="instance('fr-verify-encryption-instance')/@state" value="'idle'"/>
                 <!-- Reload the page only if its own theme, or what this theme gives it, has changed. The data is saved,
                      but the browser learns it only at the end of this request. So tell the browser first: else it asks
                      whether to leave the page. -->
@@ -2494,6 +2712,28 @@
                                     </xh:div>
                                 </xh:search>
                             </xh:div>
+
+                            <!-- Dismissible Boot-Secret Import Error Banner -->
+                            <xf:group ref="instance('fr-configuration-ui-instance')/boot-import-error[xxf:non-blank()]">
+                                <xh:div class="fr-config-kek-banners">
+                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-error">
+                                        <xh:div class="fr-config-kek-banner-main">
+                                            <xh:i class="fa fa-fw fa-triangle-exclamation fr-config-kek-banner-icon" aria-hidden="true"/>
+                                            <xh:div class="fr-config-kek-banner-body">
+                                                <xf:output ref="."/>
+                                            </xh:div>
+                                        </xh:div>
+                                        <xh:div class="fr-config-kek-banner-actions">
+                                            <xf:trigger id="dismiss-boot-import-error-button" appearance="minimal">
+                                                <xf:label>
+                                                    <xh:i class="fa fa-fw fa-xmark" aria-hidden="true"/>
+                                                </xf:label>
+                                                <xf:setvalue event="DOMActivate" ref="." value="''"/>
+                                            </xf:trigger>
+                                        </xh:div>
+                                    </xh:div>
+                                </xh:div>
+                            </xf:group>
 
                             <!-- 3-Pane Standard Settings Body: Scope Tree | Category List | Settings Panel -->
                             <xh:div class="fr-config-three-pane">
@@ -5735,11 +5975,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-recaptcha-secret-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'scoped'"/>
+                                                                <xf:property name="secret-key" value="$sec-key"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-recaptcha-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -5756,6 +6013,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -5937,11 +6196,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-friendly-captcha-secret-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'scoped'"/>
+                                                                <xf:property name="secret-key" value="$sec-key"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-friendly-captcha-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -5958,6 +6234,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -6771,11 +7049,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-email-transport-secret-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'scoped'"/>
+                                                                <xf:property name="secret-key" value="$sec-key"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-email-transport-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -6792,6 +7087,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -7146,6 +7443,21 @@
                                                                     </xh:span>
                                                                 </xh:div>
                                                                 <xh:div class="fr-config-secret-card-actions">
+                                                                    <xf:trigger
+                                                                        id="import-s3-config-secrets-button"
+                                                                        ref=".[frf:isConfigurationKekAvailable() and ((not($ak-has-db) and $ak-ext-src = 'boot') or (not($sk-has-db) and $sk-ext-src = 'boot'))]"
+                                                                        appearance="xxf:mini">
+                                                                        <xf:label>
+                                                                            <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                            <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                                        </xf:label>
+                                                                        <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                                        <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                            <xf:property name="kind"       value="'s3'"/>
+                                                                            <xf:property name="secret-key" value="'both'"/>
+                                                                            <xf:property name="s3-name"    value="$s3-name"/>
+                                                                        </xf:dispatch>
+                                                                    </xf:trigger>
                                                                     <xf:trigger
                                                                         id="edit-s3-config-button"
                                                                         appearance="xxf:mini">
@@ -8148,11 +8460,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-fb-ai-secret-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'system'"/>
+                                                                <xf:property name="secret-key" value="$sec-key"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-fb-ai-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -8169,6 +8498,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -8460,11 +8791,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-fr-ai-secret-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'system'"/>
+                                                                <xf:property name="secret-key" value="$sec-key"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-fr-ai-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -8481,6 +8829,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -8653,11 +9003,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-fb-mcp-token-password-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'system'"/>
+                                                                <xf:property name="secret-key" value="'fb-mcp-token-password'"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-fb-mcp-token-password-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -8674,6 +9041,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -8824,11 +9193,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($sec-has-db and $sec-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-fr-mcp-token-password-button"
+                                                            ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'system'"/>
+                                                                <xf:property name="secret-key" value="'fr-mcp-token-password'"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-fr-mcp-token-password-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -8845,6 +9231,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -9117,11 +9505,28 @@
                                                                         $form-resources/encryption-section/status-not-configured
                                                                 "/>
                                                         </xh:span>
-                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($atp-has-db and $atp-ext-src = 'boot')]}">
+                                                        <xh:span
+                                                            class="fr-config-secret-pill {'xforms-hidden'[not($atp-has-db and $atp-ext-src = 'boot')]}"
+                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                         </xh:span>
                                                     </xh:div>
                                                     <xh:div class="fr-config-secret-card-actions">
+                                                        <xf:trigger
+                                                            id="import-access-token-password-button"
+                                                            ref=".[$atp-kek-available and not($atp-has-db) and $atp-ext-src = 'boot']"
+                                                            appearance="xxf:mini">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                            </xf:label>
+                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                <xf:property name="kind"       value="'system'"/>
+                                                                <xf:property name="secret-key" value="'access-token-password'"/>
+                                                                <xf:property name="s3-name"    value="''"/>
+                                                            </xf:dispatch>
+                                                        </xf:trigger>
                                                         <xf:trigger
                                                             id="set-access-token-password-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -9138,6 +9543,8 @@
                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -9293,9 +9700,24 @@
                                                 $normalized-filter = '' or
                                                 $encryption-tab-header-matches-filter or
                                                 contains(
-                                                    lower-case(concat('oxf.fr.field-encryption.password field level encryption password fallback danger area ', $form-resources/encryption-section/field-encryption-group, ' ', $form-resources/encryption-section/danger-area-badge, ' ', $form-resources/encryption-section/field-encryption-password-label, ' ', $form-resources/encryption-section/field-encryption-fallback-label)),
+                                                    lower-case(concat('oxf.fr.field-encryption.password field level encryption password fallback danger area verify ', $form-resources/encryption-section/field-encryption-group, ' ', $form-resources/encryption-section/danger-area-badge, ' ', $form-resources/encryption-section/field-encryption-password-label, ' ', $form-resources/encryption-section/field-encryption-fallback-label)),
                                                     $normalized-filter
                                                 )"/>
+                                        <xf:var name="fep-el"                 value="field-encryption-password"/>
+                                        <xf:var name="fbp-el"                 value="field-encryption-password-read-fallback"/>
+                                        <xf:var name="rotated-in-session"     value="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session = 'true'"/>
+                                        <xf:var name="has-unsaved-fep-edits"  value="string($fep-el/@envelope) != string($fep-el/@saved-envelope) or string($fbp-el/@envelope) != string($fbp-el/@saved-envelope)"/>
+                                        <xf:var name="fep-saved-active"       value="$fep-el/@saved-configured = 'true'"/>
+                                        <xf:var name="fbp-any-configured"     value="xxf:non-blank($fbp-el/@envelope) or string($fbp-el/@external-source) != 'none'"/>
+                                        <xf:var name="verify-inst"            value="instance('fr-verify-encryption-instance')"/>
+                                        <xf:var name="verify-state"           value="string($verify-inst/@state)"/>
+                                        <xf:var name="verify-checked"         value="xs:integer(($verify-inst/@checked-documents[. castable as xs:integer], 0)[1])"/>
+                                        <xf:var name="verify-total"           value="xs:integer(($verify-inst/@total-documents[. castable as xs:integer], 0)[1])"/>
+                                        <xf:var name="verify-active-only"     value="xs:integer(($verify-inst/@active-only-documents[. castable as xs:integer], 0)[1])"/>
+                                        <xf:var name="verify-fallback-count"  value="xs:integer(($verify-inst/@fallback-documents[. castable as xs:integer], 0)[1])"/>
+                                        <xf:var name="verify-unreadable"      value="xs:integer(($verify-inst/@unreadable-documents[. castable as xs:integer], 0)[1])"/>
+                                        <xf:var name="verify-all-active"      value="$verify-state = 'completed' and $verify-fallback-count = 0 and $verify-unreadable = 0 and not($has-unsaved-fep-edits)"/>
+
                                         <xh:div class="fr-config-subgroup fr-config-subgroup-danger">
                                             <xh:div
                                                 class="
@@ -9313,6 +9735,207 @@
                                                             <xh:i class="fa fa-fw fa-triangle-exclamation" aria-hidden="true"/>
                                                             <xf:output ref="$form-resources/encryption-section/danger-area-badge"/>
                                                         </xh:span>
+                                                    </xh:div>
+                                                    <xf:group ref=".[$fep-saved-active and $verify-state != 'running']">
+                                                        <xf:trigger
+                                                            id="verify-encrypted-data-button"
+                                                            appearance="xxf:outline xxf:small">
+                                                            <xf:label>
+                                                                <xh:i class="fa fa-fw fa-shield-halved" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/verify-encrypted-data)"/>
+                                                            </xf:label>
+                                                            <xf:hint value="if ($has-unsaved-fep-edits) then $form-resources/encryption-section/verify-encrypted-data-unsaved-hint else ''"/>
+                                                            <xf:action event="DOMActivate" if="not($has-unsaved-fep-edits)">
+                                                                <xf:setvalue ref="instance('fr-verify-encryption-instance')/@state"             value="'running'"/>
+                                                                <xf:setvalue ref="instance('fr-verify-encryption-instance')/@checked-documents" value="'0'"/>
+                                                                <xf:setvalue ref="instance('fr-verify-encryption-instance')/@total-documents"   value="'0'"/>
+                                                                <xf:send submission="verify-encryption-kickoff-submission"/>
+                                                                <xf:action if="instance('fr-configuration-ui-instance')/verify-encryption-polling != 'true'">
+                                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/verify-encryption-polling" value="'true'"/>
+                                                                    <xf:dispatch name="fr-verify-encryption-poll" targetid="fr-form-model" delay="400"/>
+                                                                </xf:action>
+                                                            </xf:action>
+                                                        </xf:trigger>
+                                                    </xf:group>
+                                                </xh:div>
+
+                                                <!-- Post-Rotation Re-encryption Reminders & Async Verification Banners -->
+                                                <xh:div
+                                                    class="
+                                                        fr-config-subgroup-banners
+                                                        {'xforms-hidden'[not($rotated-in-session or ($fbp-any-configured and not($verify-all-active)) or $verify-state != 'idle')]}
+                                                    ">
+                                                    <!-- Unsaved rotation reminder -->
+                                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-warning {'xforms-hidden'[not($rotated-in-session)]}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw fa-rotate fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output ref="$form-resources/encryption-section/reencrypt-reminder-unsaved-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body">
+                                                                    <xf:output ref="$form-resources/encryption-section/reencrypt-reminder-unsaved-body"/>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                        <xh:div class="fr-config-kek-banner-actions">
+                                                            <xh:a href="/fr/admin" target="_blank" rel="noopener" class="btn btn-mini">
+                                                                <xh:i class="fa fa-fw fa-up-right-from-square" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/open-forms-admin)"/>
+                                                            </xh:a>
+                                                        </xh:div>
+                                                    </xh:div>
+
+                                                    <!-- Saved read-fallback re-encryption reminder -->
+                                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-warning {'xforms-hidden'[not(not($rotated-in-session) and $fbp-any-configured and not($verify-all-active))]}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw fa-clock-rotate-left fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output ref="$form-resources/encryption-section/reencrypt-reminder-saved-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body">
+                                                                    <xf:output ref="$form-resources/encryption-section/reencrypt-reminder-saved-body"/>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                        <xh:div class="fr-config-kek-banner-actions">
+                                                            <xh:a href="/fr/admin" target="_blank" rel="noopener" class="btn btn-mini">
+                                                                <xh:i class="fa fa-fw fa-up-right-from-square" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/open-forms-admin)"/>
+                                                            </xh:a>
+                                                        </xh:div>
+                                                    </xh:div>
+
+                                                    <!-- Verification Running Progress Banner -->
+                                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-info {'xforms-hidden'[$verify-state != 'running']}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw fa-spinner fa-spin fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output ref="$form-resources/encryption-section/verify-running-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body">
+                                                                    <xf:output
+                                                                        value="
+                                                                            concat(
+                                                                                $form-resources/encryption-section/verify-running-progress-prefix,
+                                                                                $verify-checked,
+                                                                                $form-resources/encryption-section/verify-running-progress-middle,
+                                                                                $verify-total,
+                                                                                $form-resources/encryption-section/verify-running-progress-suffix
+                                                                            )"/>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                        <xh:div class="fr-config-kek-banner-actions">
+                                                            <xf:trigger id="cancel-verify-encrypted-data-button" appearance="xxf:mini">
+                                                                <xf:label ref="$form-resources/encryption-section/verify-cancel"/>
+                                                                <xf:send event="DOMActivate" submission="verify-encryption-cancel-submission"/>
+                                                            </xf:trigger>
+                                                        </xh:div>
+                                                    </xh:div>
+
+                                                    <!-- Verification Result: All Active (Green) -->
+                                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-success {'xforms-hidden'[not($verify-state = 'completed' and $verify-fallback-count = 0 and $verify-unreadable = 0)]}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw fa-circle-check fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output ref="$form-resources/encryption-section/verify-all-active-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body">
+                                                                    <xf:output
+                                                                        value="
+                                                                            if ($verify-active-only gt 0) then
+                                                                                concat(
+                                                                                    $form-resources/encryption-section/verify-all-active-body-prefix,
+                                                                                    $verify-active-only,
+                                                                                    $form-resources/encryption-section/verify-all-active-body-suffix
+                                                                                )
+                                                                            else
+                                                                                string($form-resources/encryption-section/verify-none-found-body)
+                                                                        "/>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                    </xh:div>
+
+                                                    <!-- Verification Result: Fallback Still Required (Warning) -->
+                                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-warning {'xforms-hidden'[not($verify-state = 'completed' and $verify-fallback-count gt 0 and $verify-unreadable = 0)]}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw fa-triangle-exclamation fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output ref="$form-resources/encryption-section/verify-fallback-needed-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body">
+                                                                    <xf:output
+                                                                        value="
+                                                                            concat(
+                                                                                $form-resources/encryption-section/verify-fallback-needed-body-prefix,
+                                                                                $verify-fallback-count,
+                                                                                $form-resources/encryption-section/verify-fallback-needed-body-suffix
+                                                                            )"/>
+                                                                    <xh:div class="fr-config-verify-forms-list">
+                                                                        <xf:repeat id="verify-fallback-forms-repeat" ref="$verify-inst/form[xs:integer((@fallback-documents[. castable as xs:integer], 0)[1]) gt 0]">
+                                                                            <xh:span class="fr-config-secret-xpath-chip">
+                                                                                <xf:output value="concat(@app, '/', @form, ' v', (@version[xxf:non-blank()], '1')[1], ' (', @fallback-documents, ')')"/>
+                                                                            </xh:span>
+                                                                        </xf:repeat>
+                                                                    </xh:div>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                        <xh:div class="fr-config-kek-banner-actions">
+                                                            <xh:a href="/fr/admin" target="_blank" rel="noopener" class="btn btn-mini">
+                                                                <xh:i class="fa fa-fw fa-up-right-from-square" aria-hidden="true"/>
+                                                                <xf:output value="concat(' ', $form-resources/encryption-section/open-forms-admin)"/>
+                                                            </xh:a>
+                                                        </xh:div>
+                                                    </xh:div>
+
+                                                    <!-- Verification Result: Unreadable Data Detected (Error) -->
+                                                    <xh:div class="fr-config-kek-banner fr-config-kek-banner-error {'xforms-hidden'[not($verify-state = 'completed' and $verify-unreadable gt 0)]}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw fa-triangle-exclamation fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output ref="$form-resources/encryption-section/verify-unreadable-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body">
+                                                                    <xf:output
+                                                                        value="
+                                                                            concat(
+                                                                                $form-resources/encryption-section/verify-unreadable-body-prefix,
+                                                                                $verify-unreadable,
+                                                                                $form-resources/encryption-section/verify-unreadable-body-suffix
+                                                                            )"/>
+                                                                    <xh:div class="fr-config-verify-forms-list">
+                                                                        <xf:repeat id="verify-unreadable-forms-repeat" ref="$verify-inst/form[xs:integer((@unreadable-documents[. castable as xs:integer], 0)[1]) gt 0]">
+                                                                            <xh:span class="fr-config-secret-xpath-chip">
+                                                                                <xf:output value="concat(@app, '/', @form, ' v', (@version[xxf:non-blank()], '1')[1], ' (', @unreadable-documents, ')')"/>
+                                                                            </xh:span>
+                                                                        </xf:repeat>
+                                                                    </xh:div>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
+                                                    </xh:div>
+
+                                                    <!-- Verification Cancelled / Error -->
+                                                    <xh:div class="fr-config-kek-banner {'fr-config-kek-banner-error'[$verify-state = ('error', 'missing-active-key')]} {'xforms-hidden'[not($verify-state = ('cancelled', 'error', 'missing-active-key'))]}">
+                                                        <xh:div class="fr-config-kek-banner-main">
+                                                            <xh:i class="fa fa-fw {if ($verify-state = 'cancelled') then 'fa-ban' else 'fa-triangle-exclamation'} fr-config-kek-banner-icon" aria-hidden="true"/>
+                                                            <xh:div>
+                                                                <xh:div class="fr-config-kek-banner-title">
+                                                                    <xf:output value="if ($verify-state = 'cancelled') then $form-resources/encryption-section/verify-cancelled-title else $form-resources/encryption-section/verify-error-title"/>
+                                                                </xh:div>
+                                                                <xh:div class="fr-config-kek-banner-body {'xforms-hidden'[xxf:is-blank($verify-inst/@error)]}">
+                                                                    <xf:output value="$verify-inst/@error"/>
+                                                                </xh:div>
+                                                            </xh:div>
+                                                        </xh:div>
                                                     </xh:div>
                                                 </xh:div>
 
@@ -9364,7 +9987,9 @@
                                                                                     $form-resources/encryption-section/status-not-configured
                                                                             "/>
                                                                     </xh:span>
-                                                                    <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($fep-has-db and $fep-ext-src = 'boot')]}">
+                                                                    <xh:span
+                                                                        class="fr-config-secret-pill {'xforms-hidden'[not($fep-has-db and $fep-ext-src = 'boot')]}"
+                                                                        title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                                         <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                                     </xh:span>
                                                                     <xh:span class="fr-config-secret-pill">
@@ -9373,6 +9998,21 @@
                                                                     </xh:span>
                                                                 </xh:div>
                                                                 <xh:div class="fr-config-secret-card-actions">
+                                                                    <xf:trigger
+                                                                        id="import-field-encryption-password-button"
+                                                                        ref=".[$kek-available and not($fep-has-db) and $fep-ext-src = 'boot']"
+                                                                        appearance="xxf:mini">
+                                                                        <xf:label>
+                                                                            <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                            <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                                        </xf:label>
+                                                                        <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                                        <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                            <xf:property name="kind"       value="'system'"/>
+                                                                            <xf:property name="secret-key" value="'field-encryption-password'"/>
+                                                                            <xf:property name="s3-name"    value="''"/>
+                                                                        </xf:dispatch>
+                                                                    </xf:trigger>
                                                                     <xf:trigger
                                                                         id="set-field-encryption-password-button"
                                                                         ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -9383,7 +10023,9 @@
                                                                                 value="
                                                                                     concat(
                                                                                         ' ',
-                                                                                        if ($fep-has-db or $fep-ext-src = 'boot') then
+                                                                                        if ($rotated-in-session) then
+                                                                                            $form-resources/encryption-section/change-pending-password
+                                                                                        else if ($fep-has-db or $fep-ext-src = 'boot') then
                                                                                             $form-resources/encryption-section/rotate-password
                                                                                         else if ($fep-ext-src = 'external') then
                                                                                             $form-resources/encryption-section/change-password
@@ -9399,6 +10041,8 @@
                                                                             <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                             <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                             <xf:setvalue ref="$dlg/move-old-to-fallback" value="'true'"/>
+                                                                            <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                            <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                             <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                             <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                             <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -9475,11 +10119,28 @@
                                                                                         $form-resources/encryption-section/status-external
                                                                                 "/>
                                                                         </xh:span>
-                                                                        <xh:span class="fr-config-secret-pill {'xforms-hidden'[not($fbp-has-db and $fbp-ext-src = 'boot')]}">
+                                                                        <xh:span
+                                                                            class="fr-config-secret-pill {'xforms-hidden'[not($fbp-has-db and $fbp-ext-src = 'boot')]}"
+                                                                            title="{$form-resources/encryption-section/status-overrides-boot-hint}">
                                                                             <xf:output ref="$form-resources/encryption-section/status-overrides-boot"/>
                                                                         </xh:span>
                                                                     </xh:div>
                                                                     <xh:div class="fr-config-secret-card-actions">
+                                                                        <xf:trigger
+                                                                            id="import-field-encryption-fallback-button"
+                                                                            ref=".[$kek-available and not($fbp-has-db) and $fbp-ext-src = 'boot']"
+                                                                            appearance="xxf:mini">
+                                                                            <xf:label>
+                                                                                <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
+                                                                                <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
+                                                                            </xf:label>
+                                                                            <xf:hint ref="$form-resources/encryption-section/import-boot-secret-hint"/>
+                                                                            <xf:dispatch event="DOMActivate" name="fr-import-boot-secret" targetid="fr-form-model">
+                                                                                <xf:property name="kind"       value="'system'"/>
+                                                                                <xf:property name="secret-key" value="'field-encryption-password-read-fallback'"/>
+                                                                                <xf:property name="s3-name"    value="''"/>
+                                                                            </xf:dispatch>
+                                                                        </xf:trigger>
                                                                         <xf:trigger
                                                                             id="replace-field-encryption-fallback-button"
                                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
@@ -9496,6 +10157,8 @@
                                                                                 <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                                 <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                                 <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                                <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                                <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                                 <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                                 <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                                 <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -9543,6 +10206,8 @@
                                                                     <xf:setvalue ref="$dlg/password"             value="''"/>
                                                                     <xf:setvalue ref="$dlg/reveal"               value="'false'"/>
                                                                     <xf:setvalue ref="$dlg/move-old-to-fallback" value="'false'"/>
+                                                                    <xf:setvalue ref="$dlg/reencrypt-confirmed"  value="'false'"/>
+                                                                    <xf:setvalue ref="$dlg/danger-confirm-text"  value="''"/>
                                                                     <xf:setvalue ref="$dlg/saved-confirmed"      value="'false'"/>
                                                                     <xf:setvalue ref="$dlg/show-errors"          value="'false'"/>
                                                                     <xf:setvalue ref="$dlg/error"                value="''"/>
@@ -11050,12 +11715,14 @@
 
                     <xf:action event="xxforms-dialog-close" phase="target">
                         <xf:var name="dlg" value="instance('fr-configuration-ui-instance')/system-password-dialog"/>
-                        <xf:setvalue ref="$dlg/password"        value="''"/>
-                        <xf:setvalue ref="$dlg/reveal"          value="'false'"/>
-                        <xf:setvalue ref="$dlg/saved-confirmed" value="'false'"/>
-                        <xf:setvalue ref="$dlg/show-errors"     value="'false'"/>
-                        <xf:setvalue ref="$dlg/error"           value="''"/>
-                        <xf:setvalue ref="$dlg/open"            value="'false'"/>
+                        <xf:setvalue ref="$dlg/password"            value="''"/>
+                        <xf:setvalue ref="$dlg/reveal"              value="'false'"/>
+                        <xf:setvalue ref="$dlg/reencrypt-confirmed" value="'false'"/>
+                        <xf:setvalue ref="$dlg/danger-confirm-text" value="''"/>
+                        <xf:setvalue ref="$dlg/saved-confirmed"     value="'false'"/>
+                        <xf:setvalue ref="$dlg/show-errors"         value="'false'"/>
+                        <xf:setvalue ref="$dlg/error"               value="''"/>
+                        <xf:setvalue ref="$dlg/open"                value="'false'"/>
                     </xf:action>
 
                     <xf:group
@@ -11089,10 +11756,22 @@
                                     string($form-resources/encryption-section/password-hint)
                                 else
                                     string($form-resources/encryption-section/secret-value-add-hint)"/>
-                        <xf:var name="prev-fep"               value="instance('fr-configuration-instance')/system-secrets/field-encryption-password"/>
-                        <xf:var name="has-rotatable-db"       value="xxf:non-blank($prev-fep/@envelope) and $prev-fep/@kek-status = ('active', 'fallback')"/>
-                        <xf:var name="has-rotatable-boot"     value="xxf:is-blank($prev-fep/@envelope) and $prev-fep/@external-source = 'boot'"/>
-                        <xf:var name="can-rotate-to-fallback" value="$target-scope != 'scoped' and $target = 'field-encryption-password' and ($has-rotatable-db or $has-rotatable-boot)"/>
+                        <xf:var name="is-fep"                        value="$target-scope != 'scoped' and $target = 'field-encryption-password'"/>
+                        <xf:var name="is-fbp"                        value="$target-scope != 'scoped' and $target = 'field-encryption-password-read-fallback'"/>
+                        <xf:var name="rotated-in-session"            value="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session = 'true'"/>
+                        <xf:var name="prev-fep"                      value="instance('fr-configuration-instance')/system-secrets/field-encryption-password"/>
+                        <xf:var name="prev-fbp"                      value="instance('fr-configuration-instance')/system-secrets/field-encryption-password-read-fallback"/>
+                        <xf:var name="has-rotatable-db"              value="xxf:non-blank($prev-fep/@session-base-envelope) and $prev-fep/@kek-status = ('active', 'fallback')"/>
+                        <xf:var name="has-rotatable-boot"            value="xxf:is-blank($prev-fep/@session-base-envelope) and $prev-fep/@external-source = 'boot'"/>
+                        <xf:var name="has-existing-fep"              value="$has-rotatable-db or $has-rotatable-boot or $prev-fep/@saved-configured = 'true'"/>
+                        <xf:var name="has-existing-fbp"              value="xxf:non-blank($prev-fbp/@envelope) or string($prev-fbp/@external-source) != 'none'"/>
+                        <xf:var name="can-rotate-to-fallback"        value="$is-fep and not($rotated-in-session) and ($has-rotatable-db or $has-rotatable-boot)"/>
+                        <xf:var name="high-risk-no-fallback"         value="$is-fep and not($rotated-in-session) and $has-existing-fep and (not($can-rotate-to-fallback) or string(move-old-to-fallback) != 'true')"/>
+                        <xf:var name="high-risk-overwrite-fallback"  value="$is-fep and not($rotated-in-session) and $can-rotate-to-fallback and string(move-old-to-fallback) = 'true' and $prev-fbp/@saved-configured = 'true'"/>
+                        <xf:var name="high-risk-replace-fallback"    value="$is-fbp and $has-existing-fbp"/>
+                        <xf:var name="is-high-risk-change"           value="$high-risk-no-fallback or $high-risk-overwrite-fallback or $high-risk-replace-fallback"/>
+                        <xf:var name="requires-reencrypt-confirm"    value="$is-fep and ($has-existing-fep or $rotated-in-session) and not($is-high-risk-change)"/>
+                        <xf:var name="required-danger-word"          value="if ($is-fbp) then 'REPLACE' else 'ROTATE'"/>
                         <xf:var name="pwd"                    value="string(password)"/>
                         <xf:var name="utf8-bytes"             value="frf:operationalPasswordUtf8Bytes($pwd)"/>
                         <xf:var name="score"                  value="frf:operationalPasswordScore($pwd)"/>
@@ -11230,6 +11909,56 @@
                             </fr:checkbox-input>
                         </xf:group>
 
+                        <!-- Note When Previous Active Password Was Already Staged as Read-Fallback in This Session -->
+                        <xf:group ref=".[$is-fep and $rotated-in-session]" class="fr-config-scope-dialog-field">
+                            <xh:div class="fr-config-dialog-callout fr-config-dialog-callout-info">
+                                <xh:i class="fa fa-fw fa-circle-info" aria-hidden="true"/>
+                                <xh:div>
+                                    <xf:output ref="$form-resources/encryption-section/fallback-already-staged-note"/>
+                                </xh:div>
+                            </xh:div>
+                        </xf:group>
+
+                        <!-- Tier 1 Confirmation: Standard Rotation Re-encryption Acknowledgment -->
+                        <xf:group ref=".[$requires-reencrypt-confirm]" class="fr-config-scope-dialog-field">
+                            <xh:div class="fr-config-dialog-callout">
+                                <xh:i class="fa fa-fw fa-rotate" aria-hidden="true"/>
+                                <xh:div>
+                                    <xf:output ref="$form-resources/encryption-section/rotate-reencrypt-callout"/>
+                                </xh:div>
+                            </xh:div>
+                            <fr:checkbox-input id="confirm-reencrypt-encryption-password-control" ref="reencrypt-confirmed">
+                                <xf:label ref="$form-resources/encryption-section/reencrypt-confirmed-label"/>
+                            </fr:checkbox-input>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or string($dlg/reencrypt-confirmed) = 'true']}">
+                                <xf:output ref="$form-resources/encryption-section/error-reencrypt-unconfirmed"/>
+                            </xh:div>
+                        </xf:group>
+
+                        <!-- Tier 2 Confirmation: High-Risk Change (Overwriting Existing Fallback, Unchecking Fallback, or Replacing Fallback) -->
+                        <xf:group ref=".[$is-high-risk-change]" class="fr-config-scope-dialog-field">
+                            <xh:div class="fr-config-dialog-callout fr-config-dialog-callout-danger">
+                                <xh:i class="fa fa-fw fa-triangle-exclamation" aria-hidden="true"/>
+                                <xh:div>
+                                    <xf:output
+                                        value="
+                                            if ($high-risk-replace-fallback) then
+                                                $form-resources/encryption-section/danger-replace-fallback-warning
+                                            else if ($high-risk-overwrite-fallback) then
+                                                $form-resources/encryption-section/danger-overwrite-fallback-warning
+                                            else
+                                                $form-resources/encryption-section/danger-no-fallback-warning
+                                        "/>
+                                </xh:div>
+                            </xh:div>
+                            <xf:input id="danger-confirm-system-password-input" ref="danger-confirm-text" incremental="true">
+                                <xf:label value="if ($is-fbp) then $form-resources/encryption-section/danger-replace-confirm-label else $form-resources/encryption-section/danger-rotate-confirm-label"/>
+                            </xf:input>
+                            <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or xxf:trim(string($dlg/danger-confirm-text)) = $required-danger-word]}">
+                                <xf:output value="if ($is-fbp) then $form-resources/encryption-section/error-danger-replace-unconfirmed else $form-resources/encryption-section/error-danger-rotate-unconfirmed"/>
+                            </xh:div>
+                        </xf:group>
+
                         <!-- Mandatory "I have saved this password" Safeguard (Field-Level Encryption ONLY) -->
                         <xf:group ref=".[$requires-saved-confirm]" class="fr-config-scope-dialog-field">
                             <xh:div class="fr-config-dialog-callout">
@@ -11251,14 +11980,25 @@
                         </xh:div>
 
                         <xh:div class="fr-config-scope-dialog-buttons">
-                            <xf:trigger id="confirm-system-password-dialog-button" appearance="xxf:primary">
-                                <xf:label ref="$form-resources/encryption-section/apply"/>
+                            <xf:trigger
+                                id="confirm-system-password-dialog-button"
+                                appearance="xxf:primary"
+                                class="{'fr-config-danger-trigger'[$is-high-risk-change]}">
+                                <xf:label
+                                    value="
+                                        if ($is-fep and ($has-existing-fep or $rotated-in-session)) then
+                                            $form-resources/encryption-section/rotate-password
+                                        else if ($high-risk-replace-fallback) then
+                                            $form-resources/encryption-section/replace-fallback-button
+                                        else
+                                            $form-resources/encryption-section/apply
+                                    "/>
                                 <xf:action event="DOMActivate">
-                                    <xf:var name="cur-dlg"        value="instance('fr-configuration-ui-instance')/system-password-dialog"/>
-                                    <xf:var name="cur-target"     value="string($cur-dlg/target)"/>
-                                    <xf:var name="cur-scope"      value="string($cur-dlg/scope)"/>
-                                    <xf:var name="cur-sel-id"     value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
-                                    <xf:var name="cur-scope-node" value="(instance('fr-configuration-instance')/app-form-overrides/override[@id = $cur-sel-id], instance('fr-configuration-instance'))[1]"/>
+                                    <xf:var name="cur-dlg"               value="instance('fr-configuration-ui-instance')/system-password-dialog"/>
+                                    <xf:var name="cur-target"            value="string($cur-dlg/target)"/>
+                                    <xf:var name="cur-scope"             value="string($cur-dlg/scope)"/>
+                                    <xf:var name="cur-sel-id"            value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
+                                    <xf:var name="cur-scope-node"        value="(instance('fr-configuration-instance')/app-form-overrides/override[@id = $cur-sel-id], instance('fr-configuration-instance'))[1]"/>
                                     <xf:var
                                         name="cur-node"
                                         value="
@@ -11266,22 +12006,25 @@
                                                 $cur-scope-node/scoped-secrets/*[name() = $cur-target]
                                             else
                                                 instance('fr-configuration-instance')/system-secrets/*[name() = $cur-target]"/>
-                                    <xf:var name="cur-pwd"        value="string($cur-dlg/password)"/>
-                                    <xf:var name="cur-req-strong" value="string($cur-node/@requires-strong-password) = 'true'"/>
-                                    <xf:var name="cur-req-save"   value="string($cur-node/@requires-saved-confirm) = 'true'"/>
-                                    <xf:var name="cur-val-ok"     value="if ($cur-req-strong) then frf:isOperationalPasswordStrongEnough($cur-pwd) else xxf:non-blank($cur-pwd)"/>
-                                    <xf:var name="cur-saved-ok"   value="not($cur-req-save) or string($cur-dlg/saved-confirmed) = 'true'"/>
-                                    <xf:var name="cur-prop-name"  value="string($cur-node/@name)"/>
+                                    <xf:var name="cur-pwd"               value="string($cur-dlg/password)"/>
+                                    <xf:var name="cur-req-strong"        value="string($cur-node/@requires-strong-password) = 'true'"/>
+                                    <xf:var name="cur-req-save"          value="string($cur-node/@requires-saved-confirm) = 'true'"/>
+                                    <xf:var name="cur-val-ok"            value="if ($cur-req-strong) then frf:isOperationalPasswordStrongEnough($cur-pwd) else xxf:non-blank($cur-pwd)"/>
+                                    <xf:var name="cur-saved-ok"          value="not($cur-req-save) or string($cur-dlg/saved-confirmed) = 'true'"/>
+                                    <xf:var name="cur-reencrypt-ok"      value="not($requires-reencrypt-confirm) or string($cur-dlg/reencrypt-confirmed) = 'true'"/>
+                                    <xf:var name="cur-danger-ok"         value="not($is-high-risk-change) or xxf:trim(string($cur-dlg/danger-confirm-text)) = $required-danger-word"/>
+                                    <xf:var name="cur-prop-name"         value="string($cur-node/@name)"/>
 
-                                    <xf:action if="not($cur-val-ok and $cur-saved-ok) or empty($cur-node)">
+                                    <xf:action if="not($cur-val-ok and $cur-saved-ok and $cur-reencrypt-ok and $cur-danger-ok) or empty($cur-node)">
                                         <xf:setvalue ref="$cur-dlg/show-errors" value="'true'"/>
                                     </xf:action>
 
-                                    <xf:action if="$cur-val-ok and $cur-saved-ok and exists($cur-node)">
-                                        <xf:var name="sys-secrets"  value="instance('fr-configuration-instance')/system-secrets"/>
-                                        <xf:var name="cur-prev-fep" value="$sys-secrets/field-encryption-password"/>
-                                        <xf:var name="cur-rot-db"   value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:non-blank($cur-prev-fep/@envelope) and $cur-prev-fep/@kek-status = ('active', 'fallback')"/>
-                                        <xf:var name="cur-rot-boot" value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:is-blank($cur-prev-fep/@envelope) and $cur-prev-fep/@external-source = 'boot'"/>
+                                    <xf:action if="$cur-val-ok and $cur-saved-ok and $cur-reencrypt-ok and $cur-danger-ok and exists($cur-node)">
+                                        <xf:var name="sys-secrets"       value="instance('fr-configuration-instance')/system-secrets"/>
+                                        <xf:var name="cur-prev-fep"      value="$sys-secrets/field-encryption-password"/>
+                                        <xf:var name="cur-rotated-sess"  value="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session = 'true'"/>
+                                        <xf:var name="cur-rot-db"        value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and not($cur-rotated-sess) and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:non-blank($cur-prev-fep/@session-base-envelope) and $cur-prev-fep/@kek-status = ('active', 'fallback')"/>
+                                        <xf:var name="cur-rot-boot"      value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and not($cur-rotated-sess) and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:is-blank($cur-prev-fep/@session-base-envelope) and $cur-prev-fep/@external-source = 'boot'"/>
                                         <xf:var
                                             name="fb-res"
                                             value="
@@ -11296,7 +12039,7 @@
                                                         false(),
                                                         'none',
                                                         '',
-                                                        string($cur-prev-fep/@envelope)
+                                                        string($cur-prev-fep/@session-base-envelope)
                                                     )/*
                                                 else if ($cur-rot-boot) then
                                                     frf:promoteBootFieldEncryptionPasswordToFallbackXml()/*
@@ -11324,6 +12067,10 @@
                                                     <xf:setvalue ref="$fb-node/@kek-status" value="$fb-res/@kek-status"/>
                                                     <xf:setvalue ref="$fb-node/@kek-scheme" value="$fb-res/@kek-scheme"/>
                                                     <xf:setvalue ref="$fb-node/@kek-kid"    value="$fb-res/@kek-kid"/>
+                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'true'"/>
+                                                </xf:action>
+                                                <xf:action if="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and $has-existing-fep and not($cur-rotated-sess) and not(exists($fb-res))">
+                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'true'"/>
                                                 </xf:action>
                                                 <xf:setvalue ref="$cur-node/@envelope"   value="$enc-res/@envelope"/>
                                                 <xf:setvalue ref="$cur-node/@kek-status" value="$enc-res/@kek-status"/>
@@ -11332,12 +12079,14 @@
                                                 <xf:setvalue if="exists($cur-node/@bound-property-name)" ref="$cur-node/@bound-property-name" value="$cur-prop-name"/>
                                                 <xf:setvalue ref="$sys-secrets/@kek-available" value="'true'"/>
                                                 <xf:setvalue ref="$sys-secrets/@active-kek"    value="frf:activeConfigurationKekDisplay()"/>
-                                                <xf:setvalue ref="$cur-dlg/password"        value="''"/>
-                                                <xf:setvalue ref="$cur-dlg/reveal"          value="'false'"/>
-                                                <xf:setvalue ref="$cur-dlg/saved-confirmed" value="'false'"/>
-                                                <xf:setvalue ref="$cur-dlg/show-errors"     value="'false'"/>
-                                                <xf:setvalue ref="$cur-dlg/error"           value="''"/>
-                                                <xf:setvalue ref="$cur-dlg/open"            value="'false'"/>
+                                                <xf:setvalue ref="$cur-dlg/password"            value="''"/>
+                                                <xf:setvalue ref="$cur-dlg/reveal"              value="'false'"/>
+                                                <xf:setvalue ref="$cur-dlg/reencrypt-confirmed" value="'false'"/>
+                                                <xf:setvalue ref="$cur-dlg/danger-confirm-text" value="''"/>
+                                                <xf:setvalue ref="$cur-dlg/saved-confirmed"     value="'false'"/>
+                                                <xf:setvalue ref="$cur-dlg/show-errors"         value="'false'"/>
+                                                <xf:setvalue ref="$cur-dlg/error"               value="''"/>
+                                                <xf:setvalue ref="$cur-dlg/open"                value="'false'"/>
                                                 <xf:rebuild/>
                                                 <xf:recalculate/>
                                                 <xf:refresh/>
@@ -11352,12 +12101,14 @@
                                 <xf:label ref="$form-resources/encryption-section/cancel"/>
                                 <xf:action event="DOMActivate">
                                     <xf:var name="cur-dlg" value="instance('fr-configuration-ui-instance')/system-password-dialog"/>
-                                    <xf:setvalue ref="$cur-dlg/password"        value="''"/>
-                                    <xf:setvalue ref="$cur-dlg/reveal"          value="'false'"/>
-                                    <xf:setvalue ref="$cur-dlg/saved-confirmed" value="'false'"/>
-                                    <xf:setvalue ref="$cur-dlg/show-errors"     value="'false'"/>
-                                    <xf:setvalue ref="$cur-dlg/error"           value="''"/>
-                                    <xf:setvalue ref="$cur-dlg/open"            value="'false'"/>
+                                    <xf:setvalue ref="$cur-dlg/password"            value="''"/>
+                                    <xf:setvalue ref="$cur-dlg/reveal"              value="'false'"/>
+                                    <xf:setvalue ref="$cur-dlg/reencrypt-confirmed" value="'false'"/>
+                                    <xf:setvalue ref="$cur-dlg/danger-confirm-text" value="''"/>
+                                    <xf:setvalue ref="$cur-dlg/saved-confirmed"     value="'false'"/>
+                                    <xf:setvalue ref="$cur-dlg/show-errors"         value="'false'"/>
+                                    <xf:setvalue ref="$cur-dlg/error"               value="''"/>
+                                    <xf:setvalue ref="$cur-dlg/open"                value="'false'"/>
                                     <xxf:hide dialog="fr-config-system-password-dialog"/>
                                 </xf:action>
                             </xf:trigger>
@@ -11458,8 +12209,12 @@
                     <xf:group
                         ref="instance('fr-configuration-ui-instance')/clear-secret-dialog[open = 'true']"
                         class="fr-config-scope-dialog-body">
-                        <xf:var name="ctarget" value="string(target)"/>
-                        <xf:var name="cscope"  value="string(scope)"/>
+                        <xf:var name="ctarget"       value="string(target)"/>
+                        <xf:var name="cscope"        value="string(scope)"/>
+                        <xf:var name="v-inst"        value="instance('fr-verify-encryption-instance')"/>
+                        <xf:var name="v-state"       value="string($v-inst/@state)"/>
+                        <xf:var name="v-fb-count"    value="xs:integer(($v-inst/@fallback-documents[. castable as xs:integer], 0)[1])"/>
+                        <xf:var name="v-unr-count"   value="xs:integer(($v-inst/@unreadable-documents[. castable as xs:integer], 0)[1])"/>
 
                         <xh:div>
                             <xf:output
@@ -11495,6 +12250,36 @@
                                         )
                                 "/>
                         </xh:div>
+
+                        <!-- Verification status summary when clearing Read-Fallback Password -->
+                        <xf:group ref=".[$ctarget = 'field-encryption-password-read-fallback']" class="fr-config-scope-dialog-field">
+                            <xh:div
+                                class="
+                                    fr-config-dialog-callout
+                                    {'fr-config-dialog-callout-success'[$v-state = 'completed' and $v-fb-count = 0 and $v-unr-count = 0]}
+                                    {'fr-config-dialog-callout-danger'[$v-state = 'completed' and ($v-fb-count gt 0 or $v-unr-count gt 0)]}
+                                ">
+                                <xh:i
+                                    class="
+                                        fa fa-fw
+                                        {if ($v-state = 'completed' and $v-fb-count = 0 and $v-unr-count = 0) then 'fa-circle-check' else 'fa-triangle-exclamation'}
+                                    "
+                                    aria-hidden="true"/>
+                                <xh:div>
+                                    <xf:output
+                                        value="
+                                            if ($v-state = 'completed' and $v-fb-count = 0 and $v-unr-count = 0) then
+                                                $form-resources/encryption-section/verify-all-active-title
+                                            else if ($v-state = 'completed' and $v-fb-count gt 0) then
+                                                concat($form-resources/encryption-section/verify-fallback-needed-body-prefix, $v-fb-count)
+                                            else if ($v-state = 'completed' and $v-unr-count gt 0) then
+                                                concat($form-resources/encryption-section/verify-unreadable-body-prefix, $v-unr-count)
+                                            else
+                                                $form-resources/encryption-section/clear-fallback-verify-tip
+                                        "/>
+                                </xh:div>
+                            </xh:div>
+                        </xf:group>
 
                         <xh:div class="fr-config-scope-dialog-buttons">
                             <xf:trigger id="confirm-clear-secret-dialog-button" appearance="xxf:danger">
@@ -11536,6 +12321,10 @@
                                             <xf:setvalue ref="$clear-node/@kek-scheme" value="''"/>
                                             <xf:setvalue ref="$clear-node/@kek-kid"    value="''"/>
                                             <xf:setvalue if="exists($clear-node/@bound-property-name)" ref="$clear-node/@bound-property-name" value="$clear-node/@name"/>
+                                            <xf:setvalue
+                                                if="$ctarget = 'field-encryption-password-read-fallback'"
+                                                ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session"
+                                                value="'false'"/>
                                         </xf:action>
                                     </xf:action>
                                     <xf:setvalue ref="open" value="'false'"/>

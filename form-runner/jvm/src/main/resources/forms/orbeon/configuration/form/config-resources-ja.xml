@@ -246,6 +246,47 @@
         <replace-fallback>置換</replace-fallback>
         <clear-fallback>フォールバックを消去</clear-fallback>
         <remove-password>削除</remove-password>
+        <import-boot-secret>データベースへインポート</import-boot-secret>
+        <import-boot-secret-hint>properties-local.xml の現在の値を変更せずに暗号化してデータベースへ保存します</import-boot-secret-hint>
+        <status-overrides-boot-hint>データベース内で暗号化されています。保存後、properties-local.xml から平文の設定を削除できます</status-overrides-boot-hint>
+        <change-pending-password>保留中のパスワードを変更</change-pending-password>
+        <fallback-already-staged-note>以前の有効なパスワードは、このセッションの読み取り専用フォールバックとして既に設定されています。新しいパスワードを再度変更してもフォールバックは維持されます。</fallback-already-staged-note>
+        <open-forms-admin>フォーム管理</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>保存後にフォームデータを速やかに再暗号化してください</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>下の「保存」をクリックして新しいフィールドレベル暗号化パスワードを有効にし、フォーム管理ページから暗号化フィールドを含むフォームを再暗号化してください。</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>再暗号化を推奨します</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>読み取りフォールバック用パスワードが有効です。フォーム管理ページから暗号化フィールドを含むフォームを速やかに再暗号化し、すべての暗号化データが有効なパスワードで復号できることを確認してからフォールバック用パスワードを消去してください。</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>既存の暗号化フォームフィールドおよび添付ファイルは、フォーム管理ページから再暗号化されるまで以前のパスワードで暗号化されたままになります。</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>既存の暗号化フォームデータを速やかに再暗号化する必要があることを理解しました</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>既存の暗号化フォームデータを速やかに再暗号化する必要があることを確認してください</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>以前のパスワードを読み取り専用フォールバックとして保持しない場合、既存の暗号化フィールドと添付ファイルは保存後すぐに復号できなくなります。</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>読み取りフォールバック用パスワードが既に設定されています。再度ローテーションすると上書きされ、未再暗号化の古いフォームデータは復号できなくなります。</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>読み取りフォールバック用パスワードを置き換えると、現在のフォールバック用パスワードで暗号化された既存フォームデータを復号できなくなります。</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>確認するには ROTATE と入力してください</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>確認するには REPLACE と入力してください</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>パスワード変更を確認するには ROTATE と入力してください</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>フォールバック用パスワードの置き換えを確認するには REPLACE と入力してください</error-danger-replace-unconfirmed>
+        <replace-fallback-button>フォールバック用パスワードを置換</replace-fallback-button>
+        <clear-fallback-verify-tip>ヒント: 消去する前に「暗号化データを検証」を実行し、このフォールバック用パスワードを必要とするレコードが残っていないことを確認してください。</clear-fallback-verify-tip>
+        <verify-encrypted-data>暗号化データを検証</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>データベース内の暗号化レコードを検証する前に、設定変更を保存してください</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>暗号化フォームデータを検証中…</verify-running-title>
+        <verify-running-progress-prefix>確認済み: </verify-running-progress-prefix>
+        <verify-running-progress-middle> / </verify-running-progress-middle>
+        <verify-running-progress-suffix> 件の暗号化フォームレコード</verify-running-progress-suffix>
+        <verify-cancel>キャンセル</verify-cancel>
+        <verify-all-active-title>すべての暗号化データが有効なパスワードを使用しています</verify-all-active-title>
+        <verify-all-active-body-prefix>検証済みレコード数: </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> 件。すべてのレコードが有効なパスワードで復号できるため、読み取りフォールバック用パスワードを安全に消去できます。</verify-all-active-body-suffix>
+        <verify-none-found-body>データベース内に暗号化されたフォームフィールドや添付ファイルは見つかりませんでした。読み取りフォールバック用パスワードを安全に消去できます。</verify-none-found-body>
+        <verify-fallback-needed-title>一部のフォームが依然として読み取りフォールバック用パスワードを必要としています</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>読み取りフォールバック用パスワードで暗号化されたままのレコード数: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix> 件。フォールバック用パスワードを消去する前に、フォーム管理ページから以下のフォームを再暗号化してください:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>復号できない暗号化データが検出されました</verify-unreadable-title>
+        <verify-unreadable-body-prefix>有効なパスワードでもフォールバック用パスワードでも復号できなかったレコード数: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix> 件。対応するパスワードが復元されるまで既存のパスワードを削除しないでください:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>検証をキャンセルしました</verify-cancelled-title>
+        <verify-error-title>検証に失敗しました</verify-error-title>
         <kek-required-hint>データベースに暗号化されたシークレットを保存するには、先にルートキーを設定してください</kek-required-hint>
         <user-secrets-group>ユーザー定義シークレット</user-secrets-group>
         <user-secrets-intro>暗号化された API トークンおよび HTTP サービス認証情報を保存します。HTTP サービスまたはフォーム XPath アクセスを持つシークレットは &lt;code&gt;fr:secret('name')&lt;/code&gt; で参照できます。</user-secrets-intro>

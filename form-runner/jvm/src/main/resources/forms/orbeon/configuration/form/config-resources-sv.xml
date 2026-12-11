@@ -246,6 +246,47 @@
         <replace-fallback>Ersätt</replace-fallback>
         <clear-fallback>Rensa reserv</clear-fallback>
         <remove-password>Ta bort</remove-password>
+        <import-boot-secret>Importera till databas</import-boot-secret>
+        <import-boot-secret-hint>Kryptera det aktuella värdet från properties-local.xml i databasen utan att ändra det</import-boot-secret-hint>
+        <status-overrides-boot-hint>Krypterat i databasen; när du har sparat kan du ta bort klartextposten från properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Ändra väntande lösenord</change-pending-password>
+        <fallback-already-staged-note>Det tidigare aktiva lösenordet är redan förberett som skrivskyddat reservlösenord för denna session. Att ändra det nya lösenordet igen behåller detta reservlösenord.</fallback-already-staged-note>
+        <open-forms-admin>Formuläradministration</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Spara och omkryptera formulärdata snart</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Klicka på Spara nedan för att aktivera det nya lösenordet för fältkryptering och omkryptera sedan formulär med krypterade fält från sidan Formuläradministration.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Omkryptering rekommenderas</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Ett reservlösenord för läsning är aktivt. Omkryptera formulär med krypterade fält snart från sidan Formuläradministration och rensa reservlösenordet först när all krypterad data kan dekrypteras med det aktiva lösenordet.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Befintliga krypterade formulärfält och bilagor förblir krypterade med det tidigare lösenordet tills de omkrypteras från sidan Formuläradministration.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Jag förstår att befintliga krypterade formulärdata bör omkrypteras snart</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Bekräfta att du förstår att befintliga krypterade formulärdata bör omkrypteras snart</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Utan att behålla det tidigare lösenordet som reservlösenord för läsning blir befintliga krypterade fält och bilagor omedelbart oläsbara när du sparar.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Ett reservlösenord för läsning är redan konfigurerat. En ny rotation skriver över det, vilket gör äldre ännu inte omkrypterade data oläsbara.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Att ersätta reservlösenordet för läsning förhindrar dekryptering av befintliga formulärdata som krypterats med det nuvarande reservlösenordet.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Skriv ROTATE för att bekräfta</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Skriv REPLACE för att bekräfta</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Skriv ROTATE för att bekräfta detta lösenordsbyte</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Skriv REPLACE för att bekräfta ersättning av reservlösenordet</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Ersätt reservlösenord</replace-fallback-button>
+        <clear-fallback-verify-tip>Tips: Kör Verifiera krypterade data först för att bekräfta att inga sparade poster längre kräver detta reservlösenord.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verifiera krypterade data</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Spara konfigurationsändringarna först innan du verifierar krypterade databasposter</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Verifierar krypterade formulärdata…</verify-running-title>
+        <verify-running-progress-prefix>Kontrollerade </verify-running-progress-prefix>
+        <verify-running-progress-middle> av </verify-running-progress-middle>
+        <verify-running-progress-suffix> krypterade formulärposter</verify-running-progress-suffix>
+        <verify-cancel>Avbryt</verify-cancel>
+        <verify-all-active-title>Alla krypterade data använder det aktiva lösenordet</verify-all-active-title>
+        <verify-all-active-body-prefix>Verifierade </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> krypterade formulärposter. Alla poster kan dekrypteras med det aktiva lösenordet — du kan säkert rensa reservlösenordet.</verify-all-active-body-suffix>
+        <verify-none-found-body>Inga krypterade formulärfält eller bilagor hittades i databasen. Du kan säkert rensa reservlösenordet.</verify-none-found-body>
+        <verify-fallback-needed-title>Vissa formulär kräver fortfarande reservlösenordet för läsning</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Poster som fortfarande är krypterade med reservlösenordet: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Omkryptera dessa formulär från sidan Formuläradministration innan du rensar reservlösenordet:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Oläsbara krypterade data upptäcktes</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Krypterade poster som inte kunde dekrypteras med vare sig aktivt lösenord eller reservlösenord: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Ta inte bort befintliga lösenord förrän motsvarande lösenord har återställts:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verifiering avbruten</verify-cancelled-title>
+        <verify-error-title>Verifiering misslyckades</verify-error-title>
         <kek-required-hint>Konfigurera först en rotnyckel för att lagra krypterade hemligheter i databasen</kek-required-hint>
         <user-secrets-group>Användardefinierade hemligheter</user-secrets-group>
         <user-secrets-intro>Lagra krypterade API-token och inloggningsuppgifter för HTTP-tjänster. Hemligheter med åtkomst för HTTP-tjänster eller formulär-XPath läses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

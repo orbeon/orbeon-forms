@@ -19,7 +19,9 @@ import org.orbeon.oxf.cache.ObjectCache
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
 import org.orbeon.oxf.fr.process.SimpleProcess
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
-import org.orbeon.oxf.http.HttpMethod.GET
+import org.orbeon.connection.StreamedContent
+import org.orbeon.oxf.http.HttpMethod
+import org.orbeon.oxf.http.HttpMethod.{GET, POST}
 import org.orbeon.oxf.properties.{Properties, PropertyLoader, PropertySet, PropertyStore}
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
 import org.orbeon.oxf.util.ConfigurationSecretCrypto
@@ -2977,11 +2979,19 @@ class ConfigurationPropertiesTest
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                // Check "I have saved this password" and apply
+                // Check "I have saved this password" WITHOUT re-encryption acknowledgment must still be rejected during rotation
                 val savedConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-saved-encryption-password-control").get
                 val savedConfirmSelect = ControlsIterator(savedConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
                 val encodedTrue        = savedConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(savedConfirmSelect.mustEncodeValues)
                 setControlValueWithEventSearchNested(savedConfirmSelect.effectiveId, encodedTrue)
+                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                // Check re-encryption acknowledgment and apply
+                val reencConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-reencrypt-encryption-password-control").get
+                val reencConfirmSelect = ControlsIterator(reencConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                val encodedReencTrue   = reencConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(reencConfirmSelect.mustEncodeValues)
+                setControlValueWithEventSearchNested(reencConfirmSelect.effectiveId, encodedReencTrue)
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
@@ -4530,6 +4540,362 @@ class ConfigurationPropertiesTest
                 assert(resolvedS3.forcePathStyle)
                 assert(resolvedS3.accessKey       == s3AccessKey)
                 assert(resolvedS3.secretAccessKey == s3SecretKey)
+              }
+            }
+          }
+          PersistencePropertyProvider.invalidateCache()
+        }
+      }
+    }
+
+    it("must import boot secrets from properties-local.xml, protect read-fallback across double rotations and high-risk changes, and verify encrypted SQLite records (#2745)") {
+      val rootKey          = "Phase-F-Root-Key-2026-Strong-Enough!"
+      val bootLegacyFep    = "legacy-short" // deliberately < 15 bytes (non-FIPS) to prove legacy boot password import works without rotation
+      val bootAccessToken  = "Boot-Access-Token-Password-2026!"
+      val bootRecaptchaV2  = "6Lc-legacy-boot-recaptcha-secret"
+      val bootS3AccessKey  = "AKIA-BOOT-IMPORT-01"
+      val bootS3SecretKey  = "s3-boot-import-secret-01"
+      val rotatedPass2     = "Rotated-Field-Encryption-Pass-2-2026!"
+      val rotatedPass3     = "Rotated-Field-Encryption-Pass-3-2026!"
+      val rotatedPass4     = "Rotated-Field-Encryption-Pass-4-2026!"
+      val replacedFallback = "Replaced-Fallback-Encryption-Pass-2026!"
+
+      val allPlaintext = List(
+        rootKey,
+        bootLegacyFep,
+        bootAccessToken,
+        bootRecaptchaV2,
+        bootS3AccessKey,
+        bootS3SecretKey,
+        rotatedPass2,
+        rotatedPass3,
+        rotatedPass4,
+        replacedFallback
+      )
+
+      val bootPs =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyProperty, XMLConstants.XS_STRING_QNAME, rootKey),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000"),
+            PropertyParams(Map.empty, "oxf.fr.field-encryption.password", XMLConstants.XS_STRING_QNAME, bootLegacyFep, fromBootProvider = true),
+            PropertyParams(Map.empty, "oxf.fr.access-token.password", XMLConstants.XS_STRING_QNAME, bootAccessToken, fromBootProvider = true),
+            // Legacy bare reCAPTCHA property name in properties-local.xml -> imported under canonical `oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*`
+            PropertyParams(Map.empty, "oxf.xforms.xbl.fr.recaptcha.private-key", XMLConstants.XS_STRING_QNAME, bootRecaptchaV2, fromBootProvider = true),
+            PropertyParams(Map.empty, "oxf.fr.s3.boot-archive.accesskey", XMLConstants.XS_STRING_QNAME, bootS3AccessKey, fromBootProvider = true),
+            PropertyParams(Map.empty, "oxf.fr.s3.boot-archive.secretaccesskey", XMLConstants.XS_STRING_QNAME, bootS3SecretKey, fromBootProvider = true)
+          )
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs) {
+          withTempSQLite { connection =>
+            PersistencePropertyProvider.invalidateCache()
+            val nowTs = new java.sql.Timestamp(System.currentTimeMillis())
+
+            // Pre-compute test ciphertexts before saving `orbeon/configuration` (which takes highest precedence via `PersistencePropertyProvider`)
+            val encUnderFallback =
+              DynamicTestPropertyProvider.withOverrides(
+                "oxf.crypto.kdf.iterations"        -> ("integer", "1000"),
+                "oxf.fr.field-encryption.password" -> ("string",  replacedFallback)
+              )(org.orbeon.oxf.util.SecureUtils.AesGcm.encrypt("old-secret-field", org.orbeon.oxf.util.SecureUtils.KeyUsage.FieldEncryption))
+
+            val encUnderActive =
+              DynamicTestPropertyProvider.withOverrides(
+                "oxf.crypto.kdf.iterations"        -> ("integer", "1000"),
+                "oxf.fr.field-encryption.password" -> ("string",  rotatedPass4)
+              )(org.orbeon.oxf.util.SecureUtils.AesGcm.encrypt("new-secret-field", org.orbeon.oxf.util.SecureUtils.KeyUsage.FieldEncryption))
+
+            val encUnderUnknown =
+              DynamicTestPropertyProvider.withOverrides(
+                "oxf.crypto.kdf.iterations"        -> ("integer", "1000"),
+                "oxf.fr.field-encryption.password" -> ("string",  "UnrelatedLostEncryptionKey#2026!Z")
+              )(org.orbeon.oxf.util.SecureUtils.AesGcm.encrypt("lost-secret-field", org.orbeon.oxf.util.SecureUtils.KeyUsage.FieldEncryption))
+
+            val attBytesUnderFallback =
+              DynamicTestPropertyProvider.withOverrides(
+                "oxf.crypto.kdf.iterations"        -> ("integer", "1000"),
+                "oxf.fr.field-encryption.password" -> ("string",  replacedFallback)
+              )(org.orbeon.oxf.util.SecureUtils.AesGcm.encrypt("pdf-bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8), org.orbeon.oxf.util.SecureUtils.KeyUsage.FieldEncryption))
+
+            val attBytesUnderActive =
+              DynamicTestPropertyProvider.withOverrides(
+                "oxf.crypto.kdf.iterations"        -> ("integer", "1000"),
+                "oxf.fr.field-encryption.password" -> ("string",  rotatedPass4)
+              )(org.orbeon.oxf.util.SecureUtils.AesGcm.encrypt("pdf-bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8), org.orbeon.oxf.util.SecureUtils.KeyUsage.FieldEncryption))
+
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app  = "orbeon",
+                form = "configuration",
+                mode = "new"
+              )
+            val doc = docOpt.get
+
+            withTestExternalContext { implicit ec =>
+              withFormRunnerDocument(processorService, doc) {
+                def controlsById(staticId: String): List[XFormsControl] =
+                  ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                    .filter(c => c.getId == staticId && c.isRelevant)
+                    .toList
+
+                def checkBooleanCheckbox(ctrlId: String): Unit = {
+                  val ctrl   = resolveObject[XFormsSingleNodeControl](ctrlId).get
+                  val select = ControlsIterator(ctrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                  val encYes = select.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(select.mustEncodeValues)
+                  setControlValueWithEventSearchNested(select.effectiveId, encYes)
+                }
+
+                def uncheckBooleanCheckbox(ctrlId: String): Unit = {
+                  val ctrl   = resolveObject[XFormsSingleNodeControl](ctrlId).get
+                  val select = ControlsIterator(ctrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                  setControlValueWithEventSearchNested(select.effectiveId, "")
+                }
+
+                mountCategoryTabs(doc, "captcha-tab", "s3-tab", "security-tab", "encryption-tab")
+
+                // Add `boot-archive` S3 config with only `bucket` in DB (leaving credentials blank so they come from `boot`)
+                activateControlWithEvent(resolveObject[XFormsControl]("add-s3-config-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-name-control").get.effectiveId, "boot-archive")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-bucket-control").get.effectiveId, "boot-corp-bucket")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-s3-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "s3-dialog" / "open").stringValue == "false")
+
+                // F.1: One-click Import to Database across Field-Level Encryption, Access Token, Legacy reCAPTCHA v2, and S3 credentials
+                activateControlWithEvent(resolveObject[XFormsControl]("import-field-encryption-password-button").get.effectiveId)
+                assert(! resolveObject[XFormsControl]("import-field-encryption-password-button").exists(_.isRelevant))
+                val importedFepEnv = (instance("fr-configuration-instance").get.rootElement / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", importedFepEnv).get._1 == bootLegacyFep)
+
+                activateControlWithEvent(resolveObject[XFormsControl]("import-access-token-password-button").get.effectiveId)
+                val importedAtpEnv = (instance("fr-configuration-instance").get.rootElement / "system-secrets" / "access-token-password" /@ "envelope").stringValue
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.access-token.password", importedAtpEnv).get._1 == bootAccessToken)
+
+                val importRecaptchaBtns = controlsById("import-recaptcha-secret-button")
+                assert(importRecaptchaBtns.size == 1)
+                activateControlWithEvent(importRecaptchaBtns.head.effectiveId)
+                val recaptchaNode = instance("fr-configuration-instance").get.rootElement / "scoped-secrets" / "recaptcha-v2-private-key"
+                assert((recaptchaNode /@ "bound-property-name").stringValue == "oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*", (recaptchaNode /@ "envelope").stringValue).get._1 == bootRecaptchaV2)
+
+                val importS3Btns = controlsById("import-s3-config-secrets-button")
+                assert(importS3Btns.size == 1)
+                activateControlWithEvent(importS3Btns.head.effectiveId)
+                val s3CfgNode = (instance("fr-configuration-instance").get.rootElement / "s3-configs" / "s3-config").head
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.s3.boot-archive.accesskey", (s3CfgNode / "accesskey" /@ "envelope").stringValue).get._1 == bootS3AccessKey)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.s3.boot-archive.secretaccesskey", (s3CfgNode / "secretaccesskey" /@ "envelope").stringValue).get._1 == bootS3SecretKey)
+
+                // F.2a: High-risk check — unchecking "Keep previous password as read-only fallback" requires typing ROTATE
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass2)
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                uncheckBooleanCheckbox("move-old-encryption-password-to-fallback-control")
+                assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                // Re-enable fallback -> Tier 1 standard rotation (requires `confirm-reencrypt-encryption-password-control`)
+                checkBooleanCheckbox("move-old-encryption-password-to-fallback-control")
+                assert(! resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
+                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "field-encryption-rotated-in-session").stringValue == "true")
+
+                // F.2b: Second rotation in the SAME unsaved edit session (`rotatedPass2 -> rotatedPass3`) MUST preserve `bootLegacyFep` in `read-fallback`!
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                assert(! resolveObject[XFormsControl]("move-old-encryption-password-to-fallback-control").exists(_.isRelevant))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass3)
+                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+
+                val sysAfterDoubleRot = instance("fr-configuration-instance").get.rootElement / "system-secrets"
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass3)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == bootLegacyFep)
+
+                // Save -> resets `field-encryption-rotated-in-session` and snapshots `@saved-configured = 'true'` on `read-fallback`
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+                doc.afterExternalEvents(None)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "field-encryption-rotated-in-session").stringValue == "false")
+                assert((sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "saved-configured").stringValue == "true")
+
+                // F.2c: Rotating AGAIN after save while a saved `read-fallback` already exists MUST require typing `ROTATE`
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass4)
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "ROTATE")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass4)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == rotatedPass3)
+
+                // F.2d: Replacing an existing `read-fallback` directly MUST require typing `REPLACE`
+                activateControlWithEvent(resolveObject[XFormsControl]("replace-field-encryption-fallback-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, replacedFallback)
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "REPLACE")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == replacedFallback)
+
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+                doc.afterExternalEvents(None)
+                for (instId <- List("fr-form-instance", "fr-configuration-instance", "fr-configuration-ui-instance")) {
+                  val xmlDump = instanceToString(instance(instId).get)
+                  for (plain <- allPlaintext)
+                    assert(! xmlDump.contains(plain), s"Plaintext `$plain` leaked into XForms instance `$instId`")
+                }
+              }
+            }
+
+            // F.3: End-to-end `/fr/service/persistence/verify-encryption` scan against SQLite `orbeon_form_data` + `orbeon_form_data_attach`
+            // (resolving `rotatedPass4` and `replacedFallback` live from the encrypted `orbeon/configuration` row via `PersistencePropertyProvider`)
+            if (org.orbeon.oxf.common.Version.isPE) {
+              PersistencePropertyProvider.invalidateCache()
+
+            def insertFormDataRow(app: String, form: String, docId: String, xml: String, version: Int = 1): Unit =
+              useAndClose(
+                connection.prepareStatement(
+                  """INSERT INTO orbeon_form_data
+                    |  (created, last_modified_time, username, app, form, form_version, document_id, deleted, draft, xml)
+                    |VALUES (?, ?, 'admin', ?, ?, ?, ?, 'N', 'N', ?)""".stripMargin
+                )
+              ) { ps =>
+                ps.setTimestamp(1, nowTs)
+                ps.setTimestamp(2, nowTs)
+                ps.setString   (3, app)
+                ps.setString   (4, form)
+                ps.setInt      (5, version)
+                ps.setString   (6, docId)
+                ps.setString   (7, xml)
+                ps.executeUpdate()
+              }
+
+            // Row 1: `hr/onboarding` doc1 -> XML active, attachment still encrypted with fallback!
+            insertFormDataRow(
+              "hr",
+              "onboarding",
+              "doc1",
+              s"""<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner"><s1><ssn fr:value-encrypted="true">$encUnderActive</ssn><file filename="id.pdf" mediatype="application/pdf" size="9" fr:attachment-encrypted="true">/fr/service/persistence/crud/hr/onboarding/data/doc1/att1.bin</file></s1></form>"""
+            )
+            useAndClose(
+              connection.prepareStatement(
+                """INSERT INTO orbeon_form_data_attach
+                  |  (created, last_modified_time, username, app, form, form_version, document_id, deleted, draft, file_name, file_content)
+                  |VALUES (?, ?, 'admin', 'hr', 'onboarding', 1, 'doc1', 'N', 'N', 'att1.bin', ?)""".stripMargin
+              )
+            ) { ps =>
+              ps.setTimestamp(1, nowTs)
+              ps.setTimestamp(2, nowTs)
+              ps.setBytes    (3, attBytesUnderFallback)
+              ps.executeUpdate()
+            }
+
+            // Row 2: `finance/payroll` doc2 -> XML encrypted with active
+            insertFormDataRow(
+              "finance",
+              "payroll",
+              "doc2",
+              s"""<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner"><s1><iban fr:value-encrypted="true">$encUnderActive</iban></s1></form>"""
+            )
+
+            // Row 3: `sales/lead` doc3 -> plain unencrypted row (must be skipped by SQL marker filter!)
+            insertFormDataRow(
+              "sales",
+              "lead",
+              "doc3",
+              """<form><s1><name>Alice</name></s1></form>"""
+            )
+
+            def callVerify(method: HttpMethod): org.orbeon.dom.Element = {
+              val (_, response, _, _) =
+                TestHttpClient.connect(
+                  url     = "/fr/service/persistence/verify-encryption",
+                  method  = method,
+                  headers = Map.empty,
+                  content = if (method == POST) Some(StreamedContent.Empty) else None
+                )
+              val body =
+                try {
+                  useAndClose(response.content.stream)(is => new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
+                } finally {
+                  response.disconnect()
+                }
+              assert(response.statusCode == 200, body)
+              IOSupport.readOrbeonDom(body).getRootElement
+            }
+
+            DynamicTestPropertyProvider.withOverrides(
+              "oxf.crypto.kdf.iterations"            -> ("integer", "1000"),
+              "oxf.fr.persistence.provider.*.*.data" -> ("string",  "sqlite")
+            ) {
+              // 1. Before re-encrypting attachment `att1.bin`, `hr/onboarding` is flagged as requiring fallback
+              val res1 = callVerify(POST)
+              assert(res1.attributeValue("state")                 == "completed")
+              assert(res1.attributeValue("checked-documents")     == "2")
+              assert(res1.attributeValue("active-only-documents") == "1")
+              assert(res1.attributeValue("fallback-documents")    == "1")
+              assert(res1.attributeValue("unreadable-documents")  == "0")
+              val hrForm1 = res1.elements("form").find(e => e.attributeValue("app") == "hr" && e.attributeValue("form") == "onboarding").get
+              assert(hrForm1.attributeValue("version")            == "1")
+              assert(hrForm1.attributeValue("fallback-documents") == "1")
+
+              // GET status endpoint must report the same completed aggregate snapshot
+              val getRes1 = callVerify(GET)
+              assert(getRes1.attributeValue("state")              == "completed")
+              assert(getRes1.attributeValue("fallback-documents") == "1")
+
+              // 2. Update `att1.bin` to active key (simulating ReEncryptRoute completion) -> 100% active!
+              useAndClose(
+                connection.prepareStatement(
+                  "UPDATE orbeon_form_data_attach SET file_content = ? WHERE app = 'hr' AND form = 'onboarding' AND document_id = 'doc1'"
+                )
+              ) { ps =>
+                ps.setBytes(1, attBytesUnderActive)
+                ps.executeUpdate()
+              }
+
+              val res2 = callVerify(POST)
+              assert(res2.attributeValue("state")                 == "completed")
+              assert(res2.attributeValue("checked-documents")     == "2")
+              assert(res2.attributeValue("active-only-documents") == "2")
+              assert(res2.attributeValue("fallback-documents")    == "0")
+              assert(res2.attributeValue("unreadable-documents")  == "0")
+
+              // 3. Also test fallback XML row (v1) and unreadable XML row (v2) to verify per-version summaries
+              insertFormDataRow(
+                "hr",
+                "onboarding",
+                "doc4",
+                s"""<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner"><s1><ssn fr:value-encrypted="true">$encUnderFallback</ssn></s1></form>""",
+                version = 1
+              )
+              insertFormDataRow(
+                "hr",
+                "onboarding",
+                "doc5",
+                s"""<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner"><s1><ssn fr:value-encrypted="true">$encUnderUnknown</ssn></s1></form>""",
+                version = 2
+              )
+              val res3 = callVerify(POST)
+              assert(res3.attributeValue("active-only-documents") == "2")
+              assert(res3.attributeValue("fallback-documents")    == "1")
+              assert(res3.attributeValue("unreadable-documents")  == "1")
+              val hrV1 = res3.elements("form").find(e => e.attributeValue("app") == "hr" && e.attributeValue("form") == "onboarding" && e.attributeValue("version") == "1").get
+              val hrV2 = res3.elements("form").find(e => e.attributeValue("app") == "hr" && e.attributeValue("form") == "onboarding" && e.attributeValue("version") == "2").get
+              assert(hrV1.attributeValue("fallback-documents")   == "1")
+              assert(hrV1.attributeValue("unreadable-documents") == "0")
+              assert(hrV2.attributeValue("fallback-documents")   == "0")
+                assert(hrV2.attributeValue("unreadable-documents") == "1")
               }
             }
           }

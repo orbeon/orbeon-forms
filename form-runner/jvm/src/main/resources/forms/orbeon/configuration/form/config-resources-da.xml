@@ -246,6 +246,47 @@
         <replace-fallback>Erstat</replace-fallback>
         <clear-fallback>Ryd reserve</clear-fallback>
         <remove-password>Fjern</remove-password>
+        <import-boot-secret>Importér til database</import-boot-secret>
+        <import-boot-secret-hint>Kryptér den aktuelle værdi fra properties-local.xml i databasen uden at ændre den</import-boot-secret-hint>
+        <status-overrides-boot-hint>Krypteret i databasen; når der er gemt, kan du fjerne klartekstværdien fra properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Skift afventende adgangskode</change-pending-password>
+        <fallback-already-staged-note>Den tidligere aktive adgangskode er allerede klargjort som skrivebeskyttet faldbag-adgangskode for denne session. Ændring af den nye adgangskode igen bevarer denne faldbag.</fallback-already-staged-note>
+        <open-forms-admin>Formularadministration</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Gem og genkryptér formulardata snarest</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Klik på Gem nedenfor for at aktivere den nye adgangskode til feltkryptering, og genkryptér derefter formularer med krypterede felter fra siden Formularadministration.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Genkryptering anbefales</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>En faldbag-adgangskode til læsning er aktiv. Genkryptér snarest formularer med krypterede felter fra siden Formularadministration, og ryd først faldbag-adgangskoden, når alle krypterede data kan dekrypteres med den aktive adgangskode.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Eksisterende krypterede formularfelter og vedhæftninger forbliver krypteret med den forrige adgangskode, indtil de genkrypteres fra siden Formularadministration.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Jeg forstår, at eksisterende krypterede formulardata bør genkrypteres snarest</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Bekræft, at du forstår, at eksisterende krypterede formulardata bør genkrypteres snarest</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Uden at beholde den forrige adgangskode som faldbag til læsning vil eksisterende krypterede felter og vedhæftninger straks blive ulæselige, når der gemmes.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>En faldbag-adgangskode er allerede konfigureret. En ny rotation overskriver den, så ældre formulardata, der endnu ikke er genkrypteret, bliver ulæselige.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Erstatning af faldbag-adgangskoden forhindrer dekryptering af eksisterende formulardata, der blev krypteret med den nuværende faldbag-adgangskode.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Skriv ROTATE for at bekræfte</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Skriv REPLACE for at bekræfte</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Skriv ROTATE for at bekræfte denne ændring af adgangskode</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Skriv REPLACE for at bekræfte erstatning af faldbag-adgangskoden</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Erstat faldbag-adgangskode</replace-fallback-button>
+        <clear-fallback-verify-tip>Tip: Kør først Verificér krypterede data for at bekræfte, at ingen gemte poster stadig kræver denne faldbag-adgangskode.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verificér krypterede data</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Gem først konfigurationsændringerne, før krypterede databaseposter verificeres</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Verificerer krypterede formulardata…</verify-running-title>
+        <verify-running-progress-prefix>Kontrolleret </verify-running-progress-prefix>
+        <verify-running-progress-middle> af </verify-running-progress-middle>
+        <verify-running-progress-suffix> krypterede formularposter</verify-running-progress-suffix>
+        <verify-cancel>Annuller</verify-cancel>
+        <verify-all-active-title>Alle krypterede data bruger den aktive adgangskode</verify-all-active-title>
+        <verify-all-active-body-prefix>Verificerede </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> krypterede formularposter. Alle poster kan dekrypteres med den aktive adgangskode; du kan trygt rydde faldbag-adgangskoden.</verify-all-active-body-suffix>
+        <verify-none-found-body>Der blev ikke fundet krypterede formularfelter eller vedhæftninger i databasen. Du kan trygt rydde faldbag-adgangskoden.</verify-none-found-body>
+        <verify-fallback-needed-title>Nogle formularer kræver stadig faldbag-adgangskoden</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Poster, der stadig er krypteret med faldbag-adgangskoden: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Genkryptér disse formularer fra siden Formularadministration, før faldbag-adgangskoden ryddes:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Ulæselige krypterede data registreret</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Krypterede poster, der ikke kunne dekrypteres med hverken aktiv eller faldbag-adgangskode: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Fjern ikke eksisterende adgangskoder, før den tilhørende adgangskode er gendannet:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verificering annulleret</verify-cancelled-title>
+        <verify-error-title>Verificering mislykkedes</verify-error-title>
         <kek-required-hint>Konfigurer først en rodnøgle for at gemme krypterede hemmeligheder i databasen</kek-required-hint>
         <user-secrets-group>Brugerdefinerede hemmeligheder</user-secrets-group>
         <user-secrets-intro>Gem krypterede API-tokens og legitimationsoplysninger til HTTP-tjenester. Hemmeligheder med adgang for HTTP-tjenester eller formular-XPath læses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

@@ -246,6 +246,47 @@
         <replace-fallback>Korvaa</replace-fallback>
         <clear-fallback>Tyhjennä varasalasana</clear-fallback>
         <remove-password>Poista</remove-password>
+        <import-boot-secret>Tuo tietokantaan</import-boot-secret>
+        <import-boot-secret-hint>Salaa nykyinen arvo tiedostosta properties-local.xml tietokantaan muuttamatta sitä</import-boot-secret-hint>
+        <status-overrides-boot-hint>Salattu tietokantaan; tallennuksen jälkeen voit poistaa selväkielisen merkinnän tiedostosta properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Vaihda odottava salasana</change-pending-password>
+        <fallback-already-staged-note>Edellinen aktiivinen salasana on jo asetettu vain luku -varasalasanaksi tässä istunnossa. Uuden salasanan vaihtaminen uudelleen säilyttää tämän varasalasanan.</fallback-already-staged-note>
+        <open-forms-admin>Lomakkeiden hallinta</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Tallenna ja salaa lomaketiedot pian uudelleen</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Aktivoi uusi kenttätason salauksen salasana napsauttamalla alta Tallenna ja salaa sitten salattuja kenttiä sisältävät lomakkeet uudelleen Lomakkeiden hallinta -sivulta.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Uudelleensalausta suositellaan</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Lukuvarasalasana on käytössä. Salaa salattuja kenttiä sisältävät lomakkeet pian uudelleen Lomakkeiden hallinta -sivulta ja tyhjennä varasalasana vasta, kun kaikki salatut tiedot avautuvat aktiivisella salasanalla.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Olemassa olevat salatut lomakekentät ja liitteet pysyvät salattuina edellisellä salasanalla, kunnes ne salataan uudelleen Lomakkeiden hallinta -sivulta.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Ymmärrän, että olemassa olevat salatut lomaketiedot tulee salata pian uudelleen</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Vahvista ymmärtäväsi, että olemassa olevat salatut lomaketiedot tulee salata pian uudelleen</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Jos edellistä salasanaa ei säilytetä lukuvarasalasanana, olemassa olevat salatut kentät ja liitteet muuttuvat tallennuksen jälkeen välittömästi lukukelvottomiksi.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Lukuvarasalasana on jo määritetty. Uusi kierto korvaa sen, jolloin aiemmat vielä uudelleensalaamattomat tiedot muuttuvat lukukelvottomiksi.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Lukuvarasalasanan korvaaminen estää nykyisellä varasalasanalla salattujen lomaketietojen purkamisen.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Vahvista kirjoittamalla ROTATE</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Vahvista kirjoittamalla REPLACE</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Vahvista tämä salasanan vaihto kirjoittamalla ROTATE</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Vahvista varasalasanan korvaaminen kirjoittamalla REPLACE</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Korvaa varasalasana</replace-fallback-button>
+        <clear-fallback-verify-tip>Vinkki: suorita ensin Tarkista salatut tiedot varmistaaksesi, ettei mikään tallennettu tietue enää tarvitse tätä varasalasanaa.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Tarkista salatut tiedot</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Tallenna asetusten muutokset ensin ennen salattujen tietokantatietueiden tarkistamista</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Tarkistetaan salattuja lomaketietoja…</verify-running-title>
+        <verify-running-progress-prefix>Tarkistettu </verify-running-progress-prefix>
+        <verify-running-progress-middle> / </verify-running-progress-middle>
+        <verify-running-progress-suffix> salattua lomaketietuetta</verify-running-progress-suffix>
+        <verify-cancel>Peruuta</verify-cancel>
+        <verify-all-active-title>Kaikki salatut tiedot käyttävät aktiivista salasanaa</verify-all-active-title>
+        <verify-all-active-body-prefix>Tarkistettu </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> salattua lomaketietuetta. Kaikki tietueet avautuvat aktiivisella salasanalla; voit tyhjentää varasalasanan turvallisesti.</verify-all-active-body-suffix>
+        <verify-none-found-body>Tietokannasta ei löytynyt salattuja lomakekenttiä tai liitteitä. Voit tyhjentää varasalasanan turvallisesti.</verify-none-found-body>
+        <verify-fallback-needed-title>Jotkin lomakkeet tarvitsevat yhä lukuvarasalasanaa</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Tietueet, jotka on yhä salattu lukuvarasalasanalla: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Salaa nämä lomakkeet uudelleen Lomakkeiden hallinta -sivulta ennen varasalasanan tyhjentämistä:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Lukukelvottomia salattuja tietoja havaittu</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Salatut tietueet, joita ei voitu purkaa aktiivisella eikä varasalasanalla: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Älä poista nykyisiä salasanoja ennen kuin vastaava salasana on palautettu:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Tarkistus peruutettu</verify-cancelled-title>
+        <verify-error-title>Tarkistus epäonnistui</verify-error-title>
         <kek-required-hint>Määritä ensin juuriavain, jotta salattuja salaisuuksia voidaan tallentaa tietokantaan</kek-required-hint>
         <user-secrets-group>Käyttäjän määrittämät salaisuudet</user-secrets-group>
         <user-secrets-intro>Tallenna salattuja API-tunnisteita ja HTTP-palveluiden tunnistetietoja. HTTP-palveluille tai lomakkeen XPathille sallitut salaisuudet luetaan funktiolla &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

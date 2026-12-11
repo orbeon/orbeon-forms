@@ -246,6 +246,47 @@
         <replace-fallback>Ersetzen</replace-fallback>
         <clear-fallback>Fallback löschen</clear-fallback>
         <remove-password>Entfernen</remove-password>
+        <import-boot-secret>In Datenbank importieren</import-boot-secret>
+        <import-boot-secret-hint>Aktuellen Wert aus properties-local.xml unverändert verschlüsselt in die Datenbank übernehmen</import-boot-secret-hint>
+        <status-overrides-boot-hint>In der Datenbank verschlüsselt; nach dem Speichern kann der Klartext-Eintrag aus properties-local.xml entfernt werden</status-overrides-boot-hint>
+        <change-pending-password>Ausstehendes Passwort ändern</change-pending-password>
+        <fallback-already-staged-note>Das bisherige aktive Passwort ist in dieser Sitzung bereits als schreibgeschütztes Fallback vorgemerkt. Eine erneute Änderung des neuen Passworts lässt dieses Fallback unverändert.</fallback-already-staged-note>
+        <open-forms-admin>Formularverwaltung</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Speichern und Formulardaten zeitnah neu verschlüsseln</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Klicken Sie unten auf Speichern, um das neue Passwort für die Feldebenen-Verschlüsselung zu aktivieren, und verschlüsseln Sie anschließend betroffene Formulare über die Formularverwaltung neu.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Neuverschlüsselung empfohlen</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Ein Lese-Fallback-Passwort ist aktiv. Verschlüsseln Sie Formulare mit verschlüsselten Feldern zeitnah über die Formularverwaltung neu und löschen Sie das Fallback-Passwort erst, wenn alle Daten mit dem aktiven Passwort entschlüsselt werden können.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Bestehende verschlüsselte Formularfelder und Anhänge bleiben mit dem bisherigen Passwort verschlüsselt, bis sie über die Formularverwaltung neu verschlüsselt werden.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Mir ist bewusst, dass bestehende verschlüsselte Formulardaten zeitnah neu verschlüsselt werden sollten</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Bestätigen Sie, dass bestehende verschlüsselte Formulardaten zeitnah neu verschlüsselt werden sollten</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Ohne Beibehaltung des bisherigen Passworts als Lese-Fallback werden vorhandene verschlüsselte Felder und Anhänge nach dem Speichern sofort unlesbar.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Ein Lese-Fallback-Passwort ist bereits konfiguriert. Eine erneute Rotation überschreibt dieses Fallback-Passwort – ältere, noch nicht neu verschlüsselte Formulardaten werden dadurch unlesbar.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Das Ersetzen des Lese-Fallback-Passworts verhindert die Entschlüsselung bestehender Formulardaten, die mit dem aktuellen Fallback-Passwort verschlüsselt wurden.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Geben Sie ROTATE zur Bestätigung ein</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Geben Sie REPLACE zur Bestätigung ein</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Geben Sie ROTATE ein, um diese Passwortänderung zu bestätigen</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Geben Sie REPLACE ein, um das Ersetzen des Fallback-Passworts zu bestätigen</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Fallback-Passwort ersetzen</replace-fallback-button>
+        <clear-fallback-verify-tip>Tipp: Führen Sie zuerst Verschlüsselte Daten prüfen aus, um sicherzustellen, dass keine gespeicherten Datensätze dieses Fallback-Passwort mehr benötigen.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verschlüsselte Daten prüfen</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Speichern Sie zuerst die Konfigurationsänderungen, bevor Sie verschlüsselte Datenbankeinträge prüfen</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Verschlüsselte Formulardaten werden geprüft…</verify-running-title>
+        <verify-running-progress-prefix>Geprüft: </verify-running-progress-prefix>
+        <verify-running-progress-middle> von </verify-running-progress-middle>
+        <verify-running-progress-suffix> verschlüsselten Formulardatensätzen</verify-running-progress-suffix>
+        <verify-cancel>Abbrechen</verify-cancel>
+        <verify-all-active-title>Alle verschlüsselten Daten verwenden das aktive Passwort</verify-all-active-title>
+        <verify-all-active-body-prefix>Geprüft: </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> verschlüsselte Formulardatensätze. Alle Datensätze lassen sich mit dem aktiven Passwort entschlüsseln – das Lese-Fallback-Passwort kann sicher gelöscht werden.</verify-all-active-body-suffix>
+        <verify-none-found-body>In der Datenbank wurden keine verschlüsselten Formularfelder oder Anhänge gefunden. Das Lese-Fallback-Passwort kann sicher gelöscht werden.</verify-none-found-body>
+        <verify-fallback-needed-title>Einige Formulare benötigen noch das Lese-Fallback-Passwort</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Datensätze, die noch mit dem Lese-Fallback-Passwort verschlüsselt sind: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Verschlüsseln Sie diese Formulare über die Formularverwaltung neu, bevor Sie das Fallback-Passwort löschen:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Unlesbare verschlüsselte Daten erkannt</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Verschlüsselte Datensätze, die weder mit dem aktiven noch mit dem Fallback-Passwort entschlüsselt werden konnten: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Entfernen Sie keine bestehenden Passwörter, bis das passende Passwort wiederhergestellt ist:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Prüfung abgebrochen</verify-cancelled-title>
+        <verify-error-title>Prüfung fehlgeschlagen</verify-error-title>
         <kek-required-hint>Konfigurieren Sie zuerst einen Stammschlüssel, um verschlüsselte Geheimnisse in der Datenbank zu speichern</kek-required-hint>
         <user-secrets-group>Benutzerdefinierte Geheimnisse</user-secrets-group>
         <user-secrets-intro>Speichern Sie verschlüsselte API-Token und HTTP-Dienst-Zugangsdaten. Geheimnisse mit Zugriff für HTTP-Dienste oder Formular-XPath werden mit &lt;code&gt;fr:secret('name')&lt;/code&gt; gelesen.</user-secrets-intro>

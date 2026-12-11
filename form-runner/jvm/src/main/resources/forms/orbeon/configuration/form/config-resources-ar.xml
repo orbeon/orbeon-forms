@@ -246,6 +246,47 @@
         <replace-fallback>استبدال</replace-fallback>
         <clear-fallback>مسح الاحتياطي</clear-fallback>
         <remove-password>إزالة</remove-password>
+        <import-boot-secret>استيراد إلى قاعدة البيانات</import-boot-secret>
+        <import-boot-secret-hint>تشفير القيمة الحالية من properties-local.xml في قاعدة البيانات دون تغييرها</import-boot-secret-hint>
+        <status-overrides-boot-hint>مشفّر في قاعدة البيانات؛ بعد الحفظ يمكنك إزالة الإدخال النصي الصريح من properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>تغيير كلمة المرور المعلّقة</change-pending-password>
+        <fallback-already-staged-note>تم بالفعل تجهيز كلمة المرور النشطة السابقة ككلمة مرور احتياطية للقراءة في هذه الجلسة. تغيير كلمة المرور الجديدة مرة أخرى يحافظ على هذه الكلمة الاحتياطية.</fallback-already-staged-note>
+        <open-forms-admin>إدارة النماذج</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>احفظ وأعد تشفير بيانات النماذج قريبًا</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>انقر فوق حفظ أدناه لتفعيل كلمة مرور تشفير الحقول الجديدة، ثم أعد تشفير النماذج التي تحتوي على حقول مشفّرة من صفحة إدارة النماذج.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>يوصى بإعادة التشفير</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>كلمة المرور الاحتياطية للقراءة نشطة حاليًا. أعد تشفير النماذج ذات الحقول المشفّرة قريبًا من صفحة إدارة النماذج، ولا تمسح كلمة المرور الاحتياطية إلا بعد التأكد من إمكانية فك تشفير جميع البيانات بكلمة المرور النشطة.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>تظل الحقول والمرفقات المشفّرة الحالية مشفّرة بكلمة المرور السابقة حتى تتم إعادة تشفيرها من صفحة إدارة النماذج.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>أدرك أنه يجب إعادة تشفير بيانات النماذج المشفّرة الحالية قريبًا</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>أكّد إدراكك بضرورة إعادة تشفير بيانات النماذج المشفّرة الحالية قريبًا</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>دون الاحتفاظ بكلمة المرور السابقة كبديل للقراءة فقط، ستصبح جميع الحقول والمرفقات المشفّرة الحالية غير قابلة للقراءة فور الحفظ.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>توجد كلمة مرور احتياطية للقراءة مكوّنة بالفعل. سيؤدي التدوير مرة أخرى إلى استبدالها، وستصبح أي بيانات قديمة لم يُعد تشفيرها غير قابلة للقراءة.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>سيؤدي استبدال كلمة المرور الاحتياطية للقراءة إلى منع فك تشفير أي بيانات نماذج حالية مشفّرة بكلمة المرور الاحتياطية الحالية.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>اكتب ROTATE للتأكيد</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>اكتب REPLACE للتأكيد</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>اكتب ROTATE لتأكيد تغيير كلمة المرور هذا</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>اكتب REPLACE لتأكيد استبدال كلمة المرور الاحتياطية للقراءة</error-danger-replace-unconfirmed>
+        <replace-fallback-button>استبدال كلمة المرور الاحتياطية</replace-fallback-button>
+        <clear-fallback-verify-tip>نصيحة: شغّل التحقق من البيانات المشفّرة أولًا للتأكد من عدم وجود سجلات لا تزال تتطلب كلمة المرور الاحتياطية هذه.</clear-fallback-verify-tip>
+        <verify-encrypted-data>التحقق من البيانات المشفّرة</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>احفظ تغييرات التكوين أولًا قبل التحقق من السجلات المشفّرة في قاعدة البيانات</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>جارٍ التحقق من بيانات النماذج المشفّرة…</verify-running-title>
+        <verify-running-progress-prefix>تم فحص </verify-running-progress-prefix>
+        <verify-running-progress-middle> من أصل </verify-running-progress-middle>
+        <verify-running-progress-suffix> من سجلات النماذج المشفّرة</verify-running-progress-suffix>
+        <verify-cancel>إلغاء</verify-cancel>
+        <verify-all-active-title>جميع البيانات المشفّرة تستخدم كلمة المرور النشطة</verify-all-active-title>
+        <verify-all-active-body-prefix>تم التحقق من </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> من السجلات المشفّرة. يمكن فك تشفير جميع السجلات بكلمة المرور النشطة؛ يمكنك مسح كلمة المرور الاحتياطية للقراءة بأمان.</verify-all-active-body-suffix>
+        <verify-none-found-body>لم يتم العثور على أي حقول أو مرفقات مشفّرة في قاعدة البيانات. يمكنك مسح كلمة المرور الاحتياطية للقراءة بأمان.</verify-none-found-body>
+        <verify-fallback-needed-title>لا تزال بعض النماذج تتطلب كلمة المرور الاحتياطية للقراءة</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>السجلات التي لا تزال مشفّرة بكلمة المرور الاحتياطية للقراءة: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. أعد تشفير هذه النماذج من صفحة إدارة النماذج قبل مسح كلمة المرور الاحتياطية:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>تم اكتشاف بيانات مشفّرة غير قابلة للقراءة</verify-unreadable-title>
+        <verify-unreadable-body-prefix>السجلات المشفّرة التي تعذّر فك تشفيرها بكلمة المرور النشطة أو الاحتياطية: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. لا تقم بإزالة كلمات المرور الحالية حتى تتم استعادة كلمة المرور المطابقة:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>تم إلغاء التحقق</verify-cancelled-title>
+        <verify-error-title>فشل التحقق</verify-error-title>
         <kek-required-hint>قم أولاً بتكوين مفتاح جذري لتخزين الأسرار المشفّرة في قاعدة البيانات</kek-required-hint>
         <user-secrets-group>الأسرار المعرّفة من قِبل المستخدم</user-secrets-group>
         <user-secrets-intro>خزّن رموز API وبيانات اعتماد خدمات HTTP المشفّرة. تُقرأ الأسرار المتاحة لخدمات HTTP أو XPath للنموذج باستخدام &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

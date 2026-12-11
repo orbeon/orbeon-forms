@@ -37,6 +37,14 @@ object SecureUtils extends SecureUtilsTrait {
     case object FieldEncryptionFallback extends KeyUsage
   }
 
+  sealed trait FieldEncryptionKeyMatch
+  object FieldEncryptionKeyMatch {
+    case object ActiveKey        extends FieldEncryptionKeyMatch
+    case object FallbackKey      extends FieldEncryptionKeyMatch
+    case object Unreadable       extends FieldEncryptionKeyMatch
+    case object MissingActiveKey extends FieldEncryptionKeyMatch
+  }
+
   private implicit val logger: Logger = LoggerFactory.createLogger("org.orbeon.crypto")
 
   // Properties
@@ -442,6 +450,68 @@ object SecureUtils extends SecureUtilsTrait {
 
     private[oxf] def decryptWithPassword(password: String, ciphertext: String): String =
       new String(decryptWithPassword(password, decodeBase64(ciphertext)), CharsetNames.Utf8)
+
+    def verifyFieldEncryptionCiphertext(
+      ciphertext         : Array[Byte],
+      preferFallbackFirst: Boolean = false
+    ): FieldEncryptionKeyMatch =
+      if (! checkPasswordForKeyUsage(KeyUsage.FieldEncryption)) {
+        FieldEncryptionKeyMatch.MissingActiveKey
+      } else {
+        val primaryPassword     = getPassword(KeyUsage.FieldEncryption)
+        val fallbackPasswordOpt =
+          if (checkPasswordForKeyUsage(KeyUsage.FieldEncryptionFallback))
+            Some(getPassword(KeyUsage.FieldEncryptionFallback)).filter(_ != primaryPassword)
+          else
+            None
+
+        def canDecrypt(pwd: String): Boolean =
+          try {
+            decryptWithPassword(pwd, ciphertext)
+            true
+          } catch {
+            case scala.util.control.NonFatal(_) => false
+          }
+
+        fallbackPasswordOpt match {
+          case Some(fallbackPassword) if preferFallbackFirst =>
+            if (canDecrypt(fallbackPassword))
+              FieldEncryptionKeyMatch.FallbackKey
+            else if (canDecrypt(primaryPassword))
+              FieldEncryptionKeyMatch.ActiveKey
+            else
+              FieldEncryptionKeyMatch.Unreadable
+          case Some(fallbackPassword) =>
+            if (canDecrypt(primaryPassword))
+              FieldEncryptionKeyMatch.ActiveKey
+            else if (canDecrypt(fallbackPassword))
+              FieldEncryptionKeyMatch.FallbackKey
+            else
+              FieldEncryptionKeyMatch.Unreadable
+          case None =>
+            if (canDecrypt(primaryPassword))
+              FieldEncryptionKeyMatch.ActiveKey
+            else
+              FieldEncryptionKeyMatch.Unreadable
+        }
+      }
+
+    def verifyFieldEncryptionCiphertext(
+      ciphertextBase64   : String,
+      preferFallbackFirst: Boolean
+    ): FieldEncryptionKeyMatch =
+      if (! checkPasswordForKeyUsage(KeyUsage.FieldEncryption)) {
+        FieldEncryptionKeyMatch.MissingActiveKey
+      } else {
+        val decodedOpt =
+          try Some(decodeBase64(ciphertextBase64))
+          catch { case scala.util.control.NonFatal(_) => None }
+        decodedOpt match {
+          case Some(bytes) => verifyFieldEncryptionCiphertext(bytes, preferFallbackFirst = preferFallbackFirst)
+          case None        => FieldEncryptionKeyMatch.Unreadable
+        }
+      }
+
     private[util] def cachedPbkdf2KeyCount: Int =
       pbkdf2KeyCache.synchronized(pbkdf2KeyCache.size())
   }

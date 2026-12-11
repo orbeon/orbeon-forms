@@ -246,6 +246,47 @@
         <replace-fallback>替換</replace-fallback>
         <clear-fallback>清除備援密碼</clear-fallback>
         <remove-password>移除</remove-password>
+        <import-boot-secret>匯入至資料庫</import-boot-secret>
+        <import-boot-secret-hint>將 properties-local.xml 中的目前值原樣加密儲存至資料庫</import-boot-secret-hint>
+        <status-overrides-boot-hint>已在資料庫中加密；儲存後即可從 properties-local.xml 移除明文設定</status-overrides-boot-hint>
+        <change-pending-password>變更待儲存密碼</change-pending-password>
+        <fallback-already-staged-note>先前的有效密碼已在此工作階段暫存為唯讀備援密碼。再次變更新密碼仍會保留該備援密碼。</fallback-already-staged-note>
+        <open-forms-admin>表單管理</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>儲存後請儘快重新加密表單資料</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>請點擊下方「儲存」以啟用新的欄位層級加密密碼，接著前往「表單管理」頁面重新加密包含加密欄位的表單。</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>建議重新加密</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>目前已啟用唯讀備援密碼。請儘快於「表單管理」頁面重新加密包含加密欄位的表單，並在確認所有加密資料皆可使用目前有效密碼解密後再清除備援密碼。</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>現有的加密表單欄位與附件在從「表單管理」頁面重新加密之前，仍會維持以舊密碼加密。</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>我瞭解需要儘快重新加密現有的加密表單資料</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>請確認您瞭解需要儘快重新加密現有的加密表單資料</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>若不保留舊密碼作為唯讀備援密碼，儲存後現有的所有加密欄位與附件將立即無法讀取。</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>目前已設定唯讀備援密碼。再次輪替將覆寫該備援密碼，尚未重新加密的舊表單資料將無法讀取。</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>取代唯讀備援密碼將導致無法解密以目前備援密碼加密的現有表單資料。</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>輸入 ROTATE 以確認</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>輸入 REPLACE 以確認</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>請輸入 ROTATE 以確認此密碼變更</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>請輸入 REPLACE 以確認取代唯讀備援密碼</error-danger-replace-unconfirmed>
+        <replace-fallback-button>取代備援密碼</replace-fallback-button>
+        <clear-fallback-verify-tip>提示：請先執行「驗證加密資料」，確認沒有任何已儲存記錄仍依賴此備援密碼。</clear-fallback-verify-tip>
+        <verify-encrypted-data>驗證加密資料</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>請先儲存設定變更，再驗證資料庫中的加密記錄</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>正在驗證加密表單資料…</verify-running-title>
+        <verify-running-progress-prefix>已檢查 </verify-running-progress-prefix>
+        <verify-running-progress-middle> / </verify-running-progress-middle>
+        <verify-running-progress-suffix> 筆加密表單記錄</verify-running-progress-suffix>
+        <verify-cancel>取消</verify-cancel>
+        <verify-all-active-title>所有加密資料皆使用目前有效密碼</verify-all-active-title>
+        <verify-all-active-body-prefix>已驗證 </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> 筆加密表單記錄。所有記錄皆可使用目前有效密碼解密，您可以安全清除唯讀備援密碼。</verify-all-active-body-suffix>
+        <verify-none-found-body>資料庫中未發現任何加密欄位或加密附件。您可以安全清除唯讀備援密碼。</verify-none-found-body>
+        <verify-fallback-needed-title>部分表單仍需使用唯讀備援密碼</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>仍以唯讀備援密碼加密的記錄數：</verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>。清除備援密碼前，請先於「表單管理」頁面重新加密以下表單：</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>偵測到無法解密的資料</verify-unreadable-title>
+        <verify-unreadable-body-prefix>使用有效密碼與備援密碼皆無法解密的記錄數：</verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>。在還原相符的密碼之前，請勿移除現有密碼：</verify-unreadable-body-suffix>
+        <verify-cancelled-title>驗證已取消</verify-cancelled-title>
+        <verify-error-title>驗證失敗</verify-error-title>
         <kek-required-hint>請先設定根金鑰，才能在資料庫中儲存加密密鑰</kek-required-hint>
         <user-secrets-group>使用者自訂密鑰</user-secrets-group>
         <user-secrets-intro>儲存加密的 API 權杖與 HTTP 服務憑證。具備「僅限 HTTP 服務」或「表單 XPath」存取權限的密鑰可透過 &lt;code&gt;fr:secret('name')&lt;/code&gt; 讀取。</user-secrets-intro>

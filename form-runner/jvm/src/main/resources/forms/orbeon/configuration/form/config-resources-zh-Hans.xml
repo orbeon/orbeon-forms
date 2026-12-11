@@ -246,6 +246,47 @@
         <replace-fallback>替换</replace-fallback>
         <clear-fallback>清除回退密码</clear-fallback>
         <remove-password>移除</remove-password>
+        <import-boot-secret>导入到数据库</import-boot-secret>
+        <import-boot-secret-hint>将 properties-local.xml 中的当前值原样加密保存到数据库</import-boot-secret-hint>
+        <status-overrides-boot-hint>已在数据库中加密；保存后即可从 properties-local.xml 中移除明文配置</status-overrides-boot-hint>
+        <change-pending-password>更改待保存密码</change-pending-password>
+        <fallback-already-staged-note>原活动密码已在本会话中暂存为只读回退密码。再次修改新密码仍会保留该回退密码。</fallback-already-staged-note>
+        <open-forms-admin>表单管理</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>保存后请尽快重新加密表单数据</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>请点击下方“保存”以启用新的字段级加密密码，然后前往“表单管理”页面重新加密包含加密字段的表单。</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>建议重新加密</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>当前已启用只读回退密码。请尽快在“表单管理”页面重新加密包含加密字段的表单，并在确认所有加密数据均可使用活动密码解密后再清除回退密码。</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>现有加密字段和附件在从“表单管理”页面重新加密之前，仍保持使用旧密码加密。</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>我了解需要尽快重新加密现有的加密表单数据</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>请确认您了解需要尽快重新加密现有的加密表单数据</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>如果不保留旧密码作为只读回退密码，保存后现有的所有加密字段和附件将立即无法读取。</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>当前已配置只读回退密码。再次轮换将覆盖该回退密码，尚未重新加密的旧表单数据将无法读取。</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>替换只读回退密码将导致无法解密使用当前回退密码加密的现有表单数据。</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>输入 ROTATE 以确认</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>输入 REPLACE 以确认</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>请输入 ROTATE 以确认此密码更改</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>请输入 REPLACE 以确认替换只读回退密码</error-danger-replace-unconfirmed>
+        <replace-fallback-button>替换回退密码</replace-fallback-button>
+        <clear-fallback-verify-tip>提示：请先运行“验证加密数据”，确认没有已保存记录仍依赖此回退密码。</clear-fallback-verify-tip>
+        <verify-encrypted-data>验证加密数据</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>请先保存配置更改，再验证数据库中的加密记录</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>正在验证加密表单数据…</verify-running-title>
+        <verify-running-progress-prefix>已检查 </verify-running-progress-prefix>
+        <verify-running-progress-middle> / </verify-running-progress-middle>
+        <verify-running-progress-suffix> 条加密表单记录</verify-running-progress-suffix>
+        <verify-cancel>取消</verify-cancel>
+        <verify-all-active-title>所有加密数据均使用当前活动密码</verify-all-active-title>
+        <verify-all-active-body-prefix>已验证 </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> 条加密表单记录。所有记录均可使用当前活动密码解密，您可以安全清除只读回退密码。</verify-all-active-body-suffix>
+        <verify-none-found-body>数据库中未发现任何加密字段或加密附件。您可以安全清除只读回退密码。</verify-none-found-body>
+        <verify-fallback-needed-title>部分表单仍需使用只读回退密码</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>仍使用只读回退密码加密的记录数：</verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>。清除回退密码前，请先在“表单管理”页面重新加密以下表单：</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>检测到无法解密的数据</verify-unreadable-title>
+        <verify-unreadable-body-prefix>使用活动密码和回退密码均无法解密的记录数：</verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>。在恢复匹配的密码之前，请勿删除现有密码：</verify-unreadable-body-suffix>
+        <verify-cancelled-title>验证已取消</verify-cancelled-title>
+        <verify-error-title>验证失败</verify-error-title>
         <kek-required-hint>请先配置根密钥，然后才能在数据库中存储加密密钥</kek-required-hint>
         <user-secrets-group>用户自定义密钥</user-secrets-group>
         <user-secrets-intro>存储加密的 API 令牌和 HTTP 服务凭据。具有“仅限 HTTP 服务”或“表单 XPath”访问权限的密钥可通过 &lt;code&gt;fr:secret('name')&lt;/code&gt; 读取。</user-secrets-intro>

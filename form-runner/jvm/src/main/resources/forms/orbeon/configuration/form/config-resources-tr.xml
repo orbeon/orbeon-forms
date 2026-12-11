@@ -246,6 +246,47 @@
         <replace-fallback>Değiştir</replace-fallback>
         <clear-fallback>Yedeği Temizle</clear-fallback>
         <remove-password>Kaldır</remove-password>
+        <import-boot-secret>Veritabanına İçe Aktar</import-boot-secret>
+        <import-boot-secret-hint>properties-local.xml içindeki mevcut değeri değiştirmeden veritabanında şifreleyin</import-boot-secret-hint>
+        <status-overrides-boot-hint>Veritabanında şifrelendi; kaydettikten sonra düz metin girdisini properties-local.xml dosyasından kaldırabilirsiniz</status-overrides-boot-hint>
+        <change-pending-password>Bekleyen Parolayı Değiştir</change-pending-password>
+        <fallback-already-staged-note>Önceki etkin parola bu oturum için salt okunur yedek parola olarak zaten hazırlandı. Yeni parolayı tekrar değiştirmek bu yedek parolayı korur.</fallback-already-staged-note>
+        <open-forms-admin>Form Yönetimi</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Kaydedin ve Form Verilerini Yakında Yeniden Şifreleyin</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Yeni alan düzeyinde şifreleme parolasını etkinleştirmek için aşağıdan Kaydet'e tıklayın, ardından şifreli alanlar içeren formları Form Yönetimi sayfasından yeniden şifreleyin.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Yeniden Şifreleme Önerilir</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Bir okuma yedek parolası etkin. Şifreli alanlara sahip formları Form Yönetimi sayfasından yakında yeniden şifreleyin ve yedek parolayı yalnızca tüm veriler etkin parolayla çözülebildiğinde temizleyin.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Mevcut şifreli form alanları ve ekler, Form Yönetimi sayfasından yeniden şifrelenene kadar önceki parolayla şifreli kalır.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Mevcut şifreli form verilerinin yakında yeniden şifrelenmesi gerektiğini anlıyorum</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Mevcut şifreli form verilerinin yakında yeniden şifrelenmesi gerektiğini anladığınızı onaylayın</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Önceki parola salt okunur yedek olarak tutulmazsa mevcut şifreli form alanları ve ekler kaydedildiği anda okunamaz hale gelir.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Bir okuma yedek parolası zaten yapılandırılmış. Tekrar döndürmek bu yedek parolanın üzerine yazar ve henüz yeniden şifrelenmemiş eski veriler okunamaz hale gelir.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Okuma yedek parolasını değiştirmek, mevcut yedek parolayla şifrelenmiş form verilerinin çözülmesini engeller.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Onaylamak için ROTATE yazın</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Onaylamak için REPLACE yazın</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Bu parola değişikliğini onaylamak için ROTATE yazın</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Yedek parolayı değiştirmeyi onaylamak için REPLACE yazın</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Yedek Parolayı Değiştir</replace-fallback-button>
+        <clear-fallback-verify-tip>İpucu: Kayıtlı hiçbir verinin bu yedek parolaya ihtiyaç duymadığından emin olmak için önce Şifreli Verileri Doğrula işlemini çalıştırın.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Şifreli Verileri Doğrula</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Şifreli veritabanı kayıtlarını doğrulamadan önce yapılandırma değişikliklerini kaydedin</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Şifreli Form Verileri Doğrulanıyor…</verify-running-title>
+        <verify-running-progress-prefix>Kontrol edilen: </verify-running-progress-prefix>
+        <verify-running-progress-middle> / </verify-running-progress-middle>
+        <verify-running-progress-suffix> şifreli form kaydı</verify-running-progress-suffix>
+        <verify-cancel>İptal</verify-cancel>
+        <verify-all-active-title>Tüm Şifreli Veriler Etkin Parolayı Kullanıyor</verify-all-active-title>
+        <verify-all-active-body-prefix>Doğrulanan şifreli kayıt sayısı: </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix>. Tüm kayıtlar etkin parolayla çözülebiliyor; okuma yedek parolasını güvenle temizleyebilirsiniz.</verify-all-active-body-suffix>
+        <verify-none-found-body>Veritabanında şifreli form alanı veya ek bulunamadı. Okuma yedek parolasını güvenle temizleyebilirsiniz.</verify-none-found-body>
+        <verify-fallback-needed-title>Bazı Formlar Hâlâ Okuma Yedek Parolasını Gerektiriyor</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Hâlâ okuma yedek parolasıyla şifreli kayıt sayısı: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Yedek parolayı temizlemeden önce bu formları Form Yönetimi sayfasından yeniden şifreleyin:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Okunamayan Şifreli Veriler Algılandı</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Ne etkin ne de yedek parolayla çözülemeyen şifreli kayıt sayısı: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Eşleşen parola geri yüklenene kadar mevcut parolaları kaldırmayın:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Doğrulama İptal Edildi</verify-cancelled-title>
+        <verify-error-title>Doğrulama Başarısız</verify-error-title>
         <kek-required-hint>Veritabanında şifreli sırlar saklamak için önce bir kök anahtar yapılandırın</kek-required-hint>
         <user-secrets-group>Kullanıcı Tanımlı Sırlar</user-secrets-group>
         <user-secrets-intro>Şifreli API belirteçlerini ve HTTP servisi kimlik bilgilerini saklayın. HTTP Servisleri veya Form XPath erişimine sahip sırlar &lt;code&gt;fr:secret('name')&lt;/code&gt; ile okunur.</user-secrets-intro>

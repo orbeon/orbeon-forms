@@ -246,6 +246,47 @@
         <replace-fallback>Sostituisci</replace-fallback>
         <clear-fallback>Cancella fallback</clear-fallback>
         <remove-password>Rimuovi</remove-password>
+        <import-boot-secret>Importa nel database</import-boot-secret>
+        <import-boot-secret-hint>Crittografa nel database il valore attuale di properties-local.xml senza modificarlo</import-boot-secret-hint>
+        <status-overrides-boot-hint>Crittografato nel database; dopo il salvataggio puoi rimuovere la voce in chiaro da properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Modifica password in sospeso</change-pending-password>
+        <fallback-already-staged-note>La password attiva precedente è già impostata come fallback in sola lettura per questa sessione. Modificare di nuovo la nuova password mantiene intatto tale fallback.</fallback-already-staged-note>
+        <open-forms-admin>Amministrazione moduli</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Salva e ricrittografa presto i dati dei moduli</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Fai clic su Salva in basso per attivare la nuova password di crittografia dei campi, quindi ricrittografa i moduli con campi crittografati dalla pagina Amministrazione moduli.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Ricrittografia consigliata</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>È attiva una password di fallback in lettura. Ricrittografa presto i moduli con campi crittografati dalla pagina Amministrazione moduli e cancella la password di fallback solo quando tutti i dati risultano decrittografabili con la password attiva.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>I campi e gli allegati crittografati esistenti restano crittografati con la password precedente finché non vengono ricrittografati dalla pagina Amministrazione moduli.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Comprendo che i dati dei moduli crittografati esistenti devono essere ricrittografati al più presto</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Conferma di comprendere che i dati crittografati esistenti devono essere ricrittografati al più presto</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Senza mantenere la password precedente come fallback in sola lettura, i campi e gli allegati crittografati esistenti diventeranno immediatamente illeggibili dopo il salvataggio.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>È già configurata una password di fallback in lettura. Una nuova rotazione la sovrascriverà e i dati più vecchi non ancora ricrittografati diventeranno illeggibili.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Sostituire la password di fallback in lettura impedirà di decrittografare i dati esistenti crittografati con l'attuale password di fallback.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Digita ROTATE per confermare</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Digita REPLACE per confermare</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Digita ROTATE per confermare questa modifica della password</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Digita REPLACE per confermare la sostituzione della password di fallback</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Sostituisci password di fallback</replace-fallback-button>
+        <clear-fallback-verify-tip>Suggerimento: esegui prima Verifica dati crittografati per confermare che nessun record salvato richieda ancora questa password di fallback.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verifica dati crittografati</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Salva prima le modifiche alla configurazione prima di verificare i record crittografati nel database</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Verifica dei dati crittografati dei moduli in corso…</verify-running-title>
+        <verify-running-progress-prefix>Verificati </verify-running-progress-prefix>
+        <verify-running-progress-middle> di </verify-running-progress-middle>
+        <verify-running-progress-suffix> record di moduli crittografati</verify-running-progress-suffix>
+        <verify-cancel>Annulla</verify-cancel>
+        <verify-all-active-title>Tutti i dati crittografati utilizzano la password attiva</verify-all-active-title>
+        <verify-all-active-body-prefix>Verificati </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> record crittografati. Tutti i record si decrittografano con la password attiva; puoi cancellare in sicurezza la password di fallback.</verify-all-active-body-suffix>
+        <verify-none-found-body>Nessun campo o allegato crittografato trovato nel database. Puoi cancellare in sicurezza la password di fallback.</verify-none-found-body>
+        <verify-fallback-needed-title>Alcuni moduli richiedono ancora la password di fallback</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Record ancora crittografati con la password di fallback in lettura: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Ricrittografa questi moduli dalla pagina Amministrazione moduli prima di cancellare la password di fallback:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Rilevati dati crittografati illeggibili</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Record crittografati non decrittografabili né con la password attiva né con quella di fallback: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Non rimuovere le password esistenti finché non viene ripristinata la password corrispondente:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verifica annullata</verify-cancelled-title>
+        <verify-error-title>Verifica non riuscita</verify-error-title>
         <kek-required-hint>Configura prima una chiave radice per salvare segreti crittografati nel database</kek-required-hint>
         <user-secrets-group>Segreti definiti dall'utente</user-secrets-group>
         <user-secrets-intro>Archivia token API e credenziali di servizi HTTP crittografati. I segreti con accesso per servizi HTTP o XPath del modulo si leggono con &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

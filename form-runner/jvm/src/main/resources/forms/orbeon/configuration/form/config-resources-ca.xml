@@ -246,6 +246,47 @@
         <replace-fallback>Substitueix</replace-fallback>
         <clear-fallback>Esborra la reserva</clear-fallback>
         <remove-password>Suprimeix</remove-password>
+        <import-boot-secret>Importa a la base de dades</import-boot-secret>
+        <import-boot-secret-hint>Xifra el valor actual de properties-local.xml a la base de dades sense canviar-lo</import-boot-secret-hint>
+        <status-overrides-boot-hint>Xifrat a la base de dades; un cop desat, podeu suprimir l'entrada en text clar de properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Canvia la contrasenya pendent</change-pending-password>
+        <fallback-already-staged-note>La contrasenya activa anterior ja està preparada com a contrasenya de reserva de només lectura per a aquesta sessió. Tornar a canviar la contrasenya nova manté aquesta reserva intacta.</fallback-already-staged-note>
+        <open-forms-admin>Administració de formularis</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Deseu i torneu a xifrar aviat les dades dels formularis</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Feu clic a Desa a sota per activar la nova contrasenya de xifratge de camps i, tot seguit, torneu a xifrar els formularis amb camps xifrats des de la pàgina Administració de formularis.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Es recomana tornar a xifrar</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Hi ha una contrasenya de reserva de lectura activa. Torneu a xifrar aviat els formularis amb camps xifrats des de la pàgina Administració de formularis i esborreu la contrasenya de reserva només quan totes les dades es puguin desxifrar amb la contrasenya activa.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Els camps i fitxers adjunts xifrats existents romanen xifrats amb la contrasenya anterior fins que es tornin a xifrar des de la pàgina Administració de formularis.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Entenc que les dades de formularis xifrades existents s'han de tornar a xifrar aviat</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Confirmeu que enteneu que les dades xifrades existents s'han de tornar a xifrar aviat</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Si no es manté la contrasenya anterior com a reserva de només lectura, els camps i adjunts xifrats existents esdevindran immediatament il·legibles un cop desat.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Ja hi ha una contrasenya de reserva de lectura configurada. Tornar a rotar la sobreescriurà i les dades antigues encara no re-xifrades esdevindran il·legibles.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Substituir la contrasenya de reserva de lectura impedirà desxifrar les dades existents xifrades amb la contrasenya de reserva actual.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Escriviu ROTATE per confirmar</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Escriviu REPLACE per confirmar</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Escriviu ROTATE per confirmar aquest canvi de contrasenya</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Escriviu REPLACE per confirmar la substitució de la contrasenya de reserva</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Substitueix la contrasenya de reserva</replace-fallback-button>
+        <clear-fallback-verify-tip>Consell: executeu primer Verifica les dades xifrades per confirmar que cap registre desat no requereix encara aquesta contrasenya de reserva.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verifica les dades xifrades</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Deseu primer els canvis de configuració abans de verificar els registres xifrats de la base de dades</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>S'estan verificant les dades xifrades dels formularis…</verify-running-title>
+        <verify-running-progress-prefix>Comprovats </verify-running-progress-prefix>
+        <verify-running-progress-middle> de </verify-running-progress-middle>
+        <verify-running-progress-suffix> registres de formularis xifrats</verify-running-progress-suffix>
+        <verify-cancel>Cancel·la</verify-cancel>
+        <verify-all-active-title>Totes les dades xifrades utilitzen la contrasenya activa</verify-all-active-title>
+        <verify-all-active-body-prefix>S'han verificat </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> registres xifrats. Tots es desxifren amb la contrasenya activa; podeu esborrar la contrasenya de reserva amb seguretat.</verify-all-active-body-suffix>
+        <verify-none-found-body>No s'han trobat camps ni adjunts xifrats a la base de dades. Podeu esborrar la contrasenya de reserva amb seguretat.</verify-none-found-body>
+        <verify-fallback-needed-title>Alguns formularis encara requereixen la contrasenya de reserva</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Registres encara xifrats amb la contrasenya de reserva: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Torneu a xifrar aquests formularis des de la pàgina Administració de formularis abans d'esborrar la contrasenya de reserva:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>S'han detectat dades xifrades il·legibles</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Registres xifrats que no s'han pogut desxifrar ni amb la contrasenya activa ni amb la de reserva: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. No suprimiu les contrasenyes existents fins que es restauri la contrasenya corresponent:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verificació cancel·lada</verify-cancelled-title>
+        <verify-error-title>La verificació ha fallat</verify-error-title>
         <kek-required-hint>Configureu primer una clau arrel per desar secrets xifrats a la base de dades</kek-required-hint>
         <user-secrets-group>Secrets definits per l'usuari</user-secrets-group>
         <user-secrets-intro>Deseu testimonis d'API i credencials de serveis HTTP xifrats. Els secrets amb accés per a serveis HTTP o XPath del formulari es llegeixen amb &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

@@ -246,6 +246,47 @@
         <replace-fallback>Erstatt</replace-fallback>
         <clear-fallback>Tøm reserve</clear-fallback>
         <remove-password>Fjern</remove-password>
+        <import-boot-secret>Importer til database</import-boot-secret>
+        <import-boot-secret-hint>Krypter gjeldende verdi fra properties-local.xml i databasen uten å endre den</import-boot-secret-hint>
+        <status-overrides-boot-hint>Kryptert i databasen; etter lagring kan du fjerne klartekstoppføringen fra properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Endre ventende passord</change-pending-password>
+        <fallback-already-staged-note>Det forrige aktive passordet er allerede klargjort som skrivebeskyttet reservepassord for denne økten. Å endre det nye passordet på nytt beholder dette reservepassordet.</fallback-already-staged-note>
+        <open-forms-admin>Skjemaadministrasjon</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Lagre og krypter skjemadata på nytt snart</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Klikk på Lagre nedenfor for å aktivere det nye passordet for feltkryptering, og krypter deretter skjemaer med krypterte felter på nytt fra siden Skjemaadministrasjon.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Rekryptering anbefales</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Et reservepassord for lesing er aktivt. Krypter skjemaer med krypterte felter på nytt snart fra siden Skjemaadministrasjon, og tøm reservepassordet først når alle krypterte data kan dekrypteres med det aktive passordet.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Eksisterende krypterte skjemafelter og vedlegg forblir kryptert med det forrige passordet til de krypteres på nytt fra siden Skjemaadministrasjon.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Jeg forstår at eksisterende krypterte skjemadata bør krypteres på nytt snart</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Bekreft at du forstår at eksisterende krypterte skjemadata bør krypteres på nytt snart</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Uten å beholde det forrige passordet som reservepassord for lesing vil eksisterende krypterte felter og vedlegg umiddelbart bli uleselige etter lagring.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Et reservepassord for lesing er allerede konfigurert. Ny rotasjon overskriver det, slik at eldre skjemadata som ennå ikke er rekryptert blir uleselige.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Å erstatte reservepassordet for lesing vil hindre dekryptering av eksisterende skjemadata som er kryptert med gjeldende reservepassord.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Skriv ROTATE for å bekrefte</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Skriv REPLACE for å bekrefte</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Skriv ROTATE for å bekrefte denne passordendringen</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Skriv REPLACE for å bekrefte erstatning av reservepassordet</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Erstatt reservepassord</replace-fallback-button>
+        <clear-fallback-verify-tip>Tips: Kjør Kontroller krypterte data først for å bekrefte at ingen lagrede oppføringer fortsatt krever dette reservepassordet.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Kontroller krypterte data</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Lagre konfigurasjonsendringene først før du kontrollerer krypterte databaseoppføringer</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Kontrollerer krypterte skjemadata…</verify-running-title>
+        <verify-running-progress-prefix>Kontrollert </verify-running-progress-prefix>
+        <verify-running-progress-middle> av </verify-running-progress-middle>
+        <verify-running-progress-suffix> krypterte skjemaoppføringer</verify-running-progress-suffix>
+        <verify-cancel>Avbryt</verify-cancel>
+        <verify-all-active-title>Alle krypterte data bruker det aktive passordet</verify-all-active-title>
+        <verify-all-active-body-prefix>Kontrollerte </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> krypterte skjemaoppføringer. Alle oppføringer kan dekrypteres med det aktive passordet; du kan trygt tømme reservepassordet.</verify-all-active-body-suffix>
+        <verify-none-found-body>Ingen krypterte skjemafelter eller vedlegg ble funnet i databasen. Du kan trygt tømme reservepassordet.</verify-none-found-body>
+        <verify-fallback-needed-title>Noen skjemaer krever fortsatt reservepassordet for lesing</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Oppføringer som fortsatt er kryptert med reservepassordet: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Krypter disse skjemaene på nytt fra siden Skjemaadministrasjon før du tømmer reservepassordet:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Uleselige krypterte data oppdaget</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Krypterte oppføringer som ikke kunne dekrypteres med verken aktivt passord eller reservepassord: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Ikke fjern eksisterende passord før tilhørende passord er gjenopprettet:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Kontroll avbrutt</verify-cancelled-title>
+        <verify-error-title>Kontroll mislyktes</verify-error-title>
         <kek-required-hint>Konfigurer først en rotnøkkel for å lagre krypterte hemmeligheter i databasen</kek-required-hint>
         <user-secrets-group>Brukerdefinerte hemmeligheter</user-secrets-group>
         <user-secrets-intro>Lagre krypterte API-tokener og påloggingsdetaljer for HTTP-tjenester. Hemmeligheter med tilgang for HTTP-tjenester eller skjema-XPath leses med &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

@@ -246,6 +246,47 @@
         <replace-fallback>Csere</replace-fallback>
         <clear-fallback>Tartalék törlése</clear-fallback>
         <remove-password>Eltávolítás</remove-password>
+        <import-boot-secret>Importálás az adatbázisba</import-boot-secret>
+        <import-boot-secret-hint>A properties-local.xml jelenlegi értékének titkosítása az adatbázisba változtatás nélkül</import-boot-secret-hint>
+        <status-overrides-boot-hint>Az adatbázisban titkosítva; mentés után eltávolíthatja a nyílt szövegű bejegyzést a properties-local.xml fájlból</status-overrides-boot-hint>
+        <change-pending-password>Függőben lévő jelszó módosítása</change-pending-password>
+        <fallback-already-staged-note>A korábbi aktív jelszó már be van állítva csak olvasható tartalék jelszóként erre a munkamenetre. Az új jelszó ismételt módosítása érintetlenül hagyja ezt a tartalékot.</fallback-already-staged-note>
+        <open-forms-admin>Űrlapok felügyelete</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Mentse és mielőbb titkosítsa újra az űrlapadatokat</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Kattintson alább a Mentés gombra az új mezőszintű titkosítási jelszó aktiválásához, majd titkosítsa újra a titkosított mezőket tartalmazó űrlapokat az Űrlapok felügyelete oldalon.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Újratitkosítás javasolt</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Tartalék olvasási jelszó van érvényben. Mielőbb titkosítsa újra a titkosított mezőket tartalmazó űrlapokat az Űrlapok felügyelete oldalon, és csak akkor törölje a tartalék jelszót, ha minden adat visszafejthető az aktív jelszóval.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>A meglévő titkosított űrlapmezők és mellékletek a korábbi jelszóval maradnak titkosítva, amíg újra nem titkosítja őket az Űrlapok felügyelete oldalon.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Tudomásul veszem, hogy a meglévő titkosított űrlapadatokat mielőbb újra kell titkosítani</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Erősítse meg, hogy a meglévő titkosított űrlapadatokat mielőbb újra kell titkosítani</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Ha nem tartja meg a korábbi jelszót csak olvasható tartalékként, a meglévő titkosított mezők és mellékletek mentés után azonnal olvashatatlanná válnak.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Már be van állítva tartalék olvasási jelszó. Az újbóli forgatás felülírja azt, így a még újra nem titkosított régebbi adatok olvashatatlanná válnak.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>A tartalék olvasási jelszó lecserélése megakadályozza a jelenlegi tartalék jelszóval titkosított meglévő űrlapadatok visszafejtését.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Írja be a ROTATE szót a megerősítéshez</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Írja be a REPLACE szót a megerősítéshez</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Írja be a ROTATE szót a jelszómódosítás megerősítéséhez</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Írja be a REPLACE szót a tartalék jelszó lecserélésének megerősítéséhez</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Tartalék jelszó cseréje</replace-fallback-button>
+        <clear-fallback-verify-tip>Tipp: Futtassa először a Titkosított adatok ellenőrzése műveletet, hogy meggyőződjön róla, egyetlen mentett rekord sem igényli már ezt a tartalék jelszót.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Titkosított adatok ellenőrzése</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>A titkosított adatbázisrekordok ellenőrzése előtt először mentse a konfigurációs módosításokat</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Titkosított űrlapadatok ellenőrzése…</verify-running-title>
+        <verify-running-progress-prefix>Ellenőrizve: </verify-running-progress-prefix>
+        <verify-running-progress-middle> / </verify-running-progress-middle>
+        <verify-running-progress-suffix> titkosított űrlaprekord</verify-running-progress-suffix>
+        <verify-cancel>Mégse</verify-cancel>
+        <verify-all-active-title>Minden titkosított adat az aktív jelszót használja</verify-all-active-title>
+        <verify-all-active-body-prefix>Ellenőrzött titkosított rekordok: </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix>. Minden rekord visszafejthető az aktív jelszóval; biztonságosan törölheti a tartalék olvasási jelszót.</verify-all-active-body-suffix>
+        <verify-none-found-body>Nem található titkosított űrlapmező vagy melléklet az adatbázisban. Biztonságosan törölheti a tartalék olvasási jelszót.</verify-none-found-body>
+        <verify-fallback-needed-title>Néhány űrlap még igényli a tartalék olvasási jelszót</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Még a tartalék olvasási jelszóval titkosított rekordok: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. A tartalék jelszó törlése előtt titkosítsa újra ezeket az űrlapokat az Űrlapok felügyelete oldalon:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Olvashatatlan titkosított adatok észlelve</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Sem az aktív, sem a tartalék jelszóval vissza nem fejthető titkosított rekordok: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Ne távolítsa el a meglévő jelszavakat, amíg a megfelelő jelszót vissza nem állította:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Ellenőrzés megszakítva</verify-cancelled-title>
+        <verify-error-title>Az ellenőrzés sikertelen</verify-error-title>
         <kek-required-hint>Először állítson be egy gyökérkulcsot a titkosított titkok adatbázisban történő tárolásához</kek-required-hint>
         <user-secrets-group>Felhasználó által meghatározott titkok</user-secrets-group>
         <user-secrets-intro>Tároljon titkosított API-tokeneket és HTTP-szolgáltatási hitelesítő adatokat. A HTTP-szolgáltatások vagy az űrlap XPath számára engedélyezett titkok az &lt;code&gt;fr:secret('name')&lt;/code&gt; függvénnyel olvashatók.</user-secrets-intro>

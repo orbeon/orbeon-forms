@@ -203,6 +203,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       case (GET,    ReindexPath(null, null))                                      => proxyReindex               (request, response, None)
       case (POST,   ReindexPath(app, form))                                       => proxyReindex               (request, response, AppForm(Option(app), Option(form)))
       case (GET,    ReEncryptStatusPath)                                          => proxyReEncryptStatus       (request, response)
+      case (m,      VerifyEncryptionPath) if m == GET || m == POST                => proxyVerifyEncryption      (request, response)
       case (_,      incomingPath)                                                 => throw new OXFException(s"Unsupported path: $incomingPath") // TODO: bad request?
     }
   }
@@ -1289,6 +1290,136 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       ),
       response
     )
+  }
+
+  private def proxyVerifyEncryption(
+    request       : Request,
+    response      : Response
+  )(implicit
+    propertySet   : PropertySet,
+    indentedLogger: IndentedLogger
+  ): Unit = {
+
+    val dataProvidersWithReEncryptSupport =
+      getProviders(appOpt = None, formOpt = None, FormOrData.Data)
+        .distinct
+        .filter(provider => FormRunner.providerPropertyAsBoolean(provider, "reencrypt", default = false))
+
+    final case class ProviderSummary(
+      state     : String,
+      checked   : Int,
+      total     : Int,
+      activeOnly: Int,
+      fallback  : Int,
+      unreadable: Int,
+      error     : String,
+      forms     : List[(String, String, Int, Int, Int, Int)]
+    )
+
+    val summaries: List[ProviderSummary] =
+      dataProvidersWithReEncryptSupport.map { provider =>
+        val (baseURI, headers) = getPersistenceURLHeadersFromProvider(provider)
+        val serviceURI =
+          PathUtils.appendQueryString(
+            baseURI.dropTrailingSlash + "/verify-encryption",
+            PathUtils.encodeQueryString(request.parameters)
+          )
+        try {
+          val cxr = proxyEstablishConnection(OutgoingRequest(request), None, serviceURI, headers)
+          ConnectionResult.withSuccessConnection(cxr, closeOnSuccess = true) { is =>
+            val doc  = TransformerUtils.readTinyTree(XPath.GlobalConfiguration, is, serviceURI, false, false)
+            val root = doc.rootElement
+            val forms =
+              (root / "form").toList.map { f =>
+                (
+                  f.attValue("app"),
+                  f.attValue("form"),
+                  f.attValueOpt("version").flatMap(_.toIntOption).getOrElse(1),
+                  f.attValueOpt("active-only-documents").flatMap(_.toIntOption).getOrElse(0),
+                  f.attValueOpt("fallback-documents").flatMap(_.toIntOption).getOrElse(0),
+                  f.attValueOpt("unreadable-documents").flatMap(_.toIntOption).getOrElse(0)
+                )
+              }
+            ProviderSummary(
+              state      = root.attValueOpt("state").getOrElse("completed"),
+              checked    = root.attValueOpt("checked-documents").flatMap(_.toIntOption).getOrElse(0),
+              total      = root.attValueOpt("total-documents").flatMap(_.toIntOption).getOrElse(0),
+              activeOnly = root.attValueOpt("active-only-documents").flatMap(_.toIntOption).getOrElse(0),
+              fallback   = root.attValueOpt("fallback-documents").flatMap(_.toIntOption).getOrElse(0),
+              unreadable = root.attValueOpt("unreadable-documents").flatMap(_.toIntOption).getOrElse(0),
+              error      = root.attValueOpt("error").getOrElse(""),
+              forms      = forms
+            )
+          }
+        } catch {
+          case scala.util.control.NonFatal(t) =>
+            ProviderSummary(
+              state      = "error",
+              checked    = 0,
+              total      = 0,
+              activeOnly = 0,
+              fallback   = 0,
+              unreadable = 0,
+              error      = s"$provider: ${Option(t.getMessage).getOrElse(t.getClass.getSimpleName)}",
+              forms      = Nil
+            )
+        }
+      }
+
+    val states = summaries.map(_.state)
+    val aggregatedState =
+      if (summaries.isEmpty)
+        "completed"
+      else if (states.contains("running"))
+        "running"
+      else if (states.contains("missing-active-key"))
+        "missing-active-key"
+      else if (states.contains("error"))
+        "error"
+      else if (states.contains("cancelled"))
+        "cancelled"
+      else if (states.forall(_ == "idle"))
+        "idle"
+      else
+        "completed"
+
+    val mergedForms =
+      summaries
+        .flatMap(_.forms)
+        .groupMapReduce { case (app, form, version, _, _, _) => (app, form, version) } {
+          case (_, _, _, a, fb, u) => (a, fb, u)
+        } {
+          case ((a1, fb1, u1), (a2, fb2, u2)) => (a1 + a2, fb1 + fb2, u1 + u2)
+        }
+        .toList
+        .sortBy(_._1)
+
+    val errors = summaries.map(_.error.trim).filter(_.nonEmpty)
+
+    val xmlElem =
+      <encryption-verification
+        state={aggregatedState}
+        providers-count={summaries.size.toString}
+        checked-documents={summaries.map(_.checked).sum.toString}
+        total-documents={summaries.map(_.total).sum.toString}
+        active-only-documents={summaries.map(_.activeOnly).sum.toString}
+        fallback-documents={summaries.map(_.fallback).sum.toString}
+        unreadable-documents={summaries.map(_.unreadable).sum.toString}
+        error={errors.mkString("; ")}>
+        {
+          mergedForms.map { case ((app, form, version), (act, fb, unr)) =>
+            <form
+              app={app}
+              form={form}
+              version={version.toString}
+              active-only-documents={act.toString}
+              fallback-documents={fb.toString}
+              unreadable-documents={unr.toString}/>
+          }
+        }
+      </encryption-verification>
+
+    streamDocument(elemToNodeInfo(xmlElem), response)
   }
 
   private def aggregateDocument(

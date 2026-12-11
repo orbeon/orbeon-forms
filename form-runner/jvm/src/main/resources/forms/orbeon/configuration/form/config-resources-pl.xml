@@ -246,6 +246,47 @@
         <replace-fallback>Zastąp</replace-fallback>
         <clear-fallback>Wyczyść hasło zapasowe</clear-fallback>
         <remove-password>Usuń</remove-password>
+        <import-boot-secret>Importuj do bazy danych</import-boot-secret>
+        <import-boot-secret-hint>Zaszyfruj bieżącą wartość z properties-local.xml w bazie danych bez jej zmiany</import-boot-secret-hint>
+        <status-overrides-boot-hint>Zaszyfrowano w bazie danych; po zapisaniu możesz usunąć wpis otwartym tekstem z properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Zmień oczekujące hasło</change-pending-password>
+        <fallback-already-staged-note>Poprzednie aktywne hasło jest już przygotowane jako zapasowe hasło tylko do odczytu w tej sesji. Ponowna zmiana nowego hasła zachowuje to hasło zapasowe.</fallback-already-staged-note>
+        <open-forms-admin>Administracja formularzami</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Zapisz i wkrótce ponownie zaszyfruj dane formularzy</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Kliknij Zapisz poniżej, aby aktywować nowe hasło szyfrowania pól, a następnie ponownie zaszyfruj formularze z zaszyfrowanymi polami na stronie Administracja formularzami.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Zalecane ponowne szyfrowanie</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Aktywne jest zapasowe hasło do odczytu. Wkrótce ponownie zaszyfruj formularze z zaszyfrowanymi polami na stronie Administracja formularzami i wyczyść hasło zapasowe dopiero wtedy, gdy wszystkie dane będzie można odszyfrować aktywnym hasłem.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Istniejące zaszyfrowane pola formularzy i załączniki pozostają zaszyfrowane poprzednim hasłem do czasu ponownego zaszyfrowania na stronie Administracja formularzami.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Rozumiem, że istniejące zaszyfrowane dane formularzy należy wkrótce ponownie zaszyfrować</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Potwierdź zrozumienie konieczności ponownego zaszyfrowania istniejących danych formularzy</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Bez zachowania poprzedniego hasła jako zapasowego do odczytu istniejące zaszyfrowane pola i załączniki staną się natychmiast nieczytelne po zapisaniu.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Hasło zapasowe do odczytu jest już skonfigurowane. Kolejna rotacja nadpisze je, a starsze, jeszcze niezaszyfrowane ponownie dane staną się nieczytelne.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Zastąpienie hasła zapasowego do odczytu uniemożliwi odszyfrowanie istniejących danych zaszyfrowanych bieżącym hasłem zapasowym.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Wpisz ROTATE, aby potwierdzić</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Wpisz REPLACE, aby potwierdzić</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Wpisz ROTATE, aby potwierdzić zmianę hasła</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Wpisz REPLACE, aby potwierdzić zastąpienie hasła zapasowego</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Zastąp hasło zapasowe</replace-fallback-button>
+        <clear-fallback-verify-tip>Wskazówka: uruchom najpierw Zweryfikuj zaszyfrowane dane, aby upewnić się, że żadne zapisane rekordy nie wymagają już tego hasła zapasowego.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Zweryfikuj zaszyfrowane dane</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Najpierw zapisz zmiany konfiguracji przed weryfikacją zaszyfrowanych rekordów w bazie danych</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Weryfikowanie zaszyfrowanych danych formularzy…</verify-running-title>
+        <verify-running-progress-prefix>Sprawdzono </verify-running-progress-prefix>
+        <verify-running-progress-middle> z </verify-running-progress-middle>
+        <verify-running-progress-suffix> zaszyfrowanych rekordów formularzy</verify-running-progress-suffix>
+        <verify-cancel>Anuluj</verify-cancel>
+        <verify-all-active-title>Wszystkie zaszyfrowane dane używają aktywnego hasła</verify-all-active-title>
+        <verify-all-active-body-prefix>Zweryfikowano </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> zaszyfrowanych rekordów. Wszystkie rekordy dają się odszyfrować aktywnym hasłem — możesz bezpiecznie wyczyścić hasło zapasowe.</verify-all-active-body-suffix>
+        <verify-none-found-body>W bazie danych nie znaleziono zaszyfrowanych pól formularzy ani załączników. Możesz bezpiecznie wyczyścić hasło zapasowe.</verify-none-found-body>
+        <verify-fallback-needed-title>Niektóre formularze nadal wymagają hasła zapasowego do odczytu</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Rekordy nadal zaszyfrowane hasłem zapasowym do odczytu: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Ponownie zaszyfruj te formularze na stronie Administracja formularzami przed wyczyszczeniem hasła zapasowego:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Wykryto nieczytelne zaszyfrowane dane</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Zaszyfrowane rekordy, których nie udało się odszyfrować ani hasłem aktywnym, ani zapasowym: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Nie usuwaj istniejących haseł, dopóki pasujące hasło nie zostanie przywrócone:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Weryfikacja anulowana</verify-cancelled-title>
+        <verify-error-title>Weryfikacja nie powiodła się</verify-error-title>
         <kek-required-hint>Najpierw skonfiguruj klucz główny, aby przechowywać zaszyfrowane sekrety w bazie danych</kek-required-hint>
         <user-secrets-group>Sekrety zdefiniowane przez użytkownika</user-secrets-group>
         <user-secrets-intro>Przechowuj zaszyfrowane tokeny API i poświadczenia usług HTTP. Sekrety z dostępem dla usług HTTP lub XPath formularza odczytuje się funkcją &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

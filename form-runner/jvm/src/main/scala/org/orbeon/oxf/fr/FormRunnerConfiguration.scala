@@ -32,6 +32,7 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor
 import org.orbeon.oxf.xml.{ParserConfiguration, XMLConstants}
 import org.orbeon.oxf.xml.dom.Extensions.*
+import org.orbeon.saxon.function.Property as SaxonPropertyFunction
 import org.orbeon.saxon.om.{NodeInfo, SequenceIterator, VirtualNode}
 import org.orbeon.scaxon.Implicits.asScalaIterator
 import org.orbeon.scaxon.NodeConversions
@@ -707,6 +708,25 @@ trait FormRunnerConfiguration {
   //@XPathFunction
   def promoteBootFieldEncryptionPasswordToFallbackXml(): DocumentNodeInfoType = {
     val resultDoc = FormRunnerConfiguration.promoteBootFieldEncryptionToFallbackDom()
+    new DocumentWrapper(resultDoc, null, StaticXPath.GlobalConfiguration)
+  }
+
+  //@XPathFunction
+  def importBootSecretXml(
+    kind     : String,
+    secretKey: String,
+    appOrName: String,
+    form     : String,
+    profiles : String
+  ): DocumentNodeInfoType = {
+    val resultDoc =
+      FormRunnerConfiguration.importBootSecretToResultDom(
+        kind      = kind,
+        secretKey = secretKey,
+        appOrName = appOrName,
+        form      = form,
+        profiles  = profiles
+      )
     new DocumentWrapper(resultDoc, null, StaticXPath.GlobalConfiguration)
   }
 
@@ -4465,15 +4485,19 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     )
 
     for (sysDef <- SystemSecrets) {
-      val elem        = sysElem.addElement(sysDef.key)
-      val envelope    = envelopes.getOrElse(sysDef.key, "").trim
-      val externalSrc = externalSourceForCandidates(List(sysDef.propertyName), None, envelope.nonEmpty)
+      val elem         = sysElem.addElement(sysDef.key)
+      val envelope     = envelopes.getOrElse(sysDef.key, "").trim
+      val externalSrc  = externalSourceForCandidates(List(sysDef.propertyName), None, envelope.nonEmpty)
+      val isConfigured = envelope.nonEmpty || externalSrc != "none"
       val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(sysDef.propertyName, envelope, Map.empty)
 
       elem.addAttribute("name",                     sysDef.propertyName)
       elem.addAttribute("requires-strong-password", sysDef.requiresStrongPassword.toString)
       elem.addAttribute("requires-saved-confirm",   sysDef.requiresSavedConfirm.toString)
       elem.addAttribute("envelope",                 envelope)
+      elem.addAttribute("saved-envelope",           envelope)
+      elem.addAttribute("session-base-envelope",    envelope)
+      elem.addAttribute("saved-configured",         isConfigured.toString)
       elem.addAttribute("external-source",          externalSrc)
       elem.addAttribute("kek-status",               kekStatus)
       elem.addAttribute("kek-scheme",               kekScheme)
@@ -4652,12 +4676,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       FormRunnerSecretAccess.isAllowedEncryptedSystemProperty(propertyName)
 
   private def buildCryptoResultDom(
-    ok       : Boolean,
-    envelope : String = "",
-    kekStatus: String = "none",
-    kekScheme: String = "",
-    kekKid   : String = "",
-    error    : String = ""
+    ok               : Boolean,
+    envelope         : String = "",
+    kekStatus        : String = "none",
+    kekScheme        : String = "",
+    kekKid           : String = "",
+    boundPropertyName: String = "",
+    error            : String = ""
   ): Document = {
     val doc  = Document("result")
     val root = doc.getRootElement
@@ -4666,6 +4691,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     root.addAttribute("kek-status", kekStatus)
     root.addAttribute("kek-scheme", kekScheme)
     root.addAttribute("kek-kid",    kekKid)
+    if (boundPropertyName.nonEmpty)
+      root.addAttribute("bound-property-name", boundPropertyName)
     if (error.nonEmpty)
       root.addAttribute("error", error)
     doc
@@ -4729,21 +4756,156 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     }
   }
 
-  def promoteBootFieldEncryptionToFallbackDom(): Document = {
-    val bootValueOpt =
-      ConfigurationSecretCrypto.bootPropertyStringOpt(FormRunnerSecretAccess.FieldEncryptionPasswordProperty)
-
-    bootValueOpt match {
-      case Some(bootPassword) =>
+  def promoteBootFieldEncryptionToFallbackDom(): Document =
+    ConfigurationSecretCrypto.bootExactPropertyOpt(FormRunnerSecretAccess.FieldEncryptionPasswordProperty) match {
+      case Some(bootProp) if bootProp.encrypted =>
+        rewrapSecretToResultDom(
+          fromPropertyName       = bootProp.name,
+          fromIsUserSecret       = false,
+          fromAccess             = "none",
+          fromAllowedUrls        = "",
+          fromExplicitAccessNone = false,
+          toPropertyName         = FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty,
+          toIsUserSecret         = false,
+          toAccess               = "none",
+          toAllowedUrls          = "",
+          envelope               = bootProp.stringValue
+        )
+      case Some(bootProp) =>
         encryptSecretToResultDom(
           propertyName = FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty,
           isUserSecret = false,
-          plaintext    = bootPassword,
+          plaintext    = bootProp.stringValue,
           access       = "none",
           allowedUrls  = ""
         )
       case None =>
         buildCryptoResultDom(ok = false, error = "No boot field-encryption password configured")
+    }
+
+  def importBootSecretToResultDom(
+    kind     : String,
+    secretKey: String,
+    appOrName: String,
+    form     : String,
+    profiles : String
+  ): Document = {
+    val trimmedKind = Option(kind).map(_.trimAllToEmpty).getOrElse("")
+    val trimmedKey  = Option(secretKey).map(_.trimAllToEmpty).getOrElse("")
+    val trimmedApp  = Option(appOrName).map(_.trimAllToEmpty).getOrElse("")
+    val trimmedForm = Option(form).map(_.trimAllToEmpty).getOrElse("")
+    val trimmedProf = Option(profiles).map(_.trimAllToEmpty).getOrElse("")
+
+    final case class BootImportSpec(
+      canonicalName         : String,
+      candidateNames        : List[String],
+      profileOpt            : Option[String],
+      requiresStrongPassword: Boolean
+    )
+
+    val specOpt: Option[BootImportSpec] =
+      trimmedKind match {
+        case "system" =>
+          SystemSecrets.find(_.key == trimmedKey).map { sysDef =>
+            BootImportSpec(
+              canonicalName          = sysDef.propertyName,
+              candidateNames         = List(sysDef.propertyName),
+              profileOpt             = None,
+              requiresStrongPassword = sysDef.requiresStrongPassword
+            )
+          }
+        case "scoped" =>
+          val effApp          = if (trimmedApp.nonEmpty) trimmedApp else "*"
+          val effForm         = if (trimmedForm.nonEmpty) trimmedForm else "*"
+          val isGlobalUnprof  = effApp == "*" && effForm == "*" && trimmedProf.isEmpty
+          val firstProfileOpt = trimmedProf.splitTo[List]().headOption
+          ScopedSystemSecrets.find(_.key == trimmedKey).map { sDef =>
+            val canonicalName = if (isGlobalUnprof) sDef.globalPropertyName else sDef.scopedPropertyName(effApp, effForm)
+            val candidates    = if (isGlobalUnprof) sDef.allAcceptedGlobalNames else sDef.allAcceptedBaseNames.map(b => s"$b.$effApp.$effForm")
+            BootImportSpec(
+              canonicalName          = canonicalName,
+              candidateNames         = candidates,
+              profileOpt             = firstProfileOpt,
+              requiresStrongPassword = false
+            )
+          }
+        case "s3"
+          if FormRunnerSecretAccess.isValidS3ConfigName(trimmedApp) &&
+             (trimmedKey == FormRunnerSecretAccess.S3AccessKeyField || trimmedKey == FormRunnerSecretAccess.S3SecretAccessKeyField) =>
+          val canonicalName = s"${FormRunnerSecretAccess.S3PropertyPrefix}$trimmedApp.$trimmedKey"
+          Some(
+            BootImportSpec(
+              canonicalName          = canonicalName,
+              candidateNames         = List(canonicalName),
+              profileOpt             = None,
+              requiresStrongPassword = false
+            )
+          )
+        case _ =>
+          None
+      }
+
+    specOpt match {
+      case None =>
+        buildCryptoResultDom(ok = false, error = s"Unsupported boot secret import target `$trimmedKind:$trimmedKey`")
+      case Some(spec) =>
+        spec.candidateNames.iterator.flatMap(n => ConfigurationSecretCrypto.bootExactPropertyOpt(n, spec.profileOpt)).nextOption() match {
+          case None =>
+            buildCryptoResultDom(ok = false, error = s"Property `${spec.canonicalName}` is not configured in properties-local.xml")
+          case Some(bootProp) if bootProp.encrypted =>
+            val doc =
+              rewrapSecretToResultDom(
+                fromPropertyName       = bootProp.name,
+                fromIsUserSecret       = false,
+                fromAccess             = "none",
+                fromAllowedUrls        = "",
+                fromExplicitAccessNone = false,
+                toPropertyName         = spec.canonicalName,
+                toIsUserSecret         = false,
+                toAccess               = "none",
+                toAllowedUrls          = "",
+                envelope               = bootProp.stringValue
+              )
+            doc.getRootElement.addAttribute("bound-property-name", spec.canonicalName)
+            doc
+          case Some(bootProp) =>
+            val rawValue = bootProp.stringValue
+            val effectiveValueOpt =
+              if (spec.requiresStrongPassword) {
+                Some(rawValue).filter(_.nonEmpty)
+              } else {
+                val evaluated =
+                  if (rawValue.contains("{"))
+                    Try(SaxonPropertyFunction.evaluatePropertyAsAvt(bootProp)).getOrElse(rawValue)
+                  else
+                    rawValue
+                evaluated.trimAllToOpt
+              }
+
+            effectiveValueOpt match {
+              case None =>
+                buildCryptoResultDom(ok = false, error = s"Property `${bootProp.name}` in properties-local.xml evaluated to an empty value")
+              case Some(effectiveValue)
+                if spec.requiresStrongPassword &&
+                   ConfigurationSecretCrypto.isBootFipsModeEnabled &&
+                   effectiveValue.getBytes(CharsetNames.Utf8).length < MinOperationalPasswordUtf8Bytes =>
+                buildCryptoResultDom(
+                  ok    = false,
+                  error = s"Password for `${bootProp.name}` in properties-local.xml is shorter than the $MinOperationalPasswordUtf8Bytes-byte FIPS minimum"
+                )
+              case Some(effectiveValue) =>
+                val doc =
+                  encryptSecretToResultDom(
+                    propertyName = spec.canonicalName,
+                    isUserSecret = false,
+                    plaintext    = effectiveValue,
+                    access       = "none",
+                    allowedUrls  = ""
+                  )
+                doc.getRootElement.addAttribute("bound-property-name", spec.canonicalName)
+                doc
+            }
+        }
     }
   }
 
@@ -4767,7 +4929,10 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
               envelope         = envelope
             ).getOrElse(envelope)
           val (status, scheme, kid) = inspectEnvelopeMetadata(sysDef.propertyName, updatedEnvelope, Map.empty)
+          val wasBase = elem.attributeValueOpt("session-base-envelope").contains(envelope)
           elem.addAttribute("envelope",   updatedEnvelope)
+          if (wasBase)
+            elem.addAttribute("session-base-envelope", updatedEnvelope)
           elem.addAttribute("kek-status", status)
           elem.addAttribute("kek-scheme", scheme)
           elem.addAttribute("kek-kid",    kid)

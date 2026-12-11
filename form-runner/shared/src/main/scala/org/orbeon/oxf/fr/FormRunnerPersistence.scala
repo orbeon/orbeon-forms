@@ -169,6 +169,7 @@ object FormRunnerPersistence {
   val DistinctVersionsPath                = """/fr/service/persistence/distinct-versions/([^/]+)/([^/]+)/?""".r
   val ReindexPath                         = """/fr/service/persistence/reindex(?:/([^/]+)/([^/]+))?""".r
   val ReEncryptStatusPath                 =   "/fr/service/persistence/reencrypt" // `GET` only
+  val VerifyEncryptionPath                =   "/fr/service/persistence/verify-encryption" // `GET` and `POST`
 
   val DataXml                             = "data.xml"
   val FormXhtml                           = "form.xhtml"

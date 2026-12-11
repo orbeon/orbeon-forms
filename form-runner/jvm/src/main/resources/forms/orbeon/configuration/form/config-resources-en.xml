@@ -246,6 +246,47 @@
         <replace-fallback>Replace</replace-fallback>
         <clear-fallback>Clear Fallback</clear-fallback>
         <remove-password>Remove</remove-password>
+        <import-boot-secret>Import to Database</import-boot-secret>
+        <import-boot-secret-hint>Encrypt the current value from properties-local.xml in the database without changing it</import-boot-secret-hint>
+        <status-overrides-boot-hint>Encrypted in the database; once saved, you can remove the clear-text entry from properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Change Pending Password</change-pending-password>
+        <fallback-already-staged-note>The previous active password is already staged as the read-only fallback for this session. Changing the new password again keeps that fallback intact.</fallback-already-staged-note>
+        <open-forms-admin>Forms Admin</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Save and Re-encrypt Form Data Soon</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Click Save below to activate the new field-level encryption password, then re-encrypt forms with encrypted fields from the Forms Admin page.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Re-encryption Recommended</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>A read-fallback password is active. Re-encrypt forms with encrypted fields soon from the Forms Admin page, and only clear the read-fallback password once all encrypted data decrypts with the active password.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Existing encrypted form fields and attachments remain encrypted with the previous password until re-encrypted from the Forms Admin page.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>I understand that existing encrypted form data should be re-encrypted soon</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Confirm that you understand existing encrypted form data should be re-encrypted soon</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Without keeping the previous password as a read-only fallback, any existing encrypted form fields and attachments will immediately become unreadable once saved.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>A read-fallback password is already configured. Rotating again will overwrite that fallback password—any older form data not yet re-encrypted will become unreadable.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Replacing the read-fallback password will prevent decrypting any existing form data that was encrypted with the current fallback password.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Type ROTATE to confirm</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Type REPLACE to confirm</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Type ROTATE to confirm this password change</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Type REPLACE to confirm replacing the read-fallback password</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Replace Fallback Password</replace-fallback-button>
+        <clear-fallback-verify-tip>Tip: Run Verify Encrypted Data first to confirm no saved records still require this fallback password.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verify Encrypted Data</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Save configuration changes first before verifying encrypted database records</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Verifying Encrypted Form Data…</verify-running-title>
+        <verify-running-progress-prefix>Checked </verify-running-progress-prefix>
+        <verify-running-progress-middle> of </verify-running-progress-middle>
+        <verify-running-progress-suffix> encrypted form records</verify-running-progress-suffix>
+        <verify-cancel>Cancel</verify-cancel>
+        <verify-all-active-title>All Encrypted Data Uses the Active Password</verify-all-active-title>
+        <verify-all-active-body-prefix>Verified </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> encrypted form records. All records decrypt with the active password—you can safely clear the read-fallback password.</verify-all-active-body-suffix>
+        <verify-none-found-body>No encrypted form fields or attachments were found in the database. You can safely clear the read-fallback password.</verify-none-found-body>
+        <verify-fallback-needed-title>Some Forms Still Require the Read-Fallback Password</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Records still encrypted with the read-fallback password: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Re-encrypt these forms from the Forms Admin page before clearing the read-fallback password:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Unreadable Encrypted Data Detected</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Encrypted records that could not be decrypted with either the active or read-fallback password: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Do not remove existing passwords until the matching password is restored:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verification Cancelled</verify-cancelled-title>
+        <verify-error-title>Verification Failed</verify-error-title>
         <kek-required-hint>Configure a root key first to store encrypted secrets in the database</kek-required-hint>
         <user-secrets-group>User-Defined Secrets</user-secrets-group>
         <user-secrets-intro>Store encrypted API tokens and HTTP service credentials. Form secrets with HTTP Services or Form XPath access are read with &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

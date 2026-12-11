@@ -246,6 +246,47 @@
         <replace-fallback>Substituir</replace-fallback>
         <clear-fallback>Limpar recurso</clear-fallback>
         <remove-password>Remover</remove-password>
+        <import-boot-secret>Importar para a base de dados</import-boot-secret>
+        <import-boot-secret-hint>Encriptar o valor atual de properties-local.xml na base de dados sem o alterar</import-boot-secret-hint>
+        <status-overrides-boot-hint>Encriptado na base de dados; após guardar, pode remover a entrada em texto simples de properties-local.xml</status-overrides-boot-hint>
+        <change-pending-password>Alterar palavra-passe pendente</change-pending-password>
+        <fallback-already-staged-note>A palavra-passe ativa anterior já está preparada como palavra-passe de recurso só de leitura para esta sessão. Alterar novamente a nova palavra-passe mantém esse recurso intacto.</fallback-already-staged-note>
+        <open-forms-admin>Administração de formulários</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Guarde e desencripte/reencripte brevemente os dados</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Clique em Guardar abaixo para ativar a nova palavra-passe de encriptação ao nível do campo e, em seguida, reencripte os formulários com campos encriptados na página Administração de formulários.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Reencriptação recomendada</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Está ativa uma palavra-passe de recurso de leitura. Reencripte brevemente os formulários com campos encriptados na página Administração de formulários e limpe a palavra-passe de recurso apenas quando todos os dados forem desencriptados com a palavra-passe ativa.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Os campos e anexos encriptados existentes permanecem encriptados com a palavra-passe anterior até serem reencriptados na página Administração de formulários.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Compreendo que os dados de formulários encriptados existentes devem ser reencriptados brevemente</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Confirme que compreende que os dados encriptados existentes devem ser reencriptados brevemente</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Sem manter a palavra-passe anterior como recurso só de leitura, quaisquer campos e anexos encriptados existentes ficarão imediatamente ilegíveis após guardar.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Já existe uma palavra-passe de recurso de leitura configurada. Rodar novamente irá substituí-la e quaisquer dados antigos ainda não reencriptados ficarão ilegíveis.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Substituir a palavra-passe de recurso de leitura impedirá a desencriptação dos dados existentes encriptados com a palavra-passe de recurso atual.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Escreva ROTATE para confirmar</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Escreva REPLACE para confirmar</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Escreva ROTATE para confirmar esta alteração de palavra-passe</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Escreva REPLACE para confirmar a substituição da palavra-passe de recurso</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Substituir palavra-passe de recurso</replace-fallback-button>
+        <clear-fallback-verify-tip>Dica: execute primeiro Verificar dados encriptados para confirmar que nenhum registo guardado ainda requer esta palavra-passe de recurso.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Verificar dados encriptados</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Guarde primeiro as alterações de configuração antes de verificar os registos encriptados na base de dados</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>A verificar dados de formulários encriptados…</verify-running-title>
+        <verify-running-progress-prefix>Verificados </verify-running-progress-prefix>
+        <verify-running-progress-middle> de </verify-running-progress-middle>
+        <verify-running-progress-suffix> registos de formulários encriptados</verify-running-progress-suffix>
+        <verify-cancel>Cancelar</verify-cancel>
+        <verify-all-active-title>Todos os dados encriptados utilizam a palavra-passe ativa</verify-all-active-title>
+        <verify-all-active-body-prefix>Verificados </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> registos encriptados. Todos os registos são desencriptados com a palavra-passe ativa; pode limpar a palavra-passe de recurso com segurança.</verify-all-active-body-suffix>
+        <verify-none-found-body>Não foram encontrados campos nem anexos encriptados na base de dados. Pode limpar a palavra-passe de recurso com segurança.</verify-none-found-body>
+        <verify-fallback-needed-title>Alguns formulários ainda requerem a palavra-passe de recurso</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Registos ainda encriptados com a palavra-passe de recurso de leitura: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Reencripte estes formulários na página Administração de formulários antes de limpar a palavra-passe de recurso:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Detetados dados encriptados ilegíveis</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Registos encriptados que não puderam ser desencriptados nem com a palavra-passe ativa nem com a de recurso: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Não remova as palavras-passe existentes até que a palavra-passe correspondente seja restaurada:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Verificação cancelada</verify-cancelled-title>
+        <verify-error-title>Falha na verificação</verify-error-title>
         <kek-required-hint>Configure primeiro uma chave raiz para guardar segredos encriptados na base de dados</kek-required-hint>
         <user-secrets-group>Segredos definidos pelo utilizador</user-secrets-group>
         <user-secrets-intro>Guarde tokens de API e credenciais de serviços HTTP encriptados. Os segredos com acesso a serviços HTTP ou XPath do formulário são lidos com &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

@@ -246,6 +246,47 @@
         <replace-fallback>Vervangen</replace-fallback>
         <clear-fallback>Terugval wissen</clear-fallback>
         <remove-password>Verwijderen</remove-password>
+        <import-boot-secret>Importeren naar database</import-boot-secret>
+        <import-boot-secret-hint>Versleutel de huidige waarde uit properties-local.xml in de database zonder deze te wijzigen</import-boot-secret-hint>
+        <status-overrides-boot-hint>Versleuteld in de database; na opslaan kunt u de onversleutelde vermelding uit properties-local.xml verwijderen</status-overrides-boot-hint>
+        <change-pending-password>Wachtwoord in behandeling wijzigen</change-pending-password>
+        <fallback-already-staged-note>Het vorige actieve wachtwoord staat voor deze sessie al klaar als alleen-lezen terugvalwachtwoord. Het nieuwe wachtwoord opnieuw wijzigen houdt dat terugvalwachtwoord intact.</fallback-already-staged-note>
+        <open-forms-admin>Formulierbeheer</open-forms-admin>
+        <reencrypt-reminder-unsaved-title>Sla op en versleutel formuliergegevens snel opnieuw</reencrypt-reminder-unsaved-title>
+        <reencrypt-reminder-unsaved-body>Klik hieronder op Opslaan om het nieuwe wachtwoord voor veldversleuteling te activeren en versleutel daarna formulieren met versleutelde velden opnieuw via de pagina Formulierbeheer.</reencrypt-reminder-unsaved-body>
+        <reencrypt-reminder-saved-title>Opnieuw versleutelen aanbevolen</reencrypt-reminder-saved-title>
+        <reencrypt-reminder-saved-body>Er is een alleen-lezen terugvalwachtwoord actief. Versleutel formulieren met versleutelde velden snel opnieuw via Formulierbeheer en wis het terugvalwachtwoord pas zodra alle gegevens met het actieve wachtwoord kunnen worden ontsleuteld.</reencrypt-reminder-saved-body>
+        <rotate-reencrypt-callout>Bestaande versleutelde formuliervelden en bijlagen blijven versleuteld met het vorige wachtwoord totdat ze opnieuw worden versleuteld via Formulierbeheer.</rotate-reencrypt-callout>
+        <reencrypt-confirmed-label>Ik begrijp dat bestaande versleutelde formuliergegevens snel opnieuw moeten worden versleuteld</reencrypt-confirmed-label>
+        <error-reencrypt-unconfirmed>Bevestig dat u begrijpt dat bestaande versleutelde formuliergegevens snel opnieuw moeten worden versleuteld</error-reencrypt-unconfirmed>
+        <danger-no-fallback-warning>Zonder het vorige wachtwoord als alleen-lezen terugvalwachtwoord te bewaren, worden bestaande versleutelde velden en bijlagen direct na opslaan onleesbaar.</danger-no-fallback-warning>
+        <danger-overwrite-fallback-warning>Er is al een terugvalwachtwoord geconfigureerd. Opnieuw roteren overschrijft dat wachtwoord, waardoor oudere nog niet opnieuw versleutelde gegevens onleesbaar worden.</danger-overwrite-fallback-warning>
+        <danger-replace-fallback-warning>Het vervangen van het terugvalwachtwoord voorkomt het ontsleutelen van bestaande gegevens die met het huidige terugvalwachtwoord zijn versleuteld.</danger-replace-fallback-warning>
+        <danger-rotate-confirm-label>Typ ROTATE om te bevestigen</danger-rotate-confirm-label>
+        <danger-replace-confirm-label>Typ REPLACE om te bevestigen</danger-replace-confirm-label>
+        <error-danger-rotate-unconfirmed>Typ ROTATE om deze wachtwoordwijziging te bevestigen</error-danger-rotate-unconfirmed>
+        <error-danger-replace-unconfirmed>Typ REPLACE om het vervangen van het terugvalwachtwoord te bevestigen</error-danger-replace-unconfirmed>
+        <replace-fallback-button>Terugvalwachtwoord vervangen</replace-fallback-button>
+        <clear-fallback-verify-tip>Tip: voer eerst Versleutelde gegevens controleren uit om te bevestigen dat geen opgeslagen records dit terugvalwachtwoord nog nodig hebben.</clear-fallback-verify-tip>
+        <verify-encrypted-data>Versleutelde gegevens controleren</verify-encrypted-data>
+        <verify-encrypted-data-unsaved-hint>Sla eerst de configuratiewijzigingen op voordat u versleutelde databaserecords controleert</verify-encrypted-data-unsaved-hint>
+        <verify-running-title>Versleutelde formuliergegevens controleren…</verify-running-title>
+        <verify-running-progress-prefix>Gecontroleerd: </verify-running-progress-prefix>
+        <verify-running-progress-middle> van </verify-running-progress-middle>
+        <verify-running-progress-suffix> versleutelde formulierrecords</verify-running-progress-suffix>
+        <verify-cancel>Annuleren</verify-cancel>
+        <verify-all-active-title>Alle versleutelde gegevens gebruiken het actieve wachtwoord</verify-all-active-title>
+        <verify-all-active-body-prefix>Gecontroleerd: </verify-all-active-body-prefix>
+        <verify-all-active-body-suffix> versleutelde formulierrecords. Alle records zijn ontsleutelbaar met het actieve wachtwoord; u kunt het terugvalwachtwoord veilig wissen.</verify-all-active-body-suffix>
+        <verify-none-found-body>Er zijn geen versleutelde formuliervelden of bijlagen gevonden in de database. U kunt het terugvalwachtwoord veilig wissen.</verify-none-found-body>
+        <verify-fallback-needed-title>Sommige formulieren vereisen nog het terugvalwachtwoord</verify-fallback-needed-title>
+        <verify-fallback-needed-body-prefix>Records die nog met het terugvalwachtwoord zijn versleuteld: </verify-fallback-needed-body-prefix>
+        <verify-fallback-needed-body-suffix>. Versleutel deze formulieren opnieuw via Formulierbeheer voordat u het terugvalwachtwoord wist:</verify-fallback-needed-body-suffix>
+        <verify-unreadable-title>Onleesbare versleutelde gegevens gedetecteerd</verify-unreadable-title>
+        <verify-unreadable-body-prefix>Versleutelde records die noch met het actieve wachtwoord noch met het terugvalwachtwoord konden worden ontsleuteld: </verify-unreadable-body-prefix>
+        <verify-unreadable-body-suffix>. Verwijder bestaande wachtwoorden niet totdat het bijbehorende wachtwoord is hersteld:</verify-unreadable-body-suffix>
+        <verify-cancelled-title>Controle geannuleerd</verify-cancelled-title>
+        <verify-error-title>Controle mislukt</verify-error-title>
         <kek-required-hint>Configureer eerst een rootsleutel om versleutelde geheimen in de database op te slaan</kek-required-hint>
         <user-secrets-group>Door gebruiker gedefinieerde geheimen</user-secrets-group>
         <user-secrets-intro>Sla versleutelde API-tokens en inloggegevens voor HTTP-services op. Geheimen met toegang voor HTTP-services of formulier-XPath worden gelezen met &lt;code&gt;fr:secret('name')&lt;/code&gt;.</user-secrets-intro>

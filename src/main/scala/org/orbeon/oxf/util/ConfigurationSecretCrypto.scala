@@ -17,7 +17,7 @@ import org.log4s.Logger
 import org.orbeon.dom.QName
 import org.orbeon.io.CharsetNames
 import org.orbeon.oxf.common.ConfigurationException
-import org.orbeon.oxf.properties.{PropertyLoader, PropertySet}
+import org.orbeon.oxf.properties.{Property, PropertyLoader, PropertySet}
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.nio.charset.StandardCharsets
@@ -275,18 +275,24 @@ object ConfigurationSecretCrypto {
     }
   }
 
+  def isBootFipsModeEnabled: Boolean =
+    Try(isBootFipsMode(bootPropertySet)).getOrElse(false)
+
   def bootPropertyStringOpt(propertyName: String): Option[String] =
     Try(bootPropertySet)
       .toOption
       .flatMap(_.getPropertyOpt(propertyName))
       .flatMap(_.nonBlankStringValue)
 
-  def bootExactPropertyStringOpt(propertyName: String, profileOpt: Option[String] = None): Option[String] =
+  def bootExactPropertyOpt(propertyName: String, profileOpt: Option[String] = None): Option[Property] =
     Try(bootPropertySet)
       .toOption
       .flatMap(_.getPropertyOpt(propertyName, profileOpt))
       .filter(p => p.name == propertyName && (profileOpt.isEmpty || p.profiles.contains(profileOpt.get)))
-      .flatMap(_.nonBlankStringValue)
+      .filter(_.nonBlankStringValue.isDefined)
+
+  def bootExactPropertyStringOpt(propertyName: String, profileOpt: Option[String] = None): Option[String] =
+    bootExactPropertyOpt(propertyName, profileOpt).flatMap(_.nonBlankStringValue)
 
   private object Private {
 

@@ -230,6 +230,7 @@
         <access-none>Tylko serwer</access-none>
         <access-service>Tylko usługi HTTP</access-service>
         <access-xpath>XPath formularza</access-xpath>
+        <access-disabled>Wyłączony</access-disabled>
         <field-encryption-group>Szyfrowanie na poziomie pól</field-encryption-group>
         <danger-area-badge>Strefa zagrożenia</danger-area-badge>
         <danger-area-hint>Utrata lub usunięcie tego hasła uniemożliwia odszyfrowanie zaszyfrowanych pól w zapisanych danych formularzy</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Nazwa sekretu</secret-name-label>
         <secret-name-hint>Identyfikator przekazywany do fr:secret('name'), np. crm-token</secret-name-hint>
         <secret-access-label>Dostęp z formularzy</secret-access-label>
-        <secret-access-none-hint>Niedostępny dla formularzy (tylko JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Niedostępny dla formularzy; użyj do wyłączenia lub unieważnienia odziedziczonego sekretu albo dla niestandardowego kodu JVM</secret-access-none-hint>
         <secret-access-service-hint>Wychodzące żądania HTTP/HTTPS i nagłówki send() przez fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Dowolne wyrażenie XPath po stronie serwera w pasujących formularzach przez fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Autorzy formularzy w pasujących zakresach mogą odczytać ten sekret w formułach XPath po stronie serwera (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), co mogłoby skopiować go do danych formularza. Wybieraj &lt;strong&gt;Tylko usługi HTTP&lt;/strong&gt;, gdy sekret służy wyłącznie do wychodzących nagłówków HTTP lub uwierzytelniania.</secret-xpath-warning>

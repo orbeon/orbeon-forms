@@ -230,6 +230,7 @@
         <access-none>サーバー専用</access-none>
         <access-service>HTTP サービスのみ</access-service>
         <access-xpath>フォーム XPath</access-xpath>
+        <access-disabled>無効</access-disabled>
         <field-encryption-group>フィールドレベル暗号化</field-encryption-group>
         <danger-area-badge>危険エリア</danger-area-badge>
         <danger-area-hint>このパスワードを紛失または削除すると、保存済みフォームデータ内の暗号化フィールドを復号できなくなります</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>シークレット名</secret-name-label>
         <secret-name-hint>fr:secret('name') に渡す識別子（例: crm-token）</secret-name-hint>
         <secret-access-label>フォームからのアクセス</secret-access-label>
-        <secret-access-none-hint>フォームからはアクセス不可（JVM PropertySet のみ）</secret-access-none-hint>
+        <secret-access-none-hint>フォームからはアクセス不可。継承されたシークレットの無効化・取り消し、またはカスタム JVM コード用</secret-access-none-hint>
         <secret-access-service-hint>fr:secret() による送信 HTTP/HTTPS サブミッションおよび send() ヘッダー</secret-access-service-hint>
         <secret-access-xpath-hint>fr:secret() による対象フォーム内の任意のサーバー側 XPath 式</secret-access-xpath-hint>
         <secret-xpath-warning>対象スコープのフォーム作成者はサーバー側 XPath 式（&lt;code&gt;calculate&lt;/code&gt;、&lt;code&gt;xf:setvalue&lt;/code&gt;、&lt;code&gt;xf:output&lt;/code&gt;）でこのシークレットを読み取れるため、フォームデータにコピーされる可能性があります。送信 HTTP ヘッダーや認証でのみ使用する場合は &lt;strong&gt;HTTP サービスのみ&lt;/strong&gt; を推奨します。</secret-xpath-warning>

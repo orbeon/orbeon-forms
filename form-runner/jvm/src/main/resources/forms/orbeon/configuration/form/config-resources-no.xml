@@ -230,6 +230,7 @@
         <access-none>Kun server</access-none>
         <access-service>Kun HTTP-tjenester</access-service>
         <access-xpath>Skjema-XPath</access-xpath>
+        <access-disabled>Deaktivert</access-disabled>
         <field-encryption-group>Kryptering på feltnivå</field-encryption-group>
         <danger-area-badge>Fareområde</danger-area-badge>
         <danger-area-hint>Hvis dette passordet går tapt eller fjernes, kan ikke krypterte felter i lagrede skjemadata dekrypteres</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Navn på hemmelighet</secret-name-label>
         <secret-name-hint>Identifikator sendt til fr:secret('name'), f.eks. crm-token</secret-name-hint>
         <secret-access-label>Skjematilgang</secret-access-label>
-        <secret-access-none-hint>Ikke tilgjengelig for skjemaer (kun JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Ikke tilgjengelig for skjemaer; bruk for å deaktivere eller tilbakekalle en arvet hemmelighet, eller for egendefinert JVM-kode</secret-access-none-hint>
         <secret-access-service-hint>Utgående HTTP/HTTPS-innsendinger og send()-headere via fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Ethvert XPath-uttrykk på serversiden i samsvarende skjemaer via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Skjemaforfattere i samsvarende omfang kan lese denne hemmeligheten i XPath-formler på serversiden (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), noe som kan kopiere den inn i skjemadata. Foretrekk &lt;strong&gt;Kun HTTP-tjenester&lt;/strong&gt; når hemmeligheten kun brukes i utgående HTTP-headere eller autentisering.</secret-xpath-warning>

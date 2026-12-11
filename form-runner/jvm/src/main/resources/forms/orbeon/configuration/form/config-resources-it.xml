@@ -230,6 +230,7 @@
         <access-none>Solo server</access-none>
         <access-service>Solo servizi HTTP</access-service>
         <access-xpath>XPath del modulo</access-xpath>
+        <access-disabled>Disattivato</access-disabled>
         <field-encryption-group>Crittografia a livello di campo</field-encryption-group>
         <danger-area-badge>Area pericolosa</danger-area-badge>
         <danger-area-hint>La perdita o la rimozione di questa password impedisce di decrittografare i campi crittografati nei dati salvati</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Nome del segreto</secret-name-label>
         <secret-name-hint>Identificatore passato a fr:secret('name'), ad es. crm-token</secret-name-hint>
         <secret-access-label>Accesso dai moduli</secret-access-label>
-        <secret-access-none-hint>Non accessibile ai moduli (solo JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Non accessibile ai moduli; usare per disattivare o revocare un segreto ereditato o per codice JVM personalizzato</secret-access-none-hint>
         <secret-access-service-hint>Invii HTTP/HTTPS in uscita e intestazioni send() tramite fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Qualsiasi espressione XPath lato server nei moduli corrispondenti tramite fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Gli autori dei moduli negli ambiti corrispondenti possono leggere questo segreto nelle formule XPath lato server (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), copiandolo potenzialmente nei dati del modulo. Preferisci &lt;strong&gt;Solo servizi HTTP&lt;/strong&gt; quando il segreto serve solo per intestazioni o autenticazione HTTP in uscita.</secret-xpath-warning>

@@ -230,6 +230,7 @@
         <access-none>Только сервер</access-none>
         <access-service>Только HTTP-сервисы</access-service>
         <access-xpath>XPath формы</access-xpath>
+        <access-disabled>Отключено</access-disabled>
         <field-encryption-group>Шифрование на уровне полей</field-encryption-group>
         <danger-area-badge>Опасная зона</danger-area-badge>
         <danger-area-hint>Утеря или удаление этого пароля делает невозможной расшифровку зашифрованных полей в сохранённых данных форм</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Имя секрета</secret-name-label>
         <secret-name-hint>Идентификатор, передаваемый в fr:secret('name'), напр. crm-token</secret-name-hint>
         <secret-access-label>Доступ из форм</secret-access-label>
-        <secret-access-none-hint>Недоступно формам (только JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Недоступно формам; используйте для отключения или отзыва унаследованного секрета либо для пользовательского кода JVM</secret-access-none-hint>
         <secret-access-service-hint>Исходящие HTTP/HTTPS-запросы и заголовки send() через fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Любое серверное выражение XPath в соответствующих формах через fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Авторы форм в соответствующих областях могут прочитать этот секрет в серверных формулах XPath (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), что может привести к его копированию в данные формы. Предпочитайте вариант &lt;strong&gt;Только HTTP-сервисы&lt;/strong&gt;, когда секрет используется только в исходящих HTTP-заголовках или аутентификации.</secret-xpath-warning>

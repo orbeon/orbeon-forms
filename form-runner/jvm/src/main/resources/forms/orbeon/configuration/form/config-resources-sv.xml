@@ -230,6 +230,7 @@
         <access-none>Endast server</access-none>
         <access-service>Endast HTTP-tjänster</access-service>
         <access-xpath>Formulär-XPath</access-xpath>
+        <access-disabled>Inaktiverad</access-disabled>
         <field-encryption-group>Kryptering på fältnivå</field-encryption-group>
         <danger-area-badge>Riskområde</danger-area-badge>
         <danger-area-hint>Om detta lösenord förloras eller tas bort kan krypterade fält i sparade formulärdata inte dekrypteras</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Namn på hemlighet</secret-name-label>
         <secret-name-hint>Identifierare som skickas till fr:secret('name'), t.ex. crm-token</secret-name-hint>
         <secret-access-label>Formuläråtkomst</secret-access-label>
-        <secret-access-none-hint>Inte tillgänglig för formulär (endast JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Inte tillgänglig för formulär; använd för att inaktivera eller återkalla en ärvd hemlighet eller för anpassad JVM-kod</secret-access-none-hint>
         <secret-access-service-hint>Utgående HTTP/HTTPS-sändningar och send()-huvuden via fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Alla XPath-uttryck på serversidan i matchande formulär via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Formulärförfattare i matchande omfång kan läsa denna hemlighet i XPath-formler på serversidan (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), vilket kan kopiera in den i formulärdata. Föredra &lt;strong&gt;Endast HTTP-tjänster&lt;/strong&gt; när hemligheten bara används i utgående HTTP-huvuden eller autentisering.</secret-xpath-warning>

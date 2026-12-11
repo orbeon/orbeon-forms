@@ -230,6 +230,7 @@
         <access-none>Yalnızca sunucu</access-none>
         <access-service>Yalnızca HTTP Servisleri</access-service>
         <access-xpath>Form XPath</access-xpath>
+        <access-disabled>Devre dışı</access-disabled>
         <field-encryption-group>Alan Düzeyinde Şifreleme</field-encryption-group>
         <danger-area-badge>Tehlikeli Alan</danger-area-badge>
         <danger-area-hint>Bu parolanın kaybolması veya kaldırılması, kaydedilmiş form verilerindeki şifreli alanların şifresinin çözülmesini engeller</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Sır Adı</secret-name-label>
         <secret-name-hint>fr:secret('name') çağrısına iletilen tanımlayıcı, örn. crm-token</secret-name-hint>
         <secret-access-label>Form Erişimi</secret-access-label>
-        <secret-access-none-hint>Formlardan erişilemez (yalnızca JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Formlardan erişilemez; devralınan bir sırrı devre dışı bırakmak veya iptal etmek ya da özel JVM kodu için kullanın</secret-access-none-hint>
         <secret-access-service-hint>fr:secret() aracılığıyla giden HTTP/HTTPS gönderimleri ve send() üstbilgileri</secret-access-service-hint>
         <secret-access-xpath-hint>fr:secret() aracılığıyla eşleşen formlardaki herhangi bir sunucu tarafı XPath ifadesi</secret-access-xpath-hint>
         <secret-xpath-warning>Eşleşen kapsamlardaki form yazarları bu sırrı sunucu tarafı XPath formüllerinde (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;) okuyabilir ve bu durum sırrın form verilerine kopyalanmasına yol açabilir. Sır yalnızca giden HTTP üstbilgilerinde veya kimlik doğrulamada kullanılıyorsa &lt;strong&gt;Yalnızca HTTP Servisleri&lt;/strong&gt; seçeneğini tercih edin.</secret-xpath-warning>

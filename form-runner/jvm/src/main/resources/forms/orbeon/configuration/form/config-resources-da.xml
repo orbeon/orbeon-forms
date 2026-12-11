@@ -230,6 +230,7 @@
         <access-none>Kun server</access-none>
         <access-service>Kun HTTP-tjenester</access-service>
         <access-xpath>Formular-XPath</access-xpath>
+        <access-disabled>Deaktiveret</access-disabled>
         <field-encryption-group>Kryptering på feltniveau</field-encryption-group>
         <danger-area-badge>Fareområde</danger-area-badge>
         <danger-area-hint>Hvis denne adgangskode mistes eller fjernes, kan krypterede felter i gemte formulardata ikke dekrypteres</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Hemmelighedsnavn</secret-name-label>
         <secret-name-hint>Identifikator sendt til fr:secret('name'), f.eks. crm-token</secret-name-hint>
         <secret-access-label>Formularadgang</secret-access-label>
-        <secret-access-none-hint>Ikke tilgængelig for formularer (kun JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Ikke tilgængelig for formularer; brug til at deaktivere eller tilbagekalde en nedarvet hemmelighed eller til brugerdefineret JVM-kode</secret-access-none-hint>
         <secret-access-service-hint>Udgående HTTP/HTTPS-indsendelser og send()-headere via fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Ethvert XPath-udtryk på serversiden i matchende formularer via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Formularforfattere i matchende områder kan læse denne hemmelighed i XPath-formler på serversiden (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), hvilket kan kopiere den ind i formulardata. Foretræk &lt;strong&gt;Kun HTTP-tjenester&lt;/strong&gt;, når hemmeligheden kun bruges i udgående HTTP-headere eller godkendelse.</secret-xpath-warning>

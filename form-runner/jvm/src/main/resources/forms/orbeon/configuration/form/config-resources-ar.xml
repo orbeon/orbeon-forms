@@ -230,6 +230,7 @@
         <access-none>الخادم فقط</access-none>
         <access-service>خدمات HTTP فقط</access-service>
         <access-xpath>XPath للنموذج</access-xpath>
+        <access-disabled>معطّل</access-disabled>
         <field-encryption-group>التشفير على مستوى الحقول</field-encryption-group>
         <danger-area-badge>منطقة خطرة</danger-area-badge>
         <danger-area-hint>يؤدي فقدان كلمة المرور هذه أو إزالتها إلى تعذّر فك تشفير الحقول المشفّرة في بيانات النماذج المحفوظة</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>اسم السر</secret-name-label>
         <secret-name-hint>المعرّف الممرّر إلى fr:secret('name')، مثل crm-token</secret-name-hint>
         <secret-access-label>وصول النماذج</secret-access-label>
-        <secret-access-none-hint>غير متاح للنماذج (JVM PropertySet فقط)</secret-access-none-hint>
+        <secret-access-none-hint>غير متاح للنماذج؛ يُستخدم لتعطيل السر أو إلغاء سر موروث، أو لكود JVM المخصص</secret-access-none-hint>
         <secret-access-service-hint>إرسالات HTTP/HTTPS الصادرة وترويسات send() عبر fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>أي تعبير XPath على الخادم في النماذج المطابقة عبر fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>يمكن لمؤلفي النماذج في النطاقات المطابقة قراءة هذا السر في صيغ XPath على الخادم (&lt;code&gt;calculate&lt;/code&gt; و&lt;code&gt;xf:setvalue&lt;/code&gt; و&lt;code&gt;xf:output&lt;/code&gt;)، مما قد ينسخه إلى بيانات النموذج. فضّل خيار &lt;strong&gt;خدمات HTTP فقط&lt;/strong&gt; عندما يُستخدم السر فقط في ترويسات HTTP الصادرة أو المصادقة.</secret-xpath-warning>

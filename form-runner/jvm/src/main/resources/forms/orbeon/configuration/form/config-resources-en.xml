@@ -230,6 +230,7 @@
         <access-none>Server only</access-none>
         <access-service>HTTP Services only</access-service>
         <access-xpath>Form XPath</access-xpath>
+        <access-disabled>Disabled</access-disabled>
         <field-encryption-group>Field-Level Encryption</field-encryption-group>
         <danger-area-badge>Danger Area</danger-area-badge>
         <danger-area-hint>Losing or removing this password prevents decrypting encrypted fields in saved form data</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Secret Name</secret-name-label>
         <secret-name-hint>Identifier passed to fr:secret('name'), e.g. crm-token</secret-name-hint>
         <secret-access-label>Form Access</secret-access-label>
-        <secret-access-none-hint>Not accessible to forms (JVM PropertySet only)</secret-access-none-hint>
+        <secret-access-none-hint>Not accessible to forms; use to disable or revoke an inherited secret, or for custom JVM code</secret-access-none-hint>
         <secret-access-service-hint>Outbound HTTP/HTTPS submissions and send() headers via fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Any server-side XPath expression in matching forms via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Form authors in matching scopes can read this secret in server-side XPath formulas (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), which could copy it into form data. Prefer &lt;strong&gt;HTTP Services only&lt;/strong&gt; whenever the secret is only used in outbound HTTP headers or authentication.</secret-xpath-warning>

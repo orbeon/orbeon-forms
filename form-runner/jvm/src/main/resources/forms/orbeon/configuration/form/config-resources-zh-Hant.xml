@@ -230,6 +230,7 @@
         <access-none>僅限伺服器</access-none>
         <access-service>僅限 HTTP 服務</access-service>
         <access-xpath>表單 XPath</access-xpath>
+        <access-disabled>已停用</access-disabled>
         <field-encryption-group>欄位層級加密</field-encryption-group>
         <danger-area-badge>危險區域</danger-area-badge>
         <danger-area-hint>遺失或移除此密碼將導致無法解密已儲存表單資料中的加密欄位</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>密鑰名稱</secret-name-label>
         <secret-name-hint>傳遞給 fr:secret('name') 的識別碼，例如 crm-token</secret-name-hint>
         <secret-access-label>表單存取權限</secret-access-label>
-        <secret-access-none-hint>表單不可存取（僅 JVM PropertySet）</secret-access-none-hint>
+        <secret-access-none-hint>表單不可存取；用於停用或撤銷繼承的密鑰，或供自訂 JVM 程式碼使用</secret-access-none-hint>
         <secret-access-service-hint>透過 fr:secret() 用於對外 HTTP/HTTPS 送出與 send() 標頭</secret-access-service-hint>
         <secret-access-xpath-hint>透過 fr:secret() 用於相符表單中的任何伺服器端 XPath 運算式</secret-access-xpath-hint>
         <secret-xpath-warning>相符範圍內的表單作者可在伺服器端 XPath 公式（&lt;code&gt;calculate&lt;/code&gt;、&lt;code&gt;xf:setvalue&lt;/code&gt;、&lt;code&gt;xf:output&lt;/code&gt;）中讀取此密鑰，可能將其複製至表單資料中。若密鑰僅用於對外 HTTP 標頭或驗證，請優先選擇&lt;strong&gt;僅限 HTTP 服務&lt;/strong&gt;。</secret-xpath-warning>

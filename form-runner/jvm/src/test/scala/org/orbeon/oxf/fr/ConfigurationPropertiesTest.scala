@@ -3030,13 +3030,15 @@ class ConfigurationPropertiesTest
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                // 4. Add User-Defined Secret with `service` access and allowed URL prefix
+                // 4. Add User-Defined Secret (`service` access is pre-selected by default; `Disabled` (`none`) is last) and allowed URL prefix
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-user-secret-button").get.effectiveId)
+                assert((instance("fr-configuration-ui-instance").get.rootElement / "user-secret-dialog" / "access").stringValue == "service")
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-name-control").get.effectiveId, "crm-api-token")
                 val accessCtrl   = resolveObject[XFormsSingleNodeControl]("user-secret-access-control").get
                 val accessSelect = ControlsIterator(accessCtrl, includeSelf = true).collectFirst { case c: XFormsSelect1Control => c }.get
-                val serviceItem  = accessSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("service")).get._1
-                setControlValueWithEventSearchNested(accessSelect.effectiveId, serviceItem.externalValue(accessSelect.mustEncodeValues))
+                val accessItems  = accessSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).toList
+                assert(accessItems.map(_._2) == List(Left("service"), Left("xpath"), Left("none")))
+                assert(accessItems.last._1.label.label == "Disabled")
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-allowed-urls-control").get.effectiveId, "https://api.crm.acme.com/v1/")
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("user-secret-value-secret-control").get.effectiveId, crmApiTokenPlain)
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-user-secret-dialog-button").get.effectiveId)

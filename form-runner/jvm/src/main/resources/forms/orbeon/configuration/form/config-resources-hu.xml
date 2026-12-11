@@ -230,6 +230,7 @@
         <access-none>Csak szerver</access-none>
         <access-service>Csak HTTP-szolgáltatások</access-service>
         <access-xpath>Űrlap XPath</access-xpath>
+        <access-disabled>Letiltva</access-disabled>
         <field-encryption-group>Mezőszintű titkosítás</field-encryption-group>
         <danger-area-badge>Veszélyzóna</danger-area-badge>
         <danger-area-hint>E jelszó elvesztése vagy eltávolítása megakadályozza a mentett űrlapadatok titkosított mezőinek visszafejtését</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Titok neve</secret-name-label>
         <secret-name-hint>Az fr:secret('name') részére átadott azonosító, pl. crm-token</secret-name-hint>
         <secret-access-label>Űrlaphozzáférés</secret-access-label>
-        <secret-access-none-hint>Űrlapok számára nem érhető el (csak JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Űrlapok számára nem érhető el; örökölt titok letiltására vagy visszavonására, illetve egyéni JVM-kódhoz használható</secret-access-none-hint>
         <secret-access-service-hint>Kimenő HTTP/HTTPS-küldések és send() fejlécek az fr:secret() segítségével</secret-access-service-hint>
         <secret-access-xpath-hint>Bármely szerveroldali XPath-kifejezés az illeszkedő űrlapokban az fr:secret() segítségével</secret-access-xpath-hint>
         <secret-xpath-warning>Az illeszkedő hatókörök űrlapszerzői kiolvashatják ezt a titkot szerveroldali XPath-képletekben (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), ami átmásolhatja azt az űrlapadatokba. Részesítse előnyben a &lt;strong&gt;Csak HTTP-szolgáltatások&lt;/strong&gt; beállítást, ha a titok csak kimenő HTTP-fejlécekhez vagy hitelesítéshez szükséges.</secret-xpath-warning>

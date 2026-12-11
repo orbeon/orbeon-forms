@@ -230,6 +230,7 @@
         <access-none>Serveur uniquement</access-none>
         <access-service>Services HTTP uniquement</access-service>
         <access-xpath>XPath du formulaire</access-xpath>
+        <access-disabled>Désactivé</access-disabled>
         <field-encryption-group>Chiffrement au niveau des champs</field-encryption-group>
         <danger-area-badge>Zone de danger</danger-area-badge>
         <danger-area-hint>La perte ou la suppression de ce mot de passe empêche de déchiffrer les champs chiffrés des données enregistrées</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Nom du secret</secret-name-label>
         <secret-name-hint>Identifiant passé à fr:secret('name'), p. ex. crm-token</secret-name-hint>
         <secret-access-label>Accès depuis les formulaires</secret-access-label>
-        <secret-access-none-hint>Inaccessible aux formulaires (PropertySet JVM uniquement)</secret-access-none-hint>
+        <secret-access-none-hint>Inaccessible aux formulaires ; à utiliser pour désactiver ou révoquer un secret hérité, ou pour du code JVM personnalisé</secret-access-none-hint>
         <secret-access-service-hint>Soumissions HTTP/HTTPS sortantes et en-têtes send() via fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Toute expression XPath côté serveur dans les formulaires correspondants via fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Les auteurs de formulaires des portées correspondantes peuvent lire ce secret dans des formules XPath côté serveur (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), ce qui pourrait le copier dans les données du formulaire. Privilégiez &lt;strong&gt;Services HTTP uniquement&lt;/strong&gt; lorsque le secret sert uniquement aux en-têtes ou à l'authentification HTTP sortante.</secret-xpath-warning>

@@ -230,6 +230,7 @@
         <access-none>Nur Server</access-none>
         <access-service>Nur HTTP-Dienste</access-service>
         <access-xpath>Formular-XPath</access-xpath>
+        <access-disabled>Deaktiviert</access-disabled>
         <field-encryption-group>Feldebenen-Verschlüsselung</field-encryption-group>
         <danger-area-badge>Gefahrenbereich</danger-area-badge>
         <danger-area-hint>Geht dieses Passwort verloren oder wird es entfernt, können verschlüsselte Felder in gespeicherten Formulardaten nicht mehr entschlüsselt werden</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Geheimnisname</secret-name-label>
         <secret-name-hint>An fr:secret('name') übergebener Bezeichner, z. B. crm-token</secret-name-hint>
         <secret-access-label>Formularzugriff</secret-access-label>
-        <secret-access-none-hint>Für Formulare nicht zugänglich (nur JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Für Formulare nicht zugänglich; zum Deaktivieren oder Widerrufen eines geerbten Geheimnisses oder für benutzerdefinierten JVM-Code</secret-access-none-hint>
         <secret-access-service-hint>Ausgehende HTTP/HTTPS-Übermittlungen und send()-Header über fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Jeder serverseitige XPath-Ausdruck in passenden Formularen über fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Formularautoren in passenden Bereichen können dieses Geheimnis in serverseitigen XPath-Formeln (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;) lesen, wodurch es in Formulardaten kopiert werden könnte. Bevorzugen Sie &lt;strong&gt;Nur HTTP-Dienste&lt;/strong&gt;, wann immer das Geheimnis nur in ausgehenden HTTP-Headern oder zur Authentifizierung verwendet wird.</secret-xpath-warning>

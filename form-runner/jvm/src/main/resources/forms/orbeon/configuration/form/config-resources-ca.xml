@@ -230,6 +230,7 @@
         <access-none>Només servidor</access-none>
         <access-service>Només serveis HTTP</access-service>
         <access-xpath>XPath del formulari</access-xpath>
+        <access-disabled>Desactivat</access-disabled>
         <field-encryption-group>Xifratge a nivell de camp</field-encryption-group>
         <danger-area-badge>Zona de perill</danger-area-badge>
         <danger-area-hint>Perdre o suprimir aquesta contrasenya impedeix desxifrar els camps xifrats de les dades desades</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Nom del secret</secret-name-label>
         <secret-name-hint>Identificador passat a fr:secret('name'), p. ex. crm-token</secret-name-hint>
         <secret-access-label>Accés des dels formularis</secret-access-label>
-        <secret-access-none-hint>No accessible per als formularis (només JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>No accessible per als formularis; utilitzeu-ho per desactivar o revocar un secret heretat, o per a codi JVM personalitzat</secret-access-none-hint>
         <secret-access-service-hint>Enviaments HTTP/HTTPS de sortida i capçaleres send() mitjançant fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Qualsevol expressió XPath al servidor en formularis coincidents mitjançant fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Els autors de formularis dels àmbits coincidents poden llegir aquest secret en fórmules XPath al servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), cosa que el podria copiar a les dades del formulari. Preferiu &lt;strong&gt;Només serveis HTTP&lt;/strong&gt; sempre que el secret només s'utilitzi en capçaleres o autenticació HTTP de sortida.</secret-xpath-warning>

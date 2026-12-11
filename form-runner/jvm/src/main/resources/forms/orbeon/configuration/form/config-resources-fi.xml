@@ -230,6 +230,7 @@
         <access-none>Vain palvelin</access-none>
         <access-service>Vain HTTP-palvelut</access-service>
         <access-xpath>Lomakkeen XPath</access-xpath>
+        <access-disabled>Pois käytöstä</access-disabled>
         <field-encryption-group>Kenttätason salaus</field-encryption-group>
         <danger-area-badge>Vaara-alue</danger-area-badge>
         <danger-area-hint>Tämän salasanan katoaminen tai poistaminen estää tallennettujen lomaketietojen salattujen kenttien purkamisen</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Salaisuuden nimi</secret-name-label>
         <secret-name-hint>Funktiolle fr:secret('name') annettava tunniste, esim. crm-token</secret-name-hint>
         <secret-access-label>Käyttö lomakkeista</secret-access-label>
-        <secret-access-none-hint>Ei lomakkeiden käytettävissä (vain JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>Ei lomakkeiden käytettävissä; käytä perityn salaisuuden poistamiseen käytöstä tai peruuttamiseen tai mukautettua JVM-koodia varten</secret-access-none-hint>
         <secret-access-service-hint>Lähtevät HTTP/HTTPS-lähetykset ja send()-otsakkeet fr:secret()-funktiolla</secret-access-service-hint>
         <secret-access-xpath-hint>Mikä tahansa palvelinpuolen XPath-lauseke vastaavissa lomakkeissa fr:secret()-funktiolla</secret-access-xpath-hint>
         <secret-xpath-warning>Vastaavien laajuuksien lomakesuunnittelijat voivat lukea tämän salaisuuden palvelinpuolen XPath-kaavoissa (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), mikä voi kopioida sen lomaketietoihin. Suosi vaihtoehtoa &lt;strong&gt;Vain HTTP-palvelut&lt;/strong&gt;, kun salaisuutta käytetään vain lähtevissä HTTP-otsakkeissa tai todennuksessa.</secret-xpath-warning>

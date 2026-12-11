@@ -230,6 +230,7 @@
         <access-none>Solo servidor</access-none>
         <access-service>Solo servicios HTTP</access-service>
         <access-xpath>XPath del formulario</access-xpath>
+        <access-disabled>Desactivado</access-disabled>
         <field-encryption-group>Cifrado a nivel de campo</field-encryption-group>
         <danger-area-badge>Zona de peligro</danger-area-badge>
         <danger-area-hint>Perder o eliminar esta contraseña impide descifrar los campos cifrados en los datos guardados</danger-area-hint>
@@ -339,7 +340,7 @@
         <secret-name-label>Nombre del secreto</secret-name-label>
         <secret-name-hint>Identificador pasado a fr:secret('name'), p. ej. crm-token</secret-name-hint>
         <secret-access-label>Acceso desde formularios</secret-access-label>
-        <secret-access-none-hint>No accesible para formularios (solo JVM PropertySet)</secret-access-none-hint>
+        <secret-access-none-hint>No accesible para formularios; úselo para desactivar o revocar un secreto heredado, o para código JVM personalizado</secret-access-none-hint>
         <secret-access-service-hint>Envíos HTTP/HTTPS salientes y cabeceras de send() mediante fr:secret()</secret-access-service-hint>
         <secret-access-xpath-hint>Cualquier expresión XPath en el servidor en formularios coincidentes mediante fr:secret()</secret-access-xpath-hint>
         <secret-xpath-warning>Los autores de formularios en ámbitos coincidentes pueden leer este secreto en fórmulas XPath del servidor (&lt;code&gt;calculate&lt;/code&gt;, &lt;code&gt;xf:setvalue&lt;/code&gt;, &lt;code&gt;xf:output&lt;/code&gt;), lo que podría copiarlo en los datos del formulario. Prefiera &lt;strong&gt;Solo servicios HTTP&lt;/strong&gt; siempre que el secreto solo se utilice en cabeceras o autenticación HTTP saliente.</secret-xpath-warning>

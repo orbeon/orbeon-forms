@@ -1864,7 +1864,7 @@
                         <mode>add</mode>
                         <original-name/>
                         <name/>
-                        <access>none</access>
+                        <access>service</access>
                         <allowed-urls/>
                         <secret-value/>
                         <reveal>false</reveal>
@@ -10267,7 +10267,7 @@
                                                         <xf:setvalue ref="$udlg/mode"          value="'add'"/>
                                                         <xf:setvalue ref="$udlg/original-name" value="''"/>
                                                         <xf:setvalue ref="$udlg/name"          value="''"/>
-                                                        <xf:setvalue ref="$udlg/access"        value="'none'"/>
+                                                        <xf:setvalue ref="$udlg/access"        value="'service'"/>
                                                         <xf:setvalue ref="$udlg/allowed-urls"  value="''"/>
                                                         <xf:setvalue ref="$udlg/secret-value"  value="''"/>
                                                         <xf:setvalue ref="$udlg/reveal"        value="'false'"/>
@@ -10311,7 +10311,7 @@
                                                                             {'fr-config-secret-pill-warning'[$sec-access = 'xpath']}
                                                                         ">
                                                                         <xh:i
-                                                                            class="fa fa-fw {if ($sec-access = 'service') then 'fa-plug' else if ($sec-access = 'xpath') then 'fa-code' else 'fa-lock'}"
+                                                                            class="fa fa-fw {if ($sec-access = 'service') then 'fa-plug' else if ($sec-access = 'xpath') then 'fa-code' else 'fa-ban'}"
                                                                             aria-hidden="true"/>
                                                                         <xf:output
                                                                             value="
@@ -10320,7 +10320,7 @@
                                                                                 else if ($sec-access = 'xpath') then
                                                                                     $form-resources/encryption-section/access-xpath
                                                                                 else
-                                                                                    $form-resources/encryption-section/access-none
+                                                                                    $form-resources/encryption-section/access-disabled
                                                                             "/>
                                                                     </xh:span>
                                                                     <!-- KEK Status Badge -->
@@ -12413,11 +12413,6 @@
                             <xf:select1 id="user-secret-access-control" ref="access" appearance="cards">
                                 <xf:label ref="$form-resources/encryption-section/secret-access-label"/>
                                 <xf:item>
-                                    <xf:label ref="$form-resources/encryption-section/access-none"/>
-                                    <xf:hint ref="$form-resources/encryption-section/secret-access-none-hint"/>
-                                    <xf:value>none</xf:value>
-                                </xf:item>
-                                <xf:item>
                                     <xf:label ref="$form-resources/encryption-section/access-service"/>
                                     <xf:hint ref="$form-resources/encryption-section/secret-access-service-hint"/>
                                     <xf:value>service</xf:value>
@@ -12426,6 +12421,11 @@
                                     <xf:label ref="$form-resources/encryption-section/access-xpath"/>
                                     <xf:hint ref="$form-resources/encryption-section/secret-access-xpath-hint"/>
                                     <xf:value>xpath</xf:value>
+                                </xf:item>
+                                <xf:item>
+                                    <xf:label ref="$form-resources/encryption-section/access-disabled"/>
+                                    <xf:hint ref="$form-resources/encryption-section/secret-access-none-hint"/>
+                                    <xf:value>none</xf:value>
                                 </xf:item>
                             </xf:select1>
 

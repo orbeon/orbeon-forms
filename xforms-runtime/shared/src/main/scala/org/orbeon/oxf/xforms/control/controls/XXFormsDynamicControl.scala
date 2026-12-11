@@ -231,17 +231,35 @@ class XXFormsDynamicControl(container: XBLContainer, parent: XFormsControl, _eff
         ListenerResult.Stop
       }
 
-      def recordChanges(findChange: om.NodeInfo => Option[(String, Element)], changes: mutable.Growable[(String, Element)])(nodes: collection.Seq[om.NodeInfo]): ListenerResult = {
-        val newChanges = nodes flatMap (findChange(_))
+      def recordChanges(
+        findChange: (om.NodeInfo, Option[om.NodeInfo], Seq[(om.NodeInfo, om.NodeInfo)]) => Option[(String, Element)],
+        changes   : mutable.Growable[(String, Element)]
+      )(
+        nodesWithParents: collection.Seq[(om.NodeInfo, Option[om.NodeInfo])],
+        deletedParents  : Seq[(om.NodeInfo, om.NodeInfo)]
+      ): ListenerResult = {
+        val newChanges = nodesWithParents.flatMap { case (n, parentOpt) => findChange(n, parentOpt, deletedParents) }
         changes ++= newChanges
         if (newChanges.nonEmpty) ListenerResult.Stop else ListenerResult.NextListener
       }
 
-      def changeListener(record: collection.Seq[om.NodeInfo] => ListenerResult): MirrorEventListener = {
-        case insert: XFormsInsertEvent              => record(insert.insertedNodes collect { case n: om.NodeInfo => n })
-        case delete: XFormsDeleteEvent              => record(delete.deletedNodes)
-        case valueChanged: XXFormsValueChangedEvent => record(List(valueChanged.node))
-        case _                                      => ListenerResult.NextListener
+      def changeListener(
+        record: (collection.Seq[(om.NodeInfo, Option[om.NodeInfo])], Seq[(om.NodeInfo, om.NodeInfo)]) => ListenerResult
+      ): MirrorEventListener = {
+        case insert: XFormsInsertEvent =>
+          record(insert.insertedNodes.collect { case n: om.NodeInfo => (n, Option(n.getParent)) }, Nil)
+        case delete: XFormsDeleteEvent =>
+          delete.deletionDescriptorsOpt match {
+            case Some(descriptors) =>
+              val deletedParents = descriptors.flatMap(d => Option(d.parent).map(d.nodeInfo -> _))
+              record(descriptors.map(d => (d.nodeInfo, Option(d.parent))), deletedParents)
+            case None =>
+              record(delete.deletedNodes.map(n => (n, Option(n.getParent))), Nil)
+          }
+        case valueChanged: XXFormsValueChangedEvent =>
+          record(List((valueChanged.node, Option(valueChanged.node.getParent))), Nil)
+        case _ =>
+          ListenerResult.NextListener
       }
 
       // Instance mirror listener
@@ -254,8 +272,8 @@ class XXFormsDynamicControl(container: XBLContainer, parent: XFormsControl, _eff
       toEventListener(composeListeners(
         List(
           instanceListener,
-          changeListener(recordChanges(findXBLChange(partAnalysis, _), xblChanges)),
-          changeListener(recordChanges(findBindChange,                 bindChanges)),
+          changeListener(recordChanges(findXBLChange(partAnalysis, _, _, _), xblChanges)),
+          changeListener(recordChanges(findBindChange,                       bindChanges)),
           unknownChange
         )
       ))
@@ -434,35 +452,72 @@ object XXFormsDynamicControl {
         case None    => ListenerResult.NextListener
       }
 
+  // Walk `node` followed by its ancestors, falling back to `parentOpt` (and any co-deleted parent descriptors) when
+  // `node` was detached by `xf:delete` (#8182).
+  private def ancestorsOrSelfWithDeletedParent(
+    node          : om.NodeInfo,
+    parentOpt     : Option[om.NodeInfo],
+    deletedParents: Seq[(om.NodeInfo, om.NodeInfo)]
+  ): List[om.NodeInfo] = {
+    def parentOf(cur: om.NodeInfo, initialParentOpt: Option[om.NodeInfo]): Option[om.NodeInfo] =
+      Option(cur.getParent)
+        .orElse(initialParentOpt)
+        .orElse(deletedParents.collectFirst { case (n, p) if n.isSameNodeInfo(cur) => p })
+
+    val buf  = mutable.ListBuffer[om.NodeInfo](node)
+    var pOpt = parentOf(node, parentOpt)
+    while (pOpt.isDefined) {
+      val p = pOpt.get
+      buf += p
+      pOpt = parentOf(p, None)
+    }
+    buf.toList
+  }
+
   // Find whether the given node is a bind element or attribute and return the associated model id -> element mapping
-  private def findBindChange(node: om.NodeInfo): Option[(String, Element)] =
+  private def findBindChange(
+    node          : om.NodeInfo,
+    parentOpt     : Option[om.NodeInfo],
+    deletedParents: Seq[(om.NodeInfo, om.NodeInfo)]
+  ): Option[(String, Element)] =
     if (node.getNodeKind == SaxonUtils.NodeType.Namespace)
       None // can't find ancestors of namespace nodes with Orbeon DOM
     else {
-      val XF = XFORMS_NAMESPACE_URI
+      val XF    = XFORMS_NAMESPACE_URI
+      val chain = ancestorsOrSelfWithDeletedParent(node, parentOpt, deletedParents)
 
       // Any change to a model bind element or a descendant element or attribute
-      val modelOption =
-        (node ancestorOrSelf (XF -> "bind") ancestor (XF -> "model")).headOption
+      val afterBind = chain.dropWhile(n => ! (n.isElement && n.getURI == XF && n.getLocalPart == "bind"))
+      val modelOpt  =
+        if (afterBind.isEmpty)
+          None
+        else
+          afterBind.tail.find(n => n.isElement && n.getURI == XF && n.getLocalPart == "model")
 
-      modelOption map { modelNode =>
+      modelOpt.map { modelNode =>
         val modelElement = unsafeUnwrapElement(modelNode)
         modelElement.idOrNull -> modelElement
       }
     }
 
   // Find whether a change occurred in a descendant of a top-level XBL binding
-  private def findXBLChange(partAnalysis: PartAnalysis, node: om.NodeInfo): Option[(String, Element)] = {
-
+  private def findXBLChange(
+    partAnalysis  : PartAnalysis,
+    node          : om.NodeInfo,
+    parentOpt     : Option[om.NodeInfo],
+    deletedParents: Seq[(om.NodeInfo, om.NodeInfo)]
+  ): Option[(String, Element)] =
     if (node.getNodeKind == SaxonUtils.NodeType.Namespace)
       None // can't find ancestors of namespace nodes with Orbeon DOM
     else {
-
       val isNodeLHHA =
         node.isElement && LHHA.isLHHA(unsafeUnwrapElement(node))
 
+      val chain           = ancestorsOrSelfWithDeletedParent(node, parentOpt, deletedParents)
+      val directParentOpt = chain.lift(1)
+
       // Go from root to leaf
-      val ancestorsFromRoot = (node ancestor *).reverse
+      val ancestorsFromRoot = chain.tail.filter(_.isElement).reverse
 
       // Find first element whose prefixed id has a binding and return the mapping prefixedId -> element
       val all =
@@ -473,13 +528,12 @@ object XXFormsDynamicControl {
           prefixedId       = partAnalysis.startScope.prefixedIdForStaticId(id)
           control          <- partAnalysis.findControlAnalysis(prefixedId)
           componentControl <- control.narrowTo[ComponentControl]
-          if componentControl.hasConcreteBinding && ! (isNodeLHHA && ancestor == node.getParent)
+          if componentControl.hasConcreteBinding && ! (isNodeLHHA && directParentOpt.contains(ancestor))
         } yield
           prefixedId -> unsafeUnwrapElement(ancestor)
 
       all.headOption
     }
-  }
 
   private def removeDynamicShadowTree(componentControl: XFormsComponentControl): Unit = {
 

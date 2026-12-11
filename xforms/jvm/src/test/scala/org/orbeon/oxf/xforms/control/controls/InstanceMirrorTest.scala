@@ -341,4 +341,119 @@ class InstanceMirrorTest
       }
     }
   }
+
+  describe("Incremental xf:delete handling for detached deleted nodes (#8182)") {
+    it("must update xxf:dynamic incrementally on bind attribute/element deletion and nested XBL content deletion") {
+      withTestExternalContext { _ =>
+
+        val doc =
+          <xh:html
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+              xmlns:xf="http://www.w3.org/2002/xforms"
+              xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+              xmlns:xbl="http://www.w3.org/ns/xbl"
+              xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+              <xh:head>
+                <xf:model id="model">
+                  <xf:instance id="instance">
+                    <xh:html>
+                      <xh:head>
+                        <xf:model id="inner-model">
+                          <xf:instance id="inner-instance">
+                            <instance>
+                              <value1>41</value1>
+                              <value2>42</value2>
+                            </instance>
+                          </xf:instance>
+                          <xf:bind id="bind1" ref="value1" readonly="true()"/>
+                          <xf:bind id="bind2" ref="value2"/>
+                        </xf:model>
+                        <xbl:xbl>
+                          <xbl:binding id="fr-bar" element="fr|bar">
+                            <xbl:template>
+                              <xbl:content/>
+                            </xbl:template>
+                          </xbl:binding>
+                        </xbl:xbl>
+                      </xh:head>
+                      <xh:body>
+                        <fr:bar id="my-bar">
+                          <xf:input id="input1" bind="bind1"/>
+                          <xf:input id="input2" bind="bind2"/>
+                        </fr:bar>
+                      </xh:body>
+                    </xh:html>
+                  </xf:instance>
+
+                  <xf:delete event="delete-bind-attr"   ref="//xf:bind[@id = 'bind1']/@readonly"/>
+                  <xf:delete event="delete-xbl-control" ref="//fr:bar/xf:input[@id = 'input2']"/>
+                </xf:model>
+              </xh:head>
+              <xh:body>
+                <xxf:dynamic ref="." id="my-dynamic"/>
+              </xh:body>
+            </xh:html>.toDocument
+
+        withActionAndDoc(setupDocument(doc)) {
+          val myBarId  = "my-dynamic" + ComponentSeparator + "my-bar"
+          val input1Id = myBarId + ComponentSeparator + "input1"
+          val input2Id = myBarId + ComponentSeparator + "input2"
+
+          assert(isReadonly(input1Id))
+          assert(Option(getControl(input2Id)).isDefined)
+          assert(! document.getControlsStructuralChanges.contains("my-dynamic"))
+
+          // 1. Deleting an attribute on `xf:bind` must rebuild binds incrementally without a full `my-dynamic` update
+          withAction {
+            dispatch(name = "delete-bind-attr", effectiveId = "model")
+          }
+          assert(! isReadonly(input1Id))
+          assert(! document.getControlsStructuralChanges.contains("my-dynamic"))
+
+          // 2. Deleting a control inside `fr:bar` must update `my-bar` incrementally without a full `my-dynamic` update
+          withAction {
+            dispatch(name = "delete-xbl-control", effectiveId = "model")
+          }
+          assert(document.findControlByEffectiveId(input2Id).isEmpty)
+          assert(document.getControlsStructuralChanges.contains(myBarId))
+          assert(! document.getControlsStructuralChanges.contains("my-dynamic"))
+        }
+      }
+    }
+
+    it("must remove @id attribute from xxf:index=\"id\" instance without failing on detached attribute parent") {
+      withTestExternalContext { _ =>
+
+        val doc =
+          <xh:html
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+            <xh:head>
+              <xf:model id="model">
+                <xf:instance id="indexed-instance" xxf:index="id">
+                  <root>
+                    <item id="target-item">hello</item>
+                  </root>
+                </xf:instance>
+                <xf:delete event="delete-id-attr" ref="item/@id"/>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xf:output id="found-output" value="string(id('target-item'))"/>
+            </xh:body>
+          </xh:html>.toDocument
+
+        withActionAndDoc(setupDocument(doc)) {
+          assert(getControlValue("found-output") === "hello")
+
+          withAction {
+            dispatch(name = "delete-id-attr", effectiveId = "model")
+          }
+
+          assert(getControlValue("found-output") === "")
+        }
+      }
+    }
+  }
 }

@@ -40,7 +40,8 @@ class XFormsDeleteEvent(target: XFormsEventTarget, properties: PropertyGetter)
   }
 
   private var _deletionDescriptorsOpt: Option[Seq[DeletionDescriptor]] = None
-  def deletionDescriptors = _deletionDescriptorsOpt.get
+  def deletionDescriptorsOpt: Option[Seq[DeletionDescriptor]] = _deletionDescriptorsOpt
+  def deletionDescriptors   : Seq[DeletionDescriptor]         = _deletionDescriptorsOpt.get
 
   def deletedNodes  = property[Seq[om.NodeInfo]]("deleted-nodes").get
 }

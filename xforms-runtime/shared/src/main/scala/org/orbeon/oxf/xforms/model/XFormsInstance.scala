@@ -271,7 +271,7 @@ class XFormsInstance(
         // New nodes were just deleted
         if (deleteEvent.deletedNodes.nonEmpty) {
           // Find affected repeats and update them
-          updateIndexForDelete(deleteEvent.deletedNodes)
+          updateIndexForDeleteEvent(deleteEvent)
         }
       case replaceEvent: XXFormsReplaceEvent =>
         // A node was replaced
@@ -488,6 +488,22 @@ trait XFormsInstanceIndex extends BasicIdIndex {
     if (hasIdIndex)
       for (node <- nodes; (id, element) <- mappingsInSubtree(node))
         removeId(id, element)
+
+  def updateIndexForDeleteEvent(deleteEvent: XFormsDeleteEvent): Unit =
+    if (hasIdIndex)
+      deleteEvent.deletionDescriptorsOpt match {
+        case Some(descriptors) =>
+          for (d <- descriptors)
+            if (d.nodeInfo.getNodeKind == ATTRIBUTE_NODE) {
+              if (d.nodeInfo.getURI == "" && d.nodeInfo.getLocalPart == "id" && (d.parent ne null))
+                removeId(d.nodeInfo.getStringValue, unsafeUnwrapElement(d.parent))
+            } else {
+              for ((id, element) <- mappingsInSubtree(d.nodeInfo))
+                removeId(id, element)
+            }
+        case None =>
+          updateIndexForDelete(deleteEvent.deletedNodes)
+      }
 
   def updateIndexForReplace(formerNode: om.NodeInfo, currentNode: om.NodeInfo): Unit =
     if (hasIdIndex) {

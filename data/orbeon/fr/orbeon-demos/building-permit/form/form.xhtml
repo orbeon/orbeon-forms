@@ -190,11 +190,11 @@
                     <xf:bind id="contractor-section-bind" ref="contractor-section" name="contractor-section">
                         <xf:bind id="grid-3-bind" ref="grid-3" name="grid-3">
                             <xf:bind id="contractor-type-bind" ref="contractor-type" name="contractor-type" required="true()"/>
-                            <xf:bind id="contractor-state-license-number-bind" ref="contractor-state-license-number" name="contractor-state-license-number" xxf:whitespace="trim" required="true()"/>
-                            <xf:bind id="contractor-license-class-bind" ref="contractor-license-class" name="contractor-license-class" xxf:whitespace="trim" required="true()"/>
-                            <xf:bind id="contractor-expires-bind" ref="contractor-expires" name="contractor-expires" type="xs:date" required="true()"/>
+                            <xf:bind id="contractor-state-license-number-bind" ref="contractor-state-license-number" name="contractor-state-license-number" xxf:whitespace="trim" required="true()" relevant="$contractor-type != 'owner-builder'"/>
+                            <xf:bind id="contractor-license-class-bind" ref="contractor-license-class" name="contractor-license-class" xxf:whitespace="trim" required="true()" relevant="$contractor-type != 'owner-builder'"/>
+                            <xf:bind id="contractor-expires-bind" ref="contractor-expires" name="contractor-expires" type="xs:date" required="true()" relevant="$contractor-type != 'owner-builder'"/>
                             <xf:bind id="contractor-company-owner-builders-name-bind" ref="contractor-company-owner-builders-name" name="contractor-company-owner-builders-name" xxf:whitespace="trim" required="true()"/>
-                            <xf:bind id="contractor-business-license-number-bind" ref="contractor-business-license-number" name="contractor-business-license-number" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="contractor-business-license-number-bind" ref="contractor-business-license-number" name="contractor-business-license-number" xxf:whitespace="trim" required="true()" relevant="$contractor-type != 'owner-builder'"/>
                             <xf:bind id="contractor-email-address-bind" ref="contractor-email-address" name="contractor-email-address" type="xf:email" xxf:whitespace="trim" required="true()"/>
                             <xf:bind id="contractor-phone-bind" ref="contractor-phone" name="contractor-phone" constraint=". = '' or matches(., '^\d{10}$')" required="true()"/>
                         </xf:bind>

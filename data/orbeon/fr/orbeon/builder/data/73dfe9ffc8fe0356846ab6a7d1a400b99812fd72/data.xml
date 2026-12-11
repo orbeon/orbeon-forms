@@ -248,14 +248,17 @@
                             <xf:bind id="contractor-state-license-number-bind" ref="contractor-state-license-number"
                                      name="contractor-state-license-number"
                                      xxf:whitespace="trim"
-                                     required="true()"/>
+                                     required="true()"
+                                     relevant="$contractor-type != 'owner-builder'"/>
                             <xf:bind id="contractor-license-class-bind" ref="contractor-license-class"
                                      name="contractor-license-class"
                                      xxf:whitespace="trim"
-                                     required="true()"/>
+                                     required="true()"
+                                     relevant="$contractor-type != 'owner-builder'"/>
                             <xf:bind id="contractor-expires-bind" ref="contractor-expires" name="contractor-expires"
                                      type="xs:date"
-                                     required="true()"/>
+                                     required="true()"
+                                     relevant="$contractor-type != 'owner-builder'"/>
                             <xf:bind id="contractor-company-owner-builders-name-bind"
                                      ref="contractor-company-owner-builders-name"
                                      name="contractor-company-owner-builders-name"
@@ -265,7 +268,8 @@
                                      ref="contractor-business-license-number"
                                      name="contractor-business-license-number"
                                      xxf:whitespace="trim"
-                                     required="true()"/>
+                                     required="true()"
+                                     relevant="$contractor-type != 'owner-builder'"/>
                             <xf:bind id="contractor-email-address-bind" ref="contractor-email-address"
                                      name="contractor-email-address"
                                      type="xf:email"

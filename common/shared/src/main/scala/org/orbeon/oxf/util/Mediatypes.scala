@@ -66,6 +66,7 @@ object Mediatypes extends MediatypesTrait {
     Mapping(extension = "xml",      mediatype = "application/xml",                                                            label = "XML"),
     Mapping(extension = "xsl",      mediatype = "application/xml",                                                            label = "XML"),
     Mapping(extension = "json",     mediatype = "application/json",                                                           label = "JSON"),
+    Mapping(extension = "geojson",  mediatype = "application/geo+json",                                                       label = "GeoJSON",
     Mapping(extension = "ps",       mediatype = "application/postscript",                                                     label = "PostScript"),
     Mapping(extension = "ai",       mediatype = "application/postscript",                                                     label = "PostScript"),
     Mapping(extension = "eps",      mediatype = "application/postscript",                                                     label = "PostScript"),

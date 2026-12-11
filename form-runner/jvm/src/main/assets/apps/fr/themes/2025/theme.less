@@ -277,6 +277,13 @@
     --orbeon-button-outline-font-weight               : 600;
     --orbeon-button-outline-disabled-color            : var(--orbeon-button-outline-color);
     --orbeon-button-outline-disabled-background-color : var(--orbeon-button-outline-background-color);
+    --orbeon-button-outline-danger-color                     : var(--orbeon-error-color);
+    --orbeon-button-outline-danger-background-color          : var(--orbeon-button-outline-background-color);
+    --orbeon-button-outline-danger-highlight-background-color: color-mix(in oklab, var(--orbeon-button-outline-danger-color) 6%, var(--orbeon-button-outline-background-color));
+    --orbeon-button-outline-danger-border-color              : color-mix(in oklab, var(--orbeon-button-outline-danger-color) 50%, var(--orbeon-button-outline-background-color));
+    --orbeon-button-outline-danger-highlight-border-color    : var(--orbeon-button-outline-danger-color);
+    --orbeon-button-outline-danger-disabled-color            : var(--orbeon-button-outline-danger-color);
+    --orbeon-button-outline-danger-disabled-background-color : var(--orbeon-button-outline-danger-background-color);
 
     /* Disabled buttons (in light mode, use same colors as enabled with reduced opacity) */
     --orbeon-button-disabled-opacity     : 0.65;
@@ -881,6 +888,13 @@
       --orbeon-button-outline-highlight-border-color           : var(--orbeon-control-border-color);
       --orbeon-button-outline-disabled-color                   : var(--orbeon-button-disabled-color);
       --orbeon-button-outline-disabled-background-color        : var(--orbeon-button-outline-background-color);
+      --orbeon-button-outline-danger-color                     : var(--orbeon-error-color);
+      --orbeon-button-outline-danger-background-color          : var(--orbeon-button-outline-background-color);
+      --orbeon-button-outline-danger-highlight-background-color: color-mix(in oklab, var(--orbeon-button-outline-danger-color) 8%, var(--orbeon-button-outline-background-color));
+      --orbeon-button-outline-danger-border-color              : color-mix(in oklab, var(--orbeon-button-outline-danger-color) 50%, var(--orbeon-button-outline-background-color));
+      --orbeon-button-outline-danger-highlight-border-color    : var(--orbeon-button-outline-danger-color);
+      --orbeon-button-outline-danger-disabled-color            : var(--orbeon-button-disabled-color);
+      --orbeon-button-outline-danger-disabled-background-color : var(--orbeon-button-outline-danger-background-color);
       --orbeon-button-disabled-opacity                         : 1;
       --orbeon-button-disabled-icon-opacity                    : 1;
       --orbeon-status-success-background-color                 : var(--orbeon-success-color);

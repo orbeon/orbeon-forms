@@ -256,9 +256,6 @@
                 letter-spacing: 0.04em;
                 color: var(--orbeon-hint-color);
             }
-            .orbeon .xforms-trigger-appearance-xxforms-outline button.btn {
-                gap: 4px;
-            }
             .orbeon .fr-config-scope-tree {
                 display: flex;
                 flex-direction: column;
@@ -1564,7 +1561,6 @@
                 align-items: center;
                 flex-wrap: wrap;
                 gap: 6px;
-                flex-shrink: 0;
             }
             .orbeon .fr-config-secret-card-actions .xforms-trigger {
                 margin: 0;
@@ -5459,7 +5455,7 @@
                                                         </xf:trigger>
                                                     </xh:div>
                                                     <xh:div class="fr-config-process-card-actions">
-                                                        <xf:trigger id="edit-configured-process-button" appearance="xxf:mini">
+                                                        <xf:trigger id="edit-configured-process-button" appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-pen" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/processes-section/edit)"/>
@@ -5482,7 +5478,7 @@
                                                                 </xf:dispatch>
                                                             </xf:action>
                                                         </xf:trigger>
-                                                        <xf:trigger id="delete-configured-process-button" appearance="xxf:mini xxf:danger">
+                                                        <xf:trigger id="delete-configured-process-button" appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw {if ($is-builtin) then 'fa-rotate-left' else 'fa-trash'}" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($is-builtin) then $form-resources/processes-section/revert else $form-resources/processes-section/delete)"/>
@@ -5985,7 +5981,7 @@
                                                         <xf:trigger
                                                             id="import-recaptcha-secret-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -6000,7 +5996,7 @@
                                                         <xf:trigger
                                                             id="set-recaptcha-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-secret else $form-resources/encryption-section/set-secret)"/>
@@ -6025,7 +6021,7 @@
                                                         <xf:trigger
                                                             id="remove-recaptcha-secret-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -6206,7 +6202,7 @@
                                                         <xf:trigger
                                                             id="import-friendly-captcha-secret-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -6221,7 +6217,7 @@
                                                         <xf:trigger
                                                             id="set-friendly-captcha-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-secret else $form-resources/encryption-section/set-secret)"/>
@@ -6246,7 +6242,7 @@
                                                         <xf:trigger
                                                             id="remove-friendly-captcha-secret-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -7059,7 +7055,7 @@
                                                         <xf:trigger
                                                             id="import-email-transport-secret-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -7074,7 +7070,7 @@
                                                         <xf:trigger
                                                             id="set-email-transport-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-secret else $form-resources/encryption-section/set-secret)"/>
@@ -7099,7 +7095,7 @@
                                                         <xf:trigger
                                                             id="remove-email-transport-secret-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -7446,7 +7442,7 @@
                                                                     <xf:trigger
                                                                         id="import-s3-config-secrets-button"
                                                                         ref=".[frf:isConfigurationKekAvailable() and ((not($ak-has-db) and $ak-ext-src = 'boot') or (not($sk-has-db) and $sk-ext-src = 'boot'))]"
-                                                                        appearance="xxf:mini">
+                                                                        appearance="xxf:outline xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -7460,7 +7456,7 @@
                                                                     </xf:trigger>
                                                                     <xf:trigger
                                                                         id="edit-s3-config-button"
-                                                                        appearance="xxf:mini">
+                                                                        appearance="xxf:outline xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-pen" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/s3-section/edit-button)"/>
@@ -7486,7 +7482,7 @@
                                                                     </xf:trigger>
                                                                     <xf:trigger
                                                                         id="delete-s3-config-button"
-                                                                        appearance="xxf:mini xxf:danger">
+                                                                        appearance="xxf:outline xxf:danger xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/s3-section/delete-button)"/>
@@ -8470,7 +8466,7 @@
                                                         <xf:trigger
                                                             id="import-fb-ai-secret-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -8485,7 +8481,7 @@
                                                         <xf:trigger
                                                             id="set-fb-ai-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-secret else $form-resources/encryption-section/set-secret)"/>
@@ -8510,7 +8506,7 @@
                                                         <xf:trigger
                                                             id="remove-fb-ai-secret-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -8801,7 +8797,7 @@
                                                         <xf:trigger
                                                             id="import-fr-ai-secret-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -8816,7 +8812,7 @@
                                                         <xf:trigger
                                                             id="set-fr-ai-secret-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-secret else $form-resources/encryption-section/set-secret)"/>
@@ -8841,7 +8837,7 @@
                                                         <xf:trigger
                                                             id="remove-fr-ai-secret-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -9013,7 +9009,7 @@
                                                         <xf:trigger
                                                             id="import-fb-mcp-token-password-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -9028,7 +9024,7 @@
                                                         <xf:trigger
                                                             id="set-fb-mcp-token-password-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-password else $form-resources/encryption-section/set-password)"/>
@@ -9053,7 +9049,7 @@
                                                         <xf:trigger
                                                             id="remove-fb-mcp-token-password-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -9203,7 +9199,7 @@
                                                         <xf:trigger
                                                             id="import-fr-mcp-token-password-button"
                                                             ref=".[$sec-kek-available and not($sec-has-db) and $sec-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -9218,7 +9214,7 @@
                                                         <xf:trigger
                                                             id="set-fr-mcp-token-password-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($sec-has-db or $sec-ext-src != 'none') then $form-resources/encryption-section/change-password else $form-resources/encryption-section/set-password)"/>
@@ -9243,7 +9239,7 @@
                                                         <xf:trigger
                                                             id="remove-fr-mcp-token-password-button"
                                                             ref=".[$sec-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -9515,7 +9511,7 @@
                                                         <xf:trigger
                                                             id="import-access-token-password-button"
                                                             ref=".[$atp-kek-available and not($atp-has-db) and $atp-ext-src = 'boot']"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -9530,7 +9526,7 @@
                                                         <xf:trigger
                                                             id="set-access-token-password-button"
                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                            appearance="xxf:mini">
+                                                            appearance="xxf:outline xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', if ($atp-has-db or $atp-ext-src != 'none') then $form-resources/encryption-section/change-password else $form-resources/encryption-section/set-password)"/>
@@ -9555,7 +9551,7 @@
                                                         <xf:trigger
                                                             id="remove-access-token-password-button"
                                                             ref=".[$atp-has-db]"
-                                                            appearance="xxf:mini xxf:danger">
+                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                             <xf:label>
                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -9829,7 +9825,7 @@
                                                             </xh:div>
                                                         </xh:div>
                                                         <xh:div class="fr-config-kek-banner-actions">
-                                                            <xf:trigger id="cancel-verify-encrypted-data-button" appearance="xxf:mini">
+                                                            <xf:trigger id="cancel-verify-encrypted-data-button" appearance="xxf:outline xxf:small">
                                                                 <xf:label ref="$form-resources/encryption-section/verify-cancel"/>
                                                                 <xf:send event="DOMActivate" submission="verify-encryption-cancel-submission"/>
                                                             </xf:trigger>
@@ -10001,7 +9997,7 @@
                                                                     <xf:trigger
                                                                         id="import-field-encryption-password-button"
                                                                         ref=".[$kek-available and not($fep-has-db) and $fep-ext-src = 'boot']"
-                                                                        appearance="xxf:mini">
+                                                                        appearance="xxf:outline xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -10016,7 +10012,7 @@
                                                                     <xf:trigger
                                                                         id="set-field-encryption-password-button"
                                                                         ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                                        appearance="xxf:mini">
+                                                                        appearance="xxf:outline xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                             <xf:output
@@ -10053,7 +10049,7 @@
                                                                     <xf:trigger
                                                                         id="delete-field-encryption-password-button"
                                                                         ref=".[$fep-has-db]"
-                                                                        appearance="xxf:mini xxf:danger">
+                                                                        appearance="xxf:outline xxf:danger xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
@@ -10129,7 +10125,7 @@
                                                                         <xf:trigger
                                                                             id="import-field-encryption-fallback-button"
                                                                             ref=".[$kek-available and not($fbp-has-db) and $fbp-ext-src = 'boot']"
-                                                                            appearance="xxf:mini">
+                                                                            appearance="xxf:outline xxf:small">
                                                                             <xf:label>
                                                                                 <xh:i class="fa fa-fw fa-file-import" aria-hidden="true"/>
                                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/import-boot-secret)"/>
@@ -10144,7 +10140,7 @@
                                                                         <xf:trigger
                                                                             id="replace-field-encryption-fallback-button"
                                                                             ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                                            appearance="xxf:mini">
+                                                                            appearance="xxf:outline xxf:small">
                                                                             <xf:label>
                                                                                 <xh:i class="fa fa-fw fa-key" aria-hidden="true"/>
                                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/replace-fallback)"/>
@@ -10169,7 +10165,7 @@
                                                                         <xf:trigger
                                                                             id="clear-field-encryption-fallback-button"
                                                                             ref=".[$fbp-has-db]"
-                                                                            appearance="xxf:mini xxf:danger">
+                                                                            appearance="xxf:outline xxf:danger xxf:small">
                                                                             <xf:label>
                                                                                 <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                                 <xf:output value="concat(' ', $form-resources/encryption-section/clear-fallback)"/>
@@ -10366,7 +10362,7 @@
                                                                     <xf:trigger
                                                                         id="edit-user-secret-button"
                                                                         ref="instance('fr-configuration-ui-instance')/kek-ready"
-                                                                        appearance="xxf:mini">
+                                                                        appearance="xxf:outline xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-pen" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/encryption-section/edit-secret)"/>
@@ -10389,7 +10385,7 @@
                                                                     </xf:trigger>
                                                                     <xf:trigger
                                                                         id="delete-user-secret-button"
-                                                                        appearance="xxf:mini xxf:danger">
+                                                                        appearance="xxf:outline xxf:danger xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/encryption-section/delete-secret)"/>

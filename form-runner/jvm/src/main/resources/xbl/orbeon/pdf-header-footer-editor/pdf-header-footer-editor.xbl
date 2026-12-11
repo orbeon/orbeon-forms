@@ -2767,7 +2767,7 @@
                                         <xf:group ref=".[not($is-readonly)]" class="fr-phf-page-actions">
                                             <!-- One-click preset: Blank first page -->
                                             <xf:group ref=".[$active-page-type = 'first']">
-                                                <xf:trigger appearance="minimal" id="fr-phf-blank-first-btn" class="fr-phf-utility-btn">
+                                                <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-blank-first-btn" class="fr-phf-utility-btn">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw fa-file-o" aria-hidden="true"/>
                                                         <xh:span><xf:output value="fr:r('preset-blank-first')"/></xh:span>
@@ -2782,7 +2782,7 @@
 
                                             <!-- One-click preset: Book outer page numbers on Even/Odd -->
                                             <xf:group ref=".[$active-page-type = ('even', 'odd')]">
-                                                <xf:trigger appearance="minimal" id="fr-phf-outer-pages-btn" class="fr-phf-utility-btn">
+                                                <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-outer-pages-btn" class="fr-phf-utility-btn">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw fa-columns" aria-hidden="true"/>
                                                         <xh:span><xf:output value="fr:r('preset-outer-pages')"/></xh:span>
@@ -2804,7 +2804,7 @@
 
                                             <!-- Reset current page overrides -->
                                             <xf:group ref=".[exists($active-page/band/cell[@mode != 'inherit'])]">
-                                                <xf:trigger appearance="minimal" id="fr-phf-reset-page-btn" class="fr-phf-utility-btn">
+                                                <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-reset-page-btn" class="fr-phf-utility-btn">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw fa-rotate-left" aria-hidden="true"/>
                                                         <xh:span><xf:output value="fr:r('reset-page')"/></xh:span>
@@ -3051,7 +3051,7 @@
                                             </xh:div>
 
                                             <xf:group ref=".[not($is-readonly) and @mode != 'inherit']">
-                                                <xf:trigger appearance="minimal" id="fr-phf-reset-cell-btn" class="fr-phf-utility-btn">
+                                                <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-reset-cell-btn" class="fr-phf-utility-btn">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw fa-rotate-left" aria-hidden="true"/>
                                                         <xh:span><xf:output value="fr:r('reset-cell')"/></xh:span>
@@ -3222,7 +3222,7 @@
                                                 </xf:repeat>
 
                                                 <xf:group ref=".[not($is-readonly)]">
-                                                    <xf:trigger appearance="minimal" id="fr-phf-add-tr-btn" class="fr-phf-utility-btn">
+                                                    <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-add-tr-btn" class="fr-phf-utility-btn">
                                                         <xf:label>
                                                             <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                                             <xh:span><xf:output value="fr:r('add-language')"/></xh:span>
@@ -3280,7 +3280,7 @@
                                                 <xh:span><xf:output value="fr:r('unknown-param-warning')"/></xh:span>
                                                 <xf:repeat ref="$unknown-params" id="fr-phf-unknown-params-repeat">
                                                     <xf:var name="unk" value="string(.)"/>
-                                                    <xf:trigger appearance="minimal" id="fr-phf-define-unk-btn" class="fr-phf-utility-btn">
+                                                    <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-define-unk-btn" class="fr-phf-utility-btn">
                                                         <xf:label value="xxf:format-message(fr:r('define-param'), concat('{$', $unk, '}'))"/>
                                                         <xf:action event="DOMActivate">
                                                             <xf:insert
@@ -3353,7 +3353,7 @@
                                             </xh:span>
 
                                             <xf:group ref=".[not($is-readonly)]">
-                                                <xf:trigger id="fr-phf-add-param-btn" class="fr-phf-add-btn">
+                                                <xf:trigger id="fr-phf-add-param-btn" class="fr-phf-add-btn" appearance="xxf:outline xxf:small">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                                         <xh:span><xf:output value="fr:r('add-param')"/></xh:span>
@@ -3526,7 +3526,7 @@
                                                                 <xf:output value="if ($usage-cnt gt 0) then xxf:format-message(fr:r('used-count'), $usage-cnt) else fr:r('unused-badge')"/>
                                                             </xh:span>
                                                             <xf:group ref=".[not($is-readonly) and xxf:non-blank($pname) and $selected-cell/@mode = 'template']">
-                                                                <xf:trigger appearance="minimal" id="fr-phf-param-insert-btn" class="fr-phf-utility-btn">
+                                                                <xf:trigger appearance="xxf:outline xxf:small" id="fr-phf-param-insert-btn" class="fr-phf-utility-btn">
                                                                     <xf:label value="fr:r('insert-in-cell')"/>
                                                                     <xf:action event="DOMActivate">
                                                                         <xf:var name="tok" value="concat('{$', $pname, '}')"/>

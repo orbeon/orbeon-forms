@@ -1701,6 +1701,29 @@ class ConfigurationPropertiesTest
             activateControlWithEvent(findCardTrigger("fr-lce-remove-btn", countAfterAdd).effectiveId)(ec)
             assert(landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
 
+            // The preset menu lists the built-in presets in order, and choosing one appends its card
+            val expectedPresets = List(
+              "Quick Links (Authoring)" -> LandingCardsJSON.QuickLinksCard,
+              "Admin Links"             -> LandingCardsJSON.AdminCard,
+              "Published Forms"         -> LandingCardsJSON.PublishedFormsCard,
+              "Form Builder Forms"      -> LandingCardsJSON.FormBuilderFormsCard,
+              "Demo Forms"              -> LandingCardsJSON.DemoFormsCard,
+              "Demo Features"           -> LandingCardsJSON.DemoFeaturesCard,
+              "Bookshelf"               -> LandingCardsJSON.BookshelfCard
+            )
+            val presetTriggers =
+              ControlsIterator(landingCardsEditor, includeSelf = false)
+                .collect { case t: XFormsTriggerControl if t.getId == "fr-lce-add-preset" && t.isRelevant && ! t.isReadonly => t }
+                .toList
+            assert(presetTriggers.flatMap(_.getLabel(EventCollector.Throw)) == expectedPresets.map(_._1))
+            presetTriggers.zip(expectedPresets.map(_._2)).foreach { case (trigger, presetCard) =>
+              activateControlWithEvent(trigger.effectiveId)(ec)
+              val cardsWithPreset = LandingCardsJSON.parseString(landingCardsEditor.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw)).get.get._1
+              assert(cardsWithPreset.size == countAfterAdd)
+              assert(cardsWithPreset.last == presetCard)
+              activateControlWithEvent(findCardTrigger("fr-lce-remove-btn", countAfterAdd).effectiveId)(ec)
+            }
+
             // Add a new Form Data card via toolbar button, verify both app and form controls use `fr-dropdown-select1-search`
             val addFdBtn = ControlsIterator(landingCardsEditor, includeSelf = false)
               .find(_.effectiveId.contains("fr-lce-add-form-data")).get

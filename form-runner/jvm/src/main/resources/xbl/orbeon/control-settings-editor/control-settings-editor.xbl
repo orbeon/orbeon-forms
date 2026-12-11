@@ -218,7 +218,7 @@
                                         </xh:span>
                                     </xh:div>
                                     <xh:div class="fr-control-settings-card-actions">
-                                        <xf:trigger id="edit-configured-control-settings-button" appearance="xxf:mini">
+                                        <xf:trigger id="edit-configured-control-settings-button" appearance="xxf:outline xxf:small">
                                             <xf:label>
                                                 <xh:i class="fa fa-fw {if ($is-readonly) then 'fa-eye' else 'fa-pen'}" aria-hidden="true"/>
                                                 <xf:output value="concat(' ', if ($is-readonly) then fr:r('view') else fr:r('edit'))"/>
@@ -234,7 +234,7 @@
                                         </xf:trigger>
                                         <xf:trigger
                                             id="delete-configured-control-settings-button"
-                                            appearance="xxf:mini xxf:danger"
+                                            appearance="xxf:outline xxf:danger xxf:small"
                                             ref=".[not($is-readonly)]">
                                             <xf:label>
                                                 <xh:i class="fa fa-fw fa-rotate-left" aria-hidden="true"/>

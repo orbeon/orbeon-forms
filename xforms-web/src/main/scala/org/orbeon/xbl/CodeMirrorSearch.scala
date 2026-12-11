@@ -422,8 +422,8 @@ class CodeMirrorSearchBar(
   }
 
   private val replaceInput: html.Input    = createTextInput("fr-cm-search-input fr-cm-search-replace-input")
-  private val replaceOneBtn: html.Button  = createButton("fr-cm-search-btn fr-cm-search-action fr-cm-search-replace-one", None, Some(i18n.replace))
-  private val replaceAllBtn: html.Button  = createButton("fr-cm-search-btn fr-cm-search-action fr-cm-search-replace-all", None, Some(i18n.replaceAll))
+  private val replaceOneBtn: html.Button  = createButton("btn btn-outline btn-sm fr-cm-search-replace-one", None, Some(i18n.replace))
+  private val replaceAllBtn: html.Button  = createButton("btn btn-outline btn-sm fr-cm-search-replace-all", None, Some(i18n.replaceAll))
 
   private val replaceRow: html.Div = {
     val row = dom.document.createElement("div").asInstanceOf[html.Div]

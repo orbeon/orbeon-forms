@@ -133,7 +133,7 @@
                             <bar-inner-hint>Buttons placed inside the form or wizard body instead of the sticky bottom bar</bar-inner-hint>
                             <override-list>Override button list</override-list>
                             <inherited-note>Showing inherited buttons. Add, remove, or drag buttons to override the list, or click Configure on any button to customize only its label, conditions, or process.</inherited-note>
-                            <add-standard-placeholder>+ Add standard button…</add-standard-placeholder>
+                            <add-standard-placeholder>Add standard button…</add-standard-placeholder>
                             <add-custom>Add custom button…</add-custom>
                             <clear-bar>Clear all</clear-bar>
                             <reset-bar>Reset list</reset-bar>
@@ -173,8 +173,8 @@
                             <dialog-title-configure>Configure Button</dialog-title-configure>
                             <dialog-title-add-custom>Add Custom Button</dialog-title-add-custom>
                             <split-group-label>Button / Dropdown Actions</split-group-label>
-                            <split-add-standard>+ Add dropdown action…</split-add-standard>
-                            <split-add-custom>+ Custom dropdown action</split-add-custom>
+                            <split-add-standard>Add dropdown action…</split-add-standard>
+                            <split-add-custom>Custom dropdown action</split-add-custom>
                             <split-remove-part>Remove dropdown item</split-remove-part>
                             <section-identity>Identity</section-identity>
                             <button-name-label>Button Name</button-name-label>
@@ -247,7 +247,7 @@
                             <bar-inner-hint>Boutons placés à l'intérieur du corps du formulaire ou de l'assistant plutôt que dans la barre inférieure</bar-inner-hint>
                             <override-list>Surcharger la liste de boutons</override-list>
                             <inherited-note>Affichage des boutons hérités. Ajoutez, supprimez ou glissez des boutons pour surcharger la liste, ou cliquez sur Configurer pour ne personnaliser que le libellé, les conditions ou le processus d'un bouton.</inherited-note>
-                            <add-standard-placeholder>+ Ajouter un bouton standard…</add-standard-placeholder>
+                            <add-standard-placeholder>Ajouter un bouton standard…</add-standard-placeholder>
                             <add-custom>Ajouter un bouton personnalisé…</add-custom>
                             <clear-bar>Tout vider</clear-bar>
                             <reset-bar>Réinitialiser la liste</reset-bar>
@@ -287,8 +287,8 @@
                             <dialog-title-configure>Configurer le bouton</dialog-title-configure>
                             <dialog-title-add-custom>Ajouter un bouton personnalisé</dialog-title-add-custom>
                             <split-group-label>Bouton / Actions déroulantes</split-group-label>
-                            <split-add-standard>+ Ajouter une action déroulante…</split-add-standard>
-                            <split-add-custom>+ Action déroulante personnalisée</split-add-custom>
+                            <split-add-standard>Ajouter une action déroulante…</split-add-standard>
+                            <split-add-custom>Action déroulante personnalisée</split-add-custom>
                             <split-remove-part>Retirer l'élément déroulant</split-remove-part>
                             <section-identity>Identité</section-identity>
                             <button-name-label>Nom du bouton</button-name-label>
@@ -361,7 +361,7 @@
                             <bar-inner-hint>الأزرار الموضوعة داخل محتوى النموذج أو المعالج بدلًا من الشريط السفلي المثبّت</bar-inner-hint>
                             <override-list>تجاوز قائمة الأزرار</override-list>
                             <inherited-note>يتم عرض الأزرار الموروثة. أضف أزرارًا أو أزلها أو اسحبها لتجاوز القائمة، أو انقر على «تهيئة…» لأي زر لتخصيص تسميته أو شروطه أو عمليته فقط.</inherited-note>
-                            <add-standard-placeholder>+ إضافة زر قياسي…</add-standard-placeholder>
+                            <add-standard-placeholder>إضافة زر قياسي…</add-standard-placeholder>
                             <add-custom>إضافة زر مخصص…</add-custom>
                             <clear-bar>مسح الكل</clear-bar>
                             <reset-bar>إعادة تعيين القائمة</reset-bar>
@@ -401,8 +401,8 @@
                             <dialog-title-configure>تهيئة الزر</dialog-title-configure>
                             <dialog-title-add-custom>إضافة زر مخصص</dialog-title-add-custom>
                             <split-group-label>الزر / إجراءات القائمة المنسدلة</split-group-label>
-                            <split-add-standard>+ إضافة إجراء للقائمة المنسدلة…</split-add-standard>
-                            <split-add-custom>+ إجراء مخصص للقائمة المنسدلة</split-add-custom>
+                            <split-add-standard>إضافة إجراء للقائمة المنسدلة…</split-add-standard>
+                            <split-add-custom>إجراء مخصص للقائمة المنسدلة</split-add-custom>
                             <split-remove-part>إزالة عنصر القائمة المنسدلة</split-remove-part>
                             <section-identity>التعريف</section-identity>
                             <button-name-label>اسم الزر</button-name-label>
@@ -475,7 +475,7 @@
                             <bar-inner-hint>Botons situats dins del cos del formulari o de l'assistent en lloc de la barra inferior fixa</bar-inner-hint>
                             <override-list>Redefinir la llista de botons</override-list>
                             <inherited-note>Es mostren els botons heretats. Afegiu, traieu o arrossegueu botons per redefinir la llista, o feu clic a Configurar en qualsevol botó per personalitzar-ne només l'etiqueta, les condicions o el procés.</inherited-note>
-                            <add-standard-placeholder>+ Afegir un botó estàndard…</add-standard-placeholder>
+                            <add-standard-placeholder>Afegir un botó estàndard…</add-standard-placeholder>
                             <add-custom>Afegir un botó personalitzat…</add-custom>
                             <clear-bar>Buidar-ho tot</clear-bar>
                             <reset-bar>Restablir la llista</reset-bar>
@@ -515,8 +515,8 @@
                             <dialog-title-configure>Configurar el botó</dialog-title-configure>
                             <dialog-title-add-custom>Afegir un botó personalitzat</dialog-title-add-custom>
                             <split-group-label>Botó / Accions desplegables</split-group-label>
-                            <split-add-standard>+ Afegir una acció desplegable…</split-add-standard>
-                            <split-add-custom>+ Acció desplegable personalitzada</split-add-custom>
+                            <split-add-standard>Afegir una acció desplegable…</split-add-standard>
+                            <split-add-custom>Acció desplegable personalitzada</split-add-custom>
                             <split-remove-part>Treure l'element desplegable</split-remove-part>
                             <section-identity>Identitat</section-identity>
                             <button-name-label>Nom del botó</button-name-label>
@@ -589,7 +589,7 @@
                             <bar-inner-hint>Knapper placeret inde i selve blanketten eller guiden i stedet for på den faste nederste knaplinje</bar-inner-hint>
                             <override-list>Tilsidesæt knapliste</override-list>
                             <inherited-note>Viser nedarvede knapper. Tilføj, fjern eller træk knapper for at tilsidesætte listen, eller klik på Konfigurer på en knap for kun at tilpasse dens etiket, betingelser eller proces.</inherited-note>
-                            <add-standard-placeholder>+ Tilføj standardknap…</add-standard-placeholder>
+                            <add-standard-placeholder>Tilføj standardknap…</add-standard-placeholder>
                             <add-custom>Tilføj brugerdefineret knap…</add-custom>
                             <clear-bar>Ryd alle</clear-bar>
                             <reset-bar>Nulstil liste</reset-bar>
@@ -629,8 +629,8 @@
                             <dialog-title-configure>Konfigurer knap</dialog-title-configure>
                             <dialog-title-add-custom>Tilføj brugerdefineret knap</dialog-title-add-custom>
                             <split-group-label>Knap- / rullemenuhandlinger</split-group-label>
-                            <split-add-standard>+ Tilføj rullemenuhandling…</split-add-standard>
-                            <split-add-custom>+ Brugerdefineret rullemenuhandling</split-add-custom>
+                            <split-add-standard>Tilføj rullemenuhandling…</split-add-standard>
+                            <split-add-custom>Brugerdefineret rullemenuhandling</split-add-custom>
                             <split-remove-part>Fjern rullemenupunkt</split-remove-part>
                             <section-identity>Identitet</section-identity>
                             <button-name-label>Knapnavn</button-name-label>
@@ -703,7 +703,7 @@
                             <bar-inner-hint>Schaltflächen innerhalb des Formular- oder Assistenteninhalts anstelle der fixierten unteren Leiste</bar-inner-hint>
                             <override-list>Schaltflächenliste überschreiben</override-list>
                             <inherited-note>Vererbte Schaltflächen werden angezeigt. Fügen Sie Schaltflächen hinzu, entfernen oder ziehen Sie sie, um die Liste zu überschreiben, oder klicken Sie bei einer Schaltfläche auf „Konfigurieren“, um nur deren Beschriftung, Bedingungen oder Prozess anzupassen.</inherited-note>
-                            <add-standard-placeholder>+ Standardschaltfläche hinzufügen…</add-standard-placeholder>
+                            <add-standard-placeholder>Standardschaltfläche hinzufügen…</add-standard-placeholder>
                             <add-custom>Benutzerdefinierte Schaltfläche hinzufügen…</add-custom>
                             <clear-bar>Alle entfernen</clear-bar>
                             <reset-bar>Liste zurücksetzen</reset-bar>
@@ -743,8 +743,8 @@
                             <dialog-title-configure>Schaltfläche konfigurieren</dialog-title-configure>
                             <dialog-title-add-custom>Benutzerdefinierte Schaltfläche hinzufügen</dialog-title-add-custom>
                             <split-group-label>Schaltfläche / Dropdown-Aktionen</split-group-label>
-                            <split-add-standard>+ Dropdown-Aktion hinzufügen…</split-add-standard>
-                            <split-add-custom>+ Benutzerdefinierte Dropdown-Aktion</split-add-custom>
+                            <split-add-standard>Dropdown-Aktion hinzufügen…</split-add-standard>
+                            <split-add-custom>Benutzerdefinierte Dropdown-Aktion</split-add-custom>
                             <split-remove-part>Dropdown-Eintrag entfernen</split-remove-part>
                             <section-identity>Identität</section-identity>
                             <button-name-label>Name der Schaltfläche</button-name-label>
@@ -817,7 +817,7 @@
                             <bar-inner-hint>Botones situados dentro del cuerpo del formulario o del asistente en lugar de la barra inferior fija</bar-inner-hint>
                             <override-list>Redefinir lista de botones</override-list>
                             <inherited-note>Mostrando botones heredados. Añada, quite o arrastre botones para redefinir la lista, o haga clic en Configurar en cualquier botón para personalizar únicamente su etiqueta, condiciones o proceso.</inherited-note>
-                            <add-standard-placeholder>+ Añadir botón estándar…</add-standard-placeholder>
+                            <add-standard-placeholder>Añadir botón estándar…</add-standard-placeholder>
                             <add-custom>Añadir botón personalizado…</add-custom>
                             <clear-bar>Vaciar todo</clear-bar>
                             <reset-bar>Restablecer lista</reset-bar>
@@ -857,8 +857,8 @@
                             <dialog-title-configure>Configurar botón</dialog-title-configure>
                             <dialog-title-add-custom>Añadir botón personalizado</dialog-title-add-custom>
                             <split-group-label>Botón / Acciones desplegables</split-group-label>
-                            <split-add-standard>+ Añadir acción desplegable…</split-add-standard>
-                            <split-add-custom>+ Acción desplegable personalizada</split-add-custom>
+                            <split-add-standard>Añadir acción desplegable…</split-add-standard>
+                            <split-add-custom>Acción desplegable personalizada</split-add-custom>
                             <split-remove-part>Quitar opción desplegable</split-remove-part>
                             <section-identity>Identidad</section-identity>
                             <button-name-label>Nombre del botón</button-name-label>
@@ -931,7 +931,7 @@
                             <bar-inner-hint>Painikkeet, jotka sijoitetaan lomakkeen tai ohjatun toiminnon runkoon kiinteän alapalkin sijaan</bar-inner-hint>
                             <override-list>Korvaa painikeluettelo</override-list>
                             <inherited-note>Näytetään perityt painikkeet. Lisää, poista tai vedä painikkeita korvataksesi luettelon, tai napsauta Määritä minkä tahansa painikkeen kohdalla mukauttaaksesi vain sen nimikettä, ehtoja tai prosessia.</inherited-note>
-                            <add-standard-placeholder>+ Lisää vakiopainike…</add-standard-placeholder>
+                            <add-standard-placeholder>Lisää vakiopainike…</add-standard-placeholder>
                             <add-custom>Lisää mukautettu painike…</add-custom>
                             <clear-bar>Tyhjennä kaikki</clear-bar>
                             <reset-bar>Palauta luettelo</reset-bar>
@@ -971,8 +971,8 @@
                             <dialog-title-configure>Määritä painike</dialog-title-configure>
                             <dialog-title-add-custom>Lisää mukautettu painike</dialog-title-add-custom>
                             <split-group-label>Painikkeen / avattavan valikon toiminnot</split-group-label>
-                            <split-add-standard>+ Lisää avattavan valikon toiminto…</split-add-standard>
-                            <split-add-custom>+ Mukautettu avattavan valikon toiminto</split-add-custom>
+                            <split-add-standard>Lisää avattavan valikon toiminto…</split-add-standard>
+                            <split-add-custom>Mukautettu avattavan valikon toiminto</split-add-custom>
                             <split-remove-part>Poista avattavan valikon kohta</split-remove-part>
                             <section-identity>Tunnistetiedot</section-identity>
                             <button-name-label>Painikkeen nimi</button-name-label>
@@ -1045,7 +1045,7 @@
                             <bar-inner-hint>A rögzített alsó sáv helyett az űrlap vagy a varázsló törzsébe helyezett gombok</bar-inner-hint>
                             <override-list>Gomblista felülbírálása</override-list>
                             <inherited-note>Örökölt gombok megjelenítése. Adjon hozzá, távolítson el vagy húzzon át gombokat a lista felülbírálásához, vagy kattintson a Beállítás gombra bármelyik gombnál, ha csak annak címkéjét, feltételeit vagy folyamatát szeretné testre szabni.</inherited-note>
-                            <add-standard-placeholder>+ Szabványos gomb hozzáadása…</add-standard-placeholder>
+                            <add-standard-placeholder>Szabványos gomb hozzáadása…</add-standard-placeholder>
                             <add-custom>Egyéni gomb hozzáadása…</add-custom>
                             <clear-bar>Összes törlése</clear-bar>
                             <reset-bar>Lista visszaállítása</reset-bar>
@@ -1085,8 +1085,8 @@
                             <dialog-title-configure>Gomb beállítása</dialog-title-configure>
                             <dialog-title-add-custom>Egyéni gomb hozzáadása</dialog-title-add-custom>
                             <split-group-label>Gomb / lenyíló menü műveletei</split-group-label>
-                            <split-add-standard>+ Lenyíló művelet hozzáadása…</split-add-standard>
-                            <split-add-custom>+ Egyéni lenyíló művelet</split-add-custom>
+                            <split-add-standard>Lenyíló művelet hozzáadása…</split-add-standard>
+                            <split-add-custom>Egyéni lenyíló művelet</split-add-custom>
                             <split-remove-part>Lenyíló elem eltávolítása</split-remove-part>
                             <section-identity>Azonosítás</section-identity>
                             <button-name-label>Gomb neve</button-name-label>
@@ -1159,7 +1159,7 @@
                             <bar-inner-hint>Pulsanti posizionati all'interno del corpo del modulo o della procedura guidata invece che nella barra inferiore fissa</bar-inner-hint>
                             <override-list>Sovrascrivi elenco pulsanti</override-list>
                             <inherited-note>Visualizzazione dei pulsanti ereditati. Aggiungi, rimuovi o trascina i pulsanti per sovrascrivere l'elenco, oppure fai clic su Configura su qualsiasi pulsante per personalizzarne solo l'etichetta, le condizioni o il processo.</inherited-note>
-                            <add-standard-placeholder>+ Aggiungi pulsante standard…</add-standard-placeholder>
+                            <add-standard-placeholder>Aggiungi pulsante standard…</add-standard-placeholder>
                             <add-custom>Aggiungi pulsante personalizzato…</add-custom>
                             <clear-bar>Cancella tutto</clear-bar>
                             <reset-bar>Ripristina elenco</reset-bar>
@@ -1199,8 +1199,8 @@
                             <dialog-title-configure>Configura pulsante</dialog-title-configure>
                             <dialog-title-add-custom>Aggiungi pulsante personalizzato</dialog-title-add-custom>
                             <split-group-label>Pulsante / Azioni a discesa</split-group-label>
-                            <split-add-standard>+ Aggiungi azione a discesa…</split-add-standard>
-                            <split-add-custom>+ Azione a discesa personalizzata</split-add-custom>
+                            <split-add-standard>Aggiungi azione a discesa…</split-add-standard>
+                            <split-add-custom>Azione a discesa personalizzata</split-add-custom>
                             <split-remove-part>Rimuovi voce a discesa</split-remove-part>
                             <section-identity>Identità</section-identity>
                             <button-name-label>Nome del pulsante</button-name-label>
@@ -1273,7 +1273,7 @@
                             <bar-inner-hint>固定された下部バーではなく、フォームまたはウィザードの本文内に配置されるボタン</bar-inner-hint>
                             <override-list>ボタンリストをオーバーライド</override-list>
                             <inherited-note>継承されたボタンを表示しています。ボタンを追加、削除、またはドラッグしてリストをオーバーライドするか、任意のボタンの「設定…」をクリックしてラベル、条件、またはプロセスのみをカスタマイズできます。</inherited-note>
-                            <add-standard-placeholder>+ 標準ボタンを追加…</add-standard-placeholder>
+                            <add-standard-placeholder>標準ボタンを追加…</add-standard-placeholder>
                             <add-custom>カスタムボタンを追加…</add-custom>
                             <clear-bar>すべてクリア</clear-bar>
                             <reset-bar>リストをリセット</reset-bar>
@@ -1313,8 +1313,8 @@
                             <dialog-title-configure>ボタンを設定</dialog-title-configure>
                             <dialog-title-add-custom>カスタムボタンを追加</dialog-title-add-custom>
                             <split-group-label>ボタン / ドロップダウンアクション</split-group-label>
-                            <split-add-standard>+ ドロップダウンアクションを追加…</split-add-standard>
-                            <split-add-custom>+ カスタムドロップダウンアクション</split-add-custom>
+                            <split-add-standard>ドロップダウンアクションを追加…</split-add-standard>
+                            <split-add-custom>カスタムドロップダウンアクション</split-add-custom>
                             <split-remove-part>ドロップダウン項目を削除</split-remove-part>
                             <section-identity>識別情報</section-identity>
                             <button-name-label>ボタン名</button-name-label>
@@ -1387,7 +1387,7 @@
                             <bar-inner-hint>Knoppen geplaatst in het formulier of de wizardinhoud in plaats van de vaste onderste balk</bar-inner-hint>
                             <override-list>Knoppenlijst overschrijven</override-list>
                             <inherited-note>Overgenomen knoppen worden weergegeven. Voeg knoppen toe, verwijder of versleep ze om de lijst te overschrijven, of klik op Configureren bij een knop om alleen het label, de voorwaarden of het proces aan te passen.</inherited-note>
-                            <add-standard-placeholder>+ Standaardknop toevoegen…</add-standard-placeholder>
+                            <add-standard-placeholder>Standaardknop toevoegen…</add-standard-placeholder>
                             <add-custom>Aangepaste knop toevoegen…</add-custom>
                             <clear-bar>Alles wissen</clear-bar>
                             <reset-bar>Lijst herstellen</reset-bar>
@@ -1427,8 +1427,8 @@
                             <dialog-title-configure>Knop configureren</dialog-title-configure>
                             <dialog-title-add-custom>Aangepaste knop toevoegen</dialog-title-add-custom>
                             <split-group-label>Knop / Uitklapacties</split-group-label>
-                            <split-add-standard>+ Uitklapactie toevoegen…</split-add-standard>
-                            <split-add-custom>+ Aangepaste uitklapactie</split-add-custom>
+                            <split-add-standard>Uitklapactie toevoegen…</split-add-standard>
+                            <split-add-custom>Aangepaste uitklapactie</split-add-custom>
                             <split-remove-part>Uitklapitem verwijderen</split-remove-part>
                             <section-identity>Identiteit</section-identity>
                             <button-name-label>Knopnaam</button-name-label>
@@ -1501,7 +1501,7 @@
                             <bar-inner-hint>Knapper plassert inne i selve skjemaet eller veiviseren i stedet for på den faste nederste knapperaden</bar-inner-hint>
                             <override-list>Overstyr knappeliste</override-list>
                             <inherited-note>Viser arvede knapper. Legg til, fjern eller dra knapper for å overstyre listen, eller klikk på Konfigurer på en knapp for kun å tilpasse etiketten, betingelsene eller prosessen.</inherited-note>
-                            <add-standard-placeholder>+ Legg til standardknapp…</add-standard-placeholder>
+                            <add-standard-placeholder>Legg til standardknapp…</add-standard-placeholder>
                             <add-custom>Legg til tilpasset knapp…</add-custom>
                             <clear-bar>Tøm alle</clear-bar>
                             <reset-bar>Tilbakestill liste</reset-bar>
@@ -1541,8 +1541,8 @@
                             <dialog-title-configure>Konfigurer knapp</dialog-title-configure>
                             <dialog-title-add-custom>Legg til tilpasset knapp</dialog-title-add-custom>
                             <split-group-label>Knapp- / nedtrekkshandlinger</split-group-label>
-                            <split-add-standard>+ Legg til nedtrekkshandling…</split-add-standard>
-                            <split-add-custom>+ Tilpasset nedtrekkshandling</split-add-custom>
+                            <split-add-standard>Legg til nedtrekkshandling…</split-add-standard>
+                            <split-add-custom>Tilpasset nedtrekkshandling</split-add-custom>
                             <split-remove-part>Fjern nedtrekkselement</split-remove-part>
                             <section-identity>Identitet</section-identity>
                             <button-name-label>Knappenavn</button-name-label>
@@ -1615,7 +1615,7 @@
                             <bar-inner-hint>Przyciski umieszczane wewnątrz treści formularza lub kreatora zamiast na przypiętym dolnym pasku</bar-inner-hint>
                             <override-list>Nadpisz listę przycisków</override-list>
                             <inherited-note>Wyświetlane są odziedziczone przyciski. Dodaj, usuń lub przeciągnij przyciski, aby nadpisać listę, albo kliknij Konfiguruj przy dowolnym przycisku, aby dostosować tylko jego etykietę, warunki lub proces.</inherited-note>
-                            <add-standard-placeholder>+ Dodaj przycisk standardowy…</add-standard-placeholder>
+                            <add-standard-placeholder>Dodaj przycisk standardowy…</add-standard-placeholder>
                             <add-custom>Dodaj przycisk niestandardowy…</add-custom>
                             <clear-bar>Wyczyść wszystko</clear-bar>
                             <reset-bar>Resetuj listę</reset-bar>
@@ -1655,8 +1655,8 @@
                             <dialog-title-configure>Konfiguruj przycisk</dialog-title-configure>
                             <dialog-title-add-custom>Dodaj przycisk niestandardowy</dialog-title-add-custom>
                             <split-group-label>Działania przycisku / menu rozwijanego</split-group-label>
-                            <split-add-standard>+ Dodaj działanie rozwijane…</split-add-standard>
-                            <split-add-custom>+ Niestandardowe działanie rozwijane</split-add-custom>
+                            <split-add-standard>Dodaj działanie rozwijane…</split-add-standard>
+                            <split-add-custom>Niestandardowe działanie rozwijane</split-add-custom>
                             <split-remove-part>Usuń pozycję menu rozwijanego</split-remove-part>
                             <section-identity>Tożsamość</section-identity>
                             <button-name-label>Nazwa przycisku</button-name-label>
@@ -1729,7 +1729,7 @@
                             <bar-inner-hint>Botões colocados dentro do corpo do formulário ou do assistente em vez da barra inferior fixa</bar-inner-hint>
                             <override-list>Redefinir lista de botões</override-list>
                             <inherited-note>A apresentar botões herdados. Adicione, remova ou arraste botões para redefinir a lista, ou clique em Configurar em qualquer botão para personalizar apenas a respetiva etiqueta, condições ou processo.</inherited-note>
-                            <add-standard-placeholder>+ Adicionar botão padrão…</add-standard-placeholder>
+                            <add-standard-placeholder>Adicionar botão padrão…</add-standard-placeholder>
                             <add-custom>Adicionar botão personalizado…</add-custom>
                             <clear-bar>Limpar tudo</clear-bar>
                             <reset-bar>Repor lista</reset-bar>
@@ -1769,8 +1769,8 @@
                             <dialog-title-configure>Configurar botão</dialog-title-configure>
                             <dialog-title-add-custom>Adicionar botão personalizado</dialog-title-add-custom>
                             <split-group-label>Botão / Ações pendentes</split-group-label>
-                            <split-add-standard>+ Adicionar ação pendente…</split-add-standard>
-                            <split-add-custom>+ Ação pendente personalizada</split-add-custom>
+                            <split-add-standard>Adicionar ação pendente…</split-add-standard>
+                            <split-add-custom>Ação pendente personalizada</split-add-custom>
                             <split-remove-part>Remover item pendente</split-remove-part>
                             <section-identity>Identidade</section-identity>
                             <button-name-label>Nome do botão</button-name-label>
@@ -1843,7 +1843,7 @@
                             <bar-inner-hint>Кнопки, размещаемые внутри тела формы или мастера вместо закреплённой нижней панели</bar-inner-hint>
                             <override-list>Переопределить список кнопок</override-list>
                             <inherited-note>Отображаются унаследованные кнопки. Добавляйте, удаляйте или перетаскивайте кнопки, чтобы переопределить список, либо нажмите «Настроить…» на любой кнопке, чтобы изменить только её метку, условия или процесс.</inherited-note>
-                            <add-standard-placeholder>+ Добавить стандартную кнопку…</add-standard-placeholder>
+                            <add-standard-placeholder>Добавить стандартную кнопку…</add-standard-placeholder>
                             <add-custom>Добавить пользовательскую кнопку…</add-custom>
                             <clear-bar>Очистить всё</clear-bar>
                             <reset-bar>Сбросить список</reset-bar>
@@ -1883,8 +1883,8 @@
                             <dialog-title-configure>Настройка кнопки</dialog-title-configure>
                             <dialog-title-add-custom>Добавить пользовательскую кнопку</dialog-title-add-custom>
                             <split-group-label>Кнопка / действия выпадающего меню</split-group-label>
-                            <split-add-standard>+ Добавить действие в меню…</split-add-standard>
-                            <split-add-custom>+ Пользовательское действие меню</split-add-custom>
+                            <split-add-standard>Добавить действие в меню…</split-add-standard>
+                            <split-add-custom>Пользовательское действие меню</split-add-custom>
                             <split-remove-part>Удалить пункт меню</split-remove-part>
                             <section-identity>Идентификация</section-identity>
                             <button-name-label>Имя кнопки</button-name-label>
@@ -1957,7 +1957,7 @@
                             <bar-inner-hint>Knappar som placeras inne i själva formuläret eller guiden i stället för i det fasta nedre knappfältet</bar-inner-hint>
                             <override-list>Åsidosätt knapplista</override-list>
                             <inherited-note>Visar ärvda knappar. Lägg till, ta bort eller dra knappar för att åsidosätta listan, eller klicka på Konfigurera på en knapp för att endast anpassa dess etikett, villkor eller process.</inherited-note>
-                            <add-standard-placeholder>+ Lägg till standardknapp…</add-standard-placeholder>
+                            <add-standard-placeholder>Lägg till standardknapp…</add-standard-placeholder>
                             <add-custom>Lägg till anpassad knapp…</add-custom>
                             <clear-bar>Rensa alla</clear-bar>
                             <reset-bar>Återställ lista</reset-bar>
@@ -1997,8 +1997,8 @@
                             <dialog-title-configure>Konfigurera knapp</dialog-title-configure>
                             <dialog-title-add-custom>Lägg till anpassad knapp</dialog-title-add-custom>
                             <split-group-label>Knapp- / menyåtgärder</split-group-label>
-                            <split-add-standard>+ Lägg till menyåtgärd…</split-add-standard>
-                            <split-add-custom>+ Anpassad menyåtgärd</split-add-custom>
+                            <split-add-standard>Lägg till menyåtgärd…</split-add-standard>
+                            <split-add-custom>Anpassad menyåtgärd</split-add-custom>
                             <split-remove-part>Ta bort menyalternativ</split-remove-part>
                             <section-identity>Identitet</section-identity>
                             <button-name-label>Knappnamn</button-name-label>
@@ -2071,7 +2071,7 @@
                             <bar-inner-hint>Sabit alt çubuk yerine form veya sihirbaz gövdesinin içine yerleştirilen düğmeler</bar-inner-hint>
                             <override-list>Düğme listesini geçersiz kıl</override-list>
                             <inherited-note>Devralınan düğmeler gösteriliyor. Listeyi geçersiz kılmak için düğme ekleyin, kaldırın veya sürükleyin ya da yalnızca etiketini, koşullarını veya sürecini özelleştirmek için herhangi bir düğmede Yapılandır… düğmesine tıklayın.</inherited-note>
-                            <add-standard-placeholder>+ Standart düğme ekle…</add-standard-placeholder>
+                            <add-standard-placeholder>Standart düğme ekle…</add-standard-placeholder>
                             <add-custom>Özel düğme ekle…</add-custom>
                             <clear-bar>Tümünü temizle</clear-bar>
                             <reset-bar>Listeyi sıfırla</reset-bar>
@@ -2111,8 +2111,8 @@
                             <dialog-title-configure>Düğmeyi Yapılandır</dialog-title-configure>
                             <dialog-title-add-custom>Özel Düğme Ekle</dialog-title-add-custom>
                             <split-group-label>Düğme / Açılır Menü Eylemleri</split-group-label>
-                            <split-add-standard>+ Açılır menü eylemi ekle…</split-add-standard>
-                            <split-add-custom>+ Özel açılır menü eylemi</split-add-custom>
+                            <split-add-standard>Açılır menü eylemi ekle…</split-add-standard>
+                            <split-add-custom>Özel açılır menü eylemi</split-add-custom>
                             <split-remove-part>Açılır menü öğesini kaldır</split-remove-part>
                             <section-identity>Kimlik</section-identity>
                             <button-name-label>Düğme Adı</button-name-label>
@@ -2185,7 +2185,7 @@
                             <bar-inner-hint>放置在表单或向导正文内部而非固定底部栏中的按钮</bar-inner-hint>
                             <override-list>覆盖按钮列表</override-list>
                             <inherited-note>正在显示继承的按钮。添加、移除或拖动按钮可覆盖整个列表，或点击任意按钮上的“配置…”仅自定义其标签、条件或流程。</inherited-note>
-                            <add-standard-placeholder>+ 添加标准按钮…</add-standard-placeholder>
+                            <add-standard-placeholder>添加标准按钮…</add-standard-placeholder>
                             <add-custom>添加自定义按钮…</add-custom>
                             <clear-bar>全部清空</clear-bar>
                             <reset-bar>重置列表</reset-bar>
@@ -2225,8 +2225,8 @@
                             <dialog-title-configure>配置按钮</dialog-title-configure>
                             <dialog-title-add-custom>添加自定义按钮</dialog-title-add-custom>
                             <split-group-label>按钮 / 下拉菜单操作</split-group-label>
-                            <split-add-standard>+ 添加下拉菜单操作…</split-add-standard>
-                            <split-add-custom>+ 自定义下拉菜单操作</split-add-custom>
+                            <split-add-standard>添加下拉菜单操作…</split-add-standard>
+                            <split-add-custom>自定义下拉菜单操作</split-add-custom>
                             <split-remove-part>移除下拉菜单项</split-remove-part>
                             <section-identity>标识</section-identity>
                             <button-name-label>按钮名称</button-name-label>
@@ -2299,7 +2299,7 @@
                             <bar-inner-hint>放置在表單或精靈內文中而非固定底部列中的按鈕</bar-inner-hint>
                             <override-list>覆寫按鈕清單</override-list>
                             <inherited-note>正在顯示繼承的按鈕。新增、移除或拖曳按鈕可覆寫整個清單，或點擊任意按鈕上的「設定…」僅自訂其標籤、條件或流程。</inherited-note>
-                            <add-standard-placeholder>+ 新增標準按鈕…</add-standard-placeholder>
+                            <add-standard-placeholder>新增標準按鈕…</add-standard-placeholder>
                             <add-custom>新增自訂按鈕…</add-custom>
                             <clear-bar>全部清空</clear-bar>
                             <reset-bar>重設清單</reset-bar>
@@ -2339,8 +2339,8 @@
                             <dialog-title-configure>設定按鈕</dialog-title-configure>
                             <dialog-title-add-custom>新增自訂按鈕</dialog-title-add-custom>
                             <split-group-label>按鈕 / 下拉選單操作</split-group-label>
-                            <split-add-standard>+ 新增下拉選單操作…</split-add-standard>
-                            <split-add-custom>+ 自訂下拉選單操作</split-add-custom>
+                            <split-add-standard>新增下拉選單操作…</split-add-standard>
+                            <split-add-custom>自訂下拉選單操作</split-add-custom>
                             <split-remove-part>移除下拉選單項目</split-remove-part>
                             <section-identity>識別</section-identity>
                             <button-name-label>按鈕名稱</button-name-label>
@@ -3143,7 +3143,7 @@
                                     </xf:action>
                                 </fr:dropdown-select1-search>
 
-                                <xf:trigger id="fr-be-add-custom-btn" class="fr-be-add-btn">
+                                <xf:trigger id="fr-be-add-custom-btn" class="fr-be-add-btn" appearance="xxf:outline xxf:small">
                                     <xf:label>
                                         <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                         <xh:span><xf:output value="fr:r('add-custom')"/></xh:span>
@@ -3393,7 +3393,7 @@
                             <xh:div class="fr-be-row-actions">
                                 <xf:trigger
                                     id="fr-be-configure-row-btn"
-                                    appearance="xxf:mini"
+                                    appearance="xxf:outline xxf:small"
                                     ref=".[not($is-readonly)]"
                                     class="fr-be-configure-btn">
                                     <xf:label>
@@ -3517,7 +3517,7 @@
                                     <xh:div class="fr-be-row-actions">
                                         <xf:trigger
                                             id="fr-be-configure-extra-btn"
-                                            appearance="xxf:mini"
+                                            appearance="xxf:outline xxf:small"
                                             ref=".[not($is-readonly)]"
                                             class="fr-be-configure-btn">
                                             <xf:label>
@@ -3673,8 +3673,11 @@
                                             </xf:action>
                                         </fr:dropdown-select1-search>
 
-                                        <xf:trigger id="fr-be-add-split-custom-btn" appearance="minimal" class="fr-be-utility-btn">
-                                            <xf:label value="fr:r('split-add-custom')"/>
+                                        <xf:trigger id="fr-be-add-split-custom-btn" appearance="xxf:outline xxf:small" class="fr-be-utility-btn">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
+                                                <xh:span><xf:output value="fr:r('split-add-custom')"/></xh:span>
+                                            </xf:label>
                                             <xf:action event="DOMActivate">
                                                 <xf:insert context="$dlg/parts" ref="*" origin="$dlg/templates/part"/>
                                                 <xf:dispatch name="fr-be-init-last-part" targetid="fr-be-root">
@@ -4031,7 +4034,7 @@
                                             <xh:div class="fr-be-process-box-actions">
                                                 <xf:trigger
                                                     id="fr-be-open-process-editor-btn"
-                                                    appearance="xxf:mini"
+                                                    appearance="xxf:outline xxf:small"
                                                     ref=".[beu:isValidButtonName($part-name)]">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw {if (exists($dlg-scope-proc)) then 'fa-pen' else if (exists($effective-proc-body)) then 'fa-code-branch' else 'fa-plus'}" aria-hidden="true"/>

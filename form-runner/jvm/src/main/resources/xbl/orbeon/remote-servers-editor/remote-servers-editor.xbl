@@ -741,7 +741,7 @@
                                 <xh:div class="fr-rse-visual-body">
 
                                     <xf:group ref=".[not($is-readonly)]" class="fr-rse-toolbar">
-                                        <xf:trigger id="fr-rse-add-server-btn" class="fr-rse-add-btn">
+                                        <xf:trigger id="fr-rse-add-server-btn" class="fr-rse-add-btn" appearance="xxf:outline xxf:small">
                                             <xf:label>
                                                 <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                                 <xh:span><xf:output value="fr:r('add-server')"/></xh:span>

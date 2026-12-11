@@ -47,7 +47,6 @@
                         syncing="false"
                         forms-loaded="false"
                         last-json=""
-                        preset-choice=""
                         announcement=""/>
                 </xf:instance>
 
@@ -470,7 +469,7 @@
                             </xf:group>
 
                             <xf:group ref=".[not($is-readonly)]" class="fr-lce-add-group">
-                                <xf:trigger id="fr-lce-add-published-forms" class="fr-lce-add-btn">
+                                <xf:trigger id="fr-lce-add-published-forms" class="fr-lce-add-btn" appearance="xxf:outline xxf:small">
                                     <xf:label>
                                         <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                         <xh:span><xf:output value="fr:r('add-published-forms')"/></xh:span>
@@ -483,7 +482,7 @@
                                     </xf:action>
                                 </xf:trigger>
 
-                                <xf:trigger id="fr-lce-add-form-data" class="fr-lce-add-btn">
+                                <xf:trigger id="fr-lce-add-form-data" class="fr-lce-add-btn" appearance="xxf:outline xxf:small">
                                     <xf:label>
                                         <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                         <xh:span><xf:output value="fr:r('add-form-data')"/></xh:span>
@@ -496,7 +495,7 @@
                                     </xf:action>
                                 </xf:trigger>
 
-                                <xf:trigger id="fr-lce-add-quick-links" class="fr-lce-add-btn">
+                                <xf:trigger id="fr-lce-add-quick-links" class="fr-lce-add-btn" appearance="xxf:outline xxf:small">
                                     <xf:label>
                                         <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
                                         <xh:span><xf:output value="fr:r('add-quick-links')"/></xh:span>
@@ -509,53 +508,32 @@
                                     </xf:action>
                                 </xf:trigger>
 
-                                <xf:select1
-                                    id="fr-lce-add-preset-select"
-                                    ref="instance('state')/@preset-choice"
-                                    appearance="minimal"
-                                    class="fr-lce-preset-select">
-                                    <xf:label class="xforms-hidden" value="fr:r('add-preset')"/>
-                                    <xf:item>
-                                        <xf:label value="fr:r('add-preset')"/>
-                                        <xf:value/>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-quick-links')"/>
-                                        <xf:value>preset-quick-links</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-admin')"/>
-                                        <xf:value>preset-admin</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-published-forms')"/>
-                                        <xf:value>preset-published-forms</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-form-builder-forms')"/>
-                                        <xf:value>preset-form-builder-forms</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-demo-forms')"/>
-                                        <xf:value>preset-demo-forms</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-demo-features')"/>
-                                        <xf:value>preset-demo-features</xf:value>
-                                    </xf:item>
-                                    <xf:item>
-                                        <xf:label value="fr:r('preset-bookshelf')"/>
-                                        <xf:value>preset-bookshelf</xf:value>
-                                    </xf:item>
-                                    <xf:action event="xforms-value-changed" if="xxf:non-blank(context())">
-                                        <xf:var name="chosen" value="string(context())"/>
-                                        <xf:setvalue ref="instance('state')/@preset-choice" value="''"/>
-                                        <xf:insert
-                                            context="instance('editor')/cards"
-                                            ref="card"
-                                            origin="instance('editor')/templates/card[@id = $chosen]"/>
-                                    </xf:action>
-                                </xf:select1>
+                                <xh:div class="dropdown">
+                                    <xh:button
+                                        type="button"
+                                        class="btn btn-outline btn-sm dropdown-toggle"
+                                        data-orbeon-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <xh:i class="fa fa-fw fa-plus" aria-hidden="true"/>
+                                        <xh:span><xf:output value="fr:r('add-preset')"/></xh:span>
+                                    </xh:button>
+                                    <xh:ul class="dropdown-menu">
+                                        <xf:repeat ref="instance('editor')/templates/card[starts-with(@id, 'preset-')]">
+                                            <xf:var name="preset" value="."/>
+                                            <xh:li class="dropdown-item">
+                                                <!-- No ref: the templates are readonly, which would disable the trigger -->
+                                                <xf:trigger id="fr-lce-add-preset" appearance="minimal">
+                                                    <xf:label value="fr:r($preset/@id)"/>
+                                                    <xf:insert
+                                                        event="DOMActivate"
+                                                        context="instance('editor')/cards"
+                                                        ref="card"
+                                                        origin="$preset"/>
+                                                </xf:trigger>
+                                            </xh:li>
+                                        </xf:repeat>
+                                    </xh:ul>
+                                </xh:div>
                             </xf:group>
                         </xh:div>
 

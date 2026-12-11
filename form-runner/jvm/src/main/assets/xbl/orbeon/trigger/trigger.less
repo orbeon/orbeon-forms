@@ -151,6 +151,10 @@
     .xforms-trigger-appearance-xxforms-outline .btn, .btn.btn-outline {
         .buttonBackgroundOrbeon(var(--orbeon-button-outline-background-color), var(--orbeon-button-outline-highlight-background-color), var(--orbeon-button-outline-color), var(--orbeon-button-outline-disabled-background-color), var(--orbeon-button-outline-disabled-color), var(--orbeon-button-outline-border-color), var(--orbeon-button-outline-highlight-border-color));
         font-weight: var(--orbeon-button-outline-font-weight);
+        gap: 4px; // between the icon and the label, as the inline-flex button drops the space between them
+    }
+    .xforms-trigger-appearance-xxforms-outline.xforms-trigger-appearance-xxforms-danger .btn, .btn.btn-outline.btn-danger {
+        .buttonBackgroundOrbeon(var(--orbeon-button-outline-danger-background-color), var(--orbeon-button-outline-danger-highlight-background-color), var(--orbeon-button-outline-danger-color), var(--orbeon-button-outline-danger-disabled-background-color), var(--orbeon-button-outline-danger-disabled-color), var(--orbeon-button-outline-danger-border-color), var(--orbeon-button-outline-danger-highlight-border-color));
     }
 
     button.btn, label.btn {

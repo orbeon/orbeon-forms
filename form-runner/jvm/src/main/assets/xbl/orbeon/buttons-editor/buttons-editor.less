@@ -10,6 +10,9 @@
 //
 // The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 
+@import (reference) "../../../apps/fr/style/form-runner-common";
+@import (reference) "../trigger/trigger";
+
 .orbeon {
 
     .xbl-fr-buttons-editor {
@@ -144,6 +147,71 @@
                 border: 1px solid var(--orbeon-warning-alert-border-color);
             }
         }
+
+        // Searchable lists which add an item: an action, not a field, so they open with a small outline button
+        .fr-be-add-standard-select:not(.xforms-disabled),
+        .fr-be-split-select:not(.xforms-disabled) {
+            display: inline-flex;
+            inline-size: auto;
+            max-inline-size: 100%;
+            margin: 0;
+
+            > .xforms-label {
+                display: none;
+            }
+
+            .fr-select1-picker .fr-select1-picker-trigger {
+                .orbeon .btn.btn-outline(); // from trigger.less
+                min-block-size: 0;
+                padding: var(--orbeon-button-small-padding);
+                border-radius: var(--orbeon-button-border-radius);
+                font-family: var(--orbeon-button-font-family);
+                font-size: var(--orbeon-button-small-font-size);
+
+                &:focus-visible,
+                &.fr-select1-picker-trigger-open {
+                    .focusDecorations();
+                }
+
+                // Same icon as fa fa-fw fa-plus in the other buttons
+                &::before {
+                    content: "\2b"; // Unicode for 'plus' icon
+                    inline-size: 1.25em;
+                    font-family: "Font Awesome 6 Free";
+                    font-size: var(--orbeon-fa-icon-font-size);
+                    font-weight: 900;
+                    text-align: center;
+                }
+
+                &:disabled::before {
+                    opacity: var(--orbeon-button-disabled-icon-opacity);
+                }
+
+                &.is-placeholder .fr-select1-picker-trigger-label {
+                    color: inherit;
+                }
+
+                // The list keeps no value: until the server clears it, hide the chosen one and keep the size of the button
+                .fr-select1-picker-trigger-label {
+                    contain-intrinsic-size: auto 0;
+                }
+
+                &:not(.is-placeholder) .fr-select1-picker-trigger-label {
+                    content-visibility: hidden;
+                }
+
+                .fr-select1-picker-caret {
+                    position: static;
+                    margin-left: 0;
+                    transform: none;
+                }
+            }
+
+            .fr-select1-picker-trigger-badge,
+            .fr-select1-picker-clear {
+                display: none;
+            }
+        }
     }
 
     .fr-buttons-editor {
@@ -258,52 +326,8 @@
                 gap: 0.5em;
             }
 
-            .fr-be-add-standard-select:not(.xforms-disabled) {
-                display: inline-flex;
-                inline-size: auto;
-                min-inline-size: 17.5em;
-                max-inline-size: 100%;
-                margin: 0;
-
-                > .xforms-label {
-                    display: none;
-                }
-
-                .fr-select1-picker .fr-select1-picker-trigger {
-                    min-block-size: var(--orbeon-control-height);
-                    border-radius: var(--orbeon-landing-tile-border-radius);
-
-                    &.is-placeholder .fr-select1-picker-trigger-label {
-                        color: var(--orbeon-base-color);
-                        font-weight: 500;
-                    }
-                }
-            }
-
             .fr-be-add-btn {
                 margin: 0;
-
-                button.btn {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.35em;
-                    min-block-size: var(--orbeon-control-height);
-                    padding: 0 0.75em;
-                    margin: 0;
-                    font-weight: 500;
-                    color: var(--orbeon-base-color);
-                    background-color: var(--orbeon-control-background-color);
-                    border: 1px solid var(--orbeon-control-border-color);
-                    border-radius: var(--orbeon-landing-tile-border-radius);
-                    box-shadow: none;
-
-                    @media (hover: hover) {
-                        &:hover {
-                            background-color: var(--orbeon-pill-muted-background-color);
-                            border-color: var(--orbeon-base-border-color);
-                        }
-                    }
-                }
             }
 
             .fr-be-override-checkbox {
@@ -468,12 +492,6 @@
 
             .fr-be-configure-btn {
                 margin: 0;
-
-                button.btn {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.3em;
-                }
             }
 
             .fr-be-icon-btn {
@@ -645,44 +663,8 @@
                 }
             }
 
-            .fr-be-split-select:not(.xforms-disabled) {
-                display: inline-flex;
-                inline-size: auto;
-                min-inline-size: 17em;
-                max-inline-size: 100%;
-                margin: 0;
-
-                > .xforms-label {
-                    display: none;
-                }
-
-                .fr-select1-picker .fr-select1-picker-trigger {
-                    min-block-size: var(--orbeon-control-height);
-                    border-radius: var(--orbeon-landing-tile-border-radius);
-
-                    &.is-placeholder .fr-select1-picker-trigger-label {
-                        color: var(--orbeon-base-color);
-                        font-weight: 500;
-                    }
-                }
-            }
-
             .fr-be-utility-btn {
                 margin: 0;
-                display: inline-flex;
-                align-items: center;
-
-                button.btn-link,
-                a {
-                    display: inline-flex;
-                    align-items: center;
-                    min-block-size: var(--orbeon-control-height);
-                    padding: 0 0.5em;
-                    color: var(--orbeon-link-color);
-                    text-decoration: none;
-                    font-size: 0.92em;
-                    font-weight: 500;
-                }
             }
         }
 

@@ -231,6 +231,8 @@
         <access-service>HTTP サービスのみ</access-service>
         <access-xpath>フォーム XPath</access-xpath>
         <field-encryption-group>フィールドレベル暗号化</field-encryption-group>
+        <danger-area-badge>危険エリア</danger-area-badge>
+        <danger-area-hint>このパスワードを紛失または削除すると、保存済みフォームデータ内の暗号化フィールドを復号できなくなります</danger-area-hint>
         <field-encryption-password-label>フィールド暗号化パスワード</field-encryption-password-label>
         <field-encryption-password-hint>保存時暗号化の対象としてマークされたフォームフィールドを暗号化するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>以前のフィールド暗号化パスワード（読み取りフォールバック）</field-encryption-fallback-label>

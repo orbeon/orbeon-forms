@@ -231,6 +231,8 @@
         <access-service>Solo servicios HTTP</access-service>
         <access-xpath>XPath del formulario</access-xpath>
         <field-encryption-group>Cifrado a nivel de campo</field-encryption-group>
+        <danger-area-badge>Zona de peligro</danger-area-badge>
+        <danger-area-hint>Perder o eliminar esta contraseña impide descifrar los campos cifrados en los datos guardados</danger-area-hint>
         <field-encryption-password-label>Contraseña de cifrado de campos</field-encryption-password-label>
         <field-encryption-password-hint>Contraseña utilizada para cifrar en reposo los campos marcados para cifrado &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Contraseña anterior de cifrado de campos (respaldo de lectura)</field-encryption-fallback-label>

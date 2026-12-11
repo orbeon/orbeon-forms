@@ -231,6 +231,8 @@
         <access-service>Tylko usługi HTTP</access-service>
         <access-xpath>XPath formularza</access-xpath>
         <field-encryption-group>Szyfrowanie na poziomie pól</field-encryption-group>
+        <danger-area-badge>Strefa zagrożenia</danger-area-badge>
+        <danger-area-hint>Utrata lub usunięcie tego hasła uniemożliwia odszyfrowanie zaszyfrowanych pól w zapisanych danych formularzy</danger-area-hint>
         <field-encryption-password-label>Hasło szyfrowania pól</field-encryption-password-label>
         <field-encryption-password-hint>Hasło używane do szyfrowania w spoczynku pól oznaczonych do szyfrowania &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Poprzednie hasło szyfrowania pól (zapasowe do odczytu)</field-encryption-fallback-label>

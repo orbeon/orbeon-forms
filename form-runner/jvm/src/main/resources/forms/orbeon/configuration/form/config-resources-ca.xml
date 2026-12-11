@@ -231,6 +231,8 @@
         <access-service>Només serveis HTTP</access-service>
         <access-xpath>XPath del formulari</access-xpath>
         <field-encryption-group>Xifratge a nivell de camp</field-encryption-group>
+        <danger-area-badge>Zona de perill</danger-area-badge>
+        <danger-area-hint>Perdre o suprimir aquesta contrasenya impedeix desxifrar els camps xifrats de les dades desades</danger-area-hint>
         <field-encryption-password-label>Contrasenya de xifratge de camps</field-encryption-password-label>
         <field-encryption-password-hint>Contrasenya utilitzada per xifrar en repòs els camps marcats per xifrar &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Contrasenya anterior de xifratge de camps (reserva de lectura)</field-encryption-fallback-label>

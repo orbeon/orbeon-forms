@@ -231,6 +231,8 @@
         <access-service>خدمات HTTP فقط</access-service>
         <access-xpath>XPath للنموذج</access-xpath>
         <field-encryption-group>التشفير على مستوى الحقول</field-encryption-group>
+        <danger-area-badge>منطقة خطرة</danger-area-badge>
+        <danger-area-hint>يؤدي فقدان كلمة المرور هذه أو إزالتها إلى تعذّر فك تشفير الحقول المشفّرة في بيانات النماذج المحفوظة</danger-area-hint>
         <field-encryption-password-label>كلمة مرور تشفير الحقول</field-encryption-password-label>
         <field-encryption-password-hint>كلمة المرور المستخدمة لتشفير حقول النماذج المحددة للتشفير أثناء التخزين &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>كلمة مرور تشفير الحقول السابقة (احتياطية للقراءة)</field-encryption-fallback-label>

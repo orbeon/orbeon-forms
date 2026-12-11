@@ -231,6 +231,8 @@
         <access-service>Apenas serviços HTTP</access-service>
         <access-xpath>XPath do formulário</access-xpath>
         <field-encryption-group>Encriptação ao nível do campo</field-encryption-group>
+        <danger-area-badge>Zona de perigo</danger-area-badge>
+        <danger-area-hint>A perda ou remoção desta palavra-passe impede a desencriptação dos campos encriptados nos dados guardados</danger-area-hint>
         <field-encryption-password-label>Palavra-passe de encriptação de campos</field-encryption-password-label>
         <field-encryption-password-hint>Palavra-passe usada para encriptar em repouso os campos marcados para encriptação &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Palavra-passe anterior de encriptação de campos (recurso de leitura)</field-encryption-fallback-label>

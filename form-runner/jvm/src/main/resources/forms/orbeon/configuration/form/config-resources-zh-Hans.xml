@@ -231,6 +231,8 @@
         <access-service>仅限 HTTP 服务</access-service>
         <access-xpath>表单 XPath</access-xpath>
         <field-encryption-group>字段级加密</field-encryption-group>
+        <danger-area-badge>危险区域</danger-area-badge>
+        <danger-area-hint>丢失或移除此密码将导致无法解密已保存表单数据中的加密字段</danger-area-hint>
         <field-encryption-password-label>字段级加密密码</field-encryption-password-label>
         <field-encryption-password-hint>用于对标记为静态加密的表单字段进行加密的密码 &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>先前的字段级加密密码（只读回退）</field-encryption-fallback-label>

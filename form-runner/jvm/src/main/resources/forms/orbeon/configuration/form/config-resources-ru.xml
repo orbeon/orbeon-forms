@@ -231,6 +231,8 @@
         <access-service>Только HTTP-сервисы</access-service>
         <access-xpath>XPath формы</access-xpath>
         <field-encryption-group>Шифрование на уровне полей</field-encryption-group>
+        <danger-area-badge>Опасная зона</danger-area-badge>
+        <danger-area-hint>Утеря или удаление этого пароля делает невозможной расшифровку зашифрованных полей в сохранённых данных форм</danger-area-hint>
         <field-encryption-password-label>Пароль шифрования полей</field-encryption-password-label>
         <field-encryption-password-hint>Пароль для шифрования при хранении полей формы, отмеченных для шифрования &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Предыдущий пароль шифрования полей (резервный для чтения)</field-encryption-fallback-label>

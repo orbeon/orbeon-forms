@@ -231,6 +231,8 @@
         <access-service>Services HTTP uniquement</access-service>
         <access-xpath>XPath du formulaire</access-xpath>
         <field-encryption-group>Chiffrement au niveau des champs</field-encryption-group>
+        <danger-area-badge>Zone de danger</danger-area-badge>
+        <danger-area-hint>La perte ou la suppression de ce mot de passe empêche de déchiffrer les champs chiffrés des données enregistrées</danger-area-hint>
         <field-encryption-password-label>Mot de passe de chiffrement des champs</field-encryption-password-label>
         <field-encryption-password-hint>Mot de passe utilisé pour chiffrer au repos les champs marqués à chiffrer &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Mot de passe précédent de chiffrement des champs (repli en lecture)</field-encryption-fallback-label>

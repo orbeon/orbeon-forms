@@ -231,6 +231,8 @@
         <access-service>Kun HTTP-tjenester</access-service>
         <access-xpath>Skjema-XPath</access-xpath>
         <field-encryption-group>Kryptering på feltnivå</field-encryption-group>
+        <danger-area-badge>Fareområde</danger-area-badge>
+        <danger-area-hint>Hvis dette passordet går tapt eller fjernes, kan ikke krypterte felter i lagrede skjemadata dekrypteres</danger-area-hint>
         <field-encryption-password-label>Passord for feltkryptering</field-encryption-password-label>
         <field-encryption-password-hint>Passord brukt til å kryptere merkede skjemafelter ved lagring &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Forrige passord for feltkryptering (lesereserve)</field-encryption-fallback-label>

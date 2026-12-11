@@ -231,6 +231,8 @@
         <access-service>HTTP Services only</access-service>
         <access-xpath>Form XPath</access-xpath>
         <field-encryption-group>Field-Level Encryption</field-encryption-group>
+        <danger-area-badge>Danger Area</danger-area-badge>
+        <danger-area-hint>Losing or removing this password prevents decrypting encrypted fields in saved form data</danger-area-hint>
         <field-encryption-password-label>Field-Level Encryption Password</field-encryption-password-label>
         <field-encryption-password-hint>Password used to encrypt form fields marked for encryption at rest &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Previous Field-Level Encryption Password (Read Fallback)</field-encryption-fallback-label>

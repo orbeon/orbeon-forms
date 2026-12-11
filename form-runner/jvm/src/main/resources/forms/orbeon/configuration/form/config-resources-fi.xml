@@ -231,6 +231,8 @@
         <access-service>Vain HTTP-palvelut</access-service>
         <access-xpath>Lomakkeen XPath</access-xpath>
         <field-encryption-group>Kenttätason salaus</field-encryption-group>
+        <danger-area-badge>Vaara-alue</danger-area-badge>
+        <danger-area-hint>Tämän salasanan katoaminen tai poistaminen estää tallennettujen lomaketietojen salattujen kenttien purkamisen</danger-area-hint>
         <field-encryption-password-label>Kenttätason salauksen salasana</field-encryption-password-label>
         <field-encryption-password-hint>Salattavaksi merkittyjen lomakekenttien leposalaukseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Edellinen kenttätason salauksen salasana (lukuvara)</field-encryption-fallback-label>

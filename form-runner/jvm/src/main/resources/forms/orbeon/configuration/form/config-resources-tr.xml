@@ -231,6 +231,8 @@
         <access-service>Yalnızca HTTP Servisleri</access-service>
         <access-xpath>Form XPath</access-xpath>
         <field-encryption-group>Alan Düzeyinde Şifreleme</field-encryption-group>
+        <danger-area-badge>Tehlikeli Alan</danger-area-badge>
+        <danger-area-hint>Bu parolanın kaybolması veya kaldırılması, kaydedilmiş form verilerindeki şifreli alanların şifresinin çözülmesini engeller</danger-area-hint>
         <field-encryption-password-label>Alan Düzeyinde Şifreleme Parolası</field-encryption-password-label>
         <field-encryption-password-hint>Bekleme sırasında şifrelenmek üzere işaretlenen form alanlarını şifrelemek için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Önceki Alan Düzeyinde Şifreleme Parolası (Okuma Yedeği)</field-encryption-fallback-label>

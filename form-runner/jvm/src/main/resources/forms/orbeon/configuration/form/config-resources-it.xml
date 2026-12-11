@@ -231,6 +231,8 @@
         <access-service>Solo servizi HTTP</access-service>
         <access-xpath>XPath del modulo</access-xpath>
         <field-encryption-group>Crittografia a livello di campo</field-encryption-group>
+        <danger-area-badge>Area pericolosa</danger-area-badge>
+        <danger-area-hint>La perdita o la rimozione di questa password impedisce di decrittografare i campi crittografati nei dati salvati</danger-area-hint>
         <field-encryption-password-label>Password di crittografia dei campi</field-encryption-password-label>
         <field-encryption-password-hint>Password utilizzata per crittografare a riposo i campi contrassegnati &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Password precedente di crittografia dei campi (fallback in lettura)</field-encryption-fallback-label>

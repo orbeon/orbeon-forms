@@ -231,6 +231,8 @@
         <access-service>Kun HTTP-tjenester</access-service>
         <access-xpath>Formular-XPath</access-xpath>
         <field-encryption-group>Kryptering på feltniveau</field-encryption-group>
+        <danger-area-badge>Fareområde</danger-area-badge>
+        <danger-area-hint>Hvis denne adgangskode mistes eller fjernes, kan krypterede felter i gemte formulardata ikke dekrypteres</danger-area-hint>
         <field-encryption-password-label>Adgangskode til feltkryptering</field-encryption-password-label>
         <field-encryption-password-hint>Adgangskode brugt til at kryptere markerede formularfelter i hvile &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Forrige adgangskode til feltkryptering (læsereserve)</field-encryption-fallback-label>

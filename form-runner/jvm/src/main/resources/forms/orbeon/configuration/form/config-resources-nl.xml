@@ -231,6 +231,8 @@
         <access-service>Alleen HTTP-services</access-service>
         <access-xpath>Formulier-XPath</access-xpath>
         <field-encryption-group>Versleuteling op veldniveau</field-encryption-group>
+        <danger-area-badge>Gevarenzone</danger-area-badge>
+        <danger-area-hint>Bij verlies of verwijdering van dit wachtwoord kunnen versleutelde velden in opgeslagen formuliergegevens niet meer worden ontsleuteld</danger-area-hint>
         <field-encryption-password-label>Wachtwoord voor veldversleuteling</field-encryption-password-label>
         <field-encryption-password-hint>Wachtwoord gebruikt om gemarkeerde formuliervelden in rust te versleutelen &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Vorig wachtwoord voor veldversleuteling (leesterugval)</field-encryption-fallback-label>

@@ -231,6 +231,8 @@
         <access-service>僅限 HTTP 服務</access-service>
         <access-xpath>表單 XPath</access-xpath>
         <field-encryption-group>欄位層級加密</field-encryption-group>
+        <danger-area-badge>危險區域</danger-area-badge>
+        <danger-area-hint>遺失或移除此密碼將導致無法解密已儲存表單資料中的加密欄位</danger-area-hint>
         <field-encryption-password-label>欄位層級加密密碼</field-encryption-password-label>
         <field-encryption-password-hint>用於加密標記為靜態加密之表單欄位的密碼 &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>先前的欄位層級加密密碼（唯讀備援）</field-encryption-fallback-label>

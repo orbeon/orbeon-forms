@@ -231,6 +231,8 @@
         <access-service>Csak HTTP-szolgáltatások</access-service>
         <access-xpath>Űrlap XPath</access-xpath>
         <field-encryption-group>Mezőszintű titkosítás</field-encryption-group>
+        <danger-area-badge>Veszélyzóna</danger-area-badge>
+        <danger-area-hint>E jelszó elvesztése vagy eltávolítása megakadályozza a mentett űrlapadatok titkosított mezőinek visszafejtését</danger-area-hint>
         <field-encryption-password-label>Mezőszintű titkosítási jelszó</field-encryption-password-label>
         <field-encryption-password-hint>A titkosításra kijelölt űrlapmezők nyugalmi titkosításához használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Előző mezőszintű titkosítási jelszó (olvasási tartalék)</field-encryption-fallback-label>

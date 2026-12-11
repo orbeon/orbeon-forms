@@ -231,6 +231,8 @@
         <access-service>Nur HTTP-Dienste</access-service>
         <access-xpath>Formular-XPath</access-xpath>
         <field-encryption-group>Feldebenen-Verschlüsselung</field-encryption-group>
+        <danger-area-badge>Gefahrenbereich</danger-area-badge>
+        <danger-area-hint>Geht dieses Passwort verloren oder wird es entfernt, können verschlüsselte Felder in gespeicherten Formulardaten nicht mehr entschlüsselt werden</danger-area-hint>
         <field-encryption-password-label>Passwort für Feldebenen-Verschlüsselung</field-encryption-password-label>
         <field-encryption-password-hint>Passwort zum Verschlüsseln gespeicherter Formularfelder &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Vorheriges Passwort für Feldebenen-Verschlüsselung (Lese-Fallback)</field-encryption-fallback-label>

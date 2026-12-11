@@ -231,6 +231,8 @@
         <access-service>Endast HTTP-tjänster</access-service>
         <access-xpath>Formulär-XPath</access-xpath>
         <field-encryption-group>Kryptering på fältnivå</field-encryption-group>
+        <danger-area-badge>Riskområde</danger-area-badge>
+        <danger-area-hint>Om detta lösenord förloras eller tas bort kan krypterade fält i sparade formulärdata inte dekrypteras</danger-area-hint>
         <field-encryption-password-label>Lösenord för fältkryptering</field-encryption-password-label>
         <field-encryption-password-hint>Lösenord som används för att kryptera markerade formulärfält i vila &lt;code class="fr-config-prop-name"&gt;oxf.fr.field-encryption.password&lt;/code&gt;</field-encryption-password-hint>
         <field-encryption-fallback-label>Föregående lösenord för fältkryptering (läsreserv)</field-encryption-fallback-label>

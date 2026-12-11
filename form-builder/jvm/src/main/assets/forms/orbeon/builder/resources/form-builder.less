@@ -2976,15 +2976,31 @@ body.orbeon {
             height: ~"calc(@{fluidLineHeight} * 8 + 8px)";
         }
 
+        .fb-http-header-value-fields,
         .fb-http-auth-secret-fields {
             display: grid;
-            grid-template-columns: 140px minmax(0, 1fr);
-            column-gap: 8px;
+            grid-template-columns: 115px minmax(0, 1fr);
+            column-gap: 6px;
             align-items: start;
 
+            .fb-http-header-value-source,
+            .fb-http-header-value-control,
             .fb-http-auth-secret-mode,
             .fb-http-auth-secret-value {
                 min-width: 0;
+            }
+        }
+
+        .fb-http-auth-password-group > .xforms-label {
+            display: block;
+            font-size: var(--orbeon-label-font-size);
+            font-family: var(--orbeon-label-font-family);
+            font-weight: var(--orbeon-label-font-weight);
+            color: var(--orbeon-label-color);
+            margin: var(--orbeon-grid-label-margin);
+
+            &.xforms-readonly {
+                color: var(--orbeon-label-read-only-color);
             }
         }
     }
@@ -2993,7 +3009,7 @@ body.orbeon {
     .fb-action-dialog {
         .fb-secret-picker-fields {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 125px;
+            grid-template-columns: minmax(0, 1fr) 135px;
             column-gap: 6px;
             align-items: start;
 

@@ -682,6 +682,12 @@
                 padding: 3px 7px;
                 border-radius: 10px;
             }
+            /* Colors of the selected row, inverted */
+            .orbeon .fr-config-scope-active .fr-config-tab-badge,
+            .orbeon .fr-config-category-tabs li.active .fr-config-tab-badge {
+                color: var(--orbeon-toc-selected-background-color);
+                background-color: var(--orbeon-toc-selected-color);
+            }
             /* Hide non-relevant property cells, subgroups, and toggle cards in Application / Form Override scopes */
             .orbeon .fr-config-override-scope .fr-grid-css &gt; .fr-grid-body &gt; .fr-grid-td:not(:has(:is(.fr-config-value-control, .fr-config-select1, .fr-config-tristate):not(.xforms-disabled))) {
                 display: none !important;

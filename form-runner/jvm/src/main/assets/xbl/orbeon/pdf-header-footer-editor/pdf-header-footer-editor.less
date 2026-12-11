@@ -141,16 +141,26 @@
                 padding: 0.2em !important;
             }
 
+            // Center the count badge on the label instead of aligning their baselines. A fixed line height is rounded and
+            // moves the text up, so set the height of the boxes instead.
+            .radio > span {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5em;
+                min-block-size: 1.25em;
+                line-height: normal;
+            }
+
             .fr-phf-page-count-badge {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 min-inline-size: 1.35em;
-                margin-inline-start: 0.3em;
+                min-block-size: 1.45em;
                 padding: 0 0.38em;
                 font-size: 0.78em;
                 font-weight: 600;
-                line-height: 1.45;
+                line-height: normal;
                 border-radius: 999px;
                 color: var(--orbeon-button-primary-color);
                 background-color: var(--orbeon-accent-color);
@@ -161,9 +171,10 @@
                 }
             }
 
+            // Colors of the selected segment, inverted
             .xforms-selected .fr-phf-page-count-badge {
-                color: var(--orbeon-button-primary-color);
-                background-color: color-mix(in oklab, var(--orbeon-button-primary-color) 24%, transparent);
+                color: var(--orbeon-choice-selected-background-color);
+                background-color: var(--orbeon-choice-selected-color);
             }
         }
 

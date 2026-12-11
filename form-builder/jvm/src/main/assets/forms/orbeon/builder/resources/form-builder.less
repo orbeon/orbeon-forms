@@ -2185,11 +2185,16 @@ body.orbeon {
             }
         }
 
+        // The label is a centered block, on one or two lines, with the badge on its right
+        .xforms-output-output:has(> .fb-tab-badge) {
+            display: inline-flex;
+            align-items: center;
+        }
+
         .fb-tab-badge {
-            margin-left: 6px;
+            margin-left: 10px;
             font-size: 11px;
-            line-height: 1.2;
-            vertical-align: middle;
+            line-height: normal;
         }
 
         // Indent all radio controls, except in open select1 / open select / segmented controls
@@ -2238,8 +2243,22 @@ body.orbeon {
 
     // Metadata editor dialog
     .fb-dialog-form-settings {
-        width: 1130px; // larger so that tab titles in French, in particular, fit
-        max-width: none;
+        width: 87em; // larger so that tab titles in French, in particular, fit; scales with the text
+        max-width: calc(100vw - 24px);
+
+        // Always one row of tabs: when space is missing, tab titles wrap, but tabs remain as wide as their longest word
+        .xbl-fr-tabbable .nav-tabs > li {
+            min-width: min-content;
+
+            > a {
+                padding-inline: ~"min(12px, 0.85vw)";
+            }
+
+            // Shrinks before the others, down to its longest word, so that the badge remains close to the wrapped label
+            &:has(.fb-tab-badge) {
+                flex-shrink: 1000;
+            }
+        }
 
         .fb-validation-callout {
             margin-bottom: 10px;
@@ -3833,7 +3852,7 @@ body.orbeon {
 
     .fb-dialog-control-settings {
 
-        width: 1130px; // larger so that formulas are more roomy; same as `fb-dialog-form-settings`
+        width: 1130px; // larger so that formulas are more roomy
         max-width: none;
 
         .xforms-label {
@@ -4160,7 +4179,7 @@ body.orbeon {
             display: block;
             padding: 14px 16px;
             color: var(--orbeon-hint-color);
-            background-color: var(--orbeon-fb-background-color);
+            background-color: var(--orbeon-form-background-color);
             border: 1px dashed var(--orbeon-base-border-color);
             border-radius: var(--orbeon-control-border-radius);
         }
@@ -4248,9 +4267,9 @@ body.orbeon {
                 font-size: .85em;
                 font-weight: 600;
                 font-variant-numeric: tabular-nums;
-                color: var(--orbeon-hint-color);
-                background-color: var(--orbeon-fb-background-color);
-                border: 1px solid var(--orbeon-base-border-color);
+                color: var(--orbeon-pill-muted-color);
+                background-color: var(--orbeon-pill-muted-background-color);
+                border: 1px solid var(--orbeon-pill-muted-border-color);
                 border-radius: 999px;
                 box-sizing: border-box;
             }
@@ -4281,12 +4300,12 @@ body.orbeon {
             .fb-summary-field-code {
                 flex: 0 1 auto;
                 max-width: 180px;
-                padding: 1px 6px;
+                padding: 1px 5px;
                 font-size: .85em;
-                color: var(--orbeon-hint-color);
-                background-color: var(--orbeon-fb-background-color);
-                border: 1px solid var(--orbeon-base-border-color);
-                border-radius: var(--orbeon-control-border-radius);
+                color: var(--orbeon-kbd-color);
+                background-color: var(--orbeon-kbd-background-color);
+                border: 1px solid var(--orbeon-kbd-border-color);
+                border-radius: 4px;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -4960,7 +4979,7 @@ body.orbeon {
                 border-radius: 999px;
                 font-size: 10.5px;
                 font-weight: 600;
-                line-height: 1;
+                line-height: normal;
                 background-color: var(--orbeon-kbd-background-color);
                 border: 1px solid var(--orbeon-kbd-border-color);
                 color: var(--orbeon-kbd-muted-color);

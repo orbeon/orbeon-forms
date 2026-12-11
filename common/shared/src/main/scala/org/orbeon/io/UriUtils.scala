@@ -14,8 +14,14 @@ object UriUtils {
       new URI(uri.getScheme, uri.getAuthority, uri.getPath, null)
 
   def removeUserInfo(uri: URI): URI =
-    if (uri.isOpaque)
+    if (uri.isOpaque || uri.getRawUserInfo == null)
       uri
-    else
-      new URI(uri.getScheme, null, uri.getHost, uri.getPort, uri.getPath, uri.getQuery, uri.getFragment)
+    else {
+      val schemePart    = Option(uri.getScheme).map(_ + ":").getOrElse("")
+      val authorityPart = Option(uri.getRawAuthority).map(a => "//" + a.stripPrefix(s"${uri.getRawUserInfo}@")).getOrElse("")
+      val pathPart      = Option(uri.getRawPath).getOrElse("")
+      val queryPart     = Option(uri.getRawQuery).map("?" + _).getOrElse("")
+      val fragmentPart  = Option(uri.getRawFragment).map("#" + _).getOrElse("")
+      new URI(s"$schemePart$authorityPart$pathPart$queryPart$fragmentPart")
+    }
 }

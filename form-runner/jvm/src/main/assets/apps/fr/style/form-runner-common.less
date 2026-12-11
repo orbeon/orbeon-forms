@@ -516,6 +516,37 @@
     }
 }
 
+// Small button inside a field, at its end
+.fr-field-button() {
+    width           : 22px;
+    height          : 22px;
+    padding         : 0;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    border          : 1px solid var(--orbeon-control-border-color);
+    border-radius   : var(--orbeon-add-on-border-radius);
+    background-color: var(--orbeon-control-background-color);
+    color           : var(--orbeon-hint-color);
+    cursor          : pointer;
+    opacity         : 0.5;
+    font-size       : 11px;
+    line-height     : 1;
+    transition      : opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+
+    &:hover, &:focus {
+        opacity         : 1;
+        color           : var(--orbeon-base-color);
+        border-color    : var(--orbeon-focus-border-color);
+        background-color: var(--orbeon-control-background-color);
+        outline         : none;
+    }
+
+    &:focus-visible {
+        .focusOutline(1px);
+    }
+}
+
 // Responsive compaction helpers for `.pagination` inside `fr:pager`
 .fr-pager-compact-arrows() {
     &:not(.fr-pagination-single-page) {

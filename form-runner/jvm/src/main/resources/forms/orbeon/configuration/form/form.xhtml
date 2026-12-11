@@ -1628,7 +1628,6 @@
             .orbeon .fr-config-secret-input-row {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) auto;
-                column-gap: 6px;
                 align-items: center;
             }
             .orbeon .fr-config-secret-input-row &gt; .fr-config-secret-input-main,
@@ -1650,13 +1649,15 @@
                 margin: 0;
                 font-family: var(--orbeon-code-font-family);
             }
-            .orbeon .fr-config-secret-input-tools {
+            .orbeon .fr-config-secret-input-row .fr-field-buttons {
+                grid-column: 1;
+                grid-row: 2;
+                justify-self: end;
+            }
+            .orbeon .fr-config-secret-input-row &gt; .xforms-trigger {
                 grid-column: 2;
                 grid-row: 2;
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                flex-shrink: 0;
+                margin-inline-start: 6px;
             }
             .orbeon .fr-config-secret-input-row .xforms-alert {
                 grid-column: 1 / -1;
@@ -1665,26 +1666,6 @@
             .orbeon .fr-config-secret-input-row .xforms-hint {
                 grid-column: 1 / -1;
                 grid-row: 4;
-            }
-            .orbeon .fr-config-secret-input-tools .xforms-trigger {
-                margin: 0;
-            }
-            .orbeon .fr-config-secret-input-tools .xforms-trigger button.btn {
-                box-sizing: border-box;
-                height: var(--orbeon-control-height);
-                min-height: var(--orbeon-control-height);
-                padding: 0 10px;
-                border-radius: var(--orbeon-control-border-radius);
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 6px;
-                font-weight: 500;
-                white-space: nowrap;
-            }
-            .orbeon .fr-config-secret-input-tools .fr-config-secret-icon-tool button.btn {
-                min-width: var(--orbeon-control-height);
-                padding: 0;
             }
             .orbeon .fr-config-strength-box {
                 display: flex;
@@ -11799,7 +11780,7 @@
 
                         <xh:div class="fr-config-scope-dialog-field">
                             <xh:div class="fr-config-secret-input-row">
-                                <xh:div class="fr-config-secret-input-main">
+                                <xh:div class="fr-config-secret-input-main fr-field-with-buttons">
                                     <xf:group ref=".[reveal != 'true']">
                                         <xf:secret id="system-password-secret-control" ref="password" incremental="true">
                                             <xf:label value="$input-label"/>
@@ -11812,49 +11793,51 @@
                                             <xf:hint value="$input-hint"/>
                                         </xf:input>
                                     </xf:group>
+                                    <xh:div class="fr-field-buttons">
+                                        <xf:trigger id="toggle-reveal-system-password-button" appearance="minimal">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw {if (reveal = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
+                                                <xh:span class="fr-config-sr-only"><xf:output value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/></xh:span>
+                                            </xf:label>
+                                            <xf:hint value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
+                                            <xf:setvalue event="DOMActivate" ref="reveal" value="if (. = 'true') then 'false' else 'true'"/>
+                                        </xf:trigger>
+                                        <xf:trigger id="copy-system-password-button" appearance="minimal">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw fa-copy" aria-hidden="true"/>
+                                                <xh:span class="fr-config-sr-only"><xf:output ref="$form-resources/encryption-section/copy"/></xh:span>
+                                            </xf:label>
+                                            <xf:hint ref="$form-resources/encryption-section/copy"/>
+                                            <xf:action event="DOMActivate" type="javascript">
+                                                <xf:param name="text" value="string(password)"/>
+                                                <xf:body>
+                                                    const btn = (this instanceof Element &amp;&amp; this.querySelector('button')) || this;
+                                                    if (text &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+                                                        navigator.clipboard.writeText(text).then(() =&gt; {
+                                                            if (btn &amp;&amp; btn.classList) {
+                                                                const icon = btn.querySelector('i');
+                                                                if (icon) icon.className = 'fa fa-fw fa-check';
+                                                                setTimeout(() =&gt; {
+                                                                    if (icon) icon.className = 'fa fa-fw fa-copy';
+                                                                }, 1200);
+                                                            }
+                                                        });
+                                                    }
+                                                </xf:body>
+                                            </xf:action>
+                                        </xf:trigger>
+                                    </xh:div>
                                 </xh:div>
-                                <xh:div class="fr-config-secret-input-tools">
-                                    <xf:trigger id="toggle-reveal-system-password-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw {if (reveal = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
-                                        </xf:label>
-                                        <xf:hint value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
-                                        <xf:setvalue event="DOMActivate" ref="reveal" value="if (. = 'true') then 'false' else 'true'"/>
-                                    </xf:trigger>
-                                    <xf:trigger id="generate-system-password-button" ref=".[$requires-strong-password]" appearance="xxf:outline">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
-                                            <xf:output ref="$form-resources/encryption-section/generate"/>
-                                        </xf:label>
-                                        <xf:action event="DOMActivate">
-                                            <xf:setvalue ref="password" value="frf:generateStrongPassword()"/>
-                                            <xf:setvalue ref="reveal"   value="'true'"/>
-                                        </xf:action>
-                                    </xf:trigger>
-                                    <xf:trigger id="copy-system-password-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw fa-copy" aria-hidden="true"/>
-                                        </xf:label>
-                                        <xf:hint ref="$form-resources/encryption-section/copy"/>
-                                        <xf:action event="DOMActivate" type="javascript">
-                                            <xf:param name="text" value="string(password)"/>
-                                            <xf:body>
-                                                const btn = (this instanceof Element &amp;&amp; this.querySelector('button')) || this;
-                                                if (text &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
-                                                    navigator.clipboard.writeText(text).then(() =&gt; {
-                                                        if (btn &amp;&amp; btn.classList) {
-                                                            const icon = btn.querySelector('i');
-                                                            if (icon) icon.className = 'fa fa-fw fa-check';
-                                                            setTimeout(() =&gt; {
-                                                                if (icon) icon.className = 'fa fa-fw fa-copy';
-                                                            }, 1200);
-                                                        }
-                                                    });
-                                                }
-                                            </xf:body>
-                                        </xf:action>
-                                    </xf:trigger>
-                                </xh:div>
+                                <xf:trigger id="generate-system-password-button" ref=".[$requires-strong-password]" appearance="xxf:outline">
+                                    <xf:label>
+                                        <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
+                                        <xf:output ref="$form-resources/encryption-section/generate"/>
+                                    </xf:label>
+                                    <xf:action event="DOMActivate">
+                                        <xf:setvalue ref="password" value="frf:generateStrongPassword()"/>
+                                        <xf:setvalue ref="reveal"   value="'true'"/>
+                                    </xf:action>
+                                </xf:trigger>
                             </xh:div>
 
                             <!-- Live Password Strength & Byte Length Meter (Orbeon Operational Passwords Only) -->
@@ -12462,7 +12445,7 @@
                         <!-- Write-Only Secret Value -->
                         <xh:div class="fr-config-scope-dialog-field">
                             <xh:div class="fr-config-secret-input-row">
-                                <xh:div class="fr-config-secret-input-main">
+                                <xh:div class="fr-config-secret-input-main fr-field-with-buttons">
                                     <xf:group ref=".[reveal != 'true']">
                                         <xf:secret id="user-secret-value-secret-control" ref="secret-value" incremental="true">
                                             <xf:label ref="$form-resources/encryption-section/secret-value-label"/>
@@ -12475,49 +12458,51 @@
                                             <xf:hint value="if ($can-keep-existing-value) then $form-resources/encryption-section/secret-value-edit-hint else $form-resources/encryption-section/secret-value-add-hint"/>
                                         </xf:input>
                                     </xf:group>
+                                    <xh:div class="fr-field-buttons">
+                                        <xf:trigger id="toggle-reveal-user-secret-button" appearance="minimal">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw {if (reveal = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
+                                                <xh:span class="fr-config-sr-only"><xf:output value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/></xh:span>
+                                            </xf:label>
+                                            <xf:hint value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
+                                            <xf:setvalue event="DOMActivate" ref="reveal" value="if (. = 'true') then 'false' else 'true'"/>
+                                        </xf:trigger>
+                                        <xf:trigger id="copy-user-secret-button" appearance="minimal">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw fa-copy" aria-hidden="true"/>
+                                                <xh:span class="fr-config-sr-only"><xf:output ref="$form-resources/encryption-section/copy"/></xh:span>
+                                            </xf:label>
+                                            <xf:hint ref="$form-resources/encryption-section/copy"/>
+                                            <xf:action event="DOMActivate" type="javascript">
+                                                <xf:param name="text" value="string(secret-value)"/>
+                                                <xf:body>
+                                                    const btn = (this instanceof Element &amp;&amp; this.querySelector('button')) || this;
+                                                    if (text &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+                                                        navigator.clipboard.writeText(text).then(() =&gt; {
+                                                            if (btn &amp;&amp; btn.classList) {
+                                                                const icon = btn.querySelector('i');
+                                                                if (icon) icon.className = 'fa fa-fw fa-check';
+                                                                setTimeout(() =&gt; {
+                                                                    if (icon) icon.className = 'fa fa-fw fa-copy';
+                                                                }, 1200);
+                                                            }
+                                                        });
+                                                    }
+                                                </xf:body>
+                                            </xf:action>
+                                        </xf:trigger>
+                                    </xh:div>
                                 </xh:div>
-                                <xh:div class="fr-config-secret-input-tools">
-                                    <xf:trigger id="toggle-reveal-user-secret-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw {if (reveal = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
-                                        </xf:label>
-                                        <xf:hint value="if (reveal = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
-                                        <xf:setvalue event="DOMActivate" ref="reveal" value="if (. = 'true') then 'false' else 'true'"/>
-                                    </xf:trigger>
-                                    <xf:trigger id="generate-user-secret-button" appearance="xxf:outline">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
-                                            <xf:output ref="$form-resources/encryption-section/generate"/>
-                                        </xf:label>
-                                        <xf:action event="DOMActivate">
-                                            <xf:setvalue ref="secret-value" value="frf:generateStrongPassword()"/>
-                                            <xf:setvalue ref="reveal"       value="'true'"/>
-                                        </xf:action>
-                                    </xf:trigger>
-                                    <xf:trigger id="copy-user-secret-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw fa-copy" aria-hidden="true"/>
-                                        </xf:label>
-                                        <xf:hint ref="$form-resources/encryption-section/copy"/>
-                                        <xf:action event="DOMActivate" type="javascript">
-                                            <xf:param name="text" value="string(secret-value)"/>
-                                            <xf:body>
-                                                const btn = (this instanceof Element &amp;&amp; this.querySelector('button')) || this;
-                                                if (text &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
-                                                    navigator.clipboard.writeText(text).then(() =&gt; {
-                                                        if (btn &amp;&amp; btn.classList) {
-                                                            const icon = btn.querySelector('i');
-                                                            if (icon) icon.className = 'fa fa-fw fa-check';
-                                                            setTimeout(() =&gt; {
-                                                                if (icon) icon.className = 'fa fa-fw fa-copy';
-                                                            }, 1200);
-                                                        }
-                                                    });
-                                                }
-                                            </xf:body>
-                                        </xf:action>
-                                    </xf:trigger>
-                                </xh:div>
+                                <xf:trigger id="generate-user-secret-button" appearance="xxf:outline">
+                                    <xf:label>
+                                        <xh:i class="fa fa-fw fa-wand-magic-sparkles" aria-hidden="true"/>
+                                        <xf:output ref="$form-resources/encryption-section/generate"/>
+                                    </xf:label>
+                                    <xf:action event="DOMActivate">
+                                        <xf:setvalue ref="secret-value" value="frf:generateStrongPassword()"/>
+                                        <xf:setvalue ref="reveal"       value="'true'"/>
+                                    </xf:action>
+                                </xf:trigger>
                             </xh:div>
 
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $value-valid]}">
@@ -12801,7 +12786,7 @@
                                     let $raw := if ($can-keep-existing-ak) then $form-resources/s3-section/accesskey-edit-hint else $form-resources/s3-section/accesskey-add-hint
                                     return if ($name-valid) then replace($raw, '\.\*\.', concat('.', $eff-name, '.')) else $raw"/>
                             <xh:div class="fr-config-secret-input-row">
-                                <xh:div class="fr-config-secret-input-main">
+                                <xh:div class="fr-config-secret-input-main fr-field-with-buttons">
                                     <xf:group ref=".[reveal-accesskey != 'true']">
                                         <xf:secret id="s3-dialog-accesskey-secret-control" ref="accesskey" incremental="true">
                                             <xf:label ref="$form-resources/s3-section/accesskey-label"/>
@@ -12814,15 +12799,16 @@
                                             <xf:hint mediatype="text/html" value="$ak-hint-html"/>
                                         </xf:input>
                                     </xf:group>
-                                </xh:div>
-                                <xh:div class="fr-config-secret-input-tools">
-                                    <xf:trigger id="toggle-reveal-s3-accesskey-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw {if (reveal-accesskey = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
-                                        </xf:label>
-                                        <xf:hint value="if (reveal-accesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
-                                        <xf:setvalue event="DOMActivate" ref="reveal-accesskey" value="if (. = 'true') then 'false' else 'true'"/>
-                                    </xf:trigger>
+                                    <xh:div class="fr-field-buttons">
+                                        <xf:trigger id="toggle-reveal-s3-accesskey-button" appearance="minimal">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw {if (reveal-accesskey = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
+                                                <xh:span class="fr-config-sr-only"><xf:output value="if (reveal-accesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/></xh:span>
+                                            </xf:label>
+                                            <xf:hint value="if (reveal-accesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
+                                            <xf:setvalue event="DOMActivate" ref="reveal-accesskey" value="if (. = 'true') then 'false' else 'true'"/>
+                                        </xf:trigger>
+                                    </xh:div>
                                 </xh:div>
                             </xh:div>
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $ak-valid]}">
@@ -12838,7 +12824,7 @@
                                     let $raw := if ($can-keep-existing-sk) then $form-resources/s3-section/secretaccesskey-edit-hint else $form-resources/s3-section/secretaccesskey-add-hint
                                     return if ($name-valid) then replace($raw, '\.\*\.', concat('.', $eff-name, '.')) else $raw"/>
                             <xh:div class="fr-config-secret-input-row">
-                                <xh:div class="fr-config-secret-input-main">
+                                <xh:div class="fr-config-secret-input-main fr-field-with-buttons">
                                     <xf:group ref=".[reveal-secretaccesskey != 'true']">
                                         <xf:secret id="s3-dialog-secretaccesskey-secret-control" ref="secretaccesskey" incremental="true">
                                             <xf:label ref="$form-resources/s3-section/secretaccesskey-label"/>
@@ -12851,15 +12837,16 @@
                                             <xf:hint mediatype="text/html" value="$sk-hint-html"/>
                                         </xf:input>
                                     </xf:group>
-                                </xh:div>
-                                <xh:div class="fr-config-secret-input-tools">
-                                    <xf:trigger id="toggle-reveal-s3-secretaccesskey-button" appearance="xxf:outline" class="fr-config-secret-icon-tool">
-                                        <xf:label>
-                                            <xh:i class="fa fa-fw {if (reveal-secretaccesskey = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
-                                        </xf:label>
-                                        <xf:hint value="if (reveal-secretaccesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
-                                        <xf:setvalue event="DOMActivate" ref="reveal-secretaccesskey" value="if (. = 'true') then 'false' else 'true'"/>
-                                    </xf:trigger>
+                                    <xh:div class="fr-field-buttons">
+                                        <xf:trigger id="toggle-reveal-s3-secretaccesskey-button" appearance="minimal">
+                                            <xf:label>
+                                                <xh:i class="fa fa-fw {if (reveal-secretaccesskey = 'true') then 'fa-eye-slash' else 'fa-eye'}" aria-hidden="true"/>
+                                                <xh:span class="fr-config-sr-only"><xf:output value="if (reveal-secretaccesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/></xh:span>
+                                            </xf:label>
+                                            <xf:hint value="if (reveal-secretaccesskey = 'true') then $form-resources/encryption-section/hide else $form-resources/encryption-section/show"/>
+                                            <xf:setvalue event="DOMActivate" ref="reveal-secretaccesskey" value="if (. = 'true') then 'false' else 'true'"/>
+                                        </xf:trigger>
+                                    </xh:div>
                                 </xh:div>
                             </xh:div>
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $sk-valid]}">

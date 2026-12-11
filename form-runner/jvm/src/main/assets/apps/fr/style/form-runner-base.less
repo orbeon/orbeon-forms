@@ -419,6 +419,45 @@
         resize: var(--orbeon-textarea-resize);
     }
 
+    // Small buttons inside a field: the layout puts .fr-field-buttons on the field, at its end
+    .fr-field-with-buttons {
+
+        .xforms-input input, .xforms-secret input {
+            padding-inline-end: 32px;
+
+            &::-ms-reveal {
+                display: none; // Edge's own reveal button
+            }
+        }
+
+        &:has(.fr-field-buttons > :nth-child(2)) {
+            .xforms-input input, .xforms-secret input {
+                padding-inline-end: 58px;
+            }
+        }
+
+        .fr-field-buttons {
+            display: flex;
+            gap: 4px;
+            margin-inline-end: 8px;
+
+            > .xforms-trigger button {
+                .fr-field-button();
+                text-decoration: none;
+
+                .fa {
+                    color: inherit;
+                }
+            }
+        }
+
+        &:hover, &:focus-within {
+            .fr-field-buttons > .xforms-trigger button:not(:hover):not(:focus) {
+                opacity: 0.8;
+            }
+        }
+    }
+
     // ***** General Layout ********************************************************************************************
 
     // Language and mode selectors

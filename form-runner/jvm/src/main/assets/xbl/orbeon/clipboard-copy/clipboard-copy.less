@@ -36,33 +36,7 @@
                 top: 6px;
                 right: 8px;
                 z-index: 3;
-                width: 22px;
-                height: 22px;
-                padding: 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border: 1px solid var(--orbeon-control-border-color);
-                border-radius: var(--orbeon-add-on-border-radius);
-                background-color: var(--orbeon-control-background-color);
-                color: var(--orbeon-fb-placeholder-color);
-                cursor: pointer;
-                opacity: 0.4;
-                font-size: 11px;
-                line-height: 1;
-                transition: opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-
-                &:hover, &:focus {
-                    opacity: 1;
-                    color: var(--orbeon-base-color);
-                    border-color: var(--orbeon-focus-border-color);
-                    background-color: var(--orbeon-control-background-color);
-                    outline: none;
-                }
-
-                &:focus-visible {
-                    .focusOutline(1px);
-                }
+                .fr-field-button();
 
                 &.fr-clipboard-copy-success {
                     color: var(--orbeon-button-success-background-color) !important;
@@ -83,8 +57,8 @@
                 transform: translateY(-50%);
             }
 
-            &:hover > .fr-clipboard-copy-button,
-            &:focus-within > .fr-clipboard-copy-button {
+            &:hover > .fr-clipboard-copy-button:not(:hover):not(:focus),
+            &:focus-within > .fr-clipboard-copy-button:not(:hover):not(:focus) {
                 opacity: 0.8;
             }
         }

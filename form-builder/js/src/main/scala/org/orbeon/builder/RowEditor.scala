@@ -371,7 +371,7 @@ object RowEditor {
   dom.document.addEventListener(
     "click",
     (clickEvent: dom.Event) => {
-      val targetElOpt = Option(clickEvent.target).collect { case el: html.Element => el }
+      val targetElOpt = Option(clickEvent.target).collect { case el: dom.Element => el }
       targetElOpt.foreach { targetEl =>
         RowAction.values.foreach { action =>
           if (targetEl.closestOpt(action.classNameSelector).isDefined) {
@@ -453,7 +453,7 @@ object RowEditor {
       (event: dom.PointerEvent) => {
         if (event.button == 0 && ! controller.isActiveOrPending && ! ContainerDnD.isDragging) {
           for {
-            handleEl  <- Option(event.target).collect { case el: html.Element => el }.flatMap(_.closestOpt(".fb-row-handle"))
+            handleEl  <- Option(event.target).collect { case el: dom.Element => el }.flatMap(_.closestOpt(".fb-row-handle")).collect { case el: html.Element => el }
             state     <- resolveDragContextOpt(handleEl)
             if ! FormRunnerUtils.isViewMode(state.gridEl)
           } locally {

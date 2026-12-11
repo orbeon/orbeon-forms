@@ -51,6 +51,9 @@
         <popover-title>Published versions</popover-title>
         <not-published>Not published</not-published>
         <pill-tooltip-prefix>Published version</pill-tooltip-prefix>
+        <modified>Modified</modified>
+        <modified-tooltip>Saved in Form Builder ({0}) after latest publish of v{1} ({2})</modified-tooltip>
+        <modified-multiple-note>Multiple Form Builder forms share this application and form name.</modified-multiple-note>
     </published-version>
     <title>
         <label>Form Title</label>

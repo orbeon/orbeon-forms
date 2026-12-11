@@ -44,19 +44,23 @@ object FormBuilderSummarySupport {
   )
 
   def publishedVersionsSummaryHtml(
-    documents        : Array[NodeInfo],
-    app              : String,
-    form             : String,
-    popoverTitle     : String,
-    notPublishedLabel: String,
-    pillTooltipPrefix: String,
-    availableLabel   : String,
-    unavailableLabel : String,
-    lang             : String
+    documents              : Array[NodeInfo],
+    currentDocument        : NodeInfo,
+    app                    : String,
+    form                   : String,
+    popoverTitle           : String,
+    notPublishedLabel      : String,
+    pillTooltipPrefix      : String,
+    modifiedLabel          : String,
+    modifiedTooltipTemplate: String,
+    modifiedMultipleNote   : String,
+    availableLabel         : String,
+    unavailableLabel       : String,
+    lang                   : String
   ): String = {
     val docSeq = Option(documents).map(_.toList).getOrElse(Nil)
 
-    val versions =
+    val (versions, hasDuplicateAppFormOnPage) =
       (Option(app).flatMap(_.trimAllToOpt), Option(form).flatMap(_.trimAllToOpt)) match {
         case (Some(trimmedApp), Some(trimmedForm)) =>
           val targetAppForm = AppForm(trimmedApp, trimmedForm)
@@ -80,11 +84,18 @@ object FormBuilderSummarySupport {
               fetchMetadata        = appFormsToFetch => PersistenceApi.readFormsMetadataForAppForms(appFormsToFetch.toSeq, allForms = true)
             )
 
-          versionsByAppForm.getOrElse(targetAppForm, Nil)
+          val duplicateOnPage = countDistinctDocumentsForAppForm(docSeq, targetAppForm) > 1
+          (versionsByAppForm.getOrElse(targetAppForm, Nil), duplicateOnPage)
 
         case _ =>
-          Nil
+          (Nil, false)
       }
+
+    val fbLastModifiedOpt =
+      Option(currentDocument)
+        .flatMap(_.attValueOpt("last-modified"))
+        .flatMap(_.trimAllToOpt)
+        .flatMap(s => Try(RelationalUtils.instantFromString(s)).toOption)
 
     val locale =
       Option(lang)
@@ -100,35 +111,33 @@ object FormBuilderSummarySupport {
         .getOrElse(ZoneId.systemDefault())
 
     formatPublishedVersionsHtml(
-      versions          = versions,
-      popoverTitle      = Option(popoverTitle)     .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
-      notPublishedLabel = Option(notPublishedLabel).flatMap(_.trimAllToOpt).getOrElse("Not published"),
-      pillTooltipPrefix = Option(pillTooltipPrefix).flatMap(_.trimAllToOpt).getOrElse("Published version"),
-      availableLabel    = Option(availableLabel)   .flatMap(_.trimAllToOpt).getOrElse("Available"),
-      unavailableLabel  = Option(unavailableLabel) .flatMap(_.trimAllToOpt).getOrElse("Unavailable"),
-      formatInstant     = formatTimestamp(locale, zoneId)
+      versions                  = versions,
+      fbLastModifiedOpt         = fbLastModifiedOpt,
+      hasDuplicateAppFormOnPage = hasDuplicateAppFormOnPage,
+      popoverTitle              = Option(popoverTitle)           .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
+      notPublishedLabel         = Option(notPublishedLabel)      .flatMap(_.trimAllToOpt).getOrElse("Not published"),
+      pillTooltipPrefix         = Option(pillTooltipPrefix)      .flatMap(_.trimAllToOpt).getOrElse("Published version"),
+      modifiedLabel             = Option(modifiedLabel)          .flatMap(_.trimAllToOpt).getOrElse("Modified"),
+      modifiedTooltipTemplate   = Option(modifiedTooltipTemplate).flatMap(_.trimAllToOpt).getOrElse("Saved in Form Builder ({0}) after latest publish of v{1} ({2})"),
+      modifiedMultipleNote      = Option(modifiedMultipleNote)   .flatMap(_.trimAllToOpt).getOrElse(""),
+      availableLabel            = Option(availableLabel)         .flatMap(_.trimAllToOpt).getOrElse("Available"),
+      unavailableLabel          = Option(unavailableLabel)       .flatMap(_.trimAllToOpt).getOrElse("Unavailable"),
+      formatInstant             = formatTimestamp(locale, zoneId)
     )
   }
 
   def extractPageAppForms(documents: collection.Seq[NodeInfo]): Set[AppForm] =
-    documents.iterator.flatMap { doc =>
-      val details = (doc / "details" / "detail").toList
-      val appOpt  =
-        details
-          .find(_.attValueOpt("path").exists(_.endsWith("/application-name")))
-          .orElse(details.headOption)
-          .flatMap(_.stringValue.trimAllToOpt)
-      val formOpt =
-        details
-          .find(_.attValueOpt("path").exists(_.endsWith("/form-name")))
-          .orElse(details.lift(1))
-          .flatMap(_.stringValue.trimAllToOpt)
+    documents.iterator.flatMap(extractAppForm).toSet
 
-      for {
-        a <- appOpt
-        f <- formOpt
-      } yield AppForm(a, f)
-    }.toSet
+  def countDistinctDocumentsForAppForm(documents: collection.Seq[NodeInfo], targetAppForm: AppForm): Int =
+    documents.iterator
+      .filter(doc => extractAppForm(doc).contains(targetAppForm))
+      .zipWithIndex
+      .map { case (doc, idx) =>
+        doc.attValueOpt("name").flatMap(_.trimAllToOpt).getOrElse(s"#$idx")
+      }
+      .toSet
+      .size
 
   def parseFormsMetadataXml(formsDoc: DocumentNodeInfoType): Map[AppForm, List[PublishedVersionSummary]] = {
     val entries =
@@ -212,13 +221,18 @@ object FormBuilderSummarySupport {
       .format(instant.atZone(zoneId))
 
   def formatPublishedVersionsHtml(
-    versions         : Seq[PublishedVersionSummary],
-    popoverTitle     : String,
-    notPublishedLabel: String,
-    pillTooltipPrefix: String,
-    availableLabel   : String,
-    unavailableLabel : String,
-    formatInstant    : Instant => String = formatTimestamp(Locale.ENGLISH, ZoneId.systemDefault())
+    versions                 : Seq[PublishedVersionSummary],
+    fbLastModifiedOpt        : Option[Instant]   = None,
+    hasDuplicateAppFormOnPage: Boolean           = false,
+    popoverTitle             : String,
+    notPublishedLabel        : String,
+    pillTooltipPrefix        : String,
+    modifiedLabel            : String            = "Modified",
+    modifiedTooltipTemplate  : String            = "Saved in Form Builder ({0}) after latest publish of v{1} ({2})",
+    modifiedMultipleNote     : String            = "",
+    availableLabel           : String,
+    unavailableLabel         : String,
+    formatInstant            : Instant => String = formatTimestamp(Locale.ENGLISH, ZoneId.systemDefault())
   ): String = {
     val sorted = versions.sortBy(_.version)
     if (sorted.isEmpty) {
@@ -245,7 +259,33 @@ object FormBuilderSummarySupport {
           .map(t => s"""<span class="visually-hidden fr-pills-popover-title">${t.escapeXmlMinimal}</span>""")
           .getOrElse("")
 
-      s"""<span class="fr-status-pills">$popoverTitleSpan$pillsHtml</span>"""
+      val latestModifiedPublishedOpt =
+        sorted
+          .flatMap(v => v.lastModifiedTimeOpt.map(ts => v -> ts))
+          .maxByOption { case (v, ts) => (ts, v.version) }
+
+      val modifiedBadgeHtml =
+        (for {
+          fbTs                 <- fbLastModifiedOpt
+          (latestPub, pubTs)   <- latestModifiedPublishedOpt
+          if fbTs.isAfter(pubTs)
+        } yield {
+          val baseTooltip =
+            modifiedTooltipTemplate
+              .replace("{0}", formatInstant(fbTs))
+              .replace("{1}", latestPub.version.toString)
+              .replace("{2}", formatInstant(pubTs))
+          val fullTooltip =
+            if (hasDuplicateAppFormOnPage && modifiedMultipleNote.nonAllBlank)
+              s"$baseTooltip $modifiedMultipleNote"
+            else
+              baseTooltip
+          val escapedTooltip = fullTooltip.escapeXmlForAttribute
+          val escapedLabel   = modifiedLabel.escapeXmlMinimal
+          s"""<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="$escapedTooltip">$escapedLabel</span>"""
+        }).getOrElse("")
+
+      s"""<span class="fr-status-pills">$popoverTitleSpan$pillsHtml</span>$modifiedBadgeHtml"""
     }
   }
 
@@ -254,5 +294,24 @@ object FormBuilderSummarySupport {
 
     val RequestCacheAttributeKey = "org.orbeon.oxf.fb.SummaryPublishedVersionsCache"
     val FallbackLogger           = LoggerFactory.createLogger("org.orbeon.oxf.fb.FormBuilderSummarySupport")
+
+    def extractAppForm(doc: NodeInfo): Option[AppForm] = {
+      val details = (doc / "details" / "detail").toList
+      val appOpt  =
+        details
+          .find(_.attValueOpt("path").exists(_.endsWith("/application-name")))
+          .orElse(details.headOption)
+          .flatMap(_.stringValue.trimAllToOpt)
+      val formOpt =
+        details
+          .find(_.attValueOpt("path").exists(_.endsWith("/form-name")))
+          .orElse(details.lift(1))
+          .flatMap(_.stringValue.trimAllToOpt)
+
+      for {
+        a <- appOpt
+        f <- formOpt
+      } yield AppForm(a, f)
+    }
   }
 }

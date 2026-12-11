@@ -1181,5 +1181,109 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       assert(titleTh.hasClass(SearchResultsTableSupport.StickyEdgeClass))
       assert(titleTd.hasClass(SearchResultsTableSupport.StickyEdgeClass))
     }
+
+    it("must reserve space for `.fr-pills-trailing-badge` next to `.fr-status-pills`, keep it pinned outside `+N`, and include it in resizer auto-fit") {
+      SearchResultsTableSupport.resetAllStates()
+      dom.window.sessionStorage.clear()
+      dom.document.body.innerHTML =
+        """<form class="xforms-form">
+          |  <div class="fr-search-results-wrap">
+          |    <div class="fr-search-results">
+          |      <table class="table table-condensed">
+          |        <thead>
+          |          <tr>
+          |            <th id="th-app" scope="col"><span class="fr-sortable-th"><button class="btn-link" type="button">App</button></span></th>
+          |            <th id="th-published" scope="col"><span class="fr-th-has-hint"><button class="btn-link" type="button">Published</button></span></th>
+          |            <th id="th-title" scope="col"><span class="fr-sortable-th"><button class="btn-link" type="button">Title</button></span></th>
+          |          </tr>
+          |        </thead>
+          |        <tbody>
+          |          <tr>
+          |            <td class="fr-td" style="padding-left: 10px; padding-right: 10px;">
+          |              <div class="fr-summary-cell-value"><span>acme</span></div>
+          |            </td>
+          |            <td class="fr-td" style="padding-left: 10px; padding-right: 10px;">
+          |              <div id="pub-cell" class="fr-summary-cell-value">
+          |                <span class="xforms-output xforms-mediatype-text-html xforms-static">
+          |                  <span class="xforms-output-output">
+          |                    <span class="fr-status-pills">
+          |                      <span class="visually-hidden fr-pills-popover-title">Published versions</span>
+          |                      <span class="fr-table-pill fr-version-badge fr-pill-success">v1</span>
+          |                      <span class="fr-table-pill fr-version-badge fr-pill-success">v2</span>
+          |                      <span class="fr-table-pill fr-version-badge fr-pill-success">v3</span>
+          |                      <span class="fr-table-pill fr-version-badge fr-pill-success">v4</span>
+          |                      <span class="fr-table-pill fr-version-badge fr-pill-success">v5</span>
+          |                    </span>
+          |                    <span id="mod-badge" class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="Saved in Form Builder after latest publish">Modified</span>
+          |                  </span>
+          |                </span>
+          |              </div>
+          |            </td>
+          |            <td class="fr-td" style="padding-left: 10px; padding-right: 10px;">
+          |              <div class="fr-summary-cell-value"><span>Order Form</span></div>
+          |            </td>
+          |          </tr>
+          |        </tbody>
+          |      </table>
+          |    </div>
+          |  </div>
+          |</form>""".stripMargin
+      dom.document.body.className = "orbeon"
+
+      val wrapper   = dom.document.querySelectorT(".fr-search-results")
+      val table     = dom.document.querySelectorT(".fr-search-results table")
+      val pubCell   = dom.document.getElementById("pub-cell").asInstanceOf[html.Element]
+      val pillsElem = pubCell.querySelectorT(".fr-status-pills")
+      val modBadge  = dom.document.getElementById("mod-badge").asInstanceOf[html.Element]
+
+      defineNumericProp(wrapper, "clientWidth", 1000)
+      mockRect(table.querySelectorT("#th-app"),       120.0)
+      mockRect(table.querySelectorT("#th-published"), 90.0)
+      mockRect(table.querySelectorT("#th-title"),    260.0)
+
+      pillsElem.querySelectorAllT(".fr-version-badge").foreach(p => mockRect(p, 34.0))
+      mockRect(modBadge, 65.0)
+
+      def visibleVersionLabels(): List[String] =
+        pillsElem
+          .childrenT
+          .zipWithIndex
+          .filter { case (el, _) =>
+            ! el.hasAttribute("hidden") &&
+              ! el.hasClass("visually-hidden") &&
+              ! el.hasClass(SearchResultsTableSupport.PillCollapsedClass)
+          }
+          .sortBy { case (el, idx) =>
+            (Option(el.style.getPropertyValue("order")).flatMap(_.toIntOption).getOrElse(0), idx)
+          }
+          .map(_._1.textContent.trim)
+          .toList
+
+      // At `150px` cell width, `65 + 5 = 70px` is reserved for `Modified`, leaving `80px` for version pills -> `[+4] [v5]`
+      defineNumericProp(pubCell, "clientWidth", 150)
+      SearchResultsTableSupport.syncTable(table)
+      assert(visibleVersionLabels() == List("+4", "v5"))
+      assert(! modBadge.hasClass(SearchResultsTableSupport.PillCollapsedClass))
+      assert(! modBadge.hasAttribute("hidden"))
+
+      // Even at a very narrow `50px` cell width (< `70px` trailing badge), version pills collapse cleanly to `[+5]` instead of uncollapsing
+      defineNumericProp(pubCell, "clientWidth", 50)
+      SearchResultsTableSupport.syncTable(table)
+      assert(visibleVersionLabels() == List("+5"))
+      assert(! modBadge.hasClass(SearchResultsTableSupport.PillCollapsedClass))
+
+      // Opening `+5` popover renders `.fr-pills-grid` with only the 5 version pills (not `Modified`) and keeps the caption header
+      val triggerBtn = pillsElem.querySelectorT(s".${SearchResultsTableSupport.PillsOverflowTriggerClass}")
+      triggerBtn.click()
+      val popover = wrapper.querySelectorT(s".${SearchResultsTableSupport.PillsOverflowPopoverClass}")
+      assert(popover.querySelectorOpt(s".${SearchResultsTableSupport.PillsPopoverHeaderClass}").map(_.textContent).contains("Published versions"))
+      assert(popover.querySelectorT(s".${SearchResultsTableSupport.PillsPopoverBodyClass}").hasClass(SearchResultsTableSupport.PillsGridClass))
+      assert(popover.querySelectorAllT(".fr-table-pill").length == 5)
+
+      // Resizer dblclick auto-fit includes uncollapsed version pills (`5*34 + 4*5 = 190`) + trailing badge (`65 + 5 = 70`) + padding (`20`) + `4` = `284px`
+      val resizer = table.querySelectorT(s"#th-published .${SearchResultsTableSupport.ColResizerClass}")
+      resizer.dispatchEvent(new dom.MouseEvent("dblclick", new dom.MouseEventInit { bubbles = true }))
+      assert(colWidthsByKey(table)("dyn:1") == "284px")
+    }
   }
 }

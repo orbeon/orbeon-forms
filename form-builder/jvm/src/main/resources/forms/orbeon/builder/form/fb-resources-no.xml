@@ -31,6 +31,9 @@
         <popover-title>Publiserte versjoner</popover-title>
         <not-published>Ikke publisert</not-published>
         <pill-tooltip-prefix>Publisert versjon</pill-tooltip-prefix>
+        <modified>Endret</modified>
+        <modified-tooltip>Lagret i Form Builder ({0}) etter siste publisering av v{1} ({2})</modified-tooltip>
+        <modified-multiple-note>Flere Form Builder-skjemaer deler dette applikasjons- og skjemanavnet.</modified-multiple-note>
     </published-version>
     <title>
         <label>Skjematittel</label>

@@ -51,6 +51,9 @@
         <popover-title>Julkaistut versiot</popover-title>
         <not-published>Ei julkaistu</not-published>
         <pill-tooltip-prefix>Julkaistu versio</pill-tooltip-prefix>
+        <modified>Muokattu</modified>
+        <modified-tooltip>Tallennettu Form Builderissa ({0}) version v{1} viimeisimmän julkaisun ({2}) jälkeen</modified-tooltip>
+        <modified-multiple-note>Usealla Form Builder -lomakkeella on sama sovellus- ja lomakenimi.</modified-multiple-note>
     </published-version>
     <title>
         <label>Lomakkeen otsikko</label>

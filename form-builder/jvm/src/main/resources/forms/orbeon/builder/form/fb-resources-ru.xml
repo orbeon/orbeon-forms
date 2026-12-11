@@ -31,6 +31,9 @@
         <popover-title>Опубликованные версии</popover-title>
         <not-published>Не опубликовано</not-published>
         <pill-tooltip-prefix>Опубликованная версия</pill-tooltip-prefix>
+        <modified>Изменено</modified>
+        <modified-tooltip>Сохранено в Form Builder ({0}) после последней публикации v{1} ({2})</modified-tooltip>
+        <modified-multiple-note>Несколько форм Form Builder имеют это имя приложения и имя формы.</modified-multiple-note>
     </published-version>
     <title>
         <label>Заголовок формы</label>

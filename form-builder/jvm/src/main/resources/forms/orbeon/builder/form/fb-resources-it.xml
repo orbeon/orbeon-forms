@@ -39,6 +39,9 @@
         <popover-title>Versioni pubblicate</popover-title>
         <not-published>Non pubblicato</not-published>
         <pill-tooltip-prefix>Versione pubblicata</pill-tooltip-prefix>
+        <modified>Modificato</modified>
+        <modified-tooltip>Salvato in Form Builder ({0}) dopo l'ultima pubblicazione di v{1} ({2})</modified-tooltip>
+        <modified-multiple-note>Più moduli in Form Builder condividono questo nome di applicazione e di modulo.</modified-multiple-note>
     </published-version>
     <title>
         <label>Titolo del modulo</label>

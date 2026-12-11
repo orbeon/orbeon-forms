@@ -32,6 +32,9 @@
         <popover-title>Versiones publicadas</popover-title>
         <not-published>No publicado</not-published>
         <pill-tooltip-prefix>Versión publicada</pill-tooltip-prefix>
+        <modified>Modificado</modified>
+        <modified-tooltip>Guardado en Form Builder ({0}) después de la última publicación de v{1} ({2})</modified-tooltip>
+        <modified-multiple-note>Varios formularios de Form Builder comparten este nombre de aplicación y formulario.</modified-multiple-note>
     </published-version>
     <title>
         <label>Título del Formulario</label>

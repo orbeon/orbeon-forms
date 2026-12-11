@@ -1197,10 +1197,17 @@
         text-overflow: ellipsis;
 
         &:has(> .fr-status-pills) {
+          display: flex;
+          align-items: center;
+          gap: 5px;
           max-width: none;
           white-space: nowrap;
           overflow: visible;
           text-overflow: clip;
+        }
+
+        .fr-pills-trailing-badge {
+          flex: 0 0 auto;
         }
 
         p, h1, h2, h3, h4, h5, h6, blockquote, pre {

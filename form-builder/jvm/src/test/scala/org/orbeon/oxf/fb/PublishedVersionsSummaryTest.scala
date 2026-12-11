@@ -83,7 +83,7 @@ class PublishedVersionsSummaryTest
         attributes = attributes
       )
     try {
-      assert(response.statusCode == StatusCode.Created)
+      assert(response.statusCode == StatusCode.Created || response.statusCode == StatusCode.NoContent)
     } finally {
       response.disconnect()
     }
@@ -102,7 +102,7 @@ class PublishedVersionsSummaryTest
         attributes = attributes
       )
     try {
-      assert(response.statusCode == StatusCode.Created)
+      assert(response.statusCode == StatusCode.Created || response.statusCode == StatusCode.NoContent)
     } finally {
       response.disconnect()
     }
@@ -173,6 +173,79 @@ class PublishedVersionsSummaryTest
       assert(multiHtml.contains("""title="Published &quot;v&quot; &amp; # 2 — Unavailable &lt;Draft&gt;""""))
       assert(multiHtml.contains("""<span class="visually-hidden"> (Available)</span>"""))
       assert(multiHtml.contains("""<span class="visually-hidden"> (Unavailable &lt;Draft&gt;)</span>"""))
+      assert(! multiHtml.contains("fr-pills-trailing-badge"))
+    }
+
+    it("must render the Modified trailing badge only when Form Builder last-modified is newer than max(published last-modified)") {
+      val mon = Instant.parse("2026-11-23T10:00:00Z")
+      val tue = Instant.parse("2026-11-24T10:00:00Z")
+      val wed = Instant.parse("2026-11-25T10:00:00Z")
+      val thu = Instant.parse("2026-11-26T10:00:00Z")
+
+      val fmt: Instant => String = {
+        case `mon` => "Mon"
+        case `tue` => "Tue"
+        case `wed` => "Wed"
+        case `thu` => "Thu"
+        case other => other.toString
+      }
+
+      // Case 1: v1 overwritten on Wed after v2 published on Tue; FB saved on Wed -> not modified (max published time is Wed)
+      val notModifiedAfterV1Overwrite =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = List(
+            PublishedVersionSummary(version = 1, available = true,  lastModifiedTimeOpt = Some(wed)),
+            PublishedVersionSummary(version = 2, available = false, lastModifiedTimeOpt = Some(tue))
+          ),
+          fbLastModifiedOpt = Some(wed),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(! notModifiedAfterV1Overwrite.contains("fr-pills-trailing-badge"))
+
+      // Case 2: FB saved on Thu (> Wed max published time on v1) -> renders trailing Modified badge outside `.fr-status-pills`, citing v1
+      val modifiedHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions                  = List(
+            PublishedVersionSummary(version = 1, available = true,  lastModifiedTimeOpt = Some(wed)),
+            PublishedVersionSummary(version = 2, available = false, lastModifiedTimeOpt = Some(tue))
+          ),
+          fbLastModifiedOpt         = Some(thu),
+          hasDuplicateAppFormOnPage = true,
+          popoverTitle              = "Published versions",
+          notPublishedLabel         = "Not published",
+          pillTooltipPrefix         = "Published version",
+          modifiedLabel             = "Modified",
+          modifiedTooltipTemplate   = "Saved in Form Builder ({0}) after latest publish of v{1} ({2})",
+          modifiedMultipleNote      = "Multiple Form Builder forms share this application and form name.",
+          availableLabel            = "Available",
+          unavailableLabel          = "Unavailable",
+          formatInstant             = fmt
+        )
+
+      val pillsCloseIdx = modifiedHtml.indexOf("</span><span class=\"fr-table-pill fr-pill-warning fr-pills-trailing-badge\"")
+      assert(pillsCloseIdx > 0)
+      assert(
+        modifiedHtml.contains(
+          """<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="Saved in Form Builder (Thu) after latest publish of v1 (Wed) Multiple Form Builder forms share this application and form name.">Modified</span>"""
+        )
+      )
+
+      // Case 3: countDistinctDocumentsForAppForm ignores saved+draft rows sharing the same `@name`, counts distinct `@name`s
+      val docsXml =
+        <documents>
+          <document name="doc-a" draft="false"><details><detail>acme</detail><detail>order</detail></details></document>
+          <document name="doc-a" draft="true" ><details><detail>acme</detail><detail>order</detail></details></document>
+          <document name="doc-b" draft="false"><details><detail>acme</detail><detail>order</detail></details></document>
+          <document name="doc-c" draft="false"><details><detail>acme</detail><detail>single</detail></details></document>
+        </documents>
+      val docNodes = (elemToDocumentInfo(docsXml).rootElement / "document").toList
+      assert(FormBuilderSummarySupport.countDistinctDocumentsForAppForm(docNodes, AppForm("acme", "order"))  == 2)
+      assert(FormBuilderSummarySupport.countDistinctDocumentsForAppForm(docNodes, AppForm("acme", "single")) == 1)
     }
 
     it("must extract distinct (app, form) pairs and cache batched metadata lookups per HTTP request") {
@@ -359,6 +432,10 @@ class PublishedVersionsSummaryTest
         publishFormDefinition(multiDocId,                                 multiBytes, version = "next", available = false, sqliteOverrides)
         publishFormDefinition("1795000000000000000000000000000000000003", libBytes,   version = "next", available = true,  sqliteOverrides)
 
+        // Re-save `multiDocId` strictly after publishing so it triggers the Tier 1 `Modified` badge, while `library` does not
+        Thread.sleep(25L)
+        saveInFormBuilder(multiDocId, multiBytes, sqliteOverrides)
+
         val (_, summaryResponse, _, _) =
           TestHttpClient.connect(
             url        = "/fr/orbeon/builder/summary",
@@ -387,6 +464,10 @@ class PublishedVersionsSummaryTest
           assert(html.contains("fr-pill-unavailable"))
           assert(html.contains(">v1<"))
           assert(html.contains(">v2<"))
+          // Exactly one row (`form-multi`) should render the trailing `Modified` badge (citing `v2`)
+          assert(html.split("fr-pills-trailing-badge", -1).length - 1 == 1)
+          assert(html.contains("after latest publish of v2"))
+          assert(html.contains(">Modified<"))
           assert(html.contains("Form Thumbnail"))
           assert(html.contains("fr-image-attachment-summary-frame"))
         } finally {

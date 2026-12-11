@@ -47,6 +47,7 @@ object SearchResultsTableSupport {
   val PillsPopoverTitleClass    = "fr-pills-popover-title"
   val PillsPopoverHeaderClass   = "fr-pills-overflow-popover-header"
   val PillsPopoverBodyClass     = "fr-pills-overflow-popover-body"
+  val PillsTrailingBadgeClass   = "fr-pills-trailing-badge"
   val PillsGridClass            = "fr-pills-grid"
   val PillsGridColsCssVar       = "--fr-pills-grid-cols"
   val PopoverOpenClass          = "fr-popover-open"
@@ -1012,7 +1013,8 @@ object SearchResultsTableSupport {
       val innerW =
         tdElem.querySelectorOpt(".fr-status-pills") match {
           case Some(pillsElem) =>
-            measureUncollapsedStatusPillsWidth(pillsElem, stateOpt, wrapperElemOpt)
+            measureUncollapsedStatusPillsWidth(pillsElem, stateOpt, wrapperElemOpt) +
+              trailingBadgeWidthOf(pillsElem, stateOpt, wrapperElemOpt)
           case None =>
             tdElem
               .querySelectorOpt(".fr-summary-cell-value > *")
@@ -1583,7 +1585,9 @@ object SearchResultsTableSupport {
     ): CellTruncationPlan =
       elem.querySelectorOpt(".fr-status-pills") match {
         case Some(pillsElem) =>
-          val availWidth   = availableStatusPillsWidth(pillsElem)
+          val rawCellWidth = rawStatusPillsContainerWidth(pillsElem)
+          val trailingW    = if (rawCellWidth > 0.0) trailingBadgeWidthOf(pillsElem, stateOpt, wrapperElemOpt) else 0.0
+          val availWidth   = if (rawCellWidth > 0.0) math.max(0.0, rawCellWidth - trailingW) else 0.0
           val availWidthPx = math.round(availWidth).toInt
           val generation   = stateOpt.map(_.memoGeneration).getOrElse(0)
           val canUseMemo   = fromResizeObserver || pillsElem.closestOpt(".xforms-mediatype-text-html").isDefined
@@ -1604,7 +1608,7 @@ object SearchResultsTableSupport {
           } else {
             val pills = originalPillsOf(pillsElem)
             val n     = pills.length
-            if (n <= 1 || availWidth <= 0.0) {
+            if (n <= 1 || rawCellWidth <= 0.0) {
               CellTruncationPlan.StatusPillsRestorePlan(elem, pillsElem, pills, availWidthPx, generation)
             } else {
               val widths       = pills.map(resolvePillNaturalWidth(_, stateOpt, wrapperElemOpt))
@@ -1832,7 +1836,21 @@ object SearchResultsTableSupport {
       }
     }
 
-    def availableStatusPillsWidth(pillsElem: html.Element): Double =
+    def trailingBadgeWidthOf(
+      pillsElem      : html.Element,
+      stateOpt       : Option[TableState]   = None,
+      wrapperElemOpt : Option[html.Element] = None
+    ): Double =
+      Option(pillsElem.parentElement).flatMap(_.querySelectorOpt(s":scope > .$PillsTrailingBadgeClass")) match {
+        case Some(badge) if ! badge.hasAnyClass(HiddenOrDelimiterClasses*) && ! isElemHidden(badge) =>
+          val badgeW = resolvePillNaturalWidth(badge, stateOpt, wrapperElemOpt)
+          if (badgeW > 0.0) badgeW + readFlexGapPx(pillsElem, stateOpt)
+          else 0.0
+        case _ =>
+          0.0
+      }
+
+    def rawStatusPillsContainerWidth(pillsElem: html.Element): Double =
       pillsElem.closestOpt(".fr-summary-cell-value") match {
         case Some(cellVal) =>
           if (cellVal.clientWidth > 0) cellVal.clientWidth.toDouble

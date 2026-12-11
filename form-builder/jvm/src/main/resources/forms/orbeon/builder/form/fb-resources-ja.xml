@@ -51,6 +51,9 @@
         <popover-title>公開済みバージョン</popover-title>
         <not-published>未公開</not-published>
         <pill-tooltip-prefix>公開バージョン</pill-tooltip-prefix>
+        <modified>変更あり</modified>
+        <modified-tooltip>v{1} の最終公開（{2}）以降に Form Builder で保存されました（{0}）</modified-tooltip>
+        <modified-multiple-note>複数の Form Builder フォームが同じアプリケーション名とフォーム名を共有しています。</modified-multiple-note>
     </published-version>
     <title>
         <label>フォームタイトル</label>

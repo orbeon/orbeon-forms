@@ -51,6 +51,9 @@
         <popover-title>الإصدارات المنشورة</popover-title>
         <not-published>غير منشور</not-published>
         <pill-tooltip-prefix>الإصدار المنشور</pill-tooltip-prefix>
+        <modified>معدّل</modified>
+        <modified-tooltip>تم الحفظ في منشئ النماذج ({0}) بعد آخر نشر للإصدار v{1} ({2})</modified-tooltip>
+        <modified-multiple-note>تتشترك عدة نماذج في منشئ النماذج في اسم التطبيق والنموذج هذا.</modified-multiple-note>
     </published-version>
     <title>
         <label>عنوان النموذج</label>

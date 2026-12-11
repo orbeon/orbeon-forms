@@ -113,6 +113,7 @@ object FormRunnerApp extends App {
       DomSupport.onElementFoundOrAdded(document.body, ".orbeon .fr-landing-toolbar"                         , initLandingQuickFilter)
       DomSupport.onElementFoundOrAdded(document.body, ".orbeon [data-fr-filter-shortcut]"                   , initQuickFilterShortcut)
       DomSupport.onElementFoundOrAdded(document.body, ".orbeon .fr-landing-grid"                            , initLandingCardExtraRows)
+      DropdownMenuKeys.init()
       SearchResultsTableSupport.init()
       initSummaryCellTooltipClickForwarding()
     }

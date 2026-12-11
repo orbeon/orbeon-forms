@@ -52,6 +52,7 @@ trait GridSectionMenus {
   // This transiently holds information between a click on the menu and a subsequent action in the menu.
   // Not nice but we don't have FRP at this point.
   private var currentComponentOpt: Option[CurrentComponent] = None
+  private var currentButtonOpt   : Option[html.Element]     = None
   private var suppressNextClick  : Boolean                  = false
 
   def onDragStart(): Unit = {
@@ -77,6 +78,17 @@ trait GridSectionMenus {
     dom.document.addEventListener("keydown", (e: dom.Event) =>
       if (e.targetT.matches(s".fr-$componentName-dropdown-button"))
         delegateKeyEventToBootstrapButtonHandler(e)
+    )
+
+    // When the menu is used with the keyboard, the focus goes back to the button of the row: Bootstrap's own button is
+    // hidden, and the menu is at another place in the page, so Tab must start from the button
+    globalMenuElem.addEventListener("hide.bs.dropdown", (_: dom.Event) =>
+      if (globalMenuElem.querySelectorOpt(":focus-visible").nonEmpty)
+        currentButtonOpt.foreach(_.focus())
+    )
+    globalMenuElem.addEventListener("keydown", (e: dom.KeyboardEvent) =>
+      if (e.key == "Tab")
+        currentButtonOpt.foreach(_.focus())
     )
 
     dom.document.addEventListener(
@@ -145,6 +157,8 @@ trait GridSectionMenus {
 
     val target = e.targetT
     val button = target.closestT(s".fr-$componentName-dropdown-button")
+
+    currentButtonOpt = Some(button)
 
     // Move the menu to an enclosing top-layer or scroll container outside any `overflow: hidden` repeat
     button

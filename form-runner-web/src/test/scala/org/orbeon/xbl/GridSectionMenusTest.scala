@@ -122,5 +122,31 @@ class GridSectionMenusTest extends AnyFunSpecLike with CleanDocumentBody {
       assert(globalMenu.closestOpt(".fr-grid.fr-repeat").isEmpty)
       assert(! globalMenu.querySelectorT(".fr-move-up").hasClass("disabled"))
     }
+
+    it("must give the focus back to the button of the row with Tab") {
+
+      val form = dom.document.createElement("form").asInstanceOf[html.Form]
+      form.className = "xforms-form"
+      dom.document.body.appendChild(form)
+
+      val globalMenu = buildGlobalMenu("grid")
+      form.appendChild(globalMenu)
+
+      object TestGridMenus extends GridSectionMenus {
+        override def componentName: String = "grid"
+      }
+      val _ = TestGridMenus
+
+      val (grid, button) = buildGridWithRowButton("my-grid", "my-grid≡btn⊙1", "can-insert-above")
+      form.appendChild(grid)
+
+      val link = globalMenu.querySelectorT(".fr-insert-above a")
+
+      button.click()
+      link.focus()
+      assert(dom.document.activeElement eq link)
+      link.dispatchEvent(new dom.KeyboardEvent("keydown", new dom.KeyboardEventInit { key = "Tab"; bubbles = true }))
+      assert(dom.document.activeElement eq button)
+    }
   }
 }

@@ -189,6 +189,10 @@ object FormBuilderXPathApi {
     )
 
   //@XPathFunction
+  def canonicalFormHash(doc: NodeInfo): String =
+    FormBuilderSaveSupport.canonicalFormHash(doc)
+
+  //@XPathFunction
   def publishForm(
     doc                  : NodeInfo,
     documentId           : String,

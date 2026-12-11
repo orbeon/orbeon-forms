@@ -1,0 +1,480 @@
+/**
+ * Copyright (C) 2026 Orbeon, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify it under the terms of the
+ * GNU Lesser General Public License as published by the Free Software Foundation; either version
+ * 2.1 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Lesser General Public License for more details.
+ *
+ * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+ */
+package org.orbeon.oxf.fb
+
+import cats.syntax.option.*
+import io.circe.{Json, parser}
+import org.orbeon.connection.StreamedContent
+import org.orbeon.dom.Element
+import org.orbeon.dom.saxon.{DocumentWrapper, NodeWrapper}
+import org.orbeon.fr.FormRunnerPath
+import org.orbeon.io.IOUtils.useAndClose
+import org.orbeon.oxf.common.Defaults
+import org.orbeon.oxf.externalcontext.ExternalContext.Session
+import org.orbeon.oxf.fr.persistence.relational.{Provider, RelationalUtils}
+import org.orbeon.oxf.fr.{AppForm, FormRunnerSupport, Version}
+import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
+import org.orbeon.oxf.processor.ProcessorUtils
+import org.orbeon.oxf.properties.PropertySet.PropertyParams
+import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.util.ContentTypes.XmlContentType
+import org.orbeon.oxf.util.{ContentTypes, IndentedLogger, XPath}
+import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
+import org.orbeon.oxf.xml.dom.Converter.ScalaElemConverterOps
+import org.orbeon.oxf.xml.dom.Extensions.*
+import org.orbeon.scaxon.NodeConversions.*
+import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xforms.Namespaces.XXF
+import org.orbeon.xforms.XFormsCrossPlatformSupport
+import org.scalatest.funspec.AnyFunSpecLike
+
+import java.io.ByteArrayInputStream
+import java.nio.charset.StandardCharsets
+import java.sql.{Connection, Timestamp}
+
+
+class FormBuilderSaveSupportTest
+  extends DocumentTestBase
+     with ResourceManagerSupport
+     with AnyFunSpecLike
+     with FormRunnerSupport {
+
+  private implicit val indentedLogger: IndentedLogger = RelationalUtils.newIndentedLogger
+
+  private val SampleFormUrl = "oxf:/org/orbeon/oxf/fb/template-with-sections-repeats.xhtml"
+
+  private def buildSampleFormBytes(app: String, form: String): Array[Byte] = {
+    val doc        = ProcessorUtils.createDocumentFromURL(SampleFormUrl, null)
+    val docWrapper = new DocumentWrapper(doc, null, XPath.GlobalConfiguration)
+    (docWrapper.rootElement descendant "application-name").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(app)
+    (docWrapper.rootElement descendant "form-name")       .head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(form)
+    doc.getRootElement.serializeToString().getBytes(StandardCharsets.UTF_8)
+  }
+
+  private def saveInitialFormInSqlite(documentId: String, formBytes: Array[Byte], attributes: Map[String, AnyRef]): Unit = {
+    val (_, response, _, _) =
+      TestHttpClient.connect(
+        url        = s"/fr/service/persistence/crud/orbeon/builder/data/$documentId/data.xml",
+        method     = HttpMethod.PUT,
+        headers    = Map(
+          Headers.ContentType                 -> List(ContentTypes.XmlContentType),
+          Version.OrbeonFormDefinitionVersion -> List("1")
+        ),
+        content    = Some(StreamedContent.fromBytes(formBytes, Some(ContentTypes.XmlContentType))),
+        attributes = attributes
+      )
+    try {
+      assert(response.statusCode == StatusCode.Created)
+    } finally {
+      response.disconnect()
+    }
+  }
+
+  private def countFormDataRowsAndMaxModified(connection: Connection, documentId: String): (Int, Timestamp) =
+    useAndClose(
+      connection.prepareStatement(
+        "SELECT COUNT(*), MAX(last_modified_time) FROM orbeon_form_data WHERE app = 'orbeon' AND form = 'builder' AND document_id = ? AND draft = 'N'"
+      )
+    ) { ps =>
+      ps.setString(1, documentId)
+      useAndClose(ps.executeQuery()) { rs =>
+        assert(rs.next())
+        (rs.getInt(1), rs.getTimestamp(2))
+      }
+    }
+
+  private def sendRpc(
+    formSessionId: String,
+    seq          : Int,
+    path         : String,
+    argsJson     : Json,
+    sessionOpt   : Option[Session],
+    attributes   : Map[String, AnyRef]
+  ): Json = {
+    val reqDoc =
+      <xxf:event-request xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+        <xxf:uuid>{formSessionId}</xxf:uuid>
+        <xxf:sequence>{seq}</xxf:sequence>
+        <xxf:action>
+          <xxf:event name="fb-rpc-request" source-control-id="#document">
+            <xxf:property name="id">{seq}</xxf:property>
+            <xxf:property name="path">{path}</xxf:property>
+            <xxf:property name="args">{argsJson.noSpaces}</xxf:property>
+          </xxf:event>
+        </xxf:action>
+      </xxf:event-request>.toDocument
+
+    val reqBytes =
+      XFormsCrossPlatformSupport.serializeToByteArray(
+        document           = reqDoc,
+        method             = "xml",
+        encoding           = Defaults.DefaultEncodingForModernUse,
+        versionOpt         = None,
+        indent             = false,
+        omitXmlDeclaration = false,
+        standaloneOpt      = None
+      )
+
+    val (_, response, _, _) =
+      TestHttpClient.connect(
+        url             = "/xforms-server",
+        method          = HttpMethod.POST,
+        headers         = Map.empty,
+        content         = Some(StreamedContent.fromBytes(reqBytes, XmlContentType.some)),
+        providedSession = sessionOpt,
+        attributes      = attributes
+      )
+
+    assert(response.statusCode == StatusCode.Ok)
+    val body = response.content.stream.readAllBytes()
+    response.disconnect()
+
+    val root =
+      XFormsCrossPlatformSupport.readTinyTree(
+        configuration  = XPath.GlobalConfiguration,
+        inputStream    = new ByteArrayInputStream(body),
+        systemId       = "/xforms-server",
+        handleXInclude = false,
+        handleLexical  = false
+      ).rootElement
+
+    val params =
+      root
+        .child(XXF -> "action")
+        .child(XXF -> "script")
+        .filter(_.attValue("target-id") == "#document")
+        .child(XXF -> "param")
+        .map(_.stringValue)
+        .toList
+
+    params match {
+      case _ :: responseJsonStr :: _ =>
+        parser.parse(responseJsonStr).fold(err => fail(s"Invalid RPC JSON: $err"), identity)
+      case other =>
+        fail(s"Unexpected RPC params: $other")
+    }
+  }
+
+  describe("FormBuilderSaveSupport.canonicalFormHash") {
+
+    it("must be invariant to attribute order, namespace declaration placement, and `<updated-with-version>`") {
+      val base =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <created-with-version>2026.1</created-with-version>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xf:input id="c1-control" bind="c1-bind" class="a b">
+                <xf:label>Name</xf:label>
+              </xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val reorderedAndWithUpdatedVersion =
+        elemToDocumentInfo(
+          <html xmlns="http://www.w3.org/1999/xhtml">
+            <head>
+              <model xmlns="http://www.w3.org/2002/xforms" id="fr-form-model">
+                <instance id="fr-form-metadata">
+                  <metadata xmlns="">
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <created-with-version>2026.1</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                  </metadata>
+                </instance>
+              </model>
+            </head>
+            <body>
+              <xf:input xmlns:xf="http://www.w3.org/2002/xforms" class="a b" bind="c1-bind" id="c1-control">
+                <xf:label>Name</xf:label>
+              </xf:input>
+            </body>
+          </html>
+        )
+
+      val editedLabel =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <created-with-version>2026.1</created-with-version>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xf:input id="c1-control" bind="c1-bind" class="a b">
+                <xf:label>Full Name</xf:label>
+              </xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val hBase     = FormBuilderSaveSupport.canonicalFormHash(base)
+      val hReordered = FormBuilderSaveSupport.canonicalFormHash(reorderedAndWithUpdatedVersion)
+      val hEdited   = FormBuilderSaveSupport.canonicalFormHash(editedLabel)
+
+      assert(hBase.length == 64)
+      assert(hBase == hReordered)
+      assert(hBase != hEdited)
+      assert(FormBuilderSaveSupport.canonicalFormHash(null) == "")
+    }
+  }
+
+  describe("Form Builder no-op save protection (#8205)") {
+
+    it("must skip redundant DB writes on clean save (Layer 1), edit-then-revert save (Layer 2), and publish pre-save") {
+      withTempSQLite { connection =>
+        val sqliteOverrides =
+          propertiesOverride(
+            PropertyParams(Map.empty, "oxf.fr.persistence.provider.orbeon.builder.data", XS_STRING_QNAME, "sqlite"),
+            PropertyParams(Map.empty, "oxf.fr.persistence.provider.sqlite.*.form",       XS_STRING_QNAME, "sqlite")
+          )
+
+        val documentId = "8205000000000000000000000000000000000001"
+        saveInitialFormInSqlite(documentId, buildSampleFormBytes("sqlite", "oversave-test"), sqliteOverrides)
+
+        val (rows0, ts0) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rows0 == 1)
+
+        val editPath =
+          FormRunnerPath.formRunnerPath(
+            app        = AppForm.FormBuilder.app,
+            form       = AppForm.FormBuilder.form,
+            mode       = "edit",
+            documentId = Some(documentId),
+            query      = List("fr-keep-form-session" -> "true"),
+            background = true
+          )
+
+        val (_, openResponse, sessionOpt, _) =
+          TestHttpClient.connect(
+            url        = editPath,
+            method     = HttpMethod.POST,
+            headers    = Map.empty,
+            content    = None,
+            attributes = sqliteOverrides
+          )
+
+        assert(openResponse.statusCode == StatusCode.Ok)
+        val openBody = openResponse.content.stream.readAllBytes()
+        openResponse.disconnect()
+
+        val openRoot =
+          XFormsCrossPlatformSupport.readTinyTree(
+            configuration  = XPath.GlobalConfiguration,
+            inputStream    = new ByteArrayInputStream(openBody),
+            systemId       = editPath,
+            handleXInclude = false,
+            handleLexical  = false
+          ).rootElement
+
+        assert(openRoot.elemValue("document-id") == documentId)
+        val formSessionId = openRoot.elemValue("form-session-id")
+        assert(formSessionId.nonEmpty)
+
+        var seq = 0
+        def nextSeq(): Int = { seq += 1; seq }
+
+        def callSave(): Unit = {
+          val res =
+            sendRpc(
+              formSessionId = formSessionId,
+              seq           = nextSeq(),
+              path          = "FormBuilderMcpRpcApi/formSave",
+              argsJson      = Json.arr(Json.fromString(formSessionId), Json.fromBoolean(false)),
+              sessionOpt    = sessionOpt,
+              attributes    = sqliteOverrides
+            )
+          assert(res.asString.contains(documentId))
+        }
+
+        def setControlLabel(controlName: String, label: String): Unit = {
+          val res =
+            sendRpc(
+              formSessionId = formSessionId,
+              seq           = nextSeq(),
+              path          = "FormBuilderMcpRpcApi/sectionControlSetLabel",
+              argsJson      = Json.arr(
+                Json.fromString(formSessionId),
+                Json.fromString(controlName),
+                Json.obj("values" -> Json.obj("en" -> Json.fromString(label)))
+              ),
+              sessionOpt    = sessionOpt,
+              attributes    = sqliteOverrides
+            )
+          assert(res.hcursor.downField("error").as[String].isLeft)
+        }
+
+        // 1. Layer 1: immediate save right after opening an unmodified form must be skipped
+        Thread.sleep(25L)
+        callSave()
+        val (rowsAfterCleanSave, tsAfterCleanSave) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterCleanSave == 1)
+        assert(tsAfterCleanSave == ts0)
+
+        // 2. Real edit + save must write a new row and advance `last_modified_time`
+        Thread.sleep(25L)
+        setControlLabel("control-1", "Edited Label")
+        callSave()
+        val (rowsAfterEditSave, tsAfterEditSave) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterEditSave == 2)
+        assert(tsAfterEditSave.after(ts0))
+
+        // 3. Layer 1: immediate second save (double Cmd+S) must be skipped
+        Thread.sleep(25L)
+        callSave()
+        val (rowsAfterDoubleSave, tsAfterDoubleSave) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterDoubleSave == 2)
+        assert(tsAfterDoubleSave == tsAfterEditSave)
+
+        // 4. Layer 2: edit and revert back to the saved value (dirty in XForms, identical deannotated XML) must be skipped
+        Thread.sleep(25L)
+        setControlLabel("control-1", "Temporary Label")
+        setControlLabel("control-1", "Edited Label")
+        callSave()
+        val (rowsAfterRevertSave, tsAfterRevertSave) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterRevertSave == 2)
+        assert(tsAfterRevertSave == tsAfterEditSave)
+
+        // 5. Publish after save must NOT insert a redundant `orbeon_form_data` row, and a subsequent Cmd+S must also skip
+        Thread.sleep(25L)
+        val publishRes =
+          sendRpc(
+            formSessionId = formSessionId,
+            seq           = nextSeq(),
+            path          = "FormBuilderMcpRpcApi/formPublish",
+            argsJson      = Json.arr(Json.fromString(formSessionId), Json.fromString("next"), Json.fromBoolean(true), Json.Null),
+            sessionOpt    = sessionOpt,
+            attributes    = sqliteOverrides
+          )
+        assert(publishRes.hcursor.downField("publishedVersion").as[Int] == Right(1))
+
+        val (rowsAfterPublish, tsAfterPublish) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterPublish == 2)
+        assert(tsAfterPublish == tsAfterEditSave)
+
+        Thread.sleep(25L)
+        callSave()
+        val (rowsAfterPostPublishSave, tsAfterPostPublishSave) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterPostPublishSave == 2)
+        assert(tsAfterPostPublishSave == tsAfterEditSave)
+
+        // 6. Reopen the Form Builder-saved document in a fresh session, edit and revert without saving first -> Layer 2 must skip using `fr-data-ready` hash
+        val (_, reopenResponse, sessionOpt2, _) =
+          TestHttpClient.connect(
+            url        = editPath,
+            method     = HttpMethod.POST,
+            headers    = Map.empty,
+            content    = None,
+            attributes = sqliteOverrides
+          )
+        assert(reopenResponse.statusCode == StatusCode.Ok)
+        val reopenBody = reopenResponse.content.stream.readAllBytes()
+        reopenResponse.disconnect()
+
+        val reopenRoot =
+          XFormsCrossPlatformSupport.readTinyTree(
+            configuration  = XPath.GlobalConfiguration,
+            inputStream    = new ByteArrayInputStream(reopenBody),
+            systemId       = editPath,
+            handleXInclude = false,
+            handleLexical  = false
+          ).rootElement
+        val formSessionId2 = reopenRoot.elemValue("form-session-id")
+        assert(formSessionId2.nonEmpty)
+
+        Thread.sleep(25L)
+        val editRes2 =
+          sendRpc(
+            formSessionId = formSessionId2,
+            seq           = 1,
+            path          = "FormBuilderMcpRpcApi/sectionControlSetLabel",
+            argsJson      = Json.arr(
+              Json.fromString(formSessionId2),
+              Json.fromString("control-1"),
+              Json.obj("values" -> Json.obj("en" -> Json.fromString("Temp In Session 2")))
+            ),
+            sessionOpt    = sessionOpt2,
+            attributes    = sqliteOverrides
+          )
+        assert(editRes2.hcursor.downField("error").as[String].isLeft)
+
+        val revertRes2 =
+          sendRpc(
+            formSessionId = formSessionId2,
+            seq           = 2,
+            path          = "FormBuilderMcpRpcApi/sectionControlSetLabel",
+            argsJson      = Json.arr(
+              Json.fromString(formSessionId2),
+              Json.fromString("control-1"),
+              Json.obj("values" -> Json.obj("en" -> Json.fromString("Edited Label")))
+            ),
+            sessionOpt    = sessionOpt2,
+            attributes    = sqliteOverrides
+          )
+        assert(revertRes2.hcursor.downField("error").as[String].isLeft)
+
+        val saveRes2 =
+          sendRpc(
+            formSessionId = formSessionId2,
+            seq           = 3,
+            path          = "FormBuilderMcpRpcApi/formSave",
+            argsJson      = Json.arr(Json.fromString(formSessionId2), Json.fromBoolean(false)),
+            sessionOpt    = sessionOpt2,
+            attributes    = sqliteOverrides
+          )
+        assert(saveRes2.asString.contains(documentId))
+
+        val (rowsAfterReopenRevert, tsAfterReopenRevert) = countFormDataRowsAndMaxModified(connection, documentId)
+        assert(rowsAfterReopenRevert == 2)
+        assert(tsAfterReopenRevert == tsAfterEditSave)
+
+        // 7. Summary page must NOT show a false-positive `Modified` badge after publish + no-op Cmd+S / reopen-revert
+        val (_, summaryResponse, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/orbeon/builder/summary",
+            method     = HttpMethod.GET,
+            headers    = Map.empty,
+            content    = None,
+            attributes = sqliteOverrides
+          )
+        try {
+          assert(summaryResponse.statusCode == StatusCode.Ok)
+          val html = useAndClose(summaryResponse.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          assert(html.contains("oversave-test"))
+          assert(html.contains(">v1<"))
+          assert(! html.contains("fr-pills-trailing-badge"))
+        } finally {
+          summaryResponse.disconnect()
+        }
+      }
+    }
+  }
+}

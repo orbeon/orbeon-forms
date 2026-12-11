@@ -157,6 +157,20 @@
             value="$resources/resource[1]/@xml:lang"/>
     </xf:action>
 
+    <!-- Record canonical hash of persisted non-draft form definition before `fb-load-toolbox-action` clears `fr-form-instance` (#8205) -->
+    <xf:action event="fr-data-ready">
+        <xf:setvalue
+            ref="instance('fb-triggers-instance')/last-saved-hash"
+            value="
+                if (event('data-source') = 'persistence' and not(fr:is-draft())) then
+                    fbf:canonicalFormHash(instance('fr-form-instance'))
+                else
+                    ''"/>
+        <xf:setvalue
+            ref="instance('fb-triggers-instance')/has-draft"
+            value="if (fr:is-draft()) then 'true' else 'false'"/>
+    </xf:action>
+
     <xf:dispatch
         event="fr-data-ready"
         if="not(event('data-source') = 'template')"
@@ -340,6 +354,46 @@
             />
     </xf:action>
 
+    <!-- Detect no-op saves via Layer 1 (`data-status = 'clean'`) and Layer 2 (deannotated XML hash) (#8205) -->
+    <xf:action event="fb-check-unchanged-for-save">
+        <xf:setvalue ref="instance('fb-triggers-instance')/skip-save" value="'false'"/>
+        <xf:action
+            if="
+                $mode = 'edit' and
+                xxf:instance('fr-persistence-instance')/saved = 'true' and
+                not(fr:is-draft()) and
+                instance('fb-triggers-instance')/has-draft != 'true' and
+                xxf:pending-uploads() = 0
+            ">
+            <!-- Layer 1: clean fast-path (no deannotation needed) -->
+            <xf:setvalue
+                if="xxf:instance('fr-persistence-instance')/data-status = 'clean'"
+                ref="instance('fb-triggers-instance')/skip-save"
+                value="'true'"/>
+
+            <!-- Layer 2: dirty, but compare canonical deannotated XML hash against last saved hash -->
+            <xf:action
+                if="
+                    instance('fb-triggers-instance')/skip-save != 'true' and
+                    xxf:non-blank(instance('fb-triggers-instance')/last-saved-hash)
+                ">
+                <xf:var
+                    name="deannotated"
+                    value="
+                        xxf:call-xpl(
+                            'oxf:/forms/orbeon/builder/form/deannotate.xpl',
+                            'data',
+                            instance('fb-form-instance'),
+                            'data'
+                        )"/>
+                <xf:setvalue
+                    if="fbf:canonicalFormHash($deannotated) = instance('fb-triggers-instance')/last-saved-hash"
+                    ref="instance('fb-triggers-instance')/skip-save"
+                    value="'true'"/>
+            </xf:action>
+        </xf:action>
+    </xf:action>
+
     <xf:action event="fr-data-save-prepare">
 
         <!-- De-annotate data -->
@@ -372,6 +426,20 @@
                 ref="instance('fb-form-instance')/root()//(*[not(*)] | @*)[xxf:trim() = $before]"
                 value="$after"/>
         </xf:action>
+
+        <!-- Track canonical hash and draft presence after saving (#8205) -->
+        <xf:action if="not(event('draft') = 'true')">
+            <xf:setvalue
+                ref="instance('fb-triggers-instance')/last-saved-hash"
+                value="fbf:canonicalFormHash(instance('fr-form-instance'))"/>
+            <xf:setvalue
+                ref="instance('fb-triggers-instance')/has-draft"
+                value="'false'"/>
+        </xf:action>
+        <xf:setvalue
+            if="event('draft') = 'true'"
+            ref="instance('fb-triggers-instance')/has-draft"
+            value="'true'"/>
 
         <!-- Free fr-form-instance and re-mark data as safe -->
         <xf:insert
@@ -596,6 +664,9 @@
     <xf:instance id="fb-triggers-instance">
         <_>
             <data-status/>
+            <last-saved-hash/>
+            <has-draft>false</has-draft>
+            <skip-save>false</skip-save>
             <publish/>
             <save-as/>
             <other/>

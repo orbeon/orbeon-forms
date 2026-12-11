@@ -330,8 +330,14 @@
             xf:dispatch(name = "DOMActivate", targetid="open-form-settings-trigger", mode = "app-form", for-button-name = "save") then
             suspend then
             save-final
-        ) else
-            save-final
+        ) else (
+            xf:dispatch(name = "fb-check-unchanged-for-save", targetid = "fr-form-model") then
+            if ("xxf:instance('fb-triggers-instance')/skip-save = 'true'") then (
+                set-data-status(status = "safe")
+                then if ("xxf:open-dialogs() = 0") then success-message("save-success")
+            ) else
+                save-final
+        )
     </property>
 
     <property as="xs:string"  name="oxf.xforms.xbl.fr.grid.appearance.orbeon.builder"           value=""/>

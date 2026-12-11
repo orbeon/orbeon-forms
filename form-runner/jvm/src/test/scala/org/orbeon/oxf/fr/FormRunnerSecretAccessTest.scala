@@ -460,6 +460,40 @@ class FormRunnerSecretAccessTest
               assert(forbiddenSendReq.path == "/forbidden/process-hook")
               assert(forbiddenSendReq.header("Authorization").contains("Bearer"))
               assert(! forbiddenSendReq.header("Authorization").exists(_.contains("crm-service-secret-val")))
+
+              // 8. 2018.2 `<fr:action><fr:service-call><fr:header .../>` evaluates inside `OutboundHttpSubmissionContext`
+              //    and cleans up `fr-service-headers-instance` immediately after `<xf:send>`
+              recordedRequests.clear()
+              setFormValue(resolveControlByName("service-target-url").get.effectiveId, s"$baseUrl/allowed/action-call")
+              dispatch(
+                name        = "DOMActivate",
+                effectiveId = resolveControlByName("trigger-crm-service").get.effectiveId
+              )
+              val allowedActionReq = recordedRequests.poll()
+              assert(allowedActionReq ne null)
+              assert(allowedActionReq.path == "/allowed/action-call")
+              assert(allowedActionReq.header("X-Service-Default").contains("crm-service-secret-val"))
+              assert(allowedActionReq.header("Authorization").contains("Bearer crm-service-secret-val"))
+              assert(allowedActionReq.header("X-Action-Server-Only").forall(_.isEmpty))
+
+              val headersInstRoot = instance("fr-service-headers-instance").get.rootElement
+              assert((headersInstRoot / "header").isEmpty)
+              assert(headersInstRoot.attValueOpt("call-id").isEmpty)
+              assert(headersInstRoot.attValueOpt("action-id").isEmpty)
+
+              // Non-allowed URL on the same 2018.2 `<fr:service-call><fr:header>` must NOT receive the `service` secret
+              recordedRequests.clear()
+              setFormValue(resolveControlByName("service-target-url").get.effectiveId, s"$baseUrl/forbidden/action-call")
+              dispatch(
+                name        = "DOMActivate",
+                effectiveId = resolveControlByName("trigger-crm-service").get.effectiveId
+              )
+              val forbiddenActionReq = recordedRequests.poll()
+              assert(forbiddenActionReq ne null)
+              assert(forbiddenActionReq.path == "/forbidden/action-call")
+              assert(forbiddenActionReq.header("X-Service-Default").forall(_.isEmpty))
+              assert(forbiddenActionReq.header("Authorization").contains("Bearer"))
+              assert(! forbiddenActionReq.header("Authorization").exists(_.contains("crm-service-secret-val")))
             }
           }
         }
@@ -533,12 +567,62 @@ class FormRunnerSecretAccessTest
         }
       }
     }
+
+    it("must parse, format, and enumerate scoped secret names without decrypting encrypted secret values") {
+      import FormRunnerSecretAccess.SecretHeaderFormat
+
+      assert(FormRunnerSecretAccess.formatSecretHeaderExpression("my-api-key", SecretHeaderFormat.Raw) == "fr:secret('my-api-key')")
+      assert(FormRunnerSecretAccess.formatSecretHeaderExpression("my-api-key", SecretHeaderFormat.Bearer) == "concat('Bearer ', fr:secret('my-api-key'))")
+      assert(FormRunnerSecretAccess.formatSecretHeaderExpression("bad name!", SecretHeaderFormat.Raw) == "")
+
+      assert(FormRunnerSecretAccess.parseSecretHeaderExpression("fr:secret('my-api-key')").contains(("my-api-key", SecretHeaderFormat.Raw)))
+      assert(FormRunnerSecretAccess.parseSecretHeaderExpression("""  fr:secret( "stripe_1" ) """).contains(("stripe_1", SecretHeaderFormat.Raw)))
+      assert(FormRunnerSecretAccess.parseSecretHeaderExpression("concat('Bearer ', fr:secret('my-api-key'))").contains(("my-api-key", SecretHeaderFormat.Bearer)))
+      assert(FormRunnerSecretAccess.parseSecretHeaderExpression("""concat( "Bearer " , fr:secret( "jwt_key" ) )""").contains(("jwt_key", SecretHeaderFormat.Bearer)))
+      assert(FormRunnerSecretAccess.parseSecretHeaderExpression("concat('Basic ', fr:secret('my-api-key'))").isEmpty)
+      assert(FormRunnerSecretAccess.parseSecretHeaderExpression("fr:secret($dynamic)").isEmpty)
+
+      assert(FormRunnerSecretAccess.formatSecretAvtExpression("basic-pass") == "{fr:secret('basic-pass')}")
+      assert(FormRunnerSecretAccess.parseSecretAvtExpression("{fr:secret('basic-pass')}").contains("basic-pass"))
+      assert(FormRunnerSecretAccess.parseSecretAvtExpression("""{ fr:secret( "basic_pass_2" ) }""").contains("basic_pass_2"))
+      assert(FormRunnerSecretAccess.parseSecretAvtExpression("plain-password").isEmpty)
+
+      val frNs = Map("fr" -> XMLNames.FR)
+      val ps =
+        PropertySet.forTests(
+          List(
+            PropertyParams(frNs, "oxf.fr.secret.global-svc.*.*",       XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "service")),
+            PropertyParams(frNs, "oxf.fr.secret.global-server.*.*",    XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "none")),
+            PropertyParams(frNs, "oxf.fr.secret.acme-xpath.acme.*",    XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "xpath")),
+            PropertyParams(frNs, "oxf.fr.secret.order-svc.acme.order", XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "service")),
+            PropertyParams(frNs, "oxf.fr.secret.hr-svc.hr.*",          XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "service")),
+            // App/form override downgrading a global secret to `none` must hide it for that form
+            PropertyParams(frNs, "oxf.fr.secret.revoked-key.*.*",      XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "service")),
+            PropertyParams(frNs, "oxf.fr.secret.revoked-key.acme.order", XS_STRING_QNAME, "unreadable-envelope", encrypted = true, extensionAttributes = Map(FormRunnerSecretAccess.SecretAccessQName -> "none"))
+          )
+        )
+
+      assert(FormRunnerSecretAccess.availableSecretNamesForAppForm(AppForm("acme", "order"), ps) == List("acme-xpath", "global-svc", "order-svc"))
+      assert(FormRunnerSecretAccess.availableSecretNamesForAppForm(AppForm("acme", "invoice"), ps) == List("acme-xpath", "global-svc", "revoked-key"))
+      assert(FormRunnerSecretAccess.availableSecretNamesForAppForm(AppForm("*", "*"), ps) == List("global-svc", "revoked-key"))
+    }
   }
 
   private object Private {
 
     def resolveFormElementValue(elemName: String)(implicit doc: org.orbeon.oxf.xforms.XFormsContainingDocument): String =
       (instance("fr-form-instance").get.rootElement / "section-1" / "grid-1" / elemName).stringValue
+
+    def resolveControlByName(controlName: String)(implicit doc: org.orbeon.oxf.xforms.XFormsContainingDocument) =
+      org.orbeon.oxf.xforms.control.Controls.ControlsIterator(doc.controls.getCurrentControlTree)
+        .find(_.staticControl.staticId == s"$controlName-control")
+
+    def setFormValue(effectiveId: String, value: String)(implicit doc: org.orbeon.oxf.xforms.XFormsContainingDocument): Unit =
+      doc.getControlByEffectiveId(effectiveId) match {
+        case c: org.orbeon.oxf.xforms.control.XFormsValueControl =>
+          XFormsAPI.setvalue(c.boundNodeOpt.toList, value)
+        case _ =>
+      }
 
     def secretDef(
       name       : String,

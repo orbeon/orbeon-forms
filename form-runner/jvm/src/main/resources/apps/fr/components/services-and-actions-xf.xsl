@@ -475,6 +475,35 @@
             </xsl:if>
             <!-- https://github.com/orbeon/orbeon-forms/issues/4606 -->
             <xsl:apply-templates select="xf:header"/>
+            <xsl:variable name="service-name" select="substring-before(@id, '-submission')"/>
+            <xsl:for-each
+                select="
+                    ancestor::xf:model[1]/fr:action[@version = '2018.2']//fr:service-call[
+                        @service = $service-name and
+                        exists(fr:header[@value])
+                    ]">
+                <xsl:variable name="call-id" select="fr:service-call-id(.)"/>
+                <xsl:for-each select="fr:header[@value]">
+                    <xsl:variable name="header-name" select="normalize-space(@name)"/>
+                    <xf:header
+                        ref="$fr-service-headers-instance[@call-id = '{$call-id}']"
+                        combine="replace">
+                        <xf:name><xsl:value-of select="$header-name"/></xf:name>
+                        <xf:value
+                            context="frf:serviceCallHeaderContext({if (@expression-context = 'current-iteration') then 'true()' else 'false()'})"
+                            value="{
+                                frf:replaceVarReferencesWithFunctionCallsForAction(
+                                    .,
+                                    @value/string(),
+                                    false(),
+                                    $library-name,
+                                    $fr-form-model-vars,
+                                    'string($fr-service-headers-instance/@action-id)'
+                                )
+                            }"/>
+                    </xf:header>
+                </xsl:for-each>
+            </xsl:for-each>
         </xsl:copy>
     </xsl:template>
 
@@ -488,16 +517,49 @@
                 ]/xf:submission[
                     generate-id() = $service-submissions-ids
                 ]/xf:header">
+        <xsl:variable
+            name="library-name"
+            select="ancestor::xbl:binding[1]/frf:findAppFromSectionTemplateUri(namespace-uri-for-prefix('component', .))"/>
+        <xsl:variable name="header-name" select="normalize-space(xf:name)"/>
+        <xsl:variable
+            name="overriding-call-ids"
+            select="
+                let $service-name := substring-before(../@id, '-submission')
+                return
+                    for $sc in ancestor::xf:model[1]/fr:action[@version = '2018.2']//fr:service-call[
+                        @service = $service-name and
+                        exists(fr:header[@value][normalize-space(@name) = $header-name])
+                    ]
+                    return fr:service-call-id($sc)"/>
         <xsl:copy>
             <xsl:copy-of select="@*"/>
+            <xsl:if test="empty(@ref) and exists($overriding-call-ids)">
+                <xsl:attribute
+                    name="ref"
+                    select="
+                        concat(
+                            '.[not($fr-service-headers-instance/@call-id = (',
+                            string-join(for $id in $overriding-call-ids return concat('''', replace($id, '''', ''''''), ''''), ', '),
+                            '))]'
+                        )"/>
+            </xsl:if>
+            <xsl:if test="empty(@context) and exists(xf:value/@value)">
+                <xsl:attribute name="context" select="'instance(''fr-form-instance'')'"/>
+            </xsl:if>
             <xsl:copy-of select="xf:name"/>
-            <xsl:variable name="header-name" select="normalize-space(xf:name)"/>
             <!-- Read header value from instance, fallback to default value (with support for attribute and text content) -->
             <xf:value value="($fr-service-headers-instance/header[@name = '{$header-name}'][xxf:non-blank(.)], {
                 if (xf:value/@value) then
-                    xf:value/@value
+                    frf:replaceVarReferencesWithFunctionCallsForAction(
+                        xf:value/@value,
+                        xf:value/@value,
+                        false(),
+                        $library-name,
+                        $fr-form-model-vars,
+                        'event(''fr-action-id'')'
+                    )
                 else
-                    concat('''', xf:value/string(), '''')
+                    concat('''', replace(xf:value/string(), '''', ''''''), '''')
             })[1]"/>
         </xsl:copy>
     </xsl:template>

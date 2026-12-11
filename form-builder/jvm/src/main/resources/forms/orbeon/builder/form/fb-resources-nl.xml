@@ -437,6 +437,7 @@
                 <item id="0">Control-waarde</item>
                 <item id="1">Formule</item>
                 <item id="2">Alle control-waarden</item>
+                <item id="11">Geheim</item>
                 <choice label="Link">
                     <item id="3">Bewerkpagina</item>
                     <item id="4">Weergavepagina</item>
@@ -1621,6 +1622,24 @@
         <password>
             <label>Wachtwoord</label>
         </password>
+        <authentication-secret-mode>
+            <label>Bron van aanmeldgegevens</label>
+            <password>Wachtwoord</password>
+            <secret>Geheim</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Bron</label>
+            <text>Tekst</text>
+            <formula>Formule</formula>
+            <secret>Geheim</secret>
+        </header-value-type>
+        <secret>
+            <label>Geheim</label>
+            <format-label>Indeling</format-label>
+            <raw>Ruwe waarde</raw>
+            <bearer>Bearer-token</bearer>
+            <invalid-name>Ongeldige geheimnaam</invalid-name>
+        </secret>
         <request-body>
             <label>Request body</label>
             <hint>XML data (kan een SOAP envelope zijn)</hint>
@@ -1802,6 +1821,12 @@
         </destination-xpath>
         <parameters-group>URL-parameters</parameters-group>
         <headers-group>HTTP-headers</headers-group>
+        <secret>
+            <label>Geheim</label>
+            <format-label>Indeling</format-label>
+            <raw>Ruwe waarde</raw>
+            <bearer>Bearer-token</bearer>
+        </secret>
         <parameter-number>
             <label>Parameter aantal</label>
         </parameter-number>
@@ -1989,6 +2014,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Actie-XML is ongeldig</invalid-xml>
+            <invalid-secret-name>Ongeldige geheimnaam</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

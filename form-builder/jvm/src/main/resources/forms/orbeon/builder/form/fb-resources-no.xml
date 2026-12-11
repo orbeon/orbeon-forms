@@ -436,6 +436,7 @@
                 <item id="0">Kontrollverdi</item>
                 <item id="1">Formel</item>
                 <item id="2">Alle kontrollverdier</item>
+                <item id="11">Hemmelighet</item>
                 <choice label="Lenke">
                     <item id="3">Redigeringsside</item>
                     <item id="4">Visningsside</item>
@@ -1621,6 +1622,24 @@
         <password>
             <label>Passord</label>
         </password>
+        <authentication-secret-mode>
+            <label>Legitimasjonskilde</label>
+            <password>Passord</password>
+            <secret>Hemmelighet</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Kilde</label>
+            <text>Tekst</text>
+            <formula>Formel</formula>
+            <secret>Hemmelighet</secret>
+        </header-value-type>
+        <secret>
+            <label>Hemmelighet</label>
+            <format-label>Format</format-label>
+            <raw>Råverdi</raw>
+            <bearer>Bearer-token</bearer>
+            <invalid-name>Ugyldig hemmelighetsnavn</invalid-name>
+        </secret>
         <request-body>
             <label>Forespørselens body</label>
             <hint>XML-data (kan være en SOAP-konvolutt)</hint>
@@ -1802,6 +1821,12 @@
         </destination-xpath>
         <parameters-group>URL-parametre</parameters-group>
         <headers-group>HTTP-hoder</headers-group>
+        <secret>
+            <label>Hemmelighet</label>
+            <format-label>Format</format-label>
+            <raw>Råverdi</raw>
+            <bearer>Bearer-token</bearer>
+        </secret>
         <parameter-number>
             <label>Parameter number</label>
         </parameter-number>
@@ -1989,6 +2014,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Handlings-XML er ugyldig</invalid-xml>
+            <invalid-secret-name>Ugyldig hemmelighetsnavn</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

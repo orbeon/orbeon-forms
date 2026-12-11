@@ -131,6 +131,7 @@ object AllowedFunctions {
   val CompilerHelperFunctions: Set[(String, String)] = Set(
     ("java:org.orbeon.oxf.fr.FormRunner", "controlVariableValue"),          // safe, internal
     ("java:org.orbeon.oxf.fr.FormRunner", "controlVariableValueForAction"), // safe, internal
+    ("java:org.orbeon.oxf.fr.FormRunner", "serviceCallHeaderContext"),      // safe, internal
     ("java:org.orbeon.oxf.fr.FormRunner", "buildLinkBackToFormRunner"),     // safe, internal
     ("java:org.orbeon.oxf.fr.FormRunner", "controlNameFromId"),             // safe, internal, used by choice validation
 

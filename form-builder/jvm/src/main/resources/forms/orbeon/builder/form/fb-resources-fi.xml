@@ -457,6 +457,7 @@
                 <item id="0">Kontrollin arvo</item>
                 <item id="1">Kaava</item>
                 <item id="2">Kaikki kontrollin arvot</item>
+                <item id="11">Salaisuus</item>
                 <choice label="Linkki">
                     <item id="3">Muokkaussivu</item>
                     <item id="4">Katselusivu</item>
@@ -1634,6 +1635,24 @@
         <password>
             <label>Salasana</label>
         </password>
+        <authentication-secret-mode>
+            <label>Tunnisteen lähde</label>
+            <password>Salasana</password>
+            <secret>Salaisuus</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Lähde</label>
+            <text>Teksti</text>
+            <formula>Kaava</formula>
+            <secret>Salaisuus</secret>
+        </header-value-type>
+        <secret>
+            <label>Salaisuus</label>
+            <format-label>Muoto</format-label>
+            <raw>Raaka-arvo</raw>
+            <bearer>Bearer-tunniste</bearer>
+            <invalid-name>Virheellinen salaisuuden nimi</invalid-name>
+        </secret>
         <request-body>
             <label>Ohjelmakoodin pyyntö</label>
             <hint>XML-data (voi olla SOAP-kuori)</hint>
@@ -1815,6 +1834,12 @@
         </destination-xpath>
         <parameters-group>URL-parametrit</parameters-group>
         <headers-group>HTTP-otsakkeet</headers-group>
+        <secret>
+            <label>Salaisuus</label>
+            <format-label>Muoto</format-label>
+            <raw>Raaka-arvo</raw>
+            <bearer>Bearer-tunniste</bearer>
+        </secret>
         <parameter-number>
             <label>Parametrin numero</label>
         </parameter-number>
@@ -2002,6 +2027,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Toiminnon XML on virheellinen</invalid-xml>
+            <invalid-secret-name>Virheellinen salaisuuden nimi</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

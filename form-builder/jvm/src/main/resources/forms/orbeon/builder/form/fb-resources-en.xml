@@ -456,6 +456,7 @@
                 <item id="0">Control Value</item>
                 <item id="1">Formula</item>
                 <item id="2">All Control Values</item>
+                <item id="11">Secret</item>
                 <choice label="Link">
                     <item id="3">Edit page</item>
                     <item id="4">View page</item>
@@ -1658,6 +1659,24 @@
         <password>
             <label>Password</label>
         </password>
+        <authentication-secret-mode>
+            <label>Credential Source</label>
+            <password>Password</password>
+            <secret>Secret</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Source</label>
+            <text>Text</text>
+            <formula>Formula</formula>
+            <secret>Secret</secret>
+        </header-value-type>
+        <secret>
+            <label>Secret</label>
+            <format-label>Format</format-label>
+            <raw>Raw value</raw>
+            <bearer>Bearer token</bearer>
+            <invalid-name>Invalid secret name</invalid-name>
+        </secret>
         <request-body>
             <label>Request Body</label>
             <hint>XML data (can be a SOAP envelope)</hint>
@@ -1839,6 +1858,12 @@
         </destination-xpath>
         <parameters-group>URL Parameters</parameters-group>
         <headers-group>HTTP Headers</headers-group>
+        <secret>
+            <label>Secret</label>
+            <format-label>Format</format-label>
+            <raw>Raw value</raw>
+            <bearer>Bearer token</bearer>
+        </secret>
         <parameter-number>
             <label>Parameter number</label>
         </parameter-number>
@@ -2026,6 +2051,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Action XML is invalid</invalid-xml>
+            <invalid-secret-name>Invalid secret name</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

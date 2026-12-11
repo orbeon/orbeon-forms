@@ -2975,6 +2975,33 @@ body.orbeon {
         .fb-service-request-body textarea {
             height: ~"calc(@{fluidLineHeight} * 8 + 8px)";
         }
+
+        .fb-http-auth-secret-fields {
+            display: grid;
+            grid-template-columns: 140px minmax(0, 1fr);
+            column-gap: 8px;
+            align-items: start;
+
+            .fb-http-auth-secret-mode,
+            .fb-http-auth-secret-value {
+                min-width: 0;
+            }
+        }
+    }
+
+    .fb-dialog-http-services,
+    .fb-action-dialog {
+        .fb-secret-picker-fields {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 125px;
+            column-gap: 6px;
+            align-items: start;
+
+            .fb-secret-picker-name,
+            .fb-secret-picker-format {
+                min-width: 0;
+            }
+        }
     }
 
     // Action Editor dialog

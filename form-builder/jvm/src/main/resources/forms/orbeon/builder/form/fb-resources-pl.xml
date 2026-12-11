@@ -456,6 +456,7 @@
                 <item id="0">Wartość kontrolki</item>
                 <item id="1">Formuła</item>
                 <item id="2">Wszystkie wartości kontrolek</item>
+                <item id="11">Sekret</item>
                 <choice label="Link">
                     <item id="3">Strona edycji</item>
                     <item id="4">Strona podglądu</item>
@@ -1637,6 +1638,24 @@
         <password>
             <label>Hasło</label>
         </password>
+        <authentication-secret-mode>
+            <label>Źródło poświadczeń</label>
+            <password>Hasło</password>
+            <secret>Sekret</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Źródło</label>
+            <text>Tekst</text>
+            <formula>Formuła</formula>
+            <secret>Sekret</secret>
+        </header-value-type>
+        <secret>
+            <label>Sekret</label>
+            <format-label>Format</format-label>
+            <raw>Surowa wartość</raw>
+            <bearer>Token Bearer</bearer>
+            <invalid-name>Nieprawidłowa nazwa sekretu</invalid-name>
+        </secret>
         <request-body>
             <label>Treść żądania</label>
             <hint>Dane XML (mogą stanowić kopertę SOAP)</hint>
@@ -1818,6 +1837,12 @@
         </destination-xpath>
         <parameters-group>Parametry URL</parameters-group>
         <headers-group>Nagłówki HTTP</headers-group>
+        <secret>
+            <label>Sekret</label>
+            <format-label>Format</format-label>
+            <raw>Surowa wartość</raw>
+            <bearer>Token Bearer</bearer>
+        </secret>
         <parameter-number>
             <label>Numer parametru</label>
         </parameter-number>
@@ -2005,6 +2030,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>XML akcji jest nieprawidłowy</invalid-xml>
+            <invalid-secret-name>Nieprawidłowa nazwa sekretu</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

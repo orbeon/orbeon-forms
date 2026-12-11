@@ -436,6 +436,7 @@
                 <item id="0">Значение элемента</item>
                 <item id="1">Формула</item>
                 <item id="2">Все значения элементов</item>
+                <item id="11">Секрет</item>
                 <choice label="Ссылка">
                     <item id="3">Страница редактирования</item>
                     <item id="4">Страница просмотра</item>
@@ -1620,6 +1621,24 @@
         <password>
             <label>Пароль</label>
         </password>
+        <authentication-secret-mode>
+            <label>Источник учётных данных</label>
+            <password>Пароль</password>
+            <secret>Секрет</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Источник</label>
+            <text>Текст</text>
+            <formula>Формула</formula>
+            <secret>Секрет</secret>
+        </header-value-type>
+        <secret>
+            <label>Секрет</label>
+            <format-label>Формат</format-label>
+            <raw>Исходное значение</raw>
+            <bearer>Токен Bearer</bearer>
+            <invalid-name>Недопустимое имя секрета</invalid-name>
+        </secret>
         <request-body>
             <label>Тело запроса</label>
             <hint>Данные XML (может быть SOAP-обертка)</hint>
@@ -1801,6 +1820,12 @@
         </destination-xpath>
         <parameters-group>URL-параметры</parameters-group>
         <headers-group>HTTP-заголовки</headers-group>
+        <secret>
+            <label>Секрет</label>
+            <format-label>Формат</format-label>
+            <raw>Исходное значение</raw>
+            <bearer>Токен Bearer</bearer>
+        </secret>
         <parameter-number>
             <label>Номер параметра</label>
         </parameter-number>
@@ -1988,6 +2013,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>XML действия некорректен</invalid-xml>
+            <invalid-secret-name>Недопустимое имя секрета</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

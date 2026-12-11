@@ -28,6 +28,18 @@
             "/>
     </xsl:function>
 
+    <xsl:function name="fr:service-call-id" as="xs:string">
+        <xsl:param name="service-call" as="element(fr:service-call)"/>
+        <xsl:variable name="action-elem" select="$service-call/ancestor::fr:action[1]"/>
+        <xsl:sequence
+            select="
+                concat(
+                    $action-elem/@name/string(),
+                    '-',
+                    count($action-elem//fr:service-call intersect $service-call/preceding::fr:service-call) + 1
+                )"/>
+    </xsl:function>
+
     <xsl:variable
         name="form-load-fr-action-names"
         select="

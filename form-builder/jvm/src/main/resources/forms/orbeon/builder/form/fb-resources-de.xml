@@ -448,6 +448,7 @@
                 <item id="0">Steuerelement-Wert</item>
                 <item id="1">Formel Ausdruck</item>
                 <item id="2">Werte aller Steuerelemente</item>
+                <item id="11">Geheimnis</item>
                 <choice label="Link">
                     <item id="3">Bearbeitungsseite</item>
                     <item id="4">Ansichtsseite</item>
@@ -1590,6 +1591,24 @@
         <password>
             <label>Passwort</label>
         </password>
+        <authentication-secret-mode>
+            <label>Zugangsdaten-Quelle</label>
+            <password>Passwort</password>
+            <secret>Geheimnis</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Quelle</label>
+            <text>Text</text>
+            <formula>Formel</formula>
+            <secret>Geheimnis</secret>
+        </header-value-type>
+        <secret>
+            <label>Geheimnis</label>
+            <format-label>Format</format-label>
+            <raw>Rohwert</raw>
+            <bearer>Bearer-Token</bearer>
+            <invalid-name>Ungültiger Geheimnisname</invalid-name>
+        </secret>
         <request-body>
             <label>Hauptteil der Anfrage</label>
             <hint>XML-Daten (kann ein SOAP-Umschlag sein)</hint>
@@ -1771,6 +1790,12 @@
         </destination-xpath>
         <parameters-group>URL-Parameter</parameters-group>
         <headers-group>HTTP-Header</headers-group>
+        <secret>
+            <label>Geheimnis</label>
+            <format-label>Format</format-label>
+            <raw>Rohwert</raw>
+            <bearer>Bearer-Token</bearer>
+        </secret>
         <parameter-number>
             <label>Parameternummer</label>
         </parameter-number>
@@ -1958,6 +1983,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Aktions-XML ist ungültig</invalid-xml>
+            <invalid-secret-name>Ungültiger Geheimnisname</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

@@ -456,6 +456,7 @@
                 <item id="0">قيمة عنصر التحكم</item>
                 <item id="1">صيغة</item>
                 <item id="2">جميع قيم عناصر التحكم</item>
+                <item id="11">سر</item>
                 <choice label="رابط">
                     <item id="3">صفحة التحرير</item>
                     <item id="4">صفحة العرض</item>
@@ -1640,6 +1641,24 @@
         <password>
             <label>كلمة المرور</label>
         </password>
+        <authentication-secret-mode>
+            <label>مصدر بيانات الاعتماد</label>
+            <password>كلمة المرور</password>
+            <secret>سر</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>المصدر</label>
+            <text>نص</text>
+            <formula>صيغة</formula>
+            <secret>سر</secret>
+        </header-value-type>
+        <secret>
+            <label>سر</label>
+            <format-label>التنسيق</format-label>
+            <raw>قيمة خام</raw>
+            <bearer>رمز Bearer</bearer>
+            <invalid-name>اسم السر غير صالح</invalid-name>
+        </secret>
         <request-body>
             <label>محتوى الطلب</label>
             <hint>بيانات XML (يمكن أن تكون غلاف SOAP)</hint>
@@ -1821,6 +1840,12 @@
         </destination-xpath>
         <parameters-group>معلمات URL</parameters-group>
         <headers-group>ترويسات HTTP</headers-group>
+        <secret>
+            <label>سر</label>
+            <format-label>التنسيق</format-label>
+            <raw>قيمة خام</raw>
+            <bearer>رمز Bearer</bearer>
+        </secret>
         <parameter-number>
             <label>رقم المعلمة</label>
         </parameter-number>
@@ -2008,6 +2033,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>XML الإجراء غير صالح</invalid-xml>
+            <invalid-secret-name>اسم السر غير صالح</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

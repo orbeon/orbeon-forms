@@ -29,9 +29,11 @@ import org.orbeon.oxf.fr.Names.FormBinds
 import org.orbeon.oxf.fr.NodeInfoCell.*
 import org.orbeon.oxf.fr.XMLNames.{FRServiceCallTest, XFBindTest, XFInstanceTest, XFSendTest}
 import org.orbeon.oxf.fr.permission.*
+import org.orbeon.oxf.fr.process.ProcessEditorUI
 import org.orbeon.oxf.fr.process.SimpleProcess.{currentXFormsDocumentId, evaluateString}
 import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{ContentTypes, CoreCrossPlatformSupport, Mediatypes, PathUtils}
 import org.orbeon.oxf.xforms.action.XFormsAPI
@@ -42,7 +44,11 @@ import org.orbeon.oxf.xforms.analysis.model.{MipName, Types}
 import org.orbeon.oxf.xforms.control.XFormsSingleNodeControl
 import org.orbeon.oxf.xforms.control.controls.XFormsUploadControl
 import org.orbeon.oxf.xforms.event.XFormsEvent.PropertyValue
+import org.orbeon.oxf.xforms.event.events.XFormsSubmitEvent
+import org.orbeon.oxf.xforms.event.{Dispatch, EventCollector}
+import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.oxf.xforms.model.XFormsModelSchemaValidator
+import org.orbeon.oxf.xforms.submission.XFormsModelSubmission
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor.*
 import org.orbeon.oxf.xforms.xbl.BindingIndex.DatatypeMatch
 import org.orbeon.oxf.xforms.xbl.{BindingDescriptor, BindingIndex}
@@ -2437,4 +2443,101 @@ object FormBuilderXPathApi {
   //@XPathFunction
   def findRepeatItemControlsAsXML(repeatName: String, lang: String): NodeInfo =
     FormBuilder.findRepeatItemControlsAsXML(repeatName, lang)(FormBuilderDocContext())
+
+  //@XPathFunction
+  def isValidSecretName(secretName: String): Boolean =
+    FormRunnerSecretAccess.isValidSecretName(secretName)
+
+  //@XPathFunction
+  def isSecretHeaderExpression(expr: String): Boolean =
+    FormRunnerSecretAccess.parseSecretHeaderExpression(expr).isDefined
+
+  //@XPathFunction
+  def parseSecretHeaderName(expr: String): String =
+    FormRunnerSecretAccess.parseSecretHeaderExpression(expr).map(_._1).getOrElse("")
+
+  //@XPathFunction
+  def parseSecretHeaderFormat(expr: String): String =
+    FormRunnerSecretAccess.parseSecretHeaderExpression(expr).map(_._2.entryName).getOrElse(FormRunnerSecretAccess.SecretHeaderFormat.Raw.entryName)
+
+  //@XPathFunction
+  def formatSecretHeaderExpression(secretName: String, format: String): String =
+    FormRunnerSecretAccess.formatSecretHeaderExpression(
+      secretName,
+      FormRunnerSecretAccess.SecretHeaderFormat.fromString(format)
+    )
+
+  //@XPathFunction
+  def isSecretAvtExpression(avt: String): Boolean =
+    FormRunnerSecretAccess.parseSecretAvtExpression(avt).isDefined
+
+  //@XPathFunction
+  def parseSecretAvtName(avt: String): String =
+    FormRunnerSecretAccess.parseSecretAvtExpression(avt).getOrElse("")
+
+  //@XPathFunction
+  def formatSecretAvtExpression(secretName: String): String =
+    FormRunnerSecretAccess.formatSecretAvtExpression(secretName)
+
+  //@XPathFunction
+  def availableSecretNamesItemset(formOrModelElem: NodeInfo): NodeInfo = {
+    val secretNames =
+      if (! FormBuilderPermissionsOps.isFormBuilderAuthorized) {
+        Nil
+      } else {
+        val (rawApp, rawForm) = extractEditedAppForm(formOrModelElem)
+        val candidateAppForm =
+          if (AppForm(rawApp, rawForm).isSpecificAppForm && FormBuilderPermissionsOps.isFormBuilderPublishAuthorized(rawApp, rawForm))
+            AppForm(rawApp, rawForm)
+          else if (rawApp.nonEmpty && rawApp != "*" && FormBuilderPermissionsOps.isFormBuilderPublishAuthorized(rawApp, "*"))
+            AppForm(rawApp, "*")
+          else
+            AppForm("*", "*")
+
+        FormRunnerSecretAccess.availableSecretNamesForAppForm(candidateAppForm)
+      }
+
+    val itemsXml = secretNames.map(n => s"""<secret name="${n.escapeXmlMinimal}"/>""").mkString
+    ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(s"<secrets>$itemsXml</secrets>")
+  }
+
+  //@XPathFunction
+  def testHttpService(submissionId: String, formOrModelElem: NodeInfo): Unit = {
+    val xfc = XFormsFunction.context
+    val submissionOpt =
+      xfc.container
+        .resolveObjectByIdInScope(xfc.sourceEffectiveId, submissionId, None)
+        .collect { case s: XFormsModelSubmission => s }
+
+    submissionOpt.foreach { submission =>
+      val (rawApp, rawForm) = extractEditedAppForm(formOrModelElem)
+      val editedAppForm     = AppForm(rawApp, rawForm)
+      val canScopeToEdited  =
+        editedAppForm.isSpecificAppForm                  &&
+          FormBuilderPermissionsOps.isFormBuilderAuthorized &&
+          FormBuilderPermissionsOps.isFormBuilderPublishAuthorized(rawApp, rawForm)
+
+      def doSubmit(): Unit =
+        Dispatch.dispatchEvent(new XFormsSubmitEvent(submission), EventCollector.Throw)
+
+      if (canScopeToEdited)
+        FormRunnerSecretAccess.withEffectiveAppForm(editedAppForm)(doSubmit())
+      else
+        doSubmit()
+    }
+  }
+
+  private def extractEditedAppForm(formOrModelElem: NodeInfo): (String, String) = {
+    val metadataRootOpt =
+      Option(formOrModelElem).flatMap { elem =>
+        elem
+          .descendantOrSelf(XFInstanceTest)
+          .find(_.id == Names.MetadataInstance)
+          .flatMap(inst => (inst / *).headOption)
+      }
+
+    val app  = metadataRootOpt.flatMap(m => (m / "application-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val form = metadataRootOpt.flatMap(m => (m / "form-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    (app, form)
+  }
 }

@@ -454,6 +454,7 @@
                 <item id="0">Valeur du contrôle</item>
                 <item id="1">Formule</item>
                 <item id="2">Toutes les valeurs</item>
+                <item id="11">Secret</item>
                 <choice label="Lien">
                     <item id="3">Page d'édition</item>
                     <item id="4">Page de visualisation</item>
@@ -1659,6 +1660,24 @@
         <password>
             <label>Mot de passe</label>
         </password>
+        <authentication-secret-mode>
+            <label>Source du secret</label>
+            <password>Mot de passe</password>
+            <secret>Secret</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Source</label>
+            <text>Texte</text>
+            <formula>Formule</formula>
+            <secret>Secret</secret>
+        </header-value-type>
+        <secret>
+            <label>Secret</label>
+            <format-label>Format</format-label>
+            <raw>Valeur brute</raw>
+            <bearer>Jeton Bearer</bearer>
+            <invalid-name>Nom de secret invalide</invalid-name>
+        </secret>
         <request-body>
             <label>Corps de la requête</label>
             <hint>Document XML (peut être une enveloppe SOAP)</hint>
@@ -1840,6 +1859,12 @@
         </destination-xpath>
         <parameters-group>Paramètres d'URL</parameters-group>
         <headers-group>En-têtes HTTP</headers-group>
+        <secret>
+            <label>Secret</label>
+            <format-label>Format</format-label>
+            <raw>Valeur brute</raw>
+            <bearer>Jeton Bearer</bearer>
+        </secret>
         <parameter-number>
             <label>Numéro de paramètre</label>
         </parameter-number>
@@ -2027,6 +2052,7 @@
             <invalid-ncname>Doit être un identifiant XML valide</invalid-ncname>
             <invalid-positive-integer>Doit être un entier positif</invalid-positive-integer>
             <invalid-xml>Le XML de l’action est invalide</invalid-xml>
+            <invalid-secret-name>Nom de secret invalide</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

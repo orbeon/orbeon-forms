@@ -456,6 +456,7 @@
                 <item id="0">コントロールの値</item>
                 <item id="1">計算式</item>
                 <item id="2">全コントロールの値</item>
+                <item id="11">シークレット</item>
                 <choice label="リンク">
                     <item id="3">編集ページ</item>
                     <item id="4">閲覧ページ</item>
@@ -1632,6 +1633,24 @@
         <password>
             <label>パスワード</label>
         </password>
+        <authentication-secret-mode>
+            <label>認証情報のソース</label>
+            <password>パスワード</password>
+            <secret>シークレット</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>ソース</label>
+            <text>テキスト</text>
+            <formula>計算式</formula>
+            <secret>シークレット</secret>
+        </header-value-type>
+        <secret>
+            <label>シークレット</label>
+            <format-label>形式</format-label>
+            <raw>そのままの値</raw>
+            <bearer>Bearer トークン</bearer>
+            <invalid-name>無効なシークレット名です</invalid-name>
+        </secret>
         <request-body>
             <label>リクエストボディ</label>
             <hint>XMLデータ（SOAPエンベロープも可）</hint>
@@ -1813,6 +1832,12 @@
         </destination-xpath>
         <parameters-group>URLパラメーター</parameters-group>
         <headers-group>HTTPヘッダー</headers-group>
+        <secret>
+            <label>シークレット</label>
+            <format-label>形式</format-label>
+            <raw>そのままの値</raw>
+            <bearer>Bearer トークン</bearer>
+        </secret>
         <parameter-number>
             <label>パラメーター番号</label>
         </parameter-number>
@@ -2000,6 +2025,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>アクション XML が無効です</invalid-xml>
+            <invalid-secret-name>無効なシークレット名です</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

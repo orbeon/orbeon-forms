@@ -456,6 +456,7 @@
                 <item id="0">Kontrollvärde</item>
                 <item id="1">Formel</item>
                 <item id="2">Alla kontrollvärden</item>
+                <item id="11">Hemlighet</item>
                 <choice label="Länk">
                     <item id="3">Redigeringssida</item>
                     <item id="4">Visningssida</item>
@@ -1640,6 +1641,24 @@
         <password>
             <label>Passord</label>
         </password>
+        <authentication-secret-mode>
+            <label>Uppgiftskälla</label>
+            <password>Lösenord</password>
+            <secret>Hemlighet</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Källa</label>
+            <text>Text</text>
+            <formula>Formel</formula>
+            <secret>Hemlighet</secret>
+        </header-value-type>
+        <secret>
+            <label>Hemlighet</label>
+            <format-label>Format</format-label>
+            <raw>Råvärde</raw>
+            <bearer>Bearer-token</bearer>
+            <invalid-name>Ogiltigt hemlighetsnamn</invalid-name>
+        </secret>
         <request-body>
             <label>Anrop</label>
             <hint>XML-data, troligen SOAP envelope</hint>
@@ -1849,6 +1868,12 @@
         </destination-xpath>
         <parameters-group>URL-parametrar</parameters-group>
         <headers-group>HTTP-huvuden</headers-group>
+        <secret>
+            <label>Hemlighet</label>
+            <format-label>Format</format-label>
+            <raw>Råvärde</raw>
+            <bearer>Bearer-token</bearer>
+        </secret>
         <parameter-number>
             <label>Parameternummer</label>
         </parameter-number>
@@ -2036,6 +2061,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Åtgärds-XML är ogiltig</invalid-xml>
+            <invalid-secret-name>Ogiltigt hemlighetsnamn</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

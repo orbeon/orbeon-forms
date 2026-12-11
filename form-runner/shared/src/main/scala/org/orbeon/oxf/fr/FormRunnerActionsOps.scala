@@ -789,6 +789,16 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
   def actionNameFromBindingId(bindingId: String): String =
     bindingId.substring(0, bindingId.length - ActionBindingSuffix.length)
 
+  //@XPathFunction
+  def serviceCallHeaderContext(useIterationContext: Boolean): SequenceIterator =
+    XFormsFunction.context.containingDocument
+      .getAttribute("fr-service-call-header-context", if (useIterationContext) "iteration" else "original")
+      .collect {
+        case v: SequenceExtent if v.getLength > 0 => v.itemAt(0)
+        case v: Item                              => v
+      }
+      .toList
+
   def functionContextForFormRunnerContainingDocument(xfcd: XFormsContainingDocument) =
     XFormsFunction.Context(
       container         = xfcd,

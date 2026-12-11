@@ -540,18 +540,40 @@
             ref="xxf:instance('fr-service-request-instance')"
             origin="xf:parse(xxf:instance('{$service-name}-instance'))"/>
         <xsl:if test="exists(fr:header)">
-            <xf:delete ref="xxf:instance('fr-service-headers-instance')/header"/>
+            <xf:delete ref="xxf:instance('fr-service-headers-instance')/(header | @call-id | @action-id)"/>
         </xsl:if>
 
-        <xsl:variable name="request-actions" select="fr:value | fr:url-param | fr:sql-param | fr:header"/>
+        <xsl:variable name="value-headers"   select="fr:header[exists(@value)]"/>
+        <xsl:variable name="request-actions" select="fr:value | fr:url-param | fr:sql-param | fr:header[exists(@control)]"/>
+
+        <xsl:if test="exists($request-actions/self::fr:*/@value) or exists($value-headers)">
+            <xf:var
+                name="original-context"
+                value="."/>
+        </xsl:if>
+
+        <xsl:if test="exists($value-headers)">
+            <xf:insert
+                context="xxf:instance('fr-service-headers-instance')"
+                origin="(
+                    xf:attribute('call-id', '{replace(fr:service-call-id(.), '''', '''''')}'),
+                    xf:attribute('action-id', string($current-action-id))
+                )"/>
+            <xf:action type="xpath">
+                xxf:set-document-attribute('fr-service-call-header-context', 'original', $original-context)
+            </xf:action>
+            <xsl:if test="exists($value-headers[@expression-context = 'current-iteration'])">
+                <xf:action type="xpath">
+                    xxf:set-document-attribute(
+                        'fr-service-call-header-context',
+                        'iteration',
+                        xxf:get-document-attribute($current-action-id, '<xsl:value-of select="fr:build-context-param(.)"/>')
+                    )
+                </xf:action>
+            </xsl:if>
+        </xsl:if>
 
         <xsl:if test="exists($request-actions)">
-
-            <xsl:if test="exists($request-actions/self::fr:*/@value)">
-                <xf:var
-                    name="original-context"
-                    value="."/>
-            </xsl:if>
 
             <xf:action context="xxf:instance('fr-service-request-instance')" class="fr-action-impl">
                 <xsl:for-each select="$request-actions">
@@ -680,6 +702,14 @@
                 <xf:property name="fr-response-must-await" value="'{$response-must-await-opt}'"/>
             </xsl:if>
         </xf:send>
+        <xsl:if test="exists(fr:header)">
+            <xf:delete ref="xxf:instance('fr-service-headers-instance')/(header | @call-id | @action-id)"/>
+            <xsl:if test="exists($value-headers)">
+                <xf:action type="xpath">
+                    xxf:remove-document-attributes('fr-service-call-header-context')
+                </xf:action>
+            </xsl:if>
+        </xsl:if>
 
     </xsl:template>
 

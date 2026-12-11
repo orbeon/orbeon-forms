@@ -444,6 +444,7 @@
                 <item id="0">Valore del controllo</item>
                 <item id="1">Formula</item>
                 <item id="2">Tutti i valori dei controlli</item>
+                <item id="11">Segreto</item>
                 <choice label="Collegamento">
                     <item id="3">Pagina Modifica</item>
                     <item id="4">Pagina Visualizza</item>
@@ -1593,6 +1594,24 @@
         <password>
             <label>Password</label>
         </password>
+        <authentication-secret-mode>
+            <label>Origine credenziale</label>
+            <password>Password</password>
+            <secret>Segreto</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Sorgente</label>
+            <text>Testo</text>
+            <formula>Formula</formula>
+            <secret>Segreto</secret>
+        </header-value-type>
+        <secret>
+            <label>Segreto</label>
+            <format-label>Formato</format-label>
+            <raw>Valore grezzo</raw>
+            <bearer>Token Bearer</bearer>
+            <invalid-name>Nome del segreto non valido</invalid-name>
+        </secret>
         <request-body>
             <label>Corpo della richiesta</label>
             <hint>Dati XML (puo essere un involucro SOAP)</hint>
@@ -1774,6 +1793,12 @@
         </destination-xpath>
         <parameters-group>Parametri URL</parameters-group>
         <headers-group>Intestazioni HTTP</headers-group>
+        <secret>
+            <label>Segreto</label>
+            <format-label>Formato</format-label>
+            <raw>Valore grezzo</raw>
+            <bearer>Token Bearer</bearer>
+        </secret>
         <parameter-number>
             <label>Numero del parametro</label>
         </parameter-number>
@@ -1961,6 +1986,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>L’XML dell’azione non è valido</invalid-xml>
+            <invalid-secret-name>Nome del segreto non valido</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

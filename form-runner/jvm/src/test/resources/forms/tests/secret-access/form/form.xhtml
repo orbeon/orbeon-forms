@@ -20,6 +20,8 @@
                             <service-secret-in-bind/>
                             <xpath-secret-in-bind/>
                             <other-app-secret-in-bind/>
+                            <service-target-url/>
+                            <trigger-crm-service/>
                         </grid-1>
                     </section-1>
                 </form>
@@ -48,6 +50,14 @@
                             name="other-app-secret-in-bind"
                             ref="other-app-secret-in-bind"
                             calculate="string(fr:secret('hr-only-key'))"/>
+                        <xf:bind
+                            id="service-target-url-bind"
+                            name="service-target-url"
+                            ref="service-target-url"/>
+                        <xf:bind
+                            id="trigger-crm-service-bind"
+                            name="trigger-crm-service"
+                            ref="trigger-crm-service"/>
                     </xf:bind>
                 </xf:bind>
             </xf:bind>
@@ -77,6 +87,8 @@
                         <service-secret-in-bind><label>Service Secret</label><hint/></service-secret-in-bind>
                         <xpath-secret-in-bind><label>XPath Secret</label><hint/></xpath-secret-in-bind>
                         <other-app-secret-in-bind><label>Other App Secret</label><hint/></other-app-secret-in-bind>
+                        <service-target-url><label>Target URL</label><hint/></service-target-url>
+                        <trigger-crm-service><label>Call CRM Service</label><hint/></trigger-crm-service>
                     </resource>
                 </resources>
             </xf:instance>
@@ -141,6 +153,43 @@
                 </xf:send>
             </xf:action>
 
+            <xf:instance
+                id="crm-action-service-instance"
+                class="fr-service"
+                xxf:exclude-result-prefixes="#all">
+                <body>&lt;request/&gt;</body>
+            </xf:instance>
+
+            <xf:submission
+                id="crm-action-service-submission"
+                class="fr-service"
+                resource="{$service-target-url}"
+                method="post"
+                serialization="application/xml"
+                mediatype="application/xml">
+                <xf:header>
+                    <xf:name>X-Service-Default</xf:name>
+                    <xf:value value="string(fr:secret('crm-token'))"/>
+                </xf:header>
+                <xf:header>
+                    <xf:name>Authorization</xf:name>
+                    <xf:value>overridden-default</xf:value>
+                </xf:header>
+            </xf:submission>
+
+            <fr:listener
+                version="2018.2"
+                events="activated"
+                controls="trigger-crm-service"
+                actions="call-crm-action"/>
+
+            <fr:action name="call-crm-action" version="2018.2">
+                <fr:service-call service="crm-action-service">
+                    <fr:header name="Authorization" value="concat('Bearer ', fr:secret('crm-token'))"/>
+                    <fr:header name="X-Action-Server-Only" value="string(fr:secret('server-only-token'))"/>
+                </fr:service-call>
+            </fr:action>
+
         </xf:model>
     </xh:head>
     <xh:body>
@@ -168,6 +217,16 @@
                             <xf:input id="other-app-secret-in-bind-control" bind="other-app-secret-in-bind-bind">
                                 <xf:label ref="$form-resources/other-app-secret-in-bind/label"/>
                             </xf:input>
+                        </fr:c>
+                        <fr:c y="3" x="1" w="6">
+                            <xf:input id="service-target-url-control" bind="service-target-url-bind">
+                                <xf:label ref="$form-resources/service-target-url/label"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="3" x="7" w="6">
+                            <xf:trigger id="trigger-crm-service-control" bind="trigger-crm-service-bind">
+                                <xf:label ref="$form-resources/trigger-crm-service/label"/>
+                            </xf:trigger>
                         </fr:c>
                     </fr:grid>
                 </fr:section>

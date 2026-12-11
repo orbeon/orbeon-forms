@@ -16,9 +16,9 @@ package org.orbeon.oxf.fr
 import org.log4s.Logger
 import org.orbeon.dom.QName
 import org.orbeon.oxf.fr.FormRunnerCommon.frc
-import org.orbeon.oxf.properties.Property
+import org.orbeon.oxf.properties.{Property, PropertySet}
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{ConfigurationSecretCrypto, LoggerFactory}
+import org.orbeon.oxf.util.{ConfigurationSecretCrypto, CoreCrossPlatformSupport, DynamicVariable, LoggerFactory}
 import org.orbeon.oxf.xforms.submission.OutboundHttpSubmissionContext
 
 import java.net.URI
@@ -194,16 +194,110 @@ object FormRunnerSecretAccess {
       allowedUrlPrefixes.exists(prefix => matchesAllowedUrlPrefix(targetUri, prefix))
     )
 
+  sealed trait SecretHeaderFormat {
+    def entryName: String
+  }
+
+  object SecretHeaderFormat {
+    case object Raw    extends SecretHeaderFormat { val entryName = "raw"    }
+    case object Bearer extends SecretHeaderFormat { val entryName = "bearer" }
+
+    def fromString(raw: String): SecretHeaderFormat =
+      if (Option(raw).exists(_.trimAllToEmpty == Bearer.entryName)) Bearer else Raw
+  }
+
+  def formatSecretHeaderExpression(secretName: String, format: SecretHeaderFormat): String = {
+    val trimmed = Option(secretName).map(_.trimAllToEmpty).getOrElse("")
+    if (! isValidSecretName(trimmed))
+      ""
+    else
+      format match {
+        case SecretHeaderFormat.Raw    => s"fr:secret('$trimmed')"
+        case SecretHeaderFormat.Bearer => s"concat('Bearer ', fr:secret('$trimmed'))"
+      }
+  }
+
+  def parseSecretHeaderExpression(expr: String): Option[(String, SecretHeaderFormat)] =
+    Option(expr).map(_.trimAllToEmpty).flatMap {
+      case RawSecretExprRegex(s1, s2) =>
+        val name = Option(s1).getOrElse(s2)
+        Option.when(isValidSecretName(name))((name, SecretHeaderFormat.Raw))
+      case BearerSecretExprRegex(s1, s2) =>
+        val name = Option(s1).getOrElse(s2)
+        Option.when(isValidSecretName(name))((name, SecretHeaderFormat.Bearer))
+      case _ =>
+        scala.None
+    }
+
+  def formatSecretAvtExpression(secretName: String): String = {
+    val trimmed = Option(secretName).map(_.trimAllToEmpty).getOrElse("")
+    if (! isValidSecretName(trimmed))
+      ""
+    else
+      s"{fr:secret('$trimmed')}"
+  }
+
+  def parseSecretAvtExpression(avt: String): Option[String] =
+    Option(avt).map(_.trimAllToEmpty).flatMap {
+      case SecretAvtRegex(s1, s2) =>
+        val name = Option(s1).getOrElse(s2)
+        Option.when(isValidSecretName(name))(name)
+      case _ =>
+        scala.None
+    }
+
+  def withEffectiveAppForm[T](appForm: AppForm)(body: => T): T =
+    effectiveAppFormDyn.withValue(appForm)(body)
+
+  // Returns sorted valid `oxf.fr.secret.<name>.*` names in scope for `appForm` whose access is `service` or `xpath`.
+  // Never decrypts or reads secret values for encrypted properties.
+  def availableSecretNamesForAppForm(
+    appForm    : AppForm,
+    propertySet: PropertySet = CoreCrossPlatformSupport.properties
+  ): List[String] = {
+    val lookupAppForm =
+      AppForm(
+        app  = Option(appForm.app).flatMap(_.trimAllToOpt).getOrElse(PropertySet.StarToken),
+        form = Option(appForm.form).flatMap(_.trimAllToOpt).getOrElse(PropertySet.StarToken)
+      )
+
+    val candidateNames =
+      propertySet
+        .propertiesStartsWith(SecretPropertyRoot, matchWildcards = false)
+        .flatMap { propName =>
+          if (propName.startsWith(SecretPropertyPrefix))
+            propName.substring(SecretPropertyPrefix.length).splitTo[List](".") match {
+              case List(secretName, _, _) if isValidSecretName(secretName) => List(secretName)
+              case _                                                       => Nil
+            }
+          else
+            Nil
+        }
+        .distinct
+        .sorted
+
+    candidateNames.filter { secretName =>
+      frc.formRunnerRawProperty(s"$SecretPropertyPrefix$secretName", lookupAppForm, propertySet = propertySet).exists { prop =>
+        (prop.encrypted || prop.nonBlankStringValue.isDefined) && (
+          SecretAccess.fromProperty(prop) match {
+            case SecretAccess.Service | SecretAccess.XPath => true
+            case SecretAccess.None                         => false
+          }
+        )
+      }
+    }
+  }
+
   def resolveSecret(secretName: String): Option[String] = {
     val trimmedName = Option(secretName).map(_.trimAllToEmpty).getOrElse("")
     if (! isValidSecretName(trimmedName)) {
       scala.None
     } else {
-      implicit val frParams: FormRunnerParams = FormRunnerParams()
-      if (! frParams.appForm.isSpecificAppForm) {
+      val effectiveAppForm = effectiveAppFormDyn.value.getOrElse(FormRunnerParams().appForm)
+      if (! effectiveAppForm.isSpecificAppForm) {
         scala.None
       } else {
-        frc.formRunnerRawProperty(s"$SecretPropertyPrefix$trimmedName")(frParams).flatMap { prop =>
+        frc.formRunnerRawProperty(s"$SecretPropertyPrefix$trimmedName", effectiveAppForm).flatMap { prop =>
           SecretAccess.fromProperty(prop) match {
             case SecretAccess.None =>
               scala.None
@@ -226,6 +320,12 @@ object FormRunnerSecretAccess {
   private object Private {
 
     val logger: Logger = LoggerFactory.createLogger("org.orbeon.crypto")
+
+    val effectiveAppFormDyn = new DynamicVariable[AppForm](initial = scala.None, isInheritable = false)
+
+    val RawSecretExprRegex    = """^\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*$""".r
+    val BearerSecretExprRegex = """^\s*concat\(\s*(?:'Bearer '|"Bearer ")\s*,\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\)\s*$""".r
+    val SecretAvtRegex        = """^\s*\{\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\}\s*$""".r
 
     def effectivePort(uri: URI): Int =
       if (uri.getPort != -1)

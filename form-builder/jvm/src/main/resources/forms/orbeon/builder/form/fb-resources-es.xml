@@ -436,6 +436,7 @@
                 <item id="0">Valor del control</item>
                 <item id="1">Fórmula</item>
                 <item id="2">Todos los valores de controles</item>
+                <item id="11">Secreto</item>
                 <choice label="Enlace">
                     <item id="3">Página de edición</item>
                     <item id="4">Página de visualización</item>
@@ -1606,6 +1607,24 @@
         <password>
             <label>Contraseña</label>
         </password>
+        <authentication-secret-mode>
+            <label>Origen de la credencial</label>
+            <password>Contraseña</password>
+            <secret>Secreto</secret>
+        </authentication-secret-mode>
+        <header-value-type>
+            <label>Origen</label>
+            <text>Texto</text>
+            <formula>Fórmula</formula>
+            <secret>Secreto</secret>
+        </header-value-type>
+        <secret>
+            <label>Secreto</label>
+            <format-label>Formato</format-label>
+            <raw>Valor sin prefijo</raw>
+            <bearer>Token Bearer</bearer>
+            <invalid-name>Nombre de secreto no válido</invalid-name>
+        </secret>
         <request-body>
             <label>Cuerpo de la Solicitud</label>
             <hint>Datos XML (pueder ser un "SOAP envelope")</hint>
@@ -1815,6 +1834,12 @@
         </destination-xpath>
         <parameters-group>Parámetros de URL</parameters-group>
         <headers-group>Encabezados HTTP</headers-group>
+        <secret>
+            <label>Secreto</label>
+            <format-label>Formato</format-label>
+            <raw>Valor sin prefijo</raw>
+            <bearer>Token Bearer</bearer>
+        </secret>
         <parameter-number>
             <label>Número de parámetro</label>
         </parameter-number>
@@ -2002,6 +2027,7 @@
             <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>El XML de la acción no es válido</invalid-xml>
+            <invalid-secret-name>Nombre de secreto no válido</invalid-secret-name>
         </alerts>
     </dialog-actions>
     <dialog-test>

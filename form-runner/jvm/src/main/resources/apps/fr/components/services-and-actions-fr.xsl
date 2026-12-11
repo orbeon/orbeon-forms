@@ -33,28 +33,24 @@
         <xsl:param name="library-name"    as="xs:string?"/>
         <xsl:param name="section-name"    as="xs:string?"/>
 
+        <xsl:variable name="at-tokens" select="p:split($at)" as="xs:string*"/>
+
         <xsl:choose>
-            <xsl:when test="exists($at)">
+            <xsl:when test="exists($at-tokens)">
+                <xsl:for-each select="$at-tokens">
+                    <xsl:if test="not(. = ('start', 'end', 'all') or (. castable as xs:integer and xs:integer(.) gt 0))">
+                        <xsl:sequence select="error()"/>
+                    </xsl:if>
+                </xsl:for-each>
                 <xsl:attribute
                     name="iterate"
                     select="
                         concat(
-                            'frf:resolveTargetRelativeToActionSourceFromBinds(''',
-                            $model-id,
-                            ''', ''',
+                            'frf:resolveTargetRelativeToActionSourceFromBinds(xxf:get-document-attribute($current-action-id, ''action-source''), ''',
                             $to-control-name,
-                            ''')[',
-                            if ($at = 'end') then
-                                'last()'
-                            else if ($at = 'start') then
-                                '1'
-                            else if ($at castable as xs:integer) then
-                                xs:integer($at)
-                            else if ($at = 'all') then
-                                'true()'
-                            else
-                                error(),
-                            ']'
+                            ''', ''',
+                            string-join($at-tokens, ' '),
+                            ''')'
                         )"/>
             </xsl:when>
             <xsl:when test="exists($section-name)">

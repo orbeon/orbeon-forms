@@ -53,19 +53,10 @@
             <xf:var
                 name="resolved-data-holders"
                 value="
-                    if (empty($at)) then
+                    if (empty($at) or xxf:is-blank($at)) then
                         frf:resolveTargetRelativeToActionSource($action-source, $control-name, false(), ())
                     else
-                        frf:resolveTargetRelativeToActionSourceFromBinds('{$model-id}', $control-name)[
-                            if ($at = 'end') then
-                                last()
-                            else if ($at = 'start') then
-                                1
-                            else if ($at castable as xs:integer) then
-                                xs:integer($at)
-                            else
-                                error()
-                        ]
+                        frf:resolveTargetRelativeToActionSourceFromBinds($action-source, $control-name, $at)
             "/>
 
             <xf:var

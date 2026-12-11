@@ -49,22 +49,14 @@ object FormRunnerActionApi {
     val selectedItems =
       atOpt match {
         case Some(at) =>
-
-          val allItems =
-            FormRunner.resolveTargetRelativeToActionSourceFromControlsFromBindOpt(
-              xfc.container,
-              xfc.modelOpt,
-              xfc.sourceEffectiveId,
-              modelAbsoluteId,
-              controlName
-            ).toList.flatMap(_.toList) // https://github.com/orbeon/orbeon-forms/issues/6016
-
-          at match {
-            case "start" => allItems.headOption.toList
-            case "end"   => allItems.lastOption.toList
-            case "all"   => allItems
-            case i       => allItems.lift(i.toInt - 1).toList
-          }
+          FormRunner.resolveTargetRelativeToActionSourceFromControlsFromBindWithAtOpt(
+            xfc.container,
+            xfc.modelOpt,
+            xfc.sourceEffectiveId,
+            modelAbsoluteId,
+            controlName,
+            at
+          ).toList.flatMap(_.toList)
 
         case None =>
           FormRunner.resolveTargetRelativeToActionSourceOpt(

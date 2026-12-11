@@ -28,13 +28,14 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.action.XFormsAPI.topLevelInstance
 import org.orbeon.oxf.xforms.analysis.ElementAnalysis
-import org.orbeon.oxf.xforms.analysis.controls.ComponentControl
+import org.orbeon.oxf.xforms.analysis.controls.{ComponentControl, RepeatControl}
+import org.orbeon.oxf.xforms.analysis.model.StaticBind
 import org.orbeon.oxf.xforms.control.*
 import org.orbeon.oxf.xforms.control.controls.{XFormsOutputControl, XFormsSelect1Control, XFormsSelectControl, XFormsUploadControl}
 import org.orbeon.oxf.xforms.event.EventCollector.ErrorEventCollector
 import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.oxf.xforms.itemset.ItemsetSupport
-import org.orbeon.oxf.xforms.model.{BindVariableResolver, InstanceData, RuntimeBind, XFormsModel}
+import org.orbeon.oxf.xforms.model.{BindIteration, BindNode, BindVariableResolver, InstanceData, RuntimeBind, XFormsModel}
 import org.orbeon.oxf.xforms.submission.SubmissionUtils
 import org.orbeon.oxf.xforms.xbl.XBLContainer
 import org.orbeon.oxf.xforms.{NodeInfoFactory, XFormsContainingDocument}
@@ -43,10 +44,12 @@ import org.orbeon.saxon.value.SequenceExtent
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.scaxon.NodeInfoConversions
 import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xforms.xbl.Scope
 import org.orbeon.xforms.{XFormsId, XFormsNames}
 import shapeless.syntax.typeable.typeableOps
 
 import scala.collection.mutable
+import scala.jdk.CollectionConverters.*
 import scala.util.Try
 
 
@@ -134,6 +137,25 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
       actionSourceAbsoluteId,
       targetControlName
     ).map(_.toList) // https://github.com/orbeon/orbeon-forms/issues/6016
+  }
+
+  //@XPathFunction
+  def resolveTargetRelativeToActionSourceFromBinds(
+    actionSourceAbsoluteId : String,
+    targetControlName      : String,
+    at                     : String
+  ): SequenceIterator = {
+
+    val xfc = XFormsFunction.context
+
+    resolveTargetRelativeToActionSourceFromControlsFromBindWithAtOpt(
+      xfc.container,
+      xfc.modelOpt,
+      xfc.sourceEffectiveId,
+      actionSourceAbsoluteId,
+      targetControlName,
+      at
+    ).map(_.toList)
   }
 
   //@XPathFunction
@@ -437,6 +459,80 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
       } yield
         value
     }
+
+  def resolveTargetRelativeToActionSourceFromControlsFromBindWithAtOpt(
+    container              : XBLContainer,
+    modelOpt               : Option[XFormsModel],
+    sourceEffectiveId      : String,
+    actionSourceAbsoluteId : String,
+    targetControlName      : String,
+    at                     : String
+  ): Option[Iterator[Item]] = {
+    val tokens = at.trimAllToEmpty.splitTo[List]().map(TargetPosition.fromString)
+
+    if (tokens.isEmpty) {
+      resolveTargetRelativeToActionSourceFromControlsFromBindOpt(
+        container,
+        modelOpt,
+        sourceEffectiveId,
+        actionSourceAbsoluteId,
+        targetControlName
+      )
+    } else {
+      modelOpt.flatMap { model =>
+        model.modelBindsOpt.flatMap { modelBinds =>
+          model.staticModel.bindsById.get(bindId(targetControlName)).map { targetStaticBind =>
+            val targetAncestorOrSelf = targetStaticBind.ancestorOrSelfBinds.reverse
+            val targetControlAnalysisOpt =
+              Option(container.innerScope.prefixedIdForStaticId(controlId(targetControlName)))
+                .flatMap(container.partAnalysis.findControlAnalysis)
+
+            val targetRepeatsRootToLeaf =
+              targetControlAnalysisOpt.toList.flatMap(a =>
+                a.ancestorRepeats.filter(_.scope == a.scope).reverse
+              )
+
+            val repeatIterationBindIds =
+              findRepeatIterationBindIds(targetAncestorOrSelf, targetRepeatsRootToLeaf, targetControlAnalysisOpt.map(_.scope))
+
+            if (repeatIterationBindIds.isEmpty) {
+              val allItems =
+                searchDescendantRuntimeBindsWithAt(targetAncestorOrSelf, modelBinds.topLevelBinds, Map.empty)
+                  .flatMap(_.items.asScala.iterator)
+                  .toList
+              if (tokens.size == 1)
+                selectItemsAtPosition(allItems, tokens.head)
+              else
+                throw new IllegalArgumentException(s"too many `at` tokens (`$at`) specified for control `$targetControlName`")
+            } else {
+              val totalDepth = repeatIterationBindIds.size
+              if (tokens.size > totalDepth)
+                throw new IllegalArgumentException(s"too many `at` tokens (`$at`) specified for control `$targetControlName`")
+
+              val commonIndexesRootToLeaf =
+                targetControlAnalysisOpt
+                  .map(a => findCommonRepeatIndexes(container, actionSourceAbsoluteId, targetRepeatsRootToLeaf, a.scope))
+                  .getOrElse(Nil)
+
+              val commonDepth    = commonIndexesRootToLeaf.size
+              val remainingDepth = totalDepth - commonDepth
+
+              val positions =
+                if (tokens.size <= remainingDepth)
+                  commonIndexesRootToLeaf.map(TargetPosition.Specific.apply) ::: padTargetPositions(tokens, remainingDepth)
+                else
+                  padTargetPositions(tokens, totalDepth)
+
+              val positionByBindId = repeatIterationBindIds.zip(positions).toMap
+
+              searchDescendantRuntimeBindsWithAt(targetAncestorOrSelf, modelBinds.topLevelBinds, positionByBindId)
+                .flatMap(_.items.asScala.iterator)
+            }
+          }
+        }
+      }
+    }
+  }
 
   def resolveTargetRelativeToActionSourceOpt(
     actionSourceAbsoluteId : String,
@@ -1041,5 +1137,137 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
               textContent(holder.attValueOpt(token).getOrElse(""))
             )
         }
+
+    sealed trait TargetPosition
+    object TargetPosition {
+      case object Start            extends TargetPosition
+      case object End              extends TargetPosition
+      case object All              extends TargetPosition
+      case class  Specific(p: Int) extends TargetPosition
+
+      def fromString(s: String): TargetPosition =
+        s match {
+          case "start"  => Start
+          case "end"    => End
+          case "all"    => All
+          case maybeInt =>
+            maybeInt.toIntOption
+              .filter(_ > 0)
+              .map(Specific.apply)
+              .getOrElse(throw new IllegalArgumentException(s"invalid `at` token: `$maybeInt`"))
+        }
+    }
+
+    def padTargetPositions(tokens: List[TargetPosition], depth: Int): List[TargetPosition] =
+      if (tokens == List(TargetPosition.All))
+        List.fill(depth)(TargetPosition.All)
+      else
+        tokens.reverse.padTo(depth, TargetPosition.End).reverse
+
+    def findRepeatIterationBindIds(
+      targetAncestorOrSelf   : List[StaticBind],
+      targetRepeatsRootToLeaf: List[RepeatControl],
+      targetScopeOpt         : Option[Scope]
+    ): List[String] = {
+      val pathBindIds     = targetAncestorOrSelf.map(_.staticId)
+      val pathBindIdIndex = pathBindIds.zipWithIndex.toMap
+
+      targetRepeatsRootToLeaf.flatMap { repeatControl =>
+        val candidateElems =
+          (Iterator.single[ElementAnalysis](repeatControl) ++
+            ElementAnalysis.ancestorsIterator(repeatControl, includeSelf = false)
+              .takeWhile(! _.isInstanceOf[RepeatControl]))
+            .filter(elem => targetScopeOpt.contains(elem.scope))
+
+        candidateElems.flatMap { elem =>
+          elem.bind
+            .filter(pathBindIdIndex.contains)
+            .orElse(frc.controlNameFromIdOpt(elem.staticId).map(bindId).filter(pathBindIdIndex.contains))
+            .map { containerBindId =>
+              val idx = pathBindIdIndex(containerBindId)
+              if (elem.attributeValueOpt("repeat").contains(frc.RepeatContentToken) && idx + 1 < pathBindIds.size - 1)
+                pathBindIds(idx + 1)
+              else
+                containerBindId
+            }
+        }.nextOption()
+      }.distinct
+    }
+
+    def findCommonRepeatIndexes(
+      container              : XBLContainer,
+      actionSourceAbsoluteId : String,
+      targetRepeatsRootToLeaf: List[RepeatControl],
+      targetScope            : Scope
+    ): List[Int] =
+      Option(actionSourceAbsoluteId)
+        .flatMap(_.trimAllToOpt)
+        .filter(XFormsId.isAbsoluteId)
+        .map(XFormsId.absoluteIdToEffectiveId)
+        .toList
+        .flatMap { sourceEffId =>
+          val sourceRepeatsAll =
+            container.containingDocument.staticOps
+              .findControlAnalysis(XFormsId.getPrefixedId(sourceEffId))
+              .toList
+              .flatMap(_.ancestorRepeatsAcrossParts)
+              .reverse
+          val sourceParts = XFormsId.getEffectiveIdSuffixParts(sourceEffId)
+
+          sourceRepeatsAll
+            .zip(sourceParts)
+            .filter(_._1.scope == targetScope)
+            .zip(targetRepeatsRootToLeaf)
+            .takeWhile { case ((sr, _), tr) => sr.prefixedId == tr.prefixedId }
+            .map(_._1._2)
+        }
+
+    def selectBindNodesAtPosition(nodes: collection.Seq[BindNode], position: TargetPosition): Iterator[BindNode] =
+      position match {
+        case TargetPosition.Start       => nodes.headOption.iterator
+        case TargetPosition.End         => nodes.lastOption.iterator
+        case TargetPosition.All         => nodes.iterator
+        case TargetPosition.Specific(p) => nodes.lift(p - 1).iterator
+      }
+
+    def selectItemsAtPosition(items: List[Item], position: TargetPosition): Iterator[Item] =
+      position match {
+        case TargetPosition.Start       => items.headOption.iterator
+        case TargetPosition.End         => items.lastOption.iterator
+        case TargetPosition.All         => items.iterator
+        case TargetPosition.Specific(p) => items.lift(p - 1).iterator
+      }
+
+    def searchDescendantRuntimeBindsWithAt(
+      targetAncestorOrSelf: List[StaticBind],
+      rootBinds           : Seq[RuntimeBind],
+      positionByBindId    : Map[String, TargetPosition]
+    ): Iterator[RuntimeBind] = {
+
+      def nextNodes(binds: Iterator[RuntimeBind], path: List[String]): Iterator[RuntimeBind] =
+        path match {
+          case Nil =>
+            Iterator.empty
+          case nextId :: pathTail =>
+            binds.find(_.staticId == nextId) match {
+              case None =>
+                Iterator.empty
+              case Some(nextBind) =>
+                if (pathTail.isEmpty) {
+                  Iterator.single(nextBind)
+                } else {
+                  val selectedBindNodes =
+                    positionByBindId.get(nextId) match {
+                      case Some(pos) => selectBindNodesAtPosition(nextBind.bindNodes, pos)
+                      case None      => nextBind.bindNodes.iterator
+                    }
+                  selectedBindNodes.collect { case iteration: BindIteration => iteration }
+                    .flatMap(iteration => nextNodes(iteration.childrenBinds.iterator, pathTail))
+                }
+            }
+        }
+
+      nextNodes(rootBinds.iterator, targetAncestorOrSelf.map(_.staticId))
+    }
   }
 }

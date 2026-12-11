@@ -578,11 +578,19 @@ body.orbeon {
     .fb-row-editor {
         position: absolute; top: 0; left: 0;             // Its left/right in the browser relative to the current section
         display: none;                                   // Shown in code when mouse over section
-        i:not([class ~= 'disabled']) { cursor: pointer } // Non-disabled icons are clickable
+    }
+
+    .fb-section-grid-editor,
+    .fb-control-editor-left,
+    .fb-control-editor-right,
+    .fb-control-editor-top,
+    .fb-row-editor {
+        i:not([class ~= 'disabled']):not(.fb-row-handle):not(.fb-control-handle) { cursor: pointer } // Non-disabled icons are clickable
     }
 
     .fb-section-grid-editor,
     .fb-grid-move-handle,
+    .fb-section-move-handle,
     .fb-control-editor-left,
     .fb-control-editor-right,
     .fb-row-editor {
@@ -771,27 +779,21 @@ body.orbeon {
         transform: translateY(-50%);
         display: none;
         z-index: 2;
+        opacity: 0;
+        transition: opacity 120ms ease;
 
         &> div {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 24px;
-            height: 24px;
-            border-radius: calc(var(--orbeon-body-decorations-border-radius) - 2px);
-            color: var(--orbeon-section-title-color);
-            opacity: 0.35;
-            transition: opacity 120ms ease, background-color 120ms ease;
+            margin-top: 0;
         }
 
-        &.hover > div {
-            opacity: 0.7;
-        }
-
-        &:hover > div {
+        &.hover,
+        &:hover {
             opacity: 1;
-            background-color: color-mix(in oklab, currentColor 12%, transparent);
         }
+    }
+
+    .xbl-fr-section:hover:not(:has(.xbl-fr-section:hover)):not(:has(.fb-section-move-handle.hover)) > .fr-section-container > .fr-section-title > .fb-section-move-handle {
+        opacity: 1;
     }
 
     .fb-edit-section-label {                                                // Input created dynamically to edit section label

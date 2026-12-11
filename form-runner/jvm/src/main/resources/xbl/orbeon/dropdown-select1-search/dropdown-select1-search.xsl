@@ -213,6 +213,15 @@
                         <xf:value ref="."/>
                     </xf:itemset>
                 </xsl:if>
+
+                <!-- Forward events -->
+                <xf:dispatch
+                    event="xforms-select xforms-deselect"
+                    propagate="stop"
+                    targetid="{$binding-id}"
+                    name="{{event('xxf:type')}}">
+                    <xf:property name="xxf:item-value" value="event('xxf:item-value')"/>
+                </xf:dispatch>
             </xsl:element>
 
             <!-- Static pills in view / PDF mode for multiple selection -->

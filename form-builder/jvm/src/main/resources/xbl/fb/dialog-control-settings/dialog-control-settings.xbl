@@ -1999,7 +1999,8 @@
                                                 <xf:select1
                                                     id="fb-control-conversion-compatible"
                                                     ref="$i/conversions/@selection[not($show-all-conversions) and count($compatible-conversions) gt 1]"
-                                                    appearance="minimal">
+                                                    appearance="search"
+                                                    disable-placeholder="true">
                                                     <xf:label ref="$resources/dialog-control-settings/control-conversion/label"/>
                                                     <xf:itemset ref="$compatible-conversions">
                                                         <xf:label value="full-label"/>
@@ -2009,7 +2010,8 @@
                                                 <xf:select1
                                                     id="fb-control-conversion-all"
                                                     ref="$i/conversions/@selection[$show-all-conversions and count($visible-conversions) gt 1]"
-                                                    appearance="minimal">
+                                                    appearance="search"
+                                                    disable-placeholder="true">
                                                     <xf:label ref="$resources/dialog-control-settings/control-conversion/label"/>
                                                     <xf:choices>
                                                         <xf:label ref="$resources/dialog-control-settings/control-conversion/compatible-group"/>

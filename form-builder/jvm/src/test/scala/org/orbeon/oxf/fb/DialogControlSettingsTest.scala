@@ -16,7 +16,7 @@ package org.orbeon.oxf.fb
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.action.XFormsAPI.setvalue
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
-import org.orbeon.oxf.xforms.control.controls.XXFormsDialogControl
+import org.orbeon.oxf.xforms.control.controls.{XFormsSelect1Control, XXFormsDialogControl}
 import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.saxon.om.NodeInfo
@@ -565,6 +565,99 @@ class DialogControlSettingsTest
           val fbTabbableComp    = findByStaticId("fb-tabbable").get.asInstanceOf[XFormsComponentControl]
           val tabbableStateRoot = fbTabbableComp.nestedContainerOpt.get.findInstance("fr-tabbable-state").get.rootElement
           assert((tabbableStateRoot / "mount-all").stringValue == "true")
+        }
+      }
+    }
+
+    it("uses searchable dropdowns for control type conversion and forwards xforms-select on selection") {
+      withTestExternalContext { implicit ec =>
+        val doc = setupDocument(buildHostDoc)
+        withActionAndDoc(doc) {
+          def findByStaticId(staticId: String): Option[XFormsControl] =
+            ControlsIterator(doc.controls.getCurrentControlTree)
+              .find(c => c.isRelevant && c.staticControl.staticId == staticId)
+
+          def dialogComp: XFormsComponentControl =
+            doc.controls.getCurrentControlTree.findControl("dialog-control-settings").get.asInstanceOf[XFormsComponentControl]
+
+          def dialogInstanceRoot(instanceId: String): NodeInfo =
+            dialogComp.nestedContainerOpt.get.findInstance(instanceId).get.rootElement
+
+          doc.withOutermostActionHandler {
+            dispatch(
+              name        = "fb-show-dialog",
+              effectiveId = "dialog-control-settings",
+              properties  = Map("control-id" -> Some("control-1-control"))
+            )
+          }
+
+          val compatCtrl = findByStaticId("fb-control-conversion-compatible").get.asInstanceOf[XFormsComponentControl]
+          assert(compatCtrl.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
+          assert(findByStaticId("fb-control-conversion-all").isEmpty)
+
+          val compatInnerSelect =
+            ControlsIterator(compatCtrl, includeSelf = false).collectFirst {
+              case s: XFormsSelect1Control if s.staticControl.staticId == "select1" => s
+            }.get
+          val compatItemset = compatInnerSelect.getItemset(EventCollector.Throw)
+          val compatItems   = compatItemset.allItemsWithValueIterator(reverse = false).map(_._1).toList
+          assert(compatItems.nonEmpty)
+          // `disable-placeholder="true"` must omit any empty placeholder item
+          assert(compatItems.forall(_.value.left.exists(_.nonEmpty)))
+
+          // Pick a different compatible conversion with a distinct element local name (e.g. textarea)
+          val initialLocalName = (dialogInstanceRoot("i") / "control-local-name").stringValue
+          val targetCompatConv =
+            (dialogInstanceRoot("i") / "conversions" / "conversion")
+              .find(c => c.attValue("compatible") == "true" && (c / "element" / *).headOption.exists(_.localname != initialLocalName))
+              .get
+          val targetCompatVal       = (targetCompatConv / "value").stringValue
+          val targetCompatLocalName = (targetCompatConv / "element" / *).head.localname
+          val targetCompatItem      = compatItems.find(_.value.left.exists(_ == targetCompatVal)).get
+
+          setControlValueWithEventSearchNested(
+            compatInnerSelect.effectiveId,
+            targetCompatItem.externalValue(compatInnerSelect.mustEncodeValues)
+          )
+
+          assert((dialogInstanceRoot("i") / "conversions" /@ "selection").stringValue == targetCompatVal)
+          assert((dialogInstanceRoot("i") / "control-local-name").stringValue == targetCompatLocalName)
+          assert(dialogInstanceRoot("modified").attValue("i") == "true")
+
+          // Toggle "Show all control types" so `fb-control-conversion-all` becomes relevant
+          doc.withOutermostActionHandler {
+            setvalue(dialogInstanceRoot("ui-state") / "show-all-conversions", "true")
+          }
+
+          assert(findByStaticId("fb-control-conversion-compatible").isEmpty)
+          val allCtrl = findByStaticId("fb-control-conversion-all").get.asInstanceOf[XFormsComponentControl]
+          assert(allCtrl.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search"))
+
+          val allInnerSelect =
+            ControlsIterator(allCtrl, includeSelf = false).collectFirst {
+              case s: XFormsSelect1Control if s.staticControl.staticId == "select1" => s
+            }.get
+          val allItemset = allInnerSelect.getItemset(EventCollector.Throw)
+          val allItems   = allItemset.allItemsWithValueIterator(reverse = false).map(_._1).toList
+          assert(allItems.size > compatItems.size)
+          assert(allItems.forall(_.value.left.exists(_.nonEmpty)))
+
+          // Pick a conversion from the "Other" group with a distinct element local name and verify `xforms-select` updates `$i`
+          val targetOtherConv =
+            (dialogInstanceRoot("i") / "conversions" / "conversion")
+              .find(c => c.attValue("compatible") == "false" && (c / "element" / *).headOption.exists(_.localname != targetCompatLocalName))
+              .get
+          val targetOtherVal       = (targetOtherConv / "value").stringValue
+          val targetOtherLocalName = (targetOtherConv / "element" / *).head.localname
+          val targetOtherItem      = allItems.find(_.value.left.exists(_ == targetOtherVal)).get
+
+          setControlValueWithEventSearchNested(
+            allInnerSelect.effectiveId,
+            targetOtherItem.externalValue(allInnerSelect.mustEncodeValues)
+          )
+
+          assert((dialogInstanceRoot("i") / "conversions" /@ "selection").stringValue == targetOtherVal)
+          assert((dialogInstanceRoot("i") / "control-local-name").stringValue == targetOtherLocalName)
         }
       }
     }

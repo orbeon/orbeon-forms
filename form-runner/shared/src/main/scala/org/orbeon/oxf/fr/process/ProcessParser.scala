@@ -103,7 +103,7 @@ object ProcessParser {
     Set("if", "then", "else", "recover")
 
   def quote(s: String): String =
-    if (s.contains("\"") && ! s.contains("'"))
+    if (s.contains("\"") && ! s.contains("'") && ! s.contains("\n") && ! s.contains("\r"))
       "'" + s + "'"
     else
       "\"" + escapeJava(s) + "\""

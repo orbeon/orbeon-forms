@@ -13,10 +13,21 @@
  */
 package org.orbeon.oxf.fr.process
 
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.fr.FormRunnerSecretAccess
+import org.orbeon.oxf.http.HttpMethod
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
+import org.orbeon.oxf.xforms.action.XFormsAPI.setvalue
+import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
+import org.orbeon.oxf.xforms.control.XFormsComponentControl
+import org.orbeon.oxf.xforms.event.EventCollector
+import org.orbeon.oxf.xforms.submission.ReplaceType
 import org.orbeon.oxf.xml.TransformerUtils
+import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xforms.RelevanceHandling
 import org.scalatest.funspec.AnyFunSpecLike
+
+import java.util as ju
 
 
 class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport with AnyFunSpecLike {
@@ -501,6 +512,229 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
         assert(! ProcessEditorUI.isProcessSyntaxValid("recover"))
         assert(! ProcessEditorUI.isProcessSyntaxValid("else"))
         assert(! ProcessEditorUI.isProcessSyntaxValid("if"))
+      }
+
+      it("should parse, round-trip, and validate `send(headers = ...)` structured Text / Formula / Secret rows, AVT fallback, and debug redaction (#2745)") {
+        // 1. `SendActionParams.toString` must redact evaluated header values so plaintext secrets never leak into debug logs
+        val dummySendParams =
+          SimpleProcess.SendActionParams(
+            uri                    = "https://api.example.com/hook",
+            method                 = HttpMethod.POST,
+            relevanceHandling      = RelevanceHandling.Remove,
+            annotateWith           = Set.empty,
+            keepNonPersistedValues = false,
+            showProgress           = false,
+            responseIsResource     = false,
+            formTargetOpt          = None,
+            contentToSend          = ContentToSend.NoContent,
+            dataFormatVersion      = org.orbeon.oxf.fr.DataFormatVersion.V400,
+            pruneMetadata          = true,
+            pruneTmpAttMetadata    = true,
+            replace                = ReplaceType.None,
+            headersOpt             = Some("Authorization: Bearer super-secret-token\nX-Api-Key: second-secret"),
+            serialization          = "none",
+            binaryContentUrlOpt    = None,
+            contentTypeOpt         = None,
+            isModeChange           = false
+          )
+        val debugStr = dummySendParams.toString
+        assert(! debugStr.contains("super-secret-token"))
+        assert(! debugStr.contains("second-secret"))
+        assert(debugStr.contains("Authorization: <redacted>, X-Api-Key: <redacted>"))
+
+        // 2. Multi-header `send(headers = ...)` with Secret (bearer & raw), Formula, and Text (including escaped `{{...}}`)
+        val processStr =
+          """send(uri = "https://api.example.com/v1/orders", method = "POST", headers = "Authorization: Bearer {fr:secret('crm-token')}\nX-Api-Key: {fr:secret('raw-key')}\nX-User: {fr:username()}\nX-Json: {{\"ok\":true}}\nX-Client: orbeon-fr")"""
+
+        val xml         = ProcessEditorUI.processStringToXml(processStr)
+        val sendStep    = (xml child "step").head
+        val headersElem = (sendStep child "param").find(_.attValue("name") == "headers").get
+        assert(headersElem.attValue("avt-mode") == "false")
+
+        val rows = (headersElem child "header").toList
+        assert(rows.size == 5)
+        assert(rows(0).attValue("name") == "Authorization")
+        assert(rows(0).attValue("type") == "secret")
+        assert(rows(0).attValue("secret-name") == "crm-token")
+        assert(rows(0).attValue("secret-format") == "bearer")
+
+        assert(rows(1).attValue("name") == "X-Api-Key")
+        assert(rows(1).attValue("type") == "secret")
+        assert(rows(1).attValue("secret-name") == "raw-key")
+        assert(rows(1).attValue("secret-format") == "raw")
+
+        assert(rows(2).attValue("name") == "X-User")
+        assert(rows(2).attValue("type") == "formula")
+        assert(rows(2).attValue("formula") == "fr:username()")
+
+        assert(rows(3).attValue("name") == "X-Json")
+        assert(rows(3).attValue("type") == "text")
+        assert(rows(3).attValue("value") == """{"ok":true}""")
+
+        assert(rows(4).attValue("name") == "X-Client")
+        assert(rows(4).attValue("type") == "text")
+        assert(rows(4).attValue("value") == "orbeon-fr")
+
+        // Re-serializing (and running `formatProcessString` repeatedly) must NOT double-escape `\n` into `\\n`
+        val reserialized = ProcessEditorUI.xmlToProcessString(xml)
+        assert(reserialized == processStr)
+        assert(ProcessEditorUI.formatProcessString(ProcessEditorUI.formatProcessString(processStr)) == processStr)
+
+        // `{concat('Bearer ', fr:secret('crm-token'))}` is also recognized as Secret + Bearer token
+        val concatBearerXml  = ProcessEditorUI.processStringToXml("""send(uri = "https://api.example.com", headers = "Authorization: {concat('Bearer ', fr:secret('crm-token'))}")""")
+        val concatBearerRows = (((concatBearerXml child "step").head child "param").find(_.attValue("name") == "headers").get child "header").toList
+        assert(concatBearerRows.size == 1)
+        assert(concatBearerRows.head.attValue("type") == "secret")
+        assert(concatBearerRows.head.attValue("secret-name") == "crm-token")
+        assert(concatBearerRows.head.attValue("secret-format") == "bearer")
+
+        // 3. Mixed multi-part AVT (`Prefix {a}-{b}`) opens in raw `{…}` AVT mode (`avt-mode="true"`) without data loss
+        val mixedAvtProcess = """send(uri = "https://api.example.com", headers = "X-Trace: trace-{fr:lang()}-{fr:username()}\nX-Env: prod")"""
+        val mixedXml        = ProcessEditorUI.processStringToXml(mixedAvtProcess)
+        val mixedHeaders    = ((mixedXml child "step").head child "param").find(_.attValue("name") == "headers").get
+        assert(mixedHeaders.attValue("avt-mode") == "true")
+        assert((mixedHeaders child "header").isEmpty)
+        assert(ProcessEditorUI.xmlToProcessString(mixedXml) == mixedAvtProcess)
+
+        // 4. `configurationFormContextXml` merges live configuration UI overrides with persisted `PropertySet` secrets
+        def secretDef(name: String, access: String): DynamicTestPropertyProvider.PropertyDef = {
+          val extMap = new ju.LinkedHashMap[String, String]()
+          extMap.put(FormRunnerSecretAccess.SecretAccessQName.uriQualifiedName, access)
+          DynamicTestPropertyProvider.PropertyDef(
+            getName                = name,
+            getValue               = "val",
+            getType                = "string",
+            isEncrypted            = true,
+            getExtensionAttributes = ju.Collections.unmodifiableMap(extMap)
+          )
+        }
+
+        DynamicTestPropertyProvider.withDefinitionOverrides(
+          secretDef("oxf.fr.secret.global-svc.*.*",      "service"),
+          secretDef("oxf.fr.secret.shadowed-key.acme.*", "service"),
+          secretDef("oxf.fr.secret.server-only.*.*",     "none"),
+          secretDef("oxf.fr.secret.hr-only.hr.*",        "service")
+        ) {
+          val configInst =
+            ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+              """<configuration>
+                |  <secrets>
+                |    <secret name="unsaved-global" access="service"/>
+                |  </secrets>
+                |  <app-form-overrides>
+                |    <override id="ov-acme-app" app="acme" form="*" profiles="">
+                |      <secrets>
+                |        <secret name="unsaved-acme" access="xpath"/>
+                |      </secrets>
+                |    </override>
+                |    <override id="ov-acme-claim" app="acme" form="claim" profiles="">
+                |      <secrets>
+                |        <secret name="unsaved-claim" access="service"/>
+                |        <secret name="shadowed-key" access="none"/>
+                |      </secrets>
+                |    </override>
+                |  </app-form-overrides>
+                |</configuration>""".stripMargin
+            )
+
+          val claimCtx = ProcessEditorUI.configurationFormContextXml(configInst, "ov-acme-claim", "custom-p1 custom-p2")
+          val claimSecrets = (claimCtx / "secrets" / "item").map(_.attValue("value")).toList
+          assert(claimSecrets == List("global-svc", "unsaved-acme", "unsaved-claim", "unsaved-global"))
+          assert((claimCtx / "processes" / "item").map(_.attValue("value")).toList == List("custom-p1", "custom-p2"))
+
+          val globalCtx = ProcessEditorUI.configurationFormContextXml(configInst, "", "")
+          val globalSecrets = (globalCtx / "secrets" / "item").map(_.attValue("value")).toList
+          assert(globalSecrets == List("global-svc", "unsaved-global"))
+        }
+
+        // 5. End-to-end `<fr:dialog-process-editor>` XForms interaction: secret picker, open selection, `{…}` toggle, Visual <-> Code
+        withTestExternalContext { _ =>
+          val hostDoc =
+            setupDocument(
+              NodeConversions.elemToOrbeonDom(
+                <xh:html
+                  xmlns:xh="http://www.w3.org/1999/xhtml"
+                  xmlns:xf="http://www.w3.org/2002/xforms"
+                  xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                  <xh:head>
+                    <xf:model id="fr-form-model" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                      <xf:instance id="fr-form-instance"><form/></xf:instance>
+                      <xf:instance id="fr-language-instance"><lang>en</lang></xf:instance>
+                      <xf:instance id="fr-fr-resources" xxf:readonly="true" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                        <resources><resource xml:lang="en"><detail><labels><errors>Errors</errors></labels></detail></resource></resources>
+                      </xf:instance>
+                    </xf:model>
+                  </xh:head>
+                  <xh:body>
+                    <fr:dialog-process-editor id="test-process-editor"/>
+                  </xh:body>
+                </xh:html>
+              )
+            )
+
+          withActionAndDoc(hostDoc) {
+            val initConfig =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<processes><process name="send-hook">send(uri = "https://api.example.com/hook", method = "POST", headers = "Authorization: Bearer {fr:secret('crm-token')}")</process></processes>"""
+              )
+            val initCtx =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<form-context><secrets><item label="crm-token" value="crm-token"/><item label="webhook-key" value="webhook-key"/></secrets></form-context>"""
+              )
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-show-dialog",
+                effectiveId = "test-process-editor",
+                properties  = Map(
+                  "config"       -> Some(initConfig),
+                  "form-context" -> Some(initCtx),
+                  "mode"         -> Some("single")
+                )
+              )
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            val comp   = ControlsIterator(hostDoc.controls.getCurrentControlTree).collectFirst { case c: XFormsComponentControl if c.staticControl.staticId == "test-process-editor" => c }.get
+            val pModel = comp.nestedContainerOpt.get.models.find(_.getId == "model").get
+            val secretSelectComp =
+              ControlsIterator(comp, includeSelf = false)
+                .collectFirst {
+                  case c: XFormsComponentControl
+                    if c.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search") &&
+                       c.boundNodeOpt.exists(_.getLocalPart == "secret-name") => c
+                }
+                .get
+
+            // Enter an unconfigured open secret name via `fr-change`
+            hostDoc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-change",
+                effectiveId = secretSelectComp.effectiveId,
+                properties  = Map("fr-value" -> Some("future-env-secret"))
+              )
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            // Switch Visual -> Code -> Visual inside `<fr:dialog-process-editor>`
+            val codeBtn   = ControlsIterator(comp, includeSelf = false).find(_.getLabel(EventCollector.Throw).contains("Code")).get
+            val visualBtn = ControlsIterator(comp, includeSelf = false).find(_.getLabel(EventCollector.Throw).contains("Visual")).get
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = codeBtn.effectiveId)
+            }
+            val codeText = (pModel.getDefaultInstance.rootElement / "process" / "_text").stringValue
+            assert(codeText.contains("""headers = "Authorization: Bearer {fr:secret('future-env-secret')}""""))
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = visualBtn.effectiveId)
+            }
+            val reloadedHeader = (pModel.getDefaultInstance.rootElement / "process" / "step" / "param" / "header").head
+            assert(reloadedHeader.attValue("type") == "secret")
+            assert(reloadedHeader.attValue("secret-name") == "future-env-secret")
+            assert(reloadedHeader.attValue("secret-format") == "bearer")
+          }
+        }
       }
     }
   }

@@ -268,6 +268,11 @@ class ActionAndHttpServiceSecretsTest
             assert(savedActionHeader.attValue("name") == "X-Api-Key")
             assert(savedActionHeader.attValue("value") == "fr:secret('future-prod-secret')")
             assert(savedActionHeader.attValueOpt("_source-type").isEmpty)
+
+            // Process Editor `ProcessUI.formContextXml()` exposes the exact same form-scoped secrets for `send(headers = ...)`
+            val fbProcessFormCtx = org.orbeon.oxf.fb.process.ProcessUI.formContextXml()
+            val fbProcessSecrets = (fbProcessFormCtx / "secrets" / "item").map(_.attValue("value")).toList
+            assert(fbProcessSecrets == List("crm-token"))
           }
         }
       }

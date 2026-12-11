@@ -188,6 +188,42 @@ trait FormRunnerActions
         PropertyValue("headers"               , headersOpt),
         PropertyValue("is-mode-change"        , isModeChange.toString.some),
       )
+
+    override def toString: String = {
+      val redactedHeadersOpt =
+        headersOpt.map { h =>
+          h.split("\r?\n")
+            .iterator
+            .map(_.trim)
+            .filter(_.nonEmpty)
+            .map { line =>
+              val colonIdx = line.indexOf(':')
+              if (colonIdx >= 0) s"${line.substring(0, colonIdx).trim}: <redacted>"
+              else "<redacted>"
+            }
+            .mkString(", ")
+        }
+      List[Any](
+        uri,
+        method,
+        relevanceHandling,
+        annotateWith,
+        keepNonPersistedValues,
+        showProgress,
+        responseIsResource,
+        formTargetOpt,
+        contentToSend,
+        dataFormatVersion,
+        pruneMetadata,
+        pruneTmpAttMetadata,
+        replace,
+        redactedHeadersOpt,
+        serialization,
+        binaryContentUrlOpt,
+        contentTypeOpt,
+        isModeChange
+      ).mkString("SendActionParams(", ",", ")")
+    }
   }
 
   def trySendEmail(params: ActionParams): ActionResult =

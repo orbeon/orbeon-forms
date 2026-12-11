@@ -246,6 +246,32 @@ object FormRunnerSecretAccess {
         scala.None
     }
 
+  def formatSecretHeaderAvtExpression(secretName: String, format: SecretHeaderFormat): String = {
+    val trimmed = Option(secretName).map(_.trimAllToEmpty).getOrElse("")
+    if (! isValidSecretName(trimmed))
+      ""
+    else
+      format match {
+        case SecretHeaderFormat.Raw    => s"{fr:secret('$trimmed')}"
+        case SecretHeaderFormat.Bearer => s"Bearer {fr:secret('$trimmed')}"
+      }
+  }
+
+  def parseSecretHeaderAvtExpression(avt: String): Option[(String, SecretHeaderFormat)] =
+    Option(avt).map(_.trimAllToEmpty).flatMap {
+      case SecretAvtRegex(s1, s2) =>
+        val name = Option(s1).getOrElse(s2)
+        Option.when(isValidSecretName(name))((name, SecretHeaderFormat.Raw))
+      case BearerSecretAvtRegex(s1, s2) =>
+        val name = Option(s1).getOrElse(s2)
+        Option.when(isValidSecretName(name))((name, SecretHeaderFormat.Bearer))
+      case ConcatBearerSecretAvtRegex(s1, s2) =>
+        val name = Option(s1).getOrElse(s2)
+        Option.when(isValidSecretName(name))((name, SecretHeaderFormat.Bearer))
+      case _ =>
+        scala.None
+    }
+
   def withEffectiveAppForm[T](appForm: AppForm)(body: => T): T =
     effectiveAppFormDyn.withValue(appForm)(body)
 
@@ -323,9 +349,11 @@ object FormRunnerSecretAccess {
 
     val effectiveAppFormDyn = new DynamicVariable[AppForm](initial = scala.None, isInheritable = false)
 
-    val RawSecretExprRegex    = """^\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*$""".r
-    val BearerSecretExprRegex = """^\s*concat\(\s*(?:'Bearer '|"Bearer ")\s*,\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\)\s*$""".r
-    val SecretAvtRegex        = """^\s*\{\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\}\s*$""".r
+    val RawSecretExprRegex         = """^\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*$""".r
+    val BearerSecretExprRegex      = """^\s*concat\(\s*(?:'Bearer '|"Bearer ")\s*,\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\)\s*$""".r
+    val SecretAvtRegex             = """^\s*\{\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\}\s*$""".r
+    val BearerSecretAvtRegex       = """^\s*Bearer\s+\{\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\}\s*$""".r
+    val ConcatBearerSecretAvtRegex = """^\s*\{\s*concat\(\s*(?:'Bearer '|"Bearer ")\s*,\s*fr:secret\(\s*(?:'([^']*)'|"([^"]*)")\s*\)\s*\)\s*\}\s*$""".r
 
     def effectivePort(uri: URI): Int =
       if (uri.getPort != -1)

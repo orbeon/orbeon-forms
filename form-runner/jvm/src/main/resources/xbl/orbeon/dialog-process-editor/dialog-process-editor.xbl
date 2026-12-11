@@ -157,6 +157,7 @@
                         <pdf-templates/>
                         <custom-modes/>
                         <processes/>
+                        <secrets/>
                     </form-context>
                 </xf:instance>
 
@@ -168,6 +169,7 @@
                         <pdf-templates/>
                         <custom-modes/>
                         <processes/>
+                        <secrets/>
                     </form-context>
                 </xf:instance>
 
@@ -256,7 +258,21 @@
                                 <self-process>A process cannot call itself</self-process>
                                 <unknown-param>Unsupported parameter for this action</unknown-param>
                                 <invalid-param-name>A unique, valid parameter name is required</invalid-param-name>
+                                <invalid-header-name>Valid HTTP header name is required</invalid-header-name>
+                                <invalid-secret-name>Invalid secret name</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Header name</name-placeholder>
+                                <value-placeholder>Header value</value-placeholder>
+                                <formula-placeholder>Formula</formula-placeholder>
+                                <text>Text</text>
+                                <formula>Formula</formula>
+                                <secret>Secret</secret>
+                                <raw>Raw value</raw>
+                                <bearer>Bearer token</bearer>
+                                <add-header>Add header</add-header>
+                                <remove-header>Remove header</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="fr">
                             <label>Éditeur de processus</label>
@@ -330,7 +346,21 @@
                                 <self-process>Un processus ne peut pas s'appeler lui-même</self-process>
                                 <unknown-param>Paramètre non pris en charge pour cette action</unknown-param>
                                 <invalid-param-name>Un nom de paramètre valide et unique est requis</invalid-param-name>
+                                <invalid-header-name>Un nom d’en-tête HTTP valide est requis</invalid-header-name>
+                                <invalid-secret-name>Nom de secret invalide</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Nom d’en-tête</name-placeholder>
+                                <value-placeholder>Valeur d’en-tête</value-placeholder>
+                                <formula-placeholder>Formule</formula-placeholder>
+                                <text>Texte</text>
+                                <formula>Formule</formula>
+                                <secret>Secret</secret>
+                                <raw>Valeur brute</raw>
+                                <bearer>Jeton Bearer</bearer>
+                                <add-header>Ajouter un en-tête</add-header>
+                                <remove-header>Supprimer l’en-tête</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="de">
                             <label>Prozess-Editor</label>
@@ -404,7 +434,21 @@
                                 <self-process>Ein Prozess kann sich nicht selbst aufrufen</self-process>
                                 <unknown-param>Nicht unterstützter Parameter für diese Aktion</unknown-param>
                                 <invalid-param-name>Ein eindeutiger, gültiger Parametername ist erforderlich</invalid-param-name>
+                                <invalid-header-name>Ein gültiger HTTP-Header-Name ist erforderlich</invalid-header-name>
+                                <invalid-secret-name>Ungültiger Geheimnisname</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Header-Name</name-placeholder>
+                                <value-placeholder>Header-Wert</value-placeholder>
+                                <formula-placeholder>Formel</formula-placeholder>
+                                <text>Text</text>
+                                <formula>Formel</formula>
+                                <secret>Geheimnis</secret>
+                                <raw>Rohwert</raw>
+                                <bearer>Bearer-Token</bearer>
+                                <add-header>Header hinzufügen</add-header>
+                                <remove-header>Header entfernen</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="es">
                             <label>Editor de procesos</label>
@@ -478,7 +522,21 @@
                                 <self-process>Un proceso no puede llamarse a sí mismo</self-process>
                                 <unknown-param>Parámetro no compatible con esta acción</unknown-param>
                                 <invalid-param-name>Se requiere un nombre de parámetro válido y único</invalid-param-name>
+                                <invalid-header-name>Se requiere un nombre de encabezado HTTP válido</invalid-header-name>
+                                <invalid-secret-name>Nombre de secreto no válido</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Nombre de encabezado</name-placeholder>
+                                <value-placeholder>Valor de encabezado</value-placeholder>
+                                <formula-placeholder>Fórmula</formula-placeholder>
+                                <text>Texto</text>
+                                <formula>Fórmula</formula>
+                                <secret>Secreto</secret>
+                                <raw>Valor sin formato</raw>
+                                <bearer>Token Bearer</bearer>
+                                <add-header>Añadir encabezado</add-header>
+                                <remove-header>Eliminar encabezado</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="it">
                             <label>Editor di processi</label>
@@ -552,7 +610,21 @@
                                 <self-process>Un processo non può richiamare se stesso</self-process>
                                 <unknown-param>Parametro non supportato per questa azione</unknown-param>
                                 <invalid-param-name>È richiesto un nome di parametro valido e univoco</invalid-param-name>
+                                <invalid-header-name>È richiesto un nome di intestazione HTTP valido</invalid-header-name>
+                                <invalid-secret-name>Nome del segreto non valido</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Nome intestazione</name-placeholder>
+                                <value-placeholder>Valore intestazione</value-placeholder>
+                                <formula-placeholder>Formula</formula-placeholder>
+                                <text>Testo</text>
+                                <formula>Formula</formula>
+                                <secret>Segreto</secret>
+                                <raw>Valore grezzo</raw>
+                                <bearer>Token Bearer</bearer>
+                                <add-header>Aggiungi intestazione</add-header>
+                                <remove-header>Rimuovi intestazione</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="pt">
                             <label>Editor de processos</label>
@@ -626,7 +698,21 @@
                                 <self-process>Um processo não pode chamar a si mesmo</self-process>
                                 <unknown-param>Parâmetro não suportado para esta ação</unknown-param>
                                 <invalid-param-name>É necessário um nome de parâmetro válido e único</invalid-param-name>
+                                <invalid-header-name>É necessário um nome de cabeçalho HTTP válido</invalid-header-name>
+                                <invalid-secret-name>Nome de segredo inválido</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Nome do cabeçalho</name-placeholder>
+                                <value-placeholder>Valor do cabeçalho</value-placeholder>
+                                <formula-placeholder>Fórmula</formula-placeholder>
+                                <text>Texto</text>
+                                <formula>Fórmula</formula>
+                                <secret>Segredo</secret>
+                                <raw>Valor bruto</raw>
+                                <bearer>Token Bearer</bearer>
+                                <add-header>Adicionar cabeçalho</add-header>
+                                <remove-header>Remover cabeçalho</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="sv">
                             <label>Processredigerare</label>
@@ -700,7 +786,21 @@
                                 <self-process>En process kan inte anropa sig själv</self-process>
                                 <unknown-param>Parametern stöds inte för denna åtgärd</unknown-param>
                                 <invalid-param-name>Ett unikt, giltigt parameternamn krävs</invalid-param-name>
+                                <invalid-header-name>Ett giltigt HTTP-rubriknamn krävs</invalid-header-name>
+                                <invalid-secret-name>Ogiltigt hemlighetsnamn</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Rubriknamn</name-placeholder>
+                                <value-placeholder>Rubrikvärde</value-placeholder>
+                                <formula-placeholder>Formel</formula-placeholder>
+                                <text>Text</text>
+                                <formula>Formel</formula>
+                                <secret>Hemlighet</secret>
+                                <raw>Råvärde</raw>
+                                <bearer>Bearer-token</bearer>
+                                <add-header>Lägg till rubrik</add-header>
+                                <remove-header>Ta bort rubrik</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="fi">
                             <label>Prosessimuokkain</label>
@@ -774,7 +874,21 @@
                                 <self-process>Prosessi ei voi kutsua itseään</self-process>
                                 <unknown-param>Parametria ei tueta tälle toiminnolle</unknown-param>
                                 <invalid-param-name>Yksilöllinen, kelvollinen parametrin nimi vaaditaan</invalid-param-name>
+                                <invalid-header-name>Kelvollinen HTTP-otsakkeen nimi vaaditaan</invalid-header-name>
+                                <invalid-secret-name>Virheellinen salaisuuden nimi</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Otsakkeen nimi</name-placeholder>
+                                <value-placeholder>Otsakkeen arvo</value-placeholder>
+                                <formula-placeholder>Kaava</formula-placeholder>
+                                <text>Teksti</text>
+                                <formula>Kaava</formula>
+                                <secret>Salaisuus</secret>
+                                <raw>Raaka-arvo</raw>
+                                <bearer>Bearer-tunniste</bearer>
+                                <add-header>Lisää otsake</add-header>
+                                <remove-header>Poista otsake</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="nl">
                             <label>Proceseditor</label>
@@ -848,7 +962,21 @@
                                 <self-process>Een proces kan zichzelf niet aanroepen</self-process>
                                 <unknown-param>Niet-ondersteunde parameter voor deze actie</unknown-param>
                                 <invalid-param-name>Een unieke, geldige parameternaam is vereist</invalid-param-name>
+                                <invalid-header-name>Een geldige HTTP-headernaam is vereist</invalid-header-name>
+                                <invalid-secret-name>Ongeldige geheimnaam</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Headernaam</name-placeholder>
+                                <value-placeholder>Headerwaarde</value-placeholder>
+                                <formula-placeholder>Formule</formula-placeholder>
+                                <text>Tekst</text>
+                                <formula>Formule</formula>
+                                <secret>Geheim</secret>
+                                <raw>Ruwe waarde</raw>
+                                <bearer>Bearer-token</bearer>
+                                <add-header>Header toevoegen</add-header>
+                                <remove-header>Header verwijderen</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="no">
                             <label>Prosessredigering</label>
@@ -922,7 +1050,21 @@
                                 <self-process>En prosess kan ikke kalle seg selv</self-process>
                                 <unknown-param>Parameter støttes ikke for denne handlingen</unknown-param>
                                 <invalid-param-name>Et unikt, gyldig parameternavn er påkrevd</invalid-param-name>
+                                <invalid-header-name>Et gyldig HTTP-headernavn er påkrevd</invalid-header-name>
+                                <invalid-secret-name>Ugyldig hemmelighetsnavn</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Headernavn</name-placeholder>
+                                <value-placeholder>Headerverdi</value-placeholder>
+                                <formula-placeholder>Formel</formula-placeholder>
+                                <text>Tekst</text>
+                                <formula>Formel</formula>
+                                <secret>Hemmelighet</secret>
+                                <raw>Råverdi</raw>
+                                <bearer>Bearer-token</bearer>
+                                <add-header>Legg til header</add-header>
+                                <remove-header>Fjern header</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="pl">
                             <label>Edytor procesów</label>
@@ -996,7 +1138,21 @@
                                 <self-process>Proces nie może wywoływać samego siebie</self-process>
                                 <unknown-param>Nieobsługiwany parametr dla tej akcji</unknown-param>
                                 <invalid-param-name>Wymagana jest unikalna, prawidłowa nazwa parametru</invalid-param-name>
+                                <invalid-header-name>Wymagana jest prawidłowa nazwa nagłówka HTTP</invalid-header-name>
+                                <invalid-secret-name>Nieprawidłowa nazwa sekretu</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Nazwa nagłówka</name-placeholder>
+                                <value-placeholder>Wartość nagłówka</value-placeholder>
+                                <formula-placeholder>Formuła</formula-placeholder>
+                                <text>Tekst</text>
+                                <formula>Formuła</formula>
+                                <secret>Sekret</secret>
+                                <raw>Surowa wartość</raw>
+                                <bearer>Token Bearer</bearer>
+                                <add-header>Dodaj nagłówek</add-header>
+                                <remove-header>Usuń nagłówek</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="ru">
                             <label>Редактор процессов</label>
@@ -1070,7 +1226,21 @@
                                 <self-process>Процесс не может вызывать сам себя</self-process>
                                 <unknown-param>Неподдерживаемый параметр для этого действия</unknown-param>
                                 <invalid-param-name>Требуется уникальное корректное имя параметра</invalid-param-name>
+                                <invalid-header-name>Требуется корректное имя HTTP-заголовка</invalid-header-name>
+                                <invalid-secret-name>Недопустимое имя секрета</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>Имя заголовка</name-placeholder>
+                                <value-placeholder>Значение заголовка</value-placeholder>
+                                <formula-placeholder>Формула</formula-placeholder>
+                                <text>Текст</text>
+                                <formula>Формула</formula>
+                                <secret>Секрет</secret>
+                                <raw>Исходное значение</raw>
+                                <bearer>Токен Bearer</bearer>
+                                <add-header>Добавить заголовок</add-header>
+                                <remove-header>Удалить заголовок</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="ja">
                             <label>プロセスエディタ</label>
@@ -1144,7 +1314,21 @@
                                 <self-process>プロセスは自身を呼び出せません</self-process>
                                 <unknown-param>このアクションではサポートされていないパラメータです</unknown-param>
                                 <invalid-param-name>一意で有効なパラメータ名が必要です</invalid-param-name>
+                                <invalid-header-name>有効な HTTP ヘッダー名が必要です</invalid-header-name>
+                                <invalid-secret-name>無効なシークレット名です</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>ヘッダー名</name-placeholder>
+                                <value-placeholder>ヘッダー値</value-placeholder>
+                                <formula-placeholder>数式</formula-placeholder>
+                                <text>テキスト</text>
+                                <formula>数式</formula>
+                                <secret>シークレット</secret>
+                                <raw>生の値</raw>
+                                <bearer>Bearer トークン</bearer>
+                                <add-header>ヘッダーを追加</add-header>
+                                <remove-header>ヘッダーを削除</remove-header>
+                            </http-headers>
                         </resource>
                         <resource xml:lang="ar">
                             <label>محرر العمليات</label>
@@ -1218,7 +1402,21 @@
                                 <self-process>لا يمكن للعملية استدعاء نفسها</self-process>
                                 <unknown-param>معامل غير مدعوم لهذا الإجراء</unknown-param>
                                 <invalid-param-name>مطلوب اسم معامل صالح وفريد</invalid-param-name>
+                                <invalid-header-name>مطلوب اسم ترويسة HTTP صالح</invalid-header-name>
+                                <invalid-secret-name>اسم السر غير صالح</invalid-secret-name>
                             </alerts>
+                            <http-headers>
+                                <name-placeholder>اسم الترويسة</name-placeholder>
+                                <value-placeholder>قيمة الترويسة</value-placeholder>
+                                <formula-placeholder>صيغة</formula-placeholder>
+                                <text>نص</text>
+                                <formula>صيغة</formula>
+                                <secret>سر</secret>
+                                <raw>قيمة خام</raw>
+                                <bearer>رمز Bearer</bearer>
+                                <add-header>إضافة ترويسة</add-header>
+                                <remove-header>إزالة الترويسة</remove-header>
+                            </http-headers>
                         </resource>
                     </_>
                 </xf:instance>
@@ -1277,10 +1475,10 @@
                         constraint="peu:isActionStepValid(.., instance('form-context-instance'))"/>
                     <xf:bind ref=".//step[@type = 'action']/param">
                         <xf:bind
-                            ref=".[peu:paramValueMode(.) = 'xpath']"
+                            ref=".[peu:paramValueMode(.) = 'xpath' and empty(header)]"
                             type="xxf:XPath2"/>
                         <xf:bind
-                            ref=".[peu:paramValueMode(.) = 'avt']"
+                            ref=".[peu:paramValueMode(.) = 'avt' and empty(header)]"
                             type="xxf:XPath2ValueTemplate"/>
                         <xf:bind
                             ref="."
@@ -1290,6 +1488,23 @@
                             xxf:whitespace="trim"
                             required="true()"
                             constraint="peu:isCustomParamNameValid(..)"/>
+                        <xf:bind ref="header">
+                            <xf:bind
+                                ref="@name"
+                                xxf:whitespace="trim"
+                                required="true()"
+                                constraint="peu:isValidHttpHeaderName(.)"/>
+                            <xf:bind
+                                ref="@formula"
+                                xxf:whitespace="trim"
+                                required="../@type = 'formula'"
+                                type="xxf:XPath2"/>
+                            <xf:bind
+                                ref="@secret-name"
+                                xxf:whitespace="trim"
+                                required="../@type = 'secret'"
+                                constraint="../@type != 'secret' or peu:isValidSecretName(.)"/>
+                        </xf:bind>
                     </xf:bind>
                 </xf:bind>
 
@@ -1653,7 +1868,7 @@
                                                                                         if (empty(instance('form-context-instance')/email-templates/item)) then $text-widget else 'email-template'
                                                                                     else if ($raw-kind = 'pdf-template') then
                                                                                         if (empty(instance('form-context-instance')/pdf-templates/item)) then $text-widget else 'pdf-template'
-                                                                                    else if ($raw-kind = ('boolean', 'enum', 'tokens', 'detail-mode', 'process-name', 'duration')) then
+                                                                                    else if ($raw-kind = ('boolean', 'enum', 'tokens', 'detail-mode', 'process-name', 'duration', 'http-headers')) then
                                                                                         $raw-kind
                                                                                     else
                                                                                         $text-widget
@@ -1877,6 +2092,119 @@
                                                                                                 </fr:quantity>
                                                                                             </xf:case>
 
+                                                                                            <xf:case value="'http-headers'">
+                                                                                                <xh:div class="fr-process-http-headers">
+                                                                                                    <xf:repeat ref="header">
+                                                                                                        <xf:var name="current-header"    value="."/>
+                                                                                                        <xf:var name="header-type"       value="(@type[xxf:non-blank()], 'text')[1]"/>
+                                                                                                        <xf:var name="can-remove-header" value="count($param-elem/header) gt 1"/>
+                                                                                                        <xh:div class="fr-process-http-header-row {'fr-process-http-header-is-secret'[$header-type = 'secret']}">
+                                                                                                            <xh:div class="fr-process-http-header-name">
+                                                                                                                <xf:input ref="@name" class="fr-process-param-input">
+                                                                                                                    <xf:label value="$summary-label"/>
+                                                                                                                    <xf:hint value="$r/http-headers/name-placeholder" appearance="minimal"/>
+                                                                                                                    <xf:alert value="if (xxf:is-blank()) then $r/alerts/required else $r/alerts/invalid-header-name"/>
+                                                                                                                </xf:input>
+                                                                                                            </xh:div>
+                                                                                                            <xh:div class="fr-process-http-header-type">
+                                                                                                                <xf:select1 ref="@type" class="fr-process-http-header-type-select">
+                                                                                                                    <xf:label value="$summary-label"/>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/http-headers/text"/>
+                                                                                                                        <xf:value>text</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/http-headers/formula"/>
+                                                                                                                        <xf:value>formula</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/http-headers/secret"/>
+                                                                                                                        <xf:value>secret</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:action event="xforms-value-changed">
+                                                                                                                        <xf:var name="new-type" value="string(.)"/>
+                                                                                                                        <xf:action if="$new-type = 'secret' and peu:isSecretHeaderExpression($current-header/@formula)">
+                                                                                                                            <xf:setvalue ref="$current-header/@secret-name"   value="peu:parseSecretHeaderName($current-header/@formula)"/>
+                                                                                                                            <xf:setvalue ref="$current-header/@secret-format" value="peu:parseSecretHeaderFormat($current-header/@formula)"/>
+                                                                                                                        </xf:action>
+                                                                                                                        <xf:action if="$new-type = 'formula' and xxf:is-blank($current-header/@formula) and peu:isValidSecretName($current-header/@secret-name)">
+                                                                                                                            <xf:setvalue ref="$current-header/@formula" value="peu:formatSecretHeaderExpression($current-header/@secret-name, $current-header/@secret-format)"/>
+                                                                                                                        </xf:action>
+                                                                                                                    </xf:action>
+                                                                                                                </xf:select1>
+                                                                                                            </xh:div>
+                                                                                                            <xh:div class="fr-process-http-header-value">
+                                                                                                                <xf:switch caseref="$header-type" xxf:xforms11-switch="true">
+                                                                                                                    <xf:case value="'text'">
+                                                                                                                        <xf:input ref="@value" class="fr-process-param-input">
+                                                                                                                            <xf:label value="$summary-label"/>
+                                                                                                                            <xf:hint value="$r/http-headers/value-placeholder" appearance="minimal"/>
+                                                                                                                        </xf:input>
+                                                                                                                    </xf:case>
+                                                                                                                    <xf:case value="'formula'">
+                                                                                                                        <xf:input
+                                                                                                                            ref="@formula"
+                                                                                                                            appearance="xpath-completion"
+                                                                                                                            incremental="true"
+                                                                                                                            class="fr-process-param-input fr-process-code-input">
+                                                                                                                            <xf:label value="$summary-label"/>
+                                                                                                                            <xf:hint value="$r/http-headers/formula-placeholder" appearance="minimal"/>
+                                                                                                                            <xf:alert value="if (xxf:is-blank()) then $r/alerts/required else $r/alerts/invalid-xpath"/>
+                                                                                                                        </xf:input>
+                                                                                                                    </xf:case>
+                                                                                                                    <xf:case value="'secret'">
+                                                                                                                        <xf:select1 ref="@secret-format" class="fr-process-secret-format-select1">
+                                                                                                                            <xf:label value="$summary-label"/>
+                                                                                                                            <xf:item>
+                                                                                                                                <xf:label ref="$r/http-headers/raw"/>
+                                                                                                                                <xf:value>raw</xf:value>
+                                                                                                                            </xf:item>
+                                                                                                                            <xf:item>
+                                                                                                                                <xf:label ref="$r/http-headers/bearer"/>
+                                                                                                                                <xf:value>bearer</xf:value>
+                                                                                                                            </xf:item>
+                                                                                                                        </xf:select1>
+                                                                                                                    </xf:case>
+                                                                                                                </xf:switch>
+                                                                                                            </xh:div>
+                                                                                                            <xh:div class="fr-process-http-header-actions">
+                                                                                                                <xf:trigger
+                                                                                                                    ref=".[$can-remove-header]"
+                                                                                                                    appearance="minimal"
+                                                                                                                    class="fr-process-btn fr-process-header-remove">
+                                                                                                                    <xf:label><xh:i class="fa fa-fw fa-minus-circle" title="{$r/http-headers/remove-header}"/></xf:label>
+                                                                                                                    <xf:delete event="DOMActivate" ref="$current-header"/>
+                                                                                                                </xf:trigger>
+                                                                                                                <xf:trigger
+                                                                                                                    appearance="minimal"
+                                                                                                                    class="fr-process-btn fr-process-header-add">
+                                                                                                                    <xf:label><xh:i class="fa fa-fw fa-plus-circle" title="{$r/http-headers/add-header}"/></xf:label>
+                                                                                                                    <xf:insert
+                                                                                                                        event="DOMActivate"
+                                                                                                                        ref="$current-header"
+                                                                                                                        position="after"
+                                                                                                                        origin="peu:emptyHeaderTemplateXml()"/>
+                                                                                                                </xf:trigger>
+                                                                                                            </xh:div>
+                                                                                                            <xf:group ref=".[$header-type = 'secret']" class="fr-process-http-header-secret-name">
+                                                                                                                <xf:select1
+                                                                                                                    ref="@secret-name"
+                                                                                                                    appearance="search"
+                                                                                                                    selection="open"
+                                                                                                                    class="fr-process-secret-select1">
+                                                                                                                    <xf:label value="$summary-label"/>
+                                                                                                                    <xf:alert value="if (xxf:is-blank()) then $r/alerts/required else $r/alerts/invalid-secret-name"/>
+                                                                                                                    <xf:itemset ref="instance('form-context-instance')/secrets/item">
+                                                                                                                        <xf:label ref="@label"/>
+                                                                                                                        <xf:value ref="@value"/>
+                                                                                                                    </xf:itemset>
+                                                                                                                </xf:select1>
+                                                                                                            </xf:group>
+                                                                                                        </xh:div>
+                                                                                                    </xf:repeat>
+                                                                                                </xh:div>
+                                                                                            </xf:case>
+
                                                                                             <xf:case value="'xpath'">
                                                                                                 <xf:input ref=".[$effective-widget = 'xpath']" appearance="xpath-completion" class="fr-process-param-input fr-process-code-input">
                                                                                                     <xf:label value="$summary-label"/>
@@ -1923,8 +2251,14 @@
                                                                                                         <xf:insert if="empty($param-elem/@unit)" context="$param-elem" origin="xf:attribute('unit', $dur-unit)"/>
                                                                                                         <xf:setvalue if="exists($param-elem/@unit)" ref="$param-elem/@unit" value="$dur-unit"/>
                                                                                                     </xf:action>
+                                                                                                    <xf:action if="$raw-kind = 'http-headers'">
+                                                                                                        <xf:var name="parsed-headers" value="peu:parseHeadersParamToXml(string($param-elem))"/>
+                                                                                                        <xf:setvalue ref="$param-elem" value="''"/>
+                                                                                                        <xf:insert context="$param-elem" origin="$parsed-headers/header"/>
+                                                                                                        <xf:rebuild/>
+                                                                                                    </xf:action>
                                                                                                     <xf:setvalue
-                                                                                                        if="$raw-kind != 'duration'"
+                                                                                                        if="not($raw-kind = ('duration', 'http-headers'))"
                                                                                                         ref="$param-elem"
                                                                                                         value="peu:defaultValueWhenLeavingAvtMode($current/@name, $param-elem/@name, $param-elem)"/>
                                                                                                     <xf:setvalue ref="$param-elem/@avt-mode" value="'false'"/>
@@ -1936,6 +2270,12 @@
                                                                                                             ref="$param-elem"
                                                                                                             value="concat(xxf:trim($param-elem), $param-elem/@unit)"/>
                                                                                                         <xf:delete ref="$param-elem/@unit"/>
+                                                                                                    </xf:action>
+                                                                                                    <xf:action if="$raw-kind = 'http-headers'">
+                                                                                                        <xf:var name="serialized-headers" value="peu:serializeHeadersParam($param-elem)"/>
+                                                                                                        <xf:delete ref="$param-elem/header"/>
+                                                                                                        <xf:setvalue ref="$param-elem" value="$serialized-headers"/>
+                                                                                                        <xf:rebuild/>
                                                                                                     </xf:action>
                                                                                                     <xf:setvalue ref="$param-elem/@avt-mode" value="'true'"/>
                                                                                                 </xf:action>

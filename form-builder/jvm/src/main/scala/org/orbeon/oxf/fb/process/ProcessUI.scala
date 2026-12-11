@@ -29,7 +29,7 @@ object ProcessUI {
 
   /*@XPathFunction*/
   def formContextXml(): NodeInfo = {
-    val (hasDocContext, controlsXml, sectionsXml, emailTemplatesXml, pdfTemplatesXml, customModesXml) =
+    val (hasDocContext, controlsXml, sectionsXml, emailTemplatesXml, pdfTemplatesXml, customModesXml, secretsXml) =
       Try {
         implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
 
@@ -84,8 +84,15 @@ object ProcessUI {
             .map(m => s"""<item label="${m.escapeXmlForAttribute}" value="${m.escapeXmlForAttribute}"/>""")
             .mkString
 
-        (true, controls, sections, emailTemplates, pdfTemplates, customModes)
-      }.getOrElse((false, "", "", "", "", ""))
+        val secrets =
+          (FormBuilderXPathApi.availableSecretNamesItemset(ctx.formDefinitionRootElem) / "secret")
+            .map(_.attValue("name"))
+            .filter(_.nonEmpty)
+            .map(n => s"""<item label="${n.escapeXmlForAttribute}" value="${n.escapeXmlForAttribute}"/>""")
+            .mkString
+
+        (true, controls, sections, emailTemplates, pdfTemplates, customModes, secrets)
+      }.getOrElse((false, "", "", "", "", "", ""))
 
     ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
       s"""<form-context has-doc-context="$hasDocContext">
@@ -95,6 +102,7 @@ object ProcessUI {
          |  <pdf-templates>$pdfTemplatesXml</pdf-templates>
          |  <custom-modes>$customModesXml</custom-modes>
          |  <processes/>
+         |  <secrets>$secretsXml</secrets>
          |</form-context>""".stripMargin
     )
   }

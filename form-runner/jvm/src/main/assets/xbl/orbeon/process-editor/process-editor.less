@@ -645,6 +645,77 @@
                         max-width: 240px;
                     }
 
+                    .fr-process-http-headers {
+                        display: block;
+                        width: 100%;
+
+                        .fr-process-http-header-row {
+                            display: grid;
+                            grid-template-columns: 125px 96px minmax(0, 1fr) 46px;
+                            column-gap: 6px;
+                            row-gap: 4px;
+                            align-items: start;
+                            width: 100%;
+
+                            & + .xforms-repeat-delimiter + .fr-process-http-header-row {
+                                margin-top: 6px;
+                            }
+
+                            .fr-process-http-header-name,
+                            .fr-process-http-header-type,
+                            .fr-process-http-header-value {
+                                min-width: 0;
+                            }
+
+                            .fr-process-http-header-value {
+                                .xforms-switch,
+                                .xforms-case-selected,
+                                .xbl-fr-xpath-completion,
+                                .fr-xpath-completion-wrapper {
+                                    display: block;
+                                    width: 100%;
+                                }
+                            }
+
+                            .fr-process-http-header-type-select,
+                            .fr-process-secret-format-select1 {
+                                display: block;
+                                width: 100%;
+
+                                select {
+                                    width: 100%;
+                                    box-sizing: border-box;
+                                }
+                            }
+
+                            .fr-process-http-header-secret-name:not(.xforms-disabled) {
+                                grid-column: 2 / 4;
+                                display: block;
+                                min-width: 0;
+                                width: 100%;
+
+                                .xbl-fr-dropdown-select1-search:not(.xforms-disabled) {
+                                    display: block;
+                                    width: 100%;
+
+                                    .xforms-select1:not(.xforms-disabled) {
+                                        display: block;
+                                        width: 100%;
+                                    }
+                                }
+                            }
+
+                            .fr-process-http-header-actions {
+                                display: flex;
+                                align-items: center;
+                                justify-content: flex-end;
+                                gap: 2px;
+                                min-height: 30px;
+                                white-space: nowrap;
+                            }
+                        }
+                    }
+
                     .fr-process-param-tokens {
                         display: block;
 

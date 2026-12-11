@@ -13,6 +13,7 @@
  */
 package org.orbeon.oxf.fr.process
 
+import org.orbeon.oxf.fr.{AppForm, FormRunnerSecretAccess}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.*
 import org.orbeon.oxf.util.MarkupUtils.*
@@ -85,6 +86,39 @@ object ProcessEditorUI {
     xmlStringToMutableNodeInfoRootElem(s"""<params>$paramsXml</params>""")
   }
 
+  private val EmptyHeaderRowXml: String =
+    """<header name="" type="text" value="" formula="" secret-name="" secret-format="raw"/>"""
+
+  private def structuredHeaderToXml(h: StructuredProcessHeader): String = h match {
+    case StructuredProcessHeader.TextHeader(n, v) =>
+      s"""<header name="${n.escapeXmlForAttribute}" type="text" value="${v.escapeXmlForAttribute}" formula="" secret-name="" secret-format="raw"/>"""
+    case StructuredProcessHeader.FormulaHeader(n, f) =>
+      s"""<header name="${n.escapeXmlForAttribute}" type="formula" value="" formula="${f.escapeXmlForAttribute}" secret-name="" secret-format="raw"/>"""
+    case StructuredProcessHeader.SecretHeader(n, sn, fmt) =>
+      s"""<header name="${n.escapeXmlForAttribute}" type="secret" value="" formula="" secret-name="${sn.escapeXmlForAttribute}" secret-format="${fmt.entryName.escapeXmlForAttribute}"/>"""
+  }
+
+  private def serializeHeaderElem(headerElem: NodeInfo): Option[String] = {
+    val hName = headerElem.attValueOpt("name").map(_.trim).getOrElse("")
+    if (hName.isEmpty) {
+      None
+    } else {
+      val hType = headerElem.attValueOpt("type").map(_.trim).filter(_.nonEmpty).getOrElse("text")
+      val hVal =
+        hType match {
+          case "formula" =>
+            headerElem.attValueOpt("formula").map(_.trim).filter(_.nonEmpty).map(f => s"{$f}").getOrElse("")
+          case "secret" =>
+            val sName = headerElem.attValueOpt("secret-name").map(_.trim).getOrElse("")
+            val sFmt  = FormRunnerSecretAccess.SecretHeaderFormat.fromString(headerElem.attValueOpt("secret-format").getOrElse("raw"))
+            FormRunnerSecretAccess.formatSecretHeaderAvtExpression(sName, sFmt)
+          case _ =>
+            escapePlainAvtText(headerElem.attValueOpt("value").getOrElse(""))
+        }
+      Some(if (hVal.nonEmpty) s"$hName: $hVal" else s"$hName:")
+    }
+  }
+
   private def paramElementXml(
     paramName : String,
     rawValue  : String,
@@ -94,7 +128,19 @@ object ProcessEditorUI {
     unnamed   : Boolean = false
   ): String = {
     val unnamedAttr = if (unnamed) """ unnamed="true"""" else ""
-    if (! avtMode && kindOpt.contains(ParamControlKind.DurationInput)) {
+    if (kindOpt.contains(ParamControlKind.HttpHeaders)) {
+      val normalized = normalizeHeadersLineBreaks(rawValue)
+      if (! avtMode) {
+        val childrenXml =
+          parseStructuredHeaders(normalized)
+            .filter(_.nonEmpty)
+            .map(_.map(structuredHeaderToXml).mkString)
+            .getOrElse(EmptyHeaderRowXml)
+        s"""<param name="${paramName.escapeXmlForAttribute}" avt-mode="false" custom="$isCustom"$unnamedAttr>$childrenXml</param>"""
+      } else {
+        s"""<param name="${paramName.escapeXmlForAttribute}" avt-mode="true" custom="$isCustom"$unnamedAttr>${normalized.escapeXmlMinimal}</param>"""
+      }
+    } else if (! avtMode && kindOpt.contains(ParamControlKind.DurationInput)) {
       val (amount, unit) = splitDurationLiteral(rawValue).getOrElse((rawValue, "ms"))
       s"""<param name="${paramName.escapeXmlForAttribute}" avt-mode="false" custom="$isCustom"$unnamedAttr unit="${unit.escapeXmlForAttribute}">${amount.escapeXmlMinimal}</param>"""
     } else {
@@ -103,13 +149,18 @@ object ProcessEditorUI {
   }
 
   private def effectiveParamValue(paramElem: NodeInfo): String = {
-    val rawText = paramElem.stringValue
-    val avtMode = paramElem.attValueOpt("avt-mode").contains("true")
-    val unitOpt = paramElem.attValueOpt("unit").flatMap(_.trimAllToOpt)
-    if (! avtMode && rawText.nonAllBlank && unitOpt.isDefined)
-      s"${rawText.trim}${unitOpt.get}"
-    else
-      rawText
+    val avtMode     = paramElem.attValueOpt("avt-mode").contains("true")
+    val headerElems = (paramElem / "header").toList
+    if (! avtMode && headerElems.nonEmpty) {
+      headerElems.flatMap(serializeHeaderElem).mkString("\n")
+    } else {
+      val rawText = paramElem.stringValue
+      val unitOpt = paramElem.attValueOpt("unit").flatMap(_.trimAllToOpt)
+      if (! avtMode && rawText.nonAllBlank && unitOpt.isDefined)
+        s"${rawText.trim}${unitOpt.get}"
+      else
+        rawText
+    }
   }
 
   private def actionParamsXmlString(actionName: String): String =
@@ -153,6 +204,132 @@ object ProcessEditorUI {
   /*@XPathFunction*/
   def durationUnitWhenLeavingAvtMode(currentValue: String): String =
     splitDurationLiteral(currentValue).map(_._2).getOrElse("ms")
+
+  /*@XPathFunction*/
+  def emptyHeaderTemplateXml(): NodeInfo =
+    xmlStringToMutableNodeInfoRootElem(EmptyHeaderRowXml)
+
+  /*@XPathFunction*/
+  def serializeHeadersParam(paramElem: NodeInfo): String =
+    effectiveParamValue(paramElem)
+
+  /*@XPathFunction*/
+  def parseHeadersParamToXml(rawHeaders: String): NodeInfo = {
+    val childrenXml =
+      parseStructuredHeaders(rawHeaders)
+        .filter(_.nonEmpty)
+        .map(_.map(structuredHeaderToXml).mkString)
+        .getOrElse(EmptyHeaderRowXml)
+    xmlStringToMutableNodeInfoRootElem(s"<headers>$childrenXml</headers>")
+  }
+
+  /*@XPathFunction*/
+  def isValidHttpHeaderName(name: String): Boolean =
+    ProcessEditorParams.isValidHttpHeaderName(name)
+
+  /*@XPathFunction*/
+  def isValidSecretName(name: String): Boolean =
+    FormRunnerSecretAccess.isValidSecretName(name)
+
+  /*@XPathFunction*/
+  def isSecretHeaderExpression(expr: String): Boolean =
+    FormRunnerSecretAccess.parseSecretHeaderExpression(expr).isDefined
+
+  /*@XPathFunction*/
+  def parseSecretHeaderName(expr: String): String =
+    FormRunnerSecretAccess.parseSecretHeaderExpression(expr).map(_._1).getOrElse("")
+
+  /*@XPathFunction*/
+  def parseSecretHeaderFormat(expr: String): String =
+    FormRunnerSecretAccess.parseSecretHeaderExpression(expr).map(_._2.entryName).getOrElse("raw")
+
+  /*@XPathFunction*/
+  def formatSecretHeaderExpression(secretName: String, format: String): String =
+    FormRunnerSecretAccess.formatSecretHeaderExpression(
+      secretName,
+      FormRunnerSecretAccess.SecretHeaderFormat.fromString(format)
+    )
+
+  /*@XPathFunction*/
+  def configurationFormContextXml(
+    configRoot         : NodeInfo,
+    selectedScopeId    : String,
+    customProcessNames : String
+  ): NodeInfo = {
+    val activeOverrideOpt =
+      Option(configRoot)
+        .toList
+        .flatMap(r => (r / "app-form-overrides" / "override").toList)
+        .find(_.attValueOpt("id").contains(Option(selectedScopeId).getOrElse("")))
+
+    val (effApp, effForm, scopeChain) =
+      activeOverrideOpt match {
+        case Some(ov) =>
+          val app  = ov.attValueOpt("app").flatMap(_.trimAllToOpt).getOrElse("*")
+          val form = ov.attValueOpt("form").flatMap(_.trimAllToOpt).getOrElse("*")
+          val parentAppOverrides =
+            if (app != "*" && form != "*")
+              (configRoot / "app-form-overrides" / "override")
+                .filter { p =>
+                  ! (p isSameNodeInfo ov) &&
+                  p.attValueOpt("app").contains(app) &&
+                  p.attValueOpt("form").contains("*") &&
+                  p.attValueOpt("profiles").forall(_.trimAllToOpt.isEmpty)
+                }
+                .toList
+            else
+              Nil
+          (app, form, ov :: (parentAppOverrides :+ configRoot))
+
+        case None =>
+          ("*", "*", Option(configRoot).toList)
+      }
+
+    var seenSecretNames = Set.empty[String]
+    var uiAllowed       = Set.empty[String]
+    var uiBlocked       = Set.empty[String]
+
+    scopeChain.foreach { scopeElem =>
+      (scopeElem / "secrets" / "secret").foreach { secElem =>
+        val sName = secElem.attValueOpt("name").map(_.trim).getOrElse("")
+        if (FormRunnerSecretAccess.isValidSecretName(sName) && ! seenSecretNames(sName)) {
+          seenSecretNames += sName
+          val access = secElem.attValueOpt("access").map(_.trim).getOrElse("none")
+          if (access == "service" || access == "xpath")
+            uiAllowed += sName
+          else
+            uiBlocked += sName
+        }
+      }
+    }
+
+    val persistedSecrets =
+      FormRunnerSecretAccess
+        .availableSecretNamesForAppForm(AppForm(effApp, effForm))
+        .filterNot(uiBlocked)
+
+    val allSecretsXml =
+      (uiAllowed ++ persistedSecrets)
+        .toList
+        .sorted
+        .map(n => s"""<item label="${n.escapeXmlForAttribute}" value="${n.escapeXmlForAttribute}"/>""")
+        .mkString
+
+    val processesXml =
+      Option(customProcessNames)
+        .getOrElse("")
+        .splitTo[List]()
+        .distinct
+        .map(n => s"""<item value="${n.escapeXmlForAttribute}"/>""")
+        .mkString
+
+    xmlStringToMutableNodeInfoRootElem(
+      s"""<form-context>
+         |  <processes>$processesXml</processes>
+         |  <secrets>$allSecretsXml</secrets>
+         |</form-context>""".stripMargin
+    )
+  }
 
   /*@XPathFunction*/
   def newActionTemplateXml(name: String, combinator: String): NodeInfo = {
@@ -304,7 +481,8 @@ object ProcessEditorUI {
 
   /*@XPathFunction*/
   def isParamValueValid(paramElem: NodeInfo, formContextElem: NodeInfo): Boolean =
-    computeParamStaticError(paramElem, Option(formContextElem)).isEmpty
+    (! paramElem.attValueOpt("avt-mode").contains("true") && (paramElem / "header").nonEmpty) ||
+      computeParamStaticError(paramElem, Option(formContextElem)).isEmpty
 
   private val DefaultAlertMessages: Map[String, String] = Map(
     "required"          -> "Value is required",

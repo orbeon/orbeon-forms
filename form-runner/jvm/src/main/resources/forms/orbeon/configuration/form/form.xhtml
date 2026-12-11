@@ -24,6 +24,7 @@
     xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
     xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
     xmlns:beu="java:org.orbeon.oxf.fr.ButtonsEditorUI"
+    xmlns:peu="java:org.orbeon.oxf.fr.process.ProcessEditorUI"
     xmlns:saxon="http://saxon.sf.net/">
     <xh:head>
         <xh:title>Orbeon Forms Configuration</xh:title>
@@ -4696,7 +4697,7 @@
                                                 value="xf:element('processes', xf:element('process', (xf:attribute('name', $target-proc-name), $initial-def)))"/>
                                             <xf:var
                                                 name="ctx-elem"
-                                                value="xf:element('form-context', xf:element('processes', for $n in $known-custom-procs return xf:element('item', xf:attribute('value', $n))))"/>
+                                                value="peu:configurationFormContextXml(instance('fr-configuration-instance'), string(instance('fr-configuration-ui-instance')/selected-scope), string-join($known-custom-procs, ' '))"/>
                                             <xf:setvalue ref="instance('fr-configuration-ui-instance')/process-editor/editing-name" value="$target-proc-name"/>
                                             <xf:dispatch name="fr-show-dialog" targetid="fr-config-process-editor-dialog">
                                                 <xf:property name="config"         value="$config-elem"/>
@@ -5054,7 +5055,7 @@
                                                     value="xf:element('processes', xf:element('process', (xf:attribute('name', $chosen), ($inherited-def, '')[1])))"/>
                                                 <xf:var
                                                     name="ctx-elem"
-                                                    value="xf:element('form-context', xf:element('processes', for $n in $known-custom-process-names return xf:element('item', xf:attribute('value', $n))))"/>
+                                                    value="peu:configurationFormContextXml(instance('fr-configuration-instance'), string(instance('fr-configuration-ui-instance')/selected-scope), string-join($known-custom-process-names, ' '))"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/process-editor/editing-name" value="$chosen"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/process-editor/override-selection" value="''"/>
                                                 <xf:dispatch name="fr-show-dialog" targetid="fr-config-process-editor-dialog">
@@ -5080,7 +5081,7 @@
                                                 value="xf:element('processes', xf:element('process', (xf:attribute('name', ''), '')))"/>
                                             <xf:var
                                                 name="ctx-elem"
-                                                value="xf:element('form-context', xf:element('processes', for $n in $known-custom-process-names return xf:element('item', xf:attribute('value', $n))))"/>
+                                                value="peu:configurationFormContextXml(instance('fr-configuration-instance'), string(instance('fr-configuration-ui-instance')/selected-scope), string-join($known-custom-process-names, ' '))"/>
                                             <xf:setvalue ref="instance('fr-configuration-ui-instance')/process-editor/editing-name" value="''"/>
                                             <xf:dispatch name="fr-show-dialog" targetid="fr-config-process-editor-dialog">
                                                 <xf:property name="config"         value="$config-elem"/>
@@ -5222,7 +5223,7 @@
                                                                     value="xf:element('processes', xf:element('process', (xf:attribute('name', $proc-name), string($proc))))"/>
                                                                 <xf:var
                                                                     name="ctx-elem"
-                                                                    value="xf:element('form-context', xf:element('processes', for $n in $known-custom-process-names return xf:element('item', xf:attribute('value', $n))))"/>
+                                                                    value="peu:configurationFormContextXml(instance('fr-configuration-instance'), string(instance('fr-configuration-ui-instance')/selected-scope), string-join($known-custom-process-names, ' '))"/>
                                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/process-editor/editing-name" value="$proc-name"/>
                                                                 <xf:dispatch name="fr-show-dialog" targetid="fr-config-process-editor-dialog">
                                                                     <xf:property name="config"         value="$config-elem"/>

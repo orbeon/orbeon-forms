@@ -15,6 +15,7 @@ package org.orbeon.oxf.fr.process
 
 import enumeratum.EnumEntry.{Hyphencase, Lowercase}
 import enumeratum.*
+import org.orbeon.oxf.fr.FormRunnerSecretAccess
 import org.orbeon.oxf.fr.definitions.FormRunnerDetailMode
 import org.orbeon.oxf.util.CoreCrossPlatformSupport
 import org.orbeon.oxf.util.PathUtils
@@ -127,6 +128,10 @@ object ProcessEditorParams {
     }
     case object ProcessNameSelect extends ParamControlKind {
       val entryName                   = "process-name"
+      override val hasConstrainedWidget = true
+    }
+    case object HttpHeaders extends ParamControlKind {
+      val entryName                   = "http-headers"
       override val hasConstrainedWidget = true
     }
   }
@@ -390,7 +395,7 @@ object ProcessEditorParams {
         ActionParamDef("content",                    Advanced, Avt, TokenMultiSelect(SendContentTokens),     initialValue = "xml", allowBlank = true),
         ActionParamDef("replace",                    Advanced, Avt, EnumSelect(List("none", "all", "instance", "text")), initialValue = "none"),
         ActionParamDef("parameters",                 Advanced, Avt, TokenMultiSelect(SendUriParametersTokens), initialValue = "app form form-version document valid language process data-format-version", allowBlank = true),
-        ActionParamDef("headers",                    Advanced, Avt, Text,                                    initialValue = "", placeholder = "X-Header: value"),
+        ActionParamDef("headers",                    Advanced, Avt, HttpHeaders,                             initialValue = "", placeholder = "X-Header: value"),
         ActionParamDef("serialization",              Advanced, Avt, Text,                                    initialValue = "application/xml"),
         ActionParamDef("content-type",               Advanced, Avt, Text,                                    initialValue = "application/xml"),
         ActionParamDef("data-format-version",        Advanced, Avt, EnumSelect(DataFormatVersionChoices),    initialValue = "4.0.0"),
@@ -668,8 +673,172 @@ object ProcessEditorParams {
       FormRunnerDetailMode.SupportedNonDetailModes
 
   val ProcessNameRegex             = """^[A-Za-z_\-][A-Za-z0-9_\-]*$""".r
+  val HttpHeaderNameRegex          = """^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$""".r
   private val CustomModeNameRegex  = """^[A-Za-z_][A-Za-z0-9\-_:]*$""".r
   private val ParamNameRegex       = """^[A-Za-z_\-][A-Za-z0-9_\-:]*$""".r
+
+  sealed trait StructuredProcessHeader {
+    def name: String
+  }
+  object StructuredProcessHeader {
+    case class TextHeader   (name: String, value: String)                                                        extends StructuredProcessHeader
+    case class FormulaHeader(name: String, formula: String)                                                      extends StructuredProcessHeader
+    case class SecretHeader (name: String, secretName: String, format: FormRunnerSecretAccess.SecretHeaderFormat) extends StructuredProcessHeader
+  }
+
+  def isValidHttpHeaderName(name: String): Boolean =
+    Option(name).exists(n => HttpHeaderNameRegex.matches(n.trim))
+
+  def normalizeHeadersLineBreaks(raw: String): String = {
+    val s  = Option(raw).getOrElse("")
+    val sb = new java.lang.StringBuilder(s.length)
+    var i  = 0
+    while (i < s.length) {
+      val ch = s.charAt(i)
+      if (ch == '\\' && i + 1 < s.length) {
+        s.charAt(i + 1) match {
+          case '"'  => sb.append('"');  i += 2
+          case '\\' => sb.append('\\'); i += 2
+          case '/'  => sb.append('/');  i += 2
+          case 'b'  => sb.append('\b'); i += 2
+          case 'f'  => sb.append('\f'); i += 2
+          case 'n'  => sb.append('\n'); i += 2
+          case 'r'  =>
+            if (i + 3 < s.length && s.charAt(i + 2) == '\\' && s.charAt(i + 3) == 'n') {
+              sb.append('\n')
+              i += 4
+            } else {
+              sb.append('\r')
+              i += 2
+            }
+          case 't'  => sb.append('\t'); i += 2
+          case 'u' if i + 5 < s.length =>
+            val hex = s.substring(i + 2, i + 6)
+            scala.util.Try(Integer.parseInt(hex, 16)).toOption match {
+              case Some(code) => sb.append(code.toChar); i += 6
+              case None       => sb.append(ch); i += 1
+            }
+          case _ =>
+            sb.append(ch)
+            i += 1
+        }
+      } else {
+        sb.append(ch)
+        i += 1
+      }
+    }
+    sb.toString.replace("\r\n", "\n")
+  }
+
+  def escapePlainAvtText(literal: String): String =
+    Option(literal).getOrElse("").replace("\r", " ").replace("\n", " ").replace("{", "{{").replace("}", "}}")
+
+  def unescapePlainAvtText(raw: String): Option[String] = {
+    val sb = new java.lang.StringBuilder(raw.length)
+    var i  = 0
+    while (i < raw.length) {
+      val ch = raw.charAt(i)
+      if (ch == '{' || ch == '}') {
+        if (i + 1 < raw.length && raw.charAt(i + 1) == ch) {
+          sb.append(ch)
+          i += 2
+        } else {
+          return None
+        }
+      } else {
+        sb.append(ch)
+        i += 1
+      }
+    }
+    Some(sb.toString)
+  }
+
+  def parseSingleWholeAvtFormula(raw: String): Option[String] = {
+    val trimmed = Option(raw).map(_.trim).getOrElse("")
+    if (trimmed.length < 3 || trimmed.charAt(0) != '{' || trimmed.startsWith("{{") || trimmed.charAt(trimmed.length - 1) != '}') {
+      None
+    } else {
+      var i        = 1
+      var depth    = 1
+      var inSingle = false
+      var inDouble = false
+      while (i < trimmed.length) {
+        val ch = trimmed.charAt(i)
+        if (inSingle) {
+          if (ch == '\'') {
+            if (i + 1 < trimmed.length && trimmed.charAt(i + 1) == '\'') i += 2
+            else { inSingle = false; i += 1 }
+          } else {
+            i += 1
+          }
+        } else if (inDouble) {
+          if (ch == '"') {
+            if (i + 1 < trimmed.length && trimmed.charAt(i + 1) == '"') i += 2
+            else { inDouble = false; i += 1 }
+          } else {
+            i += 1
+          }
+        } else {
+          if (ch == '\'') {
+            inSingle = true
+            i += 1
+          } else if (ch == '"') {
+            inDouble = true
+            i += 1
+          } else if (ch == '{') {
+            depth += 1
+            i += 1
+          } else if (ch == '}') {
+            depth -= 1
+            if (depth == 0) {
+              if (i == trimmed.length - 1) {
+                val expr = trimmed.substring(1, trimmed.length - 1).trim
+                return Option.when(expr.nonEmpty)(expr)
+              } else {
+                return None
+              }
+            }
+            i += 1
+          } else {
+            i += 1
+          }
+        }
+      }
+      None
+    }
+  }
+
+  def parseStructuredHeaders(rawValue: String): Option[List[StructuredProcessHeader]] = {
+    import StructuredProcessHeader.*
+    val normalized    = normalizeHeadersLineBreaks(rawValue)
+    val nonEmptyLines = normalized.split("\n", -1).iterator.map(_.trim).filter(_.nonEmpty).toList
+    if (nonEmptyLines.isEmpty) {
+      Some(Nil)
+    } else {
+      val acc = List.newBuilder[StructuredProcessHeader]
+      val it  = nonEmptyLines.iterator
+      while (it.hasNext) {
+        val line     = it.next()
+        val colonIdx = line.indexOf(':')
+        if (colonIdx <= 0)
+          return None
+        val hName = line.substring(0, colonIdx).trim
+        if (! isValidHttpHeaderName(hName))
+          return None
+        val hRawVal = line.substring(colonIdx + 1).trim
+        val parsedOpt =
+          FormRunnerSecretAccess.parseSecretHeaderAvtExpression(hRawVal)
+            .map { case (sName, fmt) => SecretHeader(hName, sName, fmt) }
+            .orElse(unescapePlainAvtText(hRawVal).map(t => TextHeader(hName, t)))
+            .orElse(parseSingleWholeAvtFormula(hRawVal).map(f => FormulaHeader(hName, f)))
+        parsedOpt match {
+          case Some(h) => acc += h
+          case None    => return None
+        }
+      }
+      Some(acc.result())
+    }
+  }
 
   def resolveUnnamedParamName(actionName: String, paramValue: String): String =
     ActionDefsByName.get(actionName).map(_.unnamedRule) match {
@@ -907,7 +1076,7 @@ object ProcessEditorParams {
                   None
                 } else {
                   paramDef.kind match {
-                    case Text | EmailTemplateSelect | PdfTemplateSelect =>
+                    case Text | EmailTemplateSelect | PdfTemplateSelect | HttpHeaders =>
                       None
 
                     case BooleanSelect =>
@@ -1045,6 +1214,8 @@ object ProcessEditorParams {
     rawValue   : String
   ): Boolean =
     ActionDefsByName.get(actionName).flatMap(_.paramsByName.get(paramName)) match {
+      case Some(paramDef) if paramDef.valueMode == Avt && paramDef.kind == HttpHeaders =>
+        parseStructuredHeaders(rawValue).isEmpty
       case Some(paramDef) if paramDef.valueMode == Avt && paramDef.kind.hasConstrainedWidget =>
         if (containsAvtBraces(rawValue)) {
           true

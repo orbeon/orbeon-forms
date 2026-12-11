@@ -33,10 +33,10 @@
         </xbl:resources>
 
         <xbl:handlers>
-            <xbl:handler event="xforms-select" observer="select1">
-                <xf:dispatch name="xforms-value-changed" targetid="fr-boolean-or-formula">
-                    <xf:property name="xxf:value" value="event('xxf:item-value')"/>
-                </xf:dispatch>
+            <xbl:handler event="xforms-enabled xforms-readonly xforms-readwrite" phase="target">
+                <xf:setvalue
+                    ref="instance('i')/is-readonly"
+                    value="xxf:is-control-readonly('fr-boolean-or-formula')"/>
             </xbl:handler>
             <xbl:handler event="DOMFocusOut" observer="xpath-textarea">
                 <xf:dispatch name="xforms-value-changed" targetid="fr-boolean-or-formula">
@@ -68,6 +68,15 @@
                         <resource xml:lang="ar"><yes>نعم</yes><no>لا</no><formula-choice>صيغة</formula-choice><formula>صيغة</formula><alert>تعبير XPath غير صحيح</alert></resource>
                     </_>
                 </xf:instance>
+                <xf:instance id="i" xxf:exclude-result-prefixes="#all">
+                    <_>
+                        <selection/>
+                        <is-readonly>false</is-readonly>
+                    </_>
+                </xf:instance>
+                <xf:bind
+                    ref="instance('i')/selection"
+                    readonly="../is-readonly = 'true'"/>
             </xf:model>
         </xbl:implementation>
 
@@ -86,9 +95,16 @@
                 <xf:var name="false-value"          value="'{$false-val}'"/>
                 <xf:var name="binding"              value="xxf:binding('fr-boolean-or-formula')"/>
                 <xf:var name="true-or-false"        value="$binding = ($true-value, $false-value)"/>
+                <xf:var name="value-var"            value="string($binding)">
+                    <xf:action event="xforms-enabled xforms-value-changed">
+                        <xf:setvalue
+                            ref="instance('i')/selection"
+                            value="if (string($binding) = ($true-value, $false-value)) then string($binding) else ''"/>
+                    </xf:action>
+                </xf:var>
 
                 <xh:div id="fr-boolean-or-formula-elem" class="fr-component-group" xxf:control="true">
-                    <xf:select1 ref="$binding" appearance="segmented" id="select1">
+                    <xf:select1 ref="instance('i')/selection" appearance="segmented" id="select1">
                         <xf:item>
                             <xf:label value="$yes-label"/>
                             <xf:value value="$true-value"/>
@@ -99,8 +115,24 @@
                         </xf:item>
                         <xf:item>
                             <xf:label value="$formula-choice-label"/>
-                            <xf:value value="string($binding[not($true-or-false)])"/>
+                            <xf:value/>
                         </xf:item>
+                        <xf:action event="xforms-select">
+                            <xf:var name="item-value" value="event('xxf:item-value')"/>
+                            <xf:action if="
+                                ($item-value = ($true-value, $false-value) and string($binding) != $item-value) or
+                                ($item-value = '' and $true-or-false)">
+                                <xf:setvalue ref="$binding" value="$item-value"/>
+                                <xxf:setvisited
+                                    if="$item-value = ''"
+                                    control="fr-boolean-or-formula"
+                                    visited="false"
+                                    recurse="true"/>
+                                <xf:dispatch name="xforms-value-changed" targetid="fr-boolean-or-formula">
+                                    <xf:property name="xxf:value" value="$item-value"/>
+                                </xf:dispatch>
+                            </xf:action>
+                        </xf:action>
                     </xf:select1>
                     <xf:textarea
                         id="xpath-textarea"

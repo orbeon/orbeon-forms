@@ -36,6 +36,11 @@
                 <xf:instance id="readonly-trigger" xxf:readonly="true">
                     <_/>
                 </xf:instance>
+                <xf:instance id="i" xxf:exclude-result-prefixes="#all">
+                    <_>
+                        <open-selection-mode/>
+                    </_>
+                </xf:instance>
             </xf:model>
         </xbl:implementation>
 
@@ -45,6 +50,13 @@
             <xf:group ref="xxf:binding('fb-selection-control-settings')" class="fb-selection-control-settings">
 
                 <xf:var name="s"                        value="."/>
+                <xf:var name="open-selection-value"     value="string($s/open-selection)">
+                    <xf:action event="xforms-enabled xforms-value-changed">
+                        <xf:setvalue
+                            ref="instance('i')/open-selection-mode"
+                            value="if ($s/open-selection = ('true()', 'false()')) then string($s/open-selection) else ''"/>
+                    </xf:action>
+                </xf:var>
                 <xf:var name="xpath-completion-updates" value="fr:component-param-value('xpath-completion-updates')"/>
                 <xf:var name="is-multiple"              value="$s/cardinality = 'multiple'"/>
                 <xf:var name="is-open-bool"             value="$s/open-selection = 'true()'"/>
@@ -418,7 +430,7 @@
 
                 <!-- 4. Open Selection (`Yes | No | Formula` Segmented + dynamic hint + collapsible XPath editor) -->
                 <xh:div class="fb-sel-open-group">
-                    <xf:select1 ref="open-selection" appearance="segmented" id="fb-sel-open-selection">
+                    <xf:select1 ref="instance('i')/open-selection-mode" appearance="segmented" id="fb-sel-open-selection">
                         <xf:label ref="xxf:r('dialog-control-settings.open-selection.label', '|fr-form-resources|')"/>
                         <xf:help  ref="xxf:r('dialog-control-settings.open-selection.help',  '|fr-form-resources|')"/>
                         <xf:hint  value="$open-selection-hint"/>
@@ -432,18 +444,29 @@
                         </xf:item>
                         <xf:item>
                             <xf:label ref="xxf:r('dialog-control-settings.selection-settings.open-selection-hints.formula-choice', '|fr-form-resources|')"/>
-                            <xf:value value="string($s/open-selection[$is-open-mode-formula])"/>
+                            <xf:value/>
                         </xf:item>
-                        <xf:action event="xforms-value-changed">
-                            <xf:action if="not(. = ('true()', 'false()'))">
-                                <xf:setvalue ref="$s/appearance">dropdown</xf:setvalue>
-                                <xf:setvalue ref="$s/dropdown-style">search</xf:setvalue>
+                        <xf:action event="xforms-select">
+                            <xf:var name="item-value" value="event('xxf:item-value')"/>
+                            <xf:action if="
+                                ($item-value = ('true()', 'false()') and string($s/open-selection) != $item-value) or
+                                ($item-value = '' and $s/open-selection = ('true()', 'false()'))">
+                                <xf:setvalue ref="$s/open-selection" value="$item-value"/>
+                                <xxf:setvisited
+                                    if="$item-value = ''"
+                                    control="fb-sel-open-selection-formula"
+                                    visited="false"
+                                    recurse="true"/>
+                                <xf:action if="$item-value = ''">
+                                    <xf:setvalue ref="$s/appearance">dropdown</xf:setvalue>
+                                    <xf:setvalue ref="$s/dropdown-style">search</xf:setvalue>
+                                </xf:action>
+                                <xf:action if="$item-value = 'true()'">
+                                    <xf:setvalue if="$s/appearance = 'segmented'"   ref="$s/appearance">full</xf:setvalue>
+                                    <xf:setvalue if="$s/choices-source = 'service'" ref="$s/dropdown-style">search</xf:setvalue>
+                                </xf:action>
+                                <xf:setvalue if="$item-value != 'false()'" ref="$s/auto-select-unique-choice">false</xf:setvalue>
                             </xf:action>
-                            <xf:action if=". = 'true()'">
-                                <xf:setvalue if="$s/appearance = 'segmented'"   ref="$s/appearance">full</xf:setvalue>
-                                <xf:setvalue if="$s/choices-source = 'service'" ref="$s/dropdown-style">search</xf:setvalue>
-                            </xf:action>
-                            <xf:setvalue if=". != 'false()'" ref="$s/auto-select-unique-choice">false</xf:setvalue>
                         </xf:action>
                     </xf:select1>
 

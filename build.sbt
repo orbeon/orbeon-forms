@@ -63,7 +63,7 @@ val MsvVersion                       = "2026.1.1"
 // Java libraries
 val SaxonJvmVersion                  = "9.1.0.8.4"
 val Slf4jVersion                     = "2.0.20"
-val HttpComponents5Version           = "5.6.5"
+val HttpComponents5Version           = "5.6.6"
 val Log4j2Version                    = "2.25.4"
 val CommonsIoVersion                 = "2.15.1"
 val OpenHtmlToPdfVersion             = "1.2.1"

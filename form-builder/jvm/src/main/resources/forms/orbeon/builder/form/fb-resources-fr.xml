@@ -44,7 +44,11 @@
         </form-in-progress-alert>
     </form-name>
     <published-version>
-        <label>Version</label>
+        <label>Publié</label>
+        <hint>Versions publiées localement pour ce nom d'application et ce nom de formulaire. Le vert indique disponible ; le gris indique indisponible.</hint>
+        <popover-title>Versions publiées</popover-title>
+        <not-published>Non publié</not-published>
+        <pill-tooltip-prefix>Version publiée</pill-tooltip-prefix>
     </published-version>
     <title>
         <label>Titre du formulaire</label>

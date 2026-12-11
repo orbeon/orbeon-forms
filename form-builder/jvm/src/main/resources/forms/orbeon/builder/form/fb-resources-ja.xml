@@ -46,7 +46,11 @@
         </form-in-progress-alert>
     </form-name>
     <published-version>
-        <label>バージョン</label>
+        <label>公開済み</label>
+        <hint>このアプリケーション名およびフォーム名でローカルに公開されているバージョン。緑は利用可能、グレーは利用不可を示します。</hint>
+        <popover-title>公開済みバージョン</popover-title>
+        <not-published>未公開</not-published>
+        <pill-tooltip-prefix>公開バージョン</pill-tooltip-prefix>
     </published-version>
     <title>
         <label>フォームタイトル</label>

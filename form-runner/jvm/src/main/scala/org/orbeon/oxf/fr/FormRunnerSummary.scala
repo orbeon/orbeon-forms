@@ -417,10 +417,22 @@ trait FormRunnerSummary {
       val labelExpr =
         s"($$form-resources/*[local-name() = '$escapedResourceName']/label, xf:element('label'))[1]"
 
+      val hintExprOpt =
+        (controlNode / (XF -> "hint")).headOption.flatMap { hintElem =>
+          hintElem.attValueNonBlankOpt("ref")
+            .orElse(hintElem.attValueNonBlankOpt("value"))
+            .orElse {
+              hintElem.stringValue.trimAllToOpt.map { inlineHint =>
+                s"'${escapeXPathSingleQuotes(inlineHint)}'"
+              }
+            }
+        }
+
       PreparedSummaryColumn(
         columnKey        = controlName,
         summaryColumnKey = FormRunnerSummaryOrder.SummaryControlColumn(controlName, None),
         labelExpr        = labelExpr,
+        hintExprOpt      = hintExprOpt,
         isSortable       = false,
         controlElem      = elem,
         alignRight       = alignRight
@@ -479,6 +491,7 @@ trait FormRunnerSummary {
         if (thClasses.nonEmpty)
           sortableTh.addAttribute("class", thClasses.mkString(" "))
         sortableTh.addAttribute("label",          col.labelExpr)
+        col.hintExprOpt.foreach(sortableTh.addAttribute("hint", _))
         sortableTh.addAttribute("sort-supported", if (col.isSortable) "{$sort-supported}" else "false")
         sortableTh.addAttribute("instance",       "xxf:instance('fr-order-by')")
         sortableTh.addAttribute("column",         col.columnKey)
@@ -715,6 +728,7 @@ object FormRunnerSummary extends FormRunnerSummary {
     columnKey       : String,
     summaryColumnKey: FormRunnerSummaryOrder.SummaryControlColumn,
     labelExpr       : String,
+    hintExprOpt     : Option[String] = None,
     isSortable      : Boolean,
     controlElem     : dom.Element,
     alignRight      : Boolean

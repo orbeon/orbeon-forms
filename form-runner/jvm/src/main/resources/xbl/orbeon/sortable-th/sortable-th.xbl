@@ -45,6 +45,7 @@
 
         <xbl:template>
             <xf:var name="label"><xxf:value value=". treat as element()" xxbl:scope="outer" xbl:attr="ref=label"/></xf:var>
+            <xf:var name="hint" as="item()?"><xxf:value value="()" xxbl:scope="outer" xbl:attr="value=hint"/></xf:var>
             <xf:var name="instance"><xxf:value value=". treat as element()" xxbl:scope="outer" xbl:attr="ref=instance"/></xf:var>
 
             <xf:var name="sort-supported"  value="string(fr:component-param-value('sort-supported')) != 'false'"/> <!-- Default: true -->
@@ -90,9 +91,26 @@
                         string($label)
                 "/>
 
-            <xf:trigger appearance="minimal" class="{'fr-sortable-th'[$sort-supported]}" xxf:readonly-appearance="dynamic">
+            <xf:var
+                name="plain-hint"
+                value="
+                    if (empty($hint)) then
+                        ''
+                    else if (($hint instance of element() and $hint/@mediatype = 'text/html') or contains(string($hint), '&lt;')) then
+                        frf:removeHtmlTags(string($hint))
+                    else
+                        string($hint)
+                "/>
+
+            <xf:trigger
+                appearance="minimal"
+                class="{'fr-sortable-th'[$sort-supported], 'fr-th-has-hint'[xxf:non-blank($plain-hint)]}"
+                xxf:readonly-appearance="dynamic">
                 <xf:label>
                     <xf:output value="$plain-label"/>
+                    <xh:i
+                        class="{'fa fa-fw fa-info-circle fr-th-hint-icon', 'xforms-hidden'[xxf:is-blank($plain-hint)]}"
+                        aria-hidden="true"/>
                     <xh:span
                         class="{
                             'caret-container',
@@ -104,6 +122,7 @@
                         <xf:output value="$caret-value"/>
                     </xh:span>
                 </xf:label>
+                <xf:hint value="$plain-hint[xxf:non-blank()]"/>
                 <xf:action event="DOMActivate" if="$sort-supported">
                     <xf:dispatch name="fr-order-by" targetid="{$target-id}">
                         <xf:property name="local-or-remote" value="$local-or-remote" xxbl:scope="inner"/>

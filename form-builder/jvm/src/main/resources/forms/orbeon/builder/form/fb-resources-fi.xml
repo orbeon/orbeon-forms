@@ -46,7 +46,11 @@
         </form-in-progress-alert>
     </form-name>
     <published-version>
-        <label>Versio</label>
+        <label>Julkaistu</label>
+        <hint>Paikallisesti julkaistut versiot tälle sovellus- ja lomakenimelle. Vihreä tarkoittaa käytettävissä; himmennetty tarkoittaa ei käytettävissä.</hint>
+        <popover-title>Julkaistut versiot</popover-title>
+        <not-published>Ei julkaistu</not-published>
+        <pill-tooltip-prefix>Julkaistu versio</pill-tooltip-prefix>
     </published-version>
     <title>
         <label>Lomakkeen otsikko</label>

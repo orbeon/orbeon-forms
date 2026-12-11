@@ -55,11 +55,15 @@
                             $documents,
                             $application-name,
                             $form-name,
-                            $form-resources/published-version/label,
+                            $form-resources/published-version/popover-title,
+                            $form-resources/published-version/not-published,
+                            $form-resources/published-version/pill-tooltip-prefix,
                             $fr-resources/home/labels/available,
-                            $fr-resources/home/labels/unavailable
+                            $fr-resources/home/labels/unavailable,
+                            xxf:lang()
                         )">
                     <xf:label ref="$form-resources/published-version/label"/>
+                    <xf:hint  ref="$form-resources/published-version/hint"/>
                     <fr:summary-show/>
                 </xf:output>
                 <xf:output id="title-control" bind="title-bind">

@@ -26,7 +26,11 @@
         </form-in-progress-alert>
     </form-name>
     <published-version>
-        <label>Versjon</label>
+        <label>Publisert</label>
+        <hint>Lokalt publiserte versjoner for dette applikasjons- og skjemanavnet. Grønn betyr tilgjengelig; dempet betyr utilgjengelig.</hint>
+        <popover-title>Publiserte versjoner</popover-title>
+        <not-published>Ikke publisert</not-published>
+        <pill-tooltip-prefix>Publisert versjon</pill-tooltip-prefix>
     </published-version>
     <title>
         <label>Skjematittel</label>

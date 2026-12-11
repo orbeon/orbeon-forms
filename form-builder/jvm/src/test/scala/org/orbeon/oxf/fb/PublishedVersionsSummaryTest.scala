@@ -36,6 +36,7 @@ import org.scalatest.funspec.AnyFunSpecLike
 
 import java.net.URI
 import java.nio.charset.StandardCharsets
+import java.time.Instant
 import java.util as ju
 import scala.util.Success
 
@@ -131,35 +132,45 @@ class PublishedVersionsSummaryTest
 
   describe("FormBuilderSummarySupport") {
 
-    it("must format unpublished, available, and unavailable version pills with accessible text and escaped tooltips") {
+    it("must format unpublished, available, and unavailable version pills with accessible text, timestamps, popover title, and escaped tooltips") {
       val unpublishedHtml =
         FormBuilderSummarySupport.formatPublishedVersionsHtml(
-          versions         = Nil,
-          versionLabel     = "Version",
-          availableLabel   = "Available",
-          unavailableLabel = "Unavailable"
+          versions          = Nil,
+          popoverTitle      = "Published versions",
+          notPublishedLabel = """Not "published" <yet>""",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable"
         )
-      assert(unpublishedHtml == """<span class="fr-version-empty" aria-hidden="true">—</span>""")
+      assert(
+        unpublishedHtml ==
+          """<span class="fr-version-empty" title="Not &quot;published&quot; &lt;yet&gt;"><span aria-hidden="true">—</span><span class="visually-hidden">Not "published" &lt;yet&gt;</span></span>"""
+      )
 
-      // Unsorted input (v2 unavailable, v1 available) must render sorted ascending (v1 then v2)
+      val ts1 = Instant.parse("2026-11-22T15:30:00Z")
+      // Unsorted input (v2 unavailable without timestamp, v1 available with timestamp) must render sorted ascending (v1 then v2)
       val multiHtml =
         FormBuilderSummarySupport.formatPublishedVersionsHtml(
-          versions         = List(
+          versions          = List(
             PublishedVersionSummary(version = 2, available = false),
-            PublishedVersionSummary(version = 1, available = true)
+            PublishedVersionSummary(version = 1, available = true, lastModifiedTimeOpt = Some(ts1))
           ),
-          versionLabel     = """Version "A&B"""",
-          availableLabel   = "Available",
-          unavailableLabel = "Unavailable <Draft>"
+          popoverTitle      = """Published "versions" & status""",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = """Published "v" & #""",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable <Draft>",
+          formatInstant     = _ => "Nov 22, 2026, 3:30 PM"
         )
 
-      assert(multiHtml.startsWith("""<span class="fr-status-pills">"""))
+      assert(multiHtml.startsWith("""<span class="fr-status-pills"><span class="visually-hidden fr-pills-popover-title">Published "versions" &amp; status</span>"""))
       val v1Pos = multiHtml.indexOf(">v1<")
       val v2Pos = multiHtml.indexOf(">v2<")
       assert(v1Pos > 0 && v2Pos > v1Pos)
       assert(multiHtml.contains("""class="fr-table-pill fr-version-badge fr-pill-success""""))
       assert(multiHtml.contains("""class="fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable""""))
-      assert(multiHtml.contains("""title="Version &quot;A&amp;B&quot;: v1 — Available""""))
+      assert(multiHtml.contains("""title="Published &quot;v&quot; &amp; # 1 — Available (Nov 22, 2026, 3:30 PM)""""))
+      assert(multiHtml.contains("""title="Published &quot;v&quot; &amp; # 2 — Unavailable &lt;Draft&gt;""""))
       assert(multiHtml.contains("""<span class="visually-hidden"> (Available)</span>"""))
       assert(multiHtml.contains("""<span class="visually-hidden"> (Unavailable &lt;Draft&gt;)</span>"""))
     }
@@ -191,6 +202,9 @@ class PublishedVersionsSummaryTest
       val extracted = FormBuilderSummarySupport.extractPageAppForms(docNodes)
       assert(extracted == Set(AppForm("acme", "order"), AppForm("acme", "library")))
 
+      val v1LastModified = Instant.parse("2026-11-20T10:15:00Z")
+      val v2LastModified = Instant.parse("2026-11-22T18:45:00Z")
+
       val sampleMetadataResponse =
         elemToDocumentInfo(
           <forms search-total="3">
@@ -198,12 +212,14 @@ class PublishedVersionsSummaryTest
               <application-name>acme</application-name>
               <form-name>order</form-name>
               <form-version>2</form-version>
+              <last-modified-time>{v2LastModified.toString}</last-modified-time>
               <available>false</available>
             </form>
             <form operations="*">
               <application-name>acme</application-name>
               <form-name>order</form-name>
               <form-version>1</form-version>
+              <last-modified-time>{v1LastModified.toString}</last-modified-time>
               <available>true</available>
             </form>
             <form operations="">
@@ -234,8 +250,8 @@ class PublishedVersionsSummaryTest
       assert(fetchCount == 1)
       assert(r1 == r2)
       assert(r1.get(AppForm("acme", "order")).contains(List(
-        PublishedVersionSummary(1, available = true),
-        PublishedVersionSummary(2, available = false)
+        PublishedVersionSummary(1, available = true,  lastModifiedTimeOpt = Some(v1LastModified)),
+        PublishedVersionSummary(2, available = false, lastModifiedTimeOpt = Some(v2LastModified))
       )))
       assert(! r1.contains(AppForm("acme", "remote-only")))
       assert(! r1.contains(AppForm("acme", "library")))
@@ -293,12 +309,13 @@ class PublishedVersionsSummaryTest
         )
 
       val domRoot = StaticXPath.tinyTreeToOrbeonDom(builtDynamic).getRootElement
-      val columns =
+      val sortableThs =
         domRoot.descendantElementIterator(includeSelf = true)
           .filter(_.getName == "sortable-th")
           .filter(_.attributeValue("column") != "{$column}")
-          .map(th => th.attributeValue("column") -> th.attributeValue("sort-supported"))
           .toList
+      val columns =
+        sortableThs.map(th => th.attributeValue("column") -> th.attributeValue("sort-supported"))
 
       assert(columns.map(_._1) == List(
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/application-name",
@@ -309,6 +326,7 @@ class PublishedVersionsSummaryTest
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/thumbnail"
       ))
       assert(columns(2)._2 == "false")
+      assert(sortableThs(2).attributeValueOpt("hint").contains("$form-resources/published-version/hint"))
       assert(columns(5)._2 == "false")
     }
 
@@ -359,6 +377,12 @@ class PublishedVersionsSummaryTest
           assert(html.contains("form-unpublished"))
           assert(html.contains("form-multi"))
           assert(html.contains("fr-version-empty"))
+          assert(html.contains("Not published"))
+          assert(html.contains("""<span class="visually-hidden fr-pills-popover-title">Published versions</span>"""))
+          assert(html.contains("Published version 1 — Available"))
+          assert(html.contains("Published version 2 — Unavailable"))
+          assert(html.contains("fr-th-hint-icon"))
+          assert(html.contains("Locally published versions for this application and form name."))
           assert(html.contains("fr-pill-success"))
           assert(html.contains("fr-pill-unavailable"))
           assert(html.contains(">v1<"))

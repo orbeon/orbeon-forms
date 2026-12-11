@@ -401,7 +401,10 @@ class SummaryDynamicTest
                   <resource xml:lang="en">
                     <main><label>Main</label></main>
                     <first-col><label>First</label></first-col>
-                    <computed-middle><label>Computed Middle</label></computed-middle>
+                    <computed-middle>
+                      <label>Computed Middle</label>
+                      <hint>Derived from First and Third</hint>
+                    </computed-middle>
                     <third-col><label>Third</label></third-col>
                   </resource>
                 </resources>
@@ -422,6 +425,7 @@ class SummaryDynamicTest
                     <fr:c x="5" y="1" w="4">
                       <xf:output id="computed-middle-control" value="concat($first-col, '-', $third-col)">
                         <xf:label ref="$form-resources/computed-middle/label"/>
+                        <xf:hint ref="$form-resources/computed-middle/hint"/>
                         <fr:summary-show/>
                       </xf:output>
                     </fr:c>
@@ -475,16 +479,20 @@ class SummaryDynamicTest
         "computed-middle" -> "false",
         "main/third-col"  -> "{$sort-supported}"
       ))
+      assert(sortableThs(0).attributeValueOpt("hint").isEmpty)
+      assert(sortableThs(1).attributeValueOpt("hint").contains("$form-resources/computed-middle/hint"))
+      assert(sortableThs(2).attributeValueOpt("hint").isEmpty)
 
       // `fr-col-2-bind` still points to `detail[2]` (`main/third-col`), unaffected by the computed middle column
       val col2Bind = domRoot.descendantElementIterator(includeSelf = true).find(_.attributeValue("id") == "fr-col-2-bind").get
       assert(col2Bind.attributeValue("ref") == "(detail[@path = 'main/third-col'], detail[2])[1]")
 
-      // Computed column keeps its `value` attribute, has no `bind`, and strips `<fr:summary-show/>`
+      // Computed column keeps its `value` attribute, has no `bind`, and strips `<fr:summary-show/>` and `<xf:hint/>`
       val computedCtrl = domRoot.descendantElementIterator(includeSelf = true).find(_.attributeValue("id") == "fr-summary-computed-col-1-control").get
       assert(computedCtrl.attributeValueOpt("bind").isEmpty)
       assert(computedCtrl.attributeValue("value") == "concat($first-col, '-', $third-col)")
       assert(! computedCtrl.elements.exists(_.getName == "summary-show"))
+      assert(! computedCtrl.elements.exists(_.getName == "hint"))
 
       // Referenced variables `$first-col` and `$third-col` are injected into `documents-repeat`
       val repeatElem = domRoot.descendantElementIterator(includeSelf = true).find(_.attributeValue("id") == "documents-repeat").get

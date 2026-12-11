@@ -44,6 +44,8 @@ object SearchResultsTableSupport {
   val PillCollapsedClass        = "fr-pill-collapsed"
   val PillsOverflowTriggerClass = "fr-pills-overflow-trigger"
   val PillsOverflowPopoverClass = "fr-pills-overflow-popover"
+  val PillsPopoverTitleClass    = "fr-pills-popover-title"
+  val PillsPopoverHeaderClass   = "fr-pills-overflow-popover-header"
   val PillsPopoverBodyClass     = "fr-pills-overflow-popover-body"
   val PillsGridClass            = "fr-pills-grid"
   val PillsGridColsCssVar       = "--fr-pills-grid-cols"
@@ -2118,6 +2120,19 @@ object SearchResultsTableSupport {
 
     def renderPopoverPills(popoverElem: html.Element, pillsElem: html.Element): Unit = {
       popoverElem.innerHTML = ""
+
+      val popoverTitleOpt =
+        pillsElem.querySelectorOpt(s":scope > .$PillsPopoverTitleClass")
+          .flatMap(_.textContent.trimAllToOpt)
+          .orElse(pillsElem.attValueOpt("data-popover-title").flatMap(_.trimAllToOpt))
+
+      popoverTitleOpt.foreach { titleText =>
+        val header = dom.document.createElement("div").asInstanceOf[html.Element]
+        header.className   = PillsPopoverHeaderClass
+        header.textContent = titleText
+        popoverElem.appendChild(header)
+      }
+
       val pills = originalPillsOf(pillsElem)
       val body  = dom.document.createElement("div").asInstanceOf[html.Element]
       val useUniformGrid = pills.nonEmpty && pills.forall(_.hasClass("fr-version-badge"))

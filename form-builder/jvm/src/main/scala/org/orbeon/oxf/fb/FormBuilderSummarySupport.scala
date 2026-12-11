@@ -15,6 +15,7 @@ package org.orbeon.oxf.fb
 
 import org.orbeon.oxf.fr.AppForm
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
+import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
@@ -24,7 +25,10 @@ import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.SimplePath.*
 
+import java.time.format.{DateTimeFormatter, FormatStyle}
+import java.time.{Instant, ZoneId}
 import java.util as ju
+import java.util.Locale
 import scala.collection.mutable
 import scala.util.{Failure, Success, Try}
 
@@ -34,17 +38,21 @@ object FormBuilderSummarySupport {
   import Private.*
 
   case class PublishedVersionSummary(
-    version  : Int,
-    available: Boolean
+    version            : Int,
+    available          : Boolean,
+    lastModifiedTimeOpt: Option[Instant] = None
   )
 
   def publishedVersionsSummaryHtml(
-    documents       : Array[NodeInfo],
-    app             : String,
-    form            : String,
-    versionLabel    : String,
-    availableLabel  : String,
-    unavailableLabel: String
+    documents        : Array[NodeInfo],
+    app              : String,
+    form             : String,
+    popoverTitle     : String,
+    notPublishedLabel: String,
+    pillTooltipPrefix: String,
+    availableLabel   : String,
+    unavailableLabel : String,
+    lang             : String
   ): String = {
     val docSeq = Option(documents).map(_.toList).getOrElse(Nil)
 
@@ -78,11 +86,27 @@ object FormBuilderSummarySupport {
           Nil
       }
 
+    val locale =
+      Option(lang)
+        .flatMap(_.trimAllToOpt)
+        .map(Locale.forLanguageTag)
+        .getOrElse(Locale.ENGLISH)
+
+    val zoneId =
+      CoreCrossPlatformSupport.properties
+        .getPropertyOpt("oxf.fr.default-timezone")
+        .flatMap(_.stringValue.trimAllToOpt)
+        .flatMap(id => Try(ZoneId.of(id)).toOption)
+        .getOrElse(ZoneId.systemDefault())
+
     formatPublishedVersionsHtml(
-      versions         = versions,
-      versionLabel     = Option(versionLabel)    .flatMap(_.trimAllToOpt).getOrElse("Version"),
-      availableLabel   = Option(availableLabel)  .flatMap(_.trimAllToOpt).getOrElse("Available"),
-      unavailableLabel = Option(unavailableLabel).flatMap(_.trimAllToOpt).getOrElse("Unavailable")
+      versions          = versions,
+      popoverTitle      = Option(popoverTitle)     .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
+      notPublishedLabel = Option(notPublishedLabel).flatMap(_.trimAllToOpt).getOrElse("Not published"),
+      pillTooltipPrefix = Option(pillTooltipPrefix).flatMap(_.trimAllToOpt).getOrElse("Published version"),
+      availableLabel    = Option(availableLabel)   .flatMap(_.trimAllToOpt).getOrElse("Available"),
+      unavailableLabel  = Option(unavailableLabel) .flatMap(_.trimAllToOpt).getOrElse("Unavailable"),
+      formatInstant     = formatTimestamp(locale, zoneId)
     )
   }
 
@@ -122,7 +146,16 @@ object FormBuilderSummarySupport {
             .flatMap(_.toIntOption)
             .getOrElse(1)
         val available = availableElem.stringValue.trimAllToEmpty != "false"
-        AppForm(app, form) -> PublishedVersionSummary(version = version, available = available)
+        val lastModifiedTimeOpt =
+          (formElem / "last-modified-time")
+            .stringValue
+            .trimAllToOpt
+            .flatMap(s => Try(RelationalUtils.instantFromString(s)).toOption)
+        AppForm(app, form) -> PublishedVersionSummary(
+          version             = version,
+          available           = available,
+          lastModifiedTimeOpt = lastModifiedTimeOpt
+        )
       }
 
     entries
@@ -172,15 +205,26 @@ object FormBuilderSummarySupport {
       }
     }
 
+  def formatTimestamp(locale: Locale, zoneId: ZoneId)(instant: Instant): String =
+    DateTimeFormatter
+      .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+      .withLocale(locale)
+      .format(instant.atZone(zoneId))
+
   def formatPublishedVersionsHtml(
-    versions        : Seq[PublishedVersionSummary],
-    versionLabel    : String,
-    availableLabel  : String,
-    unavailableLabel: String
+    versions         : Seq[PublishedVersionSummary],
+    popoverTitle     : String,
+    notPublishedLabel: String,
+    pillTooltipPrefix: String,
+    availableLabel   : String,
+    unavailableLabel : String,
+    formatInstant    : Instant => String = formatTimestamp(Locale.ENGLISH, ZoneId.systemDefault())
   ): String = {
     val sorted = versions.sortBy(_.version)
     if (sorted.isEmpty) {
-      """<span class="fr-version-empty" aria-hidden="true">—</span>"""
+      val escapedTitle = notPublishedLabel.escapeXmlForAttribute
+      val escapedText  = notPublishedLabel.escapeXmlMinimal
+      s"""<span class="fr-version-empty" title="$escapedTitle"><span aria-hidden="true">—</span><span class="visually-hidden">$escapedText</span></span>"""
     } else {
       val pillsHtml =
         sorted.map { item =>
@@ -190,12 +234,18 @@ object FormBuilderSummarySupport {
               "fr-table-pill fr-version-badge fr-pill-success"
             else
               "fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable"
-          val tooltipAttr = s"$versionLabel: v${item.version} — $statusLabel".escapeXmlForAttribute
-          val srSuffix    = s" ($statusLabel)".escapeXmlMinimal
+          val timestampSuffix = item.lastModifiedTimeOpt.map(ts => s" (${formatInstant(ts)})").getOrElse("")
+          val tooltipAttr     = s"$pillTooltipPrefix ${item.version} — $statusLabel$timestampSuffix".escapeXmlForAttribute
+          val srSuffix        = s" ($statusLabel)".escapeXmlMinimal
           s"""<span class="$pillClasses" title="$tooltipAttr">v${item.version}<span class="visually-hidden">$srSuffix</span></span>"""
         }.mkString
 
-      s"""<span class="fr-status-pills">$pillsHtml</span>"""
+      val popoverTitleSpan =
+        popoverTitle.trimAllToOpt
+          .map(t => s"""<span class="visually-hidden fr-pills-popover-title">${t.escapeXmlMinimal}</span>""")
+          .getOrElse("")
+
+      s"""<span class="fr-status-pills">$popoverTitleSpan$pillsHtml</span>"""
     }
   }
 

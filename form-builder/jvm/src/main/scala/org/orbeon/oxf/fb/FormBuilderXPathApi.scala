@@ -158,20 +158,26 @@ object FormBuilderXPathApi {
 
   //@XPathFunction
   def publishedVersionsSummaryHtml(
-    documents       : Array[NodeInfo],
-    app             : String,
-    form            : String,
-    versionLabel    : String,
-    availableLabel  : String,
-    unavailableLabel: String
+    documents        : Array[NodeInfo],
+    app              : String,
+    form             : String,
+    popoverTitle     : String,
+    notPublishedLabel: String,
+    pillTooltipPrefix: String,
+    availableLabel   : String,
+    unavailableLabel : String,
+    lang             : String
   ): String =
     FormBuilderSummarySupport.publishedVersionsSummaryHtml(
-      documents        = documents,
-      app              = app,
-      form             = form,
-      versionLabel     = versionLabel,
-      availableLabel   = availableLabel,
-      unavailableLabel = unavailableLabel
+      documents         = documents,
+      app               = app,
+      form              = form,
+      popoverTitle      = popoverTitle,
+      notPublishedLabel = notPublishedLabel,
+      pillTooltipPrefix = pillTooltipPrefix,
+      availableLabel    = availableLabel,
+      unavailableLabel  = unavailableLabel,
+      lang              = lang
     )
 
   //@XPathFunction

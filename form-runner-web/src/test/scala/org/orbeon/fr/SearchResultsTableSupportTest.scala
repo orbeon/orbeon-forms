@@ -734,11 +734,12 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
           |                <span class="xforms-output xforms-mediatype-text-html xforms-static">
           |                  <span class="xforms-output-output">
           |                    <span class="fr-status-pills">
-          |                      <span id="p-v1" class="fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable" title="Version: v1 — Unavailable">v1<span class="visually-hidden"> (Unavailable)</span></span>
-          |                      <span id="p-v2" class="fr-table-pill fr-version-badge fr-pill-success" title="Version: v2 — Available">v2<span class="visually-hidden"> (Available)</span></span>
-          |                      <span id="p-v3" class="fr-table-pill fr-version-badge fr-pill-success" title="Version: v3 — Available">v3<span class="visually-hidden"> (Available)</span></span>
-          |                      <span id="p-v4" class="fr-table-pill fr-version-badge fr-pill-success" title="Version: v4 — Available">v4<span class="visually-hidden"> (Available)</span></span>
-          |                      <span id="p-v5" class="fr-table-pill fr-version-badge fr-pill-success" title="Version: v5 — Available">v5<span class="visually-hidden"> (Available)</span></span>
+          |                      <span class="visually-hidden fr-pills-popover-title">Published versions</span>
+          |                      <span id="p-v1" class="fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable" title="Published version 1 — Unavailable">v1<span class="visually-hidden"> (Unavailable)</span></span>
+          |                      <span id="p-v2" class="fr-table-pill fr-version-badge fr-pill-success" title="Published version 2 — Available">v2<span class="visually-hidden"> (Available)</span></span>
+          |                      <span id="p-v3" class="fr-table-pill fr-version-badge fr-pill-success" title="Published version 3 — Available">v3<span class="visually-hidden"> (Available)</span></span>
+          |                      <span id="p-v4" class="fr-table-pill fr-version-badge fr-pill-success" title="Published version 4 — Available">v4<span class="visually-hidden"> (Available)</span></span>
+          |                      <span id="p-v5" class="fr-table-pill fr-version-badge fr-pill-success" title="Published version 5 — Available">v5<span class="visually-hidden"> (Available)</span></span>
           |                    </span>
           |                  </span>
           |                </span>
@@ -774,7 +775,9 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
           .childrenT
           .zipWithIndex
           .filter { case (el, _) =>
-            ! el.hasAttribute("hidden") && ! el.hasClass(SearchResultsTableSupport.PillCollapsedClass)
+            ! el.hasAttribute("hidden") &&
+              ! el.hasClass("visually-hidden") &&
+              ! el.hasClass(SearchResultsTableSupport.PillCollapsedClass)
           }
           .sortBy { case (el, domIdx) =>
             val orderNum = Option(el.style.getPropertyValue("order")).flatMap(_.toIntOption).getOrElse(0)
@@ -829,6 +832,9 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       assert(popover.hasClass(SearchResultsTableSupport.PopoverOpenClass))
       assert(triggerBtn.getAttribute("aria-controls") == popover.id)
 
+      val popHeader = popover.querySelectorOpt(s".${SearchResultsTableSupport.PillsPopoverHeaderClass}")
+      assert(popHeader.map(_.textContent).contains("Published versions"))
+
       val popBody = popover.querySelectorT(s".${SearchResultsTableSupport.PillsPopoverBodyClass}")
       assert(popBody.hasClass(SearchResultsTableSupport.PillsGridClass))
       assert(popBody.style.getPropertyValue(SearchResultsTableSupport.PillsGridColsCssVar) == "5")
@@ -836,7 +842,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       val popBadges = popover.querySelectorAllT(".fr-table-pill")
       assert(popBadges.length == 5)
       assert(popBadges.head.hasClass("fr-pill-unavailable"))
-      assert(popBadges.head.getAttribute("title") == "Version: v1 — Unavailable")
+      assert(popBadges.head.getAttribute("title") == "Published version 1 — Unavailable")
       assert(popBadges.head.querySelectorOpt(".visually-hidden").map(_.textContent).contains(" (Unavailable)"))
       assert(popover.querySelectorAllT("[id]").isEmpty)
 
@@ -922,7 +928,9 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
           .childrenT
           .zipWithIndex
           .filter { case (el, _) =>
-            ! el.hasAttribute("hidden") && ! el.hasClass(SearchResultsTableSupport.PillCollapsedClass)
+            ! el.hasAttribute("hidden") &&
+              ! el.hasClass("visually-hidden") &&
+              ! el.hasClass(SearchResultsTableSupport.PillCollapsedClass)
           }
           .sortBy { case (el, domIdx) =>
             val orderNum = Option(el.style.getPropertyValue("order")).flatMap(_.toIntOption).getOrElse(0)

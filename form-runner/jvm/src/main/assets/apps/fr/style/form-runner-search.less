@@ -349,6 +349,12 @@
             }
           }
 
+          span.fr-th-has-hint:not(.fr-sortable-th) button.btn-link {
+            &:hover, &:focus {
+              cursor: help;
+            }
+          }
+
           .fr-summary-th-label {
             display: flex;
             align-items: center;
@@ -375,6 +381,23 @@
 
             div {
               display: inline;
+            }
+
+            .fr-th-hint-icon {
+              margin-inline-start: 0.35em;
+              font-size: 0.85em;
+              opacity: 0.55;
+              flex: 0 0 auto;
+              transition: opacity var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+
+              @media (prefers-reduced-motion: reduce) {
+                transition: none;
+              }
+            }
+
+            &:hover .fr-th-hint-icon,
+            &:focus-visible .fr-th-hint-icon {
+              opacity: 0.9;
             }
 
             .caret-container {
@@ -1066,6 +1089,14 @@
         background-color: Canvas;
         border-color: CanvasText;
         color: CanvasText;
+      }
+
+      .fr-pills-overflow-popover-header {
+        font-size: 0.85em;
+        font-weight: 600;
+        color: var(--orbeon-hint-color);
+        margin-bottom: 6px;
+        line-height: 1.2;
       }
 
       .fr-pills-overflow-popover-body {

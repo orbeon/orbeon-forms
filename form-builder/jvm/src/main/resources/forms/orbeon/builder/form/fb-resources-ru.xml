@@ -26,7 +26,11 @@
         </form-in-progress-alert>
     </form-name>
     <published-version>
-        <label>Версия</label>
+        <label>Опубликовано</label>
+        <hint>Локально опубликованные версии для данного имени приложения и формы. Зеленый означает доступно; приглушенный — недоступно.</hint>
+        <popover-title>Опубликованные версии</popover-title>
+        <not-published>Не опубликовано</not-published>
+        <pill-tooltip-prefix>Опубликованная версия</pill-tooltip-prefix>
     </published-version>
     <title>
         <label>Заголовок формы</label>

@@ -46,7 +46,11 @@
         </form-in-progress-alert>
     </form-name>
     <published-version>
-        <label>Version</label>
+        <label>Published</label>
+        <hint>Locally published versions for this application and form name. Green indicates available; muted indicates unavailable.</hint>
+        <popover-title>Published versions</popover-title>
+        <not-published>Not published</not-published>
+        <pill-tooltip-prefix>Published version</pill-tooltip-prefix>
     </published-version>
     <title>
         <label>Form Title</label>

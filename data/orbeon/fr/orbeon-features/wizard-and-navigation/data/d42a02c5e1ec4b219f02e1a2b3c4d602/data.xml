@@ -2,7 +2,7 @@
 <form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
     <exhibitor-profile>
         <company-name>Lemanic Robotics Sàrl</company-name>
-        <lead-contact-email>events@lemanic-robotics.ch</lead-contact-email>
+        <lead-contact-email>events@lemanic-robotics.example.com</lead-contact-email>
         <pavilion-hall>hall-a</pavilion-hall>
         <booth-package>kiosk</booth-package>
         <needs-rigging>false</needs-rigging>

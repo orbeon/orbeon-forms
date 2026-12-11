@@ -15,7 +15,7 @@
                     </project-information-section>
                     <project-contact-section>
                         <property-owner-section>
-                            <property-owner-name>Dunder Mifflin Properties LLC</property-owner-name><property-owner-email-address>facilities@dundermifflin.example.org</property-owner-email-address><property-owner-phone>5415550108</property-owner-phone><property-management-tenant-name />
+                            <property-owner-name>Dunder Mifflin Properties LLC</property-owner-name><property-owner-email-address>facilities@dundermifflin.example.com</property-owner-email-address><property-owner-phone>5415550108</property-owner-phone><property-management-tenant-name />
                             <property-owner-address><us-address-street-1>1500 Market Street</us-address-street-1><us-address-city>Medford</us-address-city><us-address-street-2>Floor 3</us-address-street-2><us-address-state>OR</us-address-state><us-address-zip>97501</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 
@@ -27,8 +27,8 @@
                             </property-owner-address>
                         </property-owner-section>
                         <contractor-section>
-                            <contractor-type>contractor</contractor-type><contractor-state-license-number>518902447</contractor-state-license-number><contractor-license-class>B</contractor-license-class><contractor-expires>2027-09-30</contractor-expires><contractor-company-owner-builders-name>Rogue Valley Commercial Contractors</contractor-company-owner-builders-name><contractor-business-license-number>MED-771034</contractor-business-license-number><contractor-email-address>permits@roguecommercial.example.org</contractor-email-address><contractor-phone>5415550130</contractor-phone>
-                            <contractor-applicant-authorized-agents-name>Karen Filippelli</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>kfilippelli@roguecommercial.example.org</contractor-applicant-email-address><contractor-applicant-phone>5415550131</contractor-applicant-phone>
+                            <contractor-type>contractor</contractor-type><contractor-state-license-number>518902447</contractor-state-license-number><contractor-license-class>B</contractor-license-class><contractor-expires>2027-09-30</contractor-expires><contractor-company-owner-builders-name>Rogue Valley Commercial Contractors</contractor-company-owner-builders-name><contractor-business-license-number>MED-771034</contractor-business-license-number><contractor-email-address>permits@roguecommercial.example.com</contractor-email-address><contractor-phone>5415550130</contractor-phone>
+                            <contractor-applicant-authorized-agents-name>Karen Filippelli</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>kfilippelli@roguecommercial.example.com</contractor-applicant-email-address><contractor-applicant-phone>5415550131</contractor-applicant-phone>
                             <contractor-address-section><us-address-street-1>220 S Central Avenue</us-address-street-1><us-address-city>Medford</us-address-city><us-address-street-2>Suite 100</us-address-street-2><us-address-state>OR</us-address-state><us-address-zip>97501</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 
@@ -40,7 +40,7 @@
                             </contractor-address-section>
                         </contractor-section>
                         <architect-section>
-                            <architect-type>architect</architect-type><architect-name>Oscar Martinez</architect-name><architect-company-name>Martinez Workplace Architecture</architect-company-name><architect-license-number>OR-ARCH-39880</architect-license-number><architect-email-address>oscar.martinez@example.org</architect-email-address><architect-phone>5415550160</architect-phone>
+                            <architect-type>architect</architect-type><architect-name>Oscar Martinez</architect-name><architect-company-name>Martinez Workplace Architecture</architect-company-name><architect-license-number>OR-ARCH-39880</architect-license-number><architect-email-address>oscar.martinez@example.com</architect-email-address><architect-phone>5415550160</architect-phone>
                             <architect-address-section><us-address-street-1>42 Bartlett Street</us-address-street-1><us-address-city>Medford</us-address-city><us-address-street-2 /><us-address-state>OR</us-address-state><us-address-zip>97504</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 

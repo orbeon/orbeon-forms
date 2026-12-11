@@ -56,7 +56,7 @@
                         <grid-3>
                             <richtext-explanation/>
                             <ico-lot-code>CO030482</ico-lot-code>
-                            <traceability-url>https://trace.orbeon-coffee.example/lots/CO-03-0482</traceability-url>
+                            <traceability-url>https://trace.orbeon-coffee.example.com/lots/CO-03-0482</traceability-url>
                             <flavor-notes>bergamot jasmine white+peach dark+chocolate</flavor-notes>
                             <short-cupping-summary>Washed Pink Bourbon with lifted bergamot aromatics, silky white peach sweetness, and a crisp dark-cacao finish.</short-cupping-summary>
                             <brewing-guide>&lt;p&gt;&lt;strong&gt;Recommended V60 Pour-Over Protocol:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Ratio:&lt;/strong&gt; 18 g medium-fine grind to 300 g filtered water at 93 °C.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Extraction:&lt;/strong&gt; 45 g bloom for 35 s, followed by two concentric pours finishing at 2:55.&lt;/li&gt;&lt;/ul&gt;</brewing-guide>

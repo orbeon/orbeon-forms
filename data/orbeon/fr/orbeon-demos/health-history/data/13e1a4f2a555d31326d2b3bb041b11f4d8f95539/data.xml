@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
-                    <contact-information><contact-information-first-name>Homer</contact-information-first-name><contact-information-middle-initial/><contact-information-last-name>Simpson</contact-information-last-name><date-of-birth>1956-05-12</date-of-birth><contact-information-phone>9395550113</contact-information-phone><contact-information-email>chunkylover53@aol.com</contact-information-email><reason-for-your-visit>Annual visit</reason-for-your-visit>
+                    <contact-information><contact-information-first-name>Homer</contact-information-first-name><contact-information-middle-initial/><contact-information-last-name>Simpson</contact-information-last-name><date-of-birth>1956-05-12</date-of-birth><contact-information-phone>9395550113</contact-information-phone><contact-information-email>chunkylover53@example.org</contact-information-email><reason-for-your-visit>Annual visit</reason-for-your-visit>
 
 
                     </contact-information>

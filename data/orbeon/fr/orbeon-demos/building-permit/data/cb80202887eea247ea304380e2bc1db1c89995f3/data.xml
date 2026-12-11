@@ -27,8 +27,8 @@
                             </property-owner-address>
                         </property-owner-section>
                         <contractor-section>
-                            <contractor-type>contractor</contractor-type><contractor-state-license-number>402881994</contractor-state-license-number><contractor-license-class>B</contractor-license-class><contractor-expires>2028-04-01</contractor-expires><contractor-company-owner-builders-name>Willamette Retrofit Services</contractor-company-owner-builders-name><contractor-business-license-number>COR-301889</contractor-business-license-number><contractor-email-address>permits@willametteretrofit.example.org</contractor-email-address><contractor-phone>5415550129</contractor-phone>
-                            <contractor-applicant-authorized-agents-name>Michael Stone</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>mstone@willametteretrofit.example.org</contractor-applicant-email-address><contractor-applicant-phone>5415550132</contractor-applicant-phone>
+                            <contractor-type>contractor</contractor-type><contractor-state-license-number>402881994</contractor-state-license-number><contractor-license-class>B</contractor-license-class><contractor-expires>2028-04-01</contractor-expires><contractor-company-owner-builders-name>Willamette Retrofit Services</contractor-company-owner-builders-name><contractor-business-license-number>COR-301889</contractor-business-license-number><contractor-email-address>permits@willametteretrofit.example.com</contractor-email-address><contractor-phone>5415550129</contractor-phone>
+                            <contractor-applicant-authorized-agents-name>Michael Stone</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>mstone@willametteretrofit.example.com</contractor-applicant-email-address><contractor-applicant-phone>5415550132</contractor-applicant-phone>
                             <contractor-address-section><us-address-street-1>88 NW 5th Street</us-address-street-1><us-address-city>Corvallis</us-address-city><us-address-street-2 /><us-address-state>OR</us-address-state><us-address-zip>97330</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 
@@ -40,7 +40,7 @@
                             </contractor-address-section>
                         </contractor-section>
                         <architect-section>
-                            <architect-type>engineer</architect-type><architect-name>Chidi Anagonye</architect-name><architect-company-name>Anagonye Engineering</architect-company-name><architect-license-number>OR-ENG-55018</architect-license-number><architect-email-address>chidi.anagonye@example.org</architect-email-address><architect-phone>5415550194</architect-phone>
+                            <architect-type>engineer</architect-type><architect-name>Chidi Anagonye</architect-name><architect-company-name>Anagonye Engineering</architect-company-name><architect-license-number>OR-ENG-55018</architect-license-number><architect-email-address>chidi.anagonye@example.com</architect-email-address><architect-phone>5415550194</architect-phone>
                             <architect-address-section><us-address-street-1>611 NW Monroe Avenue</us-address-street-1><us-address-city>Corvallis</us-address-city><us-address-street-2>Suite 2</us-address-street-2><us-address-state>OR</us-address-state><us-address-zip>97330</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 

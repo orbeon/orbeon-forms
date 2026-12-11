@@ -40,7 +40,7 @@
                             </contractor-address-section>
                         </contractor-section>
                         <architect-section>
-                            <architect-type>designer</architect-type><architect-name>Diana Prince</architect-name><architect-company-name>Prince Design Consulting</architect-company-name><architect-license-number>DES-90335</architect-license-number><architect-email-address>diana.prince@example.org</architect-email-address><architect-phone>5035550155</architect-phone>
+                            <architect-type>designer</architect-type><architect-name>Diana Prince</architect-name><architect-company-name>Prince Design Consulting</architect-company-name><architect-license-number>DES-90335</architect-license-number><architect-email-address>diana.prince@example.com</architect-email-address><architect-phone>5035550155</architect-phone>
                             <architect-address-section><us-address-street-1>810 E Powell Boulevard</us-address-street-1><us-address-city>Gresham</us-address-city><us-address-street-2 /><us-address-state>OR</us-address-state><us-address-zip>97030</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 

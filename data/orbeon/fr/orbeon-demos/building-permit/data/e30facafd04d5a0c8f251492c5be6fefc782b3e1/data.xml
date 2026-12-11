@@ -27,8 +27,8 @@
                             </property-owner-address>
                         </property-owner-section>
                         <contractor-section>
-                            <contractor-type>contractor</contractor-type><contractor-state-license-number>734219005</contractor-state-license-number><contractor-license-class>B</contractor-license-class><contractor-expires>2028-11-15</contractor-expires><contractor-company-owner-builders-name>Bridge City Construction Co.</contractor-company-owner-builders-name><contractor-business-license-number>PDX-998120</contractor-business-license-number><contractor-email-address>permits@bridgecity.example.org</contractor-email-address><contractor-phone>5035550168</contractor-phone>
-                            <contractor-applicant-authorized-agents-name>Alicia Chen</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>achen@bridgecity.example.org</contractor-applicant-email-address><contractor-applicant-phone>5035550169</contractor-applicant-phone>
+                            <contractor-type>contractor</contractor-type><contractor-state-license-number>734219005</contractor-state-license-number><contractor-license-class>B</contractor-license-class><contractor-expires>2028-11-15</contractor-expires><contractor-company-owner-builders-name>Bridge City Construction Co.</contractor-company-owner-builders-name><contractor-business-license-number>PDX-998120</contractor-business-license-number><contractor-email-address>permits@bridgecity.example.com</contractor-email-address><contractor-phone>5035550168</contractor-phone>
+                            <contractor-applicant-authorized-agents-name>Alicia Chen</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>achen@bridgecity.example.com</contractor-applicant-email-address><contractor-applicant-phone>5035550169</contractor-applicant-phone>
                             <contractor-address-section><us-address-street-1>1850 SE 7th Avenue</us-address-street-1><us-address-city>Portland</us-address-city><us-address-street-2 /><us-address-state>OR</us-address-state><us-address-zip>97214</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 
@@ -40,7 +40,7 @@
                             </contractor-address-section>
                         </contractor-section>
                         <architect-section>
-                            <architect-type>architect</architect-type><architect-name>Maya Patel</architect-name><architect-company-name>Patel Studio Architecture</architect-company-name><architect-license-number>OR-ARCH-23812</architect-license-number><architect-email-address>maya.patel@example.org</architect-email-address><architect-phone>5035550118</architect-phone>
+                            <architect-type>architect</architect-type><architect-name>Maya Patel</architect-name><architect-company-name>Patel Studio Architecture</architect-company-name><architect-license-number>OR-ARCH-23812</architect-license-number><architect-email-address>maya.patel@example.com</architect-email-address><architect-phone>5035550118</architect-phone>
                             <architect-address-section><us-address-street-1>900 NW 13th Avenue</us-address-street-1><us-address-city>Portland</us-address-city><us-address-street-2>Suite 210</us-address-street-2><us-address-state>OR</us-address-state><us-address-zip>97209</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 

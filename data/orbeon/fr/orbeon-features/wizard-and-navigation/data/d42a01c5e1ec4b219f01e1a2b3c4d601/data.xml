@@ -2,7 +2,7 @@
 <form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
     <exhibitor-profile>
         <company-name>Helvetia Cloud Systems AG</company-name>
-        <lead-contact-email>expo-team@helvetiacloud.ch</lead-contact-email>
+        <lead-contact-email>expo-team@helvetiacloud.example.com</lead-contact-email>
         <pavilion-hall>hall-b</pavilion-hall>
         <booth-package>island</booth-package>
         <needs-rigging>true</needs-rigging>

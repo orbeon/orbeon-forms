@@ -14,7 +14,7 @@
                     </project-information-section>
                     <project-contact-section>
                         <property-owner-section>
-                            <property-owner-name>Homer Simpson</property-owner-name><property-owner-email-address>chunkylover53@aol.com</property-owner-email-address><property-owner-phone>9395550113</property-owner-phone><property-management-tenant-name/>
+                            <property-owner-name>Homer Simpson</property-owner-name><property-owner-email-address>chunkylover53@example.org</property-owner-email-address><property-owner-phone>9395550113</property-owner-phone><property-management-tenant-name/>
                             <property-owner-address><us-address-street-1>742 Evergreen Terrace</us-address-street-1><us-address-city>Springfield</us-address-city><us-address-street-2/><us-address-state>OR</us-address-state><us-address-zip>99999</us-address-zip><us-address-urbanization fr:relevant="false"/>
 
 
@@ -26,8 +26,8 @@
                             </property-owner-address>
                         </property-owner-section>
                         <contractor-section>
-                            <contractor-type>contractor</contractor-type><contractor-state-license-number>123456789</contractor-state-license-number><contractor-license-class>AAA</contractor-license-class><contractor-expires>2030-03-07</contractor-expires><contractor-company-owner-builders-name>ACME Constructions, Inc.</contractor-company-owner-builders-name><contractor-business-license-number>123467899</contractor-business-license-number><contractor-email-address>acme@example.org</contractor-email-address><contractor-phone>5555555555</contractor-phone>
-                            <contractor-applicant-authorized-agents-name>John Smith</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>jsmith@example.org</contractor-applicant-email-address><contractor-applicant-phone>5555555555</contractor-applicant-phone>
+                            <contractor-type>contractor</contractor-type><contractor-state-license-number>123456789</contractor-state-license-number><contractor-license-class>AAA</contractor-license-class><contractor-expires>2030-03-07</contractor-expires><contractor-company-owner-builders-name>ACME Constructions, Inc.</contractor-company-owner-builders-name><contractor-business-license-number>123467899</contractor-business-license-number><contractor-email-address>acme@example.com</contractor-email-address><contractor-phone>5555555555</contractor-phone>
+                            <contractor-applicant-authorized-agents-name>John Smith</contractor-applicant-authorized-agents-name><contractor-applicant-email-address>jsmith@example.com</contractor-applicant-email-address><contractor-applicant-phone>5555555555</contractor-applicant-phone>
                             <contractor-address-section><us-address-street-1/><us-address-city>Springfield</us-address-city><us-address-street-2/><us-address-state>OR</us-address-state><us-address-zip>99999</us-address-zip><us-address-urbanization fr:relevant="false"/>
 
 
@@ -39,7 +39,7 @@
                             </contractor-address-section>
                         </contractor-section>
                         <architect-section>
-                            <architect-type>architect</architect-type><architect-name>George Costanza</architect-name><architect-company-name>Vandelay Industries</architect-company-name><architect-license-number>123456789</architect-license-number><architect-email-address>george@example.org</architect-email-address><architect-phone>5555555555</architect-phone>
+                            <architect-type>architect</architect-type><architect-name>George Costanza</architect-name><architect-company-name>Vandelay Industries</architect-company-name><architect-license-number>123456789</architect-license-number><architect-email-address>george@example.com</architect-email-address><architect-phone>5555555555</architect-phone>
                             <architect-address-section><us-address-street-1/><us-address-city>Springfield</us-address-city><us-address-street-2/><us-address-state>OR</us-address-state><us-address-zip>99999</us-address-zip><us-address-urbanization fr:relevant="false"/>
 
 

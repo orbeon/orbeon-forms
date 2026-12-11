@@ -40,7 +40,7 @@
                             </contractor-address-section>
                         </contractor-section>
                         <architect-section>
-                            <architect-type>designer</architect-type><architect-name>Sarah Kim</architect-name><architect-company-name>SK Residential Design</architect-company-name><architect-license-number>DES-77210</architect-license-number><architect-email-address>sarah.kim@example.org</architect-email-address><architect-phone>5035550112</architect-phone>
+                            <architect-type>designer</architect-type><architect-name>Sarah Kim</architect-name><architect-company-name>SK Residential Design</architect-company-name><architect-license-number>DES-77210</architect-license-number><architect-email-address>sarah.kim@example.com</architect-email-address><architect-phone>5035550112</architect-phone>
                             <architect-address-section><us-address-street-1>133 Liberty Street SE</us-address-street-1><us-address-city>Salem</us-address-city><us-address-street-2 /><us-address-state>OR</us-address-state><us-address-zip>97301</us-address-zip><us-address-urbanization fr:relevant="false" />
 
 

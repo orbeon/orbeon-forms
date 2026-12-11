@@ -417,6 +417,9 @@ object FormDefinitionValidator {
     FRAddIterationLabelQName    ||
     FRRemoveIterationLabelQName
 
+  private val StaticItemsetChildElemTest: Test =
+    XFLabelTest || XFValueTest || XFHintTest
+
   private val ResourcePointerElemTest: Test =
     LhhaResourceElemTest ||
     XFItemsetTest
@@ -424,6 +427,7 @@ object FormDefinitionValidator {
   private val StandardAlertRef               = "$fr-resources/detail/labels/alert"
   private val LhhaFormResourceRefRegex       = """^\$form-resources/([^/]+)/([a-z-]+)$""".r
   private val AlertFormResourceRefRegex      = """^\$form-resources/([^/]+)/alert(?:\[(\d+)\])?$""".r
+  private val ItemsetFormResourceRefRegex    = """^\$form-resources/([^/]+)//?item$""".r
   private val FormResourceRefRegex           = """\$form-resources/([^/\s'"]+)/""".r
   private val FormResourceSubElemRefRegex    = """\$form-resources/([^/\s'"]+)/([A-Za-z0-9_\-.]+)(?:\[(\d+)\])?""".r
   private val TemplateParamPlaceholderRegex  = """\{\$([A-Za-z_][A-Za-z0-9_\-.]*)\}""".r
@@ -3019,6 +3023,46 @@ object FormDefinitionValidator {
             code        = "invalid-lhha-ref",
             controlName = ownerNameOpt
           )
+      }
+    }
+
+    // Validate `<xf:itemset>` resource references (`$form-resources/<name>/item` or `//item`) and their child `@ref`s
+    for {
+      viewBody <- strictFrBodyElemOpt.toList
+      elem     <- viewBody descendant *
+      if isDirectGridCellChild(elem) && ! isInsideDialog(elem) && ! FormRunner.isSectionTemplateContent(elem)
+      itemset  <- elem / XFItemsetTest
+      rawRef   <- itemset.attValueOpt("ref").map(_.trimAllToEmpty)
+      if rawRef.startsWith("$form-resources/") || rawRef == "$form-resources" ||
+         rawRef.startsWith("$fr-resources/")   || rawRef == "$fr-resources"
+    } locally {
+      val ownerNameOpt = elem.idOpt.flatMap(frc.controlNameFromIdOpt)
+      val ownerDesc    = ownerNameOpt.map(n => s"Control \"$n\"").getOrElse("Element")
+
+      val validItemsetRef =
+        rawRef match {
+          case ItemsetFormResourceRefRegex(resName) => SaxonUtils.isValidNCName(resName)
+          case _                                    => false
+        }
+
+      if (! validItemsetRef) {
+        errors += StructuralValidationError(
+          message     = s"$ownerDesc has invalid <${itemset.name}> ref=\"$rawRef\" (expected \"$$form-resources/<name>/item\" or \"$$form-resources/<name>//item\").",
+          code        = "invalid-itemset-ref",
+          controlName = ownerNameOpt
+        )
+      } else {
+        for {
+          child    <- itemset / StaticItemsetChildElemTest
+          childRef <- child.attValueOpt("ref").map(_.trimAllToEmpty)
+          if childRef != child.localname
+        } locally {
+          errors += StructuralValidationError(
+            message     = s"$ownerDesc has invalid <${child.name}> ref=\"$childRef\" inside <${itemset.name}> (expected \"${child.localname}\").",
+            code        = "invalid-itemset-ref",
+            controlName = ownerNameOpt
+          )
+        }
       }
     }
 

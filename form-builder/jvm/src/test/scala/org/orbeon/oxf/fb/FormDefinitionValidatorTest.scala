@@ -2753,5 +2753,243 @@ class FormDefinitionValidatorTest
       assert(issues.size == 1)
       assert(issues.head.message.contains("""horizontal-align="justify""""))
     }
+
+    it("must validate <xf:itemset> $form-resources/@ref paths and static itemset child @refs") {
+      val badItemsetForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <c1/>
+                    <c2/>
+                    <c3/>
+                    <c4/>
+                    <c5/>
+                    <c6/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="c1-bind" name="c1" ref="c1"/>
+                  <xf:bind id="c2-bind" name="c2" ref="c2"/>
+                  <xf:bind id="c3-bind" name="c3" ref="c3"/>
+                  <xf:bind id="c4-bind" name="c4" ref="c4"/>
+                  <xf:bind id="c5-bind" name="c5" ref="c5"/>
+                  <xf:bind id="c6-bind" name="c6" ref="c6"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <c1><label>C1</label><item><label>One</label><value>1</value></item></c1>
+                    <c2><label>C2</label><item><label>One</label><value>1</value></item></c2>
+                    <c3><label>C3</label><item><label>One</label><value>1</value></item></c3>
+                    <c4><label>C4</label><item><label>One</label><value>1</value></item></c4>
+                    <c5><label>C5</label><item><label>One</label><value>1</value></item></c5>
+                    <c6><label>C6</label><item><label>One</label><value>1</value><hint>H</hint></item></c6>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:select1 id="c1-control" bind="c1-bind">
+                        <xf:label ref="$form-resources/c1/label"/>
+                        <xf:itemset ref="$form-resources/c1/itemx">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:select1 id="c2-control" bind="c2-bind">
+                        <xf:label ref="$form-resources/c2/label"/>
+                        <xf:itemset ref="$form-resources/c2">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="1" y="2" w="6">
+                      <xf:select1 id="c3-control" bind="c3-bind">
+                        <xf:label ref="$form-resources/c3/label"/>
+                        <xf:itemset ref="$form-resources/c3/item/extra">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="7" y="2" w="6">
+                      <xf:select1 id="c4-control" bind="c4-bind">
+                        <xf:label ref="$form-resources/c4/label"/>
+                        <xf:itemset ref="$form-resources/c4/item[value != '1']">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="1" y="3" w="6">
+                      <xf:select1 id="c5-control" bind="c5-bind">
+                        <xf:label ref="$form-resources/c5/label"/>
+                        <xf:itemset ref="$fr-resources/c5/item">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="7" y="3" w="6">
+                      <xf:select1 id="c6-control" bind="c6-bind">
+                        <xf:label ref="$form-resources/c6/label"/>
+                        <xf:itemset ref="$form-resources/c6/item">
+                          <xf:label ref="labelx"/>
+                          <xf:value ref="valuex"/>
+                          <xf:hint ref="hintx"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val badIssues = validateFormStructure(badItemsetForm).filter(_.code == "invalid-itemset-ref")
+      assert(badIssues.size == 8)
+      assert(badIssues.forall(_.blocking))
+      assert(badIssues.exists(_.message.contains("$form-resources/c1/itemx")))
+      assert(badIssues.exists(_.message.contains("$form-resources/c2")))
+      assert(badIssues.exists(_.message.contains("$form-resources/c3/item/extra")))
+      assert(badIssues.exists(_.message.contains("$form-resources/c4/item[value != '1']")))
+      assert(badIssues.exists(_.message.contains("$fr-resources/c5/item")))
+      assert(badIssues.exists(_.message.contains("""ref="labelx"""")))
+      assert(badIssues.exists(_.message.contains("""ref="valuex"""")))
+      assert(badIssues.exists(_.message.contains("""ref="hintx"""")))
+
+      val validItemsetForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <flat/>
+                    <grouped/>
+                    <svc/>
+                    <ds/>
+                    <xpath-ctrl/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="flat-bind" name="flat" ref="flat"/>
+                  <xf:bind id="grouped-bind" name="grouped" ref="grouped"/>
+                  <xf:bind id="svc-bind" name="svc" ref="svc"/>
+                  <xf:bind id="ds-bind" name="ds" ref="ds"/>
+                  <xf:bind id="xpath-ctrl-bind" name="xpath-ctrl" ref="xpath-ctrl"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <flat><label>Flat</label><item><label>A</label><value>a</value><hint>H</hint></item></flat>
+                    <grouped><label>Grouped</label><item><label>G</label><item><label>A</label><value>a</value></item></item></grouped>
+                    <svc><label>Service</label></svc>
+                    <ds><label>Dataset</label></ds>
+                    <xpath-ctrl><label>XPath</label></xpath-ctrl>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:select1 id="flat-control" bind="flat-bind">
+                        <xf:label ref="$form-resources/flat/label"/>
+                        <xf:itemset ref="$form-resources/flat/item">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                          <xf:hint ref="hint"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:select1 id="grouped-control" bind="grouped-bind">
+                        <xf:label ref="$form-resources/grouped/label"/>
+                        <xf:itemset ref="$form-resources/grouped//item">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="1" y="2" w="4">
+                      <fr:databound-select1 id="svc-control" bind="svc-bind" resource="/countries">
+                        <xf:label ref="$form-resources/svc/label"/>
+                        <xf:itemset ref="/countries/country">
+                          <xf:label ref="name"/>
+                          <xf:value ref="us-code"/>
+                        </xf:itemset>
+                      </fr:databound-select1>
+                    </fr:c>
+                    <fr:c x="5" y="2" w="4">
+                      <xf:select1 id="ds-control" bind="ds-bind">
+                        <xf:label ref="$form-resources/ds/label"/>
+                        <xf:itemset ref="/*/state" fr:dataset="us-states">
+                          <xf:label ref="name"/>
+                          <xf:value ref="code"/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                    <fr:c x="9" y="2" w="4">
+                      <xf:select1 id="xpath-ctrl-control" bind="xpath-ctrl-bind">
+                        <xf:label ref="$form-resources/xpath-ctrl/label"/>
+                        <xf:itemset ref="for $x in ('a', 'b') return $x">
+                          <xf:label ref="."/>
+                          <xf:value ref="."/>
+                        </xf:itemset>
+                      </xf:select1>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      assert((validateFormStructure(validItemsetForm) ++ validateFormDefinition(validItemsetForm)).isEmpty)
+    }
   }
 }

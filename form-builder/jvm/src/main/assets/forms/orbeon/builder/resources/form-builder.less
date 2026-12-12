@@ -942,7 +942,8 @@ body.orbeon {
     .fr-grid.fb-row-dnd-hover,
     .fr-grid.fb-row-insert-hover,
     .fr-grid.fb-grid-dnd-hover,
-    .fr-section-container.fb-section-dnd-hover {
+    .fr-section-container.fb-section-dnd-hover,
+    .fr-grid:has(.fb-control-editor-left :is(.fb-x-merge, .fb-x-split, .fb-y-merge, .fb-y-split, .fb-cell-halign, .fb-cell-valign):not(.disabled):hover) {
         .fb-control-editor-top,
         .fb-control-editor-right,
         .fb-grid-dnd-wall-container {
@@ -950,7 +951,7 @@ body.orbeon {
         }
     }
 
-    .fr-grid:has(.fb-control-handle:hover) {
+    .fr-grid:has(.fb-control-editor-right > div:hover) {
         .fb-control-editor-top,
         .fb-control-editor-left,
         .fb-grid-dnd-wall-container {
@@ -6396,7 +6397,7 @@ body.orbeon {
                     opacity: 0;
                 }
 
-                &:not(.fb-row-dnd-hover):not(.fb-row-insert-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected):not(:has(.fb-control-handle:hover)) { // Highlight on hover on non-selected cell, to indicate it can be selected
+                &:not(.fb-row-dnd-hover):not(.fb-row-insert-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected):not(:has(.fb-control-editor-right > div:hover, .fb-control-editor-left :is(.fb-x-merge, .fb-x-split, .fb-y-merge, .fb-y-split, .fb-cell-halign, .fb-cell-valign):not(.disabled):hover)) { // Highlight on hover on non-selected cell, to indicate it can be selected
                     background-color: var(--orbeon-fb-canvas-hover-background-color);
                     border-radius: var(--orbeon-fb-selected-border-radius);
 
@@ -6411,7 +6412,7 @@ body.orbeon {
                     }
                 }
 
-                .fr-grid-td:has(.fb-control-handle:hover) {
+                .fr-grid-td:has(.fb-control-editor-right > div:hover, .fb-control-editor-left :is(.fb-x-merge, .fb-x-split, .fb-y-merge, .fb-y-split, .fb-cell-halign, .fb-cell-valign):not(.disabled):hover) {
                     background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
 
                     &::after {

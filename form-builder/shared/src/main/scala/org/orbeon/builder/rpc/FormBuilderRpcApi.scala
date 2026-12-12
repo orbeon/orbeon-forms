@@ -31,7 +31,7 @@ trait FormBuilderRpcApi {
   def controlUpdateLabelOrHintOrText (controlId: String, lhha: String, value: String, isHTML: Boolean): Future[Unit]
 
   def controlDelete       (controlId: String): Future[Unit]
-  def controlEditDetails  (controlId: String): Future[Unit]
+  def controlEditDetails  (controlId: String, initialTabOpt: Option[Int], focusFormulaOpt: Option[String]): Future[Unit]
   def controlEditItems    (controlId: String): Future[Unit]
   def controlDnD          (controlId: String, destCellId: String, copy: Boolean): Future[Unit]
   def controlMoveLabelLeft(controlId: String): Future[Unit]

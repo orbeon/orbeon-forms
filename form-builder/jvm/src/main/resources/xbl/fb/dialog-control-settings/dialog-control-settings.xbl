@@ -234,17 +234,18 @@
                 <xf:setvalue ref="$i/nonrelevant" value="fbf:readDenormalizedCalculatedMip($i/control-name, 'nonrelevant')"/>
 
                 <!-- If opening directly via a toolbar `fx` button, switch boolean MIPs to formula mode so the textarea is visible -->
-                <xf:var name="focus-formula" value="event('focus-formula')"/>
+                <xf:var name="focus-formula"     value="event('focus-formula')"/>
+                <xf:var name="switch-to-formula" value="not(event('switch-to-formula') = false())"/>
                 <xf:setvalue
-                    if="$focus-formula = 'required' and $validations/validation[@type = 'required']/required = ('true()', 'false()')"
+                    if="$switch-to-formula and $focus-formula = 'required' and $validations/validation[@type = 'required']/required = ('true()', 'false()')"
                     ref="$validations/validation[@type = 'required']/required"
                     value="''"/>
                 <xf:setvalue
-                    if="$focus-formula = 'relevant' and $i/relevant = ('true()', 'false()')"
+                    if="$switch-to-formula and $focus-formula = 'relevant' and $i/relevant = ('true()', 'false()')"
                     ref="$i/relevant"
                     value="''"/>
                 <xf:setvalue
-                    if="$focus-formula = 'readonly' and $i/readonly = ('true()', 'false()')"
+                    if="$switch-to-formula and $focus-formula = 'readonly' and $i/readonly = ('true()', 'false()')"
                     ref="$i/readonly"
                     value="''"/>
 
@@ -363,9 +364,12 @@
                                 else
                                     'base-tab'"/>
                     </xf:dispatch>
-                    <xf:dispatch if="$focus-formula = 'required'"  name="fb-focus-formula" targetid="fb-required-control"/>
-                    <xf:dispatch if="$focus-formula = 'relevant'"  name="fb-focus-formula" targetid="fb-relevant-control"/>
-                    <xf:dispatch if="$focus-formula = 'readonly'"  name="fb-focus-formula" targetid="fb-readonly-control"/>
+                    <xf:dispatch if="$focus-formula = 'required' and not($validations/validation[@type = 'required']/required = ('true()', 'false()'))" name="fb-focus-formula" targetid="fb-required-control"/>
+                    <xf:setfocus if="$focus-formula = 'required' and     $validations/validation[@type = 'required']/required = ('true()', 'false()')"  control="fb-required-control"/>
+                    <xf:dispatch if="$focus-formula = 'relevant' and not($i/relevant = ('true()', 'false()'))" name="fb-focus-formula" targetid="fb-relevant-control"/>
+                    <xf:setfocus if="$focus-formula = 'relevant' and     $i/relevant = ('true()', 'false()')"  control="fb-relevant-control"/>
+                    <xf:dispatch if="$focus-formula = 'readonly' and not($i/readonly = ('true()', 'false()'))" name="fb-focus-formula" targetid="fb-readonly-control"/>
+                    <xf:setfocus if="$focus-formula = 'readonly' and     $i/readonly = ('true()', 'false()')"  control="fb-readonly-control"/>
                     <xf:setfocus if="$focus-formula = 'calculate'" control="fb-calculate-control"/>
                     <xf:setfocus if="$focus-formula = 'default'"   control="fb-default-control"/>
                     <xf:setfocus if="empty($focus-formula) and $i/initial-tab = '1'" control="validations-tab"/>

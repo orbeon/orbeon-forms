@@ -353,6 +353,7 @@
 
                                 <xh:span
                                     class="fb-control-cell-badge fb-badge-required{{' xforms-hidden'[not($req-is-formula)]}}"
+                                    role="button"
                                     title="{{if ($req-is-formula) then concat($fb-resources/dialog-control-settings/required/label, ': ', xxf:trim($req-raw)) else ''}}">
                                     <xh:span class="fb-badge-req">*</xh:span>
                                     <xh:span class="fb-badge-fx">fx</xh:span>
@@ -360,6 +361,7 @@
 
                                 <xh:span
                                     class="fb-control-cell-badge fb-badge-visibility{{' xforms-hidden'[$rel-val = 'true()']}}"
+                                    role="button"
                                     title="{{
                                         if ($rel-val = 'false()') then
                                             concat($fb-resources/dialog-control-settings/visibility/label, ': ', $fr-resources/components/labels/no)
@@ -374,6 +376,7 @@
 
                                 <xh:span
                                     class="fb-control-cell-badge fb-badge-readonly{{' xforms-hidden'[$ro-val = 'false()']}}"
+                                    role="button"
                                     title="{{
                                         if ($ro-val = 'true()') then
                                             concat($fb-resources/dialog-control-settings/readonly/label, ': ', $fr-resources/components/labels/yes)
@@ -388,6 +391,7 @@
 
                                 <xh:span
                                     class="fb-control-cell-badge fb-badge-validations{{' xforms-hidden'[$constraint-count le 0]}}"
+                                    role="button"
                                     title="{{
                                         if ($constraint-count gt 0) then
                                             concat($fb-resources/dialog-control-settings/tab-validations/label, ' (', $constraint-count, ')')
@@ -403,6 +407,7 @@
 
                                 <xh:span
                                     class="fb-control-cell-badge fb-badge-calculate{{' xforms-hidden'[not(xxf:non-blank($calc-val))]}}"
+                                    role="button"
                                     title="{{
                                         if (xxf:non-blank($calc-val)) then
                                             concat($fb-resources/dialog-control-settings/calculate/label, ': ', $calc-val)
@@ -414,6 +419,7 @@
 
                                 <xh:span
                                     class="fb-control-cell-badge fb-badge-default{{' xforms-hidden'[not(xxf:non-blank($def-val))]}}"
+                                    role="button"
                                     title="{{
                                         if (xxf:non-blank($def-val)) then
                                             concat($fb-resources/dialog-control-settings/default/label, ': ', $def-val)

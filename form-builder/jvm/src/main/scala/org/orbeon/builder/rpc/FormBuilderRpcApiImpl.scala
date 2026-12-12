@@ -86,7 +86,11 @@ object FormBuilderRpcApiImpl extends FormBuilderRpcApi {
       Undo.pushUserUndoAction
   }
 
-  def controlEditDetails(controlId: String): Future[Unit] = Future.successful {
+  def controlEditDetails(
+    controlId      : String,
+    initialTabOpt  : Option[Int],
+    focusFormulaOpt: Option[String]
+  ): Future[Unit] = Future.successful {
     val staticId = XFormsId.getStaticIdFromId(controlId)
     val resolvedStaticControlId =
       org.orbeon.oxf.fr.ControlOps.controlNameFromSeparateLabelIdOpt(staticId)
@@ -96,7 +100,11 @@ object FormBuilderRpcApiImpl extends FormBuilderRpcApi {
     XFormsAPI.dispatch(
       name       = "fb-show-dialog",
       targetId   = "dialog-control-settings",
-      properties = Map("control-id" -> Some(resolvedStaticControlId))
+      properties =
+        Map("control-id" -> Some(resolvedStaticControlId))          ++
+        initialTabOpt.map("initial-tab" -> Some(_))                 ++
+        focusFormulaOpt.map("focus-formula" -> Some(_))             ++
+        focusFormulaOpt.map(_ => "switch-to-formula" -> Some(false))
     )
   }
 

@@ -36,6 +36,14 @@ object ControlEditor {
   )
 
   private val ControlActionNames             = List("delete", "edit-details", "edit-items", "label-left", "label-top")
+  private val CellBadgeTargets               = List(
+    ("fb-badge-required",    0, Some("required")),
+    ("fb-badge-validations", 1, None),
+    ("fb-badge-calculate",   2, Some("calculate")),
+    ("fb-badge-default",     2, Some("default")),
+    ("fb-badge-visibility",  2, Some("relevant")),
+    ("fb-badge-readonly",    2, Some("readonly"))
+  )
   private var currentCellOpt : Option[Block] = None
 
   private val controlEditorLeft : () => Option[html.Element] = memoizeIfFoundOpt(".fb-control-editor-left")
@@ -450,6 +458,15 @@ object ControlEditor {
       elem.parentElementOpt.foreach(_.append(rightEditor))
     }
 
+  private def findControlElemInCell(cellEl: html.Element): Option[html.Element] =
+    cellEl.childrenT.find(elem =>
+      ! controlEditors.contains(elem)          &&
+      ! elem.hasClass("gu-transit")            &&
+      ! elem.hasClass("gu-mirror")             &&
+      ! elem.hasClass("fb-control-cell-badges") &&
+      elem.hasAttribute("id")
+    )
+
   // Control actions
   ControlActionNames.foreach { actionName =>
     val actionEl = controlEditorRight().flatMap(_.querySelectorOpt(s".fb-control-$actionName"))
@@ -457,20 +474,12 @@ object ControlEditor {
       event.preventDefault()
       event.stopPropagation()
       currentCellOpt.foreach { currentCell =>
-        val targetElemOpt =
-          currentCell.el.childrenT.find(elem =>
-            ! controlEditors.contains(elem)          &&
-            ! elem.hasClass("gu-transit")            &&
-            ! elem.hasClass("fb-control-cell-badges") &&
-            elem.hasAttribute("id")
-          )
-
-        targetElemOpt.foreach { targetElem =>
+        findControlElemInCell(currentCell.el).foreach { targetElem =>
           val controlId = targetElem.id
 
           actionName match {
             case "delete"       => FormBuilderRpcClient.api.controlDelete       (controlId = controlId)
-            case "edit-details" => FormBuilderRpcClient.api.controlEditDetails  (controlId = controlId)
+            case "edit-details" => FormBuilderRpcClient.api.controlEditDetails  (controlId = controlId, initialTabOpt = None, focusFormulaOpt = None)
             case "edit-items"   => FormBuilderRpcClient.api.controlEditItems    (controlId = controlId)
             case "label-left"   => FormBuilderRpcClient.api.controlMoveLabelLeft(controlId = controlId)
             case "label-top"    => FormBuilderRpcClient.api.controlMoveLabelTop (controlId = controlId)
@@ -479,6 +488,26 @@ object ControlEditor {
       }
     }))
   }
+
+  dom.document.addEventListener("click", (event: dom.Event) => {
+    event.targetT
+      .closestOpt(".fb-control-cell-badge")
+      .foreach { badgeEl =>
+        for {
+          cellEl               <- badgeEl.closestOpt(".fr-grid-td")
+          controlEl            <- findControlElemInCell(cellEl)
+          (_, tab, formulaOpt) <- CellBadgeTargets.find { case (cssClass, _, _) => badgeEl.hasClass(cssClass) }
+        } {
+          event.preventDefault()
+          event.stopPropagation()
+          FormBuilderRpcClient.api.controlEditDetails(
+            controlId       = controlEl.id,
+            initialTabOpt   = Some(tab),
+            focusFormulaOpt = formulaOpt
+          )
+        }
+      }
+  }, useCapture = true)
 
   // Expand/shrink actions
   for (((cssClass, _), ops) <- SplitMergeCssClassDirectionOps) {

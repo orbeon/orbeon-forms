@@ -47,10 +47,11 @@ object RowEditor {
     canMove    : Boolean
   )
 
-  private var currentGridBodyOpt  : Option[Block]        = None
-  private var activeRowStateOpt   : Option[RowState]     = None
-  private var masked              : Boolean              = false
-  private var rowDndHoverFrameOpt : Option[html.Element] = None
+  private var currentGridBodyOpt    : Option[Block]        = None
+  private var activeRowStateOpt     : Option[RowState]     = None
+  private var masked                : Boolean              = false
+  private var rowDndHoverFrameOpt   : Option[html.Element] = None
+  private var rowInsertIndicatorOpt : Option[html.Element] = None
 
   private def rowEditorContainerOpt : Option[html.Element] = dom.document.querySelectorOpt(".fb-row-editor")
 
@@ -207,59 +208,86 @@ object RowEditor {
   private[builder] def clearCombinedRowIcons(leftCellEditorEl: html.Element): Unit =
     syncRowIconsInContainer(leftCellEditorEl, None)
 
+  private sealed trait RowHoverMode
+  private object RowHoverMode {
+    case object HighlightRow                      extends RowHoverMode
+    case class  InsertLine(aboveBelow: AboveBelow) extends RowHoverMode
+  }
+
   def clearRowDndHover(): Unit = {
     dom.document.querySelectorAllT(".fr-grid-td.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
     dom.document.querySelectorAllT(".fr-grid.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
+    dom.document.querySelectorAllT(".fr-grid.fb-row-insert-hover").foreach(_.classList.remove("fb-row-insert-hover"))
     rowDndHoverFrameOpt.foreach(_.remove())
     rowDndHoverFrameOpt = None
+    rowInsertIndicatorOpt.foreach(_.remove())
+    rowInsertIndicatorOpt = None
   }
 
-  private def setRowDndHover(active: Boolean): Unit = {
+  private def rowBoundsOpt(state: RowState, cells: List[html.Element]): Option[(Double, Double, Double, Double)] = {
+    val hasSpanningCell =
+      state.gridBodyEl.childrenT(".fr-grid-td").exists { cellEl =>
+        val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
+        val h  = HtmlElementCellOps.h(cellEl).getOrElse(1)
+        h > 1 && y0 <= state.rowIndex0 && state.rowIndex0 < y0 + h
+      }
+
+    if (! hasSpanningCell && cells.nonEmpty) {
+      val rects = cells.map(_.getBoundingClientRect())
+      Some((
+        rects.map(_.left).min,
+        rects.map(_.top).min,
+        rects.map(_.right).max,
+        rects.map(_.bottom).max
+      ))
+    } else {
+      val gridBodyRect = state.gridBodyEl.getBoundingClientRect()
+      val tracks       = computeRowTracks(state.gridBodyEl, gridBodyRect.top + state.gridBodyEl.clientTop)
+      tracks.lift(state.rowIndex0).map { track =>
+        val left = gridBodyRect.left + state.gridBodyEl.clientLeft
+        (left, track.top, left + state.gridBodyEl.clientWidth, track.bottom)
+      }
+    }
+  }
+
+  private def setRowHover(modeOpt: Option[RowHoverMode]): Unit = {
     clearRowDndHover()
-    if (active)
+    modeOpt.foreach { mode =>
       activeRowStateOpt.foreach { state =>
         val cells = rowCellsForHighlight(state.gridBodyEl, state.rowIndex0)
-        val hasSpanningCell =
-          state.gridBodyEl.childrenT(".fr-grid-td").exists { cellEl =>
-            val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
-            val h  = HtmlElementCellOps.h(cellEl).getOrElse(1)
-            h > 1 && y0 <= state.rowIndex0 && state.rowIndex0 < y0 + h
+        rowBoundsOpt(state, cells).foreach { case (minLeft, minTop, maxRight, maxBottom) =>
+          mode match {
+            case RowHoverMode.HighlightRow =>
+              state.frGridEl.classList.add("fb-row-dnd-hover")
+              cells.foreach(_.classList.add("fb-row-dnd-hover"))
+
+              val frame = dom.document.createElementT("div")
+              frame.classList.add("fb-row-dnd-hover-frame")
+              state.frGridEl.append(frame)
+              frame.setOffset(DomSupport.Offset(
+                left = minLeft + dom.window.pageXOffset,
+                top  = minTop  + dom.window.pageYOffset
+              ))
+              frame.style.width  = s"${maxRight - minLeft}px"
+              frame.style.height = s"${maxBottom - minTop}px"
+              rowDndHoverFrameOpt = Some(frame)
+
+            case RowHoverMode.InsertLine(aboveBelow) =>
+              state.frGridEl.classList.add("fb-row-insert-hover")
+              val boundaryY = aboveBelow match {
+                case AboveBelow.Above => minTop
+                case AboveBelow.Below => maxBottom
+              }
+              val indicator = createDropIndicator(overlayHostEl(state.gridEl), List("fb-canvas-dnd"))
+              updateDropIndicator(
+                indicator,
+                Some(IndicatorLine(left = minLeft, boundaryY = boundaryY, width = maxRight - minLeft, isNoop = false))
+              )
+              rowInsertIndicatorOpt = Some(indicator)
           }
-
-        val frameBoundsOpt =
-          if (! hasSpanningCell && cells.nonEmpty) {
-            val rects = cells.map(_.getBoundingClientRect())
-            Some((
-              rects.map(_.left).min,
-              rects.map(_.top).min,
-              rects.map(_.right).max,
-              rects.map(_.bottom).max
-            ))
-          } else {
-            val gridBodyRect = state.gridBodyEl.getBoundingClientRect()
-            val tracks       = computeRowTracks(state.gridBodyEl, gridBodyRect.top + state.gridBodyEl.clientTop)
-            tracks.lift(state.rowIndex0).map { track =>
-              val left = gridBodyRect.left + state.gridBodyEl.clientLeft
-              (left, track.top, left + state.gridBodyEl.clientWidth, track.bottom)
-            }
-          }
-
-        frameBoundsOpt.foreach { case (minLeft, minTop, maxRight, maxBottom) =>
-          state.frGridEl.classList.add("fb-row-dnd-hover")
-          cells.foreach(_.classList.add("fb-row-dnd-hover"))
-
-          val frame = dom.document.createElementT("div")
-          frame.classList.add("fb-row-dnd-hover-frame")
-          state.frGridEl.append(frame)
-          frame.setOffset(DomSupport.Offset(
-            left = minLeft + dom.window.pageXOffset,
-            top  = minTop  + dom.window.pageYOffset
-          ))
-          frame.style.width  = s"${maxRight - minLeft}px"
-          frame.style.height = s"${maxBottom - minTop}px"
-          rowDndHoverFrameOpt = Some(frame)
         }
       }
+    }
   }
 
   private def rowCellsForHighlight(gridBodyEl: html.Element, rowIndex0: Int): List[html.Element] =
@@ -387,13 +415,17 @@ object RowEditor {
             val client    = FormBuilderRpcClient.api
 
             action match {
-              case InsertAbove => client.rowInsert(controlId, rowPos1, AboveBelow.Above.entryName)
+              case InsertAbove =>
+                clearRowDndHover()
+                client.rowInsert(controlId, rowPos1, AboveBelow.Above.entryName)
               case Delete      =>
                 if (state.canDelete) {
                   clearRowDndHover()
                   client.rowDelete(controlId, rowPos1)
                 }
-              case InsertBelow => client.rowInsert(controlId, rowPos1, AboveBelow.Below.entryName)
+              case InsertBelow =>
+                clearRowDndHover()
+                client.rowInsert(controlId, rowPos1, AboveBelow.Below.entryName)
             }
           }
       }
@@ -401,23 +433,34 @@ object RowEditor {
     useCapture = true
   )
 
-  private val RowHoverTriggerSelector = s".fb-row-handle, ${Delete.classNameSelector}"
+  private val RowHoverTriggerSelector =
+    s".fb-row-handle, ${InsertAbove.classNameSelector}, ${Delete.classNameSelector}, ${InsertBelow.classNameSelector}"
 
   private def rowHoverTriggerOpt(target: dom.EventTarget): Option[dom.Element] =
     Option(target).collect { case el: dom.Element => el }.flatMap(_.closestOpt(RowHoverTriggerSelector))
 
-  // Highlight target row when hovering `.fb-row-handle` or `.fb-row-delete`
+  private def rowHoverModeForTrigger(trigger: dom.Element): RowHoverMode =
+    if (trigger.matches(InsertAbove.classNameSelector))
+      RowHoverMode.InsertLine(AboveBelow.Above)
+    else if (trigger.matches(InsertBelow.classNameSelector))
+      RowHoverMode.InsertLine(AboveBelow.Below)
+    else
+      RowHoverMode.HighlightRow
+
+  // Highlight target row when hovering `.fb-row-handle` or `.fb-row-delete`, or show insertion bar for insert row actions
   dom.document.addEventListener(
     "mouseover",
     (e: dom.MouseEvent) =>
-      if (! isDragging && rowHoverTriggerOpt(e.target).exists(trigger => ! rowHoverTriggerOpt(e.relatedTarget).contains(trigger)))
-        setRowDndHover(active = true)
+      if (! isDragging)
+        rowHoverTriggerOpt(e.target)
+          .filter(trigger => ! rowHoverTriggerOpt(e.relatedTarget).contains(trigger))
+          .foreach(trigger => setRowHover(Some(rowHoverModeForTrigger(trigger))))
   )
   dom.document.addEventListener(
     "mouseout",
     (e: dom.MouseEvent) =>
       if (rowHoverTriggerOpt(e.target).exists(trigger => ! rowHoverTriggerOpt(e.relatedTarget).contains(trigger)))
-        setRowDndHover(active = false)
+        setRowHover(None)
   )
 
   // Pointer-based Row Drag-and-Drop

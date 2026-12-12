@@ -526,6 +526,7 @@ class FormBuilderSaveSupportTest
   describe("Form Builder no-op save protection (#8205)") {
 
     it("must skip redundant DB writes on clean save (Layer 1), edit-then-revert save (Layer 2), and publish pre-save") {
+      assume(org.orbeon.oxf.common.Version.isPE) // background Form Builder RPC endpoint requires PE
       withTempSQLite { connection =>
         val sqliteOverrides =
           propertiesOverride(

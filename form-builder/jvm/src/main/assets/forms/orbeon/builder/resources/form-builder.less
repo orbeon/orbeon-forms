@@ -948,6 +948,14 @@ body.orbeon {
         }
     }
 
+    .fr-grid:has(.fb-control-handle:hover) {
+        .fb-control-editor-top,
+        .fb-control-editor-left,
+        .fb-grid-dnd-wall-container {
+            display: none !important;
+        }
+    }
+
     .fb-row-dnd-hover-frame {
         position: absolute;
         top: 0;
@@ -6322,7 +6330,7 @@ body.orbeon {
                     }
                 }
 
-                &:not(.fb-row-dnd-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected) { // Highlight on hover on non-selected cell, to indicate it can be selected
+                &:not(.fb-row-dnd-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected):not(:has(.fb-control-handle:hover)) { // Highlight on hover on non-selected cell, to indicate it can be selected
                     background-color: var(--orbeon-fb-canvas-hover-background-color);
                     border-radius: var(--orbeon-fb-selected-border-radius);
 
@@ -6334,6 +6342,23 @@ body.orbeon {
                         border-radius: inherit;
                         box-shadow: var(--orbeon-fb-canvas-hover-box-shadow);
                         z-index: 1;
+                    }
+                }
+
+                .fr-grid-td:has(.fb-control-handle:hover) {
+                    background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
+
+                    &::after {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        pointer-events: none;
+                        box-sizing: border-box;
+                        border: 1.5px dashed var(--orbeon-fb-canvas-accent-color);
+                        border-radius: 3px;
+                        box-shadow: none;
+                        opacity: 1;
+                        z-index: 3;
                     }
                 }
 

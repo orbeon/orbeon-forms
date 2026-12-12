@@ -936,7 +936,8 @@ body.orbeon {
         user-select: none;
     }
 
-    .fr-grid.fb-row-dnd-hover {
+    .fr-grid.fb-row-dnd-hover,
+    .fr-grid.fb-grid-dnd-hover {
         .fb-control-editor-top,
         .fb-control-editor-right,
         .fb-grid-dnd-wall-container {
@@ -956,9 +957,18 @@ body.orbeon {
     }
 
     .fr-grid.fb-grid-dnd-hover {
-        outline: 1px dashed var(--orbeon-focus-border-color);
-        outline-offset: -1px;
-        border-radius: var(--orbeon-body-decorations-border-radius);
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-sizing: border-box;
+            border: 1.5px dashed var(--orbeon-fb-canvas-accent-color);
+            border-radius: 3px;
+            z-index: 3;
+        }
     }
 
     .fr-section-container.fb-dnd-drop-into {
@@ -6298,28 +6308,29 @@ body.orbeon {
                             margin-left: -2px;
                         }
                     }
+                }
 
-                    &.fb-row-dnd-hover {
-                        background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
+                &.fb-grid-dnd-hover .fr-grid-td,
+                .fr-grid-td.fb-row-dnd-hover {
+                    background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
 
-                        &.fb-selected::after {
-                            opacity: 0;
-                        }
+                    &.fb-selected::after {
+                        opacity: 0;
                     }
+                }
 
-                    &:hover:not(.fb-selected) { // Highlight on hover on non-selected cell, to indicate it can be selected
-                        background-color: var(--orbeon-fb-canvas-hover-background-color);
-                        border-radius: var(--orbeon-fb-selected-border-radius);
+                &:not(.fb-row-dnd-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected) { // Highlight on hover on non-selected cell, to indicate it can be selected
+                    background-color: var(--orbeon-fb-canvas-hover-background-color);
+                    border-radius: var(--orbeon-fb-selected-border-radius);
 
-                        &::after {
-                            content: "";
-                            position: absolute;
-                            inset: 0;
-                            pointer-events: none;
-                            border-radius: inherit;
-                            box-shadow: var(--orbeon-fb-canvas-hover-box-shadow);
-                            z-index: 1;
-                        }
+                    &::after {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        pointer-events: none;
+                        border-radius: inherit;
+                        box-shadow: var(--orbeon-fb-canvas-hover-box-shadow);
+                        z-index: 1;
                     }
                 }
 

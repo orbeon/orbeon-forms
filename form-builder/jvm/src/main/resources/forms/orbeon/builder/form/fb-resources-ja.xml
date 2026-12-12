@@ -287,6 +287,15 @@
     <delete-control-icon>
         <label>コントロールを削除</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>コントロールをドラッグ</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>グリッドをドラッグ</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>セクションをドラッグ</label>
+    </drag-section-icon>
     <move-icon>
         <label>ドラッグして移動／コピー</label>
     </move-icon>

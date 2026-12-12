@@ -279,6 +279,15 @@
     <delete-control-icon>
         <label>Steuerelement löschen</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Steuerelement ziehen</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Raster ziehen</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Abschnitt ziehen</label>
+    </drag-section-icon>
     <move-icon>
         <label>Per Drag &amp; drop verschieben oder kopieren</label>
     </move-icon>

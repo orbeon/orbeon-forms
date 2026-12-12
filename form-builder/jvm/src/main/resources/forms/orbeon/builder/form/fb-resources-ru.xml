@@ -267,6 +267,15 @@
     <delete-control-icon>
         <label>Удалить элемент</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Перетащить элемент</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Перетащить сетку</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Перетащить раздел</label>
+    </drag-section-icon>
     <move-icon>
         <label>Перетащите для перемещения или копирования</label>
     </move-icon>

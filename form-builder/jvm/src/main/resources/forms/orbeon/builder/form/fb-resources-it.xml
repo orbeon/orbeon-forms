@@ -275,6 +275,15 @@
     <delete-control-icon>
         <label>Elimina controllo</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Trascina controllo</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Trascina griglia</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Trascina sezione</label>
+    </drag-section-icon>
     <move-icon>
         <label>Trascina e rilascia per spostare o copiare</label>
     </move-icon>

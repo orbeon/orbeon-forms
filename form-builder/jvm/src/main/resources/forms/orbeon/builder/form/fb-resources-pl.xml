@@ -287,6 +287,15 @@
     <delete-control-icon>
         <label>Usuń kontrolkę</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Przeciągnij kontrolkę</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Przeciągnij siatkę</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Przeciągnij sekcję</label>
+    </drag-section-icon>
     <move-icon>
         <label>Przeciągnij i upuść, aby przenieść lub skopiować</label>
     </move-icon>

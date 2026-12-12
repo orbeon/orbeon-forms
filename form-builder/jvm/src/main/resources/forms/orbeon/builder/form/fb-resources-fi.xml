@@ -288,6 +288,15 @@
     <delete-control-icon>
         <label>Poista kontrolli</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Vedä kontrolli</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Vedä ruudukko</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Vedä lohko</label>
+    </drag-section-icon>
     <move-icon>
         <label>Vedä ja pudota siirtääksesi tai kopioidaksesi</label>
     </move-icon>

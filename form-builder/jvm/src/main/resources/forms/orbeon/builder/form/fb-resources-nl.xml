@@ -268,6 +268,15 @@
     <delete-control-icon>
         <label>Verwijder control</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Versleep control</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Versleep grid</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Versleep sectie</label>
+    </drag-section-icon>
     <move-icon>
         <label>Versleep om te verplaatsen of kopiëren</label>
     </move-icon>

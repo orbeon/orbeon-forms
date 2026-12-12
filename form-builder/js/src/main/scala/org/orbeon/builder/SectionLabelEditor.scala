@@ -355,7 +355,7 @@ object SectionLabelEditor {
         val moveIconTitle =
           dom.document
             .querySelectorOpt(".fb-grid-move-handle")
-            .flatMap(el => Option(el.getAttribute("title")))
+            .flatMap(el => Option(el.getAttribute("data-section-title")))
             .getOrElse("")
 
         // Position interceptor and move handle for each section

@@ -267,6 +267,15 @@
     <delete-control-icon>
         <label>Eliminar Control</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Arrastrar Control</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Arrastrar Grilla</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Arrastrar Sección</label>
+    </drag-section-icon>
     <move-icon>
         <label>Arrastrar y soltar para mover o copiar</label>
     </move-icon>

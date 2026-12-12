@@ -287,6 +287,15 @@
     <delete-control-icon>
         <label>حذف عنصر التحكم</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>سحب عنصر التحكم</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>سحب الشبكة</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>سحب القسم</label>
+    </drag-section-icon>
     <move-icon>
         <label>اسحب وأفلت للنقل أو النسخ</label>
     </move-icon>

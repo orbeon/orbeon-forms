@@ -267,6 +267,15 @@
     <delete-control-icon>
         <label>Slett element</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Dra element</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Dra rutenett</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Dra seksjon</label>
+    </drag-section-icon>
     <move-icon>
         <label>Dra og slipp for å flytte eller kopiere</label>
     </move-icon>

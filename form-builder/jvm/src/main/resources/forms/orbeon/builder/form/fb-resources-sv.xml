@@ -287,6 +287,15 @@
     <delete-control-icon>
         <label>Ta bort kontroll</label>
     </delete-control-icon>
+    <drag-control-icon>
+        <label>Dra kontroll</label>
+    </drag-control-icon>
+    <drag-grid-icon>
+        <label>Dra rutnät</label>
+    </drag-grid-icon>
+    <drag-section-icon>
+        <label>Dra sektion</label>
+    </drag-section-icon>
     <move-icon>
         <label>Dra och släpp för att flytta eller kopiera</label>
     </move-icon>

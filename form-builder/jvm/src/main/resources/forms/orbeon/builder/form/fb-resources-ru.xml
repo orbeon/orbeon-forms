@@ -34,6 +34,10 @@
         <modified>Изменено</modified>
         <modified-tooltip>Сохранено в Form Builder ({0}) после последней публикации v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Несколько форм Form Builder имеют это имя приложения и имя формы.</modified-multiple-note>
+        <modified-content-tooltip>В Form Builder есть неопубликованные изменения по сравнению с v{0} ({1}).</modified-content-tooltip>
+        <diverged>Расходится</diverged>
+        <diverged-tooltip>Отличается от последней опубликованной версии v{0}, опубликованной из другого источника.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Совпадает с v{0}, но отличается от последней опубликованной версии v{1} (опубликованной из другого источника).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Заголовок формы</label>

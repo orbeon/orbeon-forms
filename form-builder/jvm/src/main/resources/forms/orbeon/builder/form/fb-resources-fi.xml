@@ -54,6 +54,10 @@
         <modified>Muokattu</modified>
         <modified-tooltip>Tallennettu Form Builderissa ({0}) version v{1} viimeisimmän julkaisun ({2}) jälkeen</modified-tooltip>
         <modified-multiple-note>Usealla Form Builder -lomakkeella on sama sovellus- ja lomakenimi.</modified-multiple-note>
+        <modified-content-tooltip>Form Builderissa on julkaisemattomia muutoksia versioon v{0} ({1}) verrattuna.</modified-content-tooltip>
+        <diverged>Poikkeava</diverged>
+        <diverged-tooltip>Poikkeaa viimeisimmästä julkaistusta versiosta v{0}, joka julkaistiin toisesta lähteestä.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Vastaa versiota v{0}, mutta poikkeaa viimeisimmästä julkaistusta versiosta v{1} (julkaistu toisesta lähteestä).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Lomakkeen otsikko</label>

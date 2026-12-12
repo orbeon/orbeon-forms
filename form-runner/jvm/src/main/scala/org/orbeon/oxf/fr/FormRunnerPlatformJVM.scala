@@ -1,7 +1,8 @@
 package org.orbeon.oxf.fr
 
 import org.log4s
-import org.orbeon.dom.QName
+import org.orbeon.dom.{Element, QName}
+import org.orbeon.dom.saxon.NodeWrapper
 import org.orbeon.oxf.controller.Authorizer
 import org.orbeon.oxf.fr.permission.Operations
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
@@ -9,6 +10,7 @@ import org.orbeon.oxf.fr.process.{FormRunnerActionsCommon, FormRunnerExternalMod
 import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, DateUtils, IndentedLogger, SecureUtils}
 import org.orbeon.oxf.xforms.NodeInfoFactory.attributeInfo
@@ -114,4 +116,14 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
   //@XPathFunction
   def controlNameCompletionsJson(text: String, limit: Int, updates: String): String =
     controlNameCompletionsProviderOpt.map(_.controlNameCompletionsJson(text, limit, updates)).getOrElse("[]")
+
+  override def refreshFormContentHashIfPresent(doc: DocumentNodeInfoType): Unit =
+    for {
+      metadataElem    <- FormRunner.metadataInstanceRootOpt(doc)
+      contentHashNode <- (metadataElem / FormDefinitionHash.ContentHashElementName).headOption
+      nodeWrapper     <- contentHashNode match { case nw: NodeWrapper => Some(nw); case _ => None }
+      domElem         <- nodeWrapper.getUnderlyingNode match { case e: Element => Some(e); case _ => None }
+    } locally {
+      domElem.setText(FormDefinitionHash.canonicalFormContentHash(doc))
+    }
 }

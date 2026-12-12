@@ -52,7 +52,7 @@ class PublishedVersionsSummaryTest
   private val SampleFormUrl = "oxf:/org/orbeon/oxf/fb/template-with-sections-repeats.xhtml"
 
   private def buildFormDefinitionBytes(app: String, form: String, thumbnailPathOpt: Option[String] = None): Array[Byte] = {
-    val doc        = ProcessorUtils.createDocumentFromURL(SampleFormUrl, null)
+    val doc        = org.orbeon.dom.Document(ProcessorUtils.createDocumentFromURL(SampleFormUrl, null).getRootElement.createCopy)
     val docWrapper = new DocumentWrapper(doc, null, XPath.GlobalConfiguration)
 
     (docWrapper.rootElement descendant "application-name").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(app)
@@ -248,6 +248,85 @@ class PublishedVersionsSummaryTest
       assert(FormBuilderSummarySupport.countDistinctDocumentsForAppForm(docNodes, AppForm("acme", "single")) == 1)
     }
 
+    it("must distinguish Tier 2 UpToDate, Modified (same source), and Diverged (different source / matches older) from content-hash and source-document-id") {
+      val mon = Instant.parse("2026-11-23T10:00:00Z")
+      val tue = Instant.parse("2026-11-24T10:00:00Z")
+      val wed = Instant.parse("2026-11-25T10:00:00Z")
+      val fmt: Instant => String = {
+        case `mon` => "Mon"
+        case `tue` => "Tue"
+        case `wed` => "Wed"
+        case other => other.toString
+      }
+
+      // 1. Exact content-hash match -> NO badge, even if FB last-modified is newer (e.g. no-op save)
+      val upToDateHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = List(PublishedVersionSummary(1, available = true, Some(mon), Some("doc-1"), Some("hash-a"))),
+          fbDocIdOpt        = Some("doc-1"),
+          fbLastModifiedOpt = Some(wed),
+          fbContentHashOpt  = Some("hash-a"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(! upToDateHtml.contains("fr-pills-trailing-badge"))
+
+      // 2. Different hash, same `source-document-id` -> `Modified` (warning), even if pub timestamp is newer (e.g. Admin availability toggle)
+      val modifiedTier2Html =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = List(PublishedVersionSummary(2, available = false, Some(wed), Some("doc-1"), Some("hash-a"))),
+          fbDocIdOpt        = Some("doc-1"),
+          fbLastModifiedOpt = Some(mon),
+          fbContentHashOpt  = Some("hash-b"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(modifiedTier2Html.contains("""<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="Form Builder has unpublished changes compared to v2 (Wed).">Modified</span>"""))
+
+      // 3. Different hash, different `source-document-id`, matches no published version -> `Diverged` (info)
+      val divergedHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = List(PublishedVersionSummary(1, available = true, Some(tue), Some("doc-other"), Some("hash-a"))),
+          fbDocIdOpt        = Some("doc-1"),
+          fbLastModifiedOpt = Some(mon),
+          fbContentHashOpt  = Some("hash-b"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(divergedHtml.contains("""<span class="fr-table-pill fr-pill-info fr-pills-trailing-badge" title="Differs from latest published v1, which was published from another source.">Diverged</span>"""))
+
+      // 4. Matches older v1, differs from latest v2 published from another source -> `Diverged` citing both v1 and v2
+      val divergedMatchesOlderHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = List(
+            PublishedVersionSummary(1, available = true, Some(mon), Some("doc-1"),     Some("hash-v1")),
+            PublishedVersionSummary(2, available = true, Some(tue), Some("doc-other"), Some("hash-v2"))
+          ),
+          fbDocIdOpt        = Some("doc-1"),
+          fbLastModifiedOpt = Some(mon),
+          fbContentHashOpt  = Some("hash-v1"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(divergedMatchesOlderHtml.contains("""<span class="fr-table-pill fr-pill-info fr-pills-trailing-badge" title="Matches v1, but differs from latest published v2 (published from another source).">Diverged</span>"""))
+    }
+
     it("must extract distinct (app, form) pairs and cache batched metadata lookups per HTTP request") {
       val docsXml =
         <documents>
@@ -287,6 +366,8 @@ class PublishedVersionsSummaryTest
               <form-version>2</form-version>
               <last-modified-time>{v2LastModified.toString}</last-modified-time>
               <available>false</available>
+              <source-document-id>doc-1</source-document-id>
+              <content-hash>hash-v2</content-hash>
             </form>
             <form operations="*">
               <application-name>acme</application-name>
@@ -294,6 +375,8 @@ class PublishedVersionsSummaryTest
               <form-version>1</form-version>
               <last-modified-time>{v1LastModified.toString}</last-modified-time>
               <available>true</available>
+              <source-document-id>doc-1</source-document-id>
+              <content-hash>hash-v1</content-hash>
             </form>
             <form operations="">
               <application-name>acme</application-name>
@@ -323,8 +406,8 @@ class PublishedVersionsSummaryTest
       assert(fetchCount == 1)
       assert(r1 == r2)
       assert(r1.get(AppForm("acme", "order")).contains(List(
-        PublishedVersionSummary(1, available = true,  lastModifiedTimeOpt = Some(v1LastModified)),
-        PublishedVersionSummary(2, available = false, lastModifiedTimeOpt = Some(v2LastModified))
+        PublishedVersionSummary(1, available = true,  lastModifiedTimeOpt = Some(v1LastModified), sourceDocumentIdOpt = Some("doc-1"), contentHashOpt = Some("hash-v1")),
+        PublishedVersionSummary(2, available = false, lastModifiedTimeOpt = Some(v2LastModified), sourceDocumentIdOpt = Some("doc-1"), contentHashOpt = Some("hash-v2"))
       )))
       assert(! r1.contains(AppForm("acme", "remote-only")))
       assert(! r1.contains(AppForm("acme", "library")))
@@ -465,7 +548,8 @@ class PublishedVersionsSummaryTest
           assert(html.contains(">v1<"))
           assert(html.contains(">v2<"))
           // Exactly one row (`form-multi`) should render the trailing `Modified` badge (citing `v2`)
-          assert(html.split("fr-pills-trailing-badge", -1).length - 1 == 1)
+          val badges = """<span[^>]*fr-pills-trailing-badge[^>]*>.*?</span>""".r.findAllIn(html).toList
+          assert(badges.size == 1, s"Expected 1 badge, got ${badges.size}: ${badges.mkString(" | ")}")
           assert(html.contains("after latest publish of v2"))
           assert(html.contains(">Modified<"))
           assert(html.contains("Form Thumbnail"))

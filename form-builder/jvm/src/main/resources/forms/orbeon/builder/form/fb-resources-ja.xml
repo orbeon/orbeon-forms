@@ -54,6 +54,10 @@
         <modified>変更あり</modified>
         <modified-tooltip>v{1} の最終公開（{2}）以降に Form Builder で保存されました（{0}）</modified-tooltip>
         <modified-multiple-note>複数の Form Builder フォームが同じアプリケーション名とフォーム名を共有しています。</modified-multiple-note>
+        <modified-content-tooltip>Form Builder には v{0}（{1}）以降の未公開の変更があります。</modified-content-tooltip>
+        <diverged>差異あり</diverged>
+        <diverged-tooltip>別のソースから公開された最新の公開バージョン v{0} と内容が異なります。</diverged-tooltip>
+        <diverged-matches-older-tooltip>v{0} とは一致しますが、別のソースから公開された最新の公開バージョン v{1} とは異なります。</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>フォームタイトル</label>

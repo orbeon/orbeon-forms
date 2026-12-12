@@ -112,7 +112,7 @@ object FormLogic {
           Iterator.iterateWhile(
             cond = resultSet.next(),
             elem = {
-              val (title, available, permissions) =
+              val (title, available, permissions, sourceDocumentIdOpt, contentHashOpt) =
                 Option(resultSet.getString("form_metadata")).map(_.trim).filter(_.nonEmpty).map { formMetadata =>
                   val xml = XFormsCrossPlatformSupport.stringToTinyTree(
                     configuration  = XPath.GlobalConfiguration,
@@ -121,16 +121,18 @@ object FormLogic {
                     handleLexical  = false
                   ).rootElement
 
-                  // Extract title, availability, and permissions from form metadata
-                  val title       = ListMap.from((xml / "title").map { title =>
+                  // Extract title, availability, permissions, and publish provenance/hash from form metadata
+                  val title               = ListMap.from((xml / "title").map { title =>
                     title.attValue("*:lang") -> title.stringValue
                   })
-                  val available   = xml.elemValueOpt("available").map(_.toBoolean).getOrElse(true)
-                  val permissions = xml.child("permissions").headOption
+                  val available           = xml.elemValueOpt("available").map(_.toBoolean).getOrElse(true)
+                  val permissions         = xml.child("permissions").headOption
+                  val sourceDocumentIdOpt = xml.elemValueOpt("source-document-id").map(_.trim).filter(_.nonEmpty)
+                  val contentHashOpt      = xml.elemValueOpt("content-hash").map(_.trim).filter(_.nonEmpty)
 
-                  (title, available, permissions)
+                  (title, available, permissions, sourceDocumentIdOpt, contentHashOpt)
                 } getOrElse {
-                  (ListMap.empty[String, String], true, None)
+                  (ListMap.empty[String, String], true, None, None, None)
                 }
 
               val appForm = AppForm(
@@ -139,13 +141,15 @@ object FormLogic {
               )
 
               val localMetadataOpt = FormMetadata(
-                title             = title,
-                lastModifiedTime  = resultSet.getTimestamp("last_modified_time").toInstant,
-                lastModifiedByOpt = Option(resultSet.getString("last_modified_by")),
-                created           = Some(resultSet.getTimestamp("created").toInstant),
-                available         = available,
-                permissionsOpt    = permissions,
-                operations        = OperationsList(Nil)
+                title               = title,
+                lastModifiedTime    = resultSet.getTimestamp("last_modified_time").toInstant,
+                lastModifiedByOpt   = Option(resultSet.getString("last_modified_by")),
+                created             = Some(resultSet.getTimestamp("created").toInstant),
+                available           = available,
+                permissionsOpt      = permissions,
+                operations          = OperationsList(Nil),
+                sourceDocumentIdOpt = sourceDocumentIdOpt,
+                contentHashOpt      = contentHashOpt
               ).some
 
               Form(

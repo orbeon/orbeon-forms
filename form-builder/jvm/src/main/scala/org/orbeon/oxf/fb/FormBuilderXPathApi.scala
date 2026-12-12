@@ -158,34 +158,42 @@ object FormBuilderXPathApi {
 
   //@XPathFunction
   def publishedVersionsSummaryHtml(
-    documents              : Array[NodeInfo],
-    currentDocument        : NodeInfo,
-    app                    : String,
-    form                   : String,
-    popoverTitle           : String,
-    notPublishedLabel      : String,
-    pillTooltipPrefix      : String,
-    modifiedLabel          : String,
-    modifiedTooltipTemplate: String,
-    modifiedMultipleNote   : String,
-    availableLabel         : String,
-    unavailableLabel       : String,
-    lang                   : String
+    documents                  : Array[NodeInfo],
+    currentDocument            : NodeInfo,
+    app                        : String,
+    form                       : String,
+    popoverTitle               : String,
+    notPublishedLabel          : String,
+    pillTooltipPrefix          : String,
+    modifiedLabel              : String,
+    modifiedTooltipTemplate    : String,
+    modifiedMultipleNote       : String,
+    modifiedContentTooltip     : String,
+    divergedLabel              : String,
+    divergedTooltip            : String,
+    divergedMatchesOlderTooltip: String,
+    availableLabel             : String,
+    unavailableLabel           : String,
+    lang                       : String
   ): String =
     FormBuilderSummarySupport.publishedVersionsSummaryHtml(
-      documents               = documents,
-      currentDocument         = currentDocument,
-      app                     = app,
-      form                    = form,
-      popoverTitle            = popoverTitle,
-      notPublishedLabel       = notPublishedLabel,
-      pillTooltipPrefix       = pillTooltipPrefix,
-      modifiedLabel           = modifiedLabel,
-      modifiedTooltipTemplate = modifiedTooltipTemplate,
-      modifiedMultipleNote    = modifiedMultipleNote,
-      availableLabel          = availableLabel,
-      unavailableLabel        = unavailableLabel,
-      lang                    = lang
+      documents                   = documents,
+      currentDocument             = currentDocument,
+      app                         = app,
+      form                        = form,
+      popoverTitle                = popoverTitle,
+      notPublishedLabel           = notPublishedLabel,
+      pillTooltipPrefix           = pillTooltipPrefix,
+      modifiedLabel               = modifiedLabel,
+      modifiedTooltipTemplate     = modifiedTooltipTemplate,
+      modifiedMultipleNote        = modifiedMultipleNote,
+      modifiedContentTooltip      = modifiedContentTooltip,
+      divergedLabel               = divergedLabel,
+      divergedTooltip             = divergedTooltip,
+      divergedMatchesOlderTooltip = divergedMatchesOlderTooltip,
+      availableLabel              = availableLabel,
+      unavailableLabel            = unavailableLabel,
+      lang                        = lang
     )
 
   //@XPathFunction

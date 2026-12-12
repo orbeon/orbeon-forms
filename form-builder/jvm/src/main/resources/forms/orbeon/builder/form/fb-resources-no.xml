@@ -34,6 +34,10 @@
         <modified>Endret</modified>
         <modified-tooltip>Lagret i Form Builder ({0}) etter siste publisering av v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Flere Form Builder-skjemaer deler dette applikasjons- og skjemanavnet.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder har upubliserte endringer sammenlignet med v{0} ({1}).</modified-content-tooltip>
+        <diverged>Avviker</diverged>
+        <diverged-tooltip>Avviker fra sist publiserte v{0}, som ble publisert fra en annen kilde.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Samsvarer med v{0}, men avviker fra sist publiserte v{1} (publisert fra en annen kilde).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Skjematittel</label>

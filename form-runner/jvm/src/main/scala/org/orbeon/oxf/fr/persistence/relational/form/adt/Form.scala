@@ -32,27 +32,31 @@ import scala.collection.immutable.ListMap
 case class OperationsList(ops: List[String])
 
 case class FormMetadata(
-  lastModifiedTime : Instant,
-  lastModifiedByOpt: Option[String],
-  created          : Option[Instant],
-  title            : ListMap[String, String],
-  available        : Boolean,
-  permissionsOpt   : Option[NodeInfo], // Keep permissions as untyped XML for now
-  operations       : OperationsList
+  lastModifiedTime   : Instant,
+  lastModifiedByOpt  : Option[String],
+  created            : Option[Instant],
+  title              : ListMap[String, String],
+  available          : Boolean,
+  permissionsOpt     : Option[NodeInfo], // Keep permissions as untyped XML for now
+  operations         : OperationsList,
+  sourceDocumentIdOpt: Option[String] = None,
+  contentHashOpt     : Option[String] = None
 ) {
 
-  // As of 2024-09-09, we only extract the titles, form availability, and permissions from the metadata SQL column. The
-  // metadata fields present in that column are defined in `MetadataElementsToKeep`.
+  // As of 2024-09-09, we only extract the titles, form availability, permissions, and publish provenance/hash
+  // from the metadata SQL column. The metadata fields present in that column are defined in `MetadataElementsToKeep`.
 
   def toXML: (Seq[xml.Elem], Seq[xml.Attribute]) = {
 
     // Use "last-modified-time" instead of "last-modified" for compatibility reasons
-    val lastModifiedTimeXml  = <last-modified-time>{lastModifiedTime}</last-modified-time>
-    val lastModifiedByXmlOpt = lastModifiedByOpt.map(lastModifiedBy => <last-modified-by>{lastModifiedBy}</last-modified-by>)
-    val createdXmlOpt        = created.map(c => <created>{c}</created>)
-    val titleXml             = title.map { case (lang, title) => <title xml:lang={lang}>{title}</title> }
-    val availabilityXml      = <available>{available}</available>
-    val permissionsXmlOpt    = permissionsOpt.map(nodeInfoToElem).map(Form.elemWithoutScope)
+    val lastModifiedTimeXml    = <last-modified-time>{lastModifiedTime}</last-modified-time>
+    val lastModifiedByXmlOpt   = lastModifiedByOpt.map(lastModifiedBy => <last-modified-by>{lastModifiedBy}</last-modified-by>)
+    val createdXmlOpt          = created.map(c => <created>{c}</created>)
+    val titleXml               = title.map { case (lang, title) => <title xml:lang={lang}>{title}</title> }
+    val availabilityXml        = <available>{available}</available>
+    val permissionsXmlOpt      = permissionsOpt.map(nodeInfoToElem).map(Form.elemWithoutScope)
+    val sourceDocumentIdXmlOpt = sourceDocumentIdOpt.map(id => <source-document-id>{id}</source-document-id>)
+    val contentHashXmlOpt      = contentHashOpt.map(h => <content-hash>{h}</content-hash>)
 
     // 2024-07-23: I thought that it might not be necessary to include in the response the `<permissions>` element,
     // since we compute here the required `operations` attribute. However, the Search API, as well as the persistence
@@ -64,7 +68,9 @@ case class FormMetadata(
       createdXmlOpt.toSeq ++
       titleXml ++
       Seq(availabilityXml) ++
-      permissionsXmlOpt.toSeq
+      permissionsXmlOpt.toSeq ++
+      sourceDocumentIdXmlOpt.toSeq ++
+      contentHashXmlOpt.toSeq
 
     // Always include operations as an attribute, even if no operation is available (for compatibility reasons)
     val attributes = Seq(Form.attribute("operations", operations.ops.mkString(" ")))
@@ -105,15 +111,17 @@ object FormMetadata {
     xml.elemValueOpt("last-modified-time").map { lastModifiedTimeString =>
       // Last modification time is mandatory. If it is missing, this means there isn't any metadata.
       FormMetadata(
-        lastModifiedTime  = instantFromString(lastModifiedTimeString),
-        lastModifiedByOpt = xml.elemValueOpt("last-modified-by"),
-        created           = xml.elemValueOpt("created").map(instantFromString),
-        title             = ListMap.from((xml / "title").map { title =>
+        lastModifiedTime    = instantFromString(lastModifiedTimeString),
+        lastModifiedByOpt   = xml.elemValueOpt("last-modified-by"),
+        created             = xml.elemValueOpt("created").map(instantFromString),
+        title               = ListMap.from((xml / "title").map { title =>
           title.attValue("*:lang") -> title.stringValue
         }),
-        available         = xml.elemValueOpt("available").map(_.toBoolean).getOrElse(true),
-        permissionsOpt    = xml.child("permissions").headOption,
-        operations        = OperationsList(xml.attValue("operations").splitTo[List]())
+        available           = xml.elemValueOpt("available").map(_.toBoolean).getOrElse(true),
+        permissionsOpt      = xml.child("permissions").headOption,
+        operations          = OperationsList(xml.attValue("operations").splitTo[List]()),
+        sourceDocumentIdOpt = xml.elemValueOpt("source-document-id").flatMap(_.trimAllToOpt),
+        contentHashOpt      = xml.elemValueOpt("content-hash").flatMap(_.trimAllToOpt)
       )
     }
 }

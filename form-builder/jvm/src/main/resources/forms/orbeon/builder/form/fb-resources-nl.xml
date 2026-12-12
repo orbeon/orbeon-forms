@@ -35,6 +35,10 @@
         <modified>Gewijzigd</modified>
         <modified-tooltip>Opgeslagen in Form Builder ({0}) na de laatste publicatie van v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Meerdere Form Builder-formulieren delen deze applicatie- en formuliernaam.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder heeft niet-gepubliceerde wijzigingen ten opzichte van v{0} ({1}).</modified-content-tooltip>
+        <diverged>Afwijkend</diverged>
+        <diverged-tooltip>Wijkt af van de laatst gepubliceerde v{0}, die vanuit een andere bron is gepubliceerd.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Komt overeen met v{0}, maar wijkt af van de laatst gepubliceerde v{1} (gepubliceerd vanuit een andere bron).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Form titel</label>

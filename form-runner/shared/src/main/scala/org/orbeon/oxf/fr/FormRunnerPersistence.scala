@@ -1166,6 +1166,7 @@ trait FormRunnerPersistence {
     for {
       savedAttachments <- saveAllAttachmentsStream.compile.toList
       _                = updateAttachments(preparedDataDocumentInfo, savedAttachments, setTmpFileAtt = false) // works on a copy of the data
+      _                = frc.refreshFormContentHashIfPresent(preparedDataDocumentInfo)
       cr               <- saveXmlDataIo(preparedData, putUrl, formVersion, credentials, workflowStage = workflowStage, ifMatch = ifMatch)
       cxr              <- IO.fromTry(ConnectionResult.trySuccessConnection(cr))
       versionOpt       = Headers.firstItemIgnoreCase(cxr.headers, OrbeonFormDefinitionVersion).map(_.toInt) // will throw if the version is not an integer

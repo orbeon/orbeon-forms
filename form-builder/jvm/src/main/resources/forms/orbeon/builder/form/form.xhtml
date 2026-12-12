@@ -62,6 +62,10 @@
                             $form-resources/published-version/modified,
                             $form-resources/published-version/modified-tooltip,
                             $form-resources/published-version/modified-multiple-note,
+                            $form-resources/published-version/modified-content-tooltip,
+                            $form-resources/published-version/diverged,
+                            $form-resources/published-version/diverged-tooltip,
+                            $form-resources/published-version/diverged-matches-older-tooltip,
                             $fr-resources/home/labels/available,
                             $fr-resources/home/labels/unavailable,
                             xxf:lang()
@@ -90,6 +94,9 @@
                 </fr:image-attachment>
                 <xf:output id="allow-template-use-control" bind="allow-template-use-bind">
                     <xf:label ref="$form-resources/allow-template-use/label"/>
+                    <fr:index/>
+                </xf:output>
+                <xf:output id="content-hash-control" bind="content-hash-bind">
                     <fr:index/>
                 </xf:output>
             </xf:group>

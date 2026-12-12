@@ -1,0 +1,310 @@
+/**
+ * Copyright (C) 2026 Orbeon, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify it under the terms of the
+ * GNU Lesser General Public License as published by the Free Software Foundation; either version
+ * 2.1 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Lesser General Public License for more details.
+ *
+ * The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+ */
+package org.orbeon.oxf.fr
+
+import org.orbeon.oxf.fr.XMLNames.{XBL, XH}
+import org.orbeon.oxf.xml.{TransformerUtils, XMLReceiverAdapter}
+import org.orbeon.saxon.om.NodeInfo
+import org.xml.sax.Attributes
+
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import javax.xml.XMLConstants as JXMLConstants
+import scala.collection.mutable.ArrayBuffer
+
+
+object FormDefinitionHash {
+
+  import Private.*
+
+  val ContentHashElementName      = "content-hash"
+  val SourceDocumentIdElementName = "source-document-id"
+
+  /**
+   * Canonical SHA-256 hex digest (64 chars) for Form Builder in-session no-op save detection (#8205).
+   *
+   * - Invariant to namespace declaration placement and attribute order.
+   * - Excludes `<updated-with-version>` and `<content-hash>` inside `<metadata>` (which are updated by
+   *   `fr-data-save-prepare` only on `fr-form-instance`, not `fb-form-instance`).
+   * - Keeps attachment paths verbatim so newly uploaded temporary `file:` URLs still change the hash.
+   */
+  def canonicalBuilderSaveHash(doc: NodeInfo): String =
+    computeHash(
+      doc                      = doc,
+      skippedMetadataChildren  = BuilderSaveSkippedMetadataElements,
+      skipHeadXbl              = false,
+      normalizeCrudAttachments = false,
+      normalizeLibraryVersions = false,
+      hexLength                = 64
+    )
+
+  /**
+   * Compact canonical SHA-256 hex digest (32 chars / 128 bits) for comparing a saved Form Builder form definition
+   * against a published form definition (Phase 3 / Tier 2).
+   *
+   * - Invariant to namespace declaration placement, attribute order, and pure indentation directly inside `<metadata>` / `<xh:head>`.
+   * - Excludes publish-only / lifecycle `<metadata>` children (`available`, `version-comment`, `updated-with-version`,
+   *   `migration`, `content-hash`, `source-document-id`).
+   * - Normalizes `<metadata><library-versions>` by ignoring default version `"1"` / empty entries and omitting an
+   *   otherwise empty `<library-versions>` element (matching `fb-publish-submission` pruning of non-relevant `"1"`
+   *   entries while preserving any explicit non-default library version such as `2`).
+   * - Excludes `<xbl:xbl>` directly under `<xh:head>` (embedded runtime section template bindings added at publish time).
+   * - Normalizes persistence CRUD attachment URLs (`/fr/service/persistence/crud/.../<filename>`) to `attachment:<filename>`
+   *   so Form Builder data attachments and published form attachments hash identically.
+   */
+  def canonicalFormContentHash(doc: NodeInfo): String =
+    computeHash(
+      doc                      = doc,
+      skippedMetadataChildren  = PublishComparisonSkippedMetadataElements,
+      skipHeadXbl              = true,
+      normalizeCrudAttachments = true,
+      normalizeLibraryVersions = true,
+      hexLength                = 32
+    )
+
+  private object Private {
+
+    val MetadataLocalName        = "metadata"
+    val LibraryVersionsLocalName = "library-versions"
+    val HeadLocalName            = "head"
+    val XblLocalName             = "xbl"
+
+    val BuilderSaveSkippedMetadataElements: Set[String] = Set(
+      "updated-with-version",
+      ContentHashElementName
+    )
+
+    val PublishComparisonSkippedMetadataElements: Set[String] = Set(
+      "available",
+      "version-comment",
+      "updated-with-version",
+      "migration",
+      ContentHashElementName,
+      SourceDocumentIdElementName
+    )
+
+    val CrudAttachmentPathR =
+      """^/fr/service/persistence/crud/[^/]+/[^/]+/(?:form|data/[^/]+|draft/[^/]+)/([^/?#]+)$""".r
+
+    def computeHash(
+      doc                     : NodeInfo,
+      skippedMetadataChildren : Set[String],
+      skipHeadXbl             : Boolean,
+      normalizeCrudAttachments: Boolean,
+      normalizeLibraryVersions: Boolean,
+      hexLength               : Int
+    ): String =
+      if (doc == null) {
+        ""
+      } else {
+        val digest   = MessageDigest.getInstance("SHA-256")
+        val receiver = new CanonicalHashReceiver(
+          digest                   = digest,
+          skippedMetadataChildren  = skippedMetadataChildren,
+          skipHeadXbl              = skipHeadXbl,
+          normalizeCrudAttachments = normalizeCrudAttachments,
+          normalizeLibraryVersions = normalizeLibraryVersions
+        )
+        TransformerUtils.sourceToSAX(doc, receiver)
+        bytesToHex(digest.digest()).take(hexLength)
+      }
+
+    def normalizeValue(value: String, normalizeCrudAttachments: Boolean): String =
+      if (! normalizeCrudAttachments || ! value.contains("/fr/service/persistence/crud/")) {
+        value
+      } else {
+        value.trim match {
+          case CrudAttachmentPathR(filename) => s"attachment:$filename"
+          case _                             => value
+        }
+      }
+
+    final class CanonicalHashReceiver(
+      digest                  : MessageDigest,
+      skippedMetadataChildren : Set[String],
+      skipHeadXbl             : Boolean,
+      normalizeCrudAttachments: Boolean,
+      normalizeLibraryVersions: Boolean
+    ) extends XMLReceiverAdapter {
+
+      private var parentStack: List[(String, String)] = Nil
+      private var skipDepth  : Int                    = 0
+      private val textBuf                             = new java.lang.StringBuilder
+
+      // Buffered state when normalizing `<metadata><library-versions>`
+      private var libVersionsDepth: Int = 0
+      private val libVersionsEntries    = ArrayBuffer.empty[(String, String)]
+      private val libVersionTextBuf     = new java.lang.StringBuilder
+
+      private def updateInt(v: Int): Unit = {
+        digest.update((v >>> 24).toByte)
+        digest.update((v >>> 16).toByte)
+        digest.update((v >>>  8).toByte)
+        digest.update( v        .toByte)
+      }
+
+      private def updateTag(tag: Byte): Unit =
+        digest.update(tag)
+
+      private def updateString(s: String): Unit = {
+        val bytes = s.getBytes(StandardCharsets.UTF_8)
+        updateInt(bytes.length)
+        digest.update(bytes)
+      }
+
+      private def flushText(): Unit =
+        if (textBuf.length() > 0) {
+          val text = textBuf.toString
+          textBuf.setLength(0)
+
+          val ignoreIndentation =
+            text.forall(_.isWhitespace) && (
+              parentStack.headOption.contains(("", MetadataLocalName)) ||
+              (skipHeadXbl && parentStack.headOption.contains((XH, HeadLocalName)))
+            )
+
+          if (! ignoreIndentation) {
+            updateTag('T'.toByte)
+            updateString(normalizeValue(text, normalizeCrudAttachments))
+          }
+        }
+
+      override def startElement(uri: String, localname: String, qName: String, attributes: Attributes): Unit = {
+        val effectiveUri = Option(uri).getOrElse("")
+        val effectiveLn  = Option(localname).getOrElse("")
+
+        val shouldSkip =
+          (
+            effectiveUri.isEmpty &&
+            skippedMetadataChildren.contains(effectiveLn) &&
+            parentStack.headOption.contains(("", MetadataLocalName))
+          ) || (
+            skipHeadXbl &&
+            effectiveUri == XBL &&
+            effectiveLn == XblLocalName &&
+            parentStack.headOption.contains((XH, HeadLocalName))
+          )
+
+        val isNormalizedLibVersions =
+          normalizeLibraryVersions &&
+          effectiveUri.isEmpty &&
+          effectiveLn == LibraryVersionsLocalName &&
+          parentStack.headOption.contains(("", MetadataLocalName))
+
+        if (skipDepth > 0) {
+          skipDepth += 1
+        } else if (libVersionsDepth > 0) {
+          libVersionsDepth += 1
+          if (libVersionsDepth == 2)
+            libVersionTextBuf.setLength(0)
+        } else if (isNormalizedLibVersions) {
+          flushText()
+          libVersionsDepth = 1
+          libVersionsEntries.clear()
+        } else if (shouldSkip) {
+          flushText()
+          skipDepth = 1
+        } else {
+          flushText()
+          updateTag('E'.toByte)
+          updateString(effectiveUri)
+          updateString(effectiveLn)
+
+          val attCount = attributes.getLength
+          if (attCount > 0) {
+            val atts = Vector.newBuilder[(String, String, String)]
+            var i = 0
+            while (i < attCount) {
+              val attUri = Option(attributes.getURI(i)).getOrElse("")
+              val attLn  = Option(attributes.getLocalName(i)).getOrElse("")
+              if (attUri != JXMLConstants.XMLNS_ATTRIBUTE_NS_URI && attLn != "xmlns") {
+                val rawVal = Option(attributes.getValue(i)).getOrElse("")
+                atts += ((attUri, attLn, normalizeValue(rawVal, normalizeCrudAttachments)))
+              }
+              i += 1
+            }
+            val sortedAtts = atts.result().sortBy { case (u, ln, _) => (u, ln) }
+            sortedAtts.foreach { case (u, ln, v) =>
+              updateTag('A'.toByte)
+              updateString(u)
+              updateString(ln)
+              updateString(v)
+            }
+          }
+        }
+
+        parentStack = (effectiveUri, effectiveLn) :: parentStack
+      }
+
+      override def characters(chars: Array[Char], start: Int, length: Int): Unit =
+        if (length > 0) {
+          if (libVersionsDepth == 2)
+            libVersionTextBuf.append(chars, start, length)
+          else if (skipDepth == 0 && libVersionsDepth == 0)
+            textBuf.append(chars, start, length)
+        }
+
+      override def endElement(uri: String, localname: String, qName: String): Unit = {
+        parentStack = parentStack.tail
+        if (skipDepth > 0) {
+          skipDepth -= 1
+        } else if (libVersionsDepth > 0) {
+          if (libVersionsDepth == 2) {
+            val trimmed = libVersionTextBuf.toString.trim
+            if (trimmed.nonEmpty && trimmed != "1")
+              libVersionsEntries += ((Option(localname).getOrElse(""), trimmed))
+            libVersionTextBuf.setLength(0)
+          } else if (libVersionsDepth == 1 && libVersionsEntries.nonEmpty) {
+            updateTag('E'.toByte)
+            updateString("")
+            updateString(LibraryVersionsLocalName)
+            libVersionsEntries.sortBy(_._1).foreach { case (ln, v) =>
+              updateTag('E'.toByte)
+              updateString("")
+              updateString(ln)
+              updateTag('T'.toByte)
+              updateString(v)
+              updateTag('e'.toByte)
+              updateString("")
+              updateString(ln)
+            }
+            updateTag('e'.toByte)
+            updateString("")
+            updateString(LibraryVersionsLocalName)
+            libVersionsEntries.clear()
+          }
+          libVersionsDepth -= 1
+        } else {
+          flushText()
+          updateTag('e'.toByte)
+          updateString(Option(uri).getOrElse(""))
+          updateString(Option(localname).getOrElse(""))
+        }
+      }
+    }
+
+    def bytesToHex(bytes: Array[Byte]): String = {
+      val hexChars = "0123456789abcdef"
+      val out      = new Array[Char](bytes.length * 2)
+      var i        = 0
+      while (i < bytes.length) {
+        val v = bytes(i) & 0xff
+        out(i * 2)     = hexChars.charAt(v >>> 4)
+        out(i * 2 + 1) = hexChars.charAt(v & 0x0f)
+        i += 1
+      }
+      new String(out)
+    }
+  }
+}

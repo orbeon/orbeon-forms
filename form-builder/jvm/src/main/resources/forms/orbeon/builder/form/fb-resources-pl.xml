@@ -54,6 +54,10 @@
         <modified>Zmodyfikowano</modified>
         <modified-tooltip>Zapisano w Form Builder ({0}) po ostatniej publikacji v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Wiele formularzy Form Builder współdzieli tę nazwę aplikacji i formularza.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder zawiera nieopublikowane zmiany w porównaniu z v{0} ({1}).</modified-content-tooltip>
+        <diverged>Rozbieżny</diverged>
+        <diverged-tooltip>Różni się od najnowszej opublikowanej wersji v{0}, opublikowanej z innego źródła.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Jest zgodny z v{0}, ale różni się od najnowszej opublikowanej wersji v{1} (opublikowanej z innego źródła).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Tytuł formularza</label>

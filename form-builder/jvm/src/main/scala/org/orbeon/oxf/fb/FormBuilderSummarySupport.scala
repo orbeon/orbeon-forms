@@ -40,23 +40,29 @@ object FormBuilderSummarySupport {
   case class PublishedVersionSummary(
     version            : Int,
     available          : Boolean,
-    lastModifiedTimeOpt: Option[Instant] = None
+    lastModifiedTimeOpt: Option[Instant] = None,
+    sourceDocumentIdOpt: Option[String]  = None,
+    contentHashOpt     : Option[String]  = None
   )
 
   def publishedVersionsSummaryHtml(
-    documents              : Array[NodeInfo],
-    currentDocument        : NodeInfo,
-    app                    : String,
-    form                   : String,
-    popoverTitle           : String,
-    notPublishedLabel      : String,
-    pillTooltipPrefix      : String,
-    modifiedLabel          : String,
-    modifiedTooltipTemplate: String,
-    modifiedMultipleNote   : String,
-    availableLabel         : String,
-    unavailableLabel       : String,
-    lang                   : String
+    documents                  : Array[NodeInfo],
+    currentDocument            : NodeInfo,
+    app                        : String,
+    form                       : String,
+    popoverTitle               : String,
+    notPublishedLabel          : String,
+    pillTooltipPrefix          : String,
+    modifiedLabel              : String,
+    modifiedTooltipTemplate    : String,
+    modifiedMultipleNote       : String,
+    modifiedContentTooltip     : String,
+    divergedLabel              : String,
+    divergedTooltip            : String,
+    divergedMatchesOlderTooltip: String,
+    availableLabel             : String,
+    unavailableLabel           : String,
+    lang                       : String
   ): String = {
     val docSeq = Option(documents).map(_.toList).getOrElse(Nil)
 
@@ -91,11 +97,19 @@ object FormBuilderSummarySupport {
           (Nil, false)
       }
 
+    val fbDocIdOpt =
+      Option(currentDocument)
+        .flatMap(_.attValueOpt("name"))
+        .flatMap(_.trimAllToOpt)
+
     val fbLastModifiedOpt =
       Option(currentDocument)
         .flatMap(_.attValueOpt("last-modified"))
         .flatMap(_.trimAllToOpt)
         .flatMap(s => Try(RelationalUtils.instantFromString(s)).toOption)
+
+    val fbContentHashOpt =
+      Option(currentDocument).flatMap(extractContentHash)
 
     val locale =
       Option(lang)
@@ -111,18 +125,24 @@ object FormBuilderSummarySupport {
         .getOrElse(ZoneId.systemDefault())
 
     formatPublishedVersionsHtml(
-      versions                  = versions,
-      fbLastModifiedOpt         = fbLastModifiedOpt,
-      hasDuplicateAppFormOnPage = hasDuplicateAppFormOnPage,
-      popoverTitle              = Option(popoverTitle)           .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
-      notPublishedLabel         = Option(notPublishedLabel)      .flatMap(_.trimAllToOpt).getOrElse("Not published"),
-      pillTooltipPrefix         = Option(pillTooltipPrefix)      .flatMap(_.trimAllToOpt).getOrElse("Published version"),
-      modifiedLabel             = Option(modifiedLabel)          .flatMap(_.trimAllToOpt).getOrElse("Modified"),
-      modifiedTooltipTemplate   = Option(modifiedTooltipTemplate).flatMap(_.trimAllToOpt).getOrElse("Saved in Form Builder ({0}) after latest publish of v{1} ({2})"),
-      modifiedMultipleNote      = Option(modifiedMultipleNote)   .flatMap(_.trimAllToOpt).getOrElse(""),
-      availableLabel            = Option(availableLabel)         .flatMap(_.trimAllToOpt).getOrElse("Available"),
-      unavailableLabel          = Option(unavailableLabel)       .flatMap(_.trimAllToOpt).getOrElse("Unavailable"),
-      formatInstant             = formatTimestamp(locale, zoneId)
+      versions                    = versions,
+      fbDocIdOpt                  = fbDocIdOpt,
+      fbLastModifiedOpt           = fbLastModifiedOpt,
+      fbContentHashOpt            = fbContentHashOpt,
+      hasDuplicateAppFormOnPage   = hasDuplicateAppFormOnPage,
+      popoverTitle                = Option(popoverTitle)               .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
+      notPublishedLabel           = Option(notPublishedLabel)          .flatMap(_.trimAllToOpt).getOrElse("Not published"),
+      pillTooltipPrefix           = Option(pillTooltipPrefix)          .flatMap(_.trimAllToOpt).getOrElse("Published version"),
+      modifiedLabel               = Option(modifiedLabel)              .flatMap(_.trimAllToOpt).getOrElse("Modified"),
+      modifiedTooltipTemplate     = Option(modifiedTooltipTemplate)    .flatMap(_.trimAllToOpt).getOrElse("Saved in Form Builder ({0}) after latest publish of v{1} ({2})"),
+      modifiedMultipleNote        = Option(modifiedMultipleNote)       .flatMap(_.trimAllToOpt).getOrElse(""),
+      modifiedContentTooltip      = Option(modifiedContentTooltip)     .flatMap(_.trimAllToOpt).getOrElse("Form Builder has unpublished changes compared to v{0} ({1})."),
+      divergedLabel               = Option(divergedLabel)              .flatMap(_.trimAllToOpt).getOrElse("Diverged"),
+      divergedTooltip             = Option(divergedTooltip)            .flatMap(_.trimAllToOpt).getOrElse("Differs from latest published v{0}, which was published from another source."),
+      divergedMatchesOlderTooltip = Option(divergedMatchesOlderTooltip).flatMap(_.trimAllToOpt).getOrElse("Matches v{0}, but differs from latest published v{1} (published from another source)."),
+      availableLabel              = Option(availableLabel)             .flatMap(_.trimAllToOpt).getOrElse("Available"),
+      unavailableLabel            = Option(unavailableLabel)           .flatMap(_.trimAllToOpt).getOrElse("Unavailable"),
+      formatInstant               = formatTimestamp(locale, zoneId)
     )
   }
 
@@ -160,10 +180,20 @@ object FormBuilderSummarySupport {
             .stringValue
             .trimAllToOpt
             .flatMap(s => Try(RelationalUtils.instantFromString(s)).toOption)
+        val sourceDocumentIdOpt =
+          (formElem / "source-document-id")
+            .stringValue
+            .trimAllToOpt
+        val contentHashOpt =
+          (formElem / "content-hash")
+            .stringValue
+            .trimAllToOpt
         AppForm(app, form) -> PublishedVersionSummary(
           version             = version,
           available           = available,
-          lastModifiedTimeOpt = lastModifiedTimeOpt
+          lastModifiedTimeOpt = lastModifiedTimeOpt,
+          sourceDocumentIdOpt = sourceDocumentIdOpt,
+          contentHashOpt      = contentHashOpt
         )
       }
 
@@ -221,18 +251,24 @@ object FormBuilderSummarySupport {
       .format(instant.atZone(zoneId))
 
   def formatPublishedVersionsHtml(
-    versions                 : Seq[PublishedVersionSummary],
-    fbLastModifiedOpt        : Option[Instant]   = None,
-    hasDuplicateAppFormOnPage: Boolean           = false,
-    popoverTitle             : String,
-    notPublishedLabel        : String,
-    pillTooltipPrefix        : String,
-    modifiedLabel            : String            = "Modified",
-    modifiedTooltipTemplate  : String            = "Saved in Form Builder ({0}) after latest publish of v{1} ({2})",
-    modifiedMultipleNote     : String            = "",
-    availableLabel           : String,
-    unavailableLabel         : String,
-    formatInstant            : Instant => String = formatTimestamp(Locale.ENGLISH, ZoneId.systemDefault())
+    versions                   : Seq[PublishedVersionSummary],
+    fbDocIdOpt                 : Option[String]    = None,
+    fbLastModifiedOpt          : Option[Instant]   = None,
+    fbContentHashOpt           : Option[String]    = None,
+    hasDuplicateAppFormOnPage  : Boolean           = false,
+    popoverTitle               : String,
+    notPublishedLabel          : String,
+    pillTooltipPrefix          : String,
+    modifiedLabel              : String            = "Modified",
+    modifiedTooltipTemplate    : String            = "Saved in Form Builder ({0}) after latest publish of v{1} ({2})",
+    modifiedMultipleNote       : String            = "",
+    modifiedContentTooltip     : String            = "Form Builder has unpublished changes compared to v{0} ({1}).",
+    divergedLabel              : String            = "Diverged",
+    divergedTooltip            : String            = "Differs from latest published v{0}, which was published from another source.",
+    divergedMatchesOlderTooltip: String            = "Matches v{0}, but differs from latest published v{1} (published from another source).",
+    availableLabel             : String,
+    unavailableLabel           : String,
+    formatInstant              : Instant => String = formatTimestamp(Locale.ENGLISH, ZoneId.systemDefault())
   ): String = {
     val sorted = versions.sortBy(_.version)
     if (sorted.isEmpty) {
@@ -259,33 +295,72 @@ object FormBuilderSummarySupport {
           .map(t => s"""<span class="visually-hidden fr-pills-popover-title">${t.escapeXmlMinimal}</span>""")
           .getOrElse("")
 
-      val latestModifiedPublishedOpt =
+      val latestPubOpt: Option[PublishedVersionSummary] =
         sorted
           .flatMap(v => v.lastModifiedTimeOpt.map(ts => v -> ts))
           .maxByOption { case (v, ts) => (ts, v.version) }
+          .map(_._1)
+          .orElse(sorted.maxByOption(_.version))
 
-      val modifiedBadgeHtml =
-        (for {
-          fbTs                 <- fbLastModifiedOpt
-          (latestPub, pubTs)   <- latestModifiedPublishedOpt
-          if fbTs.isAfter(pubTs)
-        } yield {
-          val baseTooltip =
-            modifiedTooltipTemplate
-              .replace("{0}", formatInstant(fbTs))
-              .replace("{1}", latestPub.version.toString)
-              .replace("{2}", formatInstant(pubTs))
-          val fullTooltip =
-            if (hasDuplicateAppFormOnPage && modifiedMultipleNote.nonAllBlank)
-              s"$baseTooltip $modifiedMultipleNote"
-            else
-              baseTooltip
-          val escapedTooltip = fullTooltip.escapeXmlForAttribute
-          val escapedLabel   = modifiedLabel.escapeXmlMinimal
-          s"""<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="$escapedTooltip">$escapedLabel</span>"""
-        }).getOrElse("")
+      val trailingBadgeHtml: String =
+        latestPubOpt.map { latestPub =>
+          (fbContentHashOpt, latestPub.contentHashOpt) match {
+            case (Some(fbHash), Some(pubHash)) =>
+              // Tier 2: exact canonical content hash & provenance comparison
+              if (fbHash == pubHash) {
+                ""
+              } else if (fbDocIdOpt.isDefined && latestPub.sourceDocumentIdOpt == fbDocIdOpt) {
+                val tooltip =
+                  latestPub.lastModifiedTimeOpt match {
+                    case Some(pubTs) =>
+                      modifiedContentTooltip
+                        .replace("{0}", latestPub.version.toString)
+                        .replace("{1}", formatInstant(pubTs))
+                    case None =>
+                      modifiedContentTooltip
+                        .replace(" ({1})", "")
+                        .replace("{0}", latestPub.version.toString)
+                  }
+                s"""<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="${tooltip.escapeXmlForAttribute}">${modifiedLabel.escapeXmlMinimal}</span>"""
+              } else {
+                val matchingOlderOpt =
+                  sorted.find(v => v.version != latestPub.version && v.contentHashOpt.contains(fbHash))
+                val tooltip =
+                  matchingOlderOpt match {
+                    case Some(olderPub) =>
+                      divergedMatchesOlderTooltip
+                        .replace("{0}", olderPub.version.toString)
+                        .replace("{1}", latestPub.version.toString)
+                    case None =>
+                      divergedTooltip
+                        .replace("{0}", latestPub.version.toString)
+                  }
+                s"""<span class="fr-table-pill fr-pill-info fr-pills-trailing-badge" title="${tooltip.escapeXmlForAttribute}">${divergedLabel.escapeXmlMinimal}</span>"""
+              }
 
-      s"""<span class="fr-status-pills">$popoverTitleSpan$pillsHtml</span>$modifiedBadgeHtml"""
+            case _ =>
+              // Tier 1 fallback: timestamp comparison for legacy forms without content hashes
+              (for {
+                fbTs  <- fbLastModifiedOpt
+                pubTs <- latestPub.lastModifiedTimeOpt
+                if fbTs.isAfter(pubTs)
+              } yield {
+                val baseTooltip =
+                  modifiedTooltipTemplate
+                    .replace("{0}", formatInstant(fbTs))
+                    .replace("{1}", latestPub.version.toString)
+                    .replace("{2}", formatInstant(pubTs))
+                val fullTooltip =
+                  if (hasDuplicateAppFormOnPage && modifiedMultipleNote.nonAllBlank)
+                    s"$baseTooltip $modifiedMultipleNote"
+                  else
+                    baseTooltip
+                s"""<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="${fullTooltip.escapeXmlForAttribute}">${modifiedLabel.escapeXmlMinimal}</span>"""
+              }).getOrElse("")
+          }
+        }.getOrElse("")
+
+      s"""<span class="fr-status-pills">$popoverTitleSpan$pillsHtml</span>$trailingBadgeHtml"""
     }
   }
 
@@ -313,5 +388,10 @@ object FormBuilderSummarySupport {
         f <- formOpt
       } yield AppForm(a, f)
     }
+
+    def extractContentHash(doc: NodeInfo): Option[String] =
+      (doc / "details" / "detail")
+        .find(_.attValueOpt("path").exists(_.endsWith("/content-hash")))
+        .flatMap(_.stringValue.trimAllToOpt)
   }
 }

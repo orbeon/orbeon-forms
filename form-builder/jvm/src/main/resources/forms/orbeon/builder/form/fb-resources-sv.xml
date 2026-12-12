@@ -54,6 +54,10 @@
         <modified>Ändrad</modified>
         <modified-tooltip>Sparad i Form Builder ({0}) efter senaste publicering av v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Flera Form Builder-formulär delar detta applikations- och formulärnamn.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder har opublicerade ändringar jämfört med v{0} ({1}).</modified-content-tooltip>
+        <diverged>Avviker</diverged>
+        <diverged-tooltip>Skiljer sig från senast publicerade v{0}, som publicerades från en annan källa.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Motsvarar v{0}, men skiljer sig från senast publicerade v{1} (publicerad från en annan källa).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Titel</label>

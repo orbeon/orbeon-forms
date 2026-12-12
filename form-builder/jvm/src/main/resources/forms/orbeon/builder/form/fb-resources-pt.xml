@@ -35,6 +35,10 @@
         <modified>Modificado</modified>
         <modified-tooltip>Guardado no Form Builder ({0}) após a última publicação de v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Vários formulários do Form Builder partilham este nome de aplicação e de formulário.</modified-multiple-note>
+        <modified-content-tooltip>O Form Builder tem alterações não publicadas em comparação com v{0} ({1}).</modified-content-tooltip>
+        <diverged>Divergente</diverged>
+        <diverged-tooltip>Difere da última versão publicada v{0}, que foi publicada a partir de outra origem.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Corresponde a v{0}, mas difere da última versão publicada v{1} (publicada a partir de outra origem).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Título do Formulário</label>

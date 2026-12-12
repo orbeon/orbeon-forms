@@ -55,7 +55,7 @@ class FormBuilderSaveSupportTest
   private val SampleFormUrl = "oxf:/org/orbeon/oxf/fb/template-with-sections-repeats.xhtml"
 
   private def buildSampleFormBytes(app: String, form: String): Array[Byte] = {
-    val doc        = ProcessorUtils.createDocumentFromURL(SampleFormUrl, null)
+    val doc        = org.orbeon.dom.Document(ProcessorUtils.createDocumentFromURL(SampleFormUrl, null).getRootElement.createCopy)
     val docWrapper = new DocumentWrapper(doc, null, XPath.GlobalConfiguration)
     (docWrapper.rootElement descendant "application-name").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(app)
     (docWrapper.rootElement descendant "form-name")       .head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(form)
@@ -244,6 +244,112 @@ class FormBuilderSaveSupportTest
       assert(hBase == hReordered)
       assert(hBase != hEdited)
       assert(FormBuilderSaveSupport.canonicalFormHash(null) == "")
+    }
+
+    it("must normalize publish-only metadata, head xbl bindings, and CRUD attachment paths in `FormDefinitionHash.canonicalFormContentHash`") {
+      val fbSaved =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <thumbnail filename="thumb.png" mediatype="image/png" size="67">/fr/service/persistence/crud/orbeon/builder/data/doc-123/abc123.bin</thumbnail>
+                    <library-versions><app>1</app></library-versions>
+                    <content-hash>old-hash</content-hash>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val publishedWithExtras =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xbl="http://www.w3.org/ns/xbl">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <thumbnail filename="thumb.png" mediatype="image/png" size="67">/fr/service/persistence/crud/acme/order/form/abc123.bin</thumbnail>
+                    <library-versions/>
+                    <available>false</available>
+                    <version-comment>Initial release</version-comment>
+                    <updated-with-version>2026.1 PE</updated-with-version>
+                    <migration version="2019.1.0">{{"migrations":[]}}</migration>
+                    <source-document-id>doc-123</source-document-id>
+                    <content-hash>other-hash</content-hash>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+              <xbl:xbl>
+                <xbl:binding element="component|section-1" class="fr-section-component"/>
+              </xbl:xbl>
+            </xh:head>
+            <xh:body>
+              <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val differentLibraryVersion =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <thumbnail filename="thumb.png" mediatype="image/png" size="67">/fr/service/persistence/crud/orbeon/builder/data/doc-123/abc123.bin</thumbnail>
+                    <library-versions><app>2</app></library-versions>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val differentAttachment =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <thumbnail filename="thumb.png" mediatype="image/png" size="67">/fr/service/persistence/crud/orbeon/builder/data/doc-123/different999.bin</thumbnail>
+                    <library-versions><app>1</app></library-versions>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val hFb      = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(fbSaved)
+      val hPub     = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(publishedWithExtras)
+      val hDiff    = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(differentAttachment)
+      val hDiffLib = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(differentLibraryVersion)
+
+      assert(hFb.length == 32)
+      assert(hFb == hPub)
+      assert(hFb != hDiff)
+      assert(hFb != hDiffLib)
     }
   }
 
@@ -473,6 +579,102 @@ class FormBuilderSaveSupportTest
           assert(! html.contains("fr-pills-trailing-badge"))
         } finally {
           summaryResponse.disconnect()
+        }
+
+        // 8. Tier 2: Edit + save in Session 2, then simulate `/fr/admin` availability toggle on v1 (which bumps v1's
+        //    `last_modified_time` AFTER the FB save). Tier 2 hash/provenance must STILL show `Modified`!
+        Thread.sleep(25L)
+        val editRes3 =
+          sendRpc(
+            formSessionId = formSessionId2,
+            seq           = 4,
+            path          = "FormBuilderMcpRpcApi/sectionControlSetLabel",
+            argsJson      = Json.arr(
+              Json.fromString(formSessionId2),
+              Json.fromString("control-1"),
+              Json.obj("values" -> Json.obj("en" -> Json.fromString("Unpublished Edit")))
+            ),
+            sessionOpt    = sessionOpt2,
+            attributes    = sqliteOverrides
+          )
+        assert(editRes3.hcursor.downField("error").as[String].isLeft)
+
+        val saveRes3 =
+          sendRpc(
+            formSessionId = formSessionId2,
+            seq           = 5,
+            path          = "FormBuilderMcpRpcApi/formSave",
+            argsJson      = Json.arr(Json.fromString(formSessionId2), Json.fromBoolean(false)),
+            sessionOpt    = sessionOpt2,
+            attributes    = sqliteOverrides
+          )
+        assert(saveRes3.asString.contains(documentId))
+
+        // Read published v1 and re-publish via `/fr/service/publish` with empty `document-id` & `available=false` (as `/fr/admin` does)
+        Thread.sleep(25L)
+        val (_, getPubResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/service/persistence/crud/sqlite/oversave-test/form/form.xhtml",
+            method     = HttpMethod.GET,
+            headers    = Map(Version.OrbeonFormDefinitionVersion -> List("1")),
+            content    = None,
+            attributes = sqliteOverrides
+          )
+        val pubV1Bytes =
+          try {
+            assert(getPubResp.statusCode == StatusCode.Ok)
+            useAndClose(getPubResp.content.stream)(_.readAllBytes())
+          } finally {
+            getPubResp.disconnect()
+          }
+
+        val (_, adminToggleResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/service/publish?document-id=&form-definition-version=1&available=false&upgrade-form-definition=false",
+            method     = HttpMethod.POST,
+            headers    = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+            content    = Some(StreamedContent.fromBytes(pubV1Bytes, Some(ContentTypes.XmlContentType))),
+            attributes = sqliteOverrides
+          )
+        try {
+          assert(adminToggleResp.statusCode == StatusCode.Ok)
+        } finally {
+          adminToggleResp.disconnect()
+        }
+
+        // Also create a second FB document with the same `(sqlite, oversave-test)` and different content -> must show `Diverged`
+        val otherDocId = "8205000000000000000000000000000000000002"
+        val otherBytes = {
+          val doc        = org.orbeon.dom.Document(ProcessorUtils.createDocumentFromURL(SampleFormUrl, null).getRootElement.createCopy)
+          val docWrapper = new DocumentWrapper(doc, null, XPath.GlobalConfiguration)
+          val metadata   = (docWrapper.rootElement descendant "metadata").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element]
+          (docWrapper.rootElement descendant "application-name").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText("sqlite")
+          (docWrapper.rootElement descendant "form-name")       .head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText("oversave-test")
+          metadata.addElement("content-hash").setText(org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(docWrapper))
+          doc.getRootElement.serializeToString().getBytes(StandardCharsets.UTF_8)
+        }
+        saveInitialFormInSqlite(otherDocId, otherBytes, sqliteOverrides)
+
+        val (_, summaryAfterToggleResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/orbeon/builder/summary",
+            method     = HttpMethod.GET,
+            headers    = Map.empty,
+            content    = None,
+            attributes = sqliteOverrides
+          )
+        try {
+          assert(summaryAfterToggleResp.statusCode == StatusCode.Ok)
+          val html = useAndClose(summaryAfterToggleResp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          // Doc 1 still shows Tier 2 `Modified` despite v1's Admin availability toggle having a newer timestamp!
+          assert(html.contains("Form Builder has unpublished changes compared to v1"))
+          assert(html.contains(">Modified<"))
+          // Doc 2 shows Tier 2 `Diverged` (`.fr-pill-info`) because v1 was published from Doc 1 with different content!
+          assert(html.contains("Differs from latest published v1, which was published from another source."))
+          assert(html.contains("fr-table-pill fr-pill-info fr-pills-trailing-badge"))
+          assert(html.contains(">Diverged<"))
+        } finally {
+          summaryAfterToggleResp.disconnect()
         }
       }
     }

@@ -150,6 +150,24 @@
                         origin="xf:element('version-comment', $version-comment-or-empty)"/>
                 </xf:action>
 
+                <!-- Record provenance (`source-document-id`, preserved when empty e.g. Admin availability toggle) and canonical content hash -->
+                <xf:action if="xxf:non-blank($document-id)">
+                    <xf:delete
+                        ref="$metadata/source-document-id"/>
+                    <xf:insert
+                        context="$metadata"
+                        ref="*"
+                        origin="xf:element('source-document-id', xxf:trim($document-id))"/>
+                </xf:action>
+
+                <!-- Ensure `<content-hash/>` exists so `putWithAttachments` populates it on the final upgraded, deannotated document -->
+                <xf:delete
+                    ref="$metadata/content-hash"/>
+                <xf:insert
+                    context="$metadata"
+                    ref="*"
+                    origin="xf:element('content-hash')"/>
+
                 <xf:var
                     name="form-maybe-upgraded"
                     value="

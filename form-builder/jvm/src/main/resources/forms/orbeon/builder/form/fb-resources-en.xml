@@ -54,6 +54,10 @@
         <modified>Modified</modified>
         <modified-tooltip>Saved in Form Builder ({0}) after latest publish of v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Multiple Form Builder forms share this application and form name.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder has unpublished changes compared to v{0} ({1}).</modified-content-tooltip>
+        <diverged>Diverged</diverged>
+        <diverged-tooltip>Differs from latest published v{0}, which was published from another source.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Matches v{0}, but differs from latest published v{1} (published from another source).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Form Title</label>

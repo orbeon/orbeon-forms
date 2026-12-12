@@ -42,6 +42,10 @@
         <modified>Modificato</modified>
         <modified-tooltip>Salvato in Form Builder ({0}) dopo l'ultima pubblicazione di v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Più moduli in Form Builder condividono questo nome di applicazione e di modulo.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder contiene modifiche non pubblicate rispetto a v{0} ({1}).</modified-content-tooltip>
+        <diverged>Divergente</diverged>
+        <diverged-tooltip>Differisce dall'ultima versione pubblicata v{0}, pubblicata da un'altra fonte.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Corrisponde a v{0}, ma differisce dall'ultima versione pubblicata v{1} (pubblicata da un'altra fonte).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Titolo del modulo</label>

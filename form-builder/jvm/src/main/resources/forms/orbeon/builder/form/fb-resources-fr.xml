@@ -52,6 +52,10 @@
         <modified>Modifié</modified>
         <modified-tooltip>Enregistré dans Form Builder ({0}) après la dernière publication de v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Plusieurs formulaires Form Builder partagent ce nom d'application et ce nom de formulaire.</modified-multiple-note>
+        <modified-content-tooltip>Form Builder contient des modifications non publiées par rapport à v{0} ({1}).</modified-content-tooltip>
+        <diverged>Divergent</diverged>
+        <diverged-tooltip>Diffère de la dernière version publiée v{0}, qui a été publiée depuis une autre source.</diverged-tooltip>
+        <diverged-matches-older-tooltip>Correspond à v{0}, mais diffère de la dernière version publiée v{1} (publiée depuis une autre source).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>Titre du formulaire</label>

@@ -411,6 +411,17 @@
             ref="(updated-with-version[last()], created-with-version, *)[1]"
             origin="xf:element('updated-with-version', $current-version)"/>
 
+        <!-- Ensure `<content-hash/>` exists so `putWithAttachments` populates the canonical content hash (#1795) -->
+        <xf:var
+            name="save-metadata"
+            value="frf:metadataInstanceRootOpt(instance('fr-form-instance'))"/>
+        <xf:delete
+            ref="$save-metadata/content-hash"/>
+        <xf:insert
+            context="$save-metadata"
+            ref="*"
+            origin="xf:element('content-hash')"/>
+
     </xf:action>
 
     <!-- Update attachment URLs, if any, after saving -->
@@ -576,6 +587,7 @@
                     <xf:bind id="description-bind"                ref="description"/>
                     <xf:bind id="thumbnail-bind"                  ref="thumbnail"/>
                     <xf:bind id="allow-template-use-bind"         ref="allow-template-use"/>
+                    <xf:bind id="content-hash-bind"               ref="content-hash"/>
                     <xf:bind id="created-with-version-bind"       ref="created-with-version"/>
                     <xf:bind id="singleton-bind"                  ref="singleton"/>
                     <xf:bind id="wizard-bind"                     ref="wizard"/>

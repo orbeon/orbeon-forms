@@ -54,6 +54,10 @@
         <modified>معدّل</modified>
         <modified-tooltip>تم الحفظ في منشئ النماذج ({0}) بعد آخر نشر للإصدار v{1} ({2})</modified-tooltip>
         <modified-multiple-note>تتشترك عدة نماذج في منشئ النماذج في اسم التطبيق والنموذج هذا.</modified-multiple-note>
+        <modified-content-tooltip>يحتوي منشئ النماذج على تغييرات غير منشورة مقارنةً بالإصدار v{0} ({1}).</modified-content-tooltip>
+        <diverged>متباين</diverged>
+        <diverged-tooltip>يختلف عن آخر إصدار منشور v{0}، والذي نُشر من مصدر آخر.</diverged-tooltip>
+        <diverged-matches-older-tooltip>يطابق v{0}، ولكنه يختلف عن آخر إصدار منشور v{1} (نُشر من مصدر آخر).</diverged-matches-older-tooltip>
     </published-version>
     <title>
         <label>عنوان النموذج</label>

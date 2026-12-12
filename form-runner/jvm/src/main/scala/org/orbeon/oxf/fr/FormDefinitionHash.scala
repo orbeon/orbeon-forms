@@ -21,6 +21,7 @@ import org.xml.sax.Attributes
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import javax.xml.XMLConstants as JXMLConstants
+import scala.collection.mutable
 import scala.collection.mutable.ArrayBuffer
 
 
@@ -60,9 +61,9 @@ object FormDefinitionHash {
    *   (outside whitespace-preserving and mixed-content elements, and always preserving leaf element text verbatim).
    * - Excludes publish-only / lifecycle `<metadata>` children (`available`, `version-comment`, `updated-with-version`,
    *   `migration`, `content-hash`, `source-document-id`).
-   * - Normalizes `<metadata><library-versions>` by ignoring default version `"1"` / empty entries and omitting an
-   *   otherwise empty `<library-versions>` element (matching `fb-publish-submission` pruning of non-relevant `"1"`
-   *   entries while preserving any explicit non-default library version such as `2`).
+   * - Normalizes `<metadata><library-versions>` by keeping only non-default (`!= "1"`) entries for section template
+   *   libraries actually referenced in `<xh:body>` (matching `fb-publish-submission` pruning of default `"1"` entries
+   *   and `toolbox-model.xml` rewriting/removing unused library versions on form open).
    * - Excludes `<xbl:xbl>` directly under `<xh:head>` (embedded runtime section template bindings added at publish time).
    * - Normalizes persistence CRUD attachment URLs (`/fr/service/persistence/crud/.../<filename>`) to `attachment:<filename>`
    *   so Form Builder data attachments and published form attachments hash identically.
@@ -114,6 +115,7 @@ object FormDefinitionHash {
     val MetadataLocalName        = "metadata"
     val LibraryVersionsLocalName = "library-versions"
     val HeadLocalName            = "head"
+    val BodyLocalName            = "body"
     val XblLocalName             = "xbl"
     val EXF                      = "http://www.exforms.org/exf/1-0"
 
@@ -213,6 +215,7 @@ object FormDefinitionHash {
           ignoreInterElementWhitespace = ignoreInterElementWhitespace
         )
         TransformerUtils.sourceToSAX(doc, receiver)
+        receiver.finalizeDigest()
         bytesToHex(digest.digest()).take(hexLength)
       }
 
@@ -259,10 +262,27 @@ object FormDefinitionHash {
       private var metadataDepth       : Int = 0
       private val metadataChildDigests      = ArrayBuffer.empty[String]
 
-      // Buffered state when normalizing `<metadata><library-versions>`
+      // Buffered state when normalizing `<metadata><library-versions>` (filtered by libraries used in `<xh:body>`)
       private var libVersionsDepth: Int = 0
       private val libVersionsEntries    = ArrayBuffer.empty[(String, String)]
       private val libVersionTextBuf     = new java.lang.StringBuilder
+      private var bodyDepth       : Int = 0
+      private val usedLibraryScopes     = mutable.Set.empty[String]
+
+      def finalizeDigest(): Unit =
+        if (normalizeLibraryVersions) {
+          val relevantEntries =
+            libVersionsEntries
+              .filter { case (scope, _) => usedLibraryScopes.contains(scope) }
+              .sortBy(_._1)
+          if (relevantEntries.nonEmpty) {
+            updateTag(rootDigest, 'L'.toByte)
+            relevantEntries.foreach { case (scope, v) =>
+              updateString(rootDigest, scope)
+              updateString(rootDigest, v)
+            }
+          }
+        }
 
       private def updateInt(d: MessageDigest, v: Int): Unit = {
         d.update((v >>> 24).toByte)
@@ -346,6 +366,19 @@ object FormDefinitionHash {
         } else {
           flushText()
 
+          if (normalizeLibraryVersions) {
+            if (bodyDepth == 0 && effectiveUri == XH && effectiveLn == BodyLocalName) {
+              bodyDepth = 1
+            } else if (bodyDepth > 0) {
+              bodyDepth += 1
+              if (effectiveUri.nonEmpty) {
+                FormRunner.findAppFromSectionTemplateUri(effectiveUri).foreach { libApp =>
+                  usedLibraryScopes += FormRunner.elemNameForSectionTemplateApp(libApp)
+                }
+              }
+            }
+          }
+
           if (normalizeMetadataOrder) {
             if (metadataDepth == 0 && effectiveUri.isEmpty && effectiveLn == MetadataLocalName) {
               metadataDepth = 1
@@ -413,38 +446,13 @@ object FormDefinitionHash {
             if (trimmed.nonEmpty && trimmed != "1")
               libVersionsEntries += ((Option(localname).getOrElse(""), trimmed))
             libVersionTextBuf.setLength(0)
-          } else if (libVersionsDepth == 1 && libVersionsEntries.nonEmpty) {
-            val targetDigest =
-              if (normalizeMetadataOrder && metadataDepth == 1)
-                MessageDigest.getInstance("SHA-256")
-              else
-                currentDigest
-
-            updateTag(targetDigest, 'E'.toByte)
-            updateString(targetDigest, "")
-            updateString(targetDigest, LibraryVersionsLocalName)
-            libVersionsEntries.sortBy(_._1).foreach { case (ln, v) =>
-              updateTag(targetDigest, 'E'.toByte)
-              updateString(targetDigest, "")
-              updateString(targetDigest, ln)
-              updateTag(targetDigest, 'T'.toByte)
-              updateString(targetDigest, v)
-              updateTag(targetDigest, 'e'.toByte)
-              updateString(targetDigest, "")
-              updateString(targetDigest, ln)
-            }
-            updateTag(targetDigest, 'e'.toByte)
-            updateString(targetDigest, "")
-            updateString(targetDigest, LibraryVersionsLocalName)
-
-            if (normalizeMetadataOrder && metadataDepth == 1)
-              metadataChildDigests += bytesToHex(targetDigest.digest())
-
-            libVersionsEntries.clear()
           }
           libVersionsDepth -= 1
         } else {
           flushText()
+
+          if (normalizeLibraryVersions && bodyDepth > 0)
+            bodyDepth -= 1
 
           if (normalizeMetadataOrder && metadataDepth == 1) {
             metadataChildDigests.sorted.foreach { childHex =>

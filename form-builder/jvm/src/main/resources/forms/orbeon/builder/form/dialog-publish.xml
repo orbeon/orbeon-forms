@@ -167,7 +167,9 @@
                                             <xf:insert
                                                 context="instance()"
                                                 origin="fbf:validateForm(instance('fb-publish-deannotated-form-instance'), (), $form-resources)"/>
-                                            <xf:dispatch name="fb-update-publish-comparison" targetid="fb-publish-model"/>
+                                            <xf:dispatch name="fb-update-publish-comparison" targetid="fb-publish-model">
+                                                <xf:property name="selected-version" value="event('xxf:item-value')"/>
+                                            </xf:dispatch>
                                         </xf:action>
                                     </xf:action>
 
@@ -562,7 +564,9 @@
             <xf:dispatch
                 if="instance()/versioning-supported = 'true' and instance()/selected-version = 'next' and event('latest-version') gt 0"
                 name="fb-update-publish-comparison"
-                targetid="fb-publish-model"/>
+                targetid="fb-publish-model">
+                <xf:property name="selected-version" value="instance()/selected-version/string()"/>
+            </xf:dispatch>
         </xf:action>
 
         <xf:action event="fb-update-publish-comparison">
@@ -575,7 +579,7 @@
                         fr:document-id(),
                         instance()/app/string(),
                         instance()/form/string(),
-                        instance()/selected-version/string(),
+                        (event('selected-version')[xxf:non-blank()], instance()/selected-version/string())[1],
                         xs:integer(instance()/latest-version),
                         instance()/versioning-supported = 'true',
                         instance('fb-publish-forms-metadata-instance'),
@@ -688,7 +692,8 @@
                     context="instance()"
                     origin="fbf:validateForm(instance('fb-publish-deannotated-form-instance'), event('response-body'), xxf:get-variable('fr-form-model', 'form-resources'))"/>
                 <xf:dispatch name="fb-update-publish-comparison" targetid="fb-publish-model">
-                    <xf:property name="published-form" value="event('response-body')"/>
+                    <xf:property name="selected-version" value="instance()/existing-version/string()"/>
+                    <xf:property name="published-form"   value="event('response-body')"/>
                 </xf:dispatch>
             </xf:action>
 

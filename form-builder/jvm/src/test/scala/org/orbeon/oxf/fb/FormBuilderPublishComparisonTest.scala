@@ -13,14 +13,26 @@
  */
 package org.orbeon.oxf.fb
 
+import cats.syntax.option.*
+import org.orbeon.connection.StreamedContent
 import org.orbeon.oxf.fb.FormBuilderPublishComparison.{ComparisonStatus, PublishComparisonResult, PublishMode}
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
-import org.orbeon.oxf.fr.{FormDefinitionHash, FormRunnerSupport}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
-import org.orbeon.oxf.util.IndentedLogger
+import org.orbeon.oxf.fr.{FormDefinitionHash, FormRunnerSupport, Version}
+import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
+import org.orbeon.oxf.properties.PropertySet.PropertyParams
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.util.{ContentTypes, IndentedLogger}
+import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
+import org.orbeon.oxf.xforms.action.XFormsAPI
+import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
+import org.orbeon.oxf.xforms.control.controls.XFormsSelect1Control
+import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.scaxon.NodeConversions.*
+import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
 
+import java.io.File
+import java.nio.file.Files
 import java.time.Instant
 import scala.util.{Failure, Success}
 
@@ -460,6 +472,117 @@ class FormBuilderPublishComparisonTest
             staleLibraries   = List("acme/library v1")
           )
       )
+    }
+
+    it("must detect an unmodified demo form (`orbeon-demos/emergency-medical-consent`) as identical in the Publish dialog end-to-end") {
+      withTempSQLite { _ =>
+        DynamicTestPropertyProvider.withOverrides(
+          "oxf.fr.persistence.provider.orbeon.builder.data" -> ("string", "sqlite"),
+          "oxf.fr.persistence.provider.orbeon-demos.*.form" -> ("string", "sqlite"),
+          "oxf.fr.persistence.provider._.library.form"      -> ("string", "sqlite")
+        ) {
+          org.orbeon.oxf.fr.persistence.PersistencePropertyProvider.invalidateCache()
+          try {
+            val frDir =
+              List(new File("data/orbeon/fr"), new File("../data/orbeon/fr"))
+                .find(_.isDirectory)
+                .getOrElse(fail("Could not find `data/orbeon/fr`"))
+
+            def putXml(url: String, file: File): Unit = {
+              val bytes = Files.readAllBytes(file.toPath)
+              val (_, resp, _, _) =
+                TestHttpClient.connect(
+                  url        = url,
+                  method     = HttpMethod.PUT,
+                  headers    = Map(
+                    Headers.ContentType                 -> List(ContentTypes.XmlContentType),
+                    Version.OrbeonFormDefinitionVersion -> List("1")
+                  ),
+                  content    = Some(StreamedContent.fromBytes(bytes, Some(ContentTypes.XmlContentType))),
+                  attributes = Map.empty
+                )
+              try {
+                assert(resp.statusCode == StatusCode.Created || resp.statusCode == StatusCode.NoContent)
+              } finally {
+                resp.disconnect()
+              }
+            }
+
+            val docId = "ff784f7a3727e1df1c4be1bbc55830f118c49ca6"
+            putXml(s"/fr/service/persistence/crud/orbeon/builder/data/$docId/data.xml",       new File(frDir, s"orbeon/builder/data/$docId/data.xml"))
+            putXml("/fr/service/persistence/crud/_/library/form/form.xhtml",                  new File(frDir, "_/library/form/form.xhtml"))
+            putXml("/fr/service/persistence/crud/orbeon-demos/emergency-medical-consent/form/form.xhtml", new File(frDir, "orbeon-demos/emergency-medical-consent/form/form.xhtml"))
+
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app        = "orbeon",
+                form       = "builder",
+                mode       = "edit",
+                documentId = Some(docId),
+                attributes = Map.empty
+              )
+
+            withTestExternalContext { _ =>
+              val doc = docOpt.get
+              withFormRunnerDocument(processorService, doc) {
+                doc.withOutermostActionHandler {
+                  XFormsAPI.show(
+                    dialogId   = "fb-publish-dialog",
+                    properties = Map(
+                      "app"  -> Some("orbeon-demos"),
+                      "form" -> Some("emergency-medical-consent")
+                    )
+                  )
+                }
+
+                val publishInstance = XFormsAPI.topLevelInstance("fb-publish-model", "fb-publish-instance").get.rootElement
+                val deannotatedDoc  = XFormsAPI.topLevelInstance("fb-publish-model", "fb-publish-deannotated-form-instance").get.rootElement
+                val formsMetaDoc    = XFormsAPI.topLevelInstance("fb-publish-model", "fb-publish-forms-metadata-instance").get.rootElement
+
+                assert(FormDefinitionHash.canonicalFormContentHash(deannotatedDoc) == (formsMetaDoc descendant "content-hash").stringValue)
+
+                val versionDropdown =
+                  doc.controls.getCurrentControlTree.effectiveIdsToControls.values
+                    .find(_.getId == "fb-publish-selected-version")
+                    .get
+
+                val versionSelect1 =
+                  ControlsIterator(versionDropdown, includeSelf = true)
+                    .collectFirst { case s: XFormsSelect1Control => s }
+                    .get
+
+                def selectVersion(rawValue: String): Unit = {
+                  val item =
+                    versionSelect1
+                      .getItemset(EventCollector.Throw)
+                      .allItemsWithValueIterator(reverse = false)
+                      .find(_._2 == Left(rawValue))
+                      .getOrElse(fail(s"Could not find item `$rawValue` in version select1"))
+                      ._1
+                  setControlValueWithEventSearchNested(versionSelect1.effectiveId, item.externalValue(versionSelect1.mustEncodeValues))
+                }
+
+                // Select version 1 (overwrite) -> must detect `identical`
+                selectVersion("1")
+                val overwriteComp = (publishInstance / "comparison").head
+                assert(overwriteComp.attValue("status") == "identical",
+                  s"publishInstance=${org.orbeon.oxf.xml.TransformerUtils.tinyTreeToString(publishInstance)}")
+                assert(overwriteComp.attValue("mode") == "overwrite")
+                assert(overwriteComp.attValue("target-version") == "1")
+
+                // Switch to "next" (create new version) -> must still detect `identical` against latest v1
+                selectVersion("next")
+                val newComp = (publishInstance / "comparison").head
+                assert(newComp.attValue("status") == "identical")
+                assert(newComp.attValue("mode") == "new")
+                assert(newComp.attValue("target-version") == "1")
+              }
+            }
+          } finally {
+            org.orbeon.oxf.fr.persistence.PersistencePropertyProvider.invalidateCache()
+          }
+        }
+      }
     }
   }
 }

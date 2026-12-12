@@ -257,7 +257,7 @@ class FormBuilderSaveSupportTest
                     <application-name>acme</application-name>
                     <form-name>order</form-name>
                     <thumbnail filename="thumb.png" mediatype="image/png" size="67">/fr/service/persistence/crud/orbeon/builder/data/doc-123/abc123.bin</thumbnail>
-                    <library-versions><app>1</app></library-versions>
+                    <library-versions><app>1</app><orbeon>1</orbeon></library-versions>
                     <content-hash>old-hash</content-hash>
                   </metadata>
                 </xf:instance>
@@ -265,6 +265,7 @@ class FormBuilderSaveSupportTest
             </xh:head>
             <xh:body>
               <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+              <component:addr xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library"/>
             </xh:body>
           </xh:html>
         )
@@ -279,7 +280,7 @@ class FormBuilderSaveSupportTest
                     <application-name>acme</application-name>
                     <form-name>order</form-name>
                     <thumbnail filename="thumb.png" mediatype="image/png" size="67">/fr/service/persistence/crud/acme/order/form/abc123.bin</thumbnail>
-                    <library-versions/>
+                    <library-versions><orbeon>2</orbeon></library-versions>
                     <available>false</available>
                     <version-comment>Initial release</version-comment>
                     <updated-with-version>2026.1 PE</updated-with-version>
@@ -295,6 +296,7 @@ class FormBuilderSaveSupportTest
             </xh:head>
             <xh:body>
               <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+              <component:addr xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library"/>
             </xh:body>
           </xh:html>
         )
@@ -316,6 +318,7 @@ class FormBuilderSaveSupportTest
             </xh:head>
             <xh:body>
               <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+              <component:addr xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library"/>
             </xh:body>
           </xh:html>
         )
@@ -337,6 +340,7 @@ class FormBuilderSaveSupportTest
             </xh:head>
             <xh:body>
               <xf:input id="c1-control" bind="c1-bind"><xf:label>Name</xf:label></xf:input>
+              <component:addr xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library"/>
             </xh:body>
           </xh:html>
         )

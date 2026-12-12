@@ -320,7 +320,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                         <xf:bind id="textarea-clipboard-bind" ref="textarea-clipboard" name="textarea-clipboard" xxf:whitespace="trim"></xf:bind>
                     </xf:bind>
                     <xf:bind id="grid-2-bind" ref="grid-2" name="grid-2">
-                        <xf:bind ref="htmlarea" id="htmlarea-bind" name="htmlarea"></xf:bind><xf:bind id="markdown-bind" ref="markdown" name="markdown" xxf:default="string-join(('### Giuseppe Verdi — Selected Operas', '', '**Giuseppe Verdi** (1813–1901) composed some of the most enduring works in the *operatic repertoire*, including [*La traviata*](https://en.wikipedia.org/wiki/La_traviata) and [*Aida*](https://en.wikipedia.org/wiki/Aida).', '', '| Opera | Premiere | Famous Aria or Chorus |', '| :--- | :---: | :--- |', '| *Nabucco* | 1842 | *Va, pensiero* |', '| *Rigoletto* | 1851 | *La donna è mobile* |', '| *La traviata* | 1853 | *Libiamo ne'' lieti calici* |', '', '&gt; &#34;You may have the universe if I may have Italy.&#34;'), codepoints-to-string(10))"></xf:bind>
+                        <xf:bind ref="htmlarea" id="htmlarea-bind" name="htmlarea" type="xf:HTMLFragment"></xf:bind><xf:bind id="markdown-bind" ref="markdown" name="markdown" xxf:default="string-join(('### Giuseppe Verdi — Selected Operas', '', '**Giuseppe Verdi** (1813–1901) composed some of the most enduring works in the *operatic repertoire*, including [*La traviata*](https://en.wikipedia.org/wiki/La_traviata) and [*Aida*](https://en.wikipedia.org/wiki/Aida).', '', '| Opera | Premiere | Famous Aria or Chorus |', '| :--- | :---: | :--- |', '| *Nabucco* | 1842 | *Va, pensiero* |', '| *Rigoletto* | 1851 | *La donna è mobile* |', '| *La traviata* | 1853 | *Libiamo ne'' lieti calici* |', '', '&gt; &#34;You may have the universe if I may have Italy.&#34;'), codepoints-to-string(10))"></xf:bind>
                     </xf:bind>
                     <xf:bind id="grid-6-bind" ref="grid-6" name="grid-6">
                         <xf:bind id="secret-bind" ref="secret" name="secret" required="true()" constraint=". = '42'"></xf:bind>
@@ -3421,12 +3421,12 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                     </fr:grid>
                     <fr:grid columns="1" id="grid-2-grid" bind="grid-2-bind">
                         <fr:c y="1" x="1" w="12">
-                            <fr:tinymce bind="htmlarea-bind" id="htmlarea-control">
+                            <xf:textarea mediatype="text/html" bind="htmlarea-bind" id="htmlarea-control">
                                 <xf:label ref="$form-resources/htmlarea/label"></xf:label>
                                 <xf:hint ref="$form-resources/htmlarea/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
 
-                            </fr:tinymce>
+                            </xf:textarea>
                         </fr:c><fr:c x="1" y="2" w="12"><xf:textarea mediatype="text/markdown" id="markdown-control" bind="markdown-bind">
                         <xf:label ref="$form-resources/markdown/label"></xf:label>
                         <xf:hint ref="$form-resources/markdown/hint"></xf:hint>

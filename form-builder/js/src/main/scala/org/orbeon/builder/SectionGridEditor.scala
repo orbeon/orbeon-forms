@@ -206,7 +206,12 @@ object SectionGridEditor {
         }
 
         // Edit and copy icons
-        allIconsWith(ContainerEditDetails.className).foreach(_.show())
+        val detailsTitleAttr =
+          if (sectionGridBody.el.matches(BlockCache.GridSelector)) "data-grid-title" else "data-section-title"
+        allIconsWith(ContainerEditDetails.className).foreach { icon =>
+          Option(icon.getAttribute(detailsTitleAttr)).foreach(icon.title = _)
+          icon.show()
+        }
         if (! isViewMode)
           allIconsWith(ContainerCopy.className).foreach(_.show())
 

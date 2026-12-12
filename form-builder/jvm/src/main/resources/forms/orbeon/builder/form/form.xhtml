@@ -233,7 +233,7 @@
                             <xf:output value="$grid-name"/>
                         </xh:span>
                     </xf:label>
-                    <xf:hint value="concat($form-resources/section-details-icon/label, ': ', $grid-name)"/>
+                    <xf:hint value="concat($form-resources/grid-details-icon/label, ': ', $grid-name)"/>
                     <xf:dispatch event="DOMActivate" name="fb-show-dialog" targetid="dialog-container-settings">
                         <xf:property name="container" value="$enclosing-grid"/>
                     </xf:dispatch>
@@ -1073,7 +1073,9 @@
                                     <xh:i
                                         class="fb-container-edit-details fa fa-cogs fa-fw"
                                         role="button"
-                                        title="{$fb-resources/section-details-icon/label}"/>
+                                        title="{$fb-resources/section-details-icon/label}"
+                                        data-section-title="{$fb-resources/section-details-icon/label}"
+                                        data-grid-title="{$fb-resources/grid-details-icon/label}"/>
                                     <xh:i
                                         class="fb-container-focus fa fa-crosshairs fa-fw"
                                         role="button"

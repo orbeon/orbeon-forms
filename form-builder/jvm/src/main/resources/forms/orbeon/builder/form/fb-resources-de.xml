@@ -1335,6 +1335,12 @@
         <version>Version</version>
         <available>Veröffentlichtes Formular verfügbar machen</available>
         <comment>Kommentar</comment>
+        <identical-new-version>Dieses Formular ist identisch mit der zuletzt veröffentlichten Version (Version {0,number,integer}). Beim Veröffentlichen wird eine identische neue Version erstellt.</identical-new-version>
+        <identical-overwrite>Dieses Formular ist identisch mit der veröffentlichten Version {0,number,integer} (keine Änderungen zu veröffentlichen).</identical-overwrite>
+        <identical-overwrite-metadata-only>Keine Formularänderungen gegenüber der veröffentlichten Version {0,number,integer}. Nur Kommentar oder Verfügbarkeit werden aktualisiert.</identical-overwrite-metadata-only>
+        <templates-updated>Das Formular selbst hat sich seit Version {0,number,integer} nicht geändert, aber folgende Abschnittsvorlagen wurden aktualisiert: {1}. Beim Veröffentlichen werden die eingebetteten Vorlagen aktualisiert.</templates-updated>
+        <library-updated>Das Formular selbst hat sich seit Version {0,number,integer} nicht geändert, aber die Abschnittsbibliothek {1} wurde aktualisiert. Beim Veröffentlichen werden die eingebetteten Vorlagen aktualisiert.</library-updated>
+        <diverged-overwrite>Die veröffentlichte Version {0,number,integer} wurde aus einem anderen Form-Builder-Dokument veröffentlicht. Durch das Überschreiben wird sie durch dieses Formular ersetzt.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Sprache hinzufügen</label>

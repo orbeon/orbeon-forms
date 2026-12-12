@@ -1382,6 +1382,12 @@
         <version>Wersja</version>
         <available>Udostępnij opublikowany formularz</available>
         <comment>Komentarz</comment>
+        <identical-new-version>Ten formularz jest identyczny z najnowszą opublikowaną wersją (wersja {0,number,integer}). Publikacja utworzy identyczną nową wersję.</identical-new-version>
+        <identical-overwrite>Ten formularz jest identyczny z opublikowaną wersją {0,number,integer} (brak zmian do opublikowania).</identical-overwrite>
+        <identical-overwrite-metadata-only>Brak zmian w formularzu w porównaniu z opublikowaną wersją {0,number,integer}. Zaktualizowany zostanie tylko komentarz lub dostępność.</identical-overwrite-metadata-only>
+        <templates-updated>Sam formularz nie zmienił się od wersji {0,number,integer}, ale zaktualizowano następujące szablony sekcji: {1}. Publikacja zaktualizuje osadzone szablony.</templates-updated>
+        <library-updated>Sam formularz nie zmienił się od wersji {0,number,integer}, ale biblioteka sekcji {1} została zaktualizowana. Publikacja zaktualizuje osadzone szablony.</library-updated>
+        <diverged-overwrite>Opublikowana wersja {0,number,integer} została opublikowana z innego dokumentu Form Builder. Nadpisanie zastąpi ją tym formularzem.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Dodaj język</label>

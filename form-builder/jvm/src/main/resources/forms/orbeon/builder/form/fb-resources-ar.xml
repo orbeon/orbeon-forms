@@ -1385,6 +1385,12 @@
         <version>الإصدار</version>
         <available>جعل النموذج المنشور متاحاً</available>
         <comment>تعليق</comment>
+        <identical-new-version>هذا النموذج مطابق لآخر إصدار منشور (الإصدار {0,number,integer}). سيؤدي النشر إلى إنشاء إصدار جديد مطابق.</identical-new-version>
+        <identical-overwrite>هذا النموذج مطابق للإصدار المنشور {0,number,integer} (لا توجد تغييرات للنشر).</identical-overwrite>
+        <identical-overwrite-metadata-only>لا توجد تغييرات في النموذج مقارنةً بالإصدار المنشور {0,number,integer}. سيتم تحديث التعليق أو التوفر فقط.</identical-overwrite-metadata-only>
+        <templates-updated>لم يتغير النموذج نفسه منذ الإصدار {0,number,integer}، ولكن تم تحديث قوالب الأقسام التالية: {1}. سيؤدي النشر إلى تحديث القوالب المضمّنة.</templates-updated>
+        <library-updated>لم يتغير النموذج نفسه منذ الإصدار {0,number,integer}، ولكن تم تحديث مكتبة الأقسام {1}. سيؤدي النشر إلى تحديث القوالب المضمّنة.</library-updated>
+        <diverged-overwrite>تم نشر الإصدار المنشور {0,number,integer} من مستند مختلف في منشئ النماذج. سيؤدي الاستبدال إلى إحلال هذا النموذج محله.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>إضافة لغة</label>

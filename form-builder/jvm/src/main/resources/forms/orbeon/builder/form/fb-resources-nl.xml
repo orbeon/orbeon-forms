@@ -1366,6 +1366,12 @@
         <version>Versie</version>
         <available>Maak gepubliceerd form beschikbaar</available>
         <comment>Opmerking</comment>
+        <identical-new-version>Dit formulier is identiek aan de laatst gepubliceerde versie (versie {0,number,integer}). Publiceren maakt een identieke nieuwe versie aan.</identical-new-version>
+        <identical-overwrite>Dit formulier is identiek aan de gepubliceerde versie {0,number,integer} (geen wijzigingen om te publiceren).</identical-overwrite>
+        <identical-overwrite-metadata-only>Geen formulierwijzigingen ten opzichte van de gepubliceerde versie {0,number,integer}. Alleen de opmerking of beschikbaarheid wordt bijgewerkt.</identical-overwrite-metadata-only>
+        <templates-updated>Het formulier zelf is niet gewijzigd sinds versie {0,number,integer}, maar de volgende sectiesjablonen zijn bijgewerkt: {1}. Publiceren werkt de ingesloten sjablonen bij.</templates-updated>
+        <library-updated>Het formulier zelf is niet gewijzigd sinds versie {0,number,integer}, maar sectiebibliotheek {1} is bijgewerkt. Publiceren werkt de ingesloten sjablonen bij.</library-updated>
+        <diverged-overwrite>De gepubliceerde versie {0,number,integer} is gepubliceerd vanuit een ander Form Builder-document. Overschrijven vervangt deze door dit formulier.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Taal toevoegen</label>

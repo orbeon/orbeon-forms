@@ -1404,6 +1404,12 @@
         <version>Version</version>
         <available>Rendre le formulaire publié disponible</available>
         <comment>Commentaire</comment>
+        <identical-new-version>Ce formulaire est identique à la dernière version publiée (version {0,number,integer}). La publication créera une nouvelle version identique.</identical-new-version>
+        <identical-overwrite>Ce formulaire est identique à la version publiée {0,number,integer} (aucune modification à publier).</identical-overwrite>
+        <identical-overwrite-metadata-only>Aucune modification du formulaire par rapport à la version publiée {0,number,integer}. Seuls le commentaire ou la disponibilité seront mis à jour.</identical-overwrite-metadata-only>
+        <templates-updated>Le formulaire lui-même n'a pas changé depuis la version {0,number,integer}, mais les modèles de section suivants ont été mis à jour : {1}. La publication mettra à jour les modèles intégrés.</templates-updated>
+        <library-updated>Le formulaire lui-même n'a pas changé depuis la version {0,number,integer}, mais la bibliothèque de sections {1} a été mise à jour. La publication mettra à jour les modèles intégrés.</library-updated>
+        <diverged-overwrite>La version publiée {0,number,integer} a été publiée depuis un autre document Form Builder. L'écraser la remplacera par ce formulaire.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Ajouter une langue</label>

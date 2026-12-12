@@ -1338,6 +1338,12 @@
         <version>Versione</version>
         <available>Rendi disponibile il modulo pubblicato</available>
         <comment>Commento</comment>
+        <identical-new-version>Questo modulo è identico all'ultima versione pubblicata (versione {0,number,integer}). La pubblicazione creerà una nuova versione identica.</identical-new-version>
+        <identical-overwrite>Questo modulo è identico alla versione pubblicata {0,number,integer} (nessuna modifica da pubblicare).</identical-overwrite>
+        <identical-overwrite-metadata-only>Nessuna modifica al modulo rispetto alla versione pubblicata {0,number,integer}. Verranno aggiornati solo il commento o la disponibilità.</identical-overwrite-metadata-only>
+        <templates-updated>Il modulo stesso non è cambiato dalla versione {0,number,integer}, ma i seguenti modelli di sezione sono stati aggiornati: {1}. La pubblicazione aggiornerà i modelli incorporati.</templates-updated>
+        <library-updated>Il modulo stesso non è cambiato dalla versione {0,number,integer}, ma la libreria di sezioni {1} è stata aggiornata. La pubblicazione aggiornerà i modelli incorporati.</library-updated>
+        <diverged-overwrite>La versione pubblicata {0,number,integer} è stata pubblicata da un altro documento di Form Builder. La sovrascrittura la sostituirà con questo modulo.</diverged-overwrite>
     </dialog-publish>
         <dialog-add-language>
         <label>Aggiungi lingua</label>

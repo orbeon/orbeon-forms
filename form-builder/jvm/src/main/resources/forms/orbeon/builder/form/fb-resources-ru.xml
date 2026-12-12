@@ -1365,6 +1365,12 @@
         <version>Версия</version>
         <available>Сделать опубликованную форму доступной</available>
         <comment>Комментарий</comment>
+        <identical-new-version>Эта форма идентична последней опубликованной версии (версия {0,number,integer}). Публикация создаст идентичную новую версию.</identical-new-version>
+        <identical-overwrite>Эта форма идентична опубликованной версии {0,number,integer} (нет изменений для публикации).</identical-overwrite>
+        <identical-overwrite-metadata-only>Изменений в форме по сравнению с опубликованной версией {0,number,integer} нет. Будут обновлены только комментарий или доступность.</identical-overwrite-metadata-only>
+        <templates-updated>Сама форма не изменилась с версии {0,number,integer}, но были обновлены следующие шаблоны разделов: {1}. Публикация обновит встроенные шаблоны.</templates-updated>
+        <library-updated>Сама форма не изменилась с версии {0,number,integer}, но библиотека разделов {1} была обновлена. Публикация обновит встроенные шаблоны.</library-updated>
+        <diverged-overwrite>Опубликованная версия {0,number,integer} была опубликована из другого документа Form Builder. Перезапись заменит её этой формой.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Добавить язык</label>

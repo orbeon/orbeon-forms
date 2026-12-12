@@ -1385,6 +1385,12 @@
         <version>Version</version>
         <available>Gör publicerat formulär tillgängligt</available>
         <comment>Kommentar</comment>
+        <identical-new-version>Detta formulär är identiskt med den senast publicerade versionen (version {0,number,integer}). Publicering skapar en identisk ny version.</identical-new-version>
+        <identical-overwrite>Detta formulär är identiskt med publicerad version {0,number,integer} (inga ändringar att publicera).</identical-overwrite>
+        <identical-overwrite-metadata-only>Inga formulärändringar jämfört med publicerad version {0,number,integer}. Endast kommentaren eller tillgängligheten uppdateras.</identical-overwrite-metadata-only>
+        <templates-updated>Själva formuläret har inte ändrats sedan version {0,number,integer}, men följande sektionsmallar har uppdaterats: {1}. Publicering uppdaterar de inbäddade mallarna.</templates-updated>
+        <library-updated>Själva formuläret har inte ändrats sedan version {0,number,integer}, men sektionsbiblioteket {1} har uppdaterats. Publicering uppdaterar de inbäddade mallarna.</library-updated>
+        <diverged-overwrite>Publicerad version {0,number,integer} publicerades från ett annat Form Builder-dokument. Överskrivning ersätter den med detta formulär.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Tillfoga språk</label>

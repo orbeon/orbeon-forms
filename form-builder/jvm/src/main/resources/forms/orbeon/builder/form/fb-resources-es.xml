@@ -1351,6 +1351,12 @@
         <version>Versión</version>
         <available>Hacer disponible el formulario publicado</available>
         <comment>Comentario</comment>
+        <identical-new-version>Este formulario es idéntico a la última versión publicada (versión {0,number,integer}). Publicar creará una nueva versión idéntica.</identical-new-version>
+        <identical-overwrite>Este formulario es idéntico a la versión publicada {0,number,integer} (no hay cambios para publicar).</identical-overwrite>
+        <identical-overwrite-metadata-only>No hay cambios en el formulario en comparación con la versión publicada {0,number,integer}. Solo se actualizarán el comentario o la disponibilidad.</identical-overwrite-metadata-only>
+        <templates-updated>El formulario en sí no ha cambiado desde la versión {0,number,integer}, pero se han actualizado las siguientes plantillas de sección: {1}. Publicar actualizará las plantillas incrustadas.</templates-updated>
+        <library-updated>El formulario en sí no ha cambiado desde la versión {0,number,integer}, pero la biblioteca de secciones {1} se ha actualizado. Publicar actualizará las plantillas incrustadas.</library-updated>
+        <diverged-overwrite>La versión publicada {0,number,integer} se publicó desde un documento diferente de Form Builder. Sobrescribirla la reemplazará por este formulario.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Agregar Idioma</label>

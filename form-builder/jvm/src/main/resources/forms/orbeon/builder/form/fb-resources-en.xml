@@ -1403,6 +1403,12 @@
         <version>Version</version>
         <available>Make published form available</available>
         <comment>Comment</comment>
+        <identical-new-version>This form is identical to the latest published version (version {0,number,integer}). Publishing will create an identical new version.</identical-new-version>
+        <identical-overwrite>This form is identical to published version {0,number,integer} (no changes to publish).</identical-overwrite>
+        <identical-overwrite-metadata-only>No form changes compared to published version {0,number,integer}. Only the comment or availability will be updated.</identical-overwrite-metadata-only>
+        <templates-updated>The form itself has not changed since version {0,number,integer}, but the following section templates have been updated: {1}. Publishing will update the embedded templates.</templates-updated>
+        <library-updated>The form itself has not changed since version {0,number,integer}, but section library {1} has been updated. Publishing will update the embedded templates.</library-updated>
+        <diverged-overwrite>Published version {0,number,integer} was published from a different Form Builder document. Overwriting will replace it with this form.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Add Language</label>

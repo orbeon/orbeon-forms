@@ -73,6 +73,34 @@ object FormDefinitionHash {
       hexLength                = 32
     )
 
+  /**
+   * Generic canonical SHA-256 hex digest (32 chars / 128 bits) of an arbitrary element/document subtree,
+   * supporting custom element skipping and whitespace-only indentation ignoring (used e.g. for comparing
+   * individual `<xbl:binding>` section template definitions).
+   */
+  def canonicalNodeHash(
+    node                    : NodeInfo,
+    skipElement             : (String, String) => Boolean = (_, _) => false,
+    ignoreWhitespaceInside  : (String, String) => Boolean = (_, _) => false,
+    normalizeCrudAttachments: Boolean                     = true
+  ): String =
+    if (node == null) {
+      ""
+    } else {
+      val digest   = MessageDigest.getInstance("SHA-256")
+      val receiver = new CanonicalHashReceiver(
+        digest                   = digest,
+        skippedMetadataChildren  = Set.empty,
+        skipHeadXbl              = false,
+        normalizeCrudAttachments = normalizeCrudAttachments,
+        normalizeLibraryVersions = false,
+        extraSkipElement         = skipElement,
+        extraIgnoreWhitespaceIn  = ignoreWhitespaceInside
+      )
+      TransformerUtils.sourceToSAX(node, receiver)
+      bytesToHex(digest.digest()).take(32)
+    }
+
   private object Private {
 
     val MetadataLocalName        = "metadata"
@@ -135,7 +163,9 @@ object FormDefinitionHash {
       skippedMetadataChildren : Set[String],
       skipHeadXbl             : Boolean,
       normalizeCrudAttachments: Boolean,
-      normalizeLibraryVersions: Boolean
+      normalizeLibraryVersions: Boolean,
+      extraSkipElement        : (String, String) => Boolean = (_, _) => false,
+      extraIgnoreWhitespaceIn : (String, String) => Boolean = (_, _) => false
     ) extends XMLReceiverAdapter {
 
       private var parentStack: List[(String, String)] = Nil
@@ -171,7 +201,8 @@ object FormDefinitionHash {
           val ignoreIndentation =
             text.forall(_.isWhitespace) && (
               parentStack.headOption.contains(("", MetadataLocalName)) ||
-              (skipHeadXbl && parentStack.headOption.contains((XH, HeadLocalName)))
+              (skipHeadXbl && parentStack.headOption.contains((XH, HeadLocalName))) ||
+              parentStack.headOption.exists { case (u, ln) => extraIgnoreWhitespaceIn(u, ln) }
             )
 
           if (! ignoreIndentation) {
@@ -194,7 +225,7 @@ object FormDefinitionHash {
             effectiveUri == XBL &&
             effectiveLn == XblLocalName &&
             parentStack.headOption.contains((XH, HeadLocalName))
-          )
+          ) || extraSkipElement(effectiveUri, effectiveLn)
 
         val isNormalizedLibVersions =
           normalizeLibraryVersions &&

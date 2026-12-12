@@ -1366,6 +1366,12 @@
         <version>Versjon</version>
         <available>Gjør publisert skjema tilgjengelig</available>
         <comment>Kommentar</comment>
+        <identical-new-version>Dette skjemaet er identisk med den sist publiserte versjonen (versjon {0,number,integer}). Publisering vil opprette en identisk ny versjon.</identical-new-version>
+        <identical-overwrite>Dette skjemaet er identisk med publisert versjon {0,number,integer} (ingen endringer å publisere).</identical-overwrite>
+        <identical-overwrite-metadata-only>Ingen skjemaendringer sammenlignet med publisert versjon {0,number,integer}. Bare kommentaren eller tilgjengeligheten blir oppdatert.</identical-overwrite-metadata-only>
+        <templates-updated>Selve skjemaet er ikke endret siden versjon {0,number,integer}, men følgende seksjonsmaler har blitt oppdatert: {1}. Publisering vil oppdatere de innebygde malene.</templates-updated>
+        <library-updated>Selve skjemaet er ikke endret siden versjon {0,number,integer}, men seksjonsbiblioteket {1} har blitt oppdatert. Publisering vil oppdatere de innebygde malene.</library-updated>
+        <diverged-overwrite>Publisert versjon {0,number,integer} ble publisert fra et annet Form Builder-dokument. Overskriving vil erstatte den med dette skjemaet.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Legg til språk</label>

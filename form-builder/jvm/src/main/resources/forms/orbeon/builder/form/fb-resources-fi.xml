@@ -1379,6 +1379,12 @@
         <version>Versio</version>
         <available>Tee julkaistusta lomakkeesta saatavilla</available>
         <comment>Kommentti</comment>
+        <identical-new-version>Tämä lomake on identtinen viimeksi julkaistun version (versio {0,number,integer}) kanssa. Julkaiseminen luo identtisen uuden version.</identical-new-version>
+        <identical-overwrite>Tämä lomake on identtinen julkaistun version {0,number,integer} kanssa (ei julkaistavia muutoksia).</identical-overwrite>
+        <identical-overwrite-metadata-only>Lomakkeeseen ei ole tehty muutoksia verrattuna julkaistuun versioon {0,number,integer}. Vain kommentti tai saatavuus päivitetään.</identical-overwrite-metadata-only>
+        <templates-updated>Itse lomake ei ole muuttunut version {0,number,integer} jälkeen, mutta seuraavat osiokirjaston mallit on päivitetty: {1}. Julkaiseminen päivittää upotetut mallit.</templates-updated>
+        <library-updated>Itse lomake ei ole muuttunut version {0,number,integer} jälkeen, mutta osiokirjasto {1} on päivitetty. Julkaiseminen päivittää upotetut mallit.</library-updated>
+        <diverged-overwrite>Julkaistu versio {0,number,integer} on julkaistu toisesta Form Builder -asiakirjasta. Päällekirjoittaminen korvaa sen tällä lomakkeella.</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>Lisää kieli</label>

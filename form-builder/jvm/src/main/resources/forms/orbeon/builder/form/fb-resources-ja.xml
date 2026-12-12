@@ -1377,6 +1377,12 @@
         <version>バージョン</version>
         <available>公開フォームを利用可能にする</available>
         <comment>コメント</comment>
+        <identical-new-version>このフォームは最新の公開バージョン（バージョン {0,number,integer}）と同一です。公開すると同一内容の新しいバージョンが作成されます。</identical-new-version>
+        <identical-overwrite>このフォームは公開バージョン {0,number,integer} と同一です（公開する変更はありません）。</identical-overwrite>
+        <identical-overwrite-metadata-only>公開バージョン {0,number,integer} と比べてフォームの変更はありません。コメントまたは利用可否のみが更新されます。</identical-overwrite-metadata-only>
+        <templates-updated>フォーム自体はバージョン {0,number,integer} から変更されていませんが、次のセクションテンプレートが更新されています：{1}。公開すると埋め込みテンプレートが更新されます。</templates-updated>
+        <library-updated>フォーム自体はバージョン {0,number,integer} から変更されていませんが、セクションライブラリ {1} が更新されています。公開すると埋め込みテンプレートが更新されます。</library-updated>
+        <diverged-overwrite>公開バージョン {0,number,integer} は別の Form Builder ドキュメントから公開されています。上書きするとこのフォームに置き換わります。</diverged-overwrite>
     </dialog-publish>
     <dialog-add-language>
         <label>言語を追加</label>

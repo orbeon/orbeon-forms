@@ -140,6 +140,9 @@
                     name="latest-version"
                     value="instance('fr-versioning-instance')/latest-version/data(.)"/>
                 <xf:property
+                    name="forms-metadata"
+                    value="instance('fr-versioning-form-metadata')"/>
+                <xf:property
                     name="default-selected-version"
                     value="
                         if (not($is-form-definition-versioning-supported)) then

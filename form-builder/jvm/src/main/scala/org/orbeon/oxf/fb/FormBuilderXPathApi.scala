@@ -205,6 +205,30 @@ object FormBuilderXPathApi {
     FormBuilderSaveSupport.canonicalFormHash(doc)
 
   //@XPathFunction
+  def compareWithPublished(
+    fbDeannotatedForm  : NodeInfo,
+    fbDocumentId       : String,
+    app                : String,
+    form               : String,
+    selectedVersion    : String,
+    latestVersion      : Int,
+    versioningSupported: Boolean,
+    formsMetadataOrNull: NodeInfo,
+    publishedFormOrNull: NodeInfo
+  ): NodeInfo =
+    FormBuilderPublishComparison.compareWithPublishedAsXml(
+      fbDeannotatedForm   = fbDeannotatedForm,
+      fbDocumentId        = fbDocumentId,
+      app                 = app,
+      form                = form,
+      selectedVersion     = selectedVersion,
+      latestVersion       = latestVersion,
+      versioningSupported = versioningSupported,
+      formsMetadataOrNull = formsMetadataOrNull,
+      publishedFormOrNull = publishedFormOrNull
+    )
+
+  //@XPathFunction
   def publishForm(
     doc                  : NodeInfo,
     documentId           : String,

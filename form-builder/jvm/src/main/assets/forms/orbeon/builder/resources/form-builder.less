@@ -941,7 +941,8 @@ body.orbeon {
 
     .fr-grid.fb-row-dnd-hover,
     .fr-grid.fb-row-insert-hover,
-    .fr-grid.fb-grid-dnd-hover {
+    .fr-grid.fb-grid-dnd-hover,
+    .fr-section-container.fb-section-dnd-hover {
         .fb-control-editor-top,
         .fb-control-editor-right,
         .fb-grid-dnd-wall-container {
@@ -980,6 +981,51 @@ body.orbeon {
             border: 1.5px dashed var(--orbeon-fb-canvas-accent-color);
             border-radius: 3px;
             z-index: 3;
+        }
+    }
+
+    .fr-section-container.fb-section-dnd-hover {
+        position: relative;
+        background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
+        border-radius: var(--orbeon-section-title-border-radius);
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-sizing: border-box;
+            border: 1.5px dashed var(--orbeon-fb-canvas-accent-color);
+            border-radius: inherit;
+            z-index: 3;
+        }
+    }
+
+    .xbl-fr-section .fr-section-container.fb-section-dnd-hover .fr-section-title {
+        background-color: var(--orbeon-fb-canvas-surface-background-color);
+        border-color: var(--orbeon-fb-canvas-overlay-divider-color);
+    }
+
+    .fr-view .fr-section-container.fb-section-dnd-hover .xbl-fr-grid .fr-grid.fr-editable .fr-grid-td.fb-selected::after {
+        opacity: 0;
+    }
+
+    .fr-view-appearance-full > .xbl-fr-section:has(> .fr-section-container.fb-section-dnd-hover) {
+        &,
+        &:hover {
+            border-color: transparent;
+            box-shadow: none;
+            background-color: color-mix(in oklab, var(--orbeon-fb-canvas-surface-background-color) 65%, var(--orbeon-form-background-color));
+        }
+
+        > .fr-section-container.fb-section-dnd-hover {
+            background-color: transparent;
+            border-radius: 0;
+
+            &::after {
+                inset: -@frBodyDecorationsBorderWidth;
+                border-radius: var(--orbeon-section-border-radius);
+            }
         }
     }
 

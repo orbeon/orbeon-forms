@@ -561,6 +561,8 @@ object ContainerDnD {
                   gridEl.classList.remove("fb-hover")
                   gridEl.classList.remove("fb-grid-dnd-hover")
                 }
+              else if (sourceBlock.el.matches(BlockCache.SectionSelector))
+                sourceBlock.el.childrenT(".fr-section-container").foreach(_.classList.remove("fb-section-dnd-hover"))
               sourceBlock.el.classList.add(SourceClass)
               containerGhostLabel(sourceBlock.el)
 

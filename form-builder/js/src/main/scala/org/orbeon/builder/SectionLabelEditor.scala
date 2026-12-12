@@ -50,6 +50,7 @@ object SectionLabelEditor {
         handle.hide()
       }
       dom.document.querySelectorAllT(s"$SectionTitleSelector.hover").foreach(_.classList.remove("hover"))
+      dom.document.querySelectorAllT(".fr-section-container.fb-section-dnd-hover").foreach(_.classList.remove("fb-section-dnd-hover"))
       labelInputOpt.foreach { input =>
         if (input.isVisible)
           input.blur()
@@ -320,8 +321,7 @@ object SectionLabelEditor {
                     handle.classList.add("hover")
                     handle.dataset.get("orbeonContainerId")
                       .flatMap(dom.document.getElementByIdOpt)
-                      .flatMap(_.querySelectorOpt(SectionTitleSelector))
-                      .foreach(_.classList.add("hover"))
+                      .foreach(_.childrenT(".fr-section-container").foreach(_.classList.add("fb-section-dnd-hover")))
                   }
                 }
               )
@@ -331,8 +331,7 @@ object SectionLabelEditor {
                   handle.classList.remove("hover")
                   handle.dataset.get("orbeonContainerId")
                     .flatMap(dom.document.getElementByIdOpt)
-                    .flatMap(_.querySelectorOpt(SectionTitleSelector))
-                    .foreach(_.classList.remove("hover"))
+                    .foreach(_.childrenT(".fr-section-container").foreach(_.classList.remove("fb-section-dnd-hover")))
                 }
               )
 

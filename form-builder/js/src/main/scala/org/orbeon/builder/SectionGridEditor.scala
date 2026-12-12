@@ -40,7 +40,6 @@ object SectionGridEditor {
     currentSectionGridOpt.filter { block =>
       block.el.isConnected &&
       sectionGridEditorContainerOpt
-        .flatMap(_.childrenT("div").headOption)
         .exists(editor => editor.isVisible && Position.isPosInsideBlock(Block(editor), top, left))
     }
 
@@ -175,6 +174,8 @@ object SectionGridEditor {
             frGrid.classList.remove("fb-hover")
             frGrid.classList.remove("fb-grid-dnd-hover")
           }
+        else if (sectionGridBody.el.matches(BlockCache.SectionSelector))
+          sectionGridBody.el.childrenT(".fr-section-container").foreach(_.classList.remove("fb-section-dnd-hover"))
         gridMoveHandleContainerOpt.foreach(_.hide())
       },
       becomesCurrent = (sectionGridBody: Block) => {
@@ -257,21 +258,24 @@ object SectionGridEditor {
       }
     )
 
-    def setGridHoverHighlight(active: Boolean): Unit =
-      currentSectionGridOpt
-        .filter(_.el.matches(BlockCache.GridSelector))
-        .foreach(_.el.childrenT(".fr-grid").foreach(_.classList.toggle("fb-grid-dnd-hover", active)))
+    def setSectionGridHoverHighlight(active: Boolean): Unit =
+      currentSectionGridOpt.foreach { block =>
+        if (block.el.matches(BlockCache.GridSelector))
+          block.el.childrenT(".fr-grid").foreach(_.classList.toggle("fb-grid-dnd-hover", active))
+        else if (block.el.matches(BlockCache.SectionSelector))
+          block.el.childrenT(".fr-section-container").foreach(_.classList.toggle("fb-section-dnd-hover", active))
+      }
 
     List(
       gridMoveHandleContainerOpt,
       sectionGridEditorContainerOpt.flatMap(_.childrenT("div").headOption)
     ).flatten.foreach { el =>
-      el.addEventListener("mouseenter", (_: dom.Event) => setGridHoverHighlight(active = true))
-      el.addEventListener("mouseleave", (_: dom.Event) => setGridHoverHighlight(active = false))
+      el.addEventListener("mouseenter", (_: dom.Event) => setSectionGridHoverHighlight(active = true))
+      el.addEventListener("mouseleave", (_: dom.Event) => setSectionGridHoverHighlight(active = false))
     }
 
     def hideSectionGridEditors(): Unit = {
-      setGridHoverHighlight(active = false)
+      setSectionGridHoverHighlight(active = false)
       sectionGridEditorContainerOpt.foreach(_.hide())
       gridMoveHandleContainerOpt.foreach(_.hide())
       currentSectionGridOpt = None
@@ -290,7 +294,7 @@ object SectionGridEditor {
       allIconsWith(s".fb-${editor.entryName}")
         .foreach(_.addEventListener("click", (_: dom.Event) => {
         currentSectionGridOpt foreach { currentSectionGrid =>
-          setGridHoverHighlight(active = false)
+          setSectionGridHoverHighlight(active = false)
 
           val sectionGridId = currentSectionGrid.el.id
           val client        = FormBuilderRpcClient.api

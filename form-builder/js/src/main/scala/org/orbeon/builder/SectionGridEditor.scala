@@ -39,6 +39,7 @@ object SectionGridEditor {
   def updateSectionGridEditorPosition(allowUnshiftInLeftGutter: Boolean): Unit =
     for {
       sectionGridBody <- currentSectionGridOpt
+      if sectionGridBody.el.isConnected
       editor          <- sectionGridEditorContainerOpt
       if editor.isVisible
       frBody          <- dom.document.querySelectorOpt(".fr-body")
@@ -86,6 +87,7 @@ object SectionGridEditor {
   def updateGridMoveHandlePosition(allowUnshiftInRightGutter: Boolean): Unit =
     for {
       sectionGridBody <- currentSectionGridOpt
+      if sectionGridBody.el.isConnected
       if sectionGridBody.el.matches(BlockCache.GridSelector)
       container       <- sectionGridBody.el.childrenT(".fr-grid").headOption
       handle          <- gridMoveHandleContainerOpt
@@ -153,10 +155,13 @@ object SectionGridEditor {
 
     import ContainerEditor.*
 
+    var sectionGridUnderPointer = false
+
     // Position editor when block becomes current
     Position.currentContainerChanged(
       containerCache = BlockCache.sectionGridCache,
       wasCurrent = (sectionGridBody: Block) => {
+        sectionGridUnderPointer = false
         if (sectionGridBody.el.matches(BlockCache.GridSelector))
           sectionGridBody.el.childrenT(".fr-grid").foreach { frGrid =>
             frGrid.classList.remove("fb-hover")
@@ -165,6 +170,7 @@ object SectionGridEditor {
         gridMoveHandleContainerOpt.foreach(_.hide())
       },
       becomesCurrent = (sectionGridBody: Block) => {
+        sectionGridUnderPointer = true
         currentSectionGridOpt = Some(sectionGridBody)
         val isViewMode        = FormRunnerUtils.isViewMode(sectionGridBody.el)
 
@@ -260,11 +266,18 @@ object SectionGridEditor {
       )
     }
 
-    BlockCache.onExitFbMainOrOffsetMayHaveChanged { () =>
+    def hideSectionGridEditors(): Unit = {
       sectionGridEditorContainerOpt.foreach(_.hide())
       gridMoveHandleContainerOpt.foreach(_.hide())
       currentSectionGridOpt = None
     }
+
+    Position.onOffsetMayHaveChanged(() =>
+      if (! sectionGridUnderPointer)
+        hideSectionGridEditors()
+    )
+
+    BlockCache.onExitFbMain(() => hideSectionGridEditors())
 
     // Register listener on editor icons
     ContainerEditor.values foreach { editor =>

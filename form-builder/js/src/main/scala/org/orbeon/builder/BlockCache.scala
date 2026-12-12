@@ -58,15 +58,17 @@ object BlockCache {
   val cellCache        = new BlockCache
 
   private val fbMainCache = new BlockCache
+  private var afterCacheUpdatedListeners: List[() => Unit] = Nil
 
-  def onExitFbMainOrOffsetMayHaveChanged(fn: () => Unit): Unit = {
-    Position.onOffsetMayHaveChanged(fn)
+  def onAfterCacheUpdated(fn: () => Unit): Unit =
+    afterCacheUpdatedListeners :+= fn
+
+  def onExitFbMain(fn: () => Unit): Unit =
     Position.currentContainerChanged(
       containerCache = BlockCache.fbMainCache,
       wasCurrent     = (_: Block) => fn(),
       becomesCurrent = (_: Block) => ()
     )
-  }
 
   def isElemInSectionTemplate(elem: html.Element): Boolean =
     elem
@@ -143,6 +145,7 @@ object BlockCache {
       }
 
       fbMainCache._elems = Block(collectElems(".fb-main-inner").head) :: Nil
+      afterCacheUpdatedListeners.foreach(_())
     })
 
     def collectElems(selector: String): collection.Seq[html.Element] =

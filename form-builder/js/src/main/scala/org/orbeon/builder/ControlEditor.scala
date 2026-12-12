@@ -21,7 +21,7 @@ import org.scalajs.dom.html
 import org.orbeon.fr.FormRunnerUtils
 import org.orbeon.web.DomSupport
 import org.orbeon.web.DomSupport.*
-import org.orbeon.xforms.XFormsUI
+import org.orbeon.xforms.{AjaxClient, XFormsUI}
 import org.scalajs.dom
 import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
 
@@ -106,7 +106,8 @@ object ControlEditor {
       )
     }
 
-  private var masked: Boolean                = false
+  private var masked                         : Boolean                       = false
+  private var pendingRestoreAfterFullUpdateOpt: Option[(String, html.Element)] = None
 
   // Show/hide editor
   Position.currentContainerChanged(
@@ -121,6 +122,42 @@ object ControlEditor {
         showEditors(cell)
     }
   )
+
+  AjaxClient.ajaxResponseReceived.add { _ =>
+    if (masked) {
+      pendingRestoreAfterFullUpdateOpt = None
+    } else {
+      val top  = Position.pointerPos.top  + Position.scrollTop
+      val left = Position.pointerPos.left + Position.scrollLeft
+      pendingRestoreAfterFullUpdateOpt =
+        Position.activeCellEditorUnderPointerOpt(top, left).flatMap { editorEl =>
+          Position.activeCellEditorCellBlockOpt(top, left)
+            .map(_.el.id)
+            .filter(_.nonEmpty)
+            .map((_, editorEl))
+        }
+    }
+  }
+
+  AjaxClient.ajaxResponseProcessed.add(_ => pendingRestoreAfterFullUpdateOpt = None)
+
+  BlockCache.onAfterCacheUpdated(() => restoreEditorsAfterFullUpdate())
+
+  private def restoreEditorsAfterFullUpdate(): Unit =
+    if (! masked)
+      pendingRestoreAfterFullUpdateOpt.foreach { case (cellId, editorEl) =>
+        if (! editorEl.isConnected || currentCellOpt.exists(! _.el.isConnected)) {
+          pendingRestoreAfterFullUpdateOpt = None
+          val dialogVisible = dom.document.querySelectorAll("dialog[open]").length > 0
+          if (! dialogVisible && ! ContainerDnD.isDragging && ! RowEditor.isDragging)
+            BlockCache.cellCache.elems
+              .find(_.el.id == cellId)
+              .foreach { newCell =>
+                currentCellOpt = Some(newCell)
+                showEditors(newCell)
+              }
+        }
+      }
 
   def mask(): Unit = {
     masked = true

@@ -115,7 +115,7 @@ object Position {
   ): Option[Block] =
     containerCache.elems.find(isPosInsideBlock(_, top, left))
 
-  private def activeCellEditorUnderPointerOpt(top: Double, left: Double): Option[html.Element] =
+  private[builder] def activeCellEditorUnderPointerOpt(top: Double, left: Double): Option[html.Element] =
     if ((dom.document.body ne null) && dom.document.body.hasClass("gu-unselectable"))
       None
     else

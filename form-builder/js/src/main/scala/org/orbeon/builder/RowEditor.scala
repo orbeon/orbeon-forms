@@ -441,6 +441,7 @@ object RowEditor {
         scrollContainerOpt  = ctx => dom.document.querySelectorOpt(".fb-main").orElse(findVerticalScrollContainerOpt(ctx.gridEl)),
         allowWindowScroll   = _ => true,
         suppressClickOnDrop = true,
+        indicatorClasses    = _ => List("fb-canvas-dnd"),
         onStartDrag         = startDrag,
         onDragMove          = updateGhostAndIndicator,
         onScrolled          = recomputeDropTargets,
@@ -556,9 +557,10 @@ object RowEditor {
 
         ghostElOpt = Some(
           createPillGhost(
-            hostEl    = overlayHostEl(ctx.gridEl),
-            iconClass = "fa-grip-vertical",
-            labelText = rowGhostLabel(ctx.gridBodyEl, ctx.draggedRowIndex0)
+            hostEl       = overlayHostEl(ctx.gridEl),
+            iconClass    = "fa-grip-vertical",
+            labelText    = rowGhostLabel(ctx.gridBodyEl, ctx.draggedRowIndex0),
+            extraClasses = List("fb-canvas-dnd")
           )
         )
         true

@@ -987,6 +987,21 @@ body.orbeon {
         outline-offset: -1px;
     }
 
+    .fr-dnd-ghost.fb-canvas-dnd {
+        color: var(--orbeon-fb-canvas-surface-color);
+        background-color: var(--orbeon-fb-canvas-surface-background-color);
+        border-color: var(--orbeon-fb-canvas-accent-color);
+        box-shadow: var(--orbeon-fb-canvas-overlay-box-shadow);
+    }
+
+    .fr-dnd-drop-indicator-line.fb-canvas-dnd {
+        background-color: var(--orbeon-fb-canvas-accent-color);
+
+        &::before {
+            background-color: var(--orbeon-fb-canvas-accent-color);
+        }
+    }
+
     &.fb-action-dragging,
     .fb-action-dragging {
         cursor: grabbing !important;

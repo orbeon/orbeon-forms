@@ -172,6 +172,10 @@ object ContainerDnD {
         case _                    => OutlineAutoScrollStepPx
       },
       suppressClickOnDrop = true,
+      indicatorClasses    = {
+        case DragSource.Canvas(_)  => List("fb-canvas-dnd")
+        case DragSource.Outline(_) => Nil
+      },
       onStartDrag         = startDragging,
       onDragMove          = updateGhostAndIndicator,
       onScrolled          = refreshTargetsOnScroll,
@@ -565,7 +569,12 @@ object ContainerDnD {
               outlineGhostLabel(sourceRow.el)
           }
 
-        ghostElOpt = Some(createPillGhost(overlayHostEl(source.anchorEl), iconClass, labelText))
+        val ghostClasses =
+          source match {
+            case DragSource.Canvas(_)  => List("fb-canvas-dnd")
+            case DragSource.Outline(_) => Nil
+          }
+        ghostElOpt = Some(createPillGhost(overlayHostEl(source.anchorEl), iconClass, labelText, ghostClasses))
         true
       }
     }

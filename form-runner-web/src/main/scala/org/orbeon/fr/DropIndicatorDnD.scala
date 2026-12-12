@@ -225,9 +225,10 @@ object DropIndicatorDnD {
         }
       }
 
-  def createDropIndicator(hostEl: html.Element): html.Element = {
+  def createDropIndicator(hostEl: html.Element, extraClasses: Seq[String] = Nil): html.Element = {
     val indicator       = dom.document.createDivElement
     indicator.className = DropIndicatorClass
+    extraClasses.foreach(indicator.classList.add)
     indicator.hide()
     hostEl.appendChild(indicator)
     indicator
@@ -245,9 +246,15 @@ object DropIndicatorDnD {
         indicatorEl.hide()
     }
 
-  def createPillGhost(hostEl: html.Element, iconClass: String, labelText: String): html.Element = {
+  def createPillGhost(
+    hostEl       : html.Element,
+    iconClass    : String,
+    labelText    : String,
+    extraClasses : Seq[String] = Nil
+  ): html.Element = {
     val ghostEl        = dom.document.createDivElement
     ghostEl.className  = GhostClass
+    extraClasses.foreach(ghostEl.classList.add)
     val iconEl         = dom.document.createElementT("i")
     iconEl.className   = s"fa fa-fw $iconClass"
     val textEl         = dom.document.createElementT("span")
@@ -342,6 +349,7 @@ object DropIndicatorDnD {
     autoScrollEdgePx    : S => Double               = (_: S) => DefaultAutoScrollEdgePx,
     autoScrollStepPx    : S => Double               = (_: S) => DefaultAutoScrollStepPx,
     suppressClickOnDrop : Boolean                   = false,
+    indicatorClasses    : S => Seq[String]          = (_: S) => Nil,
     onStartDrag         : S => Boolean,
     onDragMove          : (S, Double, Double) => Option[IndicatorLine],
     onScrolled          : S => Unit                 = (_: S) => (),
@@ -419,7 +427,7 @@ object DropIndicatorDnD {
                   handleEl.addEventListener("lostpointercapture", onLostPointerCaptureFn)
                 }
                 orbeonRootEl.classList.add(DraggingRootClass)
-                indicatorElOpt = Some(createDropIndicator(overlayHostEl(overlayAnchorEl(state))))
+                indicatorElOpt = Some(createDropIndicator(overlayHostEl(overlayAnchorEl(state)), indicatorClasses(state)))
                 dom.document.addEventListener("scroll", onScrollFn, useCapture = true)
               }
             }

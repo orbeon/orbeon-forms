@@ -351,6 +351,172 @@ class FormBuilderSaveSupportTest
       assert(hFb != hDiff)
       assert(hFb != hDiffLib)
     }
+
+    it("must normalize `<metadata>` child order and inter-element whitespace while preserving leaf and mixed-content whitespace") {
+      val base =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-instance">
+                  <form>
+                    <section-1>
+                      <grid-1>
+                        <control-1><image>a</image><annotation>b</annotation></control-1>
+                        <first-name/>
+                      </grid-1>
+                    </section-1>
+                  </form>
+                </xf:instance>
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <email><templates><template name="default"/></templates></email>
+                    <thumbnail>thumb</thumbnail>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xh:p><xh:b>Hello</xh:b> <xh:i>world</xh:i></xh:p>
+              <xh:pre><xh:span>a</xh:span> <xh:span>b</xh:span></xh:pre>
+              <xf:input id="c1-control"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val reorderedMetadataAndReindented =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms"><xh:head><xf:model id="fr-form-model">
+
+                <xf:instance id="fr-form-instance"><form><section-1><grid-1><control-1>
+                  <image>a</image>
+                  <annotation>b</annotation>
+                </control-1><first-name/></grid-1></section-1></form></xf:instance>
+                <xf:instance id="fr-form-metadata"><metadata>
+                    <thumbnail>thumb</thumbnail>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <email><templates><template name="default"/></templates></email>
+                  </metadata></xf:instance>
+              </xf:model></xh:head><xh:body>
+              <xh:p><xh:b>Hello</xh:b> <xh:i>world</xh:i></xh:p>
+              <xh:pre><xh:span>a</xh:span> <xh:span>b</xh:span></xh:pre>
+              <xf:input id="c1-control"><xf:label>Name</xf:label></xf:input>
+            </xh:body></xh:html>
+        )
+
+      val leafSpaceChanged =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-instance">
+                  <form>
+                    <section-1>
+                      <grid-1>
+                        <control-1><image>a</image><annotation>b</annotation></control-1>
+                        <first-name> </first-name>
+                      </grid-1>
+                    </section-1>
+                  </form>
+                </xf:instance>
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <email><templates><template name="default"/></templates></email>
+                    <thumbnail>thumb</thumbnail>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xh:p><xh:b>Hello</xh:b> <xh:i>world</xh:i></xh:p>
+              <xh:pre><xh:span>a</xh:span> <xh:span>b</xh:span></xh:pre>
+              <xf:input id="c1-control"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val mixedContentSpaceRemoved =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-instance">
+                  <form>
+                    <section-1>
+                      <grid-1>
+                        <control-1><image>a</image><annotation>b</annotation></control-1>
+                        <first-name/>
+                      </grid-1>
+                    </section-1>
+                  </form>
+                </xf:instance>
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <email><templates><template name="default"/></templates></email>
+                    <thumbnail>thumb</thumbnail>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xh:p><xh:b>Hello</xh:b><xh:i>world</xh:i></xh:p>
+              <xh:pre><xh:span>a</xh:span> <xh:span>b</xh:span></xh:pre>
+              <xf:input id="c1-control"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val preSpaceRemoved =
+        elemToDocumentInfo(
+          <xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-instance">
+                  <form>
+                    <section-1>
+                      <grid-1>
+                        <control-1><image>a</image><annotation>b</annotation></control-1>
+                        <first-name/>
+                      </grid-1>
+                    </section-1>
+                  </form>
+                </xf:instance>
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>acme</application-name>
+                    <form-name>order</form-name>
+                    <email><templates><template name="default"/></templates></email>
+                    <thumbnail>thumb</thumbnail>
+                  </metadata>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <xh:p><xh:b>Hello</xh:b> <xh:i>world</xh:i></xh:p>
+              <xh:pre><xh:span>a</xh:span><xh:span>b</xh:span></xh:pre>
+              <xf:input id="c1-control"><xf:label>Name</xf:label></xf:input>
+            </xh:body>
+          </xh:html>
+        )
+
+      val hBase       = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(base)
+      val hNormalized = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(reorderedMetadataAndReindented)
+      val hLeafSpace  = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(leafSpaceChanged)
+      val hMixed      = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(mixedContentSpaceRemoved)
+      val hPre        = org.orbeon.oxf.fr.FormDefinitionHash.canonicalFormContentHash(preSpaceRemoved)
+
+      assert(hBase == hNormalized)
+      assert(hBase != hLeafSpace)
+      assert(hBase != hMixed)
+      assert(hBase != hPre)
+    }
   }
 
   describe("Form Builder no-op save protection (#8205)") {

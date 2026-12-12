@@ -87,7 +87,7 @@
                     <thumbnail filename="emergency-medical-consent.webp" mediatype="image/webp" size="21634">/fr/service/persistence/crud/orbeon/builder/data/ff784f7a3727e1df1c4be1bbc55830f118c49ca6/c1109694c8f5cc72af9937d0a5b9a468a061c1b9.bin</thumbnail>
                     <allow-template-use>true</allow-template-use>
 
-                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email></metadata>
+                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email><content-hash>94142e4b360837694c548ebc012d32ab</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

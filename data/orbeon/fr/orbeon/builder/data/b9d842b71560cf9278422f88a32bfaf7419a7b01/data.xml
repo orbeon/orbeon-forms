@@ -194,6 +194,7 @@
                         </templates>
                         <parameters/>
                     </email>
+                    <content-hash>e575cfd483a395a44c659241d416f757</content-hash>
                 </metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">

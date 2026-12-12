@@ -120,7 +120,7 @@
 
 
 
-                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email></metadata>
+                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email><content-hash>a0f131b9e3954aede18ae40609250345</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

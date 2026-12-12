@@ -572,7 +572,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                     
                     
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>81895734488598c05db2348cef21e463</content-hash></metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">
                 <attachments>

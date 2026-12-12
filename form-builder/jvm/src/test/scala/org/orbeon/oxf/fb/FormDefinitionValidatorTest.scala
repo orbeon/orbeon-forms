@@ -17,8 +17,11 @@ import java.io.{File, FileInputStream}
 import org.orbeon.io.IOUtils.useAndClose
 import org.orbeon.oxf.fb.FormDefinitionValidator.*
 import org.orbeon.oxf.fb.ValidationIssue.*
+import org.orbeon.oxf.fr.XMLNames.{XBL, XH}
 import org.orbeon.oxf.fr.permission.Operation
+import org.orbeon.oxf.fr.{FormDefinitionHash, Names}
 import org.orbeon.oxf.test.ResourceManagerSupport
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.XPath
 import org.orbeon.oxf.xml.TransformerUtils
 import org.orbeon.oxf.xml.dom.Converter.*
@@ -1395,6 +1398,135 @@ class FormDefinitionValidatorTest
             issues.map(i => s"  - [${i.severity.entryName}/${i.code}] ${formatIssueMessage(i)}").mkString("\n")
 
       assert(problems.isEmpty, problems.mkString("\n", "\n\n", "\n"))
+    }
+
+    it("must have valid content hashes, provenance, and library hashes on all demo forms under data/orbeon/fr (#1795)") {
+      val frDataDir =
+        List(
+          new File("data/orbeon/fr"),
+          new File("../data/orbeon/fr")
+        ).find(_.isDirectory).getOrElse(fail("Could not find `data/orbeon/fr` directory"))
+
+      val builderDataDir = new File(frDataDir, "orbeon/builder/data")
+      assert(builderDataDir.isDirectory)
+
+      def readDoc(file: File) =
+        useAndClose(new FileInputStream(file)) { is =>
+          TransformerUtils.readTinyTree(XPath.GlobalConfiguration, is, file.toURI.toString, false, false)
+        }
+
+      def metadataElem(root: NodeInfo): NodeInfo =
+        (root descendant "metadata").headOption.getOrElse(fail("Missing `<metadata>` element"))
+
+      val ComponentUriR = """^http://orbeon\.org/oxf/xml/form-builder/component/([^/]+)/library$""".r
+
+      val problems = scala.collection.mutable.ListBuffer.empty[String]
+
+      // 1. Validate Form Builder `data.xml` files
+      val fbFiles =
+        Option(builderDataDir.listFiles).toList.flatten
+          .filter(_.isDirectory)
+          .sortBy(_.getName)
+          .map(d => (d.getName, new File(d, "data.xml")))
+          .filter(_._2.isFile)
+
+      assert(fbFiles.nonEmpty)
+
+      val fbByAppForm = scala.collection.mutable.Map.empty[(String, String), (String, String)]
+      for ((docId, dataFile) <- fbFiles) {
+        val doc        = readDoc(dataFile)
+        val meta       = metadataElem(doc.rootElement)
+        val app        = meta.elemValue("application-name").trimAllToEmpty
+        val form       = meta.elemValue("form-name").trimAllToEmpty
+        val storedHash = meta.elemValue(FormDefinitionHash.ContentHashElementName).trimAllToEmpty
+        val actualHash = FormDefinitionHash.canonicalFormContentHash(doc)
+
+        if (storedHash != actualHash)
+          problems += s"orbeon/builder/data/$docId/data.xml ($app/$form): `<content-hash>` is `$storedHash`, expected `$actualHash`"
+
+        fbByAppForm((app, form)) = (docId, actualHash)
+      }
+
+      // 2. Validate published `form.xhtml` files
+      val publishedForms =
+        for {
+          appDir   <- Option(frDataDir.listFiles).toList.flatten.filter(_.isDirectory).sortBy(_.getName)
+          formDir  <- Option(appDir.listFiles).toList.flatten.filter(_.isDirectory).sortBy(_.getName)
+          formFile =  new File(new File(formDir, "form"), "form.xhtml")
+          if formFile.isFile
+        } yield
+          (appDir.getName, formDir.getName, formFile)
+
+      assert(publishedForms.nonEmpty)
+
+      val publishedDocs =
+        publishedForms.map { case (app, form, file) =>
+          val doc        = readDoc(file)
+          val meta       = metadataElem(doc.rootElement)
+          val storedHash = meta.elemValue(FormDefinitionHash.ContentHashElementName).trimAllToEmpty
+          val actualHash = FormDefinitionHash.canonicalFormContentHash(doc)
+          (app, form, file, doc, meta, storedHash, actualHash)
+        }
+
+      val publishedHashByAppForm =
+        publishedDocs.map { case (app, form, _, _, _, _, actualHash) => (app, form) -> actualHash }.toMap
+
+      for ((app, form, _, doc, meta, storedHash, actualHash) <- publishedDocs) {
+        val label = s"$app/$form/form/form.xhtml"
+
+        if (storedHash != actualHash)
+          problems += s"$label: `<content-hash>` is `$storedHash`, expected `$actualHash`"
+
+        fbByAppForm.get((app, form)).foreach { case (fbDocId, fbHash) =>
+          val storedSourceDocId = meta.elemValue(FormDefinitionHash.SourceDocumentIdElementName).trimAllToEmpty
+          if (storedSourceDocId != fbDocId)
+            problems += s"$label: `<source-document-id>` is `$storedSourceDocId`, expected `$fbDocId`"
+          if (actualHash != fbHash)
+            problems += s"$label: published hash `$actualHash` does not match Form Builder `data.xml` hash `$fbHash`"
+        }
+
+        // 3. Validate section template library `@content-hash` attributes on `<library-versions>/*`
+        val usedLibraryApps: Set[String] =
+          (for {
+            binding <- doc.rootElement / (XH -> "head") / (XBL -> "xbl") / (XBL -> "binding")
+            if binding.attTokens("class")("fr-section-component")
+            elemAtt <- binding.attValueOpt("element")
+            prefix  <- elemAtt.splitTo[List]("|").headOption
+            uri     <- binding.namespaceMappings.toMap.get(prefix)
+            libApp  <- uri match {
+              case ComponentUriR(a) => Some(a)
+              case _                => None
+            }
+          } yield libApp).toSet
+
+        val expectedScopeHashes: Map[String, String] =
+          usedLibraryApps.flatMap { libApp =>
+            val scopeName =
+              if (libApp == Names.GlobalLibraryAppName) Names.GlobalLibraryAppName
+              else if (libApp == Names.SpecialLibraryAppName) Names.SpecialLibraryAppName
+              else "app"
+            publishedHashByAppForm.get((libApp, Names.LibraryFormName)).map(scopeName -> _)
+          }.toMap
+
+        val libVersionsChildren =
+          (meta / Names.LibraryVersionsElemName / *).map { elem =>
+            elem.localname -> elem.attValueOpt(FormDefinitionHash.ContentHashElementName).flatMap(_.trimAllToOpt)
+          }.toMap
+
+        for ((scope, expectedHash) <- expectedScopeHashes) {
+          libVersionsChildren.get(scope).flatten match {
+            case Some(h) if h == expectedHash => // ok
+            case other =>
+              problems += s"$label: `<library-versions><$scope content-hash=...>` is `$other`, expected `Some($expectedHash)`"
+          }
+        }
+
+        for ((scope, Some(recordedHash)) <- libVersionsChildren if ! expectedScopeHashes.contains(scope)) {
+          problems += s"$label: unexpected `@content-hash` (`$recordedHash`) on unused `<library-versions><$scope>`"
+        }
+      }
+
+      assert(problems.isEmpty, problems.mkString("\n", "\n", "\n"))
     }
   }
 

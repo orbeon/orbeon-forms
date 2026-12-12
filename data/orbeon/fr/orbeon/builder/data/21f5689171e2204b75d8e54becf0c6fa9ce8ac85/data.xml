@@ -106,7 +106,7 @@
                     <data-migration>enabled</data-migration>
                     <grid-tab-order>default</grid-tab-order>
                     
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="pta-remittance.webp" mediatype="image/webp" size="52496">/fr/service/persistence/crud/orbeon/builder/data/21f5689171e2204b75d8e54becf0c6fa9ce8ac85/88a9b4bf656283ccc00bf2ae636e65d447a6a7b5.bin</thumbnail></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="pta-remittance.webp" mediatype="image/webp" size="52496">/fr/service/persistence/crud/orbeon/builder/data/21f5689171e2204b75d8e54becf0c6fa9ce8ac85/88a9b4bf656283ccc00bf2ae636e65d447a6a7b5.bin</thumbnail><content-hash>ca6f43234ea3d47f79fd559494b9f947</content-hash></metadata>
             </xf:instance>
 
 

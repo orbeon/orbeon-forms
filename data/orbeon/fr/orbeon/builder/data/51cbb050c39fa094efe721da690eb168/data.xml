@@ -61,7 +61,7 @@
                     <wizard>false</wizard>
                     <data-migration>enabled</data-migration>
                     <density>roomy</density>
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="feedback.webp" mediatype="image/webp" size="28030">/fr/service/persistence/crud/orbeon/builder/data/51cbb050c39fa094efe721da690eb168/9d7abe01aa22427482315ae48132d918e09c1029.bin</thumbnail></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="feedback.webp" mediatype="image/webp" size="28030">/fr/service/persistence/crud/orbeon/builder/data/51cbb050c39fa094efe721da690eb168/9d7abe01aa22427482315ae48132d918e09c1029.bin</thumbnail><content-hash>1f392baceb6a0ee99ce06899315dca65</content-hash></metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">
                 <attachments>

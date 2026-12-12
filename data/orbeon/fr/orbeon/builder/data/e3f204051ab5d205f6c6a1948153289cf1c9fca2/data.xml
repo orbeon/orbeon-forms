@@ -383,6 +383,7 @@
                     <wizard-mode>free</wizard-mode>
                     <data-migration>enabled</data-migration>
                     <density>comfortable</density>
+                    <content-hash>8c08c99d62c90e61c095ca2364542bf6</content-hash>
                 </metadata>
                 </xf:instance>
                 <xf:instance id="fr-form-attachments">

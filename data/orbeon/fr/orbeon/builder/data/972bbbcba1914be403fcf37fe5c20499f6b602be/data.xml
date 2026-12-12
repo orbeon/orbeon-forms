@@ -34,7 +34,7 @@
                         <_>1</_><orbeon>2</orbeon>
                     </library-versions>
                     <created-with-version>2026.1-SNAPSHOT PE</created-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
-                <allow-template-use>true</allow-template-use><thumbnail filename="survey.webp" mediatype="image/webp" size="23402">/fr/service/persistence/crud/orbeon/builder/data/972bbbcba1914be403fcf37fe5c20499f6b602be/e3a697851a102b3862f3b646114ecefeb315a1bd.bin</thumbnail><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email></metadata>
+                <allow-template-use>true</allow-template-use><thumbnail filename="survey.webp" mediatype="image/webp" size="23402">/fr/service/persistence/crud/orbeon/builder/data/972bbbcba1914be403fcf37fe5c20499f6b602be/e3a697851a102b3862f3b646114ecefeb315a1bd.bin</thumbnail><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>4a878390077498fbcdb4261cb8a69bdf</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

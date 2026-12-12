@@ -103,6 +103,7 @@
                     <thumbnail filename="dependent-dropdowns.webp" mediatype="image/webp" size="19252">/fr/service/persistence/crud/orbeon/builder/data/df4e5accdd12b409495abaf541e61914c0b1d272/2ee9dabe0eb5ae6eb40e65fd97bf92ef84ad0181.bin</thumbnail>
                     <allow-template-use>true</allow-template-use>
                     <singleton>true</singleton>
+                    <content-hash>cff0e96c65c08780a510b658d9576571</content-hash>
                 </metadata>
             </xf:instance>
 

@@ -129,7 +129,7 @@
 
 
 
-                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email><thumbnail filename="public-records.webp" mediatype="image/webp" size="42558">/fr/service/persistence/crud/orbeon/builder/data/f2d5187098bfd0e60de353ed7bb9a2f5021b3ee8/12c2f9955aa9b65959405901088d5594b8622f6f.bin</thumbnail><allow-template-use>true</allow-template-use></metadata>
+                <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email><thumbnail filename="public-records.webp" mediatype="image/webp" size="42558">/fr/service/persistence/crud/orbeon/builder/data/f2d5187098bfd0e60de353ed7bb9a2f5021b3ee8/12c2f9955aa9b65959405901088d5594b8622f6f.bin</thumbnail><allow-template-use>true</allow-template-use><content-hash>c84ee89e43dc9c9f5052118ebc433b2b</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

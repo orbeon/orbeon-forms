@@ -114,7 +114,7 @@
                     <allow-template-use>true</allow-template-use>
                     <wizard>false</wizard>
                     <density>comfortable</density>
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="inventory.webp" mediatype="image/webp" size="38670">/fr/service/persistence/crud/orbeon/builder/data/fb974dd165f865f7aedc1760daaeeef79a14c67c/765497128dc96eed5774ca67f8f064a3e1450c8d.bin</thumbnail></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="inventory.webp" mediatype="image/webp" size="38670">/fr/service/persistence/crud/orbeon/builder/data/fb974dd165f865f7aedc1760daaeeef79a14c67c/765497128dc96eed5774ca67f8f064a3e1450c8d.bin</thumbnail><content-hash>d5ac4366b66116ec756a71a7b1050cac</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

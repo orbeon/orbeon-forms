@@ -73,9 +73,15 @@ object DemoSqliteDatabase {
           .asScala
           .toSeq
 
-        // Import form definitions first, then data files
-        val (formFilesToImport, dataFilesToImport) = unsortedFilesToImport.partition(_.toString.endsWith(FormRunnerPersistence.FormXhtml))
-        val sortedFilesToImport                    = formFilesToImport ++ dataFilesToImport
+        // Import Form Builder data (`orbeon/builder/data/*`) first so its `last_modified_time` precedes published form
+        // definitions, then published `form.xhtml` definitions (needed to index regular form data), then remaining data files.
+        val builderDataDir = dataFiles.resolve("orbeon").resolve("builder").resolve("data")
+        val (builderDataFilesToImport, nonBuilderFilesToImport) =
+          unsortedFilesToImport.partition(_.startsWith(builderDataDir))
+        val (formFilesToImport, otherDataFilesToImport) =
+          nonBuilderFilesToImport.partition(_.toString.endsWith(FormRunnerPersistence.FormXhtml))
+        val sortedFilesToImport =
+          builderDataFilesToImport ++ formFilesToImport ++ otherDataFilesToImport
 
         for (filesToImport <- sortedFilesToImport) {
           importFile(dataFiles, filesToImport)

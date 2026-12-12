@@ -38,7 +38,7 @@
                     <wizard-subsections-nav>false</wizard-subsections-nav>
                     <wizard-mode>lax</wizard-mode>
                     <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="w4.webp" mediatype="image/webp" size="51732">/fr/service/persistence/crud/orbeon/builder/data/2e163084a7d277a15b8b90e2b37821e6bb612537/03e3be6b65a395d60f8e310f09049185f61b2a48.bin</thumbnail></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="w4.webp" mediatype="image/webp" size="51732">/fr/service/persistence/crud/orbeon/builder/data/2e163084a7d277a15b8b90e2b37821e6bb612537/03e3be6b65a395d60f8e310f09049185f61b2a48.bin</thumbnail><content-hash>b635a7bed28de1aa71c9082abf3fc7dc</content-hash></metadata>
             </xf:instance>
 
             

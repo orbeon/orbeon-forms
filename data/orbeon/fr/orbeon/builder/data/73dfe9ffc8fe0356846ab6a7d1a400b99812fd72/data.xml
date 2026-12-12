@@ -459,6 +459,7 @@
                         <parameters/>
                     </email>
                     <allow-template-use>true</allow-template-use>
+                    <content-hash>8b1813ff906e406e3e520b57fd001ca5</content-hash>
                 </metadata>
             </xf:instance>
 

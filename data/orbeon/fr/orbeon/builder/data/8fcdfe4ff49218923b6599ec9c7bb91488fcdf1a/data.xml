@@ -52,7 +52,7 @@
 <subject>Autorisation de paiement / demande de remboursement</subject>
 <body mediatype="text/html">&lt;div&gt;Veuillez trouver ci-joint le PDF de la demande. Assurez-vous de vérifier auprès du demandeur la légitimité de la demande et de recueillir les pièces justificatives telles que les factures et reçus. Vous pouvez &lt;a href="{$link}"&gt;consulter la demande en ligne&lt;/a&gt;.&lt;/div&gt;</body>
 <exclude-from-all-control-values/>
-</template></templates><parameters><param type="LinkToViewPageParam"><name>link</name></param></parameters></email></metadata>
+</template></templates><parameters><param type="LinkToViewPageParam"><name>link</name></param></parameters></email><content-hash>d3670b744b69bc62a5db7712064c8fd9</content-hash></metadata>
             </xf:instance>
 
 

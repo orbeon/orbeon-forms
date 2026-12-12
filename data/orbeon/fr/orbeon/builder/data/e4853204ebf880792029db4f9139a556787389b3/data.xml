@@ -81,7 +81,7 @@
                     
                     <allow-template-use>true</allow-template-use>
 
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="document-request.webp" mediatype="image/webp" size="30720">/fr/service/persistence/crud/orbeon/builder/data/e4853204ebf880792029db4f9139a556787389b3/0ea35a29e6000bcda98490d4ecf0cf1398f0dc33.bin</thumbnail></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="document-request.webp" mediatype="image/webp" size="30720">/fr/service/persistence/crud/orbeon/builder/data/e4853204ebf880792029db4f9139a556787389b3/0ea35a29e6000bcda98490d4ecf0cf1398f0dc33.bin</thumbnail><content-hash>4d3f9b24c26c5cc853c5f1788da561e9</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

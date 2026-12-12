@@ -59,7 +59,7 @@
                         <_>1</_><orbeon>2</orbeon>
                     </library-versions>
                     <created-with-version>2024.1-SNAPSHOT PE</created-with-version><updated-with-version>2024.1-SNAPSHOT PE</updated-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
-                <allow-template-use>true</allow-template-use><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="invoice.webp" mediatype="image/webp" size="36962">/fr/service/persistence/crud/orbeon/builder/data/fe5a3fc91925584d9adafb313f199890da79d74b/15d6052f608924c5aa67a6da2e230255d245306d.bin</thumbnail></metadata>
+                <allow-template-use>true</allow-template-use><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="invoice.webp" mediatype="image/webp" size="36962">/fr/service/persistence/crud/orbeon/builder/data/fe5a3fc91925584d9adafb313f199890da79d74b/15d6052f608924c5aa67a6da2e230255d245306d.bin</thumbnail><content-hash>dc45711831501f020805432353d69e64</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

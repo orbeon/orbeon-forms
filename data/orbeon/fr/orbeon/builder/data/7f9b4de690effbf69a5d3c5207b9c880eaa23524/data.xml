@@ -52,7 +52,7 @@
                         <_>1</_><orbeon>2</orbeon>
                     </library-versions>
                     <created-with-version>2024.1-SNAPSHOT PE</created-with-version><updated-with-version>2024.1-SNAPSHOT PE</updated-with-version><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
-                <allow-template-use>true</allow-template-use><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="medical-record-amendment.webp" mediatype="image/webp" size="15386">/fr/service/persistence/crud/orbeon/builder/data/7f9b4de690effbf69a5d3c5207b9c880eaa23524/640eba4403a3f5b7d5081d6f2d1aa2992dc27734.bin</thumbnail></metadata>
+                <allow-template-use>true</allow-template-use><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><thumbnail filename="medical-record-amendment.webp" mediatype="image/webp" size="15386">/fr/service/persistence/crud/orbeon/builder/data/7f9b4de690effbf69a5d3c5207b9c880eaa23524/640eba4403a3f5b7d5081d6f2d1aa2992dc27734.bin</thumbnail><content-hash>c2a883c6400aff4bfb1ab241d2b90448</content-hash></metadata>
             </xf:instance>
 
             <!-- Attachments -->

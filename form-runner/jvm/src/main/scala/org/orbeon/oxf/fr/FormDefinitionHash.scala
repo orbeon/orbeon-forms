@@ -13,8 +13,8 @@
  */
 package org.orbeon.oxf.fr
 
-import org.orbeon.oxf.fr.XMLNames.{XBL, XH}
-import org.orbeon.oxf.xml.{TransformerUtils, XMLReceiverAdapter}
+import org.orbeon.oxf.fr.XMLNames.{XBL, XF, XH, XS, XXF}
+import org.orbeon.oxf.xml.{TransformerUtils, XMLConstants, XMLReceiverAdapter}
 import org.orbeon.saxon.om.NodeInfo
 import org.xml.sax.Attributes
 
@@ -41,19 +41,23 @@ object FormDefinitionHash {
    */
   def canonicalBuilderSaveHash(doc: NodeInfo): String =
     computeHash(
-      doc                      = doc,
-      skippedMetadataChildren  = BuilderSaveSkippedMetadataElements,
-      skipHeadXbl              = false,
-      normalizeCrudAttachments = false,
-      normalizeLibraryVersions = false,
-      hexLength                = 64
+      doc                          = doc,
+      skippedMetadataChildren      = BuilderSaveSkippedMetadataElements,
+      skipHeadXbl                  = false,
+      normalizeCrudAttachments     = false,
+      normalizeLibraryVersions     = false,
+      normalizeMetadataOrder       = false,
+      ignoreInterElementWhitespace = false,
+      hexLength                    = 64
     )
 
   /**
    * Compact canonical SHA-256 hex digest (32 chars / 128 bits) for comparing a saved Form Builder form definition
    * against a published form definition (Phase 3 / Tier 2).
    *
-   * - Invariant to namespace declaration placement, attribute order, and pure indentation directly inside `<metadata>` / `<xh:head>`.
+   * - Invariant to namespace declaration placement, attribute order, `<metadata>` direct child order (since publish
+   *   can reorder elements such as `<email>` relative to `<thumbnail>`), and inter-element formatting whitespace
+   *   (outside whitespace-preserving and mixed-content elements, and always preserving leaf element text verbatim).
    * - Excludes publish-only / lifecycle `<metadata>` children (`available`, `version-comment`, `updated-with-version`,
    *   `migration`, `content-hash`, `source-document-id`).
    * - Normalizes `<metadata><library-versions>` by ignoring default version `"1"` / empty entries and omitting an
@@ -65,12 +69,14 @@ object FormDefinitionHash {
    */
   def canonicalFormContentHash(doc: NodeInfo): String =
     computeHash(
-      doc                      = doc,
-      skippedMetadataChildren  = PublishComparisonSkippedMetadataElements,
-      skipHeadXbl              = true,
-      normalizeCrudAttachments = true,
-      normalizeLibraryVersions = true,
-      hexLength                = 32
+      doc                          = doc,
+      skippedMetadataChildren      = PublishComparisonSkippedMetadataElements,
+      skipHeadXbl                  = true,
+      normalizeCrudAttachments     = true,
+      normalizeLibraryVersions     = true,
+      normalizeMetadataOrder       = true,
+      ignoreInterElementWhitespace = true,
+      hexLength                    = 32
     )
 
   /**
@@ -89,13 +95,15 @@ object FormDefinitionHash {
     } else {
       val digest   = MessageDigest.getInstance("SHA-256")
       val receiver = new CanonicalHashReceiver(
-        digest                   = digest,
-        skippedMetadataChildren  = Set.empty,
-        skipHeadXbl              = false,
-        normalizeCrudAttachments = normalizeCrudAttachments,
-        normalizeLibraryVersions = false,
-        extraSkipElement         = skipElement,
-        extraIgnoreWhitespaceIn  = ignoreWhitespaceInside
+        rootDigest                   = digest,
+        skippedMetadataChildren      = Set.empty,
+        skipHeadXbl                  = false,
+        normalizeCrudAttachments     = normalizeCrudAttachments,
+        normalizeLibraryVersions     = false,
+        normalizeMetadataOrder       = false,
+        ignoreInterElementWhitespace = false,
+        extraSkipElement             = skipElement,
+        extraIgnoreWhitespaceIn      = ignoreWhitespaceInside
       )
       TransformerUtils.sourceToSAX(node, receiver)
       bytesToHex(digest.digest()).take(32)
@@ -107,6 +115,7 @@ object FormDefinitionHash {
     val LibraryVersionsLocalName = "library-versions"
     val HeadLocalName            = "head"
     val XblLocalName             = "xbl"
+    val EXF                      = "http://www.exforms.org/exf/1-0"
 
     val BuilderSaveSkippedMetadataElements: Set[String] = Set(
       "updated-with-version",
@@ -122,27 +131,86 @@ object FormDefinitionHash {
       SourceDocumentIdElementName
     )
 
+    // Elements whose subtrees preserve whitespace verbatim (matching `oxf.xforms.whitespace.base.preserve` plus
+    // inline/text mixed-content elements where a space between child elements is semantically significant).
+    val PreserveWhitespaceElements: Set[(String, String)] = Set(
+      (XF,  "var"),
+      (XXF, "var"),
+      (XF,  "variable"),
+      (XXF, "variable"),
+      (EXF, "variable"),
+      (XF,  "setvalue"),
+      (XF,  "value"),
+      (XXF, "sequence"),
+      (XXF, "script"),
+      (XS,  "schema"),
+      (XH,  "pre"),
+      (XH,  "textarea"),
+      (XH,  "script"),
+      (XH,  "style"),
+      (XH,  "template"),
+      (XH,  "p"),
+      (XH,  "span"),
+      (XH,  "li"),
+      (XH,  "a"),
+      (XH,  "b"),
+      (XH,  "strong"),
+      (XH,  "i"),
+      (XH,  "em"),
+      (XH,  "u"),
+      (XH,  "small"),
+      (XH,  "sub"),
+      (XH,  "sup"),
+      (XH,  "code"),
+      (XH,  "kbd"),
+      (XH,  "samp"),
+      (XH,  "q"),
+      (XH,  "cite"),
+      (XH,  "abbr"),
+      (XH,  "label"),
+      (XH,  "legend"),
+      (XH,  "caption"),
+      (XH,  "dt"),
+      (XH,  "dd"),
+      (XH,  "title"),
+      (XH,  "h1"),
+      (XH,  "h2"),
+      (XH,  "h3"),
+      (XH,  "h4"),
+      (XH,  "h5"),
+      (XH,  "h6"),
+      (XF,  "label"),
+      (XF,  "hint"),
+      (XF,  "help"),
+      (XF,  "alert"),
+      (XF,  "message")
+    )
+
     val CrudAttachmentPathR =
       """^/fr/service/persistence/crud/[^/]+/[^/]+/(?:form|data/[^/]+|draft/[^/]+)/([^/?#]+)$""".r
 
     def computeHash(
-      doc                     : NodeInfo,
-      skippedMetadataChildren : Set[String],
-      skipHeadXbl             : Boolean,
-      normalizeCrudAttachments: Boolean,
-      normalizeLibraryVersions: Boolean,
-      hexLength               : Int
+      doc                         : NodeInfo,
+      skippedMetadataChildren     : Set[String],
+      skipHeadXbl                 : Boolean,
+      normalizeCrudAttachments    : Boolean,
+      normalizeLibraryVersions    : Boolean,
+      normalizeMetadataOrder      : Boolean,
+      ignoreInterElementWhitespace: Boolean,
+      hexLength                   : Int
     ): String =
       if (doc == null) {
         ""
       } else {
         val digest   = MessageDigest.getInstance("SHA-256")
         val receiver = new CanonicalHashReceiver(
-          digest                   = digest,
-          skippedMetadataChildren  = skippedMetadataChildren,
-          skipHeadXbl              = skipHeadXbl,
-          normalizeCrudAttachments = normalizeCrudAttachments,
-          normalizeLibraryVersions = normalizeLibraryVersions
+          rootDigest                   = digest,
+          skippedMetadataChildren      = skippedMetadataChildren,
+          skipHeadXbl                  = skipHeadXbl,
+          normalizeCrudAttachments     = normalizeCrudAttachments,
+          normalizeLibraryVersions     = normalizeLibraryVersions,
+          normalizeMetadataOrder       = normalizeMetadataOrder,
+          ignoreInterElementWhitespace = ignoreInterElementWhitespace
         )
         TransformerUtils.sourceToSAX(doc, receiver)
         bytesToHex(digest.digest()).take(hexLength)
@@ -158,56 +226,83 @@ object FormDefinitionHash {
         }
       }
 
+    def isPreserveWhitespaceElement(uri: String, localName: String, attributes: Attributes): Boolean =
+      PreserveWhitespaceElements.contains((uri, localName)) ||
+      (uri == XF && localName == "action" && attributes.getValue("type") == "xpath") ||
+      attributes.getValue(XMLConstants.XML_URI, "space") == "preserve"
+
+    final class ElementFrame(
+      val uri               : String,
+      val localName         : String,
+      val preserveWhitespace: Boolean,
+      var hasChildElement   : Boolean = false
+    )
+
     final class CanonicalHashReceiver(
-      digest                  : MessageDigest,
-      skippedMetadataChildren : Set[String],
-      skipHeadXbl             : Boolean,
-      normalizeCrudAttachments: Boolean,
-      normalizeLibraryVersions: Boolean,
-      extraSkipElement        : (String, String) => Boolean = (_, _) => false,
-      extraIgnoreWhitespaceIn : (String, String) => Boolean = (_, _) => false
+      rootDigest                  : MessageDigest,
+      skippedMetadataChildren     : Set[String],
+      skipHeadXbl                 : Boolean,
+      normalizeCrudAttachments    : Boolean,
+      normalizeLibraryVersions    : Boolean,
+      normalizeMetadataOrder      : Boolean,
+      ignoreInterElementWhitespace: Boolean,
+      extraSkipElement            : (String, String) => Boolean = (_, _) => false,
+      extraIgnoreWhitespaceIn     : (String, String) => Boolean = (_, _) => false
     ) extends XMLReceiverAdapter {
 
-      private var parentStack: List[(String, String)] = Nil
-      private var skipDepth  : Int                    = 0
-      private val textBuf                             = new java.lang.StringBuilder
+      private var currentDigest: MessageDigest      = rootDigest
+      private var parentStack  : List[ElementFrame] = Nil
+      private var skipDepth    : Int                = 0
+      private val textBuf                           = new java.lang.StringBuilder
+
+      // Buffered state when normalizing `<metadata>` direct child order
+      private var metadataDepth       : Int = 0
+      private val metadataChildDigests      = ArrayBuffer.empty[String]
 
       // Buffered state when normalizing `<metadata><library-versions>`
       private var libVersionsDepth: Int = 0
       private val libVersionsEntries    = ArrayBuffer.empty[(String, String)]
       private val libVersionTextBuf     = new java.lang.StringBuilder
 
-      private def updateInt(v: Int): Unit = {
-        digest.update((v >>> 24).toByte)
-        digest.update((v >>> 16).toByte)
-        digest.update((v >>>  8).toByte)
-        digest.update( v        .toByte)
+      private def updateInt(d: MessageDigest, v: Int): Unit = {
+        d.update((v >>> 24).toByte)
+        d.update((v >>> 16).toByte)
+        d.update((v >>>  8).toByte)
+        d.update( v        .toByte)
       }
 
-      private def updateTag(tag: Byte): Unit =
-        digest.update(tag)
+      private def updateTag(d: MessageDigest, tag: Byte): Unit =
+        d.update(tag)
 
-      private def updateString(s: String): Unit = {
+      private def updateString(d: MessageDigest, s: String): Unit = {
         val bytes = s.getBytes(StandardCharsets.UTF_8)
-        updateInt(bytes.length)
-        digest.update(bytes)
+        updateInt(d, bytes.length)
+        d.update(bytes)
       }
+
+      private def isParentMetadata: Boolean =
+        parentStack.headOption.exists(f => f.uri.isEmpty && f.localName == MetadataLocalName)
+
+      private def isParentHead: Boolean =
+        parentStack.headOption.exists(f => f.uri == XH && f.localName == HeadLocalName)
 
       private def flushText(): Unit =
         if (textBuf.length() > 0) {
           val text = textBuf.toString
           textBuf.setLength(0)
 
+          val parentOpt = parentStack.headOption
           val ignoreIndentation =
             text.forall(_.isWhitespace) && (
-              parentStack.headOption.contains(("", MetadataLocalName)) ||
-              (skipHeadXbl && parentStack.headOption.contains((XH, HeadLocalName))) ||
-              parentStack.headOption.exists { case (u, ln) => extraIgnoreWhitespaceIn(u, ln) }
+              (ignoreInterElementWhitespace && parentOpt.exists(f => f.hasChildElement && ! f.preserveWhitespace)) ||
+              isParentMetadata ||
+              (skipHeadXbl && isParentHead) ||
+              parentOpt.exists(f => extraIgnoreWhitespaceIn(f.uri, f.localName))
             )
 
           if (! ignoreIndentation) {
-            updateTag('T'.toByte)
-            updateString(normalizeValue(text, normalizeCrudAttachments))
+            updateTag(currentDigest, 'T'.toByte)
+            updateString(currentDigest, normalizeValue(text, normalizeCrudAttachments))
           }
         }
 
@@ -215,23 +310,25 @@ object FormDefinitionHash {
         val effectiveUri = Option(uri).getOrElse("")
         val effectiveLn  = Option(localname).getOrElse("")
 
+        parentStack.headOption.foreach(_.hasChildElement = true)
+
         val shouldSkip =
           (
             effectiveUri.isEmpty &&
             skippedMetadataChildren.contains(effectiveLn) &&
-            parentStack.headOption.contains(("", MetadataLocalName))
+            isParentMetadata
           ) || (
             skipHeadXbl &&
             effectiveUri == XBL &&
             effectiveLn == XblLocalName &&
-            parentStack.headOption.contains((XH, HeadLocalName))
+            isParentHead
           ) || extraSkipElement(effectiveUri, effectiveLn)
 
         val isNormalizedLibVersions =
           normalizeLibraryVersions &&
           effectiveUri.isEmpty &&
           effectiveLn == LibraryVersionsLocalName &&
-          parentStack.headOption.contains(("", MetadataLocalName))
+          isParentMetadata
 
         if (skipDepth > 0) {
           skipDepth += 1
@@ -248,9 +345,22 @@ object FormDefinitionHash {
           skipDepth = 1
         } else {
           flushText()
-          updateTag('E'.toByte)
-          updateString(effectiveUri)
-          updateString(effectiveLn)
+
+          if (normalizeMetadataOrder) {
+            if (metadataDepth == 0 && effectiveUri.isEmpty && effectiveLn == MetadataLocalName) {
+              metadataDepth = 1
+              metadataChildDigests.clear()
+            } else if (metadataDepth == 1) {
+              currentDigest = MessageDigest.getInstance("SHA-256")
+              metadataDepth = 2
+            } else if (metadataDepth >= 2) {
+              metadataDepth += 1
+            }
+          }
+
+          updateTag(currentDigest, 'E'.toByte)
+          updateString(currentDigest, effectiveUri)
+          updateString(currentDigest, effectiveLn)
 
           val attCount = attributes.getLength
           if (attCount > 0) {
@@ -273,15 +383,17 @@ object FormDefinitionHash {
             }
             val sortedAtts = atts.result().sortBy { case (u, ln, _) => (u, ln) }
             sortedAtts.foreach { case (u, ln, v) =>
-              updateTag('A'.toByte)
-              updateString(u)
-              updateString(ln)
-              updateString(v)
+              updateTag(currentDigest, 'A'.toByte)
+              updateString(currentDigest, u)
+              updateString(currentDigest, ln)
+              updateString(currentDigest, v)
             }
           }
         }
 
-        parentStack = (effectiveUri, effectiveLn) :: parentStack
+        val parentPreserve = parentStack.headOption.exists(_.preserveWhitespace)
+        val elemPreserve   = parentPreserve || isPreserveWhitespaceElement(effectiveUri, effectiveLn, attributes)
+        parentStack = new ElementFrame(effectiveUri, effectiveLn, elemPreserve) :: parentStack
       }
 
       override def characters(chars: Array[Char], start: Int, length: Int): Unit =
@@ -302,30 +414,58 @@ object FormDefinitionHash {
               libVersionsEntries += ((Option(localname).getOrElse(""), trimmed))
             libVersionTextBuf.setLength(0)
           } else if (libVersionsDepth == 1 && libVersionsEntries.nonEmpty) {
-            updateTag('E'.toByte)
-            updateString("")
-            updateString(LibraryVersionsLocalName)
+            val targetDigest =
+              if (normalizeMetadataOrder && metadataDepth == 1)
+                MessageDigest.getInstance("SHA-256")
+              else
+                currentDigest
+
+            updateTag(targetDigest, 'E'.toByte)
+            updateString(targetDigest, "")
+            updateString(targetDigest, LibraryVersionsLocalName)
             libVersionsEntries.sortBy(_._1).foreach { case (ln, v) =>
-              updateTag('E'.toByte)
-              updateString("")
-              updateString(ln)
-              updateTag('T'.toByte)
-              updateString(v)
-              updateTag('e'.toByte)
-              updateString("")
-              updateString(ln)
+              updateTag(targetDigest, 'E'.toByte)
+              updateString(targetDigest, "")
+              updateString(targetDigest, ln)
+              updateTag(targetDigest, 'T'.toByte)
+              updateString(targetDigest, v)
+              updateTag(targetDigest, 'e'.toByte)
+              updateString(targetDigest, "")
+              updateString(targetDigest, ln)
             }
-            updateTag('e'.toByte)
-            updateString("")
-            updateString(LibraryVersionsLocalName)
+            updateTag(targetDigest, 'e'.toByte)
+            updateString(targetDigest, "")
+            updateString(targetDigest, LibraryVersionsLocalName)
+
+            if (normalizeMetadataOrder && metadataDepth == 1)
+              metadataChildDigests += bytesToHex(targetDigest.digest())
+
             libVersionsEntries.clear()
           }
           libVersionsDepth -= 1
         } else {
           flushText()
-          updateTag('e'.toByte)
-          updateString(Option(uri).getOrElse(""))
-          updateString(Option(localname).getOrElse(""))
+
+          if (normalizeMetadataOrder && metadataDepth == 1) {
+            metadataChildDigests.sorted.foreach { childHex =>
+              updateTag(rootDigest, 'M'.toByte)
+              updateString(rootDigest, childHex)
+            }
+            metadataChildDigests.clear()
+            metadataDepth = 0
+          }
+
+          updateTag(currentDigest, 'e'.toByte)
+          updateString(currentDigest, Option(uri).getOrElse(""))
+          updateString(currentDigest, Option(localname).getOrElse(""))
+
+          if (normalizeMetadataOrder && metadataDepth >= 2) {
+            metadataDepth -= 1
+            if (metadataDepth == 1) {
+              metadataChildDigests += bytesToHex(currentDigest.digest())
+              currentDigest = rootDigest
+            }
+          }
         }
         parentStack = parentStack.tail
       }

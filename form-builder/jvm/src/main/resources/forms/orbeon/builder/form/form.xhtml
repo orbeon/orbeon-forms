@@ -86,12 +86,10 @@
                         <fr:summary-show/>
                     </fr:index>
                 </xf:output>
-                <fr:image-attachment id="thumbnail-control" bind="thumbnail-bind" class="fr-attachment">
+                <xf:output id="thumbnail-control" bind="thumbnail-bind">
                     <xf:label ref="$form-resources/thumbnail/label"/>
-                    <fr:index>
-                        <fr:summary-show search="false"/>
-                    </fr:index>
-                </fr:image-attachment>
+                    <fr:index/>
+                </xf:output>
                 <xf:output id="allow-template-use-control" bind="allow-template-use-bind">
                     <xf:label ref="$form-resources/allow-template-use/label"/>
                     <fr:index/>

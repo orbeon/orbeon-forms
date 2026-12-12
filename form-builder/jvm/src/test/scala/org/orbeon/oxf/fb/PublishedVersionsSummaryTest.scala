@@ -51,42 +51,14 @@ class PublishedVersionsSummaryTest
 
   private val SampleFormUrl = "oxf:/org/orbeon/oxf/fb/template-with-sections-repeats.xhtml"
 
-  private def buildFormDefinitionBytes(app: String, form: String, thumbnailPathOpt: Option[String] = None): Array[Byte] = {
+  private def buildFormDefinitionBytes(app: String, form: String): Array[Byte] = {
     val doc        = org.orbeon.dom.Document(ProcessorUtils.createDocumentFromURL(SampleFormUrl, null).getRootElement.createCopy)
     val docWrapper = new DocumentWrapper(doc, null, XPath.GlobalConfiguration)
 
     (docWrapper.rootElement descendant "application-name").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(app)
     (docWrapper.rootElement descendant "form-name")       .head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element].setText(form)
 
-    thumbnailPathOpt.foreach { path =>
-      val metadataElem = (docWrapper.rootElement descendant "metadata").head.asInstanceOf[NodeWrapper].getUnderlyingNode.asInstanceOf[Element]
-      val thumbElem    = metadataElem.addElement("thumbnail")
-      thumbElem.addAttribute("filename", "thumb.png")
-      thumbElem.addAttribute("mediatype", "image/png")
-      thumbElem.addAttribute("size", "67")
-      thumbElem.setText(path)
-    }
-
     doc.getRootElement.serializeToString().getBytes(StandardCharsets.UTF_8)
-  }
-
-  private def saveAttachmentInFormBuilder(documentId: String, filename: String, bytes: Array[Byte], attributes: Map[String, AnyRef]): Unit = {
-    val (_, response, _, _) =
-      TestHttpClient.connect(
-        url        = s"/fr/service/persistence/crud/orbeon/builder/data/$documentId/$filename",
-        method     = HttpMethod.PUT,
-        headers    = Map(
-          Headers.ContentType                 -> List(ContentTypes.OctetStreamContentType),
-          Version.OrbeonFormDefinitionVersion -> List("1")
-        ),
-        content    = Some(StreamedContent.fromBytes(bytes, Some(ContentTypes.OctetStreamContentType))),
-        attributes = attributes
-      )
-    try {
-      assert(response.statusCode == StatusCode.Created || response.statusCode == StatusCode.NoContent)
-    } finally {
-      response.disconnect()
-    }
   }
 
   private def saveInFormBuilder(documentId: String, formBytes: Array[Byte], attributes: Map[String, AnyRef]): Unit = {
@@ -446,13 +418,10 @@ class PublishedVersionsSummaryTest
         )
       assert(! searchable.controls.map(_.name).contains("published-version"))
 
-      // `thumbnail` must be indexed, shown on Summary as `image-attachment`, not searchable, and have localized labels
+      // `thumbnail` must remain indexed, but not shown on the Form Builder Summary page
       val thumbnailControl = searchable.controls.find(_.name == "thumbnail").get
-      assert(thumbnailControl.control == "image-attachment")
-      assert(thumbnailControl.summarySettings.show)
+      assert(! thumbnailControl.summarySettings.show)
       assert(! thumbnailControl.summarySettings.search)
-      assert(thumbnailControl.resources.size == 14)
-      assert(thumbnailControl.resources.collectFirst { case ("en", r) => (r / "label").stringValue }.contains("Form Thumbnail"))
 
       val builtDynamic =
         FormRunnerSummary.buildSummaryDynamicFormImpl(
@@ -478,15 +447,13 @@ class PublishedVersionsSummaryTest
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/form-name",
         "published-version",
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/title",
-        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/description",
-        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/thumbnail"
+        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/description"
       ))
       assert(columns(2)._2 == "false")
       assert(sortableThs(2).attributeValueOpt("hint").contains("$form-resources/published-version/hint"))
-      assert(columns(5)._2 == "false")
     }
 
-    it("must render live published versions (including unavailable and library forms) and thumbnails on `/fr/orbeon/builder/summary` (#1795)") {
+    it("must render live published versions (including unavailable and library forms) on `/fr/orbeon/builder/summary` (#1795)") {
       withTempSQLite { _ =>
         val sqliteOverrides =
           propertiesOverride(
@@ -494,19 +461,12 @@ class PublishedVersionsSummaryTest
             PropertyParams(Map.empty, "oxf.fr.persistence.provider.orbeon.builder.data", XS_STRING_QNAME, "sqlite")
           )
 
-        val multiDocId    = "1795000000000000000000000000000000000002"
-        val thumbFilename = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2.bin"
-        val thumbPath     = s"/fr/service/persistence/crud/orbeon/builder/data/$multiDocId/$thumbFilename"
-        // Minimal 1x1 PNG
-        val tinyPngBytes  = ju.Base64.getDecoder.decode(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-        )
+        val multiDocId = "1795000000000000000000000000000000000002"
 
         val unpubBytes = buildFormDefinitionBytes("sqlite", "form-unpublished")
-        val multiBytes = buildFormDefinitionBytes("sqlite", "form-multi", thumbnailPathOpt = Some(thumbPath))
+        val multiBytes = buildFormDefinitionBytes("sqlite", "form-multi")
         val libBytes   = buildFormDefinitionBytes("sqlite", "library")
 
-        saveAttachmentInFormBuilder(multiDocId, thumbFilename, tinyPngBytes, sqliteOverrides)
         saveInFormBuilder("1795000000000000000000000000000000000001", unpubBytes, sqliteOverrides)
         saveInFormBuilder(multiDocId,                                 multiBytes, sqliteOverrides)
         saveInFormBuilder("1795000000000000000000000000000000000003", libBytes,   sqliteOverrides)
@@ -552,8 +512,8 @@ class PublishedVersionsSummaryTest
           assert(badges.size == 1, s"Expected 1 badge, got ${badges.size}: ${badges.mkString(" | ")}")
           assert(html.contains("after latest publish of v2"))
           assert(html.contains(">Modified<"))
-          assert(html.contains("Form Thumbnail"))
-          assert(html.contains("fr-image-attachment-summary-frame"))
+          assert(! html.contains("Form Thumbnail"))
+          assert(! html.contains("fr-image-attachment-summary-frame"))
         } finally {
           summaryResponse.disconnect()
         }

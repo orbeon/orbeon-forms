@@ -2461,14 +2461,14 @@
                                 </xh:tr>
                                 <xh:tr>
                                     <xh:td>
-                                        <fr:boolean-or-formula id="fb-relevant-control" ref="relevant" xpath-completion-updates="{{$xpath-completion-updates}}">
+                                        <fr:boolean-or-formula id="fb-relevant-control" ref="relevant" xpath-completion-updates="{{$xpath-completion-updates}}" always-show-formula="true">
                                             <xf:label ref="$resources/dialog-control-settings/visibility/label"/>
                                             <xf:hint  ref="$resources/dialog-control-settings/visibility/hint"/>
                                             <xf:help  ref="$resources/dialog-control-settings/visibility/help" mediatype="text/html"/>
                                         </fr:boolean-or-formula>
                                     </xh:td>
                                     <xh:td>
-                                        <fr:boolean-or-formula id="fb-readonly-control" ref="readonly" xpath-completion-updates="{{$xpath-completion-updates}}">
+                                        <fr:boolean-or-formula id="fb-readonly-control" ref="readonly" xpath-completion-updates="{{$xpath-completion-updates}}" always-show-formula="true">
                                             <xf:label ref="$resources/dialog-control-settings/readonly/label"/>
                                             <xf:hint  ref="$resources/dialog-control-settings/readonly/hint"/>
                                             <xf:help  ref="$resources/dialog-control-settings/readonly/help" mediatype="text/html"/>

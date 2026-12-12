@@ -85,6 +85,7 @@
                 <xsl:variable name="true-val"             select="(/*/@true-value,  'true()')[1]"/>
                 <xsl:variable name="false-val"            select="(/*/@false-value, 'false()')[1]"/>
                 <xsl:variable name="use-xpath-completion" select="not(/*/@xpath-completion = 'false')"/>
+                <xsl:variable name="always-show-formula"  select="/*/@always-show-formula = 'true'"/>
 
                 <xf:var name="yes-label"            value="fr:r('yes')"/>
                 <xf:var name="no-label"             value="fr:r('no')"/>
@@ -136,8 +137,15 @@
                     </xf:select1>
                     <xf:textarea
                         id="xpath-textarea"
-                        appearance="xpath-completion"
-                        ref="$binding[not($true-or-false)]">
+                        appearance="xpath-completion">
+                        <xsl:choose>
+                            <xsl:when test="$always-show-formula">
+                                <xsl:attribute name="ref">if ($true-or-false) then '' else $binding</xsl:attribute>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:attribute name="ref">$binding[not($true-or-false)]</xsl:attribute>
+                            </xsl:otherwise>
+                        </xsl:choose>
                         <xsl:choose>
                             <xsl:when test="$use-xpath-completion">
                                 <xsl:attribute name="xpath-completion-updates">{fr:component-param-value('xpath-completion-updates')}</xsl:attribute>
@@ -151,7 +159,7 @@
                         <xf:alert value="$formula-alert"/>
 
                         <xf:setfocus
-                            event="xforms-enabled"
+                            event="{if ($always-show-formula) then 'xforms-readwrite' else 'xforms-enabled'}"
                             if="xxf:is-blank()"
                             control="xpath-textarea"/>
                     </xf:textarea>

@@ -367,35 +367,35 @@ object RowEditor {
   // Position row editor on pointer/layout changes
   Position.onUnderPointerChange(() => refreshStandaloneRowEditor())
 
+  private[builder] def rowActionForEventTargetOpt(target: dom.EventTarget): Option[RowAction] =
+    Option(target)
+      .collect { case el: dom.Element => el }
+      .flatMap(targetEl => RowAction.values.find(action => targetEl.closestOpt(action.classNameSelector).isDefined))
+
   // Row insert/delete clicks (works for both standalone `.fb-row-editor` and combined `.fb-control-editor-left`)
   dom.document.addEventListener(
     "click",
     (clickEvent: dom.Event) => {
-      val targetElOpt = Option(clickEvent.target).collect { case el: dom.Element => el }
-      targetElOpt.foreach { targetEl =>
-        RowAction.values.foreach { action =>
-          if (targetEl.closestOpt(action.classNameSelector).isDefined) {
-            clickEvent.preventDefault()
-            clickEvent.stopPropagation()
-            activeRowStateOpt
-              .filter(_.gridEl.isConnected)
-              .foreach { state =>
-                val controlId = state.gridEl.id
-                val rowPos1   = state.rowIndex0 + 1
-                val client    = FormBuilderRpcClient.api
+      rowActionForEventTargetOpt(clickEvent.target).foreach { action =>
+        clickEvent.preventDefault()
+        clickEvent.stopPropagation()
+        activeRowStateOpt
+          .filter(_.gridEl.isConnected)
+          .foreach { state =>
+            val controlId = state.gridEl.id
+            val rowPos1   = state.rowIndex0 + 1
+            val client    = FormBuilderRpcClient.api
 
-                action match {
-                  case InsertAbove => client.rowInsert(controlId, rowPos1, AboveBelow.Above.entryName)
-                  case Delete      =>
-                    if (state.canDelete) {
-                      clearRowDndHover()
-                      client.rowDelete(controlId, rowPos1)
-                    }
-                  case InsertBelow => client.rowInsert(controlId, rowPos1, AboveBelow.Below.entryName)
+            action match {
+              case InsertAbove => client.rowInsert(controlId, rowPos1, AboveBelow.Above.entryName)
+              case Delete      =>
+                if (state.canDelete) {
+                  clearRowDndHover()
+                  client.rowDelete(controlId, rowPos1)
                 }
-              }
+              case InsertBelow => client.rowInsert(controlId, rowPos1, AboveBelow.Below.entryName)
+            }
           }
-        }
       }
     },
     useCapture = true

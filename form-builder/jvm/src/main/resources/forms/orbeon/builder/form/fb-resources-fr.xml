@@ -56,6 +56,8 @@
         <diverged>Divergent</diverged>
         <diverged-tooltip>Diffère de la dernière version publiée v{0}, qui a été publiée depuis une autre source.</diverged-tooltip>
         <diverged-matches-older-tooltip>Correspond à v{0}, mais diffère de la dernière version publiée v{1} (publiée depuis une autre source).</diverged-matches-older-tooltip>
+        <library-updated>Bibliothèque mise à jour</library-updated>
+        <library-updated-tooltip>La bibliothèque de sections {0} a été mise à jour après la publication de v{1}. Republiez pour appliquer les modifications.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Titre du formulaire</label>

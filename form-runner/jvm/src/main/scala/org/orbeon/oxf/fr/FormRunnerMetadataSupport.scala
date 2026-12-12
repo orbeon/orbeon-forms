@@ -15,7 +15,8 @@ object FormRunnerMetadataSupport {
     Names.Permissions,
     "available",
     FormDefinitionHash.SourceDocumentIdElementName,
-    FormDefinitionHash.ContentHashElementName
+    FormDefinitionHash.ContentHashElementName,
+    Names.LibraryVersionsElemName
   )
 
   private object IdAtt {

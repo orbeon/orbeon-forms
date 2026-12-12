@@ -1080,7 +1080,8 @@ trait FormRunnerPersistence {
     username         : Option[String] = None,
     password         : Option[String] = None,
     formVersion      : Option[String] = None,
-    workflowStage    : Option[String] = None
+    workflowStage    : Option[String] = None,
+    beforeSave       : DocumentNodeInfoType => Unit = _ => ()
   )(implicit
     safeRequestCtx   : SafeRequestContext,
     connectionCtx    : ConnectionContexts,
@@ -1166,6 +1167,7 @@ trait FormRunnerPersistence {
     for {
       savedAttachments <- saveAllAttachmentsStream.compile.toList
       _                = updateAttachments(preparedDataDocumentInfo, savedAttachments, setTmpFileAtt = false) // works on a copy of the data
+      _                = beforeSave(preparedDataDocumentInfo)
       _                = frc.refreshFormContentHashIfPresent(preparedDataDocumentInfo)
       cr               <- saveXmlDataIo(preparedData, putUrl, formVersion, credentials, workflowStage = workflowStage, ifMatch = ifMatch)
       cxr              <- IO.fromTry(ConnectionResult.trySuccessConnection(cr))

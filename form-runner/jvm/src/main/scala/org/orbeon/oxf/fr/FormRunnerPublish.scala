@@ -16,13 +16,18 @@ package org.orbeon.oxf.fr
 import cats.syntax.option.*
 import org.orbeon.connection.ConnectionContextSupport
 import org.orbeon.connection.ConnectionContextSupport.ConnectionContexts
+import org.orbeon.dom.Element
+import org.orbeon.dom.saxon.NodeWrapper
 import org.orbeon.oxf.externalcontext.SafeRequestContext
 import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.FormRunnerPersistence.FormXhtml
 import org.orbeon.oxf.fr.library.FRComponentParamSupport
+import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.util.CoreCrossPlatformSupport.runtime
+import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.PathUtils.*
+import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.XFormsContainingDocument
 import org.orbeon.oxf.xforms.action.XFormsAPI.inScopeContainingDocument
@@ -35,6 +40,7 @@ import org.orbeon.scaxon.SimplePath.*
 
 import scala.concurrent.Await
 import scala.concurrent.duration.Duration
+import scala.util.{Failure, Success}
 
 
 trait FormRunnerPublish {
@@ -50,6 +56,32 @@ trait FormRunnerPublish {
     password          : String,
     forceAttachments  : Boolean,
     formVersion       : String // `Option["next" | Int]`
+  ): Item =
+    publish(
+      xhtml                 = xhtml,
+      toBaseURI             = toBaseURI,
+      app                   = app,
+      form                  = form,
+      documentIdOrEmpty     = documentIdOrEmpty,
+      username              = username,
+      password              = password,
+      forceAttachments      = forceAttachments,
+      formVersion           = formVersion,
+      upgradeFormDefinition = true
+    )
+
+  //@XPathFunction
+  def publish(
+    xhtml                : NodeInfo,
+    toBaseURI            : String,
+    app                  : String,
+    form                 : String,
+    documentIdOrEmpty    : String,
+    username             : String,
+    password             : String,
+    forceAttachments     : Boolean,
+    formVersion          : String, // `Option["next" | Int]`
+    upgradeFormDefinition: Boolean
   ): Item = {
 
     val documentIdOpt = documentIdOrEmpty.trimAllToOpt
@@ -75,11 +107,15 @@ trait FormRunnerPublish {
     val (globalLibraryVersionOpt, specialLibraryVersionOpt, appLibraryVersionOpt) =
       FRComponentParamSupport.findLibraryVersions(frDocCtx.metadataRootElem)
 
+    val globalLibraryVersion  = globalLibraryVersionOpt .getOrElse(1)
+    val specialLibraryVersion = specialLibraryVersionOpt.getOrElse(1)
+    val appLibraryVersion     = appLibraryVersionOpt    .getOrElse(1)
+
     val basePathsWithVersions =
       fromBasePathWithVersionOpt.toList ::: List(
-        (FormRunner.createFormDefinitionBasePath(Names.GlobalLibraryAppName,  Names.LibraryFormName), globalLibraryVersionOpt.getOrElse(1)),
-        (FormRunner.createFormDefinitionBasePath(Names.SpecialLibraryAppName, Names.LibraryFormName), specialLibraryVersionOpt.getOrElse(1)),
-        (FormRunner.createFormDefinitionBasePath(app,                         Names.LibraryFormName), appLibraryVersionOpt.getOrElse(1)),
+        (FormRunner.createFormDefinitionBasePath(Names.GlobalLibraryAppName,  Names.LibraryFormName), globalLibraryVersion),
+        (FormRunner.createFormDefinitionBasePath(Names.SpecialLibraryAppName, Names.LibraryFormName), specialLibraryVersion),
+        (FormRunner.createFormDefinitionBasePath(app,                         Names.LibraryFormName), appLibraryVersion),
       )
 
     implicit val coreCrossPlatformSupport: CoreCrossPlatformSupportTrait                      = CoreCrossPlatformSupport
@@ -87,6 +123,85 @@ trait FormRunnerPublish {
     implicit val connectionCtx           : ConnectionContexts                                 = ConnectionContextSupport.findContext(Map.empty)
     implicit val xfcd                    : XFormsContainingDocument                           = inScopeContainingDocument
     implicit val indentedLogger          : IndentedLogger                                     = xfcd.getIndentedLogger("form-builder")
+
+    // When upgrading/inlining section templates, record each used library's current `<content-hash>` as a
+    // `@content-hash` attribute on `<metadata><library-versions>/*` so same-version library republishes can be detected.
+    // When `upgradeFormDefinition == false` (e.g. Admin availability toggle), preserve existing attributes untouched.
+    val usedLibraryHashesByScope: Map[String, (Int, String)] =
+      if (upgradeFormDefinition) {
+        val usedLibraryApps: Set[String] =
+          (xhtml.rootElement / XMLNames.XHHeadTest / XMLNames.XBLXBLTest / XMLNames.XBLBindingTest)
+            .filter(b => b.attClasses("fr-section-component") && b.hasAtt("element"))
+            .flatMap(b => findAppFromSectionTemplateUri(bindingFirstURIQualifiedName(b).uri))
+            .toSet
+
+        if (usedLibraryApps.isEmpty) {
+          Map.empty
+        } else {
+          val libAppForms = usedLibraryApps.toSeq.map(AppForm(_, Names.LibraryFormName))
+          PersistenceApi.readFormsMetadataForAppForms(libAppForms, allForms = true) match {
+            case Success(formsDoc) =>
+              val hashesByAppAndVersion: Map[(String, Int), String] =
+                (for {
+                  formElem <- (formsDoc.rootElement / "form").toList
+                  libApp   <- (formElem / "application-name").stringValue.trimAllToOpt
+                  libForm  <- (formElem / "form-name")       .stringValue.trimAllToOpt
+                  if libForm == Names.LibraryFormName
+                  ver      = (formElem / "form-version").stringValue.trimAllToOpt.flatMap(_.toIntOption).getOrElse(1)
+                  hash     <- (formElem / FormDefinitionHash.ContentHashElementName).stringValue.trimAllToOpt
+                } yield (libApp, ver) -> hash).toMap
+
+              usedLibraryApps.flatMap { libApp =>
+                val scope  = elemNameForSectionTemplateApp(libApp)
+                val libVer =
+                  scope match {
+                    case Names.GlobalLibraryVersionElemName => globalLibraryVersion
+                    case Names.OrbeonLibraryVersionElemName => specialLibraryVersion
+                    case _                                  => appLibraryVersion
+                  }
+                hashesByAppAndVersion.get((libApp, libVer)).map(hash => scope -> (libVer, hash))
+              }.toMap
+
+            case Failure(t) =>
+              warn(s"error reading section library metadata while publishing $app/$form: ${t.getMessage}")
+              Map.empty
+          }
+        }
+      } else {
+        Map.empty
+      }
+
+    def updateUsedLibraryHashes(preparedDoc: DocumentNodeInfoType): Unit =
+      if (upgradeFormDefinition) {
+        for {
+          metadataNode <- FormRunner.metadataInstanceRootOpt(preparedDoc)
+          nodeWrapper  <- metadataNode match { case nw: NodeWrapper => Some(nw); case _ => None }
+          metadataElem <- nodeWrapper.getUnderlyingNode match { case e: Element => Some(e); case _ => None }
+        } locally {
+          // Strip stale `@content-hash` attributes from existing `<library-versions>/*` children first
+          Option(metadataElem.element(Names.LibraryVersionsElemName)).foreach { libVersionsElem =>
+            libVersionsElem.elements.foreach { childElem =>
+              Option(childElem.attribute(FormDefinitionHash.ContentHashElementName)).foreach(childElem.remove)
+            }
+          }
+
+          if (usedLibraryHashesByScope.nonEmpty) {
+            val libVersionsElem =
+              Option(metadataElem.element(Names.LibraryVersionsElemName))
+                .getOrElse(metadataElem.addElement(Names.LibraryVersionsElemName))
+
+            usedLibraryHashesByScope.toList.sortBy(_._1).foreach { case (scope, (libVer, libHash)) =>
+              val scopeElem =
+                Option(libVersionsElem.element(scope)).getOrElse {
+                  val created = libVersionsElem.addElement(scope)
+                  created.setText(libVer.toString)
+                  created
+                }
+              scopeElem.addAttribute(FormDefinitionHash.ContentHashElementName, libHash)
+            }
+          }
+        }
+      }
 
     val putWithAttachmentsResult = {
       Await.result(
@@ -102,7 +217,8 @@ trait FormRunnerPublish {
           username          = username.trimAllToOpt,
           password          = password.trimAllToOpt,
           formVersion       = dstFormVersionTrimmedOpt,
-          workflowStage     = None
+          workflowStage     = None,
+          beforeSave        = updateUsedLibraryHashes
         ).unsafeToFuture(),
         Duration.Inf
       )

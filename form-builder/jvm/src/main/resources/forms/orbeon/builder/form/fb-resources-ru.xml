@@ -38,6 +38,8 @@
         <diverged>Расходится</diverged>
         <diverged-tooltip>Отличается от последней опубликованной версии v{0}, опубликованной из другого источника.</diverged-tooltip>
         <diverged-matches-older-tooltip>Совпадает с v{0}, но отличается от последней опубликованной версии v{1} (опубликованной из другого источника).</diverged-matches-older-tooltip>
+        <library-updated>Библиотека обновлена</library-updated>
+        <library-updated-tooltip>Библиотека разделов {0} была обновлена после публикации v{1}. Опубликуйте повторно, чтобы применить изменения.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Заголовок формы</label>

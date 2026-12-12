@@ -112,7 +112,7 @@ object FormLogic {
           Iterator.iterateWhile(
             cond = resultSet.next(),
             elem = {
-              val (title, available, permissions, sourceDocumentIdOpt, contentHashOpt) =
+              val (title, available, permissions, sourceDocumentIdOpt, contentHashOpt, libraryVersions) =
                 Option(resultSet.getString("form_metadata")).map(_.trim).filter(_.nonEmpty).map { formMetadata =>
                   val xml = XFormsCrossPlatformSupport.stringToTinyTree(
                     configuration  = XPath.GlobalConfiguration,
@@ -121,7 +121,7 @@ object FormLogic {
                     handleLexical  = false
                   ).rootElement
 
-                  // Extract title, availability, permissions, and publish provenance/hash from form metadata
+                  // Extract title, availability, permissions, publish provenance/hash, and library versions from form metadata
                   val title               = ListMap.from((xml / "title").map { title =>
                     title.attValue("*:lang") -> title.stringValue
                   })
@@ -129,10 +129,11 @@ object FormLogic {
                   val permissions         = xml.child("permissions").headOption
                   val sourceDocumentIdOpt = xml.elemValueOpt("source-document-id").map(_.trim).filter(_.nonEmpty)
                   val contentHashOpt      = xml.elemValueOpt("content-hash").map(_.trim).filter(_.nonEmpty)
+                  val libraryVersions     = FormMetadata.extractLibraryVersions(xml)
 
-                  (title, available, permissions, sourceDocumentIdOpt, contentHashOpt)
+                  (title, available, permissions, sourceDocumentIdOpt, contentHashOpt, libraryVersions)
                 } getOrElse {
-                  (ListMap.empty[String, String], true, None, None, None)
+                  (ListMap.empty[String, String], true, None, None, None, ListMap.empty[String, LibraryVersionMetadata])
                 }
 
               val appForm = AppForm(
@@ -149,7 +150,8 @@ object FormLogic {
                 permissionsOpt      = permissions,
                 operations          = OperationsList(Nil),
                 sourceDocumentIdOpt = sourceDocumentIdOpt,
-                contentHashOpt      = contentHashOpt
+                contentHashOpt      = contentHashOpt,
+                libraryVersions     = libraryVersions
               ).some
 
               Form(

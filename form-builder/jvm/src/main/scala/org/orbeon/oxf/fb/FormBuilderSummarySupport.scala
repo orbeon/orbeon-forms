@@ -13,7 +13,7 @@
  */
 package org.orbeon.oxf.fb
 
-import org.orbeon.oxf.fr.AppForm
+import org.orbeon.oxf.fr.{AppForm, FormDefinitionHash, Names}
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
 import org.orbeon.oxf.util.Logging.*
@@ -37,12 +37,19 @@ object FormBuilderSummarySupport {
 
   import Private.*
 
+  case class UsedLibraryRef(
+    scope      : String,
+    version    : Int,
+    contentHash: String
+  )
+
   case class PublishedVersionSummary(
     version            : Int,
     available          : Boolean,
-    lastModifiedTimeOpt: Option[Instant] = None,
-    sourceDocumentIdOpt: Option[String]  = None,
-    contentHashOpt     : Option[String]  = None
+    lastModifiedTimeOpt: Option[Instant]      = None,
+    sourceDocumentIdOpt: Option[String]       = None,
+    contentHashOpt     : Option[String]       = None,
+    usedLibraries      : List[UsedLibraryRef] = Nil
   )
 
   def publishedVersionsSummaryHtml(
@@ -60,17 +67,20 @@ object FormBuilderSummarySupport {
     divergedLabel              : String,
     divergedTooltip            : String,
     divergedMatchesOlderTooltip: String,
+    libraryUpdatedLabel        : String,
+    libraryUpdatedTooltip      : String,
     availableLabel             : String,
     unavailableLabel           : String,
     lang                       : String
   ): String = {
     val docSeq = Option(documents).map(_.toList).getOrElse(Nil)
 
-    val (versions, hasDuplicateAppFormOnPage) =
+    val (versions, versionsByAppForm, targetAppOpt, hasDuplicateAppFormOnPage) =
       (Option(app).flatMap(_.trimAllToOpt), Option(form).flatMap(_.trimAllToOpt)) match {
         case (Some(trimmedApp), Some(trimmedForm)) =>
           val targetAppForm = AppForm(trimmedApp, trimmedForm)
           val pageAppForms  = extractPageAppForms(docSeq) + targetAppForm
+          val allAppForms   = withLibraryAppForms(pageAppForms)
 
           implicit val indentedLogger: IndentedLogger =
             XFormsAPI.inScopeContainingDocumentOpt
@@ -83,18 +93,18 @@ object FormBuilderSummarySupport {
               .flatMap(ec => Option(ec.getRequest))
               .flatMap(req => Option(req.getAttributesMap))
 
-          val versionsByAppForm =
+          val resolvedVersionsByAppForm =
             resolveVersionsForPage(
-              appForms             = pageAppForms,
+              appForms             = allAppForms,
               requestAttributesOpt = requestAttributesOpt,
               fetchMetadata        = appFormsToFetch => PersistenceApi.readFormsMetadataForAppForms(appFormsToFetch.toSeq, allForms = true)
             )
 
           val duplicateOnPage = countDistinctDocumentsForAppForm(docSeq, targetAppForm) > 1
-          (versionsByAppForm.getOrElse(targetAppForm, Nil), duplicateOnPage)
+          (resolvedVersionsByAppForm.getOrElse(targetAppForm, Nil), resolvedVersionsByAppForm, Some(trimmedApp), duplicateOnPage)
 
         case _ =>
-          (Nil, false)
+          (Nil, Map.empty[AppForm, List[PublishedVersionSummary]], None, false)
       }
 
     val fbDocIdOpt =
@@ -124,11 +134,17 @@ object FormBuilderSummarySupport {
         .flatMap(id => Try(ZoneId.of(id)).toOption)
         .getOrElse(ZoneId.systemDefault())
 
+    val staleLibraries: List[String] =
+      targetAppOpt
+        .map(targetApp => findStaleLibraries(targetApp, versions, versionsByAppForm))
+        .getOrElse(Nil)
+
     formatPublishedVersionsHtml(
       versions                    = versions,
       fbDocIdOpt                  = fbDocIdOpt,
       fbLastModifiedOpt           = fbLastModifiedOpt,
       fbContentHashOpt            = fbContentHashOpt,
+      staleLibraries              = staleLibraries,
       hasDuplicateAppFormOnPage   = hasDuplicateAppFormOnPage,
       popoverTitle                = Option(popoverTitle)               .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
       notPublishedLabel           = Option(notPublishedLabel)          .flatMap(_.trimAllToOpt).getOrElse("Not published"),
@@ -140,6 +156,8 @@ object FormBuilderSummarySupport {
       divergedLabel               = Option(divergedLabel)              .flatMap(_.trimAllToOpt).getOrElse("Diverged"),
       divergedTooltip             = Option(divergedTooltip)            .flatMap(_.trimAllToOpt).getOrElse("Differs from latest published v{0}, which was published from another source."),
       divergedMatchesOlderTooltip = Option(divergedMatchesOlderTooltip).flatMap(_.trimAllToOpt).getOrElse("Matches v{0}, but differs from latest published v{1} (published from another source)."),
+      libraryUpdatedLabel         = Option(libraryUpdatedLabel)        .flatMap(_.trimAllToOpt).getOrElse("Library updated"),
+      libraryUpdatedTooltip       = Option(libraryUpdatedTooltip)      .flatMap(_.trimAllToOpt).getOrElse("Section library {0} was updated after v{1} was published. Republish to apply changes."),
       availableLabel              = Option(availableLabel)             .flatMap(_.trimAllToOpt).getOrElse("Available"),
       unavailableLabel            = Option(unavailableLabel)           .flatMap(_.trimAllToOpt).getOrElse("Unavailable"),
       formatInstant               = formatTimestamp(locale, zoneId)
@@ -148,6 +166,38 @@ object FormBuilderSummarySupport {
 
   def extractPageAppForms(documents: collection.Seq[NodeInfo]): Set[AppForm] =
     documents.iterator.flatMap(extractAppForm).toSet
+
+  def withLibraryAppForms(appForms: Set[AppForm]): Set[AppForm] =
+    if (appForms.isEmpty) {
+      Set.empty
+    } else {
+      val distinctApps = appForms.map(_.app) + Names.GlobalLibraryAppName + Names.SpecialLibraryAppName
+      appForms ++ distinctApps.map(AppForm(_, Names.LibraryFormName))
+    }
+
+  def findStaleLibraries(
+    targetApp        : String,
+    versions         : Seq[PublishedVersionSummary],
+    versionsByAppForm: Map[AppForm, List[PublishedVersionSummary]]
+  ): List[String] =
+    latestPublishedVersion(versions.sortBy(_.version)).toList.flatMap { latestPub =>
+      latestPub.usedLibraries.flatMap { case UsedLibraryRef(scope, libVersion, recordedHash) =>
+        val libApp =
+          scope match {
+            case Names.GlobalLibraryVersionElemName => Names.GlobalLibraryAppName
+            case Names.OrbeonLibraryVersionElemName => Names.SpecialLibraryAppName
+            case Names.AppLibraryVersionElemName    => targetApp
+            case other                              => other
+          }
+        val currentLibHashOpt =
+          versionsByAppForm
+            .get(AppForm(libApp, Names.LibraryFormName))
+            .flatMap(_.find(_.version == libVersion))
+            .flatMap(_.contentHashOpt)
+
+        currentLibHashOpt.filter(_ != recordedHash).map(_ => s"$libApp/${Names.LibraryFormName} v$libVersion")
+      }
+    }
 
   def countDistinctDocumentsForAppForm(documents: collection.Seq[NodeInfo], targetAppForm: AppForm): Int =
     documents.iterator
@@ -188,12 +238,22 @@ object FormBuilderSummarySupport {
           (formElem / "content-hash")
             .stringValue
             .trimAllToOpt
+        val usedLibraries =
+          for {
+            libVersionsElem <- (formElem / Names.LibraryVersionsElemName).headOption.toList
+            child           <- libVersionsElem / *
+            libVer          <- child.stringValue.trimAllToOpt.flatMap(_.toIntOption)
+            libHash         <- child.attValueOpt(FormDefinitionHash.ContentHashElementName).flatMap(_.trimAllToOpt)
+          } yield
+            UsedLibraryRef(scope = child.localname, version = libVer, contentHash = libHash)
+
         AppForm(app, form) -> PublishedVersionSummary(
           version             = version,
           available           = available,
           lastModifiedTimeOpt = lastModifiedTimeOpt,
           sourceDocumentIdOpt = sourceDocumentIdOpt,
-          contentHashOpt      = contentHashOpt
+          contentHashOpt      = contentHashOpt,
+          usedLibraries       = usedLibraries
         )
       }
 
@@ -255,6 +315,7 @@ object FormBuilderSummarySupport {
     fbDocIdOpt                 : Option[String]    = None,
     fbLastModifiedOpt          : Option[Instant]   = None,
     fbContentHashOpt           : Option[String]    = None,
+    staleLibraries             : Seq[String]       = Nil,
     hasDuplicateAppFormOnPage  : Boolean           = false,
     popoverTitle               : String,
     notPublishedLabel          : String,
@@ -266,6 +327,8 @@ object FormBuilderSummarySupport {
     divergedLabel              : String            = "Diverged",
     divergedTooltip            : String            = "Differs from latest published v{0}, which was published from another source.",
     divergedMatchesOlderTooltip: String            = "Matches v{0}, but differs from latest published v{1} (published from another source).",
+    libraryUpdatedLabel        : String            = "Library updated",
+    libraryUpdatedTooltip      : String            = "Section library {0} was updated after v{1} was published. Republish to apply changes.",
     availableLabel             : String,
     unavailableLabel           : String,
     formatInstant              : Instant => String = formatTimestamp(Locale.ENGLISH, ZoneId.systemDefault())
@@ -296,11 +359,18 @@ object FormBuilderSummarySupport {
           .getOrElse("")
 
       val latestPubOpt: Option[PublishedVersionSummary] =
-        sorted
-          .flatMap(v => v.lastModifiedTimeOpt.map(ts => v -> ts))
-          .maxByOption { case (v, ts) => (ts, v.version) }
-          .map(_._1)
-          .orElse(sorted.maxByOption(_.version))
+        latestPublishedVersion(sorted)
+
+      def libraryUpdatedBadgeHtml(latestPub: PublishedVersionSummary): String =
+        if (staleLibraries.nonEmpty) {
+          val tooltip =
+            libraryUpdatedTooltip
+              .replace("{0}", staleLibraries.mkString(", "))
+              .replace("{1}", latestPub.version.toString)
+          s"""<span class="fr-table-pill fr-pill-info fr-pills-trailing-badge" title="${tooltip.escapeXmlForAttribute}">${libraryUpdatedLabel.escapeXmlMinimal}</span>"""
+        } else {
+          ""
+        }
 
       val trailingBadgeHtml: String =
         latestPubOpt.map { latestPub =>
@@ -308,7 +378,7 @@ object FormBuilderSummarySupport {
             case (Some(fbHash), Some(pubHash)) =>
               // Tier 2: exact canonical content hash & provenance comparison
               if (fbHash == pubHash) {
-                ""
+                libraryUpdatedBadgeHtml(latestPub)
               } else if (fbDocIdOpt.isDefined && latestPub.sourceDocumentIdOpt == fbDocIdOpt) {
                 val tooltip =
                   latestPub.lastModifiedTimeOpt match {
@@ -356,7 +426,7 @@ object FormBuilderSummarySupport {
                   else
                     baseTooltip
                 s"""<span class="fr-table-pill fr-pill-warning fr-pills-trailing-badge" title="${fullTooltip.escapeXmlForAttribute}">${modifiedLabel.escapeXmlMinimal}</span>"""
-              }).getOrElse("")
+              }).getOrElse(libraryUpdatedBadgeHtml(latestPub))
           }
         }.getOrElse("")
 
@@ -369,6 +439,13 @@ object FormBuilderSummarySupport {
 
     val RequestCacheAttributeKey = "org.orbeon.oxf.fb.SummaryPublishedVersionsCache"
     val FallbackLogger           = LoggerFactory.createLogger("org.orbeon.oxf.fb.FormBuilderSummarySupport")
+
+    def latestPublishedVersion(sorted: Seq[PublishedVersionSummary]): Option[PublishedVersionSummary] =
+      sorted
+        .flatMap(v => v.lastModifiedTimeOpt.map(ts => v -> ts))
+        .maxByOption { case (v, ts) => (ts, v.version) }
+        .map(_._1)
+        .orElse(sorted.maxByOption(_.version))
 
     def extractAppForm(doc: NodeInfo): Option[AppForm] = {
       val details = (doc / "details" / "detail").toList

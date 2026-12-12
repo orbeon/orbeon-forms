@@ -58,6 +58,8 @@
         <diverged>Diverged</diverged>
         <diverged-tooltip>Differs from latest published v{0}, which was published from another source.</diverged-tooltip>
         <diverged-matches-older-tooltip>Matches v{0}, but differs from latest published v{1} (published from another source).</diverged-matches-older-tooltip>
+        <library-updated>Library updated</library-updated>
+        <library-updated-tooltip>Section library {0} was updated after v{1} was published. Republish to apply changes.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Form Title</label>

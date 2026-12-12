@@ -17,11 +17,11 @@ import org.orbeon.connection.StreamedContent
 import org.orbeon.dom.Element
 import org.orbeon.dom.saxon.{DocumentWrapper, NodeWrapper}
 import org.orbeon.io.IOUtils.useAndClose
-import org.orbeon.oxf.fb.FormBuilderSummarySupport.PublishedVersionSummary
+import org.orbeon.oxf.fb.FormBuilderSummarySupport.{PublishedVersionSummary, UsedLibraryRef}
 import org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
 import org.orbeon.oxf.fr.persistence.relational.index.Index
-import org.orbeon.oxf.fr.{AppForm, DataFormatVersion, FormRunnerSummary, FormRunnerSupport, Version}
+import org.orbeon.oxf.fr.{AppForm, DataFormatVersion, FormDefinitionHash, FormRunnerSummary, FormRunnerSupport, Version}
 import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
 import org.orbeon.oxf.processor.ProcessorUtils
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
@@ -299,6 +299,103 @@ class PublishedVersionsSummaryTest
       assert(divergedMatchesOlderHtml.contains("""<span class="fr-table-pill fr-pill-info fr-pills-trailing-badge" title="Matches v1, but differs from latest published v2 (published from another source).">Diverged</span>"""))
     }
 
+    it("must detect stale used section libraries via `@content-hash` on `<library-versions>/*` without flagging unused libraries") {
+      val mon = Instant.parse("2026-11-23T10:00:00Z")
+      val tue = Instant.parse("2026-11-24T10:00:00Z")
+      val fmt: Instant => String = ts => if (ts == mon) "Mon" else "Tue"
+
+      val metadataXml =
+        elemToDocumentInfo(
+          <forms search-total="3">
+            <form operations="*">
+              <application-name>acme</application-name>
+              <form-name>uses-lib</form-name>
+              <form-version>2</form-version>
+              <last-modified-time>{tue.toString}</last-modified-time>
+              <available>true</available>
+              <source-document-id>doc-1</source-document-id>
+              <content-hash>form-hash-1</content-hash>
+              <library-versions>
+                <orbeon>1</orbeon>
+                <app content-hash="lib-hash-old">1</app>
+              </library-versions>
+            </form>
+            <form operations="*">
+              <application-name>orbeon</application-name>
+              <form-name>library</form-name>
+              <form-version>1</form-version>
+              <last-modified-time>{tue.toString}</last-modified-time>
+              <available>true</available>
+              <content-hash>orbeon-lib-hash-new</content-hash>
+            </form>
+            <form operations="*">
+              <application-name>acme</application-name>
+              <form-name>library</form-name>
+              <form-version>1</form-version>
+              <last-modified-time>{tue.toString}</last-modified-time>
+              <available>true</available>
+              <content-hash>lib-hash-new</content-hash>
+            </form>
+          </forms>
+        )
+
+      val parsed = FormBuilderSummarySupport.parseFormsMetadataXml(metadataXml)
+      val formVersions = parsed(AppForm("acme", "uses-lib"))
+      // Only `<app content-hash="...">1</app>` is recorded as a used library; `<orbeon>1</orbeon>` without `@content-hash` is ignored
+      assert(formVersions.head.usedLibraries == List(UsedLibraryRef("app", 1, "lib-hash-old")))
+
+      assert(
+        FormBuilderSummarySupport.withLibraryAppForms(Set(AppForm("acme", "uses-lib"))) ==
+          Set(AppForm("acme", "uses-lib"), AppForm("_", "library"), AppForm("orbeon", "library"), AppForm("acme", "library"))
+      )
+
+      val staleLibraries = FormBuilderSummarySupport.findStaleLibraries("acme", formVersions, parsed)
+      assert(staleLibraries == List("acme/library v1"))
+
+      // Form content matches (`form-hash-1`), but used library was updated under same version -> `Library updated` (info pill)
+      val libraryUpdatedHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = formVersions,
+          fbDocIdOpt        = Some("doc-1"),
+          fbLastModifiedOpt = Some(mon),
+          fbContentHashOpt  = Some("form-hash-1"),
+          staleLibraries    = staleLibraries,
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(libraryUpdatedHtml.contains("""<span class="fr-table-pill fr-pill-info fr-pills-trailing-badge" title="Section library acme/library v1 was updated after v2 was published. Republish to apply changes.">Library updated</span>"""))
+
+      // When the form itself also has unpublished edits, `Modified` takes precedence (no duplicate trailing badge)
+      val modifiedAndStaleHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = formVersions,
+          fbDocIdOpt        = Some("doc-1"),
+          fbLastModifiedOpt = Some(mon),
+          fbContentHashOpt  = Some("form-hash-edited"),
+          staleLibraries    = staleLibraries,
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable",
+          formatInstant     = fmt
+        )
+      assert(modifiedAndStaleHtml.contains(">Modified<"))
+      assert(! modifiedAndStaleHtml.contains("Library updated"))
+
+      // When the library hash matches, no stale library is reported
+      val upToDateMap =
+        parsed.updated(
+          AppForm("acme", "library"),
+          List(PublishedVersionSummary(1, available = true, Some(tue), None, Some("lib-hash-old")))
+        )
+      assert(FormBuilderSummarySupport.findStaleLibraries("acme", formVersions, upToDateMap).isEmpty)
+    }
+
     it("must extract distinct (app, form) pairs and cache batched metadata lookups per HTTP request") {
       val docsXml =
         <documents>
@@ -517,6 +614,282 @@ class PublishedVersionsSummaryTest
         } finally {
           summaryResponse.disconnect()
         }
+      }
+    }
+
+    it("must detect same-version section library republishes via `@content-hash` on `<library-versions>/*` end-to-end (#1795)") {
+      withTempSQLite { connection =>
+        val sqliteOverrides =
+          propertiesOverride(
+            PropertyParams(Map.empty, "oxf.fr.persistence.provider.orbeon.builder.data", XS_STRING_QNAME, "sqlite"),
+            PropertyParams(Map.empty, "oxf.fr.persistence.provider.sqlite.*.form",       XS_STRING_QNAME, "sqlite")
+          )
+
+        def buildLibraryBytes(labelText: String): Array[Byte] = {
+          val xmlStr =
+            s"""<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+               |         xmlns:xf="http://www.w3.org/2002/xforms"
+               |         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               |         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+               |         xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+               |    <xh:head>
+               |        <xh:title>Library</xh:title>
+               |        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:custom-mips="fr:persist">
+               |            <xf:instance id="fr-form-instance" xxf:index="id">
+               |                <form><addr><grid-1><street/></grid-1></addr></form>
+               |            </xf:instance>
+               |            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+               |                <xf:bind id="addr-bind" name="addr" ref="addr">
+               |                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+               |                        <xf:bind id="street-bind" name="street" ref="street"/>
+               |                    </xf:bind>
+               |                </xf:bind>
+               |            </xf:bind>
+               |            <xf:instance id="fr-form-metadata" xxf:readonly="true">
+               |                <metadata>
+               |                    <application-name>sqlite</application-name>
+               |                    <form-name>library</form-name>
+               |                    <title xml:lang="en">Library</title>
+               |                    <description xml:lang="en"/>
+               |                    <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email>
+               |                </metadata>
+               |            </xf:instance>
+               |            <xf:instance id="fr-form-attachments"><attachments/></xf:instance>
+               |            <xf:instance id="fr-form-resources" xxf:readonly="false">
+               |                <resources>
+               |                    <resource xml:lang="en">
+               |                        <addr><label>Address</label></addr>
+               |                        <street><label>$labelText</label><hint/></street>
+               |                    </resource>
+               |                </resources>
+               |            </xf:instance>
+               |        </xf:model>
+               |    </xh:head>
+               |    <xh:body>
+               |        <fr:view>
+               |            <fr:body>
+               |                <fr:section id="addr-section" bind="addr-bind">
+               |                    <xf:label ref="$$form-resources/addr/label"/>
+               |                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+               |                        <fr:c x="1" y="1" w="12">
+               |                            <xf:input id="street-control" bind="street-bind">
+               |                                <xf:label ref="$$form-resources/street/label"/>
+               |                                <xf:hint ref="$$form-resources/street/hint"/>
+               |                                <xf:alert ref="$$fr-resources/detail/labels/alert"/>
+               |                            </xf:input>
+               |                        </fr:c>
+               |                    </fr:grid>
+               |                </fr:section>
+               |            </fr:body>
+               |        </fr:view>
+               |    </xh:body>
+               |</xh:html>""".stripMargin
+          val doc = XFormsCrossPlatformSupport.stringToTinyTree(XPath.GlobalConfiguration, xmlStr, handleXInclude = false, handleLexical = false)
+          val hash = FormDefinitionHash.canonicalFormContentHash(doc)
+          xmlStr.replace("</metadata>", s"<content-hash>$hash</content-hash></metadata>").getBytes(StandardCharsets.UTF_8)
+        }
+
+        def buildConsumingFormBytes(formName: String, useTemplate: Boolean): Array[Byte] = {
+          val (instanceXml, bindsXml, sectionXml) =
+            if (useTemplate)
+              (
+                "<form><addr/></form>",
+                """<xf:bind id="addr-bind" name="addr" ref="addr"/>""",
+                """<fr:section id="addr-section" bind="addr-bind">
+                  |    <xf:label ref="$form-resources/addr/label"/>
+                  |    <component:addr xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/sqlite/library"/>
+                  |</fr:section>""".stripMargin
+              )
+            else
+              (
+                "<form><addr><grid-1><street/></grid-1></addr></form>",
+                """<xf:bind id="addr-bind" name="addr" ref="addr">
+                  |    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                  |        <xf:bind id="street-bind" name="street" ref="street"/>
+                  |    </xf:bind>
+                  |</xf:bind>""".stripMargin,
+                """<fr:section id="addr-section" bind="addr-bind">
+                  |    <xf:label ref="$form-resources/addr/label"/>
+                  |    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                  |        <fr:c x="1" y="1" w="12">
+                  |            <xf:input id="street-control" bind="street-bind">
+                  |                <xf:label ref="$form-resources/street/label"/>
+                  |                <xf:hint ref="$form-resources/street/hint"/>
+                  |                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                  |            </xf:input>
+                  |        </fr:c>
+                  |    </fr:grid>
+                  |</fr:section>""".stripMargin
+              )
+
+          // Note: for `useTemplate`, omit `<app>1</app>` inside `<library-versions/>` to simulate `fb-publish-submission` pruning v1;
+          // for `!useTemplate`, keep `<app>1</app>` to verify unused libraries do NOT get `@content-hash`.
+          val libVersionsXml =
+            if (useTemplate) "<library-versions/>" else "<library-versions><app>1</app></library-versions>"
+
+          val xmlStr =
+            s"""<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+               |         xmlns:xf="http://www.w3.org/2002/xforms"
+               |         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               |         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+               |         xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+               |    <xh:head>
+               |        <xh:title>$formName</xh:title>
+               |        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:custom-mips="fr:persist">
+               |            <xf:instance id="fr-form-instance" xxf:index="id">
+               |                $instanceXml
+               |            </xf:instance>
+               |            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+               |                $bindsXml
+               |            </xf:bind>
+               |            <xf:instance id="fr-form-metadata" xxf:readonly="true">
+               |                <metadata>
+               |                    <application-name>sqlite</application-name>
+               |                    <form-name>$formName</form-name>
+               |                    <title xml:lang="en">$formName</title>
+               |                    <description xml:lang="en"/>
+               |                    $libVersionsXml
+               |                    <email><templates><template name="default"><headers/><exclude-from-all-control-values/></template></templates><parameters/></email>
+               |                </metadata>
+               |            </xf:instance>
+               |            <xf:instance id="fr-form-attachments"><attachments/></xf:instance>
+               |            <xf:instance id="fr-form-resources" xxf:readonly="false">
+               |                <resources>
+               |                    <resource xml:lang="en">
+               |                        <addr><label>Address</label></addr>
+               |                        <street><label>Street</label><hint/></street>
+               |                    </resource>
+               |                </resources>
+               |            </xf:instance>
+               |        </xf:model>
+               |    </xh:head>
+               |    <xh:body>
+               |        <fr:view>
+               |            <fr:body>
+               |                $sectionXml
+               |            </fr:body>
+               |        </fr:view>
+               |    </xh:body>
+               |</xh:html>""".stripMargin
+          val doc = XFormsCrossPlatformSupport.stringToTinyTree(XPath.GlobalConfiguration, xmlStr, handleXInclude = false, handleLexical = false)
+          val hash = FormDefinitionHash.canonicalFormContentHash(doc)
+          xmlStr.replace("</metadata>", s"<content-hash>$hash</content-hash></metadata>").getBytes(StandardCharsets.UTF_8)
+        }
+
+        def fetchSummaryHtml(): String = {
+          val (_, resp, _, _) =
+            TestHttpClient.connect(
+              url        = "/fr/orbeon/builder/summary",
+              method     = HttpMethod.GET,
+              headers    = Map.empty,
+              content    = None,
+              attributes = sqliteOverrides
+            )
+          try {
+            assert(resp.statusCode == StatusCode.Ok)
+            useAndClose(resp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          } finally {
+            resp.disconnect()
+          }
+        }
+
+        def readFormMetadata(formName: String): String =
+          useAndClose(
+            connection.prepareStatement(
+              "SELECT form_metadata FROM orbeon_form_definition WHERE app = 'sqlite' AND form = ? ORDER BY last_modified_time DESC LIMIT 1"
+            )
+          ) { ps =>
+            ps.setString(1, formName)
+            useAndClose(ps.executeQuery()) { rs =>
+              assert(rs.next())
+              rs.getString(1)
+            }
+          }
+
+        val libDocId   = "1795400000000000000000000000000000000001"
+        val usesDocId  = "1795400000000000000000000000000000000002"
+        val noTplDocId = "1795400000000000000000000000000000000003"
+
+        val libV1Bytes   = buildLibraryBytes("Street")
+        val usesBytes    = buildConsumingFormBytes("uses-template", useTemplate = true)
+        val noTplBytes   = buildConsumingFormBytes("no-template",   useTemplate = false)
+
+        // 1. Save & publish library v1, then save & publish both forms
+        saveInFormBuilder(libDocId,   libV1Bytes, sqliteOverrides)
+        publishFormDefinition(libDocId, libV1Bytes, version = "1", available = true, sqliteOverrides)
+
+        saveInFormBuilder(usesDocId,  usesBytes,  sqliteOverrides)
+        saveInFormBuilder(noTplDocId, noTplBytes, sqliteOverrides)
+        publishFormDefinition(usesDocId,  usesBytes,  version = "1", available = true, sqliteOverrides)
+        publishFormDefinition(noTplDocId, noTplBytes, version = "1", available = true, sqliteOverrides)
+
+        val usesMeta  = readFormMetadata("uses-template")
+        val noTplMeta = readFormMetadata("no-template")
+        assert(usesMeta.contains("<library-versions>"))
+        assert(usesMeta.contains("""<app content-hash=""""))
+        assert(! noTplMeta.contains("""content-hash=""""))
+
+        // Initially everything is up to date -> 0 trailing badges
+        val initialHtml = fetchSummaryHtml()
+        assert(initialHtml.contains("uses-template"))
+        assert(initialHtml.contains("no-template"))
+        assert(! initialHtml.contains("fr-pills-trailing-badge"))
+
+        // 2. Edit & republish `sqlite/library` under the SAME version `1`
+        Thread.sleep(25L)
+        val libV1UpdatedBytes = buildLibraryBytes("Street Address")
+        saveInFormBuilder(libDocId, libV1UpdatedBytes, sqliteOverrides)
+        publishFormDefinition(libDocId, libV1UpdatedBytes, version = "1", available = true, sqliteOverrides)
+
+        // Now ONLY `uses-template` shows `Library updated` (`.fr-pill-info`); `no-template` has no badge
+        val afterLibUpdateHtml = fetchSummaryHtml()
+        val badgesAfterLibUpdate = """<span[^>]*fr-pills-trailing-badge[^>]*>.*?</span>""".r.findAllIn(afterLibUpdateHtml).toList
+        assert(badgesAfterLibUpdate.size == 1, s"Expected 1 badge, got ${badgesAfterLibUpdate.size}: ${badgesAfterLibUpdate.mkString(" | ")}")
+        assert(badgesAfterLibUpdate.head.contains("fr-pill-info"))
+        assert(badgesAfterLibUpdate.head.contains("Section library sqlite/library v1 was updated after v1 was published. Republish to apply changes."))
+        assert(badgesAfterLibUpdate.head.contains(">Library updated<"))
+
+        // 3. `/fr/admin` availability toggle (`upgrade-form-definition=false`) must preserve the old `@content-hash` so `Library updated` remains
+        Thread.sleep(25L)
+        val (_, getPubResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/service/persistence/crud/sqlite/uses-template/form/form.xhtml",
+            method     = HttpMethod.GET,
+            headers    = Map(Version.OrbeonFormDefinitionVersion -> List("1")),
+            content    = None,
+            attributes = sqliteOverrides
+          )
+        val pubUsesBytes =
+          try {
+            assert(getPubResp.statusCode == StatusCode.Ok)
+            useAndClose(getPubResp.content.stream)(_.readAllBytes())
+          } finally {
+            getPubResp.disconnect()
+          }
+
+        val (_, adminToggleResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/service/publish?document-id=&form-definition-version=1&available=false&upgrade-form-definition=false",
+            method     = HttpMethod.POST,
+            headers    = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+            content    = Some(StreamedContent.fromBytes(pubUsesBytes, Some(ContentTypes.XmlContentType))),
+            attributes = sqliteOverrides
+          )
+        try {
+          assert(adminToggleResp.statusCode == StatusCode.Ok)
+        } finally {
+          adminToggleResp.disconnect()
+        }
+
+        val afterToggleHtml = fetchSummaryHtml()
+        assert(afterToggleHtml.contains(">Library updated<"))
+
+        // 4. Republish `uses-template` (`upgrade-form-definition=true`) -> updates `@content-hash` and clears `Library updated`
+        Thread.sleep(25L)
+        publishFormDefinition(usesDocId, usesBytes, version = "1", available = true, sqliteOverrides)
+
+        val afterRepublishHtml = fetchSummaryHtml()
+        assert(! afterRepublishHtml.contains("fr-pills-trailing-badge"))
       }
     }
   }

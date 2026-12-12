@@ -39,6 +39,8 @@
         <diverged>Divergente</diverged>
         <diverged-tooltip>Difiere de la última versión publicada v{0}, publicada desde otra fuente.</diverged-tooltip>
         <diverged-matches-older-tooltip>Coincide con v{0}, pero difiere de la última versión publicada v{1} (publicada desde otra fuente).</diverged-matches-older-tooltip>
+        <library-updated>Biblioteca actualizada</library-updated>
+        <library-updated-tooltip>La biblioteca de secciones {0} se actualizó después de publicar v{1}. Vuelva a publicar para aplicar los cambios.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Título del Formulario</label>

@@ -58,6 +58,8 @@
         <diverged>差異あり</diverged>
         <diverged-tooltip>別のソースから公開された最新の公開バージョン v{0} と内容が異なります。</diverged-tooltip>
         <diverged-matches-older-tooltip>v{0} とは一致しますが、別のソースから公開された最新の公開バージョン v{1} とは異なります。</diverged-matches-older-tooltip>
+        <library-updated>ライブラリ更新済み</library-updated>
+        <library-updated-tooltip>v{1} の公開後にセクションライブラリ {0} が更新されました。変更を適用するには再公開してください。</library-updated-tooltip>
     </published-version>
     <title>
         <label>フォームタイトル</label>

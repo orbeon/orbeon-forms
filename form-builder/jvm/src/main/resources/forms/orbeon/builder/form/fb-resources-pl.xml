@@ -58,6 +58,8 @@
         <diverged>Rozbieżny</diverged>
         <diverged-tooltip>Różni się od najnowszej opublikowanej wersji v{0}, opublikowanej z innego źródła.</diverged-tooltip>
         <diverged-matches-older-tooltip>Jest zgodny z v{0}, ale różni się od najnowszej opublikowanej wersji v{1} (opublikowanej z innego źródła).</diverged-matches-older-tooltip>
+        <library-updated>Biblioteka zaktualizowana</library-updated>
+        <library-updated-tooltip>Biblioteka sekcji {0} została zaktualizowana po opublikowaniu wersji v{1}. Opublikuj ponownie, aby zastosować zmiany.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Tytuł formularza</label>

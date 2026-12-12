@@ -226,6 +226,7 @@
                     <xf:property name="form"                     value="$form"/>
                     <xf:property name="document-id"              value="$document-id"/>
                     <xf:property name="form-definition-version"  value="$form-definition-version"/>
+                    <xf:property name="upgrade-form-definition"  value="$upgrade"/>
                 </xf:dispatch>
 
             </xf:action>
@@ -260,7 +261,8 @@
                             if (not($local-write)) then xxf:get-request-parameter('username') else (),
                             if (not($local-write)) then xxf:get-request-parameter('password') else (),
                             $force-attachments,
-                            event('form-definition-version')
+                            event('form-definition-version'),
+                            boolean(event('upgrade-form-definition'))
                         )"/>
 
                 <xf:setvalue ref="instance('fr-response-instance')/app"                   value="event('app')"/>

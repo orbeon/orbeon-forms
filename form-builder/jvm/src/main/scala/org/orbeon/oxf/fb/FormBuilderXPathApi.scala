@@ -172,6 +172,8 @@ object FormBuilderXPathApi {
     divergedLabel              : String,
     divergedTooltip            : String,
     divergedMatchesOlderTooltip: String,
+    libraryUpdatedLabel        : String,
+    libraryUpdatedTooltip      : String,
     availableLabel             : String,
     unavailableLabel           : String,
     lang                       : String
@@ -191,6 +193,8 @@ object FormBuilderXPathApi {
       divergedLabel               = divergedLabel,
       divergedTooltip             = divergedTooltip,
       divergedMatchesOlderTooltip = divergedMatchesOlderTooltip,
+      libraryUpdatedLabel         = libraryUpdatedLabel,
+      libraryUpdatedTooltip       = libraryUpdatedTooltip,
       availableLabel              = availableLabel,
       unavailableLabel            = unavailableLabel,
       lang                        = lang

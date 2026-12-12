@@ -58,6 +58,8 @@
         <diverged>Poikkeava</diverged>
         <diverged-tooltip>Poikkeaa viimeisimmästä julkaistusta versiosta v{0}, joka julkaistiin toisesta lähteestä.</diverged-tooltip>
         <diverged-matches-older-tooltip>Vastaa versiota v{0}, mutta poikkeaa viimeisimmästä julkaistusta versiosta v{1} (julkaistu toisesta lähteestä).</diverged-matches-older-tooltip>
+        <library-updated>Kirjasto päivitetty</library-updated>
+        <library-updated-tooltip>Osiokirjasto {0} päivitettiin version v{1} julkaisemisen jälkeen. Julkaise uudelleen ottaaksesi muutokset käyttöön.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Lomakkeen otsikko</label>

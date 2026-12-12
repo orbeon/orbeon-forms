@@ -16,13 +16,13 @@ package org.orbeon.oxf.fr.persistence.relational.form.adt
 import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.fr.permission.{Operations, PermissionsAuthorization}
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils.instantFromString
-import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion, FormRunner, Names}
+import org.orbeon.oxf.fr.{AppForm, FormDefinitionHash, FormDefinitionVersion, FormRunner, Names}
 import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.IndentedLogger
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions.*
-import org.orbeon.scaxon.SimplePath.NodeInfoOps
+import org.orbeon.scaxon.SimplePath.*
 
 import java.time.Instant
 import scala.collection.immutable.ListMap
@@ -30,6 +30,11 @@ import scala.collection.immutable.ListMap
 
 // Use a case class, so we'll be able to pattern match on it
 case class OperationsList(ops: List[String])
+
+case class LibraryVersionMetadata(
+  version       : Int,
+  contentHashOpt: Option[String] = None
+)
 
 case class FormMetadata(
   lastModifiedTime   : Instant,
@@ -39,8 +44,9 @@ case class FormMetadata(
   available          : Boolean,
   permissionsOpt     : Option[NodeInfo], // Keep permissions as untyped XML for now
   operations         : OperationsList,
-  sourceDocumentIdOpt: Option[String] = None,
-  contentHashOpt     : Option[String] = None
+  sourceDocumentIdOpt: Option[String]                         = None,
+  contentHashOpt     : Option[String]                         = None,
+  libraryVersions    : ListMap[String, LibraryVersionMetadata] = ListMap.empty
 ) {
 
   // As of 2024-09-09, we only extract the titles, form availability, permissions, and publish provenance/hash
@@ -57,6 +63,15 @@ case class FormMetadata(
     val permissionsXmlOpt      = permissionsOpt.map(nodeInfoToElem).map(Form.elemWithoutScope)
     val sourceDocumentIdXmlOpt = sourceDocumentIdOpt.map(id => <source-document-id>{id}</source-document-id>)
     val contentHashXmlOpt      = contentHashOpt.map(h => <content-hash>{h}</content-hash>)
+    val libraryVersionsXmlOpt  =
+      libraryVersions.nonEmpty.option {
+        <library-versions>{
+          libraryVersions.toSeq.map { case (scope, LibraryVersionMetadata(ver, hashOpt)) =>
+            val baseElem = xml.Elem(null, scope, xml.Null, xml.TopScope, minimizeEmpty = false, xml.Text(ver.toString))
+            hashOpt.fold(baseElem)(h => baseElem % Form.attribute(FormDefinitionHash.ContentHashElementName, h))
+          }
+        }</library-versions>
+      }
 
     // 2024-07-23: I thought that it might not be necessary to include in the response the `<permissions>` element,
     // since we compute here the required `operations` attribute. However, the Search API, as well as the persistence
@@ -70,7 +85,8 @@ case class FormMetadata(
       Seq(availabilityXml) ++
       permissionsXmlOpt.toSeq ++
       sourceDocumentIdXmlOpt.toSeq ++
-      contentHashXmlOpt.toSeq
+      contentHashXmlOpt.toSeq ++
+      libraryVersionsXmlOpt.toSeq
 
     // Always include operations as an attribute, even if no operation is available (for compatibility reasons)
     val attributes = Seq(Form.attribute("operations", operations.ops.mkString(" ")))
@@ -107,6 +123,18 @@ case class FormMetadata(
 }
 
 object FormMetadata {
+  def extractLibraryVersions(xml: NodeInfo): ListMap[String, LibraryVersionMetadata] =
+    ListMap.from(
+      for {
+        libVersionsElem <- (xml / Names.LibraryVersionsElemName).headOption.toList
+        child           <- libVersionsElem / *
+        ver             <- child.stringValue.trimAllToOpt.flatMap(_.toIntOption)
+      } yield {
+        val hashOpt = child.attValueOpt(FormDefinitionHash.ContentHashElementName).flatMap(_.trimAllToOpt)
+        child.localname -> LibraryVersionMetadata(ver, hashOpt)
+      }
+    )
+
   def apply(xml: NodeInfo): Option[FormMetadata] =
     xml.elemValueOpt("last-modified-time").map { lastModifiedTimeString =>
       // Last modification time is mandatory. If it is missing, this means there isn't any metadata.
@@ -121,7 +149,8 @@ object FormMetadata {
         permissionsOpt      = xml.child("permissions").headOption,
         operations          = OperationsList(xml.attValue("operations").splitTo[List]()),
         sourceDocumentIdOpt = xml.elemValueOpt("source-document-id").flatMap(_.trimAllToOpt),
-        contentHashOpt      = xml.elemValueOpt("content-hash").flatMap(_.trimAllToOpt)
+        contentHashOpt      = xml.elemValueOpt("content-hash").flatMap(_.trimAllToOpt),
+        libraryVersions     = extractLibraryVersions(xml)
       )
     }
 }

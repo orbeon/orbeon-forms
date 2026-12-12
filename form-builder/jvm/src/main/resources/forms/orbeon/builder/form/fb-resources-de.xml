@@ -50,6 +50,8 @@
         <diverged>Abweichend</diverged>
         <diverged-tooltip>Weicht von der zuletzt veröffentlichten v{0} ab, die aus einer anderen Quelle veröffentlicht wurde.</diverged-tooltip>
         <diverged-matches-older-tooltip>Entspricht v{0}, weicht jedoch von der zuletzt veröffentlichten v{1} ab (aus einer anderen Quelle veröffentlicht).</diverged-matches-older-tooltip>
+        <library-updated>Bibliothek aktualisiert</library-updated>
+        <library-updated-tooltip>Die Abschnittsbibliothek {0} wurde nach der Veröffentlichung von v{1} aktualisiert. Erneut veröffentlichen, um die Änderungen anzuwenden.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Formulartitel</label>

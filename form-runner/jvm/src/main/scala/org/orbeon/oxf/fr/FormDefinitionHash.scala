@@ -226,9 +226,15 @@ object FormDefinitionHash {
             val atts = Vector.newBuilder[(String, String, String)]
             var i = 0
             while (i < attCount) {
-              val attUri = Option(attributes.getURI(i)).getOrElse("")
-              val attLn  = Option(attributes.getLocalName(i)).getOrElse("")
-              if (attUri != JXMLConstants.XMLNS_ATTRIBUTE_NS_URI && attLn != "xmlns") {
+              val attUri   = Option(attributes.getURI(i)).getOrElse("")
+              val attLn    = Option(attributes.getLocalName(i)).getOrElse("")
+              val attQName = Option(attributes.getQName(i)).getOrElse("")
+              val isNamespaceDecl =
+                attUri == JXMLConstants.XMLNS_ATTRIBUTE_NS_URI ||
+                attLn == "xmlns" ||
+                attQName == "xmlns" ||
+                attQName.startsWith("xmlns:")
+              if (! isNamespaceDecl) {
                 val rawVal = Option(attributes.getValue(i)).getOrElse("")
                 atts += ((attUri, attLn, normalizeValue(rawVal, normalizeCrudAttachments)))
               }
@@ -256,7 +262,6 @@ object FormDefinitionHash {
         }
 
       override def endElement(uri: String, localname: String, qName: String): Unit = {
-        parentStack = parentStack.tail
         if (skipDepth > 0) {
           skipDepth -= 1
         } else if (libVersionsDepth > 0) {
@@ -291,6 +296,7 @@ object FormDefinitionHash {
           updateString(Option(uri).getOrElse(""))
           updateString(Option(localname).getOrElse(""))
         }
+        parentStack = parentStack.tail
       }
     }
 

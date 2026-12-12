@@ -58,6 +58,8 @@
         <diverged>متباين</diverged>
         <diverged-tooltip>يختلف عن آخر إصدار منشور v{0}، والذي نُشر من مصدر آخر.</diverged-tooltip>
         <diverged-matches-older-tooltip>يطابق v{0}، ولكنه يختلف عن آخر إصدار منشور v{1} (نُشر من مصدر آخر).</diverged-matches-older-tooltip>
+        <library-updated>تم تحديث المكتبة</library-updated>
+        <library-updated-tooltip>تم تحديث مكتبة الأقسام {0} بعد نشر v{1}. أعد النشر لتطبيق التغييرات.</library-updated-tooltip>
     </published-version>
     <title>
         <label>عنوان النموذج</label>

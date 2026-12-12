@@ -46,6 +46,8 @@
         <diverged>Divergente</diverged>
         <diverged-tooltip>Differisce dall'ultima versione pubblicata v{0}, pubblicata da un'altra fonte.</diverged-tooltip>
         <diverged-matches-older-tooltip>Corrisponde a v{0}, ma differisce dall'ultima versione pubblicata v{1} (pubblicata da un'altra fonte).</diverged-matches-older-tooltip>
+        <library-updated>Libreria aggiornata</library-updated>
+        <library-updated-tooltip>La libreria di sezioni {0} è stata aggiornata dopo la pubblicazione di v{1}. Ripubblica per applicare le modifiche.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Titolo del modulo</label>

@@ -58,6 +58,8 @@
         <diverged>Avviker</diverged>
         <diverged-tooltip>Skiljer sig från senast publicerade v{0}, som publicerades från en annan källa.</diverged-tooltip>
         <diverged-matches-older-tooltip>Motsvarar v{0}, men skiljer sig från senast publicerade v{1} (publicerad från en annan källa).</diverged-matches-older-tooltip>
+        <library-updated>Bibliotek uppdaterat</library-updated>
+        <library-updated-tooltip>Sektionsbiblioteket {0} uppdaterades efter att v{1} publicerades. Publicera igen för att tillämpa ändringarna.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Titel</label>

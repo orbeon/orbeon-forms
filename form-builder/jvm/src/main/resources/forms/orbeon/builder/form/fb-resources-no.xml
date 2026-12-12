@@ -38,6 +38,8 @@
         <diverged>Avviker</diverged>
         <diverged-tooltip>Avviker fra sist publiserte v{0}, som ble publisert fra en annen kilde.</diverged-tooltip>
         <diverged-matches-older-tooltip>Samsvarer med v{0}, men avviker fra sist publiserte v{1} (publisert fra en annen kilde).</diverged-matches-older-tooltip>
+        <library-updated>Bibliotek oppdatert</library-updated>
+        <library-updated-tooltip>Seksjonsbiblioteket {0} ble oppdatert etter at v{1} ble publisert. Publiser på nytt for å ta i bruk endringene.</library-updated-tooltip>
     </published-version>
     <title>
         <label>Skjematittel</label>

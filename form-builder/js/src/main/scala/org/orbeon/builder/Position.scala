@@ -156,6 +156,14 @@ object Position {
             .activeStandaloneRowEditorGridBodyOpt(top, left)
             .flatMap(gridBodyEl => containerCache.elems.find(_.el.contains(gridBodyEl)))
       }
+      .orElse {
+        if (containerCache eq BlockCache.sectionGridCache)
+          SectionGridEditor
+            .activeSectionGridEditorBlockOpt(top, left)
+            .flatMap(active => containerCache.elems.find(_.el eq active.el))
+        else
+          None
+      }
       .orElse(findInCache(containerCache, top, left))
 
   // Container is either a section or grid; calls listeners passing old/new container

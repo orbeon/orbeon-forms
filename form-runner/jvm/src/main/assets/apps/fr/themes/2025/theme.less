@@ -59,10 +59,11 @@
     --orbeon-cell-label-padding-top: 5px; /* 4px control top padding + 1px border */
 
     /* Hints */
-    --orbeon-hint-font-size  : smaller;
-    --orbeon-hint-font-family: var(--orbeon-base-font-family);
-    --orbeon-hint-font-weight: var(--orbeon-base-font-weight);
-    --orbeon-hint-color      : var(--orbeon-base-muted-color);
+    --orbeon-hint-font-size    : smaller;
+    --orbeon-hint-font-family  : var(--orbeon-base-font-family);
+    --orbeon-hint-font-weight  : var(--orbeon-base-font-weight);
+    --orbeon-hint-color        : var(--orbeon-base-muted-color);
+    --orbeon-hint-on-tint-color: #606060;
 
     /* Help */
     --orbeon-help-icon-font-size              : 0.86em;
@@ -786,6 +787,7 @@
       @gray-27   : hsl(@dark-hue, @dark-sat, 27%); /*= #3f444a*/ // Used for: borders, default button backgrounds, selected dropdown item, attachment dragover
       @gray-46   : hsl(@dark-hue, @dark-sat, 46%); /*= #6c737f*/ // Used for: disabled button text
       @gray-53   : hsl(@dark-hue, @dark-sat, 53%); /*= #7e8591*/ // Used for: muted text (hints, read-only labels, alerts), secondary UI
+      @gray-70   : hsl(@dark-hue, @dark-sat, 70%); /*= #acb1b9*/ // Used for: muted text on tinted surfaces (pills, selected cards)
       @gray-80   : hsl(@dark-hue, @dark-sat, 80%); /*= #c8cbd0*/ // Used for: section titles, signature read-only backgrounds
       @text-light: hsl(@dark-hue, @dark-sat, 95%); /*= #f1f2f3*/ // Used for: primary text, button labels, icons, signature backgrounds
 
@@ -817,6 +819,7 @@
       --orbeon-label-color                                     : var(--orbeon-base-color);
       --orbeon-label-read-only-color                           : var(--orbeon-base-muted-color);
       --orbeon-hint-color                                      : var(--orbeon-base-muted-color);
+      --orbeon-hint-on-tint-color                              : @gray-70;
       --orbeon-help-icon-color                                 : @text-light;
       --orbeon-help-background-color                           : @base-bg;
       --orbeon-help-border-color                               : @gray-27;

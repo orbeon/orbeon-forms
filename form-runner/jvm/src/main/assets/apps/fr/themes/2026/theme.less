@@ -94,10 +94,11 @@
     --orbeon-cell-label-padding-top: 7px; /* 6px control top padding + 1px border */
 
     /* Hints */
-    --orbeon-hint-font-size  : smaller;
-    --orbeon-hint-font-family: var(--orbeon-base-font-family);
-    --orbeon-hint-font-weight: var(--orbeon-base-font-weight);
-    --orbeon-hint-color      : var(--orbeon-base-muted-color);
+    --orbeon-hint-font-size    : smaller;
+    --orbeon-hint-font-family  : var(--orbeon-base-font-family);
+    --orbeon-hint-font-weight  : var(--orbeon-base-font-weight);
+    --orbeon-hint-color        : var(--orbeon-base-muted-color);
+    --orbeon-hint-on-tint-color: @gray-47;
 
     /* Help */
     --orbeon-help-icon-font-size              : 0.86em;
@@ -737,7 +738,7 @@
     --orbeon-kbd-background-color   : var(--orbeon-base-strong-background-color);
     --orbeon-kbd-border-color       : var(--orbeon-base-border-color);
     --orbeon-kbd-color              : var(--orbeon-base-color);
-    --orbeon-kbd-muted-color        : @gray-47;
+    --orbeon-kbd-muted-color        : var(--orbeon-hint-on-tint-color);
     --orbeon-version-color          : var(--orbeon-base-muted-color);
 
     /* Headings */
@@ -809,7 +810,7 @@
       @dark-62 : oklch(62% 0.0120 273); // muted text
       @dark-66 : oklch(66% 0.0115 273); // days of adjacent months
       @dark-70 : oklch(70% 0.0105 273); // muted text on bands
-      @dark-76 : oklch(76% 0.0090 273); // inactive tab and tray item text
+      @dark-76 : oklch(76% 0.0090 273); // inactive tab and tray item text, muted text on tints
       @dark-84 : oklch(84% 0.0075 273); // signature read-only
       @dark-96 : oklch(96% 0.0055 273); // text
 
@@ -839,6 +840,7 @@
       --orbeon-label-color                                     : var(--orbeon-base-color);
       --orbeon-label-read-only-color                           : var(--orbeon-base-muted-color);
       --orbeon-hint-color                                      : var(--orbeon-base-muted-color);
+      --orbeon-hint-on-tint-color                              : @dark-76;
       --orbeon-help-icon-color                                 : var(--orbeon-base-color);
       --orbeon-help-background-color                           : var(--orbeon-floating-background-color);
       --orbeon-help-border-color                               : color-mix(in oklab, var(--orbeon-base-muted-color) 25%, var(--orbeon-control-border-color));
@@ -1092,7 +1094,7 @@
       --orbeon-kbd-background-color                            : color-mix(in oklab, var(--orbeon-base-muted-color) 20%, var(--orbeon-base-strong-background-color));
       --orbeon-kbd-border-color                                : color-mix(in oklab, var(--orbeon-base-muted-color) 25%, var(--orbeon-base-border-color));
       --orbeon-kbd-color                                       : var(--orbeon-base-color);
-      --orbeon-kbd-muted-color                                 : @dark-70;
+      --orbeon-kbd-muted-color                                 : var(--orbeon-hint-on-tint-color);
       --orbeon-table-background-color                          : var(--orbeon-form-background-color);
       --orbeon-table-striped-background-color                  : var(--orbeon-base-muted-background-color);
       --orbeon-table-hover-background-color                    : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-strong-background-color));

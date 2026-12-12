@@ -1538,8 +1538,8 @@ object PopoverSelectPicker {
                     if (children.exists(_.nonEmpty) && valOpt.isEmpty) {
                       val cid = s"cat-${categoriesBuf.size}"
                       val short =
-                        if (label.length <= 22) label
-                        else label.take(20).trim + "…"
+                        if (label.length <= 32) label
+                        else label.take(30).trim + "…"
                       categoriesBuf += Category(id = cid, shortLabel = short, fullLabel = label)
                       visitNodes(children.get, cid, label)
                     } else if (valOpt.isDefined) {
@@ -1575,7 +1575,7 @@ object PopoverSelectPicker {
                   if (child.tagName.equalsIgnoreCase("OPTGROUP")) {
                     val grpLabel = Option(child.getAttribute("label")).getOrElse("")
                     val cid      = s"cat-${categoriesBuf.size}"
-                    val short    = if (grpLabel.length <= 22) grpLabel else grpLabel.take(20).trim + "…"
+                    val short    = if (grpLabel.length <= 32) grpLabel else grpLabel.take(30).trim + "…"
                     categoriesBuf += Category(id = cid, shortLabel = short, fullLabel = grpLabel)
                     var cIdx = 0
                     while (cIdx < child.children.length) {

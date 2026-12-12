@@ -61,6 +61,7 @@
 
             <xf:var name="binding"             value="xxf:binding('{$binding-id}')"/>
             <xf:var name="disable-placeholder" value="fr:component-param-value('disable-placeholder') = 'true'"/>
+            <xf:var name="placeholder"         value="fr:component-param-value('placeholder')"/>
             <xf:var name="min-input-length"    value="fr:component-param-value('min-input-length')"/>
             <xf:var name="show-value"          value="fr:component-param-value('show-value') = 'true'"/>
             <xf:var
@@ -183,6 +184,8 @@
                 <xsl:attribute name="data-placeholder">{
                     if ($disable-placeholder) then
                         ''
+                    else if (xxf:non-blank($placeholder)) then
+                        $placeholder
                     else if (xxf:label-appearance('<xsl:value-of select="$select-id"/>') = 'minimal') then
                         xxf:label('<xsl:value-of select="$select-id"/>')
                     else

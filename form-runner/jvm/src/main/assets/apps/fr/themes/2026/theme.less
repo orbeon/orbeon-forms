@@ -801,7 +801,7 @@
       @dark-32 : oklch(32% 0.0120 273); // read-only fields, hovered rows, dialogs
       @dark-38 : oklch(38% 0.0120 273); // borders, default buttons
       @dark-44 : oklch(44% 0.0120 273); // hovered default buttons
-      @dark-55 : oklch(55% 0.0120 273); // disabled text
+      @dark-55 : oklch(55% 0.0120 273); // disabled text, gray badges
       @dark-62 : oklch(62% 0.0120 273); // muted text
       @dark-66 : oklch(66% 0.0115 273); // days of adjacent months
       @dark-70 : oklch(70% 0.0105 273); // muted text on bands
@@ -967,7 +967,7 @@
       --orbeon-button-outline-danger-disabled-background-color : var(--orbeon-button-outline-danger-background-color);
       --orbeon-button-disabled-opacity                         : 1;
       --orbeon-button-disabled-icon-opacity                    : 1;
-      --orbeon-status-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-color));
+      --orbeon-status-background-color                         : color-mix(in oklab, var(--orbeon-accent-color) 5%, @dark-55);
       --orbeon-status-success-background-color                 : var(--orbeon-success-color);
       --orbeon-status-warning-background-color                 : var(--orbeon-alert-warning-background-color);
       --orbeon-status-error-background-color                   : color-mix(in oklab, var(--orbeon-error-color) 85%, black);

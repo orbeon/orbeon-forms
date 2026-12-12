@@ -170,10 +170,21 @@ object GridWallDnD {
               case Orientation.Vertical   => frGridBody.getOffset.left
             }
             val tracksSlide = Position.tracksWidth(frGridBody, orientation).take(index).sum
-            val gapSlide = {
-              val rowGapSize  = DomSupport.parseDoubleIgnoreTail(dom.window.getComputedStyle(frGridBody).getPropertyValue("row-gap")).getOrElse(0d)
-              index * rowGapSize
-            }
+            val gapSlide =
+              if (index > 0) {
+                val gapProperty = orientation match {
+                  case Orientation.Horizontal => "row-gap"
+                  case Orientation.Vertical   => "column-gap"
+                }
+                val gapSize = DomSupport.parseDoubleIgnoreTail(dom.window.getComputedStyle(frGridBody).getPropertyValue(gapProperty)).getOrElse(0d)
+                val gapCount = side match {
+                  case Some(Direction.Left  | Direction.Up  ) => index.toDouble
+                  case Some(Direction.Right | Direction.Down) => (index - 1).toDouble
+                  case None                                   => index - 0.5
+                }
+                gapCount * gapSize
+              } else
+                0d
             gridSlide + tracksSlide - sideSlide + gapSlide
           }
 

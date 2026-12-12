@@ -737,7 +737,7 @@ body.orbeon {
 
     .fb-control-editor-top {
         box-sizing: border-box;
-        z-index: 3;
+        z-index: 4;
         //transform: rotate(-3deg); // experiment to visually clarify that this is overlay information
         div {
             display: block;
@@ -6400,15 +6400,11 @@ body.orbeon {
                         &::after {
                             content: "";
                             position: absolute;
-                            inset: 0;
+                            inset: 1px;
                             pointer-events: none;
                             border-radius: inherit;
                             box-shadow: var(--orbeon-fb-selected-box-shadow);
                             z-index: 2; // Highlight to show over hover outline
-                        }
-
-                        .fb-control-editor-top div {
-                            margin-left: -2px;
                         }
                     }
                 }
@@ -6452,7 +6448,7 @@ body.orbeon {
                         inset: 0;
                         pointer-events: none;
                         border-radius: inherit;
-                        box-shadow: var(--orbeon-fb-canvas-hover-box-shadow);
+                        outline: var(--orbeon-fb-canvas-hover-outline);
                         z-index: 1;
                     }
                 }
@@ -6522,6 +6518,10 @@ body.orbeon {
                 &.fr-norepeat {
                     .fr-grid-body {
                         grid-gap: 1px
+                    }
+
+                    .fr-grid-td.fb-selected::after {
+                        inset: 0.5px; // Center the 2px ring on the 1px grid-gap so wall drag pills align with the border
                     }
 
                     &.fb-hover .fr-grid-td {
@@ -6684,7 +6684,7 @@ body.orbeon {
                         display: inline-flex;
                         align-items: center;
                         gap: 3px;
-                        z-index: 1;
+                        z-index: 3; // Above cell hover (1) and selection (2) highlights
                         pointer-events: auto;
                         line-height: 1;
 

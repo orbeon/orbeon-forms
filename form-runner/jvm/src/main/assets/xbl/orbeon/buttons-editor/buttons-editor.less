@@ -88,9 +88,9 @@
             padding: 2px 6px;
             font-family: var(--orbeon-code-font-family);
             font-size: 0.86em;
-            color: var(--orbeon-code-color);
-            background-color: var(--orbeon-control-read-only-background-color);
-            border: 1px solid var(--orbeon-base-border-color);
+            color: var(--orbeon-kbd-color);
+            background-color: var(--orbeon-kbd-background-color);
+            border: 1px solid var(--orbeon-kbd-border-color);
             border-radius: 4px;
             white-space: nowrap;
         }
@@ -914,10 +914,11 @@
             code {
                 font-family: var(--orbeon-code-font-family);
                 font-size: 0.95em;
-                padding: 1px 5px;
+                padding: 0 4px;
                 border-radius: 4px;
-                background-color: var(--orbeon-control-read-only-background-color);
-                color: var(--orbeon-code-color);
+                background-color: var(--orbeon-kbd-background-color);
+                border: 1px solid var(--orbeon-kbd-border-color);
+                color: var(--orbeon-kbd-color);
             }
 
             &.xforms-hidden {

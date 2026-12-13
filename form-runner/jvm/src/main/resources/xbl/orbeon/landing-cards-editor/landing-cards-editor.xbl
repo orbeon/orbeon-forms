@@ -412,6 +412,120 @@
                             <alert-version>Geben Sie eine ganze Zahl ≥ 1 ein</alert-version>
                             <alert-duplicate-lang>Doppelte Sprache</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="es">
+                            <readonly-hint>Active Redefinir para añadir, eliminar, reordenar o personalizar tarjetas.</readonly-hint>
+                            <add-published-forms>Formularios publicados</add-published-forms>
+                            <add-form-data>Datos de formulario</add-form-data>
+                            <add-quick-links>Enlaces rápidos</add-quick-links>
+                            <add-preset>Añadir predefinido…</add-preset>
+                            <preset-quick-links>Enlaces rápidos (diseño)</preset-quick-links>
+                            <preset-admin>Enlaces de administración</preset-admin>
+                            <preset-forms>Formularios (publicados y en curso)</preset-forms>
+                            <preset-published-forms>Formularios publicados</preset-published-forms>
+                            <preset-form-builder-forms>Formularios de Form Builder</preset-form-builder-forms>
+                            <preset-demo-forms>Formularios de demostración</preset-demo-forms>
+                            <preset-demo-features>Demostración de funciones</preset-demo-features>
+                            <preset-bookshelf>Estantería</preset-bookshelf>
+                            <expand-all>Maximizar todo</expand-all>
+                            <collapse-all>Minimizar todo</collapse-all>
+                            <reset-defaults>Restablecer valores por defecto</reset-defaults>
+                            <empty-cards>No hay tarjetas configuradas. Añada una tarjeta o un predefinido arriba.</empty-cards>
+                            <drag-to-reorder>Arrastrar para reordenar</drag-to-reorder>
+                            <move-up>Subir tarjeta</move-up>
+                            <move-down>Bajar tarjeta</move-down>
+                            <remove-card>Eliminar tarjeta</remove-card>
+                            <moved-announcement>{0} movido a la posición {1} de {2}</moved-announcement>
+                            <removed-announcement>{0} eliminado</removed-announcement>
+                            <type-quick-links>Enlaces rápidos</type-quick-links>
+                            <type-published-forms>Formularios publicados</type-published-forms>
+                            <type-form-data>Datos de formulario</type-form-data>
+                            <untitled-card>Tarjeta sin título</untitled-card>
+                            <links-label>Enlaces incluidos</links-label>
+                            <links-main>Enlaces de diseño (Nuevo formulario, Formularios de Form Builder, Formularios publicados)</links-main>
+                            <links-admin>Enlaces de administración (Administración de formularios, Configuración, Consola, Analítica)</links-admin>
+                            <links-all>Todos los enlaces integrados</links-all>
+                            <links-custom>Selección personalizada de enlaces…</links-custom>
+                            <links-custom-label>Enlaces seleccionados</links-custom-label>
+                            <links-summary-main>Enlaces de diseño</links-summary-main>
+                            <links-summary-admin>Enlaces de administración</links-summary-admin>
+                            <links-summary-all>Todos los enlaces</links-summary-all>
+                            <links-summary-custom>{0} enlaces</links-summary-custom>
+                            <layout-label>Diseño de la tarjeta</layout-label>
+                            <layout-tiles>Mosaicos 2×2</layout-tiles>
+                            <layout-list>Lista compacta</layout-list>
+                            <app-scope-label>Ámbito de aplicaciones</app-scope-label>
+                            <app-all>Todas las aplicaciones</app-all>
+                            <app-all-excluding>Todas las aplicaciones (excepto {0})</app-all-excluding>
+                            <app-specific>Aplicación específica</app-specific>
+                            <app-label>Nombre de la aplicación</app-label>
+                            <exclude-apps-label>Aplicaciones excluidas</exclude-apps-label>
+                            <exclude-apps-hint>Nombres separados por espacios (por ejemplo: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Nombre del formulario</form-label>
+                            <version-mode-label>Versión del formulario</version-mode-label>
+                            <version-specific>Versión específica</version-specific>
+                            <version-default>Por defecto (v1)</version-default>
+                            <version-number-label>Versión</version-number-label>
+                            <published-versions-hint>Versiones publicadas: {0}</published-versions-hint>
+                            <link-to-label>Destino al hacer clic en una fila</link-to-label>
+                            <link-to-default>Por defecto</link-to-default>
+                            <link-to-summary>Página de resumen</link-to-summary>
+                            <link-to-new>Página de nuevo formulario</link-to-new>
+                            <link-to-summary-new>Página de resumen + acción rápida Nuevo</link-to-summary-new>
+                            <link-to-new-summary>Página de nuevo formulario + acción rápida Resumen</link-to-new-summary>
+                            <sort-by-label>Campo de ordenación inicial</sort-by-label>
+                            <sort-by-default>Por defecto (Última modificación)</sort-by-default>
+                            <sort-by-last-modified>Fecha de última modificación</sort-by-last-modified>
+                            <sort-by-title>Título del formulario</sort-by-title>
+                            <sort-by-created>Fecha de creación</sort-by-created>
+                            <sort-by-app-name>Nombre de la aplicación</sort-by-app-name>
+                            <sort-by-form-name>Nombre del formulario</sort-by-form-name>
+                            <sort-by-form-version>Versión del formulario</sort-by-form-version>
+                            <sort-by-last-modified-by>Modificado por última vez por</sort-by-last-modified-by>
+                            <sort-dir-label>Dirección de ordenación</sort-dir-label>
+                            <sort-dir-default>Por defecto para el campo</sort-dir-default>
+                            <sort-dir-asc>Ascendente</sort-dir-asc>
+                            <sort-dir-desc>Descendente</sort-dir-desc>
+                            <include-in-progress-label>Formularios en curso</include-in-progress-label>
+                            <include-in-progress-no>Solo formularios publicados</include-in-progress-no>
+                            <include-in-progress-yes>Incluir los formularios de Form Builder en curso</include-in-progress-yes>
+                            <show-edit-link-label>Enlace de edición en Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Por defecto (se muestra si se incluyen los formularios en curso)</show-edit-link-default>
+                            <show-edit-link-yes>Mostrar el icono de edición si está permitido</show-edit-link-yes>
+                            <show-edit-link-no>Ocultar el icono de edición</show-edit-link-no>
+                            <title-label>Título de la tarjeta</title-label>
+                            <description-label>Descripción de la tarjeta</description-label>
+                            <text-mode-auto-card>Automático</text-mode-auto-card>
+                            <text-mode-auto-form>De los metadatos del formulario</text-mode-auto-form>
+                            <text-mode-none>Ninguno</text-mode-none>
+                            <text-mode-resource>Etiqueta localizada integrada</text-mode-resource>
+                            <text-mode-single>Texto personalizado</text-mode-single>
+                            <text-mode-localized>Traducido por idioma</text-mode-localized>
+                            <custom-text-placeholder>Escriba un texto…</custom-text-placeholder>
+                            <builtin-key-label>Clave de recurso integrada</builtin-key-label>
+                            <language-label>Idioma</language-label>
+                            <translation-label>Texto</translation-label>
+                            <add-translation>Añadir idioma</add-translation>
+                            <remove-translation>Eliminar idioma</remove-translation>
+                            <icon-label>Icono de la tarjeta</icon-label>
+                            <icon-mode-auto-form>De los metadatos del formulario</icon-mode-auto-form>
+                            <icon-mode-none>Ninguno</icon-mode-none>
+                            <icon-mode-preset>Icono integrado</icon-mode-preset>
+                            <icon-mode-custom>URL de imagen personalizada</icon-mode-custom>
+                            <icon-custom-label>Ruta o URL de la imagen</icon-custom-label>
+                            <icon-book>Lista de verificación</icon-book>
+                            <icon-sports-car>Destacado / Estrella</icon-sports-car>
+                            <icon-checkboxes>Cuadrícula de funciones</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Administración</icon-cogwheels>
+                            <icon-configuration>Configuración</icon-configuration>
+                            <icon-console>Consola</icon-console>
+                            <icon-analytics>Analítica</icon-analytics>
+                            <icon-crane>Trabajo en curso</icon-crane>
+                            <alert-required>Requerido</alert-required>
+                            <alert-slug>Use letras, dígitos, guiones o guiones bajos</alert-slug>
+                            <alert-version>Introduzca un entero ≥ 1</alert-version>
+                            <alert-duplicate-lang>Idioma duplicado</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

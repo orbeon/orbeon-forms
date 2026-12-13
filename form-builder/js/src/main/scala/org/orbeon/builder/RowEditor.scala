@@ -155,16 +155,21 @@ object RowEditor {
       }
     }
 
+  private def gridBodiesOf(frGridEl: html.Element): collection.Seq[html.Element] =
+    frGridEl.querySelectorAllT(BlockCache.GridBodySelector).filter(_.closestOpt(".fr-grid").contains(frGridEl))
+
   private def syncRowIconsInContainer(containerEl: html.Element, stateOpt: Option[RowState]): Unit = {
     def setDisplay(selector: String, visible: Boolean): Unit =
       containerEl.querySelectorAllT(selector).foreach(_.style.display = if (visible) "" else "none")
 
     stateOpt match {
       case Some(state) =>
+        val gridBodyIndex0 = gridBodiesOf(state.frGridEl).indexOf(state.gridBodyEl)
         containerEl.querySelectorAllT(".fb-row-handle").foreach { handle =>
           handle.style.display = if (state.canMove) "" else "none"
-          handle.dataset("orbeonGridId")    = state.gridEl.id
-          handle.dataset("orbeonRowIndex0") = state.rowIndex0.toString
+          handle.dataset("orbeonGridId")         = state.gridEl.id
+          handle.dataset("orbeonRowIndex0")      = state.rowIndex0.toString
+          handle.dataset("orbeonGridBodyIndex0") = gridBodyIndex0.toString
         }
         setDisplay(InsertAbove.classNameSelector, visible = true)
         setDisplay(Delete.classNameSelector,      visible = state.canDelete)
@@ -520,11 +525,18 @@ object RowEditor {
           rowIndex0  <- rowIdxStr.toIntOption
           gridEl     <- dom.document.getElementByIdOpt(gridId)
           frGridEl   <- gridEl.childrenT(".fr-grid").headOption
-          gridBodyEl <- frGridEl.querySelectorOpt(BlockCache.GridBodySelector)
+          gridBodies =  gridBodiesOf(frGridEl)
+          gridBodyEl <- handleEl.dataset
+                          .get("orbeonGridBodyIndex0")
+                          .flatMap(_.toIntOption)
+                          .flatMap(gridBodies.lift)
+                          .orElse(gridBodies.headOption)
         } yield DragContext(gridEl, frGridEl, gridBodyEl, rowIndex0)
 
       fromDatasetOpt.orElse {
-        activeRowStateOpt.map(s => DragContext(s.gridEl, s.frGridEl, s.gridBodyEl, s.rowIndex0))
+        activeRowStateOpt
+          .filter(s => s.gridEl.isConnected && s.gridBodyEl.isConnected)
+          .map(s => DragContext(s.gridEl, s.frGridEl, s.gridBodyEl, s.rowIndex0))
       }
     }
 

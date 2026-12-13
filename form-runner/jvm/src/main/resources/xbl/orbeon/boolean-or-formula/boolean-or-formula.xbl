@@ -59,7 +59,7 @@
                         <resource xml:lang="it"><yes>Sì</yes><no>No</no><formula-choice>Formula</formula-choice><formula>Formula</formula><alert>Espressione XPath non corretta</alert></resource>
                         <resource xml:lang="pt"><yes>Sim</yes><no>Não</no><formula-choice>Fórmula</formula-choice><formula>Fórmula</formula><alert>Expressão de XPath incorrecta</alert></resource>
                         <resource xml:lang="sv"><yes>Ja</yes><no>Nej</no><formula-choice>Formel</formula-choice><formula>Formel</formula><alert>Felaktigt XPath-uttryck</alert></resource>
-                        <resource xml:lang="fi"><yes>Kyllä</yes><no>Ei</no><formula-choice>XPath</formula-choice><formula>Kaava</formula><alert>Virheellinen XPath-lauseke</alert></resource>
+                        <resource xml:lang="fi"><yes>Kyllä</yes><no>Ei</no><formula-choice>Kaava</formula-choice><formula>Kaava</formula><alert>Virheellinen XPath-lauseke</alert></resource>
                         <resource xml:lang="nl"><yes>Ja</yes><no>Nee</no><formula-choice>Formule</formula-choice><formula>Formule</formula><alert>Ongeldige XPath expressie</alert></resource>
                         <resource xml:lang="no"><yes>Ja</yes><no>Nei</no><formula-choice>XPath</formula-choice><formula>Formel</formula><alert>Galt XPath-uttrykk</alert></resource>
                         <resource xml:lang="pl"><yes>Tak</yes><no>Nie</no><formula-choice>Formuła</formula-choice><formula>Formuła</formula><alert>Niepoprawne wyrażenie XPath</alert></resource>

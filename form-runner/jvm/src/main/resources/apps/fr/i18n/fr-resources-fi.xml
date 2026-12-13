@@ -507,338 +507,339 @@
         <title>Lomakehallinta</title>
     </admin>
     <console>
-        <title todo="true">Admin Console</title>
+        <title>Hallintakonsoli</title>
         <cards>
-            <jvm-heap todo="true">JVM Heap Memory</jvm-heap>
-            <caches-heap todo="true">Estimated Cache Heap</caches-heap>
-            <disk-stores todo="true">Cache Disk Stores</disk-stores>
-            <sessions-documents todo="true">Sessions &amp; Live Documents</sessions-documents>
+            <jvm-heap>JVM-kekomuisti</jvm-heap>
+            <caches-heap>Välimuistien arvioitu kekomuisti</caches-heap>
+            <disk-stores>Välimuistien levytallennus</disk-stores>
+            <sessions-documents>Istunnot ja aktiiviset asiakirjat</sessions-documents>
         </cards>
         <tabs>
-            <caches todo="true">Caches &amp; State Stores</caches>
-            <static-states todo="true">XForms Static States</static-states>
-            <live-documents todo="true">Live XForms Documents</live-documents>
-            <jvm todo="true">JVM &amp; Runtime</jvm>
+            <caches>Välimuistit ja tilatallennus</caches>
+            <static-states>XForms-staattiset tilat</static-states>
+            <live-documents>Aktiiviset XForms-asiakirjat</live-documents>
+            <jvm>JVM ja ajonaikainen ympäristö</jvm>
         </tabs>
         <sections>
-            <documents-by-path todo="true">Live Documents by Request Path</documents-by-path>
-            <individual-documents todo="true">Live Document Instances</individual-documents>
-            <runtime-info todo="true">Runtime &amp; Memory Flags</runtime-info>
-            <memory-pools todo="true">JVM Memory Pools</memory-pools>
-            <garbage-collectors todo="true">Garbage Collectors</garbage-collectors>
+            <documents-by-path>Aktiiviset asiakirjat pyyntöpolun mukaan</documents-by-path>
+            <individual-documents>Aktiiviset asiakirjainstanssit</individual-documents>
+            <runtime-info>Ajonaikaiset tiedot ja muistiasetukset</runtime-info>
+            <memory-pools>JVM-muistialueet</memory-pools>
+            <garbage-collectors>Roskienkerääjät</garbage-collectors>
         </sections>
         <columns>
-            <cache-name todo="true">Cache / Store</cache-name>
-            <engine todo="true">Engine</engine>
-            <heap-entries todo="true">Heap Entries</heap-entries>
-            <total-entries todo="true">Total Entries</total-entries>
-            <limits todo="true">Limits &amp; Expiration</limits>
-            <est-heap todo="true">Est. Heap</est-heap>
-            <disk-store todo="true">Disk Store (Files)</disk-store>
-            <hits-misses todo="true">Hits / Misses</hits-misses>
-            <hit-rate todo="true">Hit Rate</hit-rate>
-            <evictions todo="true">Evictions</evictions>
-            <actions todo="true">Actions</actions>
-            <form-or-path todo="true">Form / Path</form-or-path>
-            <mode todo="true">Mode</mode>
-            <digest todo="true">Digest</digest>
-            <controls todo="true">Controls</controls>
-            <models todo="true">Models</models>
-            <template-size todo="true">Template</template-size>
-            <static-dom-size todo="true">Static DOM</static-dom-size>
-            <encoded-size todo="true">Encoded State</encoded-size>
-            <compiled todo="true">Compiled</compiled>
-            <idle todo="true">Idle</idle>
-            <request-path todo="true">Request Path</request-path>
-            <document-count todo="true">Documents</document-count>
-            <max-sequence todo="true">Max Sequence</max-sequence>
-            <uuid todo="true">Document UUID</uuid>
-            <status todo="true">Status</status>
-            <sequence todo="true">Ajax Updates</sequence>
-            <pool-name todo="true">Memory Pool</pool-name>
-            <type todo="true">Type</type>
-            <used todo="true">Used</used>
-            <committed todo="true">Committed</committed>
-            <max todo="true">Max</max>
-            <gc-name todo="true">Collector</gc-name>
-            <collections todo="true">Collections</collections>
-            <total-time todo="true">Total Time</total-time>
+            <cache-name>Välimuisti / tallennus</cache-name>
+            <engine>Moottori</engine>
+            <heap-entries>Kohteet kekomuistissa</heap-entries>
+            <total-entries>Kohteita yhteensä</total-entries>
+            <limits>Rajat ja vanheneminen</limits>
+            <est-heap>Arv. kekomuisti</est-heap>
+            <disk-store>Levytallennus (tiedostot)</disk-store>
+            <hits-misses>Osumat / ohitukset</hits-misses>
+            <hit-rate>Osumatarkkuus</hit-rate>
+            <evictions>Poistot</evictions>
+            <actions>Toiminnot</actions>
+            <form-or-path>Lomake / polku</form-or-path>
+            <mode>Tila</mode>
+            <digest>Tiiviste</digest>
+            <controls>Kentät</controls>
+            <models>Mallit</models>
+            <template-size>Malli</template-size>
+            <static-dom-size>Staattinen DOM</static-dom-size>
+            <encoded-size>Koodattu tila</encoded-size>
+            <compiled>Käännetty</compiled>
+            <idle>Joutilaana</idle>
+            <request-path>Pyyntöpolku</request-path>
+            <document-count>Asiakirjat</document-count>
+            <max-sequence>Suurin järjestysnumero</max-sequence>
+            <uuid>Asiakirjan UUID</uuid>
+            <status>Tila</status>
+            <sequence>Ajax-päivitykset</sequence>
+            <pool-name>Muistialue</pool-name>
+            <type>Tyyppi</type>
+            <used>Käytetty</used>
+            <committed>Varattu</committed>
+            <max>Enint.</max>
+            <gc-name>Kerääjä</gc-name>
+            <collections>Keruut</collections>
+            <total-time>Kokonaisaika</total-time>
         </columns>
         <labels>
-            <orbeon-version todo="true">Orbeon Forms</orbeon-version>
-            <uptime todo="true">Uptime</uptime>
-            <updated todo="true">Snapshot</updated>
-            <committed todo="true">Committed</committed>
-            <of-max-heap todo="true">of max heap</of-max-heap>
-            <files-on-disk todo="true">files on disk</files-on-disk>
-            <live-docs todo="true">live in heap</live-docs>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <active-requests todo="true">active locks</active-requests>
-            <status-cached todo="true">Cached</status-cached>
-            <status-in-request todo="true">In request</status-in-request>
-            <status-cached-lower todo="true">cached</status-cached-lower>
-            <status-in-request-lower todo="true">in request</status-in-request-lower>
-            <store-entries todo="true">entries</store-entries>
-            <processors todo="true">Processors</processors>
-            <non-heap todo="true">Non-Heap Used</non-heap>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <max-heap todo="true">Max heap</max-heap>
+            <orbeon-version>Orbeon Forms</orbeon-version>
+            <uptime>Käyntiaika</uptime>
+            <updated>Tilannekuva</updated>
+            <committed>Varattu</committed>
+            <of-max-heap>kekomuistin enimmäiskoosta</of-max-heap>
+            <files-on-disk>tiedostoa levyllä</files-on-disk>
+            <live-docs>aktiivisena kekomuistissa</live-docs>
+            <http-sessions>HTTP-istuntoa</http-sessions>
+            <active-requests>aktiivista lukitusta</active-requests>
+            <status-cached>Välimuistissa</status-cached>
+            <status-in-request>Pyynnössä</status-in-request>
+            <status-cached-lower>välimuistissa</status-cached-lower>
+            <status-in-request-lower>pyynnössä</status-in-request-lower>
+            <store-entries>kohdetta</store-entries>
+            <processors>Suorittimet</processors>
+            <non-heap>Käytetty muu kuin kekomuisti</non-heap>
+            <sort-ascending>nouseva</sort-ascending>
+            <sort-descending>laskeva</sort-descending>
+            <window>Aikaväli</window>
+            <auto-refresh>Automaattinen päivitys</auto-refresh>
+            <auto-off>Pois</auto-off>
+            <max-heap>Kekomuistin enimmäiskoko</max-heap>
         </labels>
         <pages>
-            <summary todo="true">Form Runner Summary</summary>
-            <home todo="true">Forms Admin</home>
-            <landing todo="true">Landing</landing>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <summary>Form Runner -yhteenveto</summary>
+            <home>Lomakehallinta</home>
+            <landing>Aloitussivu</landing>
+            <console>Hallintakonsoli</console>
+            <analytics>Lomakeanalytiikka</analytics>
         </pages>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <clear todo="true">Clear</clear>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Päivitä</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Kaaviot</charts>
+            <clear>Tyhjennä</clear>
         </buttons>
         <messages>
-            <no-static-states todo="true">No XForms static states are currently cached in memory.</no-static-states>
-            <no-live-documents todo="true">No live XForms documents are currently in JVM heap.</no-live-documents>
-            <live-documents-note todo="true">Only documents currently in JVM heap (cached in xforms.cache.live-documents or actively handling a request) appear below. Open forms evicted when this cache reaches its limit remain active in xforms.store.dynamic-states and rehydrate automatically on interaction.</live-documents-note>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
-            <no-chart-data todo="true">No data available yet.</no-chart-data>
+            <no-static-states>Muistin välimuistissa ei ole tällä hetkellä XForms-staattisia tiloja.</no-static-states>
+            <no-live-documents>JVM-kekomuistissa ei ole tällä hetkellä aktiivisia XForms-asiakirjoja.</no-live-documents>
+            <live-documents-note>Alla näkyvät vain asiakirjat, jotka ovat tällä hetkellä JVM-kekomuistissa (välimuistissa xforms.cache.live-documents tai käsittelemässä pyyntöä). Avoimet lomakkeet, jotka poistetaan, kun tämä välimuisti saavuttaa rajansa, pysyvät aktiivisina tallennuksessa xforms.store.dynamic-states ja palautetaan automaattisesti käytettäessä.</live-documents-note>
+            <sorted-announcement>Järjestetty sarakkeen {0} mukaan, {1}</sorted-announcement>
+            <no-chart-data>Tietoja ei ole vielä saatavilla.</no-chart-data>
         </messages>
         <charts>
-            <memory-trend title="Memory &amp; Disk Trend" subtitle="JVM heap, estimated cache heap, and disk stores"/>
-            <activity-trend title="Cache Throughput &amp; Evictions" subtitle="Aggregate lookup rates and eviction deltas"/>
-            <heap-breakdown title="Estimated Cache Heap Share" subtitle="Top caches and stores by estimated heap footprint"/>
-            <static-anatomy title="Compiled Form Memory Anatomy" subtitle="Top compiled forms by static DOM, HTML template, and XPath/control analysis"/>
-            <live-docs-trend title="Sessions, Live Heap &amp; State Store" subtitle="Open HTTP sessions, live heap documents, and dynamic state store entries"/>
-            <live-docs-by-path title="Live Document Heap by Request Path" subtitle="Top active form paths by total estimated heap"/>
-            <gc-trend title="GC Pause Activity" subtitle="Collection pause time and collection count per sample interval"/>
-            <memory-pools title="JVM Memory Pools" subtitle="Used vs. committed headroom across heap and non-heap pools"/>
+            <memory-trend title="Muistin ja levyn kehitys" subtitle="JVM-kekomuisti, välimuistien arvioitu kekomuisti ja levytallennus"/>
+            <activity-trend title="Välimuistien läpivirtaus ja poistot" subtitle="Hakujen yhteenlasketut nopeudet ja poistojen muutokset"/>
+            <heap-breakdown title="Välimuistien arvioitu osuus kekomuistista" subtitle="Suurimmat välimuistit ja tallennukset arvioidun kekomuistin käytön mukaan"/>
+            <static-anatomy title="Käännettyjen lomakkeiden muistinkäyttö" subtitle="Suurimmat käännetyt lomakkeet staattisen DOMin, HTML-mallin sekä XPath- ja kenttäanalyysin mukaan"/>
+            <live-docs-trend title="Istunnot, aktiivinen kekomuisti ja tilatallennus" subtitle="Avoimet HTTP-istunnot, aktiiviset asiakirjat kekomuistissa ja dynaamisen tilatallennuksen kohteet"/>
+            <live-docs-by-path title="Aktiivisten asiakirjojen kekomuisti pyyntöpolun mukaan" subtitle="Aktiivisimmat lomakepolut arvioidun kekomuistin kokonaiskäytön mukaan"/>
+            <gc-trend title="Roskienkeruun tauot" subtitle="Keruutaukojen kesto ja keruiden määrä näytevälillä"/>
+            <memory-pools title="JVM-muistialueet" subtitle="Käytetty ja varattu tila keko- ja muissa muistialueissa"/>
             <series>
-                <heap-used todo="true">JVM Heap Used</heap-used>
-                <cache-heap todo="true">Est. Cache Heap</cache-heap>
-                <disk-store todo="true">Disk Stores</disk-store>
-                <heap-committed todo="true">Heap Committed</heap-committed>
-                <hits-rate todo="true">Hits / sec</hits-rate>
-                <misses-rate todo="true">Misses / sec</misses-rate>
-                <evictions todo="true">Evictions</evictions>
-                <static-dom todo="true">Static DOM</static-dom>
-                <template todo="true">HTML Template</template>
-                <analysis-other todo="true">XPath &amp; Control Analysis</analysis-other>
-                <live-docs todo="true">Live Docs (Heap)</live-docs>
-                <state-store todo="true">Dynamic State Store</state-store>
-                <sessions todo="true">HTTP Sessions</sessions>
-                <live-doc-heap todo="true">Live Document Heap</live-doc-heap>
-                <gc-pause-ms todo="true">GC Pause Time</gc-pause-ms>
-                <gc-collections todo="true">Collections</gc-collections>
-                <pool-used todo="true">Used</pool-used>
-                <pool-headroom todo="true">Committed Headroom</pool-headroom>
+                <heap-used>Käytetty JVM-kekomuisti</heap-used>
+                <cache-heap>Välimuistien arv. kekomuisti</cache-heap>
+                <disk-store>Levytallennus</disk-store>
+                <heap-committed>Varattu kekomuisti</heap-committed>
+                <hits-rate>Osumat / s</hits-rate>
+                <misses-rate>Ohitukset / s</misses-rate>
+                <evictions>Poistot</evictions>
+                <static-dom>Staattinen DOM</static-dom>
+                <template>HTML-malli</template>
+                <analysis-other>XPath- ja kenttäanalyysi</analysis-other>
+                <live-docs>Aktiiviset asiakirjat (kekomuisti)</live-docs>
+                <state-store>Dynaaminen tilatallennus</state-store>
+                <sessions>HTTP-istunnot</sessions>
+                <live-doc-heap>Aktiivisten asiakirjojen kekomuisti</live-doc-heap>
+                <gc-pause-ms>Roskienkeruun taukoaika</gc-pause-ms>
+                <gc-collections>Keruut</gc-collections>
+                <pool-used>Käytetty</pool-used>
+                <pool-headroom>Varattu vapaa tila</pool-headroom>
             </series>
         </charts>
         <cache-descriptions>
-            <core-cache-pipelines todo="true" title="Pipeline &amp; Resource Cache">Caches compiled XPL pipelines, XSLT stylesheets, and parsed XML configuration files in memory so Orbeon Forms does not have to re-parse them on every request. Entries are automatically invalidated whenever an underlying resource changes, and clearing this cache is safe.</core-cache-pipelines>
-            <core-cache-properties todo="true" title="Configuration Properties Cache">Caches parsed configuration property sets (from XML files and the Configuration UI) along with their change tags so property lookups stay fast on every request. Clearing this cache is safe and forces a fresh reload from property providers on the next request.</core-cache-properties>
-            <core-cache-xpath todo="true" title="XPath Expression Cache">Caches compiled XPath expressions used by formulas, validations, visibility rules, and actions across all forms. Evicting or clearing entries is safe — expressions are recompiled automatically the next time they are evaluated.</core-cache-xpath>
-            <fr-cache-form-metadata todo="true" title="Form Metadata Cache">Caches published form metadata queried from the database (such as latest version numbers, permissions, indexed fields, and encrypted fields) for a short time to reduce database traffic. Publishing a form invalidates its entry automatically, and clearing this cache is safe.</fr-cache-form-metadata>
-            <fr-store-external-modes todo="true" title="External Mode State Store">Temporarily stores encrypted form state tokens when transitioning between Form Runner and external workflows (such as external review, PDF, or callback pages). Entries expire automatically after a short time.</fr-store-external-modes>
-            <xforms-cache-live-documents todo="true" title="Live Form Documents Cache">Keeps recently used open form instances ready in JVM memory for fast interactive updates. When this cache reaches its entry or memory limit, the least recently used open forms are passivated to &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; rather than lost, and rehydrate automatically when the user interacts with them again.</xforms-cache-live-documents>
-            <xforms-cache-shared-instances todo="true" title="Shared Read-Only Instances Cache">Shares read-only XML data instances (such as localized form resources and static lookup lists) across all users viewing the same form so each open form does not keep its own copy in memory. Clearing this cache is safe — shared data is reloaded on demand.</xforms-cache-shared-instances>
-            <xforms-cache-static-states todo="true" title="Compiled Form Definitions Cache">Holds the analyzed structure, formulas, and HTML template of each loaded form in JVM memory, shared by all users opening that form. If an entry is evicted or cleared, Orbeon Forms restores it automatically from &lt;code&gt;xforms.store.static-states&lt;/code&gt; (or recompiles the form if needed).</xforms-cache-static-states>
-            <xforms-cache-xbl-bindings todo="true" title="Global XBL Component Library">Holds the shared definitions of built-in and custom UI controls (such as date pickers, dropdowns, grids, and section templates) loaded once for the entire server. Because all forms share this single library in memory, it stays resident for the lifetime of the server.</xforms-cache-xbl-bindings>
-            <xforms-store-asset-bundles todo="true" title="Combined JS &amp; CSS Bundles Store">Maps hashed JavaScript and CSS bundle URLs to the list of scripts and stylesheets needed by each page, overflowing older mappings to disk when needed so browsers can reliably load combined page assets.</xforms-store-asset-bundles>
-            <xforms-store-dynamic-states todo="true" title="Form Session State Store">Stores the initial and passivated data of open user forms (in memory and overflowed to disk) so users never lose their work when a form leaves &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; or when navigating back in the browser. Entries are cleaned up automatically when user sessions end or expire.</xforms-store-dynamic-states>
-            <xforms-store-static-states todo="true" title="Compressed Form Definitions Store">Stores compact, compressed snapshots of compiled forms (with disk overflow) behind &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. When a large form leaves the in-memory static state cache, it is restored quickly from this store without recompiling from scratch.</xforms-store-static-states>
+            <core-cache-pipelines title="Putkien ja resurssien välimuisti">Tallentaa käännetyt XPL-putket, XSLT-tyylitiedostot ja jäsennetyt XML-asetustiedostot muistiin, jotta Orbeon Formsin ei tarvitse jäsentää niitä uudelleen jokaisella pyynnöllä. Kohteet mitätöidään automaattisesti, kun taustalla oleva resurssi muuttuu, ja tämän välimuistin tyhjentäminen on turvallista.</core-cache-pipelines>
+            <core-cache-properties title="Asetusominaisuuksien välimuisti">Tallentaa jäsennetyt asetusominaisuuksien joukot (XML-tiedostoista ja Asetukset-käyttöliittymästä) muutostunnisteineen, jotta ominaisuuksien haku pysyy nopeana jokaisella pyynnöllä. Tämän välimuistin tyhjentäminen on turvallista, ja ominaisuudet ladataan uudelleen lähteistään seuraavalla pyynnöllä.</core-cache-properties>
+            <core-cache-xpath title="XPath-lausekkeiden välimuisti">Tallentaa käännetyt XPath-lausekkeet, joita kaikkien lomakkeiden kaavat, validoinnit, näkyvyyssäännöt ja toiminnot käyttävät. Kohteiden poistaminen tai tyhjentäminen on turvallista: lausekkeet käännetään automaattisesti uudelleen, kun niitä seuraavan kerran arvioidaan.</core-cache-xpath>
+            <fr-cache-form-metadata title="Lomakkeiden metatietojen välimuisti">Tallentaa tietokannasta haetut julkaistujen lomakkeiden metatiedot (kuten uusimmat versionumerot, käyttöoikeudet, indeksoidut kentät ja salatut kentät) lyhyeksi ajaksi tietokantaliikenteen vähentämiseksi. Lomakkeen julkaiseminen mitätöi sen kohteen automaattisesti, ja tämän välimuistin tyhjentäminen on turvallista.</fr-cache-form-metadata>
+            <fr-store-external-modes title="Ulkoisten tilojen tilatallennus">Tallentaa tilapäisesti salatut lomakkeen tilatunnisteet siirryttäessä Form Runnerin ja ulkoisten työnkulkujen välillä (kuten ulkoinen tarkastelu, PDF tai paluusivut). Kohteet vanhenevat automaattisesti lyhyen ajan kuluttua.</fr-store-external-modes>
+            <xforms-cache-live-documents title="Aktiivisten lomakeasiakirjojen välimuisti">Pitää äskettäin käytetyt avoimet lomakkeet valmiina JVM-muistissa nopeita vuorovaikutteisia päivityksiä varten. Kun tämä välimuisti saavuttaa kohde- tai muistirajansa, vähiten äskettäin käytetyt avoimet lomakkeet passivoidaan tallennukseen &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; eikä niitä menetetä, ja ne palautetaan automaattisesti, kun käyttäjä taas käyttää niitä.</xforms-cache-live-documents>
+            <xforms-cache-shared-instances title="Jaettujen vain luku -instanssien välimuisti">Jakaa vain luku -tilaiset XML-tietoinstanssit (kuten lokalisoidut lomakeresurssit ja staattiset hakulistat) kaikkien samaa lomaketta katselevien käyttäjien kesken, jotta jokainen avoin lomake ei pidä muistissa omaa kopiotaan. Tämän välimuistin tyhjentäminen on turvallista: jaetut tiedot ladataan uudelleen tarvittaessa.</xforms-cache-shared-instances>
+            <xforms-cache-static-states title="Käännettyjen lomakemäärittelyjen välimuisti">Säilyttää jokaisen ladatun lomakkeen analysoidun rakenteen, kaavat ja HTML-mallin JVM-muistissa kaikkien lomakkeen avaavien käyttäjien yhteisessä käytössä. Jos kohde poistetaan tai tyhjennetään, Orbeon Forms palauttaa sen automaattisesti tallennuksesta &lt;code&gt;xforms.store.static-states&lt;/code&gt; (tai kääntää lomakkeen tarvittaessa uudelleen).</xforms-cache-static-states>
+            <xforms-cache-xbl-bindings title="Yleinen XBL-komponenttikirjasto">Säilyttää sisäänrakennettujen ja omien käyttöliittymäkenttien (kuten päivämäärävalitsimien, pudotusvalikkojen, ruudukkojen ja osiomallien) yhteiset määrittelyt, jotka ladataan kerran koko palvelimelle. Koska kaikki lomakkeet käyttävät tätä yhtä kirjastoa muistissa, se pysyy muistissa palvelimen koko käyttöiän.</xforms-cache-xbl-bindings>
+            <xforms-store-asset-bundles title="Yhdistettyjen JS- ja CSS-pakettien tallennus">Yhdistää tiivistetyt JavaScript- ja CSS-pakettien URL-osoitteet kunkin sivun tarvitsemien skriptien ja tyylitiedostojen luetteloon ja siirtää vanhemmat yhdistämiset tarvittaessa levylle, jotta selaimet voivat ladata yhdistetyt sivuresurssit luotettavasti.</xforms-store-asset-bundles>
+            <xforms-store-dynamic-states title="Lomakeistuntojen tilatallennus">Tallentaa avoimien lomakkeiden alkutiedot ja passivoidut tiedot (muistiin ja tarvittaessa levylle), jotta käyttäjät eivät koskaan menetä työtään, kun lomake poistuu välimuistista &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; tai kun selaimessa palataan takaisin. Kohteet poistetaan automaattisesti, kun käyttäjien istunnot päättyvät tai vanhenevat.</xforms-store-dynamic-states>
+            <xforms-store-static-states title="Pakattujen lomakemäärittelyjen tallennus">Tallentaa käännetyistä lomakkeista tiiviit, pakatut tilannekuvat (levylle siirtäen tarvittaessa) välimuistin &lt;code&gt;xforms.cache.static-states&lt;/code&gt; taustalle. Kun suuri lomake poistuu muistissa olevasta staattisten tilojen välimuistista, se palautetaan nopeasti tästä tallennuksesta kääntämättä sitä alusta.</xforms-store-static-states>
         </cache-descriptions>
     </console>
     <analytics>
-        <title todo="true">Forms Analytics</title>
+        <title>Lomakeanalytiikka</title>
         <cards>
-            <active-sessions todo="true">Active Form Sessions</active-sessions>
-            <active-users todo="true">Connected &amp; Active Users</active-users>
-            <completion-rate todo="true">Session Completion Rate</completion-rate>
-            <sessions-with-errors todo="true">Sessions with Errors</sessions-with-errors>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
+            <active-sessions>Aktiiviset lomakeistunnot</active-sessions>
+            <active-users>Yhdistetyt ja aktiiviset käyttäjät</active-users>
+            <completion-rate>Istuntojen valmistumisaste</completion-rate>
+            <sessions-with-errors>Istunnot, joissa on virheitä</sessions-with-errors>
+            <submitted-data>Lähetetyt tiedot</submitted-data>
+            <published-forms>Julkaistut lomakkeet</published-forms>
         </cards>
         <tabs>
-            <form-sessions todo="true">Form Sessions</form-sessions>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
-            <users todo="true">Users</users>
-            <timings todo="true">Timings</timings>
+            <form-sessions>Lomakeistunnot</form-sessions>
+            <submitted-data>Lähetetyt tiedot</submitted-data>
+            <published-forms>Julkaistut lomakkeet</published-forms>
+            <users>Käyttäjät</users>
+            <timings>Ajoitukset</timings>
         </tabs>
         <sections>
-            <funnel-by-form todo="true">Session Funnel &amp; Outcomes by Form</funnel-by-form>
-            <active-recent-sessions todo="true">Active &amp; Recent Form Sessions</active-recent-sessions>
-            <submitted-by-form todo="true">Submitted Data &amp; Drafts by Form</submitted-by-form>
-            <workflow-stages todo="true">Workflow Stages Breakdown</workflow-stages>
-            <apps-summary todo="true">Applications Summary</apps-summary>
-            <published-inventory todo="true">Published Forms Inventory</published-inventory>
-            <submitting-users todo="true">Submitting Users Breakdown</submitting-users>
-            <active-user-sessions todo="true">Currently Connected User Sessions</active-user-sessions>
-            <timings-by-category todo="true">Latency by Operation Category</timings-by-category>
-            <timings-by-form todo="true">Latency by Form</timings-by-form>
+            <funnel-by-form>Istuntosuppilo ja tulokset lomakkeittain</funnel-by-form>
+            <active-recent-sessions>Aktiiviset ja viimeaikaiset lomakeistunnot</active-recent-sessions>
+            <submitted-by-form>Lähetetyt tiedot ja luonnokset lomakkeittain</submitted-by-form>
+            <workflow-stages>Jakauma työvaiheittain</workflow-stages>
+            <apps-summary>Sovellusten yhteenveto</apps-summary>
+            <published-inventory>Julkaistujen lomakkeiden luettelo</published-inventory>
+            <submitting-users>Lähettäneiden käyttäjien erittely</submitting-users>
+            <active-user-sessions>Tällä hetkellä yhdistetyt käyttäjäistunnot</active-user-sessions>
+            <timings-by-category>Viive toimintoluokittain</timings-by-category>
+            <timings-by-form>Viive lomakkeittain</timings-by-form>
         </sections>
         <columns>
-            <app todo="true">Application</app>
-            <form todo="true">Form</form>
-            <title todo="true">Title</title>
-            <version todo="true">Version</version>
-            <versions todo="true">Versions</versions>
-            <mode todo="true">Mode</mode>
-            <status todo="true">Status</status>
-            <user todo="true">User</user>
-            <opened todo="true">Opened</opened>
-            <bounced todo="true">Bounced</bounced>
-            <interacted todo="true">Interacted</interacted>
-            <drafts-saved todo="true">Drafts Saved</drafts-saved>
-            <submitted todo="true">Submitted</submitted>
-            <in-window todo="true">In Window</in-window>
-            <drafts todo="true">Drafts</drafts>
-            <abandoned todo="true">Abandoned</abandoned>
-            <completion todo="true">Completion</completion>
-            <errors todo="true">Errors</errors>
-            <avg-time-spent todo="true">Avg Time Spent</avg-time-spent>
-            <time-spent todo="true">Time Spent</time-spent>
-            <ajax-updates todo="true">Ajax Updates</ajax-updates>
-            <active-serialized todo="true">Active / Serialized</active-serialized>
-            <expires-in todo="true">Expires In</expires-in>
-            <latest-submission todo="true">Latest Activity</latest-submission>
-            <workflow-stage todo="true">Workflow Stage</workflow-stage>
-            <share todo="true">Share</share>
-            <published-forms todo="true">Forms</published-forms>
-            <available todo="true">Available</available>
-            <unavailable todo="true">Unavailable</unavailable>
-            <last-modified todo="true">Last Modified</last-modified>
-            <modified-by todo="true">Modified By</modified-by>
-            <distinct-forms todo="true">Forms</distinct-forms>
-            <session todo="true">Session</session>
-            <active-forms todo="true">Active Forms</active-forms>
-            <session-age todo="true">Session Age</session-age>
-            <idle todo="true">Idle</idle>
-            <category todo="true">Operation</category>
-            <count todo="true">Count</count>
-            <avg todo="true">Avg</avg>
-            <p50 todo="true">p50</p50>
-            <p95 todo="true">p95</p95>
-            <max todo="true">Max</max>
-            <loads todo="true">Loads</loads>
-            <avg-load todo="true">Avg Load</avg-load>
-            <p95-load todo="true">p95 Load</p95-load>
-            <avg-ajax todo="true">Avg Ajax</avg-ajax>
-            <saves todo="true">Saves</saves>
-            <avg-save todo="true">Avg Save</avg-save>
-            <service-calls todo="true">Services</service-calls>
-            <avg-service todo="true">Avg Service</avg-service>
-            <actions todo="true">Actions</actions>
+            <app>Sovellus</app>
+            <form>Lomake</form>
+            <title>Otsikko</title>
+            <version>Versio</version>
+            <versions>Versiot</versions>
+            <mode>Tila</mode>
+            <status>Tila</status>
+            <user>Käyttäjä</user>
+            <opened>Avattu</opened>
+            <bounced>Ilman vuorovaikutusta</bounced>
+            <interacted>Vuorovaikutteiset</interacted>
+            <drafts-saved>Tallennetut luonnokset</drafts-saved>
+            <submitted>Lähetetty</submitted>
+            <in-window>Aikavälillä</in-window>
+            <drafts>Luonnokset</drafts>
+            <abandoned>Keskeytetty</abandoned>
+            <completion>Valmistumisaste</completion>
+            <errors>Virheet</errors>
+            <avg-time-spent>Keskim. käytetty aika</avg-time-spent>
+            <time-spent>Käytetty aika</time-spent>
+            <ajax-updates>Ajax-päivitykset</ajax-updates>
+            <active-serialized>Aktiivinen / sarjallistettu</active-serialized>
+            <expires-in>Vanhenee</expires-in>
+            <latest-submission>Viimeisin toiminta</latest-submission>
+            <workflow-stage>Työvaihe</workflow-stage>
+            <share>Osuus</share>
+            <published-forms>Lomakkeet</published-forms>
+            <available>Saatavilla</available>
+            <unavailable>Ei saatavilla</unavailable>
+            <last-modified>Viimeksi muokattu</last-modified>
+            <modified-by>Muokkaaja</modified-by>
+            <distinct-forms>Lomakkeet</distinct-forms>
+            <session>Istunto</session>
+            <active-forms>Aktiiviset lomakkeet</active-forms>
+            <session-age>Istunnon ikä</session-age>
+            <idle>Joutilaana</idle>
+            <category>Toiminto</category>
+            <count>Määrä</count>
+            <avg>Keskim.</avg>
+            <p50>p50</p50>
+            <p95>p95</p95>
+            <max>Enint.</max>
+            <loads>Lataukset</loads>
+            <avg-load>Keskim. lataus</avg-load>
+            <p95-load>Lataus p95</p95-load>
+            <avg-ajax>Keskim. Ajax</avg-ajax>
+            <saves>Tallennukset</saves>
+            <avg-save>Keskim. tallennus</avg-save>
+            <service-calls>Palvelut</service-calls>
+            <avg-service>Keskim. palvelu</avg-service>
+            <actions>Toiminnot</actions>
         </columns>
         <labels>
-            <updated todo="true">Updated</updated>
-            <scope-all todo="true">Scope: All applications</scope-all>
-            <scope-restricted todo="true">Scope: Restricted</scope-restricted>
-            <all-apps todo="true">All applications</all-apps>
-            <all-forms todo="true">All forms</all-forms>
-            <app-filter todo="true">App</app-filter>
-            <form-filter todo="true">Form</form-filter>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <in-heap todo="true">in memory</in-heap>
-            <passivated todo="true">passivated</passivated>
-            <active-5m todo="true">active (5m)</active-5m>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <authenticated todo="true">authenticated</authenticated>
-            <anonymous todo="true">anonymous</anonymous>
-            <anonymous-user todo="true">(anonymous)</anonymous-user>
-            <opened-short todo="true">opened</opened-short>
-            <submitted-short todo="true">submitted</submitted-short>
-            <abandoned-short todo="true">abandoned</abandoned-short>
-            <of-opened todo="true">of opened sessions</of-opened>
-            <in-selected-window todo="true">in window</in-selected-window>
-            <drafts-short todo="true">drafts</drafts-short>
-            <across-apps todo="true">across {0} apps</across-apps>
-            <available-short todo="true">available</available-short>
-            <unavailable-short todo="true">unavailable</unavailable-short>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
+            <updated>Päivitetty</updated>
+            <scope-all>Rajaus: kaikki sovellukset</scope-all>
+            <scope-restricted>Rajaus: rajoitettu</scope-restricted>
+            <all-apps>Kaikki sovellukset</all-apps>
+            <all-forms>Kaikki lomakkeet</all-forms>
+            <app-filter>Sovellus</app-filter>
+            <form-filter>Lomake</form-filter>
+            <window>Aikaväli</window>
+            <auto-refresh>Automaattinen päivitys</auto-refresh>
+            <auto-off>Pois</auto-off>
+            <in-heap>muistissa</in-heap>
+            <passivated>passivoitu</passivated>
+            <active-5m>aktiivinen (5 min)</active-5m>
+            <http-sessions>HTTP-istuntoa</http-sessions>
+            <authenticated>tunnistettu</authenticated>
+            <anonymous>nimetön</anonymous>
+            <anonymous-user>(nimetön)</anonymous-user>
+            <opened-short>avattu</opened-short>
+            <submitted-short>lähetetty</submitted-short>
+            <abandoned-short>keskeytetty</abandoned-short>
+            <of-opened>avatuista istunnoista</of-opened>
+            <in-selected-window>aikavälillä</in-selected-window>
+            <drafts-short>luonnosta</drafts-short>
+            <across-apps>{0} sovelluksessa</across-apps>
+            <available-short>saatavilla</available-short>
+            <unavailable-short>ei saatavilla</unavailable-short>
+            <sort-ascending>nouseva</sort-ascending>
+            <sort-descending>laskeva</sort-descending>
         </labels>
         <states>
-            <active-heap todo="true">Active in Memory</active-heap>
-            <passivated todo="true">Passivated</passivated>
-            <submitted todo="true">Submitted</submitted>
-            <draft-saved todo="true">Draft Saved</draft-saved>
-            <abandoned todo="true">Abandoned</abandoned>
-            <bounced todo="true">Bounced (0 int.)</bounced>
-            <error todo="true">Error</error>
-            <closed todo="true">Closed</closed>
+            <active-heap>Aktiivinen muistissa</active-heap>
+            <passivated>Passivoitu</passivated>
+            <submitted>Lähetetty</submitted>
+            <draft-saved>Luonnos tallennettu</draft-saved>
+            <abandoned>Keskeytetty</abandoned>
+            <bounced>Ilman vuorovaikutusta (0)</bounced>
+            <error>Virhe</error>
+            <closed>Suljettu</closed>
         </states>
         <timing-categories>
-            <form-load todo="true">Form Load &amp; Initialization</form-load>
-            <ajax-update todo="true">Ajax Interactive Updates</ajax-update>
-            <save-action todo="true">Save Data &amp; Attachments</save-action>
-            <send-process todo="true">Send / Email / PDF Actions</send-process>
-            <service-call todo="true">External Service Submissions</service-call>
-            <persistence-call todo="true">Persistence Submissions</persistence-call>
+            <form-load>Lomakkeen lataus ja alustus</form-load>
+            <ajax-update>Vuorovaikutteiset Ajax-päivitykset</ajax-update>
+            <save-action>Tietojen ja liitteiden tallennus</save-action>
+            <send-process>Lähetys-, sähköposti- ja PDF-toiminnot</send-process>
+            <service-call>Ulkoisten palveluiden kutsut</service-call>
+            <persistence-call>Tallennuskerroksen kutsut</persistence-call>
         </timing-categories>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <summary todo="true">Summary</summary>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Päivitä</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Kaaviot</charts>
+            <summary>Yhteenveto</summary>
         </buttons>
         <messages>
-            <no-funnel-data todo="true">No form sessions recorded in the selected window yet.</no-funnel-data>
-            <no-sessions todo="true">No active or recent form sessions match the current filters.</no-sessions>
-            <no-submitted-data todo="true">No submitted form records or drafts found for the selected scope.</no-submitted-data>
-            <no-workflow-stages todo="true">No submitted records with workflow stages found.</no-workflow-stages>
-            <no-published-forms todo="true">No published form definitions found for the selected scope.</no-published-forms>
-            <no-submitting-users todo="true">No user submissions found for the selected scope.</no-submitting-users>
-            <no-active-users todo="true">No connected user sessions currently match the selected scope.</no-active-users>
-            <no-form-timings todo="true">No per-form request timings recorded in the selected window yet.</no-form-timings>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
+            <no-funnel-data>Valitulla aikavälillä ei ole vielä kirjattu lomakeistuntoja.</no-funnel-data>
+            <no-sessions>Nykyisiä suodattimia vastaavia aktiivisia tai viimeaikaisia lomakeistuntoja ei ole.</no-sessions>
+            <no-submitted-data>Valitulla rajauksella ei löytynyt lähetettyjä lomaketietoja tai luonnoksia.</no-submitted-data>
+            <no-workflow-stages>Lähetettyjä tietoja, joilla on työvaihe, ei löytynyt.</no-workflow-stages>
+            <no-published-forms>Valitulla rajauksella ei löytynyt julkaistuja lomakemäärittelyjä.</no-published-forms>
+            <no-submitting-users>Valitulla rajauksella ei löytynyt käyttäjien lähetyksiä.</no-submitting-users>
+            <no-active-users>Valittua rajausta vastaavia yhdistettyjä käyttäjäistuntoja ei tällä hetkellä ole.</no-active-users>
+            <no-form-timings>Valitulla aikavälillä ei ole vielä kirjattu lomakekohtaisia pyyntöjen ajoituksia.</no-form-timings>
+            <sorted-announcement>Järjestetty sarakkeen {0} mukaan, {1}</sorted-announcement>
         </messages>
         <charts>
-            <empty todo="true">No data in the selected window yet.</empty>
-            <sessions-activity-title todo="true">Form Session Activity Over Time</sessions-activity-title>
-            <sessions-activity-subtitle todo="true">Opened, submitted, abandoned, and errored sessions per time bucket</sessions-activity-subtitle>
-            <sessions-funnel-title todo="true">Session Conversion Funnel</sessions-funnel-title>
-            <sessions-funnel-subtitle todo="true">Interactive form session progression and drop-off in window</sessions-funnel-subtitle>
-            <data-trend-title todo="true">Persisted Submissions &amp; Drafts Over Time</data-trend-title>
-            <data-trend-subtitle todo="true">Records created in relational persistence within the selected window</data-trend-subtitle>
-            <data-top-forms-title todo="true">Top Forms by Stored Volume</data-top-forms-title>
-            <data-top-forms-subtitle todo="true">Submitted records vs active drafts (top 10 forms)</data-top-forms-subtitle>
-            <inventory-forms-title todo="true">Published Forms by Application</inventory-forms-title>
-            <inventory-forms-subtitle todo="true">Available vs unavailable form definitions per app</inventory-forms-subtitle>
-            <inventory-data-title todo="true">Stored Records by Application</inventory-data-title>
-            <inventory-data-subtitle todo="true">Total submitted records and drafts grouped by app</inventory-data-subtitle>
-            <users-breakdown-title todo="true">Top Submitting Users</users-breakdown-title>
-            <users-breakdown-subtitle todo="true">Submitted records by user and anonymous submissions</users-breakdown-subtitle>
-            <users-trend-title todo="true">Active Users &amp; Connected Sessions</users-trend-title>
-            <users-trend-subtitle todo="true">Peak active form users and HTTP sessions per bucket</users-trend-subtitle>
-            <timings-trend-title todo="true">Request &amp; Action Latency Over Time</timings-trend-title>
-            <timings-trend-subtitle todo="true">Average form load, Ajax update, save, and service call latency</timings-trend-subtitle>
-            <timings-slowest-title todo="true">Slowest Forms (Load &amp; Save)</timings-slowest-title>
-            <timings-slowest-subtitle todo="true">Average initialization and save durations (top 10 forms)</timings-slowest-subtitle>
+            <empty>Valitulla aikavälillä ei ole vielä tietoja.</empty>
+            <sessions-activity-title>Lomakeistuntojen toiminta ajan mittaan</sessions-activity-title>
+            <sessions-activity-subtitle>Avatut, lähetetyt, keskeytetyt ja virheelliset istunnot aikajaksoittain</sessions-activity-subtitle>
+            <sessions-funnel-title>Istuntojen konversiosuppilo</sessions-funnel-title>
+            <sessions-funnel-subtitle>Vuorovaikutteisten lomakeistuntojen eteneminen ja keskeytykset aikavälillä</sessions-funnel-subtitle>
+            <data-trend-title>Tallennetut lähetykset ja luonnokset ajan mittaan</data-trend-title>
+            <data-trend-subtitle>Relaatiotietokantaan valitulla aikavälillä luodut tietueet</data-trend-subtitle>
+            <data-top-forms-title>Lomakkeet tallennetun määrän mukaan</data-top-forms-title>
+            <data-top-forms-subtitle>Lähetetyt tietueet ja aktiiviset luonnokset (10 suurinta lomaketta)</data-top-forms-subtitle>
+            <inventory-forms-title>Julkaistut lomakkeet sovelluksittain</inventory-forms-title>
+            <inventory-forms-subtitle>Saatavilla olevat ja ei-saatavilla olevat lomakemäärittelyt sovelluksittain</inventory-forms-subtitle>
+            <inventory-data-title>Tallennetut tietueet sovelluksittain</inventory-data-title>
+            <inventory-data-subtitle>Lähetetyt tietueet ja luonnokset yhteensä sovelluksittain</inventory-data-subtitle>
+            <users-breakdown-title>Eniten lähettäneet käyttäjät</users-breakdown-title>
+            <users-breakdown-subtitle>Lähetetyt tietueet käyttäjittäin ja nimettömät lähetykset</users-breakdown-subtitle>
+            <users-trend-title>Aktiiviset käyttäjät ja yhdistetyt istunnot</users-trend-title>
+            <users-trend-subtitle>Aktiivisten lomakekäyttäjien ja HTTP-istuntojen huippumäärä aikajaksoittain</users-trend-subtitle>
+            <timings-trend-title>Pyyntöjen ja toimintojen viive ajan mittaan</timings-trend-title>
+            <timings-trend-subtitle>Lomakkeen latauksen, Ajax-päivityksen, tallennuksen ja palvelukutsun keskimääräinen viive</timings-trend-subtitle>
+            <timings-slowest-title>Hitaimmat lomakkeet (lataus ja tallennus)</timings-slowest-title>
+            <timings-slowest-subtitle>Alustuksen ja tallennuksen keskimääräinen kesto (10 suurinta lomaketta)</timings-slowest-subtitle>
             <series>
-                <sessions-opened todo="true">Opened</sessions-opened>
-                <sessions-submitted todo="true">Submitted</sessions-submitted>
-                <sessions-abandoned todo="true">Abandoned</sessions-abandoned>
-                <sessions-errors todo="true">With Errors</sessions-errors>
-                <funnel-sessions todo="true">Sessions</funnel-sessions>
-                <data-submitted todo="true">Submitted</data-submitted>
-                <data-drafts todo="true">Drafts</data-drafts>
-                <forms-available todo="true">Available</forms-available>
-                <forms-unavailable todo="true">Unavailable</forms-unavailable>
-                <active-users todo="true">Active Users</active-users>
-                <connected-sessions todo="true">HTTP Sessions</connected-sessions>
-                <avg-form-load todo="true">Avg Form Load</avg-form-load>
-                <avg-ajax-update todo="true">Avg Ajax Update</avg-ajax-update>
-                <avg-save-action todo="true">Avg Save</avg-save-action>
-                <avg-service-call todo="true">Avg Service Call</avg-service-call>
+                <sessions-opened>Avatut</sessions-opened>
+                <sessions-submitted>Lähetetyt</sessions-submitted>
+                <sessions-abandoned>Keskeytetyt</sessions-abandoned>
+                <sessions-errors>Virheelliset</sessions-errors>
+                <funnel-sessions>Istunnot</funnel-sessions>
+                <data-submitted>Lähetetyt</data-submitted>
+                <data-drafts>Luonnokset</data-drafts>
+                <forms-available>Saatavilla</forms-available>
+                <forms-unavailable>Ei saatavilla</forms-unavailable>
+                <active-users>Aktiiviset käyttäjät</active-users>
+                <connected-sessions>HTTP-istunnot</connected-sessions>
+                <avg-form-load>Keskim. lomakkeen lataus</avg-form-load>
+                <avg-ajax-update>Keskim. Ajax-päivitys</avg-ajax-update>
+                <avg-save-action>Keskim. tallennus</avg-save-action>
+                <avg-service-call>Keskim. palvelukutsu</avg-service-call>
             </series>
         </charts>
     </analytics>
+
     <landing>
         <title>Landing</title>
         <titles>
@@ -852,8 +853,8 @@
             <quick-links>Pikalinkit</quick-links>
             <admin>Ylläpito</admin>
             <form-runner-admin>Lomakehallinta</form-runner-admin>
-            <admin-console todo="true">Admin Console</admin-console>
-            <forms-analytics todo="true">Forms Analytics</forms-analytics>
+            <admin-console>Hallintakonsoli</admin-console>
+            <forms-analytics>Lomakeanalytiikka</forms-analytics>
             <configuration>Asetukset</configuration>
         </titles>
         <descriptions>
@@ -935,8 +936,8 @@
             <reencrypt>Salaa lomakemääritykset uudelleen</reencrypt>
             <reload-resources>Lataa resurssit uudelleen</reload-resources>
             <configuration>Asetukset</configuration>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <console>Hallintakonsoli</console>
+            <analytics>Lomakeanalytiikka</analytics>
             <reload-properties>Lataa ominaisuudet uudelleen</reload-properties>
         </buttons>
         <titles>
@@ -1187,7 +1188,7 @@
             <show-search-options>&lt;i class="fa fa-fw fa-caret-down"&gt;&lt;/i&gt; Näytä hakuvaihtoehdot</show-search-options>
             <close-search-options>&lt;i class="fa fa-fw fa-caret-up"&gt;&lt;/i&gt; Sulje hakuvaihtoehdot</close-search-options>
             <search-options>Hakuvaihtoehdot</search-options>
-            <exact-match-hint>Exact match</exact-match-hint>
+            <exact-match-hint>Täsmällinen osuma</exact-match-hint>
             <partial-match-hint>Osittainen osuma</partial-match-hint>
             <any>Mikä tahansa</any>
             <dates>

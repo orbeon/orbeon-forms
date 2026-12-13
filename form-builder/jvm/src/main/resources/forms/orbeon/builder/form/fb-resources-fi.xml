@@ -115,7 +115,7 @@
         <move-wall>seinän siirto</move-wall>
         <split-cell>solun jakaminen</split-cell>
         <merge-cell>solun yhdistäminen</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>nimikkeen muokkaus</control-lhha>
         <control-settings-batch>kontrollien yleiskatsaus</control-settings-batch>
         <move-control-label>siirrä nimike</move-control-label>
         <move-separate-lhha>siirrä nimike</move-separate-lhha>
@@ -759,7 +759,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>Säilytä kentän arvo</label>
                 <help>
                     &lt;p&gt;Jos tämä on käytössä, mikä on oletusarvo useimmille lomakekomponenteille, tämän ohjausobjektin arvo tallennetaan tietokantaan. Tämä on oletusarvoisesti poissa käytöstä:&lt;/p&gt;
                     &lt;ul&gt;
@@ -832,7 +832,7 @@
             <label>Kontrollin ulkoasu</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>Muuta kentäksi</label>
             <show-all>Näytä kaikki kenttätyypit</show-all>
             <compatible-group>Yhteensopivat</compatible-group>
             <other-group>Muut</other-group>
@@ -1408,24 +1408,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>XML-skeeman lähettäminen</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>XML-skeema</label>
+        <description>Liitä XML-skeema (.xsd), jotta voit validoida kenttiä, jotka käyttävät omia yksinkertaisia tyyppejä.</description>
+        <attached-label>XML-skeema</attached-label>
+        <status-new>Uusi</status-new>
+        <status-modified>Muokattu</status-modified>
+        <download>Lataa</download>
+        <replace>Korvaa</replace>
+        <cancel-replace>Peruuta</cancel-replace>
+        <remove>Poista</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>Tyyppi</type>
+            <restriction>Perustyyppi / rajoitus</restriction>
+            <in-use>Käytössä</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#1 kenttä|1&lt;{0,number,integer} kenttää}</in-use-count>
+        <reset-orphaned-types>Palauta kyseisten kenttien tietotyypiksi merkkijono</reset-orphaned-types>
         <schema-type>
-            <label>Saatavilla olevat skeematyypit</label>
+            <label>Saatavilla olevat yksinkertaiset tyypit</label>
             <hint>Yksinkertaiset, lähetetyn skeeman saatavilla olevat tyypit</hint>
         </schema-type>
         <namespace-uri>
@@ -1449,13 +1449,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>Skeemasi ei sisällä yksinkertaisia tyyppejä. Sinun ei ole mahdollista valita tyyppejä tästä skeemasta oikeellisuutta varten.</no-simple-types>
-            <has-includes>Skeemasi sisältää tuotuja osia. Nämä kytketään pois päältä.</has-includes>
-            <not-a-schema>Lähetetty tiedosto ei ole kelpaava skeema.</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>Skeemasi sisältää import- tai include-osia. Ne on poistettu, koska ulkoisten skeemojen sisällyttämistä ei tueta.</has-includes>
+            <not-a-schema>Lähetetty tiedosto ei ole kelvollinen XML-skeema (.xsd).</not-a-schema>
+            <malformed-xml>Lähetetty tiedosto ei ole hyvin muodostettua XML:ää.</malformed-xml>
+            <invalid-schema>Lähetetyssä XML-skeemassa on virheitä: {0}</invalid-schema>
+            <pending-removal>Nykyinen XML-skeema poistetaan, kun napsautat Käytä.</pending-removal>
+            <readonly-empty>Tähän lomakkeeseen ei ole liitetty XML-skeemaa.</readonly-empty>
+            <orphaned-types>{0,choice,1#1 kenttä käyttää XML-skeeman tyyppiä, jota ei ole määritelty|1&lt;{0,number,integer} kenttää käyttää XML-skeeman tyyppejä, joita ei ole määritelty}: {1}.</orphaned-types>
             <new-schema-information>Uuden skeeman tietoja</new-schema-information>
             <existing-schema-information>Olemassaolevan skeeman tietoja</existing-schema-information>
         </messages>
@@ -1964,43 +1964,43 @@
             <new-window>Uusi ikkuna</new-window>
         </target>
         <set-control-value-unavailable>Aseta kontrollin arvo on käytettävissä vain, kun "kontrollien valmistumisen jälkeen" on valittu</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>Iteroi tietojen yli</data-iterate>
+        <if>Ehto (if)</if>
+        <repeat-clear>Tyhjennä toisto</repeat-clear>
+        <repeat-add-iteration>Lisää toiston iteraatio</repeat-add-iteration>
+        <repeat-remove-iteration>Poista toiston iteraatio</repeat-remove-iteration>
+        <copy-content>Kopioi sisältö</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>Kohteiden XPath</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>Ehdon XPath</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>Suhteessa nykyiseen iteraatioon</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>Kohdetoisto</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>Käytä alkuarvon kaavoja</label>
         </apply-defaults>
         <at>
-            <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <label>Iteraatio</label>
+            <end>Viimeinen iteraatio</end>
+            <start>Ensimmäinen iteraatio</start>
+            <all>Kaikki iteraatiot</all>
+            <index>Tietty iteraatio</index>
+            <position>Iteraation numero</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>Varoita, jos kohteen tiedot korvataan</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>Sijoita iteraatioon</wrap-iterate>
+        <wrap-if>Sijoita ehtoon</wrap-if>
+        <ungroup>Pura ryhmittely</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>Suorita toiminto seuraavassa tapauksessa</label>
+            <always>Aina</always>
+            <new-only>Vain "uusi"-tilassa</new-only>
         </event-mode>
         <trigger-modes>
             <label>Tilat</label>
@@ -2025,7 +2025,7 @@
         <add-trigger>+ Käynnistin</add-trigger>
         <shared-trigger-note>Käynnistää myös: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>Vaiheet</label>
         </steps>
 
         <attachment-metadata>
@@ -2035,10 +2035,10 @@
         </attachment-metadata>
         <add-param>+ Parametri</add-param>
         <add-mapping>+ Kohdistus</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>Valitse vaihe…</select-step>
+        <step-label>Vaihe</step-label>
+        <no-steps>Tälle toiminnolle ei ole määritelty vaiheita.</no-steps>
+        <add-step>Lisää vaihe</add-step>
         <visual-editor>Visuaalinen</visual-editor>
         <code-editor>Koodi</code-editor>
         <format>Muotoile</format>
@@ -2047,25 +2047,25 @@
             <hint>Toiminnon vaiheet XML-muodossa</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
-            <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <services-and-processes>Palvelut ja prosessit</services-and-processes>
+            <controls>Kenttien arvot ja tila</controls>
+            <repeats>Toistot</repeats>
+            <datasets>Tietojoukot</datasets>
+            <flow-control>Kulunohjaus</flow-control>
+            <navigation>Navigointi ja palaute</navigation>
+            <form-processes>Omat prosessit</form-processes>
+            <sub-processes>Sisäänrakennetut aliprosessit</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>Kelvollinen ja yksilöllinen toiminnon nimi vaaditaan</invalid-action-name>
+            <required>Arvo vaaditaan</required>
+            <step-required>Vaihe vaaditaan</step-required>
             <triggers-required>Vähintään yksi käynnistin vaaditaan</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>Vähintään yksi vaihe vaaditaan</steps-required>
+            <container-empty>Säilössä on oltava vähintään yksi vaihe</container-empty>
+            <invalid-avt>Virheellinen XPath-arvomalli</invalid-avt>
+            <invalid-ncname>On oltava kelvollinen XML-tunniste</invalid-ncname>
+            <invalid-positive-integer>On oltava positiivinen kokonaisluku</invalid-positive-integer>
             <invalid-xml>Toiminnon XML on virheellinen</invalid-xml>
             <invalid-secret-name>Virheellinen salaisuuden nimi</invalid-secret-name>
         </alerts>
@@ -2319,48 +2319,48 @@
     <dialog-process-editor>
         <label>Prosessit</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>Prosessin nimi</label>
+            <hint>Yksilöllinen nimi, joka tunnistaa tämän prosessin (esim. save-final)</hint>
+            <alert>Kelvollinen ja yksilöllinen prosessin nimi vaaditaan</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>Prosessin määrittely</label>
+            <hint>Toiminnot yhdistettyinä operaattoreilla, esim. validate then save</hint>
+            <alert>Prosessin syntaksi on virheellinen</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>Poista prosessi</delete-process>
+        <new-process>Uusi prosessi</new-process>
+        <no-steps>Tälle prosessille ei ole määritelty vaiheita.</no-steps>
+        <add-step>Lisää vaihe</add-step>
+        <process-preview>Prosessin syntaksin esikatselu</process-preview>
+        <add-parameter>+ Parametri</add-parameter>
+        <custom-parameter>Oma parametri…</custom-parameter>
+        <remove-parameter>Poista parametri</remove-parameter>
+        <avt-toggle>Vaihda dynaaminen arvomalli ({…}) päälle tai pois</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>Form Runner -toiminnot</form-runner>
+            <sub-process>Aliprosessit</sub-process>
+            <flow-control>Kulunohjaus</flow-control>
+            <xforms>XForms-toiminnot</xforms>
+            <form-processes>Tämän lomakkeen prosessit</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>Arvo vaaditaan</required>
+            <invalid-xpath>Virheellinen XPath-lauseke</invalid-xpath>
+            <invalid-avt>Virheellinen attribuutin arvomalli</invalid-avt>
+            <invalid-boolean>On oltava "true", "false" tai AVT-lauseke</invalid-boolean>
+            <invalid-choice>Virheellinen parametrin arvo</invalid-choice>
+            <invalid-token>Sisältää arvon, jota ei tueta</invalid-token>
+            <invalid-duration>On oltava kelvollinen kesto yksikön kanssa (esim. 1000ms tai 5s)</invalid-duration>
+            <invalid-at>On oltava "start", "end", "all" tai positiivinen kokonaisluku</invalid-at>
+            <invalid-mode>Kohdetilaa ei tueta</invalid-mode>
+            <invalid-ncname>On oltava kelvollinen XML-tunniste</invalid-ncname>
+            <unknown-control>Tuntematon kentän nimi</unknown-control>
+            <unknown-section>Tuntematon osion nimi</unknown-section>
+            <unknown-process>Tuntematon aliprosessin nimi</unknown-process>
+            <self-process>Prosessi ei voi kutsua itseään</self-process>
+            <unknown-param>Tämä toiminto ei tue parametria</unknown-param>
+            <invalid-param-name>Yksilöllinen ja kelvollinen parametrin nimi vaaditaan</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2430,46 +2430,46 @@
         <restrict>Rajoita rooliin</restrict>
         <all>Kaikki</all>
         <any>Mikä tahansa</any>
-        <of-the-following>seuraavista:]</of-the-following>
+        <of-the-following>seuraavista:</of-the-following>
         <empty>Tyhjä rooli</empty>
         <duplicate>Kaksoisrooli</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>Nimi</control-name>
+        <control-appearance>Ulkoasu</control-appearance>
+        <choices>Vaihtoehdot</choices>
+        <validations>Validoinnit</validations>
+        <calculate>Laskettu</calculate>
+        <default>Alkuarvo</default>
+        <show-cell-badges>Näytä kenttämerkit</show-cell-badges>
+        <show-toolbar>Näytä työkalupalkki</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>Tarkista lomake</label>
+        <no-issues>Tästä lomakemäärittelystä ei löytynyt ongelmia.</no-issues>
         <blocking-errors>Korjaa julkaisun estävät virheet ennen julkaisemista.</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>Korjaa seuraavat rakennevirheet lomakkeen lähdekoodissa:</structural-errors>
         <source-warnings>Lomakkeen lähdekoodista löytyi varoituksia. Tarkista ne alta tai tallenna silti napsauttamalla Käytä uudelleen:</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>Virheet</errors>
+        <warnings>Varoitukset</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>Tämän lomakkeen tietorakenne on yhteensopiva version {0,number,integer} olemassa olevien tietojen kanssa.</compatible>
+            <migration-required>Versioon {0,number,integer} verrattuna havaittiin rakenteellisia muutoksia (lisättyjä, poistettuja tai siirrettyjä kenttiä). Varmista, että yksinkertainen tietojen migraatio on käytössä, jos tietokannassa on jo tietoja.</migration-required>
+            <incompatible>Versioon {0,number,integer} verrattuna havaittiin yhteensopimattomia rakenteen tai tietotyyppien muutoksia. Tämän version korvaaminen voi aiheuttaa ongelmia tietokannassa jo olevien tietojen kanssa.</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>Kehäriippuvuus "Laskettu arvo" -kaavoissa, joihin liittyvät kentät: {0}</circular-dependency-calculate>
+            <circular-dependency-default>Kehäriippuvuus "Alkuarvo" -kaavoissa, joihin liittyvät kentät: {0}</circular-dependency-default>
+            <invalid-xpath>Virheellinen XPath-lauseke kohteessa {0} ({1}): {2}</invalid-xpath>
+            <unresolved-variable>Viittaus tuntemattomaan muuttujaan "${2}" kohteessa {0} ({1})</unresolved-variable>
+            <unresolved-control>Viittaus tuntemattomaan kenttään "{2}" kohteessa {0} ({1})</unresolved-control>
+            <token-without-permissions>Tunnisteellinen linkki tilaan "{2}" kohteessa {0} ({1}) vaatii "Vaadi tunniste" -oikeuden seuraaville: {3}</token-without-permissions>
+            <container-repeat-changed>Säilön "{0}" toistoasetus muuttui ({1} → {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>Kenttä "{0}" siirtyi toiston rajan yli ({1} → {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>Kentän "{0}" tietotyyppi muuttui: "{1}" → "{2}"</incompatible-datatype-change>
+            <data-migration-required>Tietorakenteen muutoksia verrattuna julkaistuun versioon ({0})</data-migration-required>
+            <invalid-process>Virheellinen prosessi "{0}": {1}</invalid-process>
+            <unresolved-schema-type>Kenttä "{0}" käyttää tuntematonta XML-skeeman tyyppiä "{1}"</unresolved-schema-type>
             <unresolved-validation>Virheilmoitus kohteessa {0} viittaa tuntemattomaan tarkistukseen "{1}"</unresolved-validation>
             <unresolved-separate-label>Erillinen otsikko kohteessa {0} viittaa tuntemattomaan kentän tunnisteeseen "{1}"</unresolved-separate-label>
             <duplicate-control-label>Kentällä "{0}" on sekä sisäinen että erillinen otsikko</duplicate-control-label>
@@ -2487,10 +2487,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>Keskity osioon</focus>
+        <unfocus>Poistu osiokeskityksestä</unfocus>
+        <focused-on>Keskitytty:</focused-on>
+        <show-all>Näytä kaikki osiot</show-all>
     </section-focus>
     <dialog-controls>
         <label>Kontrollien yleiskatsaus</label>

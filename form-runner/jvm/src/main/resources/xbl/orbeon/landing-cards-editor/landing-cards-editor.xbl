@@ -1210,6 +1210,120 @@
                             <alert-version>Indtast et heltal ≥ 1</alert-version>
                             <alert-duplicate-lang>Dobbelt sprog</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="fi">
+                            <readonly-hint>Ota Korvaa käyttöön lisätäksesi, poistaaksesi, järjestääksesi uudelleen tai mukauttaaksesi kortteja.</readonly-hint>
+                            <add-published-forms>Julkaistut lomakkeet</add-published-forms>
+                            <add-form-data>Lomaketiedot</add-form-data>
+                            <add-quick-links>Pikalinkit</add-quick-links>
+                            <add-preset>Lisää valmis kortti…</add-preset>
+                            <preset-quick-links>Pikalinkit (laatiminen)</preset-quick-links>
+                            <preset-admin>Ylläpitolinkit</preset-admin>
+                            <preset-forms>Lomakkeet (julkaistut ja keskeneräiset)</preset-forms>
+                            <preset-published-forms>Julkaistut lomakkeet</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder -lomakkeet</preset-form-builder-forms>
+                            <preset-demo-forms>Esimerkkilomakkeet</preset-demo-forms>
+                            <preset-demo-features>Esimerkkitoiminnot</preset-demo-features>
+                            <preset-bookshelf>Kirjahylly</preset-bookshelf>
+                            <expand-all>Laajenna kaikki</expand-all>
+                            <collapse-all>Tiivistä kaikki</collapse-all>
+                            <reset-defaults>Palauta oletukset</reset-defaults>
+                            <empty-cards>Kortteja ei ole määritetty. Lisää kortti tai valmis kortti yllä.</empty-cards>
+                            <drag-to-reorder>Järjestä uudelleen vetämällä</drag-to-reorder>
+                            <move-up>Siirrä korttia ylöspäin</move-up>
+                            <move-down>Siirrä korttia alaspäin</move-down>
+                            <remove-card>Poista kortti</remove-card>
+                            <moved-announcement>{0} siirretty kohtaan {1}/{2}</moved-announcement>
+                            <removed-announcement>{0} poistettu</removed-announcement>
+                            <type-quick-links>Pikalinkit</type-quick-links>
+                            <type-published-forms>Julkaistut lomakkeet</type-published-forms>
+                            <type-form-data>Lomaketiedot</type-form-data>
+                            <untitled-card>Nimetön kortti</untitled-card>
+                            <links-label>Mukana olevat linkit</links-label>
+                            <links-main>Laatimislinkit (Uusi lomake, Form Builder -lomakkeet, Julkaistut lomakkeet)</links-main>
+                            <links-admin>Ylläpitolinkit (Lomakehallinta, Asetukset, Konsoli, Analytiikka)</links-admin>
+                            <links-all>Kaikki sisäänrakennetut linkit</links-all>
+                            <links-custom>Oma linkkivalinta…</links-custom>
+                            <links-custom-label>Valitut linkit</links-custom-label>
+                            <links-summary-main>Laatimislinkit</links-summary-main>
+                            <links-summary-admin>Ylläpitolinkit</links-summary-admin>
+                            <links-summary-all>Kaikki linkit</links-summary-all>
+                            <links-summary-custom>{0} linkkiä</links-summary-custom>
+                            <layout-label>Korttien asettelu</layout-label>
+                            <layout-tiles>2×2-ruudut</layout-tiles>
+                            <layout-list>Tiivis luettelo</layout-list>
+                            <app-scope-label>Sovellusten rajaus</app-scope-label>
+                            <app-all>Kaikki sovellukset</app-all>
+                            <app-all-excluding>Kaikki sovellukset (paitsi {0})</app-all-excluding>
+                            <app-specific>Tietty sovellus</app-specific>
+                            <app-label>Sovelluksen nimi</app-label>
+                            <exclude-apps-label>Pois jätetyt sovellukset</exclude-apps-label>
+                            <exclude-apps-hint>Välilyönneillä erotetut nimet (esimerkiksi: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Lomakkeen nimi</form-label>
+                            <version-mode-label>Lomakkeen versio</version-mode-label>
+                            <version-specific>Tietty versio</version-specific>
+                            <version-default>Oletus (v1)</version-default>
+                            <version-number-label>Versio</version-number-label>
+                            <published-versions-hint>Julkaistut versiot: {0}</published-versions-hint>
+                            <link-to-label>Rivin napsautuksen kohde</link-to-label>
+                            <link-to-default>Oletus</link-to-default>
+                            <link-to-summary>Yhteenvetosivu</link-to-summary>
+                            <link-to-new>Uuden lomakkeen sivu</link-to-new>
+                            <link-to-summary-new>Yhteenvetosivu + Uusi-pikatoiminto</link-to-summary-new>
+                            <link-to-new-summary>Uuden lomakkeen sivu + Yhteenveto-pikatoiminto</link-to-new-summary>
+                            <sort-by-label>Alkuperäinen lajittelukenttä</sort-by-label>
+                            <sort-by-default>Oletus (viimeksi muokattu)</sort-by-default>
+                            <sort-by-last-modified>Muokkauspäivä</sort-by-last-modified>
+                            <sort-by-title>Lomakkeen otsikko</sort-by-title>
+                            <sort-by-created>Luontipäivä</sort-by-created>
+                            <sort-by-app-name>Sovelluksen nimi</sort-by-app-name>
+                            <sort-by-form-name>Lomakkeen nimi</sort-by-form-name>
+                            <sort-by-form-version>Lomakkeen versio</sort-by-form-version>
+                            <sort-by-last-modified-by>Viimeisin muokkaaja</sort-by-last-modified-by>
+                            <sort-dir-label>Lajittelusuunta</sort-dir-label>
+                            <sort-dir-default>Kentän oletus</sort-dir-default>
+                            <sort-dir-asc>Nouseva</sort-dir-asc>
+                            <sort-dir-desc>Laskeva</sort-dir-desc>
+                            <include-in-progress-label>Keskeneräiset lomakkeet</include-in-progress-label>
+                            <include-in-progress-no>Vain julkaistut lomakkeet</include-in-progress-no>
+                            <include-in-progress-yes>Sisällytä keskeneräiset Form Builder -lomakkeet</include-in-progress-yes>
+                            <show-edit-link-label>Muokkauslinkki Form Builderiin</show-edit-link-label>
+                            <show-edit-link-default>Oletus (näytetään, kun keskeneräiset lomakkeet sisällytetään)</show-edit-link-default>
+                            <show-edit-link-yes>Näytä muokkauskuvake, kun se on sallittu</show-edit-link-yes>
+                            <show-edit-link-no>Piilota muokkauskuvake</show-edit-link-no>
+                            <title-label>Kortin otsikko</title-label>
+                            <description-label>Kortin kuvaus</description-label>
+                            <text-mode-auto-card>Automaattinen</text-mode-auto-card>
+                            <text-mode-auto-form>Lomakkeen metatiedoista</text-mode-auto-form>
+                            <text-mode-none>Ei mitään</text-mode-none>
+                            <text-mode-resource>Sisäänrakennettu lokalisoitu nimike</text-mode-resource>
+                            <text-mode-single>Oma teksti</text-mode-single>
+                            <text-mode-localized>Käännetty kielittäin</text-mode-localized>
+                            <custom-text-placeholder>Kirjoita teksti…</custom-text-placeholder>
+                            <builtin-key-label>Sisäänrakennettu resurssiavain</builtin-key-label>
+                            <language-label>Kieli</language-label>
+                            <translation-label>Teksti</translation-label>
+                            <add-translation>Lisää kieli</add-translation>
+                            <remove-translation>Poista kieli</remove-translation>
+                            <icon-label>Kortin kuvake</icon-label>
+                            <icon-mode-auto-form>Lomakkeen metatiedoista</icon-mode-auto-form>
+                            <icon-mode-none>Ei mitään</icon-mode-none>
+                            <icon-mode-preset>Sisäänrakennettu kuvake</icon-mode-preset>
+                            <icon-mode-custom>Oman kuvan URL</icon-mode-custom>
+                            <icon-custom-label>Kuvan polku tai URL</icon-custom-label>
+                            <icon-book>Tarkistuslista</icon-book>
+                            <icon-sports-car>Esittely / tähti</icon-sports-car>
+                            <icon-checkboxes>Ominaisuusruudukko</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Ylläpito</icon-cogwheels>
+                            <icon-configuration>Asetukset</icon-configuration>
+                            <icon-console>Konsoli</icon-console>
+                            <icon-analytics>Analytiikka</icon-analytics>
+                            <icon-crane>Työn alla</icon-crane>
+                            <alert-required>Pakollinen</alert-required>
+                            <alert-slug>Käytä kirjaimia, numeroita, yhdysmerkkejä tai alaviivoja</alert-slug>
+                            <alert-version>Anna kokonaisluku ≥ 1</alert-version>
+                            <alert-duplicate-lang>Kieli on jo käytössä</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

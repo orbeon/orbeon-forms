@@ -944,17 +944,23 @@ body.orbeon {
     .fr-section-container.fb-section-dnd-hover,
     .fr-grid:has(.fb-control-editor-left :is(.fb-x-merge, .fb-x-split, .fb-y-merge, .fb-y-split, .fb-cell-halign, .fb-cell-valign):not(.disabled):hover) {
         .fb-control-editor-top,
-        .fb-control-editor-right,
-        .fb-grid-dnd-wall-container {
+        .fb-control-editor-right {
             display: none !important;
+        }
+        .fb-grid-dnd-wall-container:not(.fb-grid-dnd-wall-target) {
+            visibility: hidden;
+            pointer-events: none;
         }
     }
 
     .fr-grid:has(.fb-control-editor-right > div:hover) {
         .fb-control-editor-top,
-        .fb-control-editor-left,
-        .fb-grid-dnd-wall-container {
+        .fb-control-editor-left {
             display: none !important;
+        }
+        .fb-grid-dnd-wall-container:not(.fb-grid-dnd-wall-target) {
+            visibility: hidden;
+            pointer-events: none;
         }
     }
 

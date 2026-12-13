@@ -207,7 +207,7 @@ trait FormRunnerPublish {
       Await.result(
         putWithAttachments(
           liveData          = xhtml.root,
-          migrate           = None,
+          migrate           = Option.when(upgradeFormDefinition)(FormDefinitionWhitespace.stripWhitespace(_, stripComments = true)),
           toBaseURI         = toBaseURI,
           fromBasePaths     = basePathsWithVersions,
           toBasePath        = createFormDefinitionBasePath(app, form),

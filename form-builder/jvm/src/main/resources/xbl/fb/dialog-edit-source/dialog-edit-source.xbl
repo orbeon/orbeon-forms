@@ -20,6 +20,7 @@
     xmlns:xbl="http://www.w3.org/ns/xbl"
     xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
     xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
+    xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
     xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi">
 
     <xbl:binding
@@ -38,14 +39,14 @@
                 <xf:setvalue
                     ref="source"
                     value="
-                        xxf:serialize(
+                        frf:formatFormDefinitionXml(
                             xxf:call-xpl(
                                 'oxf:/forms/orbeon/builder/form/deannotate.xpl',
                                 'data',
                                 xxf:instance('fb-form-instance'),
                                 'data'
                             ),
-                            xxf:instance('fr-xsl-output-instance')
+                            true()
                         )"/>
 
                 <xxf:show dialog="dialog"/>

@@ -13,8 +13,8 @@
  */
 package org.orbeon.oxf.fr
 
-import org.orbeon.oxf.fr.XMLNames.{XBL, XF, XH, XS, XXF}
-import org.orbeon.oxf.xml.{TransformerUtils, XMLConstants, XMLReceiverAdapter}
+import org.orbeon.oxf.fr.XMLNames.{XBL, XH}
+import org.orbeon.oxf.xml.{TransformerUtils, XMLReceiverAdapter}
 import org.orbeon.saxon.om.NodeInfo
 import org.xml.sax.Attributes
 
@@ -117,7 +117,6 @@ object FormDefinitionHash {
     val HeadLocalName            = "head"
     val BodyLocalName            = "body"
     val XblLocalName             = "xbl"
-    val EXF                      = "http://www.exforms.org/exf/1-0"
 
     val BuilderSaveSkippedMetadataElements: Set[String] = Set(
       "updated-with-version",
@@ -131,61 +130,6 @@ object FormDefinitionHash {
       "migration",
       ContentHashElementName,
       SourceDocumentIdElementName
-    )
-
-    // Elements whose subtrees preserve whitespace verbatim (matching `oxf.xforms.whitespace.base.preserve` plus
-    // inline/text mixed-content elements where a space between child elements is semantically significant).
-    val PreserveWhitespaceElements: Set[(String, String)] = Set(
-      (XF,  "var"),
-      (XXF, "var"),
-      (XF,  "variable"),
-      (XXF, "variable"),
-      (EXF, "variable"),
-      (XF,  "setvalue"),
-      (XF,  "value"),
-      (XXF, "sequence"),
-      (XXF, "script"),
-      (XS,  "schema"),
-      (XH,  "pre"),
-      (XH,  "textarea"),
-      (XH,  "script"),
-      (XH,  "style"),
-      (XH,  "template"),
-      (XH,  "p"),
-      (XH,  "span"),
-      (XH,  "li"),
-      (XH,  "a"),
-      (XH,  "b"),
-      (XH,  "strong"),
-      (XH,  "i"),
-      (XH,  "em"),
-      (XH,  "u"),
-      (XH,  "small"),
-      (XH,  "sub"),
-      (XH,  "sup"),
-      (XH,  "code"),
-      (XH,  "kbd"),
-      (XH,  "samp"),
-      (XH,  "q"),
-      (XH,  "cite"),
-      (XH,  "abbr"),
-      (XH,  "label"),
-      (XH,  "legend"),
-      (XH,  "caption"),
-      (XH,  "dt"),
-      (XH,  "dd"),
-      (XH,  "title"),
-      (XH,  "h1"),
-      (XH,  "h2"),
-      (XH,  "h3"),
-      (XH,  "h4"),
-      (XH,  "h5"),
-      (XH,  "h6"),
-      (XF,  "label"),
-      (XF,  "hint"),
-      (XF,  "help"),
-      (XF,  "alert"),
-      (XF,  "message")
     )
 
     val CrudAttachmentPathR =
@@ -229,16 +173,13 @@ object FormDefinitionHash {
         }
       }
 
-    def isPreserveWhitespaceElement(uri: String, localName: String, attributes: Attributes): Boolean =
-      PreserveWhitespaceElements.contains((uri, localName)) ||
-      (uri == XF && localName == "action" && attributes.getValue("type") == "xpath") ||
-      attributes.getValue(XMLConstants.XML_URI, "space") == "preserve"
-
     final class ElementFrame(
-      val uri               : String,
-      val localName         : String,
-      val preserveWhitespace: Boolean,
-      var hasChildElement   : Boolean = false
+      val uri                 : String,
+      val localName           : String,
+      val preserveWhitespace  : Boolean,
+      val inInstance          : Boolean,
+      var hasChildElement     : Boolean = false,
+      var hasNonWhitespaceText: Boolean = false
     )
 
     final class CanonicalHashReceiver(
@@ -311,10 +252,17 @@ object FormDefinitionHash {
           val text = textBuf.toString
           textBuf.setLength(0)
 
-          val parentOpt = parentStack.headOption
+          val parentOpt   = parentStack.headOption
+          val allWhite    = text.forall(_.isWhitespace)
+          if (! allWhite)
+            parentOpt.foreach(_.hasNonWhitespaceText = true)
+
           val ignoreIndentation =
-            text.forall(_.isWhitespace) && (
-              (ignoreInterElementWhitespace && parentOpt.exists(f => f.hasChildElement && ! f.preserveWhitespace)) ||
+            allWhite && (
+              (
+                ignoreInterElementWhitespace &&
+                parentOpt.exists(f => ! f.preserveWhitespace && ! f.hasNonWhitespaceText && (f.hasChildElement || ! f.inInstance))
+              ) ||
               isParentMetadata ||
               (skipHeadXbl && isParentHead) ||
               parentOpt.exists(f => extraIgnoreWhitespaceIn(f.uri, f.localName))
@@ -425,8 +373,9 @@ object FormDefinitionHash {
         }
 
         val parentPreserve = parentStack.headOption.exists(_.preserveWhitespace)
-        val elemPreserve   = parentPreserve || isPreserveWhitespaceElement(effectiveUri, effectiveLn, attributes)
-        parentStack = new ElementFrame(effectiveUri, effectiveLn, elemPreserve) :: parentStack
+        val elemPreserve   = parentPreserve || FormDefinitionWhitespace.isPreserveWhitespaceElement(effectiveUri, effectiveLn, attributes)
+        val elemInInstance = parentStack.headOption.exists(p => p.inInstance || FormDefinitionWhitespace.isInstanceElement(p.uri, p.localName))
+        parentStack = new ElementFrame(effectiveUri, effectiveLn, elemPreserve, elemInInstance) :: parentStack
       }
 
       override def characters(chars: Array[Char], start: Int, length: Int): Unit =

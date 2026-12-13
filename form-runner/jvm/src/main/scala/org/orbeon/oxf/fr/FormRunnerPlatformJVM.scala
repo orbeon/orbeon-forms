@@ -132,4 +132,12 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
     InProgressFormsProvider.providerOpt
       .filter(_.isAuthorized)
       .map(_.summaryHref(Option(app).flatMap(_.trimAllToOpt)))
+
+  //@XPathFunction
+  def stripFormDefinitionWhitespace(doc: om.NodeInfo): om.DocumentInfo =
+    FormDefinitionWhitespace.stripWhitespaceNode(doc, stripComments = false)
+
+  //@XPathFunction
+  def formatFormDefinitionXml(doc: om.NodeInfo, omitXmlDeclaration: Boolean): String =
+    FormDefinitionWhitespace.formatXml(doc, omitXmlDeclaration)
 }

@@ -258,6 +258,23 @@
 
             </xsl:stylesheet>
         </p:input>
+        <p:output name="data" id="annotated"/>
+    </p:processor>
+
+    <!-- Strip inter-element formatting whitespace while preserving comments (#1715) -->
+    <p:processor name="oxf:unsafe-xslt">
+        <p:input name="data" href="#annotated"/>
+        <p:input name="config">
+            <xsl:stylesheet version="2.0"
+                xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
+
+                <xsl:template match="/">
+                    <xsl:copy-of select="frf:stripFormDefinitionWhitespace(/)"/>
+                </xsl:template>
+
+            </xsl:stylesheet>
+        </p:input>
         <p:output name="data" ref="data"/>
     </p:processor>
 

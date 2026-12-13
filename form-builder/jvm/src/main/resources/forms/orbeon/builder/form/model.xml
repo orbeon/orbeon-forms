@@ -1162,13 +1162,20 @@
     <xf:submission
         id="fb-form-definition-xhtml-export-submission"
         ref="
-            xxf:call-xpl(
-                'oxf:/forms/orbeon/builder/form/deannotate.xpl',
-                'data',
-                instance('fb-form-instance'),
-                'data'
+            xf:element(
+                '_',
+                frf:formatFormDefinitionXml(
+                    xxf:call-xpl(
+                        'oxf:/forms/orbeon/builder/form/deannotate.xpl',
+                        'data',
+                        instance('fb-form-instance'),
+                        'data'
+                    ),
+                    false()
+                )
             )"
-        serialization="application/xml"
+        serialization="text/plain"
+        mediatype="application/xml"
         method="post"
         resource="echo:"
         replace="all"

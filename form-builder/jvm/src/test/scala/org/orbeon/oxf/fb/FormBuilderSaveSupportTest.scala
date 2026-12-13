@@ -781,6 +781,25 @@ class FormBuilderSaveSupportTest
           )
         assert(saveRes3.asString.contains(documentId))
 
+        // Verify #1715: Form Builder save writes whitespace-stripped XML while preserving XML comments
+        val (_, getSavedFbResp, _, _) =
+          TestHttpClient.connect(
+            url        = s"/fr/service/persistence/crud/orbeon/builder/data/$documentId/data.xml",
+            method     = HttpMethod.GET,
+            headers    = Map.empty,
+            content    = None,
+            attributes = sqliteOverrides
+          )
+        val savedFbXml =
+          try {
+            assert(getSavedFbResp.statusCode == StatusCode.Ok)
+            useAndClose(getSavedFbResp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          } finally {
+            getSavedFbResp.disconnect()
+          }
+        assert(! savedFbXml.contains("\n    "))
+        assert(savedFbXml.contains("<!--"))
+
         // Read published v1 and re-publish via `/fr/service/publish` with empty `document-id` & `available=false` (as `/fr/admin` does)
         Thread.sleep(25L)
         val (_, getPubResp, _, _) =
@@ -798,6 +817,10 @@ class FormBuilderSaveSupportTest
           } finally {
             getPubResp.disconnect()
           }
+        // Verify #1715: Published form is whitespace-stripped and has XML comments removed
+        val pubV1Xml = new String(pubV1Bytes, StandardCharsets.UTF_8)
+        assert(! pubV1Xml.contains("\n    "))
+        assert(! pubV1Xml.contains("<!--"))
 
         val (_, adminToggleResp, _, _) =
           TestHttpClient.connect(

@@ -184,4 +184,77 @@ class PublishTest
       }
     }
   }
+
+  describe("Canonical whitespace-stripped published form (#1715)") {
+
+    def readPublishedFormXmlString(app: String, form: String): String = {
+      val crudFormUrl = s"/fr/service/persistence/crud/$app/$form/form/form.xhtml"
+      val (_, getResponse, _, _) =
+        TestHttpClient.connect(
+          url     = crudFormUrl,
+          method  = HttpMethod.GET,
+          headers = Map.empty,
+          content = None
+        )
+      try {
+        assert(getResponse.statusCode == StatusCode.Ok)
+        useAndClose(getResponse.content.stream) { is =>
+          new String(is.readAllBytes(), StandardCharsets.UTF_8)
+        }
+      } finally {
+        getResponse.disconnect()
+      }
+    }
+
+    it("strips inter-element whitespace and XML comments when upgrade-form-definition=true, and preserves them when false") {
+      withTempSQLite { _ =>
+        val app  = "sqlite"
+        val form = "issue-1715-whitespace"
+        val rawInput = new String(loadFormDefinitionBytes(app, form), StandardCharsets.UTF_8)
+        assert(rawInput.contains("\n"))
+        assert(rawInput.contains("<!--"))
+
+        // 1. Default (`upgrade-form-definition=true`): strips inter-element whitespace and XML comments
+        val (_, upgradedResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/service/publish",
+            method     = HttpMethod.POST,
+            headers    = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+            content    = Some(StreamedContent.fromBytes(rawInput.getBytes(StandardCharsets.UTF_8), Some(ContentTypes.XmlContentType))),
+            attributes = sqlitePublishOverrides
+          )
+        try {
+          assert(upgradedResp.statusCode == StatusCode.Ok)
+        } finally {
+          upgradedResp.disconnect()
+        }
+
+        val upgradedPublished = readPublishedFormXmlString(app, form)
+        assert(! upgradedPublished.contains("<!--"))
+        assert(! upgradedPublished.contains("\n    "))
+        assert(upgradedPublished.length < rawInput.length)
+
+        // 2. `upgrade-form-definition=false`: leaves indentation and XML comments untouched
+        val formNoUpgrade = "issue-1715-no-upgrade"
+        val rawNoUpgrade  = new String(loadFormDefinitionBytes(app, formNoUpgrade), StandardCharsets.UTF_8)
+        val (_, noUpgradeResp, _, _) =
+          TestHttpClient.connect(
+            url        = "/fr/service/publish?upgrade-form-definition=false",
+            method     = HttpMethod.POST,
+            headers    = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+            content    = Some(StreamedContent.fromBytes(rawNoUpgrade.getBytes(StandardCharsets.UTF_8), Some(ContentTypes.XmlContentType))),
+            attributes = sqlitePublishOverrides
+          )
+        try {
+          assert(noUpgradeResp.statusCode == StatusCode.Ok)
+        } finally {
+          noUpgradeResp.disconnect()
+        }
+
+        val noUpgradePublished = readPublishedFormXmlString(app, formNoUpgrade)
+        assert(noUpgradePublished.contains("<!--"))
+        assert(noUpgradePublished.contains("\n"))
+      }
+    }
+  }
 }

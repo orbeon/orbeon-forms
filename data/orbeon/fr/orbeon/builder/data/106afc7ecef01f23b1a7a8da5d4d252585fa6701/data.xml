@@ -254,7 +254,7 @@
                         </templates>
                         <parameters/>
                     </email>
-                    <content-hash>16fdaeb10508c41535018a4d6e3582cf</content-hash>
+                    <content-hash>4395e8cab123037992f5c7044e1754fd</content-hash>
                 </metadata>
             </xf:instance>
 
@@ -845,7 +845,7 @@
                                 </xf:itemset>
                             </xf:select1>
                         </fr:c>
-                        <fr:c x="7" y="2" w="6">
+                        <fr:c x="7" y="2" w="6" horizontal-align="center" vertical-align="middle">
                             <xf:trigger id="seed-checklist-btn-control" bind="seed-checklist-btn-bind" appearance="xxf:primary">
                                 <xf:label ref="$form-resources/seed-checklist-btn/label"/>
                                 <xf:hint ref="$form-resources/seed-checklist-btn/hint"/>

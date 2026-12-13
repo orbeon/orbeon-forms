@@ -155,7 +155,7 @@
                         </templates>
                         <parameters/>
                     </email>
-                    <content-hash>a2d45cd3862d91ecb6336eb857a30799</content-hash>
+                    <content-hash>8fc13d7b365251fda5bd631a007c45b0</content-hash>
                 </metadata>
             </xf:instance>
 
@@ -384,7 +384,7 @@
                         </fr:c>
                     </fr:grid>
                     <fr:grid id="grid-3-grid" bind="grid-3-bind">
-                        <fr:c x="1" y="1" w="3">
+                        <fr:c x="1" y="1" w="6" horizontal-align="center" vertical-align="middle">
                             <xf:trigger id="copy-data-button-control" bind="copy-data-button-bind">
                                 <xf:label ref="$form-resources/copy-data-button/label"/>
 
@@ -395,7 +395,7 @@
 
                             </xf:trigger>
                         </fr:c>
-                        <fr:c x="4" y="1" w="9">
+                        <fr:c x="7" y="1" w="6" horizontal-align="center" vertical-align="middle">
                             <xf:trigger id="copy-data-button-no-warning-control"
                                         bind="copy-data-button-no-warning-bind">
                                 <xf:label ref="$form-resources/copy-data-button-no-warning/label"/>

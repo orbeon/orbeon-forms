@@ -572,7 +572,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                     
                     
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>b0ea086dc322cfbb619faee89dbc2b58</content-hash></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>9e4ae6f1a5681aef36ddaad93f3395dd</content-hash></metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">
                 <attachments>
@@ -4009,14 +4009,14 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                 <fr:section id="buttons-section" bind="buttons-bind">
                     <xf:label ref="$form-resources/buttons/label"></xf:label>
                     <fr:grid columns="2" id="grid-8-grid" bind="grid-8-bind">
-                        <fr:c y="1" x="1" w="3">
+                        <fr:c y="1" x="1" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="full" bind="standard-button-bind" id="standard-button-control">
                                 <xf:label ref="$form-resources/standard-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/standard-button/hint"></xf:hint>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
                             </xf:trigger>
                         </fr:c>
-                        <fr:c y="1" x="4" w="3">
+                        <fr:c y="1" x="4" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="xxf:primary" bind="primary-button-bind" id="primary-button-control">
                                 <xf:label ref="$form-resources/primary-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/primary-button/hint"></xf:hint>
@@ -4025,7 +4025,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             </xf:trigger>
 
                         </fr:c>
-                        <fr:c y="1" x="7" w="3">
+                        <fr:c y="1" x="7" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="xxf:inverse" bind="inverse-button-bind" id="inverse-button-control">
                                 <xf:label ref="$form-resources/inverse-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/inverse-button/hint"></xf:hint>
@@ -4033,7 +4033,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </xf:trigger>
                         </fr:c>
-                        <fr:c y="1" x="10" w="3">
+                        <fr:c y="1" x="10" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="xxf:success" bind="success-button-bind" id="success-button-control">
                                 <xf:label ref="$form-resources/success-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/success-button/hint"></xf:hint>
@@ -4041,7 +4041,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </xf:trigger>
                         </fr:c>
-                        <fr:c x="1" y="2" w="3">
+                        <fr:c x="1" y="2" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="xxf:danger" bind="danger-button-bind" id="danger-button-control">
                                 <xf:label ref="$form-resources/danger-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/danger-button/hint"></xf:hint>
@@ -4049,7 +4049,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </xf:trigger>
                         </fr:c>
-                        <fr:c x="4" y="2" w="3">
+                        <fr:c x="4" y="2" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="xxf:warning" bind="warning-button-bind" id="warning-button-control">
                                 <xf:label ref="$form-resources/warning-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/warning-button/hint"></xf:hint>
@@ -4057,7 +4057,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </xf:trigger>
                         </fr:c>
-                        <fr:c x="7" y="2" w="3">
+                        <fr:c x="7" y="2" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="xxf:info" bind="info-button-bind" id="info-button-control">
                                 <xf:label ref="$form-resources/info-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/info-button/hint"></xf:hint>
@@ -4065,7 +4065,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                             </xf:trigger>
                         </fr:c>
-                        <fr:c x="10" y="2" w="3">
+                        <fr:c x="10" y="2" w="3" horizontal-align="center" vertical-align="middle">
                             <xf:trigger appearance="minimal" bind="link-button-bind" id="link-button-control">
                                 <xf:label ref="$form-resources/link-button/label"></xf:label>
                                 <xf:hint ref="$form-resources/link-button/hint"></xf:hint>

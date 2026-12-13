@@ -96,7 +96,7 @@
         <move-wall>mover parede</move-wall>
         <split-cell>dividir célula</split-cell>
         <merge-cell>fundir célula</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>etiqueta</control-lhha>
         <control-settings-batch>visão geral dos controlos</control-settings-batch>
         <move-control-label>mover rótulo</move-control-label>
         <move-separate-lhha>mover rótulo</move-separate-lhha>
@@ -739,7 +739,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>Manter o valor do controlo</label>
                 <help>
                     &lt;p&gt;Se habilitado, que é o padrão para a maioria dos controles de formulário, o valor deste controle será salvo no banco de dados. Isso está desabilitado por padrão para:&lt;/p&gt;
                     &lt;ul&gt;
@@ -812,7 +812,7 @@
             <label>Aparência do Controlo</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>Mudar o controlo para</label>
             <show-all>Mostrar todos os tipos de controle</show-all>
             <compatible-group>Compatíveis</compatible-group>
             <other-group>Outros</other-group>
@@ -1394,24 +1394,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>Carregar o XML Schema</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>XML Schema</label>
+        <description>Anexe um XML Schema (.xsd) para validar controlos com tipos simples personalizados.</description>
+        <attached-label>XML Schema</attached-label>
+        <status-new>Novo</status-new>
+        <status-modified>Modificado</status-modified>
+        <download>Transferir</download>
+        <replace>Substituir</replace>
+        <cancel-replace>Cancelar</cancel-replace>
+        <remove>Remover</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>Tipo</type>
+            <restriction>Base / Restrição</restriction>
+            <in-use>Em uso</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#1 controlo|1&lt;{0,number,integer} controlos}</in-use-count>
+        <reset-orphaned-types>Repor o tipo de dados dos controlos afetados para String</reset-orphaned-types>
         <schema-type>
-            <label>Tipos de Schema Disponíveis</label>
+            <label>Tipos simples disponíveis</label>
             <hint>Os tipos simples disponíveis no schema carregado</hint>
         </schema-type>
         <namespace-uri>
@@ -1435,13 +1435,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>O seu schema não tem tipos simples. Não conseguirá seleccionar tipos deste schema para validação.</no-simple-types>
-            <has-includes>O seu schema contém imports ou includes. Estes vão-se tornar inválidos.</has-includes>
-            <not-a-schema>O ficheiro carregado não é um schema válido.</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>O seu schema contém imports ou includes, que foram removidos porque a inclusão de schemas externos não é suportada.</has-includes>
+            <not-a-schema>O ficheiro carregado não é um XML Schema (.xsd) válido.</not-a-schema>
+            <malformed-xml>O ficheiro carregado não é XML bem formado.</malformed-xml>
+            <invalid-schema>O XML Schema carregado contém erros: {0}</invalid-schema>
+            <pending-removal>O XML Schema existente será removido quando clicar em Aplicar.</pending-removal>
+            <readonly-empty>Nenhum XML Schema está anexado a este formulário.</readonly-empty>
+            <orphaned-types>{0,choice,1#1 controlo usa um tipo de XML Schema que não está definido|1&lt;{0,number,integer} controlos usam tipos de XML Schema que não estão definidos}: {1}.</orphaned-types>
             <new-schema-information>Nova Informação de Schema</new-schema-information>
             <existing-schema-information>Informação de Schema Existente</existing-schema-information>
         </messages>
@@ -1950,43 +1950,43 @@
             <new-window>Nova janela</new-window>
         </target>
         <set-control-value-unavailable>Definir valor de controle está disponível apenas quando "após os controles estarem prontos" estiver selecionado</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>Iterar sobre dados</data-iterate>
+        <if>Condição (if)</if>
+        <repeat-clear>Limpar a repetição</repeat-clear>
+        <repeat-add-iteration>Adicionar iteração à repetição</repeat-add-iteration>
+        <repeat-remove-iteration>Remover iteração da repetição</repeat-remove-iteration>
+        <copy-content>Copiar conteúdo</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>XPath dos itens</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>XPath da condição</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>Relativo à iteração atual</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>Repetição de destino</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>Aplicar as fórmulas de valor inicial</label>
         </apply-defaults>
         <at>
-            <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <label>Iteração</label>
+            <end>Última iteração</end>
+            <start>Primeira iteração</start>
+            <all>Todas as iterações</all>
+            <index>Iteração específica</index>
+            <position>Número da iteração</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>Avisar se os dados de destino forem substituídos</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>Envolver numa iteração</wrap-iterate>
+        <wrap-if>Envolver numa condição</wrap-if>
+        <ungroup>Desagrupar</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>Executar a ação no seguinte caso</label>
+            <always>Sempre</always>
+            <new-only>Apenas no modo "novo"</new-only>
         </event-mode>
         <trigger-modes>
             <label>Modos</label>
@@ -2011,7 +2011,7 @@
         <add-trigger>+ Gatilho</add-trigger>
         <shared-trigger-note>Também aciona: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>Etapas</label>
         </steps>
 
         <attachment-metadata>
@@ -2021,10 +2021,10 @@
         </attachment-metadata>
         <add-param>+ Parâmetro</add-param>
         <add-mapping>+ Mapeamento</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>Selecione uma etapa…</select-step>
+        <step-label>Etapa</step-label>
+        <no-steps>Nenhuma etapa definida para esta ação.</no-steps>
+        <add-step>Adicionar etapa</add-step>
         <visual-editor>Visual</visual-editor>
         <code-editor>Código</code-editor>
         <format>Formatar</format>
@@ -2033,25 +2033,25 @@
             <hint>Etapas da ação em formato XML</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
-            <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <services-and-processes>Serviços e processos</services-and-processes>
+            <controls>Valores e estado dos controlos</controls>
+            <repeats>Repetições</repeats>
+            <datasets>Conjuntos de dados</datasets>
+            <flow-control>Controlo de fluxo</flow-control>
+            <navigation>Navegação e feedback</navigation>
+            <form-processes>Processos personalizados</form-processes>
+            <sub-processes>Subprocessos integrados</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>É necessário um nome de ação válido e único</invalid-action-name>
+            <required>O valor é obrigatório</required>
+            <step-required>É necessária uma etapa</step-required>
             <triggers-required>Pelo menos um gatilho é obrigatório</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>É necessária pelo menos uma etapa</steps-required>
+            <container-empty>O contentor tem de conter pelo menos uma etapa</container-empty>
+            <invalid-avt>Modelo de valor XPath incorreto</invalid-avt>
+            <invalid-ncname>Tem de ser um identificador XML válido</invalid-ncname>
+            <invalid-positive-integer>Tem de ser um número inteiro positivo</invalid-positive-integer>
             <invalid-xml>O XML da ação é inválido</invalid-xml>
             <invalid-secret-name>Nome de segredo inválido</invalid-secret-name>
         </alerts>
@@ -2305,48 +2305,48 @@
     <dialog-process-editor>
         <label>Processos</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>Nome do processo</label>
+            <hint>Nome único que identifica este processo (ex. save-final)</hint>
+            <alert>É necessário um nome de processo válido e único</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>Definição do processo</label>
+            <hint>Ações separadas por combinadores, ex. validate then save</hint>
+            <alert>A sintaxe do processo é inválida</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>Apagar processo</delete-process>
+        <new-process>Novo processo</new-process>
+        <no-steps>Nenhuma etapa definida para este processo.</no-steps>
+        <add-step>Adicionar etapa</add-step>
+        <process-preview>Pré-visualização da sintaxe do processo</process-preview>
+        <add-parameter>+ Parâmetro</add-parameter>
+        <custom-parameter>Parâmetro personalizado…</custom-parameter>
+        <remove-parameter>Remover parâmetro</remove-parameter>
+        <avt-toggle>Alternar modelo de valor dinâmico ({…})</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>Ações do Form Runner</form-runner>
+            <sub-process>Subprocessos</sub-process>
+            <flow-control>Controlo de fluxo</flow-control>
+            <xforms>Ações XForms</xforms>
+            <form-processes>Processos deste formulário</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>O valor é obrigatório</required>
+            <invalid-xpath>Expressão XPath incorreta</invalid-xpath>
+            <invalid-avt>Modelo de valor de atributo incorreto</invalid-avt>
+            <invalid-boolean>Tem de ser "true", "false" ou uma expressão AVT</invalid-boolean>
+            <invalid-choice>Valor de parâmetro inválido</invalid-choice>
+            <invalid-token>Contém um valor não suportado</invalid-token>
+            <invalid-duration>Tem de ser uma duração válida com unidade (ex. 1000ms ou 5s)</invalid-duration>
+            <invalid-at>Tem de ser "start", "end", "all" ou um número inteiro positivo</invalid-at>
+            <invalid-mode>Modo de destino não suportado</invalid-mode>
+            <invalid-ncname>Tem de ser um identificador XML válido</invalid-ncname>
+            <unknown-control>Nome de controlo desconhecido</unknown-control>
+            <unknown-section>Nome de secção desconhecido</unknown-section>
+            <unknown-process>Nome de subprocesso desconhecido</unknown-process>
+            <self-process>Um processo não pode chamar-se a si próprio</self-process>
+            <unknown-param>Parâmetro não suportado para esta ação</unknown-param>
+            <invalid-param-name>É necessário um nome de parâmetro válido e único</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2421,41 +2421,41 @@
         <duplicate>Papel duplicado</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>Nome</control-name>
+        <control-appearance>Aparência</control-appearance>
+        <choices>Opções</choices>
+        <validations>Validações</validations>
+        <calculate>Calculado</calculate>
+        <default>Inicial</default>
+        <show-cell-badges>Mostrar indicadores dos controlos</show-cell-badges>
+        <show-toolbar>Mostrar barra de ferramentas</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>Verificar formulário</label>
+        <no-issues>Não foram encontrados problemas nesta definição de formulário.</no-issues>
         <blocking-errors>Corrija os erros bloqueantes antes de publicar.</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>Corrija os seguintes erros estruturais na fonte do formulário:</structural-errors>
         <source-warnings>Foram encontrados avisos no código-fonte do formulário. Revise-os abaixo ou clique em Aplicar novamente para salvar mesmo assim:</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>Erros</errors>
+        <warnings>Avisos</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>A estrutura de dados deste formulário é compatível com os dados existentes da versão {0,number,integer}.</compatible>
+            <migration-required>Foram detetadas alterações estruturais em relação à versão {0,number,integer} (controlos adicionados, removidos ou movidos). Certifique-se de que a Migração Simples de Dados está ativada se existirem dados na base de dados.</migration-required>
+            <incompatible>Foram detetadas alterações incompatíveis de estrutura ou de tipo de dados em relação à versão {0,number,integer}. Substituir esta versão pode causar problemas com os dados existentes na base de dados.</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>Dependência circular nas fórmulas de Valor Calculado que envolvem os controlos: {0}</circular-dependency-calculate>
+            <circular-dependency-default>Dependência circular nas fórmulas de Valor Inicial que envolvem os controlos: {0}</circular-dependency-default>
+            <invalid-xpath>Expressão XPath inválida em {0} ({1}): {2}</invalid-xpath>
+            <unresolved-variable>Referência a uma variável desconhecida "${2}" em {0} ({1})</unresolved-variable>
+            <unresolved-control>Referência a um controlo desconhecido "{2}" em {0} ({1})</unresolved-control>
+            <token-without-permissions>A ligação com token para o modo "{2}" em {0} ({1}) requer a permissão "Requer token" para: {3}</token-without-permissions>
+            <container-repeat-changed>O contentor "{0}" mudou a definição de repetição ({1} para {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>O controlo "{0}" foi movido através de limites de repetição ({1} para {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>O controlo "{0}" mudou o tipo de dados de "{1}" para "{2}"</incompatible-datatype-change>
+            <data-migration-required>Alterações da estrutura de dados em relação à versão publicada ({0})</data-migration-required>
+            <invalid-process>Processo inválido "{0}": {1}</invalid-process>
+            <unresolved-schema-type>O controlo "{0}" usa um tipo de XML Schema desconhecido "{1}"</unresolved-schema-type>
             <unresolved-validation>O alerta em {0} referencia uma validação desconhecida "{1}"</unresolved-validation>
             <unresolved-separate-label>O rótulo separado em {0} referencia um ID de controle desconhecido "{1}"</unresolved-separate-label>
             <duplicate-control-label>O controle "{0}" possui tanto um rótulo interno quanto um rótulo separado</duplicate-control-label>
@@ -2473,10 +2473,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>Focar na secção</focus>
+        <unfocus>Sair do foco da secção</unfocus>
+        <focused-on>Em foco:</focused-on>
+        <show-all>Mostrar todas as secções</show-all>
     </section-focus>
     <dialog-controls>
         <label>Visão geral dos controlos</label>
@@ -2501,7 +2501,7 @@
         <headers>
             <type>Tipo</type>
             <name>Nome</name>
-            <label>Label</label>
+            <label>Etiqueta</label>
             <hint>Pista</hint>
             <required>Obrig.</required>
             <summary>Resumo</summary>

@@ -114,6 +114,18 @@
                             <empty>Nessuna impostazione personalizzata dei controlli configurata. Scegli un controllo sopra per sovrascrivere le impostazioni predefinite.</empty>
                             <none-value>(nessuno)</none-value>
                         </resource>
+                        <resource xml:lang="pt">
+                            <select-placeholder>Escolha um controlo para configurar...</select-placeholder>
+                            <configure-button>Configurar</configure-button>
+                            <edit>Editar</edit>
+                            <view>Visualizar</view>
+                            <revert>Reverter</revert>
+                            <apply>Aplicar</apply>
+                            <cancel>Cancelar</cancel>
+                            <back>Voltar</back>
+                            <empty>Nenhuma definição personalizada de controlos configurada. Escolha um controlo acima para redefinir as suas definições predefinidas.</empty>
+                            <none-value>(nenhum)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

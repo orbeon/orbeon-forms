@@ -868,6 +868,120 @@
                             <alert-version>Voer een geheel getal ≥ 1 in</alert-version>
                             <alert-duplicate-lang>Dubbele taal</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="ar">
+                            <readonly-hint>فعّل "تجاوز" لإضافة البطاقات أو إزالتها أو إعادة ترتيبها أو تخصيصها.</readonly-hint>
+                            <add-published-forms>النماذج المنشورة</add-published-forms>
+                            <add-form-data>بيانات النموذج</add-form-data>
+                            <add-quick-links>روابط سريعة</add-quick-links>
+                            <add-preset>إضافة إعداد مسبق…</add-preset>
+                            <preset-quick-links>روابط سريعة (التأليف)</preset-quick-links>
+                            <preset-admin>روابط الإدارة</preset-admin>
+                            <preset-forms>النماذج (المنشورة وقيد التطوير)</preset-forms>
+                            <preset-published-forms>النماذج المنشورة</preset-published-forms>
+                            <preset-form-builder-forms>نماذج منشئ النماذج</preset-form-builder-forms>
+                            <preset-demo-forms>نماذج تجريبية</preset-demo-forms>
+                            <preset-demo-features>ميزات تجريبية</preset-demo-features>
+                            <preset-bookshelf>رف الكتب</preset-bookshelf>
+                            <expand-all>توسيع الكل</expand-all>
+                            <collapse-all>طي الكل</collapse-all>
+                            <reset-defaults>إعادة التعيين إلى الإعدادات الافتراضية</reset-defaults>
+                            <empty-cards>لا توجد بطاقات مكوّنة. أضف بطاقة أو إعدادًا مسبقًا أعلاه.</empty-cards>
+                            <drag-to-reorder>اسحب لإعادة الترتيب</drag-to-reorder>
+                            <move-up>نقل البطاقة لأعلى</move-up>
+                            <move-down>نقل البطاقة لأسفل</move-down>
+                            <remove-card>إزالة البطاقة</remove-card>
+                            <moved-announcement>تم نقل {0} إلى الموضع {1} من {2}</moved-announcement>
+                            <removed-announcement>تمت إزالة {0}</removed-announcement>
+                            <type-quick-links>روابط سريعة</type-quick-links>
+                            <type-published-forms>النماذج المنشورة</type-published-forms>
+                            <type-form-data>بيانات النموذج</type-form-data>
+                            <untitled-card>بطاقة بدون عنوان</untitled-card>
+                            <links-label>الروابط المضمّنة</links-label>
+                            <links-main>روابط التأليف (نموذج جديد، نماذج منشئ النماذج، النماذج المنشورة)</links-main>
+                            <links-admin>روابط الإدارة (إدارة النماذج، الإعدادات، وحدة التحكم، التحليلات)</links-admin>
+                            <links-all>جميع الروابط المدمجة</links-all>
+                            <links-custom>اختيار روابط مخصص…</links-custom>
+                            <links-custom-label>الروابط المحددة</links-custom-label>
+                            <links-summary-main>روابط التأليف</links-summary-main>
+                            <links-summary-admin>روابط الإدارة</links-summary-admin>
+                            <links-summary-all>جميع الروابط</links-summary-all>
+                            <links-summary-custom>{0} روابط</links-summary-custom>
+                            <layout-label>تخطيط البطاقة</layout-label>
+                            <layout-tiles>مربعات 2×2</layout-tiles>
+                            <layout-list>قائمة مضغوطة</layout-list>
+                            <app-scope-label>نطاق التطبيقات</app-scope-label>
+                            <app-all>جميع التطبيقات</app-all>
+                            <app-all-excluding>جميع التطبيقات (باستثناء {0})</app-all-excluding>
+                            <app-specific>تطبيق محدد</app-specific>
+                            <app-label>اسم التطبيق</app-label>
+                            <exclude-apps-label>التطبيقات المستبعدة</exclude-apps-label>
+                            <exclude-apps-hint>أسماء مفصولة بمسافات (على سبيل المثال: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>اسم النموذج</form-label>
+                            <version-mode-label>إصدار النموذج</version-mode-label>
+                            <version-specific>إصدار محدد</version-specific>
+                            <version-default>الافتراضي (v1)</version-default>
+                            <version-number-label>الإصدار</version-number-label>
+                            <published-versions-hint>الإصدارات المنشورة: {0}</published-versions-hint>
+                            <link-to-label>هدف النقر على الصف</link-to-label>
+                            <link-to-default>الافتراضي</link-to-default>
+                            <link-to-summary>صفحة الملخص</link-to-summary>
+                            <link-to-new>صفحة النموذج الجديد</link-to-new>
+                            <link-to-summary-new>صفحة الملخص + إجراء سريع "جديد"</link-to-summary-new>
+                            <link-to-new-summary>صفحة النموذج الجديد + إجراء سريع "ملخص"</link-to-new-summary>
+                            <sort-by-label>حقل الترتيب الأولي</sort-by-label>
+                            <sort-by-default>الافتراضي (آخر تعديل)</sort-by-default>
+                            <sort-by-last-modified>تاريخ آخر تعديل</sort-by-last-modified>
+                            <sort-by-title>عنوان النموذج</sort-by-title>
+                            <sort-by-created>تاريخ الإنشاء</sort-by-created>
+                            <sort-by-app-name>اسم التطبيق</sort-by-app-name>
+                            <sort-by-form-name>اسم النموذج</sort-by-form-name>
+                            <sort-by-form-version>إصدار النموذج</sort-by-form-version>
+                            <sort-by-last-modified-by>آخر تعديل بواسطة</sort-by-last-modified-by>
+                            <sort-dir-label>اتجاه الترتيب</sort-dir-label>
+                            <sort-dir-default>الافتراضي للحقل</sort-dir-default>
+                            <sort-dir-asc>تصاعدي</sort-dir-asc>
+                            <sort-dir-desc>تنازلي</sort-dir-desc>
+                            <include-in-progress-label>النماذج قيد التطوير</include-in-progress-label>
+                            <include-in-progress-no>النماذج المنشورة فقط</include-in-progress-no>
+                            <include-in-progress-yes>تضمين نماذج منشئ النماذج قيد التطوير</include-in-progress-yes>
+                            <show-edit-link-label>رابط التعديل في منشئ النماذج</show-edit-link-label>
+                            <show-edit-link-default>الافتراضي (يظهر عند تضمين النماذج قيد التطوير)</show-edit-link-default>
+                            <show-edit-link-yes>إظهار أيقونة التعديل عند السماح بذلك</show-edit-link-yes>
+                            <show-edit-link-no>إخفاء أيقونة التعديل</show-edit-link-no>
+                            <title-label>عنوان البطاقة</title-label>
+                            <description-label>وصف البطاقة</description-label>
+                            <text-mode-auto-card>تلقائي</text-mode-auto-card>
+                            <text-mode-auto-form>من بيانات تعريف النموذج</text-mode-auto-form>
+                            <text-mode-none>لا شيء</text-mode-none>
+                            <text-mode-resource>تسمية مترجمة مدمجة</text-mode-resource>
+                            <text-mode-single>نص مخصص</text-mode-single>
+                            <text-mode-localized>مترجم لكل لغة</text-mode-localized>
+                            <custom-text-placeholder>أدخل نصًا…</custom-text-placeholder>
+                            <builtin-key-label>مفتاح المورد المدمج</builtin-key-label>
+                            <language-label>اللغة</language-label>
+                            <translation-label>النص</translation-label>
+                            <add-translation>إضافة لغة</add-translation>
+                            <remove-translation>إزالة لغة</remove-translation>
+                            <icon-label>أيقونة البطاقة</icon-label>
+                            <icon-mode-auto-form>من بيانات تعريف النموذج</icon-mode-auto-form>
+                            <icon-mode-none>لا شيء</icon-mode-none>
+                            <icon-mode-preset>أيقونة مدمجة</icon-mode-preset>
+                            <icon-mode-custom>رابط URL لصورة مخصصة</icon-mode-custom>
+                            <icon-custom-label>مسار الصورة أو عنوان URL</icon-custom-label>
+                            <icon-book>قائمة مراجعة</icon-book>
+                            <icon-sports-car>مميز / نجمة</icon-sports-car>
+                            <icon-checkboxes>شبكة الميزات</icon-checkboxes>
+                            <icon-library>منشئ النماذج</icon-library>
+                            <icon-cogwheels>الإدارة</icon-cogwheels>
+                            <icon-configuration>الإعدادات</icon-configuration>
+                            <icon-console>وحدة التحكم</icon-console>
+                            <icon-analytics>التحليلات</icon-analytics>
+                            <icon-crane>عمل قيد التنفيذ</icon-crane>
+                            <alert-required>مطلوب</alert-required>
+                            <alert-slug>استخدم الحروف أو الأرقام أو الشرطات أو الشرطات السفلية</alert-slug>
+                            <alert-version>أدخل عددًا صحيحًا ≥ 1</alert-version>
+                            <alert-duplicate-lang>لغة مكررة</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

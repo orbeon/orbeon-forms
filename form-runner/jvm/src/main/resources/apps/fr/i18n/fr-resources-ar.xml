@@ -507,335 +507,335 @@
         <title>إدارة النماذج</title>
     </admin>
     <console>
-        <title todo="true">Admin Console</title>
+        <title>وحدة تحكم الإدارة</title>
         <cards>
-            <jvm-heap todo="true">JVM Heap Memory</jvm-heap>
-            <caches-heap todo="true">Estimated Cache Heap</caches-heap>
-            <disk-stores todo="true">Cache Disk Stores</disk-stores>
-            <sessions-documents todo="true">Sessions &amp; Live Documents</sessions-documents>
+            <jvm-heap>ذاكرة كومة JVM</jvm-heap>
+            <caches-heap>الكومة المقدّرة لذاكرة التخزين المؤقت</caches-heap>
+            <disk-stores>مخازن أقراص ذاكرة التخزين المؤقت</disk-stores>
+            <sessions-documents>الجلسات والمستندات النشطة</sessions-documents>
         </cards>
         <tabs>
-            <caches todo="true">Caches &amp; State Stores</caches>
-            <static-states todo="true">XForms Static States</static-states>
-            <live-documents todo="true">Live XForms Documents</live-documents>
-            <jvm todo="true">JVM &amp; Runtime</jvm>
+            <caches>ذاكرات التخزين المؤقت ومخازن الحالة</caches>
+            <static-states>الحالات الثابتة لـ XForms</static-states>
+            <live-documents>مستندات XForms النشطة</live-documents>
+            <jvm>JVM ووقت التشغيل</jvm>
         </tabs>
         <sections>
-            <documents-by-path todo="true">Live Documents by Request Path</documents-by-path>
-            <individual-documents todo="true">Live Document Instances</individual-documents>
-            <runtime-info todo="true">Runtime &amp; Memory Flags</runtime-info>
-            <memory-pools todo="true">JVM Memory Pools</memory-pools>
-            <garbage-collectors todo="true">Garbage Collectors</garbage-collectors>
+            <documents-by-path>المستندات النشطة حسب مسار الطلب</documents-by-path>
+            <individual-documents>نسخ المستندات النشطة</individual-documents>
+            <runtime-info>علامات وقت التشغيل والذاكرة</runtime-info>
+            <memory-pools>تجمعات ذاكرة JVM</memory-pools>
+            <garbage-collectors>جامعات البيانات المهملة</garbage-collectors>
         </sections>
         <columns>
-            <cache-name todo="true">Cache / Store</cache-name>
-            <engine todo="true">Engine</engine>
-            <heap-entries todo="true">Heap Entries</heap-entries>
-            <total-entries todo="true">Total Entries</total-entries>
-            <limits todo="true">Limits &amp; Expiration</limits>
-            <est-heap todo="true">Est. Heap</est-heap>
-            <disk-store todo="true">Disk Store (Files)</disk-store>
-            <hits-misses todo="true">Hits / Misses</hits-misses>
-            <hit-rate todo="true">Hit Rate</hit-rate>
-            <evictions todo="true">Evictions</evictions>
-            <actions todo="true">Actions</actions>
-            <form-or-path todo="true">Form / Path</form-or-path>
-            <mode todo="true">Mode</mode>
-            <digest todo="true">Digest</digest>
-            <controls todo="true">Controls</controls>
-            <models todo="true">Models</models>
-            <template-size todo="true">Template</template-size>
-            <static-dom-size todo="true">Static DOM</static-dom-size>
-            <encoded-size todo="true">Encoded State</encoded-size>
-            <compiled todo="true">Compiled</compiled>
-            <idle todo="true">Idle</idle>
-            <request-path todo="true">Request Path</request-path>
-            <document-count todo="true">Documents</document-count>
-            <max-sequence todo="true">Max Sequence</max-sequence>
-            <uuid todo="true">Document UUID</uuid>
-            <status todo="true">Status</status>
-            <sequence todo="true">Ajax Updates</sequence>
-            <pool-name todo="true">Memory Pool</pool-name>
-            <type todo="true">Type</type>
-            <used todo="true">Used</used>
-            <committed todo="true">Committed</committed>
-            <max todo="true">Max</max>
-            <gc-name todo="true">Collector</gc-name>
-            <collections todo="true">Collections</collections>
-            <total-time todo="true">Total Time</total-time>
+            <cache-name>ذاكرة التخزين المؤقت / المخزن</cache-name>
+            <engine>المحرك</engine>
+            <heap-entries>الإدخالات في الكومة</heap-entries>
+            <total-entries>إجمالي الإدخالات</total-entries>
+            <limits>الحدود وانتهاء الصلاحية</limits>
+            <est-heap>الكومة المقدّرة</est-heap>
+            <disk-store>مخزن القرص (الملفات)</disk-store>
+            <hits-misses>الإصابات / الإخفاقات</hits-misses>
+            <hit-rate>معدل الإصابة</hit-rate>
+            <evictions>عمليات الإخلاء</evictions>
+            <actions>الإجراءات</actions>
+            <form-or-path>النموذج / المسار</form-or-path>
+            <mode>الوضع</mode>
+            <digest>البصمة</digest>
+            <controls>عناصر التحكم</controls>
+            <models>نماذج XForms</models>
+            <template-size>القالب</template-size>
+            <static-dom-size>DOM الثابت</static-dom-size>
+            <encoded-size>الحالة المرمّزة</encoded-size>
+            <compiled>وقت الترجمة</compiled>
+            <idle>خامل</idle>
+            <request-path>مسار الطلب</request-path>
+            <document-count>المستندات</document-count>
+            <max-sequence>أقصى تسلسل</max-sequence>
+            <uuid>UUID المستند</uuid>
+            <status>الحالة</status>
+            <sequence>تحديثات Ajax</sequence>
+            <pool-name>تجمع الذاكرة</pool-name>
+            <type>النوع</type>
+            <used>المستخدَمة</used>
+            <committed>المحجوزة</committed>
+            <max>الحد الأقصى</max>
+            <gc-name>المجمِّع</gc-name>
+            <collections>عمليات الجمع</collections>
+            <total-time>الوقت الإجمالي</total-time>
         </columns>
         <labels>
-            <orbeon-version todo="true">Orbeon Forms</orbeon-version>
-            <uptime todo="true">Uptime</uptime>
-            <updated todo="true">Snapshot</updated>
-            <committed todo="true">Committed</committed>
-            <of-max-heap todo="true">of max heap</of-max-heap>
-            <files-on-disk todo="true">files on disk</files-on-disk>
-            <live-docs todo="true">live in heap</live-docs>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <active-requests todo="true">active locks</active-requests>
-            <status-cached todo="true">Cached</status-cached>
-            <status-in-request todo="true">In request</status-in-request>
-            <status-cached-lower todo="true">cached</status-cached-lower>
-            <status-in-request-lower todo="true">in request</status-in-request-lower>
-            <store-entries todo="true">entries</store-entries>
-            <processors todo="true">Processors</processors>
-            <non-heap todo="true">Non-Heap Used</non-heap>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <max-heap todo="true">Max heap</max-heap>
+            <orbeon-version>Orbeon Forms</orbeon-version>
+            <uptime>مدة التشغيل</uptime>
+            <updated>لقطة</updated>
+            <committed>المحجوزة</committed>
+            <of-max-heap>من الحد الأقصى للكومة</of-max-heap>
+            <files-on-disk>ملفات على القرص</files-on-disk>
+            <live-docs>نشطة في الكومة</live-docs>
+            <http-sessions>جلسات HTTP</http-sessions>
+            <active-requests>أقفال نشطة</active-requests>
+            <status-cached>مخزّن مؤقتًا</status-cached>
+            <status-in-request>قيد الطلب</status-in-request>
+            <status-cached-lower>مخزّن مؤقتًا</status-cached-lower>
+            <status-in-request-lower>قيد الطلب</status-in-request-lower>
+            <store-entries>إدخالات</store-entries>
+            <processors>المعالجات</processors>
+            <non-heap>المستخدَمة خارج الكومة</non-heap>
+            <sort-ascending>تصاعدي</sort-ascending>
+            <sort-descending>تنازلي</sort-descending>
+            <window>الفترة</window>
+            <auto-refresh>تحديث تلقائي</auto-refresh>
+            <auto-off>إيقاف</auto-off>
+            <max-heap>الحد الأقصى للكومة</max-heap>
         </labels>
         <pages>
-            <summary todo="true">Form Runner Summary</summary>
-            <home todo="true">Forms Admin</home>
-            <landing todo="true">Landing</landing>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <summary>صفحة الملخص</summary>
+            <home>إدارة النماذج</home>
+            <landing>الرئيسية</landing>
+            <console>وحدة تحكم الإدارة</console>
+            <analytics>تحليلات النماذج</analytics>
         </pages>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <clear todo="true">Clear</clear>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; تحديث</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; الرسوم البيانية</charts>
+            <clear>مسح</clear>
         </buttons>
         <messages>
-            <no-static-states todo="true">No XForms static states are currently cached in memory.</no-static-states>
-            <no-live-documents todo="true">No live XForms documents are currently in JVM heap.</no-live-documents>
-            <live-documents-note todo="true">Only documents currently in JVM heap (cached in xforms.cache.live-documents or actively handling a request) appear below. Open forms evicted when this cache reaches its limit remain active in xforms.store.dynamic-states and rehydrate automatically on interaction.</live-documents-note>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
-            <no-chart-data todo="true">No data available yet.</no-chart-data>
+            <no-static-states>لا توجد حالات XForms ثابتة مخزّنة مؤقتًا في الذاكرة حاليًا.</no-static-states>
+            <no-live-documents>لا توجد مستندات XForms نشطة في كومة JVM حاليًا.</no-live-documents>
+            <live-documents-note>تظهر أدناه فقط المستندات الموجودة حاليًا في كومة JVM (المخزّنة مؤقتًا في xforms.cache.live-documents أو التي تعالج طلبًا حاليًا). النماذج المفتوحة التي تُخلى عندما تبلغ ذاكرة التخزين المؤقت هذه حدها تبقى نشطة في xforms.store.dynamic-states وتُستعاد تلقائيًا عند التفاعل.</live-documents-note>
+            <sorted-announcement>مرتّب حسب {0}، {1}</sorted-announcement>
+            <no-chart-data>لا توجد بيانات متاحة بعد.</no-chart-data>
         </messages>
         <charts>
-            <memory-trend title="Memory &amp; Disk Trend" subtitle="JVM heap, estimated cache heap, and disk stores"/>
-            <activity-trend title="Cache Throughput &amp; Evictions" subtitle="Aggregate lookup rates and eviction deltas"/>
-            <heap-breakdown title="Estimated Cache Heap Share" subtitle="Top caches and stores by estimated heap footprint"/>
-            <static-anatomy title="Compiled Form Memory Anatomy" subtitle="Top compiled forms by static DOM, HTML template, and XPath/control analysis"/>
-            <live-docs-trend title="Sessions, Live Heap &amp; State Store" subtitle="Open HTTP sessions, live heap documents, and dynamic state store entries"/>
-            <live-docs-by-path title="Live Document Heap by Request Path" subtitle="Top active form paths by total estimated heap"/>
-            <gc-trend title="GC Pause Activity" subtitle="Collection pause time and collection count per sample interval"/>
-            <memory-pools title="JVM Memory Pools" subtitle="Used vs. committed headroom across heap and non-heap pools"/>
+            <memory-trend title="اتجاه الذاكرة والقرص" subtitle="كومة JVM والكومة المقدّرة لذاكرة التخزين المؤقت ومخازن القرص"/>
+            <activity-trend title="إنتاجية ذاكرة التخزين المؤقت وعمليات الإخلاء" subtitle="معدلات البحث الإجمالية وفروق الإخلاء"/>
+            <heap-breakdown title="الحصة المقدّرة لذاكرة التخزين المؤقت من الكومة" subtitle="أكبر ذاكرات التخزين المؤقت والمخازن حسب حجم الكومة المقدّر"/>
+            <static-anatomy title="بنية ذاكرة النماذج المترجمة" subtitle="أكبر النماذج المترجمة حسب DOM الثابت وقالب HTML وتحليل XPath وعناصر التحكم"/>
+            <live-docs-trend title="الجلسات والكومة النشطة ومخزن الحالة" subtitle="جلسات HTTP المفتوحة ومستندات الكومة النشطة وإدخالات مخزن الحالة الديناميكية"/>
+            <live-docs-by-path title="كومة المستندات النشطة حسب مسار الطلب" subtitle="أكثر مسارات النماذج نشاطًا حسب إجمالي الكومة المقدّرة"/>
+            <gc-trend title="نشاط توقف GC" subtitle="وقت توقف الجمع وعدد عمليات الجمع لكل فترة عينة"/>
+            <memory-pools title="تجمعات ذاكرة JVM" subtitle="المستخدَم مقابل الهامش المحجوز في تجمعات الكومة وخارج الكومة"/>
             <series>
-                <heap-used todo="true">JVM Heap Used</heap-used>
-                <cache-heap todo="true">Est. Cache Heap</cache-heap>
-                <disk-store todo="true">Disk Stores</disk-store>
-                <heap-committed todo="true">Heap Committed</heap-committed>
-                <hits-rate todo="true">Hits / sec</hits-rate>
-                <misses-rate todo="true">Misses / sec</misses-rate>
-                <evictions todo="true">Evictions</evictions>
-                <static-dom todo="true">Static DOM</static-dom>
-                <template todo="true">HTML Template</template>
-                <analysis-other todo="true">XPath &amp; Control Analysis</analysis-other>
-                <live-docs todo="true">Live Docs (Heap)</live-docs>
-                <state-store todo="true">Dynamic State Store</state-store>
-                <sessions todo="true">HTTP Sessions</sessions>
-                <live-doc-heap todo="true">Live Document Heap</live-doc-heap>
-                <gc-pause-ms todo="true">GC Pause Time</gc-pause-ms>
-                <gc-collections todo="true">Collections</gc-collections>
-                <pool-used todo="true">Used</pool-used>
-                <pool-headroom todo="true">Committed Headroom</pool-headroom>
+                <heap-used>كومة JVM المستخدَمة</heap-used>
+                <cache-heap>الكومة المقدّرة لذاكرة التخزين المؤقت</cache-heap>
+                <disk-store>مخازن القرص</disk-store>
+                <heap-committed>الكومة المحجوزة</heap-committed>
+                <hits-rate>الإصابات / ثانية</hits-rate>
+                <misses-rate>الإخفاقات / ثانية</misses-rate>
+                <evictions>عمليات الإخلاء</evictions>
+                <static-dom>DOM الثابت</static-dom>
+                <template>قالب HTML</template>
+                <analysis-other>تحليل XPath وعناصر التحكم</analysis-other>
+                <live-docs>المستندات النشطة (الكومة)</live-docs>
+                <state-store>مخزن الحالة الديناميكية</state-store>
+                <sessions>جلسات HTTP</sessions>
+                <live-doc-heap>كومة المستندات النشطة</live-doc-heap>
+                <gc-pause-ms>وقت توقف GC</gc-pause-ms>
+                <gc-collections>عمليات الجمع</gc-collections>
+                <pool-used>المستخدَمة</pool-used>
+                <pool-headroom>الهامش المحجوز</pool-headroom>
             </series>
         </charts>
         <cache-descriptions>
-            <core-cache-pipelines todo="true" title="Pipeline &amp; Resource Cache">Caches compiled XPL pipelines, XSLT stylesheets, and parsed XML configuration files in memory so Orbeon Forms does not have to re-parse them on every request. Entries are automatically invalidated whenever an underlying resource changes, and clearing this cache is safe.</core-cache-pipelines>
-            <core-cache-properties todo="true" title="Configuration Properties Cache">Caches parsed configuration property sets (from XML files and the Configuration UI) along with their change tags so property lookups stay fast on every request. Clearing this cache is safe and forces a fresh reload from property providers on the next request.</core-cache-properties>
-            <core-cache-xpath todo="true" title="XPath Expression Cache">Caches compiled XPath expressions used by formulas, validations, visibility rules, and actions across all forms. Evicting or clearing entries is safe — expressions are recompiled automatically the next time they are evaluated.</core-cache-xpath>
-            <fr-cache-form-metadata todo="true" title="Form Metadata Cache">Caches published form metadata queried from the database (such as latest version numbers, permissions, indexed fields, and encrypted fields) for a short time to reduce database traffic. Publishing a form invalidates its entry automatically, and clearing this cache is safe.</fr-cache-form-metadata>
-            <fr-store-external-modes todo="true" title="External Mode State Store">Temporarily stores encrypted form state tokens when transitioning between Form Runner and external workflows (such as external review, PDF, or callback pages). Entries expire automatically after a short time.</fr-store-external-modes>
-            <xforms-cache-live-documents todo="true" title="Live Form Documents Cache">Keeps recently used open form instances ready in JVM memory for fast interactive updates. When this cache reaches its entry or memory limit, the least recently used open forms are passivated to &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; rather than lost, and rehydrate automatically when the user interacts with them again.</xforms-cache-live-documents>
-            <xforms-cache-shared-instances todo="true" title="Shared Read-Only Instances Cache">Shares read-only XML data instances (such as localized form resources and static lookup lists) across all users viewing the same form so each open form does not keep its own copy in memory. Clearing this cache is safe — shared data is reloaded on demand.</xforms-cache-shared-instances>
-            <xforms-cache-static-states todo="true" title="Compiled Form Definitions Cache">Holds the analyzed structure, formulas, and HTML template of each loaded form in JVM memory, shared by all users opening that form. If an entry is evicted or cleared, Orbeon Forms restores it automatically from &lt;code&gt;xforms.store.static-states&lt;/code&gt; (or recompiles the form if needed).</xforms-cache-static-states>
-            <xforms-cache-xbl-bindings todo="true" title="Global XBL Component Library">Holds the shared definitions of built-in and custom UI controls (such as date pickers, dropdowns, grids, and section templates) loaded once for the entire server. Because all forms share this single library in memory, it stays resident for the lifetime of the server.</xforms-cache-xbl-bindings>
-            <xforms-store-asset-bundles todo="true" title="Combined JS &amp; CSS Bundles Store">Maps hashed JavaScript and CSS bundle URLs to the list of scripts and stylesheets needed by each page, overflowing older mappings to disk when needed so browsers can reliably load combined page assets.</xforms-store-asset-bundles>
-            <xforms-store-dynamic-states todo="true" title="Form Session State Store">Stores the initial and passivated data of open user forms (in memory and overflowed to disk) so users never lose their work when a form leaves &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; or when navigating back in the browser. Entries are cleaned up automatically when user sessions end or expire.</xforms-store-dynamic-states>
-            <xforms-store-static-states todo="true" title="Compressed Form Definitions Store">Stores compact, compressed snapshots of compiled forms (with disk overflow) behind &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. When a large form leaves the in-memory static state cache, it is restored quickly from this store without recompiling from scratch.</xforms-store-static-states>
+            <core-cache-pipelines title="ذاكرة التخزين المؤقت للمسارات والموارد">يخزّن مؤقتًا في الذاكرة مسارات XPL وأوراق أنماط XSLT المترجمة وملفات إعدادات XML المحللة، حتى لا يضطر Orbeon Forms إلى إعادة تحليلها مع كل طلب. تُلغى صلاحية الإدخالات تلقائيًا كلما تغيّر مورد أساسي، ومسح ذاكرة التخزين المؤقت هذه آمن.</core-cache-pipelines>
+            <core-cache-properties title="ذاكرة التخزين المؤقت لخصائص الإعدادات">يخزّن مؤقتًا مجموعات خصائص الإعدادات المحللة (من ملفات XML ومن واجهة الإعدادات) مع علامات تغييرها، حتى يبقى البحث عن الخصائص سريعًا مع كل طلب. مسح ذاكرة التخزين المؤقت هذه آمن، ويفرض إعادة تحميل كاملة من مزوّدي الخصائص عند الطلب التالي.</core-cache-properties>
+            <core-cache-xpath title="ذاكرة التخزين المؤقت لتعبيرات XPath">يخزّن مؤقتًا تعبيرات XPath المترجمة التي تستخدمها الصيغ وعمليات التحقق وقواعد الظهور والإجراءات في جميع النماذج. إخلاء الإدخالات أو مسحها آمن: تُعاد ترجمة التعبيرات تلقائيًا في المرة التالية التي تُقيَّم فيها.</core-cache-xpath>
+            <fr-cache-form-metadata title="ذاكرة التخزين المؤقت لبيانات تعريف النماذج">يخزّن مؤقتًا لفترة قصيرة بيانات تعريف النماذج المنشورة المستعلم عنها من قاعدة البيانات (مثل أرقام أحدث الإصدارات والأذونات والحقول المفهرسة والحقول المشفرة) لتقليل حركة قاعدة البيانات. يؤدي نشر نموذج إلى إلغاء صلاحية إدخاله تلقائيًا، ومسح ذاكرة التخزين المؤقت هذه آمن.</fr-cache-form-metadata>
+            <fr-store-external-modes title="مخزن حالة الأوضاع الخارجية">يخزّن مؤقتًا رموز حالة النماذج المشفرة عند الانتقال بين Form Runner وسير العمل الخارجية (مثل المراجعة الخارجية أو PDF أو صفحات الاستدعاء). تنتهي صلاحية الإدخالات تلقائيًا بعد وقت قصير.</fr-store-external-modes>
+            <xforms-cache-live-documents title="ذاكرة التخزين المؤقت لمستندات النماذج النشطة">يحتفظ بنسخ النماذج المفتوحة المستخدمة مؤخرًا جاهزة في ذاكرة JVM لتحديثات تفاعلية سريعة. عندما تبلغ ذاكرة التخزين المؤقت هذه حد الإدخالات أو الذاكرة، تُرحَّل النماذج المفتوحة الأقل استخدامًا مؤخرًا إلى &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; بدلًا من فقدانها، وتُستعاد تلقائيًا عندما يتفاعل المستخدم معها مجددًا.</xforms-cache-live-documents>
+            <xforms-cache-shared-instances title="ذاكرة التخزين المؤقت للنسخ المشتركة للقراءة فقط">يشارك نسخ بيانات XML للقراءة فقط (مثل موارد النماذج المترجمة وقوائم البحث الثابتة) بين جميع المستخدمين الذين يعرضون النموذج نفسه، حتى لا يحتفظ كل نموذج مفتوح بنسخته الخاصة في الذاكرة. مسح ذاكرة التخزين المؤقت هذه آمن: يُعاد تحميل البيانات المشتركة عند الحاجة.</xforms-cache-shared-instances>
+            <xforms-cache-static-states title="ذاكرة التخزين المؤقت لتعريفات النماذج المترجمة">يحتفظ في ذاكرة JVM بالبنية المحللة والصيغ وقالب HTML لكل نموذج محمّل، وتتشاركها جميع جلسات المستخدمين الذين يفتحون ذلك النموذج. إذا أُخلي إدخال أو مُسح، يستعيده Orbeon Forms تلقائيًا من &lt;code&gt;xforms.store.static-states&lt;/code&gt; (أو يعيد ترجمة النموذج عند الحاجة).</xforms-cache-static-states>
+            <xforms-cache-xbl-bindings title="مكتبة مكونات XBL العامة">يحتفظ بالتعريفات المشتركة لعناصر تحكم الواجهة المدمجة والمخصصة (مثل منتقيات التاريخ والقوائم المنسدلة والشبكات وقوالب الأقسام)، وتُحمَّل مرة واحدة للخادم بأكمله. ولأن جميع النماذج تتشارك هذه المكتبة الواحدة في الذاكرة، فإنها تبقى مقيمة طوال عمر الخادم.</xforms-cache-xbl-bindings>
+            <xforms-store-asset-bundles title="مخزن حزم JS وCSS المجمّعة">يربط عناوين URL المجزّأة لحزم JavaScript وCSS بقائمة البرامج النصية وأوراق الأنماط التي تحتاجها كل صفحة، وينقل الروابط الأقدم إلى القرص عند الحاجة حتى تتمكن المتصفحات من تحميل موارد الصفحة المجمّعة بشكل موثوق.</xforms-store-asset-bundles>
+            <xforms-store-dynamic-states title="مخزن حالة جلسات النماذج">يخزّن البيانات الأولية والمرحَّلة للنماذج المفتوحة للمستخدمين (في الذاكرة ومع الفائض على القرص) حتى لا يفقد المستخدمون عملهم أبدًا عندما يغادر نموذج &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; أو عند الرجوع في المتصفح. تُنظَّف الإدخالات تلقائيًا عند انتهاء جلسات المستخدمين أو انتهاء صلاحيتها.</xforms-store-dynamic-states>
+            <xforms-store-static-states title="مخزن تعريفات النماذج المضغوطة">يخزّن لقطات مضغوطة ومدمجة للنماذج المترجمة (مع فائض على القرص) خلف &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. عندما يغادر نموذج كبير ذاكرة التخزين المؤقت للحالات الثابتة في الذاكرة، يُستعاد بسرعة من هذا المخزن دون إعادة ترجمته من البداية.</xforms-store-static-states>
         </cache-descriptions>
     </console>
     <analytics>
-        <title todo="true">Forms Analytics</title>
+        <title>تحليلات النماذج</title>
         <cards>
-            <active-sessions todo="true">Active Form Sessions</active-sessions>
-            <active-users todo="true">Connected &amp; Active Users</active-users>
-            <completion-rate todo="true">Session Completion Rate</completion-rate>
-            <sessions-with-errors todo="true">Sessions with Errors</sessions-with-errors>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
+            <active-sessions>جلسات النماذج النشطة</active-sessions>
+            <active-users>المستخدمون المتصلون والنشطون</active-users>
+            <completion-rate>معدل إكمال الجلسات</completion-rate>
+            <sessions-with-errors>الجلسات التي بها أخطاء</sessions-with-errors>
+            <submitted-data>البيانات المرسلة</submitted-data>
+            <published-forms>النماذج المنشورة</published-forms>
         </cards>
         <tabs>
-            <form-sessions todo="true">Form Sessions</form-sessions>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
-            <users todo="true">Users</users>
-            <timings todo="true">Timings</timings>
+            <form-sessions>جلسات النماذج</form-sessions>
+            <submitted-data>البيانات المرسلة</submitted-data>
+            <published-forms>النماذج المنشورة</published-forms>
+            <users>المستخدمون</users>
+            <timings>التوقيتات</timings>
         </tabs>
         <sections>
-            <funnel-by-form todo="true">Session Funnel &amp; Outcomes by Form</funnel-by-form>
-            <active-recent-sessions todo="true">Active &amp; Recent Form Sessions</active-recent-sessions>
-            <submitted-by-form todo="true">Submitted Data &amp; Drafts by Form</submitted-by-form>
-            <workflow-stages todo="true">Workflow Stages Breakdown</workflow-stages>
-            <apps-summary todo="true">Applications Summary</apps-summary>
-            <published-inventory todo="true">Published Forms Inventory</published-inventory>
-            <submitting-users todo="true">Submitting Users Breakdown</submitting-users>
-            <active-user-sessions todo="true">Currently Connected User Sessions</active-user-sessions>
-            <timings-by-category todo="true">Latency by Operation Category</timings-by-category>
-            <timings-by-form todo="true">Latency by Form</timings-by-form>
+            <funnel-by-form>مسار الجلسات ونتائجها حسب النموذج</funnel-by-form>
+            <active-recent-sessions>جلسات النماذج النشطة والحديثة</active-recent-sessions>
+            <submitted-by-form>البيانات المرسلة والمسودات حسب النموذج</submitted-by-form>
+            <workflow-stages>توزيع مراحل سير العمل</workflow-stages>
+            <apps-summary>ملخص التطبيقات</apps-summary>
+            <published-inventory>جرد النماذج المنشورة</published-inventory>
+            <submitting-users>توزيع المستخدمين المرسِلين</submitting-users>
+            <active-user-sessions>جلسات المستخدمين المتصلة حاليًا</active-user-sessions>
+            <timings-by-category>زمن الاستجابة حسب فئة العملية</timings-by-category>
+            <timings-by-form>زمن الاستجابة حسب النموذج</timings-by-form>
         </sections>
         <columns>
-            <app todo="true">Application</app>
-            <form todo="true">Form</form>
-            <title todo="true">Title</title>
-            <version todo="true">Version</version>
-            <versions todo="true">Versions</versions>
-            <mode todo="true">Mode</mode>
-            <status todo="true">Status</status>
-            <user todo="true">User</user>
-            <opened todo="true">Opened</opened>
-            <bounced todo="true">Bounced</bounced>
-            <interacted todo="true">Interacted</interacted>
-            <drafts-saved todo="true">Drafts Saved</drafts-saved>
-            <submitted todo="true">Submitted</submitted>
-            <in-window todo="true">In Window</in-window>
-            <drafts todo="true">Drafts</drafts>
-            <abandoned todo="true">Abandoned</abandoned>
-            <completion todo="true">Completion</completion>
-            <errors todo="true">Errors</errors>
-            <avg-time-spent todo="true">Avg Time Spent</avg-time-spent>
-            <time-spent todo="true">Time Spent</time-spent>
-            <ajax-updates todo="true">Ajax Updates</ajax-updates>
-            <active-serialized todo="true">Active / Serialized</active-serialized>
-            <expires-in todo="true">Expires In</expires-in>
-            <latest-submission todo="true">Latest Activity</latest-submission>
-            <workflow-stage todo="true">Workflow Stage</workflow-stage>
-            <share todo="true">Share</share>
-            <published-forms todo="true">Forms</published-forms>
-            <available todo="true">Available</available>
-            <unavailable todo="true">Unavailable</unavailable>
-            <last-modified todo="true">Last Modified</last-modified>
-            <modified-by todo="true">Modified By</modified-by>
-            <distinct-forms todo="true">Forms</distinct-forms>
-            <session todo="true">Session</session>
-            <active-forms todo="true">Active Forms</active-forms>
-            <session-age todo="true">Session Age</session-age>
-            <idle todo="true">Idle</idle>
-            <category todo="true">Operation</category>
-            <count todo="true">Count</count>
-            <avg todo="true">Avg</avg>
-            <p50 todo="true">p50</p50>
-            <p95 todo="true">p95</p95>
-            <max todo="true">Max</max>
-            <loads todo="true">Loads</loads>
-            <avg-load todo="true">Avg Load</avg-load>
-            <p95-load todo="true">p95 Load</p95-load>
-            <avg-ajax todo="true">Avg Ajax</avg-ajax>
-            <saves todo="true">Saves</saves>
-            <avg-save todo="true">Avg Save</avg-save>
-            <service-calls todo="true">Services</service-calls>
-            <avg-service todo="true">Avg Service</avg-service>
-            <actions todo="true">Actions</actions>
+            <app>التطبيق</app>
+            <form>النموذج</form>
+            <title>العنوان</title>
+            <version>الإصدار</version>
+            <versions>الإصدارات</versions>
+            <mode>الوضع</mode>
+            <status>الحالة</status>
+            <user>المستخدم</user>
+            <opened>المفتوحة</opened>
+            <bounced>بلا تفاعل</bounced>
+            <interacted>مع تفاعل</interacted>
+            <drafts-saved>المسودات المحفوظة</drafts-saved>
+            <submitted>المرسلة</submitted>
+            <in-window>ضمن الفترة</in-window>
+            <drafts>المسودات</drafts>
+            <abandoned>المتروكة</abandoned>
+            <completion>الإكمال</completion>
+            <errors>الأخطاء</errors>
+            <avg-time-spent>متوسط الوقت المستغرق</avg-time-spent>
+            <time-spent>الوقت المستغرق</time-spent>
+            <ajax-updates>تحديثات Ajax</ajax-updates>
+            <active-serialized>نشطة / مسلسلة</active-serialized>
+            <expires-in>تنتهي خلال</expires-in>
+            <latest-submission>آخر نشاط</latest-submission>
+            <workflow-stage>مرحلة سير العمل</workflow-stage>
+            <share>الحصة</share>
+            <published-forms>النماذج</published-forms>
+            <available>متاح</available>
+            <unavailable>غير متاح</unavailable>
+            <last-modified>آخر تعديل</last-modified>
+            <modified-by>عُدّل بواسطة</modified-by>
+            <distinct-forms>النماذج</distinct-forms>
+            <session>الجلسة</session>
+            <active-forms>النماذج النشطة</active-forms>
+            <session-age>عمر الجلسة</session-age>
+            <idle>خامل</idle>
+            <category>نوع العملية</category>
+            <count>العدد</count>
+            <avg>المتوسط</avg>
+            <p50>p50</p50>
+            <p95>p95</p95>
+            <max>الحد الأقصى</max>
+            <loads>التحميلات</loads>
+            <avg-load>متوسط التحميل</avg-load>
+            <p95-load>التحميل p95</p95-load>
+            <avg-ajax>متوسط Ajax</avg-ajax>
+            <saves>عمليات الحفظ</saves>
+            <avg-save>متوسط الحفظ</avg-save>
+            <service-calls>الخدمات</service-calls>
+            <avg-service>متوسط الخدمة</avg-service>
+            <actions>الإجراءات</actions>
         </columns>
         <labels>
-            <updated todo="true">Updated</updated>
-            <scope-all todo="true">Scope: All applications</scope-all>
-            <scope-restricted todo="true">Scope: Restricted</scope-restricted>
-            <all-apps todo="true">All applications</all-apps>
-            <all-forms todo="true">All forms</all-forms>
-            <app-filter todo="true">App</app-filter>
-            <form-filter todo="true">Form</form-filter>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <in-heap todo="true">in memory</in-heap>
-            <passivated todo="true">passivated</passivated>
-            <active-5m todo="true">active (5m)</active-5m>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <authenticated todo="true">authenticated</authenticated>
-            <anonymous todo="true">anonymous</anonymous>
-            <anonymous-user todo="true">(anonymous)</anonymous-user>
-            <opened-short todo="true">opened</opened-short>
-            <submitted-short todo="true">submitted</submitted-short>
-            <abandoned-short todo="true">abandoned</abandoned-short>
-            <of-opened todo="true">of opened sessions</of-opened>
-            <in-selected-window todo="true">in window</in-selected-window>
-            <drafts-short todo="true">drafts</drafts-short>
-            <across-apps todo="true">across {0} apps</across-apps>
-            <available-short todo="true">available</available-short>
-            <unavailable-short todo="true">unavailable</unavailable-short>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
+            <updated>آخر تحديث</updated>
+            <scope-all>النطاق: جميع التطبيقات</scope-all>
+            <scope-restricted>النطاق: مقيّد</scope-restricted>
+            <all-apps>جميع التطبيقات</all-apps>
+            <all-forms>جميع النماذج</all-forms>
+            <app-filter>التطبيق</app-filter>
+            <form-filter>النموذج</form-filter>
+            <window>الفترة</window>
+            <auto-refresh>تحديث تلقائي</auto-refresh>
+            <auto-off>إيقاف</auto-off>
+            <in-heap>في الذاكرة</in-heap>
+            <passivated>مُرحَّلة</passivated>
+            <active-5m>نشطة (5 د)</active-5m>
+            <http-sessions>جلسات HTTP</http-sessions>
+            <authenticated>موثَّقة</authenticated>
+            <anonymous>مجهولة</anonymous>
+            <anonymous-user>(مجهول)</anonymous-user>
+            <opened-short>مفتوحة</opened-short>
+            <submitted-short>مرسلة</submitted-short>
+            <abandoned-short>متروكة</abandoned-short>
+            <of-opened>من الجلسات المفتوحة</of-opened>
+            <in-selected-window>ضمن الفترة</in-selected-window>
+            <drafts-short>مسودات</drafts-short>
+            <across-apps>عبر {0} تطبيقات</across-apps>
+            <available-short>متاحة</available-short>
+            <unavailable-short>غير متاحة</unavailable-short>
+            <sort-ascending>تصاعدي</sort-ascending>
+            <sort-descending>تنازلي</sort-descending>
         </labels>
         <states>
-            <active-heap todo="true">Active in Memory</active-heap>
-            <passivated todo="true">Passivated</passivated>
-            <submitted todo="true">Submitted</submitted>
-            <draft-saved todo="true">Draft Saved</draft-saved>
-            <abandoned todo="true">Abandoned</abandoned>
-            <bounced todo="true">Bounced (0 int.)</bounced>
-            <error todo="true">Error</error>
-            <closed todo="true">Closed</closed>
+            <active-heap>نشطة في الذاكرة</active-heap>
+            <passivated>مُرحَّلة</passivated>
+            <submitted>مرسلة</submitted>
+            <draft-saved>مسودة محفوظة</draft-saved>
+            <abandoned>متروكة</abandoned>
+            <bounced>بلا تفاعل (0 تفاعل)</bounced>
+            <error>خطأ</error>
+            <closed>مغلقة</closed>
         </states>
         <timing-categories>
-            <form-load todo="true">Form Load &amp; Initialization</form-load>
-            <ajax-update todo="true">Ajax Interactive Updates</ajax-update>
-            <save-action todo="true">Save Data &amp; Attachments</save-action>
-            <send-process todo="true">Send / Email / PDF Actions</send-process>
-            <service-call todo="true">External Service Submissions</service-call>
-            <persistence-call todo="true">Persistence Submissions</persistence-call>
+            <form-load>تحميل النموذج وتهيئته</form-load>
+            <ajax-update>تحديثات Ajax التفاعلية</ajax-update>
+            <save-action>حفظ البيانات والمرفقات</save-action>
+            <send-process>إجراءات الإرسال / البريد الإلكتروني / PDF</send-process>
+            <service-call>عمليات الإرسال إلى الخدمات الخارجية</service-call>
+            <persistence-call>عمليات الإرسال إلى طبقة الحفظ</persistence-call>
         </timing-categories>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <summary todo="true">Summary</summary>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; تحديث</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; الرسوم البيانية</charts>
+            <summary>ملخص</summary>
         </buttons>
         <messages>
-            <no-funnel-data todo="true">No form sessions recorded in the selected window yet.</no-funnel-data>
-            <no-sessions todo="true">No active or recent form sessions match the current filters.</no-sessions>
-            <no-submitted-data todo="true">No submitted form records or drafts found for the selected scope.</no-submitted-data>
-            <no-workflow-stages todo="true">No submitted records with workflow stages found.</no-workflow-stages>
-            <no-published-forms todo="true">No published form definitions found for the selected scope.</no-published-forms>
-            <no-submitting-users todo="true">No user submissions found for the selected scope.</no-submitting-users>
-            <no-active-users todo="true">No connected user sessions currently match the selected scope.</no-active-users>
-            <no-form-timings todo="true">No per-form request timings recorded in the selected window yet.</no-form-timings>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
+            <no-funnel-data>لم يتم تسجيل أي جلسات نماذج في الفترة المحددة بعد.</no-funnel-data>
+            <no-sessions>لا توجد جلسات نماذج نشطة أو حديثة تطابق عوامل التصفية الحالية.</no-sessions>
+            <no-submitted-data>لم يتم العثور على سجلات نماذج مرسلة أو مسودات للنطاق المحدد.</no-submitted-data>
+            <no-workflow-stages>لم يتم العثور على سجلات مرسلة ذات مراحل سير عمل.</no-workflow-stages>
+            <no-published-forms>لم يتم العثور على تعريفات نماذج منشورة للنطاق المحدد.</no-published-forms>
+            <no-submitting-users>لم يتم العثور على عمليات إرسال من المستخدمين للنطاق المحدد.</no-submitting-users>
+            <no-active-users>لا توجد حاليًا جلسات مستخدمين متصلة تطابق النطاق المحدد.</no-active-users>
+            <no-form-timings>لم يتم تسجيل أي توقيتات طلبات لكل نموذج في الفترة المحددة بعد.</no-form-timings>
+            <sorted-announcement>مرتّب حسب {0}، {1}</sorted-announcement>
         </messages>
         <charts>
-            <empty todo="true">No data in the selected window yet.</empty>
-            <sessions-activity-title todo="true">Form Session Activity Over Time</sessions-activity-title>
-            <sessions-activity-subtitle todo="true">Opened, submitted, abandoned, and errored sessions per time bucket</sessions-activity-subtitle>
-            <sessions-funnel-title todo="true">Session Conversion Funnel</sessions-funnel-title>
-            <sessions-funnel-subtitle todo="true">Interactive form session progression and drop-off in window</sessions-funnel-subtitle>
-            <data-trend-title todo="true">Persisted Submissions &amp; Drafts Over Time</data-trend-title>
-            <data-trend-subtitle todo="true">Records created in relational persistence within the selected window</data-trend-subtitle>
-            <data-top-forms-title todo="true">Top Forms by Stored Volume</data-top-forms-title>
-            <data-top-forms-subtitle todo="true">Submitted records vs active drafts (top 10 forms)</data-top-forms-subtitle>
-            <inventory-forms-title todo="true">Published Forms by Application</inventory-forms-title>
-            <inventory-forms-subtitle todo="true">Available vs unavailable form definitions per app</inventory-forms-subtitle>
-            <inventory-data-title todo="true">Stored Records by Application</inventory-data-title>
-            <inventory-data-subtitle todo="true">Total submitted records and drafts grouped by app</inventory-data-subtitle>
-            <users-breakdown-title todo="true">Top Submitting Users</users-breakdown-title>
-            <users-breakdown-subtitle todo="true">Submitted records by user and anonymous submissions</users-breakdown-subtitle>
-            <users-trend-title todo="true">Active Users &amp; Connected Sessions</users-trend-title>
-            <users-trend-subtitle todo="true">Peak active form users and HTTP sessions per bucket</users-trend-subtitle>
-            <timings-trend-title todo="true">Request &amp; Action Latency Over Time</timings-trend-title>
-            <timings-trend-subtitle todo="true">Average form load, Ajax update, save, and service call latency</timings-trend-subtitle>
-            <timings-slowest-title todo="true">Slowest Forms (Load &amp; Save)</timings-slowest-title>
-            <timings-slowest-subtitle todo="true">Average initialization and save durations (top 10 forms)</timings-slowest-subtitle>
+            <empty>لا توجد بيانات في الفترة المحددة بعد.</empty>
+            <sessions-activity-title>نشاط جلسات النماذج عبر الزمن</sessions-activity-title>
+            <sessions-activity-subtitle>الجلسات المفتوحة والمرسلة والمتروكة والتي بها أخطاء لكل فترة زمنية</sessions-activity-subtitle>
+            <sessions-funnel-title>مسار تحويل الجلسات</sessions-funnel-title>
+            <sessions-funnel-subtitle>تقدّم جلسات النماذج التفاعلية والتسرب خلال الفترة</sessions-funnel-subtitle>
+            <data-trend-title>عمليات الإرسال والمسودات المحفوظة عبر الزمن</data-trend-title>
+            <data-trend-subtitle>السجلات المنشأة في طبقة الحفظ العلائقية خلال الفترة المحددة</data-trend-subtitle>
+            <data-top-forms-title>أكثر النماذج من حيث حجم البيانات المخزنة</data-top-forms-title>
+            <data-top-forms-subtitle>السجلات المرسلة مقابل المسودات النشطة (أعلى 10 نماذج)</data-top-forms-subtitle>
+            <inventory-forms-title>النماذج المنشورة حسب التطبيق</inventory-forms-title>
+            <inventory-forms-subtitle>تعريفات النماذج المتاحة مقابل غير المتاحة لكل تطبيق</inventory-forms-subtitle>
+            <inventory-data-title>السجلات المخزنة حسب التطبيق</inventory-data-title>
+            <inventory-data-subtitle>إجمالي السجلات المرسلة والمسودات مجمّعة حسب التطبيق</inventory-data-subtitle>
+            <users-breakdown-title>أكثر المستخدمين إرسالًا</users-breakdown-title>
+            <users-breakdown-subtitle>السجلات المرسلة حسب المستخدم والإرسالات المجهولة</users-breakdown-subtitle>
+            <users-trend-title>المستخدمون النشطون والجلسات المتصلة</users-trend-title>
+            <users-trend-subtitle>ذروة مستخدمي النماذج النشطين وجلسات HTTP لكل فترة</users-trend-subtitle>
+            <timings-trend-title>زمن استجابة الطلبات والإجراءات عبر الزمن</timings-trend-title>
+            <timings-trend-subtitle>متوسط زمن تحميل النموذج وتحديث Ajax والحفظ واستدعاء الخدمات</timings-trend-subtitle>
+            <timings-slowest-title>أبطأ النماذج (التحميل والحفظ)</timings-slowest-title>
+            <timings-slowest-subtitle>متوسط مدد التهيئة والحفظ (أعلى 10 نماذج)</timings-slowest-subtitle>
             <series>
-                <sessions-opened todo="true">Opened</sessions-opened>
-                <sessions-submitted todo="true">Submitted</sessions-submitted>
-                <sessions-abandoned todo="true">Abandoned</sessions-abandoned>
-                <sessions-errors todo="true">With Errors</sessions-errors>
-                <funnel-sessions todo="true">Sessions</funnel-sessions>
-                <data-submitted todo="true">Submitted</data-submitted>
-                <data-drafts todo="true">Drafts</data-drafts>
-                <forms-available todo="true">Available</forms-available>
-                <forms-unavailable todo="true">Unavailable</forms-unavailable>
-                <active-users todo="true">Active Users</active-users>
-                <connected-sessions todo="true">HTTP Sessions</connected-sessions>
-                <avg-form-load todo="true">Avg Form Load</avg-form-load>
-                <avg-ajax-update todo="true">Avg Ajax Update</avg-ajax-update>
-                <avg-save-action todo="true">Avg Save</avg-save-action>
-                <avg-service-call todo="true">Avg Service Call</avg-service-call>
+                <sessions-opened>المفتوحة</sessions-opened>
+                <sessions-submitted>المرسلة</sessions-submitted>
+                <sessions-abandoned>المتروكة</sessions-abandoned>
+                <sessions-errors>بها أخطاء</sessions-errors>
+                <funnel-sessions>الجلسات</funnel-sessions>
+                <data-submitted>المرسلة</data-submitted>
+                <data-drafts>المسودات</data-drafts>
+                <forms-available>متاحة</forms-available>
+                <forms-unavailable>غير متاحة</forms-unavailable>
+                <active-users>المستخدمون النشطون</active-users>
+                <connected-sessions>جلسات HTTP</connected-sessions>
+                <avg-form-load>متوسط تحميل النموذج</avg-form-load>
+                <avg-ajax-update>متوسط تحديث Ajax</avg-ajax-update>
+                <avg-save-action>متوسط الحفظ</avg-save-action>
+                <avg-service-call>متوسط استدعاء الخدمة</avg-service-call>
             </series>
         </charts>
     </analytics>
@@ -852,12 +852,12 @@
             <quick-links>روابط سريعة</quick-links>
             <admin>الإدارة</admin>
             <form-runner-admin>إدارة النماذج</form-runner-admin>
-            <admin-console todo="true">Admin Console</admin-console>
-            <forms-analytics todo="true">Forms Analytics</forms-analytics>
+            <admin-console>وحدة تحكم الإدارة</admin-console>
+            <forms-analytics>تحليلات النماذج</forms-analytics>
             <configuration>الإعدادات</configuration>
         </titles>
         <descriptions>
-            <forms>الوصول إلى النماذج المنشورة والنماذج قيد التقدم</forms>
+            <forms>الوصول إلى النماذج المنشورة والنماذج قيد التطوير</forms>
             <published-forms>الوصول إلى نماذجك المنشورة</published-forms>
             <form-builder-forms>عرض وتحرير النماذج قيد التطوير التي تم إنشاؤها باستخدام منشئ النماذج</form-builder-forms>
             <demo-forms>جرب مجموعة نماذج Orbeon Forms التجريبية</demo-forms>
@@ -935,8 +935,8 @@
             <reencrypt>إعادة تشفير تعريفات النماذج</reencrypt>
             <reload-resources>إعادة تحميل الموارد</reload-resources>
             <configuration>الإعدادات</configuration>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <console>وحدة تحكم الإدارة</console>
+            <analytics>تحليلات النماذج</analytics>
             <reload-properties>إعادة تحميل الخصائص</reload-properties>
         </buttons>
         <titles>

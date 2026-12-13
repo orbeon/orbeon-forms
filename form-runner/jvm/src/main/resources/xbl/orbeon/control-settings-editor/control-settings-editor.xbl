@@ -138,6 +138,18 @@
                             <empty>Geen aangepaste instellingen voor besturingselementen geconfigureerd. Kies hierboven een besturingselement om de standaardinstellingen ervan te overschrijven.</empty>
                             <none-value>(geen)</none-value>
                         </resource>
+                        <resource xml:lang="ar">
+                            <select-placeholder>اختر عنصر تحكم لتكوينه...</select-placeholder>
+                            <configure-button>تكوين</configure-button>
+                            <edit>تعديل</edit>
+                            <view>عرض</view>
+                            <revert>استعادة</revert>
+                            <apply>تطبيق</apply>
+                            <cancel>إلغاء</cancel>
+                            <back>رجوع</back>
+                            <empty>لا توجد إعدادات مخصصة لعناصر التحكم. اختر عنصر تحكم أعلاه لتجاوز إعداداته الافتراضية.</empty>
+                            <none-value>(لا شيء)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

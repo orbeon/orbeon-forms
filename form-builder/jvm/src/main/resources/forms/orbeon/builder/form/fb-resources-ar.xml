@@ -115,7 +115,7 @@
         <move-wall>تحريك الحاجز</move-wall>
         <split-cell>تقسيم الخلية</split-cell>
         <merge-cell>دمج الخلية</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>التسمية</control-lhha>
         <control-settings-batch>نظرة عامة على عناصر التحكم</control-settings-batch>
         <move-control-label>نقل التسمية</move-control-label>
         <move-separate-lhha>نقل التسمية</move-separate-lhha>
@@ -758,7 +758,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>الاحتفاظ بقيمة عنصر التحكم</label>
                 <help>
                     &lt;p&gt;إذا تم تمكينه، وهو الإعداد الافتراضي لمعظم عناصر التحكم في النماذج، فسيتم حفظ قيمة عنصر التحكم هذا في قاعدة البيانات. يتم تعطيل هذا افتراضيًا لـ:&lt;/p&gt;
                     &lt;ul&gt;
@@ -831,7 +831,7 @@
             <label>مظهر عنصر التحكم</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>تغيير عنصر التحكم إلى</label>
             <show-all>إظهار جميع أنواع عناصر التحكم</show-all>
             <compatible-group>متوافقة</compatible-group>
             <other-group>أخرى</other-group>
@@ -1414,24 +1414,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>تحميل مخطط XML</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>مخطط XML</label>
+        <description>أرفق مخطط XML (.xsd) للتحقق من صحة عناصر التحكم التي تستخدم أنواعًا بسيطة مخصصة.</description>
+        <attached-label>مخطط XML</attached-label>
+        <status-new>جديد</status-new>
+        <status-modified>معدَّل</status-modified>
+        <download>تنزيل</download>
+        <replace>استبدال</replace>
+        <cancel-replace>إلغاء</cancel-replace>
+        <remove>إزالة</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>النوع</type>
+            <restriction>الأساس / القيد</restriction>
+            <in-use>قيد الاستخدام</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#عنصر تحكم واحد|1&lt;{0,number,integer} عناصر تحكم}</in-use-count>
+        <reset-orphaned-types>إعادة تعيين نوع بيانات عناصر التحكم المتأثرة إلى String</reset-orphaned-types>
         <schema-type>
-            <label>أنواع المخططات المتاحة</label>
+            <label>الأنواع البسيطة المتاحة</label>
             <hint>الأنواع البسيطة المتوفرة في المخطط المحمّل</hint>
         </schema-type>
         <namespace-uri>
@@ -1455,13 +1455,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>يبدو أن مخططك لا يحتوي على أنواع بسيطة. لن تتمكن من تحديد أنواع من هذا المخطط للتحقق.</no-simple-types>
-            <has-includes>يحتوي مخططك على استيرادات أو تضمينات. سيتم تعطيلها.</has-includes>
-            <not-a-schema>الملف المحمّل ليس مخططًا صالحًا.</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>يحتوي مخططك على استيرادات أو تضمينات، وقد أُزيلت لأن تضمين المخططات الخارجية غير مدعوم.</has-includes>
+            <not-a-schema>الملف المحمّل ليس مخطط XML (.xsd) صالحًا.</not-a-schema>
+            <malformed-xml>الملف المحمّل ليس XML سليم البنية.</malformed-xml>
+            <invalid-schema>يحتوي مخطط XML المحمّل على أخطاء: {0}</invalid-schema>
+            <pending-removal>ستتم إزالة مخطط XML الحالي عند النقر على تطبيق.</pending-removal>
+            <readonly-empty>لا يوجد مخطط XML مرفق بهذا النموذج.</readonly-empty>
+            <orphaned-types>{0,choice,1#عنصر تحكم واحد يستخدم نوعًا من مخطط XML غير معرّف|1&lt;{0,number,integer} عناصر تحكم تستخدم أنواعًا من مخطط XML غير معرّفة}: {1}.</orphaned-types>
             <new-schema-information>معلومات المخطط الجديد</new-schema-information>
             <existing-schema-information>معلومات المخطط الحالي</existing-schema-information>
         </messages>
@@ -1970,43 +1970,43 @@
             <new-window>نافذة جديدة</new-window>
         </target>
         <set-control-value-unavailable>تعيين قيمة عنصر التحكم متاح فقط عند اختيار "بعد جاهزية عناصر التحكم"</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>التكرار على البيانات</data-iterate>
+        <if>الشرط (if)</if>
+        <repeat-clear>مسح التكرار</repeat-clear>
+        <repeat-add-iteration>إضافة تكرار</repeat-add-iteration>
+        <repeat-remove-iteration>إزالة تكرار</repeat-remove-iteration>
+        <copy-content>نسخ المحتوى</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>XPath للعناصر</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>XPath للشرط</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>بالنسبة إلى التكرار الحالي</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>الشبكة أو القسم المتكرر الهدف</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>تطبيق صيغ القيمة الأولية</label>
         </apply-defaults>
         <at>
-            <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <label>التكرار</label>
+            <end>التكرار الأخير</end>
+            <start>التكرار الأول</start>
+            <all>جميع التكرارات</all>
+            <index>تكرار محدد</index>
+            <position>رقم التكرار</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>التحذير إذا كانت بيانات الهدف ستُستبدل</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>تغليف داخل تكرار</wrap-iterate>
+        <wrap-if>تغليف داخل شرط</wrap-if>
+        <ungroup>فك التجميع</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>تشغيل الإجراء في الحالة التالية</label>
+            <always>دائمًا</always>
+            <new-only>في وضع "جديد" فقط</new-only>
         </event-mode>
         <trigger-modes>
             <label>الأوضاع</label>
@@ -2031,7 +2031,7 @@
         <add-trigger>+ مشغّل</add-trigger>
         <shared-trigger-note>يشغّل أيضاً: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>الخطوات</label>
         </steps>
 
         <attachment-metadata>
@@ -2041,10 +2041,10 @@
         </attachment-metadata>
         <add-param>+ معامل</add-param>
         <add-mapping>+ ربط</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>اختر خطوة…</select-step>
+        <step-label>الخطوة</step-label>
+        <no-steps>لا توجد خطوات معرّفة لهذا الإجراء.</no-steps>
+        <add-step>إضافة خطوة</add-step>
         <visual-editor>مرئي</visual-editor>
         <code-editor>كود</code-editor>
         <format>تنسيق</format>
@@ -2053,25 +2053,25 @@
             <hint>خطوات الإجراء بتنسيق XML</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
-            <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <services-and-processes>الخدمات والعمليات</services-and-processes>
+            <controls>قيم عناصر التحكم وحالتها</controls>
+            <repeats>التكرارات</repeats>
+            <datasets>مجموعات البيانات</datasets>
+            <flow-control>التحكم في التدفق</flow-control>
+            <navigation>التنقل والملاحظات</navigation>
+            <form-processes>العمليات المخصصة</form-processes>
+            <sub-processes>العمليات الفرعية المدمجة</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>مطلوب اسم إجراء صالح وفريد</invalid-action-name>
+            <required>القيمة مطلوبة</required>
+            <step-required>الخطوة مطلوبة</step-required>
             <triggers-required>مطلوب مشغّل واحد على الأقل</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>مطلوبة خطوة واحدة على الأقل</steps-required>
+            <container-empty>يجب أن تحتوي الحاوية على خطوة واحدة على الأقل</container-empty>
+            <invalid-avt>قالب قيمة XPath غير صحيح</invalid-avt>
+            <invalid-ncname>يجب أن يكون معرّف XML صالحًا</invalid-ncname>
+            <invalid-positive-integer>يجب أن يكون عددًا صحيحًا موجبًا</invalid-positive-integer>
             <invalid-xml>XML الإجراء غير صالح</invalid-xml>
             <invalid-secret-name>اسم السر غير صالح</invalid-secret-name>
         </alerts>
@@ -2325,48 +2325,48 @@
     <dialog-process-editor>
         <label>العمليات</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>اسم العملية</label>
+            <hint>اسم فريد يعرّف هذه العملية (مثلًا save-final)</hint>
+            <alert>مطلوب اسم عملية صالح وفريد</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>تعريف العملية</label>
+            <hint>إجراءات تفصل بينها أدوات ربط، مثلًا validate then save</hint>
+            <alert>صيغة العملية غير صالحة</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>حذف العملية</delete-process>
+        <new-process>عملية جديدة</new-process>
+        <no-steps>لا توجد خطوات معرّفة لهذه العملية.</no-steps>
+        <add-step>إضافة خطوة</add-step>
+        <process-preview>معاينة صيغة العملية</process-preview>
+        <add-parameter>+ معامل</add-parameter>
+        <custom-parameter>معامل مخصص…</custom-parameter>
+        <remove-parameter>إزالة المعامل</remove-parameter>
+        <avt-toggle>تبديل قالب القيمة الديناميكية ({…})</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>إجراءات Form Runner</form-runner>
+            <sub-process>العمليات الفرعية</sub-process>
+            <flow-control>التحكم في التدفق</flow-control>
+            <xforms>إجراءات XForms</xforms>
+            <form-processes>عمليات هذا النموذج</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>القيمة مطلوبة</required>
+            <invalid-xpath>تعبير XPath غير صحيح</invalid-xpath>
+            <invalid-avt>قالب قيمة السمة غير صحيح</invalid-avt>
+            <invalid-boolean>يجب أن تكون "true" أو "false" أو تعبير AVT</invalid-boolean>
+            <invalid-choice>قيمة معامل غير صالحة</invalid-choice>
+            <invalid-token>تحتوي على قيمة غير مدعومة</invalid-token>
+            <invalid-duration>يجب أن تكون مدة صالحة مع وحدة (مثلًا 1000ms أو 5s)</invalid-duration>
+            <invalid-at>يجب أن تكون "start" أو "end" أو "all" أو عددًا صحيحًا موجبًا</invalid-at>
+            <invalid-mode>وضع هدف غير مدعوم</invalid-mode>
+            <invalid-ncname>يجب أن يكون معرّف XML صالحًا</invalid-ncname>
+            <unknown-control>اسم عنصر تحكم غير معروف</unknown-control>
+            <unknown-section>اسم قسم غير معروف</unknown-section>
+            <unknown-process>اسم عملية فرعية غير معروف</unknown-process>
+            <self-process>لا يمكن للعملية أن تستدعي نفسها</self-process>
+            <unknown-param>معامل غير مدعوم لهذا الإجراء</unknown-param>
+            <invalid-param-name>مطلوب اسم معامل صالح وفريد</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2441,41 +2441,41 @@
         <duplicate>دور مكرر</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>الاسم</control-name>
+        <control-appearance>المظهر</control-appearance>
+        <choices>الخيارات</choices>
+        <validations>عمليات التحقق</validations>
+        <calculate>القيمة المحسوبة</calculate>
+        <default>القيمة الأولية</default>
+        <show-cell-badges>إظهار شارات عناصر التحكم</show-cell-badges>
+        <show-toolbar>إظهار شريط الأدوات</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>فحص النموذج</label>
+        <no-issues>لم يتم العثور على أي مشكلات في تعريف هذا النموذج.</no-issues>
         <blocking-errors>يرجى إصلاح الأخطاء المانعة قبل النشر.</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>يرجى إصلاح الأخطاء الهيكلية التالية في مصدر النموذج:</structural-errors>
         <source-warnings>تم العثور على تحذيرات في مصدر النموذج. راجعها أدناه أو انقر على تطبيق مرة أخرى للحفظ على أي حال:</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>الأخطاء</errors>
+        <warnings>التحذيرات</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>بنية بيانات هذا النموذج متوافقة مع البيانات الموجودة للإصدار {0,number,integer}.</compatible>
+            <migration-required>تم اكتشاف تغييرات هيكلية مقارنة بالإصدار {0,number,integer} (عناصر تحكم مضافة أو محذوفة أو منقولة). تأكد من تفعيل ترحيل البيانات البسيط إذا كانت هناك بيانات موجودة في قاعدة البيانات.</migration-required>
+            <incompatible>تم اكتشاف تغييرات غير متوافقة في البنية أو في نوع البيانات مقارنة بالإصدار {0,number,integer}. قد يؤدي استبدال هذا الإصدار إلى مشكلات في البيانات الموجودة في قاعدة البيانات.</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>تبعية دائرية في صيغ القيمة المحسوبة تشمل عناصر التحكم: {0}</circular-dependency-calculate>
+            <circular-dependency-default>تبعية دائرية في صيغ القيمة الأولية تشمل عناصر التحكم: {0}</circular-dependency-default>
+            <invalid-xpath>تعبير XPath غير صالح في {0} ({1}): {2}</invalid-xpath>
+            <unresolved-variable>مرجع إلى متغير غير معروف "${2}" في {0} ({1})</unresolved-variable>
+            <unresolved-control>مرجع إلى عنصر تحكم غير معروف "{2}" في {0} ({1})</unresolved-control>
+            <token-without-permissions>الرابط مع رمز مميز لوضع "{2}" في {0} ({1}) يتطلب إذن "يتطلب رمز" لـ: {3}</token-without-permissions>
+            <container-repeat-changed>الحاوية "{0}" غيّرت إعداد التكرار ({1} إلى {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>عنصر التحكم "{0}" نُقل عبر حدود التكرار ({1} إلى {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>عنصر التحكم "{0}" غيّر نوع البيانات من "{1}" إلى "{2}"</incompatible-datatype-change>
+            <data-migration-required>تغييرات في بنية البيانات مقارنة بالإصدار المنشور ({0})</data-migration-required>
+            <invalid-process>عملية غير صالحة "{0}": {1}</invalid-process>
+            <unresolved-schema-type>عنصر التحكم "{0}" يستخدم نوع مخطط XML غير معروف "{1}"</unresolved-schema-type>
             <unresolved-validation>يشير التنبيه في {0} إلى قاعدة تحقق غير معروفة "{1}"</unresolved-validation>
             <unresolved-separate-label>تشير التسمية المنفصلة في {0} إلى معرف عنصر تحكم غير معروف "{1}"</unresolved-separate-label>
             <duplicate-control-label>يحتوي عنصر التحكم "{0}" على تسمية مضمنة وتسمية منفصلة معاً</duplicate-control-label>
@@ -2493,10 +2493,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>التركيز على القسم</focus>
+        <unfocus>الخروج من التركيز على القسم</unfocus>
+        <focused-on>التركيز على:</focused-on>
+        <show-all>إظهار جميع الأقسام</show-all>
     </section-focus>
     <dialog-controls>
         <label>نظرة عامة على عناصر التحكم</label>

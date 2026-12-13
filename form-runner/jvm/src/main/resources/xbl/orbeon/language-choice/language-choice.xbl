@@ -61,6 +61,7 @@
                         <resource xml:lang="da"><common>Mest almindelige sprog</common><all>Andre sprog</all><wildcard>Alle formularsprog (*)</wildcard><specific>Bestemte sprog</specific></resource>
                         <resource xml:lang="hu"><common>Leggyakoribb nyelvek</common><all>Egyéb nyelvek</all><wildcard>Az űrlap összes nyelve (*)</wildcard><specific>Adott nyelvek</specific></resource>
                         <resource xml:lang="tr"><common>En yaygın diller</common><all>Diğer diller</all><wildcard>Tüm form dilleri (*)</wildcard><specific>Belirli diller</specific></resource>
+                        <resource xml:lang="zh-Hans"><common>最常用的语言</common><all>其他语言</all><wildcard>所有表单语言 (*)</wildcard><specific>特定语言</specific></resource>
                     </_>
                 </xf:instance>
             </xf:model>
@@ -165,6 +166,7 @@
                         <resource xml:lang="da"><common>Mest almindelige sprog</common><all>Andre sprog</all><wildcard>Alle formularsprog (*)</wildcard><specific>Bestemte sprog</specific></resource>
                         <resource xml:lang="hu"><common>Leggyakoribb nyelvek</common><all>Egyéb nyelvek</all><wildcard>Az űrlap összes nyelve (*)</wildcard><specific>Adott nyelvek</specific></resource>
                         <resource xml:lang="tr"><common>En yaygın diller</common><all>Diğer diller</all><wildcard>Tüm form dilleri (*)</wildcard><specific>Belirli diller</specific></resource>
+                        <resource xml:lang="zh-Hans"><common>最常用的语言</common><all>其他语言</all><wildcard>所有表单语言 (*)</wildcard><specific>特定语言</specific></resource>
                     </_>
                 </xf:instance>
             </xf:model>

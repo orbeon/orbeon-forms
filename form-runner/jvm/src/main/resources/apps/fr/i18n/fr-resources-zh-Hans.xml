@@ -502,335 +502,335 @@
         <title>表单管理</title>
     </admin>
     <console>
-        <title todo="true">Admin Console</title>
+        <title>管理控制台</title>
         <cards>
-            <jvm-heap todo="true">JVM Heap Memory</jvm-heap>
-            <caches-heap todo="true">Estimated Cache Heap</caches-heap>
-            <disk-stores todo="true">Cache Disk Stores</disk-stores>
-            <sessions-documents todo="true">Sessions &amp; Live Documents</sessions-documents>
+            <jvm-heap>JVM 堆内存</jvm-heap>
+            <caches-heap>预估缓存堆占用</caches-heap>
+            <disk-stores>缓存磁盘存储</disk-stores>
+            <sessions-documents>会话与活动文档</sessions-documents>
         </cards>
         <tabs>
-            <caches todo="true">Caches &amp; State Stores</caches>
-            <static-states todo="true">XForms Static States</static-states>
-            <live-documents todo="true">Live XForms Documents</live-documents>
-            <jvm todo="true">JVM &amp; Runtime</jvm>
+            <caches>缓存与状态存储</caches>
+            <static-states>XForms 静态状态</static-states>
+            <live-documents>活动 XForms 文档</live-documents>
+            <jvm>JVM 与运行时</jvm>
         </tabs>
         <sections>
-            <documents-by-path todo="true">Live Documents by Request Path</documents-by-path>
-            <individual-documents todo="true">Live Document Instances</individual-documents>
-            <runtime-info todo="true">Runtime &amp; Memory Flags</runtime-info>
-            <memory-pools todo="true">JVM Memory Pools</memory-pools>
-            <garbage-collectors todo="true">Garbage Collectors</garbage-collectors>
+            <documents-by-path>按请求路径统计的活动文档</documents-by-path>
+            <individual-documents>活动文档实例</individual-documents>
+            <runtime-info>运行时与内存参数</runtime-info>
+            <memory-pools>JVM 内存池</memory-pools>
+            <garbage-collectors>垃圾回收器</garbage-collectors>
         </sections>
         <columns>
-            <cache-name todo="true">Cache / Store</cache-name>
-            <engine todo="true">Engine</engine>
-            <heap-entries todo="true">Heap Entries</heap-entries>
-            <total-entries todo="true">Total Entries</total-entries>
-            <limits todo="true">Limits &amp; Expiration</limits>
-            <est-heap todo="true">Est. Heap</est-heap>
-            <disk-store todo="true">Disk Store (Files)</disk-store>
-            <hits-misses todo="true">Hits / Misses</hits-misses>
-            <hit-rate todo="true">Hit Rate</hit-rate>
-            <evictions todo="true">Evictions</evictions>
-            <actions todo="true">Actions</actions>
-            <form-or-path todo="true">Form / Path</form-or-path>
-            <mode todo="true">Mode</mode>
-            <digest todo="true">Digest</digest>
-            <controls todo="true">Controls</controls>
-            <models todo="true">Models</models>
-            <template-size todo="true">Template</template-size>
-            <static-dom-size todo="true">Static DOM</static-dom-size>
-            <encoded-size todo="true">Encoded State</encoded-size>
-            <compiled todo="true">Compiled</compiled>
-            <idle todo="true">Idle</idle>
-            <request-path todo="true">Request Path</request-path>
-            <document-count todo="true">Documents</document-count>
-            <max-sequence todo="true">Max Sequence</max-sequence>
-            <uuid todo="true">Document UUID</uuid>
-            <status todo="true">Status</status>
-            <sequence todo="true">Ajax Updates</sequence>
-            <pool-name todo="true">Memory Pool</pool-name>
-            <type todo="true">Type</type>
-            <used todo="true">Used</used>
-            <committed todo="true">Committed</committed>
-            <max todo="true">Max</max>
-            <gc-name todo="true">Collector</gc-name>
-            <collections todo="true">Collections</collections>
-            <total-time todo="true">Total Time</total-time>
+            <cache-name>缓存 / 存储</cache-name>
+            <engine>引擎</engine>
+            <heap-entries>堆中条目</heap-entries>
+            <total-entries>条目总数</total-entries>
+            <limits>限制与过期</limits>
+            <est-heap>预估堆占用</est-heap>
+            <disk-store>磁盘存储（文件）</disk-store>
+            <hits-misses>命中 / 未命中</hits-misses>
+            <hit-rate>命中率</hit-rate>
+            <evictions>驱逐次数</evictions>
+            <actions>操作</actions>
+            <form-or-path>表单 / 路径</form-or-path>
+            <mode>模式</mode>
+            <digest>哈希摘要</digest>
+            <controls>控件</controls>
+            <models>模型</models>
+            <template-size>模板</template-size>
+            <static-dom-size>静态 DOM</static-dom-size>
+            <encoded-size>编码后状态</encoded-size>
+            <compiled>编译时间</compiled>
+            <idle>空闲时间</idle>
+            <request-path>请求路径</request-path>
+            <document-count>文档数</document-count>
+            <max-sequence>最大序号</max-sequence>
+            <uuid>文档 UUID</uuid>
+            <status>状态</status>
+            <sequence>Ajax 更新</sequence>
+            <pool-name>内存池</pool-name>
+            <type>类型</type>
+            <used>已使用</used>
+            <committed>已分配</committed>
+            <max>最大值</max>
+            <gc-name>回收器</gc-name>
+            <collections>回收次数</collections>
+            <total-time>总时间</total-time>
         </columns>
         <labels>
-            <orbeon-version todo="true">Orbeon Forms</orbeon-version>
-            <uptime todo="true">Uptime</uptime>
-            <updated todo="true">Snapshot</updated>
-            <committed todo="true">Committed</committed>
-            <of-max-heap todo="true">of max heap</of-max-heap>
-            <files-on-disk todo="true">files on disk</files-on-disk>
-            <live-docs todo="true">live in heap</live-docs>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <active-requests todo="true">active locks</active-requests>
-            <status-cached todo="true">Cached</status-cached>
-            <status-in-request todo="true">In request</status-in-request>
-            <status-cached-lower todo="true">cached</status-cached-lower>
-            <status-in-request-lower todo="true">in request</status-in-request-lower>
-            <store-entries todo="true">entries</store-entries>
-            <processors todo="true">Processors</processors>
-            <non-heap todo="true">Non-Heap Used</non-heap>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <max-heap todo="true">Max heap</max-heap>
+            <orbeon-version>Orbeon Forms</orbeon-version>
+            <uptime>运行时间</uptime>
+            <updated>快照</updated>
+            <committed>已分配</committed>
+            <of-max-heap>占最大堆</of-max-heap>
+            <files-on-disk>磁盘文件</files-on-disk>
+            <live-docs>堆中活动文档</live-docs>
+            <http-sessions>HTTP 会话</http-sessions>
+            <active-requests>活动锁</active-requests>
+            <status-cached>已缓存</status-cached>
+            <status-in-request>请求中</status-in-request>
+            <status-cached-lower>已缓存</status-cached-lower>
+            <status-in-request-lower>请求中</status-in-request-lower>
+            <store-entries>条目</store-entries>
+            <processors>处理器</processors>
+            <non-heap>非堆已使用</non-heap>
+            <sort-ascending>升序</sort-ascending>
+            <sort-descending>降序</sort-descending>
+            <window>时间窗口</window>
+            <auto-refresh>自动刷新</auto-refresh>
+            <auto-off>关闭</auto-off>
+            <max-heap>最大堆</max-heap>
         </labels>
         <pages>
-            <summary todo="true">Form Runner Summary</summary>
-            <home todo="true">Forms Admin</home>
-            <landing todo="true">Landing</landing>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <summary>Form Runner 摘要</summary>
+            <home>表单管理</home>
+            <landing>首页</landing>
+            <console>管理控制台</console>
+            <analytics>表单分析</analytics>
         </pages>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <clear todo="true">Clear</clear>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; 刷新</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; 图表</charts>
+            <clear>清除</clear>
         </buttons>
         <messages>
-            <no-static-states todo="true">No XForms static states are currently cached in memory.</no-static-states>
-            <no-live-documents todo="true">No live XForms documents are currently in JVM heap.</no-live-documents>
-            <live-documents-note todo="true">Only documents currently in JVM heap (cached in xforms.cache.live-documents or actively handling a request) appear below. Open forms evicted when this cache reaches its limit remain active in xforms.store.dynamic-states and rehydrate automatically on interaction.</live-documents-note>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
-            <no-chart-data todo="true">No data available yet.</no-chart-data>
+            <no-static-states>内存中当前没有缓存的 XForms 静态状态。</no-static-states>
+            <no-live-documents>JVM 堆中当前没有活动的 XForms 文档。</no-live-documents>
+            <live-documents-note>下方仅显示当前位于 JVM 堆中的文档（缓存在 xforms.cache.live-documents 中或正在处理请求）。当此缓存达到上限时被驱逐的已打开表单仍在 xforms.store.dynamic-states 中保持活动，并在用户交互时自动恢复。</live-documents-note>
+            <sorted-announcement>已按 {0} {1}排列</sorted-announcement>
+            <no-chart-data>暂无数据。</no-chart-data>
         </messages>
         <charts>
-            <memory-trend title="Memory &amp; Disk Trend" subtitle="JVM heap, estimated cache heap, and disk stores"/>
-            <activity-trend title="Cache Throughput &amp; Evictions" subtitle="Aggregate lookup rates and eviction deltas"/>
-            <heap-breakdown title="Estimated Cache Heap Share" subtitle="Top caches and stores by estimated heap footprint"/>
-            <static-anatomy title="Compiled Form Memory Anatomy" subtitle="Top compiled forms by static DOM, HTML template, and XPath/control analysis"/>
-            <live-docs-trend title="Sessions, Live Heap &amp; State Store" subtitle="Open HTTP sessions, live heap documents, and dynamic state store entries"/>
-            <live-docs-by-path title="Live Document Heap by Request Path" subtitle="Top active form paths by total estimated heap"/>
-            <gc-trend title="GC Pause Activity" subtitle="Collection pause time and collection count per sample interval"/>
-            <memory-pools title="JVM Memory Pools" subtitle="Used vs. committed headroom across heap and non-heap pools"/>
+            <memory-trend title="内存与磁盘趋势" subtitle="JVM 堆、预估缓存堆占用和磁盘存储"/>
+            <activity-trend title="缓存吞吐量与驱逐" subtitle="总查找速率与驱逐增量"/>
+            <heap-breakdown title="预估缓存堆占比" subtitle="按预估堆占用排列的主要缓存和存储"/>
+            <static-anatomy title="已编译表单内存构成" subtitle="按静态 DOM、HTML 模板和 XPath/控件分析排列的主要已编译表单"/>
+            <live-docs-trend title="会话、活动堆与状态存储" subtitle="打开的 HTTP 会话、堆中的活动文档和动态状态存储条目"/>
+            <live-docs-by-path title="按请求路径统计的活动文档堆占用" subtitle="按预估堆总占用排列的主要活动表单路径"/>
+            <gc-trend title="GC 暂停活动" subtitle="每个采样间隔的回收暂停时间和回收次数"/>
+            <memory-pools title="JVM 内存池" subtitle="堆和非堆内存池的已使用量与已分配余量"/>
             <series>
-                <heap-used todo="true">JVM Heap Used</heap-used>
-                <cache-heap todo="true">Est. Cache Heap</cache-heap>
-                <disk-store todo="true">Disk Stores</disk-store>
-                <heap-committed todo="true">Heap Committed</heap-committed>
-                <hits-rate todo="true">Hits / sec</hits-rate>
-                <misses-rate todo="true">Misses / sec</misses-rate>
-                <evictions todo="true">Evictions</evictions>
-                <static-dom todo="true">Static DOM</static-dom>
-                <template todo="true">HTML Template</template>
-                <analysis-other todo="true">XPath &amp; Control Analysis</analysis-other>
-                <live-docs todo="true">Live Docs (Heap)</live-docs>
-                <state-store todo="true">Dynamic State Store</state-store>
-                <sessions todo="true">HTTP Sessions</sessions>
-                <live-doc-heap todo="true">Live Document Heap</live-doc-heap>
-                <gc-pause-ms todo="true">GC Pause Time</gc-pause-ms>
-                <gc-collections todo="true">Collections</gc-collections>
-                <pool-used todo="true">Used</pool-used>
-                <pool-headroom todo="true">Committed Headroom</pool-headroom>
+                <heap-used>JVM 堆已使用</heap-used>
+                <cache-heap>预估缓存堆占用</cache-heap>
+                <disk-store>磁盘存储</disk-store>
+                <heap-committed>堆已分配</heap-committed>
+                <hits-rate>命中 / 秒</hits-rate>
+                <misses-rate>未命中 / 秒</misses-rate>
+                <evictions>驱逐次数</evictions>
+                <static-dom>静态 DOM</static-dom>
+                <template>HTML 模板</template>
+                <analysis-other>XPath 与控件分析</analysis-other>
+                <live-docs>活动文档（堆）</live-docs>
+                <state-store>动态状态存储</state-store>
+                <sessions>HTTP 会话</sessions>
+                <live-doc-heap>活动文档堆占用</live-doc-heap>
+                <gc-pause-ms>GC 暂停时间</gc-pause-ms>
+                <gc-collections>回收次数</gc-collections>
+                <pool-used>已使用</pool-used>
+                <pool-headroom>已分配余量</pool-headroom>
             </series>
         </charts>
         <cache-descriptions>
-            <core-cache-pipelines todo="true" title="Pipeline &amp; Resource Cache">Caches compiled XPL pipelines, XSLT stylesheets, and parsed XML configuration files in memory so Orbeon Forms does not have to re-parse them on every request. Entries are automatically invalidated whenever an underlying resource changes, and clearing this cache is safe.</core-cache-pipelines>
-            <core-cache-properties todo="true" title="Configuration Properties Cache">Caches parsed configuration property sets (from XML files and the Configuration UI) along with their change tags so property lookups stay fast on every request. Clearing this cache is safe and forces a fresh reload from property providers on the next request.</core-cache-properties>
-            <core-cache-xpath todo="true" title="XPath Expression Cache">Caches compiled XPath expressions used by formulas, validations, visibility rules, and actions across all forms. Evicting or clearing entries is safe — expressions are recompiled automatically the next time they are evaluated.</core-cache-xpath>
-            <fr-cache-form-metadata todo="true" title="Form Metadata Cache">Caches published form metadata queried from the database (such as latest version numbers, permissions, indexed fields, and encrypted fields) for a short time to reduce database traffic. Publishing a form invalidates its entry automatically, and clearing this cache is safe.</fr-cache-form-metadata>
-            <fr-store-external-modes todo="true" title="External Mode State Store">Temporarily stores encrypted form state tokens when transitioning between Form Runner and external workflows (such as external review, PDF, or callback pages). Entries expire automatically after a short time.</fr-store-external-modes>
-            <xforms-cache-live-documents todo="true" title="Live Form Documents Cache">Keeps recently used open form instances ready in JVM memory for fast interactive updates. When this cache reaches its entry or memory limit, the least recently used open forms are passivated to &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; rather than lost, and rehydrate automatically when the user interacts with them again.</xforms-cache-live-documents>
-            <xforms-cache-shared-instances todo="true" title="Shared Read-Only Instances Cache">Shares read-only XML data instances (such as localized form resources and static lookup lists) across all users viewing the same form so each open form does not keep its own copy in memory. Clearing this cache is safe — shared data is reloaded on demand.</xforms-cache-shared-instances>
-            <xforms-cache-static-states todo="true" title="Compiled Form Definitions Cache">Holds the analyzed structure, formulas, and HTML template of each loaded form in JVM memory, shared by all users opening that form. If an entry is evicted or cleared, Orbeon Forms restores it automatically from &lt;code&gt;xforms.store.static-states&lt;/code&gt; (or recompiles the form if needed).</xforms-cache-static-states>
-            <xforms-cache-xbl-bindings todo="true" title="Global XBL Component Library">Holds the shared definitions of built-in and custom UI controls (such as date pickers, dropdowns, grids, and section templates) loaded once for the entire server. Because all forms share this single library in memory, it stays resident for the lifetime of the server.</xforms-cache-xbl-bindings>
-            <xforms-store-asset-bundles todo="true" title="Combined JS &amp; CSS Bundles Store">Maps hashed JavaScript and CSS bundle URLs to the list of scripts and stylesheets needed by each page, overflowing older mappings to disk when needed so browsers can reliably load combined page assets.</xforms-store-asset-bundles>
-            <xforms-store-dynamic-states todo="true" title="Form Session State Store">Stores the initial and passivated data of open user forms (in memory and overflowed to disk) so users never lose their work when a form leaves &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; or when navigating back in the browser. Entries are cleaned up automatically when user sessions end or expire.</xforms-store-dynamic-states>
-            <xforms-store-static-states todo="true" title="Compressed Form Definitions Store">Stores compact, compressed snapshots of compiled forms (with disk overflow) behind &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. When a large form leaves the in-memory static state cache, it is restored quickly from this store without recompiling from scratch.</xforms-store-static-states>
+            <core-cache-pipelines title="管道与资源缓存">在内存中缓存已编译的 XPL 管道、XSLT 样式表和已解析的 XML 配置文件，使 Orbeon Forms 无需在每次请求时重新解析它们。底层资源发生变化时，条目会自动失效。清除此缓存是安全的。</core-cache-pipelines>
+            <core-cache-properties title="配置属性缓存">缓存已解析的配置属性集（来自 XML 文件和配置界面）及其变更标记，使每次请求时的属性查找保持快速。清除此缓存是安全的，下次请求时会从属性提供程序重新加载。</core-cache-properties>
+            <core-cache-xpath title="XPath 表达式缓存">缓存所有表单中公式、验证、可见性规则和操作所使用的已编译 XPath 表达式。驱逐或清除条目是安全的，表达式会在下次求值时自动重新编译。</core-cache-xpath>
+            <fr-cache-form-metadata title="表单元数据缓存">短时间缓存从数据库查询的已发布表单元数据（例如最新版本号、权限、索引字段和加密字段），以减少数据库访问。发布表单会自动使其条目失效。清除此缓存是安全的。</fr-cache-form-metadata>
+            <fr-store-external-modes title="外部模式状态存储">在 Form Runner 与外部流程（例如外部审阅、PDF 或回调页面）之间切换时，临时存储加密的表单状态令牌。条目会在短时间后自动过期。</fr-store-external-modes>
+            <xforms-cache-live-documents title="活动表单文档缓存">将最近使用的已打开表单实例保留在 JVM 内存中，以便快速进行交互式更新。当此缓存达到条目数或内存上限时，最久未使用的已打开表单会被钝化到 &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; 而不会丢失，并在用户再次与其交互时自动恢复。</xforms-cache-live-documents>
+            <xforms-cache-shared-instances title="共享只读实例缓存">在查看同一表单的所有用户之间共享只读 XML 数据实例（例如本地化的表单资源和静态查找列表），使每个已打开的表单不必在内存中保留自己的副本。清除此缓存是安全的，共享数据会按需重新加载。</xforms-cache-shared-instances>
+            <xforms-cache-static-states title="已编译表单定义缓存">将每个已加载表单的分析结构、公式和 HTML 模板保存在 JVM 内存中，供打开该表单的所有用户共享。如果条目被驱逐或清除，Orbeon Forms 会自动从 &lt;code&gt;xforms.store.static-states&lt;/code&gt; 恢复（或在需要时重新编译表单）。</xforms-cache-static-states>
+            <xforms-cache-xbl-bindings title="全局 XBL 组件库">保存内置和自定义界面控件（例如日期选择器、下拉列表、网格和部分模板）的共享定义，整个服务器只加载一次。由于所有表单在内存中共享这一个库，它会在服务器的整个生命周期内常驻内存。</xforms-cache-xbl-bindings>
+            <xforms-store-asset-bundles title="合并 JS 与 CSS 资源包存储">将带哈希的 JavaScript 和 CSS 资源包 URL 映射到每个页面所需的脚本和样式表列表，必要时将较旧的映射溢出到磁盘，使浏览器能够可靠地加载合并后的页面资源。</xforms-store-asset-bundles>
+            <xforms-store-dynamic-states title="表单会话状态存储">存储用户已打开表单的初始数据和钝化数据（在内存中，并溢出到磁盘），使表单离开 &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; 或在浏览器中后退时，用户不会丢失所做的工作。用户会话结束或过期时，条目会被自动清理。</xforms-store-dynamic-states>
+            <xforms-store-static-states title="压缩表单定义存储">在 &lt;code&gt;xforms.cache.static-states&lt;/code&gt; 之后存储已编译表单的紧凑压缩快照（可溢出到磁盘）。当大型表单离开内存中的静态状态缓存时，可从此存储快速恢复，无需从头重新编译。</xforms-store-static-states>
         </cache-descriptions>
     </console>
     <analytics>
-        <title todo="true">Forms Analytics</title>
+        <title>表单分析</title>
         <cards>
-            <active-sessions todo="true">Active Form Sessions</active-sessions>
-            <active-users todo="true">Connected &amp; Active Users</active-users>
-            <completion-rate todo="true">Session Completion Rate</completion-rate>
-            <sessions-with-errors todo="true">Sessions with Errors</sessions-with-errors>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
+            <active-sessions>活动表单会话</active-sessions>
+            <active-users>已连接与活跃用户</active-users>
+            <completion-rate>会话完成率</completion-rate>
+            <sessions-with-errors>有错误的会话</sessions-with-errors>
+            <submitted-data>已提交数据</submitted-data>
+            <published-forms>已发布的表单</published-forms>
         </cards>
         <tabs>
-            <form-sessions todo="true">Form Sessions</form-sessions>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
-            <users todo="true">Users</users>
-            <timings todo="true">Timings</timings>
+            <form-sessions>表单会话</form-sessions>
+            <submitted-data>已提交数据</submitted-data>
+            <published-forms>已发布的表单</published-forms>
+            <users>用户</users>
+            <timings>耗时</timings>
         </tabs>
         <sections>
-            <funnel-by-form todo="true">Session Funnel &amp; Outcomes by Form</funnel-by-form>
-            <active-recent-sessions todo="true">Active &amp; Recent Form Sessions</active-recent-sessions>
-            <submitted-by-form todo="true">Submitted Data &amp; Drafts by Form</submitted-by-form>
-            <workflow-stages todo="true">Workflow Stages Breakdown</workflow-stages>
-            <apps-summary todo="true">Applications Summary</apps-summary>
-            <published-inventory todo="true">Published Forms Inventory</published-inventory>
-            <submitting-users todo="true">Submitting Users Breakdown</submitting-users>
-            <active-user-sessions todo="true">Currently Connected User Sessions</active-user-sessions>
-            <timings-by-category todo="true">Latency by Operation Category</timings-by-category>
-            <timings-by-form todo="true">Latency by Form</timings-by-form>
+            <funnel-by-form>按表单统计的会话漏斗与结果</funnel-by-form>
+            <active-recent-sessions>活动与最近的表单会话</active-recent-sessions>
+            <submitted-by-form>按表单统计的已提交数据与草稿</submitted-by-form>
+            <workflow-stages>工作流阶段分布</workflow-stages>
+            <apps-summary>应用程序汇总</apps-summary>
+            <published-inventory>已发布表单清单</published-inventory>
+            <submitting-users>提交用户分布</submitting-users>
+            <active-user-sessions>当前已连接的用户会话</active-user-sessions>
+            <timings-by-category>按操作类别统计的延迟</timings-by-category>
+            <timings-by-form>按表单统计的延迟</timings-by-form>
         </sections>
         <columns>
-            <app todo="true">Application</app>
-            <form todo="true">Form</form>
-            <title todo="true">Title</title>
-            <version todo="true">Version</version>
-            <versions todo="true">Versions</versions>
-            <mode todo="true">Mode</mode>
-            <status todo="true">Status</status>
-            <user todo="true">User</user>
-            <opened todo="true">Opened</opened>
-            <bounced todo="true">Bounced</bounced>
-            <interacted todo="true">Interacted</interacted>
-            <drafts-saved todo="true">Drafts Saved</drafts-saved>
-            <submitted todo="true">Submitted</submitted>
-            <in-window todo="true">In Window</in-window>
-            <drafts todo="true">Drafts</drafts>
-            <abandoned todo="true">Abandoned</abandoned>
-            <completion todo="true">Completion</completion>
-            <errors todo="true">Errors</errors>
-            <avg-time-spent todo="true">Avg Time Spent</avg-time-spent>
-            <time-spent todo="true">Time Spent</time-spent>
-            <ajax-updates todo="true">Ajax Updates</ajax-updates>
-            <active-serialized todo="true">Active / Serialized</active-serialized>
-            <expires-in todo="true">Expires In</expires-in>
-            <latest-submission todo="true">Latest Activity</latest-submission>
-            <workflow-stage todo="true">Workflow Stage</workflow-stage>
-            <share todo="true">Share</share>
-            <published-forms todo="true">Forms</published-forms>
-            <available todo="true">Available</available>
-            <unavailable todo="true">Unavailable</unavailable>
-            <last-modified todo="true">Last Modified</last-modified>
-            <modified-by todo="true">Modified By</modified-by>
-            <distinct-forms todo="true">Forms</distinct-forms>
-            <session todo="true">Session</session>
-            <active-forms todo="true">Active Forms</active-forms>
-            <session-age todo="true">Session Age</session-age>
-            <idle todo="true">Idle</idle>
-            <category todo="true">Operation</category>
-            <count todo="true">Count</count>
-            <avg todo="true">Avg</avg>
-            <p50 todo="true">p50</p50>
-            <p95 todo="true">p95</p95>
-            <max todo="true">Max</max>
-            <loads todo="true">Loads</loads>
-            <avg-load todo="true">Avg Load</avg-load>
-            <p95-load todo="true">p95 Load</p95-load>
-            <avg-ajax todo="true">Avg Ajax</avg-ajax>
-            <saves todo="true">Saves</saves>
-            <avg-save todo="true">Avg Save</avg-save>
-            <service-calls todo="true">Services</service-calls>
-            <avg-service todo="true">Avg Service</avg-service>
-            <actions todo="true">Actions</actions>
+            <app>应用程序</app>
+            <form>表单</form>
+            <title>标题</title>
+            <version>版本</version>
+            <versions>版本</versions>
+            <mode>模式</mode>
+            <status>状态</status>
+            <user>用户</user>
+            <opened>已打开</opened>
+            <bounced>无交互</bounced>
+            <interacted>有交互</interacted>
+            <drafts-saved>已保存草稿</drafts-saved>
+            <submitted>已提交</submitted>
+            <in-window>时间窗口内</in-window>
+            <drafts>草稿</drafts>
+            <abandoned>已放弃</abandoned>
+            <completion>完成率</completion>
+            <errors>错误</errors>
+            <avg-time-spent>平均用时</avg-time-spent>
+            <time-spent>用时</time-spent>
+            <ajax-updates>Ajax 更新</ajax-updates>
+            <active-serialized>活动 / 已序列化</active-serialized>
+            <expires-in>剩余有效期</expires-in>
+            <latest-submission>最近活动</latest-submission>
+            <workflow-stage>工作流阶段</workflow-stage>
+            <share>占比</share>
+            <published-forms>表单</published-forms>
+            <available>可用</available>
+            <unavailable>不可用</unavailable>
+            <last-modified>最后修改</last-modified>
+            <modified-by>修改者</modified-by>
+            <distinct-forms>表单</distinct-forms>
+            <session>会话</session>
+            <active-forms>活动表单</active-forms>
+            <session-age>会话时长</session-age>
+            <idle>空闲时间</idle>
+            <category>操作</category>
+            <count>次数</count>
+            <avg>平均</avg>
+            <p50>p50</p50>
+            <p95>p95</p95>
+            <max>最大</max>
+            <loads>加载次数</loads>
+            <avg-load>平均加载</avg-load>
+            <p95-load>p95 加载</p95-load>
+            <avg-ajax>平均 Ajax</avg-ajax>
+            <saves>保存次数</saves>
+            <avg-save>平均保存</avg-save>
+            <service-calls>服务</service-calls>
+            <avg-service>平均服务</avg-service>
+            <actions>操作</actions>
         </columns>
         <labels>
-            <updated todo="true">Updated</updated>
-            <scope-all todo="true">Scope: All applications</scope-all>
-            <scope-restricted todo="true">Scope: Restricted</scope-restricted>
-            <all-apps todo="true">All applications</all-apps>
-            <all-forms todo="true">All forms</all-forms>
-            <app-filter todo="true">App</app-filter>
-            <form-filter todo="true">Form</form-filter>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <in-heap todo="true">in memory</in-heap>
-            <passivated todo="true">passivated</passivated>
-            <active-5m todo="true">active (5m)</active-5m>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <authenticated todo="true">authenticated</authenticated>
-            <anonymous todo="true">anonymous</anonymous>
-            <anonymous-user todo="true">(anonymous)</anonymous-user>
-            <opened-short todo="true">opened</opened-short>
-            <submitted-short todo="true">submitted</submitted-short>
-            <abandoned-short todo="true">abandoned</abandoned-short>
-            <of-opened todo="true">of opened sessions</of-opened>
-            <in-selected-window todo="true">in window</in-selected-window>
-            <drafts-short todo="true">drafts</drafts-short>
-            <across-apps todo="true">across {0} apps</across-apps>
-            <available-short todo="true">available</available-short>
-            <unavailable-short todo="true">unavailable</unavailable-short>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
+            <updated>已更新</updated>
+            <scope-all>范围：所有应用程序</scope-all>
+            <scope-restricted>范围：受限</scope-restricted>
+            <all-apps>所有应用程序</all-apps>
+            <all-forms>所有表单</all-forms>
+            <app-filter>应用程序</app-filter>
+            <form-filter>表单</form-filter>
+            <window>时间窗口</window>
+            <auto-refresh>自动刷新</auto-refresh>
+            <auto-off>关闭</auto-off>
+            <in-heap>在内存中</in-heap>
+            <passivated>已钝化</passivated>
+            <active-5m>活跃（5 分钟）</active-5m>
+            <http-sessions>HTTP 会话</http-sessions>
+            <authenticated>已认证</authenticated>
+            <anonymous>匿名</anonymous>
+            <anonymous-user>（匿名）</anonymous-user>
+            <opened-short>已打开</opened-short>
+            <submitted-short>已提交</submitted-short>
+            <abandoned-short>已放弃</abandoned-short>
+            <of-opened>占已打开会话</of-opened>
+            <in-selected-window>时间窗口内</in-selected-window>
+            <drafts-short>草稿</drafts-short>
+            <across-apps>分布于 {0} 个应用程序</across-apps>
+            <available-short>可用</available-short>
+            <unavailable-short>不可用</unavailable-short>
+            <sort-ascending>升序</sort-ascending>
+            <sort-descending>降序</sort-descending>
         </labels>
         <states>
-            <active-heap todo="true">Active in Memory</active-heap>
-            <passivated todo="true">Passivated</passivated>
-            <submitted todo="true">Submitted</submitted>
-            <draft-saved todo="true">Draft Saved</draft-saved>
-            <abandoned todo="true">Abandoned</abandoned>
-            <bounced todo="true">Bounced (0 int.)</bounced>
-            <error todo="true">Error</error>
-            <closed todo="true">Closed</closed>
+            <active-heap>内存中活动</active-heap>
+            <passivated>已钝化</passivated>
+            <submitted>已提交</submitted>
+            <draft-saved>已保存草稿</draft-saved>
+            <abandoned>已放弃</abandoned>
+            <bounced>无交互（0 次）</bounced>
+            <error>错误</error>
+            <closed>已关闭</closed>
         </states>
         <timing-categories>
-            <form-load todo="true">Form Load &amp; Initialization</form-load>
-            <ajax-update todo="true">Ajax Interactive Updates</ajax-update>
-            <save-action todo="true">Save Data &amp; Attachments</save-action>
-            <send-process todo="true">Send / Email / PDF Actions</send-process>
-            <service-call todo="true">External Service Submissions</service-call>
-            <persistence-call todo="true">Persistence Submissions</persistence-call>
+            <form-load>表单加载与初始化</form-load>
+            <ajax-update>Ajax 交互更新</ajax-update>
+            <save-action>保存数据与附件</save-action>
+            <send-process>发送 / 电子邮件 / PDF 操作</send-process>
+            <service-call>外部服务提交</service-call>
+            <persistence-call>持久化提交</persistence-call>
         </timing-categories>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <summary todo="true">Summary</summary>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; 刷新</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; 图表</charts>
+            <summary>摘要</summary>
         </buttons>
         <messages>
-            <no-funnel-data todo="true">No form sessions recorded in the selected window yet.</no-funnel-data>
-            <no-sessions todo="true">No active or recent form sessions match the current filters.</no-sessions>
-            <no-submitted-data todo="true">No submitted form records or drafts found for the selected scope.</no-submitted-data>
-            <no-workflow-stages todo="true">No submitted records with workflow stages found.</no-workflow-stages>
-            <no-published-forms todo="true">No published form definitions found for the selected scope.</no-published-forms>
-            <no-submitting-users todo="true">No user submissions found for the selected scope.</no-submitting-users>
-            <no-active-users todo="true">No connected user sessions currently match the selected scope.</no-active-users>
-            <no-form-timings todo="true">No per-form request timings recorded in the selected window yet.</no-form-timings>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
+            <no-funnel-data>所选时间窗口内尚未记录表单会话。</no-funnel-data>
+            <no-sessions>没有与当前筛选条件匹配的活动或最近表单会话。</no-sessions>
+            <no-submitted-data>所选范围内未找到已提交的表单记录或草稿。</no-submitted-data>
+            <no-workflow-stages>未找到带有工作流阶段的已提交记录。</no-workflow-stages>
+            <no-published-forms>所选范围内未找到已发布的表单定义。</no-published-forms>
+            <no-submitting-users>所选范围内未找到用户提交。</no-submitting-users>
+            <no-active-users>当前没有与所选范围匹配的已连接用户会话。</no-active-users>
+            <no-form-timings>所选时间窗口内尚未记录按表单统计的请求耗时。</no-form-timings>
+            <sorted-announcement>已按 {0} {1}排列</sorted-announcement>
         </messages>
         <charts>
-            <empty todo="true">No data in the selected window yet.</empty>
-            <sessions-activity-title todo="true">Form Session Activity Over Time</sessions-activity-title>
-            <sessions-activity-subtitle todo="true">Opened, submitted, abandoned, and errored sessions per time bucket</sessions-activity-subtitle>
-            <sessions-funnel-title todo="true">Session Conversion Funnel</sessions-funnel-title>
-            <sessions-funnel-subtitle todo="true">Interactive form session progression and drop-off in window</sessions-funnel-subtitle>
-            <data-trend-title todo="true">Persisted Submissions &amp; Drafts Over Time</data-trend-title>
-            <data-trend-subtitle todo="true">Records created in relational persistence within the selected window</data-trend-subtitle>
-            <data-top-forms-title todo="true">Top Forms by Stored Volume</data-top-forms-title>
-            <data-top-forms-subtitle todo="true">Submitted records vs active drafts (top 10 forms)</data-top-forms-subtitle>
-            <inventory-forms-title todo="true">Published Forms by Application</inventory-forms-title>
-            <inventory-forms-subtitle todo="true">Available vs unavailable form definitions per app</inventory-forms-subtitle>
-            <inventory-data-title todo="true">Stored Records by Application</inventory-data-title>
-            <inventory-data-subtitle todo="true">Total submitted records and drafts grouped by app</inventory-data-subtitle>
-            <users-breakdown-title todo="true">Top Submitting Users</users-breakdown-title>
-            <users-breakdown-subtitle todo="true">Submitted records by user and anonymous submissions</users-breakdown-subtitle>
-            <users-trend-title todo="true">Active Users &amp; Connected Sessions</users-trend-title>
-            <users-trend-subtitle todo="true">Peak active form users and HTTP sessions per bucket</users-trend-subtitle>
-            <timings-trend-title todo="true">Request &amp; Action Latency Over Time</timings-trend-title>
-            <timings-trend-subtitle todo="true">Average form load, Ajax update, save, and service call latency</timings-trend-subtitle>
-            <timings-slowest-title todo="true">Slowest Forms (Load &amp; Save)</timings-slowest-title>
-            <timings-slowest-subtitle todo="true">Average initialization and save durations (top 10 forms)</timings-slowest-subtitle>
+            <empty>所选时间窗口内暂无数据。</empty>
+            <sessions-activity-title>表单会话活动随时间变化</sessions-activity-title>
+            <sessions-activity-subtitle>每个时间段内已打开、已提交、已放弃和出错的会话</sessions-activity-subtitle>
+            <sessions-funnel-title>会话转化漏斗</sessions-funnel-title>
+            <sessions-funnel-subtitle>时间窗口内交互式表单会话的进展与流失</sessions-funnel-subtitle>
+            <data-trend-title>已持久化的提交与草稿随时间变化</data-trend-title>
+            <data-trend-subtitle>所选时间窗口内在关系型持久化存储中创建的记录</data-trend-subtitle>
+            <data-top-forms-title>按存储量排列的主要表单</data-top-forms-title>
+            <data-top-forms-subtitle>已提交记录与活动草稿（前 10 个表单）</data-top-forms-subtitle>
+            <inventory-forms-title>按应用程序统计的已发布表单</inventory-forms-title>
+            <inventory-forms-subtitle>各应用程序可用与不可用的表单定义</inventory-forms-subtitle>
+            <inventory-data-title>按应用程序统计的已存储记录</inventory-data-title>
+            <inventory-data-subtitle>按应用程序分组的已提交记录和草稿总数</inventory-data-subtitle>
+            <users-breakdown-title>提交最多的用户</users-breakdown-title>
+            <users-breakdown-subtitle>按用户统计的已提交记录以及匿名提交</users-breakdown-subtitle>
+            <users-trend-title>活跃用户与已连接会话</users-trend-title>
+            <users-trend-subtitle>每个时间段内活跃表单用户和 HTTP 会话的峰值</users-trend-subtitle>
+            <timings-trend-title>请求与操作延迟随时间变化</timings-trend-title>
+            <timings-trend-subtitle>表单加载、Ajax 更新、保存和服务调用的平均延迟</timings-trend-subtitle>
+            <timings-slowest-title>最慢的表单（加载与保存）</timings-slowest-title>
+            <timings-slowest-subtitle>平均初始化和保存时长（前 10 个表单）</timings-slowest-subtitle>
             <series>
-                <sessions-opened todo="true">Opened</sessions-opened>
-                <sessions-submitted todo="true">Submitted</sessions-submitted>
-                <sessions-abandoned todo="true">Abandoned</sessions-abandoned>
-                <sessions-errors todo="true">With Errors</sessions-errors>
-                <funnel-sessions todo="true">Sessions</funnel-sessions>
-                <data-submitted todo="true">Submitted</data-submitted>
-                <data-drafts todo="true">Drafts</data-drafts>
-                <forms-available todo="true">Available</forms-available>
-                <forms-unavailable todo="true">Unavailable</forms-unavailable>
-                <active-users todo="true">Active Users</active-users>
-                <connected-sessions todo="true">HTTP Sessions</connected-sessions>
-                <avg-form-load todo="true">Avg Form Load</avg-form-load>
-                <avg-ajax-update todo="true">Avg Ajax Update</avg-ajax-update>
-                <avg-save-action todo="true">Avg Save</avg-save-action>
-                <avg-service-call todo="true">Avg Service Call</avg-service-call>
+                <sessions-opened>已打开</sessions-opened>
+                <sessions-submitted>已提交</sessions-submitted>
+                <sessions-abandoned>已放弃</sessions-abandoned>
+                <sessions-errors>有错误</sessions-errors>
+                <funnel-sessions>会话</funnel-sessions>
+                <data-submitted>已提交</data-submitted>
+                <data-drafts>草稿</data-drafts>
+                <forms-available>可用</forms-available>
+                <forms-unavailable>不可用</forms-unavailable>
+                <active-users>活跃用户</active-users>
+                <connected-sessions>HTTP 会话</connected-sessions>
+                <avg-form-load>平均表单加载</avg-form-load>
+                <avg-ajax-update>平均 Ajax 更新</avg-ajax-update>
+                <avg-save-action>平均保存</avg-save-action>
+                <avg-service-call>平均服务调用</avg-service-call>
             </series>
         </charts>
     </analytics>
@@ -847,8 +847,8 @@
             <quick-links>快速链接</quick-links>
             <admin>管理</admin>
             <form-runner-admin>表单管理</form-runner-admin>
-            <admin-console todo="true">Admin Console</admin-console>
-            <forms-analytics todo="true">Forms Analytics</forms-analytics>
+            <admin-console>管理控制台</admin-console>
+            <forms-analytics>表单分析</forms-analytics>
             <configuration>配置</configuration>
         </titles>
         <descriptions>
@@ -930,8 +930,8 @@
             <reencrypt>重新加密表单定义</reencrypt>
             <reload-resources>重新加载资源</reload-resources>
             <configuration>配置</configuration>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <console>管理控制台</console>
+            <analytics>表单分析</analytics>
             <reload-properties>重新加载属性</reload-properties>
         </buttons>
         <titles>
@@ -1182,7 +1182,7 @@
             <show-search-options>&lt;i class="fa fa-fw fa-caret-down"&gt;&lt;/i&gt; 显示搜索选项</show-search-options>
             <close-search-options>&lt;i class="fa fa-fw fa-caret-up"&gt;&lt;/i&gt; 隐藏搜索选项</close-search-options>
             <search-options>搜索选项</search-options>
-            <exact-match-hint>Exact match</exact-match-hint>
+            <exact-match-hint>完全匹配</exact-match-hint>
             <partial-match-hint>部分匹配</partial-match-hint>
             <any>任何</any>
             <dates>

@@ -1770,6 +1770,94 @@
                                 <remove-header>Başlığı kaldır</remove-header>
                             </http-headers>
                         </resource>
+                        <resource xml:lang="zh-Hans">
+                            <label>流程编辑器</label>
+                            <apply>应用</apply>
+                            <cancel>取消</cancel>
+                            <or>或</or>
+                            <process-name>
+                                <label>流程名称</label>
+                                <hint>标识此流程的唯一名称（例如 save-final）</hint>
+                                <alert>需要有效且唯一的流程名称</alert>
+                            </process-name>
+                            <process-definition>
+                                <label>流程定义</label>
+                                <hint>以组合符分隔的操作，例如 validate then save</hint>
+                                <alert>流程语法无效</alert>
+                            </process-definition>
+                            <delete-process>删除流程</delete-process>
+                            <new-process>新建流程</new-process>
+                            <no-steps>此流程未定义任何步骤。</no-steps>
+                            <add-step>添加步骤</add-step>
+                            <select-action>选择操作…</select-action>
+                            <visual-editor>可视化</visual-editor>
+                            <code-editor>代码</code-editor>
+                            <format>格式化</format>
+                            <copy>复制</copy>
+                            <add-parameter>+ 参数</add-parameter>
+                            <custom-parameter>自定义参数…</custom-parameter>
+                            <remove-parameter>移除参数</remove-parameter>
+                            <avt-toggle>切换动态值模板 ({…})</avt-toggle>
+                            <action-picker>
+                                <search-placeholder>搜索操作（例如 save, send, xf:setvalue）…</search-placeholder>
+                                <no-results>没有匹配的操作</no-results>
+                                <all>全部</all>
+                            </action-picker>
+                            <categories>
+                                <data-persistence>数据与持久化</data-persistence>
+                                <data-persistence-short>数据</data-persistence-short>
+                                <validation-errors>验证与错误</validation-errors>
+                                <validation-errors-short>验证</validation-errors-short>
+                                <dialogs-messages>对话框与消息</dialogs-messages>
+                                <dialogs-messages-short>对话框</dialogs-messages-short>
+                                <navigation-modes>导航与模式</navigation-modes>
+                                <navigation-modes-short>导航</navigation-modes-short>
+                                <sections-wizard>章节与向导</sections-wizard>
+                                <sections-wizard-short>章节</sections-wizard-short>
+                                <integrations>集成与实用工具</integrations>
+                                <integrations-short>集成</integrations-short>
+                                <flow-control>流程控制</flow-control>
+                                <flow-control-short>控制</flow-control-short>
+                                <xforms>XForms 操作</xforms>
+                                <xforms-short>XForms</xforms-short>
+                                <sub-process>内置子流程</sub-process>
+                                <form-processes>自定义流程</form-processes>
+                            </categories>
+                            <alerts>
+                                <required>需要填写值</required>
+                                <action-required>需要指定操作</action-required>
+                                <step-required>至少需要一个步骤</step-required>
+                                <invalid-xpath>XPath 表达式不正确</invalid-xpath>
+                                <invalid-avt>XPath 值模板不正确</invalid-avt>
+                                <invalid-boolean>必须是 "true"、"false" 或 AVT 表达式</invalid-boolean>
+                                <invalid-choice>参数值无效</invalid-choice>
+                                <invalid-token>包含不支持的值</invalid-token>
+                                <invalid-duration>必须是带单位的有效时长（例如 1000ms 或 5s）</invalid-duration>
+                                <invalid-at>必须是 "start"、"end"、"all" 或正整数</invalid-at>
+                                <invalid-mode>不支持的目标模式</invalid-mode>
+                                <invalid-ncname>必须是有效的 XML 标识符</invalid-ncname>
+                                <unknown-control>未知的控件名称</unknown-control>
+                                <unknown-section>未知的章节名称</unknown-section>
+                                <unknown-process>未知的子流程名称</unknown-process>
+                                <self-process>流程不能调用自身</self-process>
+                                <unknown-param>此操作不支持该参数</unknown-param>
+                                <invalid-param-name>需要唯一且有效的参数名称</invalid-param-name>
+                                <invalid-header-name>需要有效的 HTTP 标头名称</invalid-header-name>
+                                <invalid-secret-name>无效的密钥名称</invalid-secret-name>
+                            </alerts>
+                            <http-headers>
+                                <name-placeholder>标头名称</name-placeholder>
+                                <value-placeholder>标头值</value-placeholder>
+                                <formula-placeholder>公式</formula-placeholder>
+                                <text>文本</text>
+                                <formula>公式</formula>
+                                <secret>密钥</secret>
+                                <raw>原始值</raw>
+                                <bearer>Bearer 令牌</bearer>
+                                <add-header>添加标头</add-header>
+                                <remove-header>移除标头</remove-header>
+                            </http-headers>
+                        </resource>
                     </_>
                 </xf:instance>
 

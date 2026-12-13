@@ -270,6 +270,18 @@
                             <empty>Özel denetim ayarı yapılandırılmamış. Varsayılan ayarlarını geçersiz kılmak için yukarıdan bir denetim seçin.</empty>
                             <none-value>(yok)</none-value>
                         </resource>
+                        <resource xml:lang="zh-Hans">
+                            <select-placeholder>选择要配置的控件...</select-placeholder>
+                            <configure-button>配置</configure-button>
+                            <edit>编辑</edit>
+                            <view>查看</view>
+                            <revert>还原</revert>
+                            <apply>应用</apply>
+                            <cancel>取消</cancel>
+                            <back>返回</back>
+                            <empty>尚未配置自定义控件设置。请在上方选择一个控件以覆盖其默认设置。</empty>
+                            <none-value>（无）</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

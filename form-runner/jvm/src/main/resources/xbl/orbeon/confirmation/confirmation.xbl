@@ -130,6 +130,9 @@
                         <resource xml:lang="tr">
                             <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; PDF'yi indir</download-pdf>
                         </resource>
+                        <resource xml:lang="zh-Hans">
+                            <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; 下载 PDF</download-pdf>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

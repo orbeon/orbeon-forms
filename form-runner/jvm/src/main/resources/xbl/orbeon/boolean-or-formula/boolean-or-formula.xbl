@@ -70,6 +70,7 @@
                         <resource xml:lang="da"><yes>Ja</yes><no>Nej</no><formula-choice>Formel</formula-choice><formula>Formel</formula><alert>Forkert XPath-udtryk</alert></resource>
                         <resource xml:lang="hu"><yes>Igen</yes><no>Nem</no><formula-choice>Képlet</formula-choice><formula>Képlet</formula><alert>Helytelen XPath-kifejezés</alert></resource>
                         <resource xml:lang="tr"><yes>Evet</yes><no>Hayır</no><formula-choice>Formül</formula-choice><formula>Formül</formula><alert>Hatalı XPath ifadesi</alert></resource>
+                        <resource xml:lang="zh-Hans"><yes>是</yes><no>否</no><formula-choice>公式</formula-choice><formula>公式</formula><alert>XPath 表达式不正确</alert></resource>
                     </_>
                 </xf:instance>
                 <xf:instance id="i" xxf:exclude-result-prefixes="#all">

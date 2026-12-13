@@ -179,6 +179,13 @@
                             <value-header>Değer</value-header>
                             <all-languages>Tüm diller (*)</all-languages>
                         </resource>
+                        <resource xml:lang="zh-Hans">
+                            <language-header>语言</language-header>
+                            <name-header>名称</name-header>
+                            <use-html>使用 HTML</use-html>
+                            <value-header>值</value-header>
+                            <all-languages>所有语言 (*)</all-languages>
+                        </resource>
                     </_>
                 </xf:instance>
 

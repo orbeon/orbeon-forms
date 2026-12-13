@@ -337,7 +337,7 @@
                             <name-placeholder>staging</name-placeholder>
                             <url-label>Adres URL serwera</url-label>
                             <url-placeholder>https://staging.example.org/orbeon</url-placeholder>
-                            <ui-access-label>Dostęp przez UI (Administracja formularzy)</ui-access-label>
+                            <ui-access-label>Dostęp przez UI (Administracja formularzami)</ui-access-label>
                             <api-access-label>Dostęp przez API (push/pull)</api-access-label>
                             <alert-url-required>Adres URL serwera jest wymagany</alert-url-required>
                             <alert-duplicate-name>Zduplikowana nazwa serwera</alert-duplicate-name>

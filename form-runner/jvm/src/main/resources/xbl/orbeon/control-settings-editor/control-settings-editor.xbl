@@ -222,6 +222,18 @@
                             <empty>Ingen tilpassede kontrollinnstillinger er konfigurert. Velg en kontroll ovenfor for å overstyre standardinnstillingene.</empty>
                             <none-value>(ingen)</none-value>
                         </resource>
+                        <resource xml:lang="pl">
+                            <select-placeholder>Wybierz kontrolkę do skonfigurowania...</select-placeholder>
+                            <configure-button>Konfiguruj</configure-button>
+                            <edit>Edytuj</edit>
+                            <view>Wyświetl</view>
+                            <revert>Przywróć</revert>
+                            <apply>Zastosuj</apply>
+                            <cancel>Anuluj</cancel>
+                            <back>Wstecz</back>
+                            <empty>Nie skonfigurowano niestandardowych ustawień kontrolek. Wybierz kontrolkę powyżej, aby nadpisać jej ustawienia domyślne.</empty>
+                            <none-value>(brak)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

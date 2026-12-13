@@ -1666,6 +1666,120 @@
                             <alert-version>Angi et heltall ≥ 1</alert-version>
                             <alert-duplicate-lang>Språket finnes allerede</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="pl">
+                            <readonly-hint>Włącz Nadpisz, aby dodawać, usuwać, zmieniać kolejność lub dostosowywać karty.</readonly-hint>
+                            <add-published-forms>Opublikowane formularze</add-published-forms>
+                            <add-form-data>Dane formularzy</add-form-data>
+                            <add-quick-links>Szybkie łącza</add-quick-links>
+                            <add-preset>Dodaj gotowy zestaw…</add-preset>
+                            <preset-quick-links>Szybkie łącza (tworzenie)</preset-quick-links>
+                            <preset-admin>Łącza administracyjne</preset-admin>
+                            <preset-forms>Formularze (opublikowane i w toku)</preset-forms>
+                            <preset-published-forms>Opublikowane formularze</preset-published-forms>
+                            <preset-form-builder-forms>Formularze Form Builder</preset-form-builder-forms>
+                            <preset-demo-forms>Formularze demonstracyjne</preset-demo-forms>
+                            <preset-demo-features>Funkcje demonstracyjne</preset-demo-features>
+                            <preset-bookshelf>Półka z książkami</preset-bookshelf>
+                            <expand-all>Rozwiń wszystko</expand-all>
+                            <collapse-all>Zwiń wszystko</collapse-all>
+                            <reset-defaults>Przywróć domyślne</reset-defaults>
+                            <empty-cards>Nie skonfigurowano kart. Dodaj kartę lub gotowy zestaw powyżej.</empty-cards>
+                            <drag-to-reorder>Przeciągnij, aby zmienić kolejność</drag-to-reorder>
+                            <move-up>Przenieś kartę w górę</move-up>
+                            <move-down>Przenieś kartę w dół</move-down>
+                            <remove-card>Usuń kartę</remove-card>
+                            <moved-announcement>Przeniesiono {0} na pozycję {1} z {2}</moved-announcement>
+                            <removed-announcement>Usunięto {0}</removed-announcement>
+                            <type-quick-links>Szybkie łącza</type-quick-links>
+                            <type-published-forms>Opublikowane formularze</type-published-forms>
+                            <type-form-data>Dane formularzy</type-form-data>
+                            <untitled-card>Karta bez tytułu</untitled-card>
+                            <links-label>Dołączone łącza</links-label>
+                            <links-main>Łącza do tworzenia (Nowy formularz, Formularze Form Builder, Opublikowane formularze)</links-main>
+                            <links-admin>Łącza administracyjne (Administracja formularzami, Konfiguracja, Konsola, Analityka)</links-admin>
+                            <links-all>Wszystkie wbudowane łącza</links-all>
+                            <links-custom>Własny wybór łączy…</links-custom>
+                            <links-custom-label>Wybrane łącza</links-custom-label>
+                            <links-summary-main>Łącza do tworzenia</links-summary-main>
+                            <links-summary-admin>Łącza administracyjne</links-summary-admin>
+                            <links-summary-all>Wszystkie łącza</links-summary-all>
+                            <links-summary-custom>Łącza: {0}</links-summary-custom>
+                            <layout-label>Układ karty</layout-label>
+                            <layout-tiles>Kafelki 2×2</layout-tiles>
+                            <layout-list>Lista kompaktowa</layout-list>
+                            <app-scope-label>Zakres aplikacji</app-scope-label>
+                            <app-all>Wszystkie aplikacje</app-all>
+                            <app-all-excluding>Wszystkie aplikacje (oprócz {0})</app-all-excluding>
+                            <app-specific>Określona aplikacja</app-specific>
+                            <app-label>Nazwa aplikacji</app-label>
+                            <exclude-apps-label>Wykluczone aplikacje</exclude-apps-label>
+                            <exclude-apps-hint>Nazwy oddzielone spacjami (na przykład: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Nazwa formularza</form-label>
+                            <version-mode-label>Wersja formularza</version-mode-label>
+                            <version-specific>Określona wersja</version-specific>
+                            <version-default>Domyślna (v1)</version-default>
+                            <version-number-label>Wersja</version-number-label>
+                            <published-versions-hint>Opublikowane wersje: {0}</published-versions-hint>
+                            <link-to-label>Cel kliknięcia wiersza</link-to-label>
+                            <link-to-default>Domyślny</link-to-default>
+                            <link-to-summary>Strona podsumowania</link-to-summary>
+                            <link-to-new>Strona nowego formularza</link-to-new>
+                            <link-to-summary-new>Strona podsumowania + szybka akcja Nowy</link-to-summary-new>
+                            <link-to-new-summary>Strona nowego formularza + szybka akcja Podsumowanie</link-to-new-summary>
+                            <sort-by-label>Początkowe pole sortowania</sort-by-label>
+                            <sort-by-default>Domyślne (ostatnia modyfikacja)</sort-by-default>
+                            <sort-by-last-modified>Data ostatniej modyfikacji</sort-by-last-modified>
+                            <sort-by-title>Tytuł formularza</sort-by-title>
+                            <sort-by-created>Data utworzenia</sort-by-created>
+                            <sort-by-app-name>Nazwa aplikacji</sort-by-app-name>
+                            <sort-by-form-name>Nazwa formularza</sort-by-form-name>
+                            <sort-by-form-version>Wersja formularza</sort-by-form-version>
+                            <sort-by-last-modified-by>Ostatnio zmodyfikowane przez</sort-by-last-modified-by>
+                            <sort-dir-label>Kierunek sortowania</sort-dir-label>
+                            <sort-dir-default>Domyślny dla pola</sort-dir-default>
+                            <sort-dir-asc>Rosnąco</sort-dir-asc>
+                            <sort-dir-desc>Malejąco</sort-dir-desc>
+                            <include-in-progress-label>Formularze w toku</include-in-progress-label>
+                            <include-in-progress-no>Tylko opublikowane formularze</include-in-progress-no>
+                            <include-in-progress-yes>Uwzględnij formularze w toku z Form Buildera</include-in-progress-yes>
+                            <show-edit-link-label>Łącze do edycji w Form Builderze</show-edit-link-label>
+                            <show-edit-link-default>Domyślne (widoczne, gdy uwzględniono formularze w toku)</show-edit-link-default>
+                            <show-edit-link-yes>Pokaż ikonę edycji, jeśli jest to dozwolone</show-edit-link-yes>
+                            <show-edit-link-no>Ukryj ikonę edycji</show-edit-link-no>
+                            <title-label>Tytuł karty</title-label>
+                            <description-label>Opis karty</description-label>
+                            <text-mode-auto-card>Automatyczny</text-mode-auto-card>
+                            <text-mode-auto-form>Z metadanych formularza</text-mode-auto-form>
+                            <text-mode-none>Brak</text-mode-none>
+                            <text-mode-resource>Wbudowana zlokalizowana etykieta</text-mode-resource>
+                            <text-mode-single>Własny tekst</text-mode-single>
+                            <text-mode-localized>Tłumaczenie dla każdego języka</text-mode-localized>
+                            <custom-text-placeholder>Wpisz tekst…</custom-text-placeholder>
+                            <builtin-key-label>Klucz wbudowanego zasobu</builtin-key-label>
+                            <language-label>Język</language-label>
+                            <translation-label>Tekst</translation-label>
+                            <add-translation>Dodaj język</add-translation>
+                            <remove-translation>Usuń język</remove-translation>
+                            <icon-label>Ikona karty</icon-label>
+                            <icon-mode-auto-form>Z metadanych formularza</icon-mode-auto-form>
+                            <icon-mode-none>Brak</icon-mode-none>
+                            <icon-mode-preset>Wbudowana ikona</icon-mode-preset>
+                            <icon-mode-custom>Własny adres URL obrazu</icon-mode-custom>
+                            <icon-custom-label>Ścieżka lub adres URL obrazu</icon-custom-label>
+                            <icon-book>Lista kontrolna</icon-book>
+                            <icon-sports-car>Wyróżnione / gwiazdka</icon-sports-car>
+                            <icon-checkboxes>Siatka funkcji</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Administracja</icon-cogwheels>
+                            <icon-configuration>Ustawienia</icon-configuration>
+                            <icon-console>Konsola</icon-console>
+                            <icon-analytics>Analityka</icon-analytics>
+                            <icon-crane>Prace w toku</icon-crane>
+                            <alert-required>Wymagane</alert-required>
+                            <alert-slug>Używaj liter, cyfr, łączników lub podkreśleń</alert-slug>
+                            <alert-version>Wprowadź liczbę całkowitą ≥ 1</alert-version>
+                            <alert-duplicate-lang>Powtórzony język</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

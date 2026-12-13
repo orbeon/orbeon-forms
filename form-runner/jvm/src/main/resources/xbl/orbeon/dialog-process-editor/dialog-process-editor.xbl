@@ -1594,6 +1594,94 @@
                                 <remove-header>Fjern header</remove-header>
                             </http-headers>
                         </resource>
+                        <resource xml:lang="hu">
+                            <label>Folyamatszerkesztő</label>
+                            <apply>Alkalmaz</apply>
+                            <cancel>Mégse</cancel>
+                            <or>vagy</or>
+                            <process-name>
+                                <label>Folyamat neve</label>
+                                <hint>A folyamatot azonosító egyedi név (pl. save-final)</hint>
+                                <alert>Érvényes és egyedi folyamatnév megadása kötelező</alert>
+                            </process-name>
+                            <process-definition>
+                                <label>Folyamatdefiníció</label>
+                                <hint>Kombinátorokkal elválasztott műveletek, pl. validate then save</hint>
+                                <alert>A folyamat szintaxisa érvénytelen</alert>
+                            </process-definition>
+                            <delete-process>Folyamat törlése</delete-process>
+                            <new-process>Új folyamat</new-process>
+                            <no-steps>Ehhez a folyamathoz nincs megadva lépés.</no-steps>
+                            <add-step>Lépés hozzáadása</add-step>
+                            <select-action>Válasszon műveletet…</select-action>
+                            <visual-editor>Vizuális</visual-editor>
+                            <code-editor>Kód</code-editor>
+                            <format>Formázás</format>
+                            <copy>Másolás</copy>
+                            <add-parameter>+ Paraméter</add-parameter>
+                            <custom-parameter>Egyéni paraméter…</custom-parameter>
+                            <remove-parameter>Paraméter eltávolítása</remove-parameter>
+                            <avt-toggle>Dinamikus értéksablon be- és kikapcsolása ({…})</avt-toggle>
+                            <action-picker>
+                                <search-placeholder>Műveletek keresése (pl. save, send, xf:setvalue)…</search-placeholder>
+                                <no-results>Nincs egyező művelet</no-results>
+                                <all>Összes</all>
+                            </action-picker>
+                            <categories>
+                                <data-persistence>Adatok és tárolás</data-persistence>
+                                <data-persistence-short>Adatok</data-persistence-short>
+                                <validation-errors>Érvényesítés és hibák</validation-errors>
+                                <validation-errors-short>Érvényesítés</validation-errors-short>
+                                <dialogs-messages>Párbeszédablakok és üzenetek</dialogs-messages>
+                                <dialogs-messages-short>Párbeszédablakok</dialogs-messages-short>
+                                <navigation-modes>Navigáció és módok</navigation-modes>
+                                <navigation-modes-short>Navigáció</navigation-modes-short>
+                                <sections-wizard>Szekciók és varázsló</sections-wizard>
+                                <sections-wizard-short>Szekciók</sections-wizard-short>
+                                <integrations>Integrációk és segédeszközök</integrations>
+                                <integrations-short>Integrációk</integrations-short>
+                                <flow-control>Végrehajtás vezérlése</flow-control>
+                                <flow-control-short>Vezérlés</flow-control-short>
+                                <xforms>XForms-műveletek</xforms>
+                                <xforms-short>XForms</xforms-short>
+                                <sub-process>Beépített alfolyamatok</sub-process>
+                                <form-processes>Egyéni folyamatok</form-processes>
+                            </categories>
+                            <alerts>
+                                <required>Érték megadása kötelező</required>
+                                <action-required>Művelet megadása kötelező</action-required>
+                                <step-required>Legalább egy lépés megadása kötelező</step-required>
+                                <invalid-xpath>Helytelen XPath-kifejezés</invalid-xpath>
+                                <invalid-avt>Helytelen XPath-értéksablon</invalid-avt>
+                                <invalid-boolean>Csak "true", "false" vagy AVT-kifejezés lehet</invalid-boolean>
+                                <invalid-choice>Érvénytelen paraméterérték</invalid-choice>
+                                <invalid-token>Nem támogatott értéket tartalmaz</invalid-token>
+                                <invalid-duration>Mértékegységgel megadott érvényes időtartam kell (pl. 1000ms vagy 5s)</invalid-duration>
+                                <invalid-at>Csak "start", "end", "all" vagy pozitív egész szám lehet</invalid-at>
+                                <invalid-mode>Nem támogatott célmód</invalid-mode>
+                                <invalid-ncname>Érvényes XML-azonosító kell</invalid-ncname>
+                                <unknown-control>Ismeretlen vezérlőnév</unknown-control>
+                                <unknown-section>Ismeretlen szekciónév</unknown-section>
+                                <unknown-process>Ismeretlen alfolyamatnév</unknown-process>
+                                <self-process>Egy folyamat nem hívhatja meg önmagát</self-process>
+                                <unknown-param>Ez a művelet nem támogatja ezt a paramétert</unknown-param>
+                                <invalid-param-name>Egyedi, érvényes paraméternév megadása kötelező</invalid-param-name>
+                                <invalid-header-name>Érvényes HTTP-fejlécnév megadása kötelező</invalid-header-name>
+                                <invalid-secret-name>Érvénytelen titoknév</invalid-secret-name>
+                            </alerts>
+                            <http-headers>
+                                <name-placeholder>Fejléc neve</name-placeholder>
+                                <value-placeholder>Fejléc értéke</value-placeholder>
+                                <formula-placeholder>Képlet</formula-placeholder>
+                                <text>Szöveg</text>
+                                <formula>Képlet</formula>
+                                <secret>Titok</secret>
+                                <raw>Nyers érték</raw>
+                                <bearer>Bearer-token</bearer>
+                                <add-header>Fejléc hozzáadása</add-header>
+                                <remove-header>Fejléc eltávolítása</remove-header>
+                            </http-headers>
+                        </resource>
                     </_>
                 </xf:instance>
 

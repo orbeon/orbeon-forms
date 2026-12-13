@@ -186,6 +186,18 @@
                             <empty>Omia kenttäasetuksia ei ole määritetty. Valitse kenttä yllä ohittaaksesi sen oletusasetukset.</empty>
                             <none-value>(ei mitään)</none-value>
                         </resource>
+                        <resource xml:lang="hu">
+                            <select-placeholder>Válasszon egy beállítandó vezérlőt...</select-placeholder>
+                            <configure-button>Beállítás</configure-button>
+                            <edit>Szerkesztés</edit>
+                            <view>Megtekintés</view>
+                            <revert>Visszaállítás</revert>
+                            <apply>Alkalmaz</apply>
+                            <cancel>Mégse</cancel>
+                            <back>Vissza</back>
+                            <empty>Nincsenek egyéni vezérlőbeállítások. Válasszon fent egy vezérlőt az alapértelmezett beállításainak felülbírálásához.</empty>
+                            <none-value>(nincs)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

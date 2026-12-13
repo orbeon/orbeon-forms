@@ -124,6 +124,9 @@
                         <resource xml:lang="da">
                             <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; Download PDF</download-pdf>
                         </resource>
+                        <resource xml:lang="hu">
+                            <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; PDF letöltése</download-pdf>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

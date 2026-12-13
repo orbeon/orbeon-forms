@@ -59,6 +59,7 @@
                         <resource xml:lang="ar"><common>اللغات الأكثر شيوعاً</common><all>لغات أخرى</all><wildcard>جميع لغات النموذج (*)</wildcard><specific>لغات محددة</specific></resource>
                         <resource xml:lang="ca"><common>Idiomes més habituals</common><all>Altres idiomes</all><wildcard>Tots els idiomes del formulari (*)</wildcard><specific>Idiomes específics</specific></resource>
                         <resource xml:lang="da"><common>Mest almindelige sprog</common><all>Andre sprog</all><wildcard>Alle formularsprog (*)</wildcard><specific>Bestemte sprog</specific></resource>
+                        <resource xml:lang="hu"><common>Leggyakoribb nyelvek</common><all>Egyéb nyelvek</all><wildcard>Az űrlap összes nyelve (*)</wildcard><specific>Adott nyelvek</specific></resource>
                     </_>
                 </xf:instance>
             </xf:model>
@@ -161,6 +162,7 @@
                         <resource xml:lang="ar"><common>اللغات الأكثر شيوعاً</common><all>لغات أخرى</all><wildcard>جميع لغات النموذج (*)</wildcard><specific>لغات محددة</specific></resource>
                         <resource xml:lang="ca"><common>Idiomes més habituals</common><all>Altres idiomes</all><wildcard>Tots els idiomes del formulari (*)</wildcard><specific>Idiomes específics</specific></resource>
                         <resource xml:lang="da"><common>Mest almindelige sprog</common><all>Andre sprog</all><wildcard>Alle formularsprog (*)</wildcard><specific>Bestemte sprog</specific></resource>
+                        <resource xml:lang="hu"><common>Leggyakoribb nyelvek</common><all>Egyéb nyelvek</all><wildcard>Az űrlap összes nyelve (*)</wildcard><specific>Adott nyelvek</specific></resource>
                     </_>
                 </xf:instance>
             </xf:model>

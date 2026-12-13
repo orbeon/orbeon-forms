@@ -1324,6 +1324,120 @@
                             <alert-version>Anna kokonaisluku ≥ 1</alert-version>
                             <alert-duplicate-lang>Kieli on jo käytössä</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="hu">
+                            <readonly-hint>Kapcsolja be a Felülbírálás lehetőséget kártyák hozzáadásához, eltávolításához, átrendezéséhez vagy testreszabásához.</readonly-hint>
+                            <add-published-forms>Közzétett űrlapok</add-published-forms>
+                            <add-form-data>Űrlapadatok</add-form-data>
+                            <add-quick-links>Gyorshivatkozások</add-quick-links>
+                            <add-preset>Előbeállítás hozzáadása…</add-preset>
+                            <preset-quick-links>Gyorshivatkozások (szerkesztés)</preset-quick-links>
+                            <preset-admin>Adminisztrációs hivatkozások</preset-admin>
+                            <preset-forms>Űrlapok (közzétett és folyamatban lévő)</preset-forms>
+                            <preset-published-forms>Közzétett űrlapok</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder-űrlapok</preset-form-builder-forms>
+                            <preset-demo-forms>Demóűrlapok</preset-demo-forms>
+                            <preset-demo-features>Demófunkciók</preset-demo-features>
+                            <preset-bookshelf>Könyvespolc</preset-bookshelf>
+                            <expand-all>Összes kibontása</expand-all>
+                            <collapse-all>Összes összecsukása</collapse-all>
+                            <reset-defaults>Alapértelmezések visszaállítása</reset-defaults>
+                            <empty-cards>Nincs beállított kártya. Adjon hozzá egy kártyát vagy előbeállítást fent.</empty-cards>
+                            <drag-to-reorder>Húzza az átrendezéshez</drag-to-reorder>
+                            <move-up>Kártya mozgatása feljebb</move-up>
+                            <move-down>Kártya mozgatása lejjebb</move-down>
+                            <remove-card>Kártya eltávolítása</remove-card>
+                            <moved-announcement>{0} áthelyezve a(z) {1}. helyre ({2} közül)</moved-announcement>
+                            <removed-announcement>{0} eltávolítva</removed-announcement>
+                            <type-quick-links>Gyorshivatkozások</type-quick-links>
+                            <type-published-forms>Közzétett űrlapok</type-published-forms>
+                            <type-form-data>Űrlapadatok</type-form-data>
+                            <untitled-card>Névtelen kártya</untitled-card>
+                            <links-label>Hivatkozások</links-label>
+                            <links-main>Szerkesztési hivatkozások (Új űrlap, Form Builder-űrlapok, Közzétett űrlapok)</links-main>
+                            <links-admin>Adminisztrációs hivatkozások (Űrlapok adminisztrációja, Konfiguráció, Konzol, Analitika)</links-admin>
+                            <links-all>Minden beépített hivatkozás</links-all>
+                            <links-custom>Egyéni hivatkozásválasztás…</links-custom>
+                            <links-custom-label>Kiválasztott hivatkozások</links-custom-label>
+                            <links-summary-main>Szerkesztési hivatkozások</links-summary-main>
+                            <links-summary-admin>Adminisztrációs hivatkozások</links-summary-admin>
+                            <links-summary-all>Minden hivatkozás</links-summary-all>
+                            <links-summary-custom>{0} hivatkozás</links-summary-custom>
+                            <layout-label>Kártya elrendezése</layout-label>
+                            <layout-tiles>2×2 csempe</layout-tiles>
+                            <layout-list>Tömör lista</layout-list>
+                            <app-scope-label>Alkalmazás hatóköre</app-scope-label>
+                            <app-all>Minden alkalmazás</app-all>
+                            <app-all-excluding>Minden alkalmazás ({0} kivételével)</app-all-excluding>
+                            <app-specific>Adott alkalmazás</app-specific>
+                            <app-label>Alkalmazás neve</app-label>
+                            <exclude-apps-label>Kizárt alkalmazások</exclude-apps-label>
+                            <exclude-apps-hint>Szóközzel elválasztott nevek (például: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Űrlap neve</form-label>
+                            <version-mode-label>Űrlap verziója</version-mode-label>
+                            <version-specific>Adott verzió</version-specific>
+                            <version-default>Alapértelmezett (v1)</version-default>
+                            <version-number-label>Verzió</version-number-label>
+                            <published-versions-hint>Közzétett verziók: {0}</published-versions-hint>
+                            <link-to-label>Sorra kattintás célja</link-to-label>
+                            <link-to-default>Alapértelmezett</link-to-default>
+                            <link-to-summary>Összegző oldal</link-to-summary>
+                            <link-to-new>Új űrlap oldal</link-to-new>
+                            <link-to-summary-new>Összegző oldal + Új gyorsművelet</link-to-summary-new>
+                            <link-to-new-summary>Új űrlap oldal + Összegzés gyorsművelet</link-to-new-summary>
+                            <sort-by-label>Kezdeti rendezési mező</sort-by-label>
+                            <sort-by-default>Alapértelmezett (utolsó módosítás)</sort-by-default>
+                            <sort-by-last-modified>Utolsó módosítás dátuma</sort-by-last-modified>
+                            <sort-by-title>Űrlap címe</sort-by-title>
+                            <sort-by-created>Létrehozás dátuma</sort-by-created>
+                            <sort-by-app-name>Alkalmazás neve</sort-by-app-name>
+                            <sort-by-form-name>Űrlap neve</sort-by-form-name>
+                            <sort-by-form-version>Űrlap verziója</sort-by-form-version>
+                            <sort-by-last-modified-by>Utoljára módosította</sort-by-last-modified-by>
+                            <sort-dir-label>Rendezési irány</sort-dir-label>
+                            <sort-dir-default>A mező alapértelmezése</sort-dir-default>
+                            <sort-dir-asc>Növekvő</sort-dir-asc>
+                            <sort-dir-desc>Csökkenő</sort-dir-desc>
+                            <include-in-progress-label>Folyamatban lévő űrlapok</include-in-progress-label>
+                            <include-in-progress-no>Csak közzétett űrlapok</include-in-progress-no>
+                            <include-in-progress-yes>Folyamatban lévő Form Builder-űrlapok belefoglalása</include-in-progress-yes>
+                            <show-edit-link-label>Szerkesztési hivatkozás a Form Builderbe</show-edit-link-label>
+                            <show-edit-link-default>Alapértelmezett (megjelenik, ha a folyamatban lévő űrlapok is szerepelnek)</show-edit-link-default>
+                            <show-edit-link-yes>Szerkesztési ikon megjelenítése, ha engedélyezett</show-edit-link-yes>
+                            <show-edit-link-no>Szerkesztési ikon elrejtése</show-edit-link-no>
+                            <title-label>Kártya címe</title-label>
+                            <description-label>Kártya leírása</description-label>
+                            <text-mode-auto-card>Automatikus</text-mode-auto-card>
+                            <text-mode-auto-form>Az űrlap metaadataiból</text-mode-auto-form>
+                            <text-mode-none>Nincs</text-mode-none>
+                            <text-mode-resource>Beépített lokalizált címke</text-mode-resource>
+                            <text-mode-single>Egyéni szöveg</text-mode-single>
+                            <text-mode-localized>Nyelvenként fordítva</text-mode-localized>
+                            <custom-text-placeholder>Írjon be szöveget…</custom-text-placeholder>
+                            <builtin-key-label>Beépített erőforráskulcs</builtin-key-label>
+                            <language-label>Nyelv</language-label>
+                            <translation-label>Szöveg</translation-label>
+                            <add-translation>Nyelv hozzáadása</add-translation>
+                            <remove-translation>Nyelv eltávolítása</remove-translation>
+                            <icon-label>Kártya ikonja</icon-label>
+                            <icon-mode-auto-form>Az űrlap metaadataiból</icon-mode-auto-form>
+                            <icon-mode-none>Nincs</icon-mode-none>
+                            <icon-mode-preset>Beépített ikon</icon-mode-preset>
+                            <icon-mode-custom>Egyéni kép URL-címe</icon-mode-custom>
+                            <icon-custom-label>Kép elérési útja vagy URL-címe</icon-custom-label>
+                            <icon-book>Ellenőrzőlista</icon-book>
+                            <icon-sports-car>Kiemelt / csillag</icon-sports-car>
+                            <icon-checkboxes>Funkciórács</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Adminisztráció</icon-cogwheels>
+                            <icon-configuration>Beállítások</icon-configuration>
+                            <icon-console>Konzol</icon-console>
+                            <icon-analytics>Analitika</icon-analytics>
+                            <icon-crane>Fejlesztés alatt</icon-crane>
+                            <alert-required>Kötelező</alert-required>
+                            <alert-slug>Használjon betűket, számjegyeket, kötőjeleket vagy aláhúzásjeleket</alert-slug>
+                            <alert-version>Adjon meg egy 1-nél nem kisebb egész számot</alert-version>
+                            <alert-duplicate-lang>Ismétlődő nyelv</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

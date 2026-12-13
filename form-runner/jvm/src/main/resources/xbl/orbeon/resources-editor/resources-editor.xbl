@@ -165,6 +165,13 @@
                             <value-header>Værdi</value-header>
                             <all-languages>Alle sprog (*)</all-languages>
                         </resource>
+                        <resource xml:lang="hu">
+                            <language-header>Nyelv</language-header>
+                            <name-header>Név</name-header>
+                            <use-html>HTML használata</use-html>
+                            <value-header>Érték</value-header>
+                            <all-languages>Minden nyelv (*)</all-languages>
+                        </resource>
                     </_>
                 </xf:instance>
 

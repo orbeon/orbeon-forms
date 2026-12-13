@@ -151,6 +151,13 @@
                             <value-header>القيمة</value-header>
                             <all-languages>جميع اللغات (*)</all-languages>
                         </resource>
+                        <resource xml:lang="ca">
+                            <language-header>Idioma</language-header>
+                            <name-header>Nom</name-header>
+                            <use-html>Utilitzar HTML</use-html>
+                            <value-header>Valor</value-header>
+                            <all-languages>Tots els idiomes (*)</all-languages>
+                        </resource>
                     </_>
                 </xf:instance>
 

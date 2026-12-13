@@ -57,6 +57,7 @@
                         <resource xml:lang="ru"><common>Наиболее распространенные языки</common><all>Другие языки</all><wildcard>Все языки формы (*)</wildcard><specific>Выбранные языки</specific></resource>
                         <resource xml:lang="ja"><common>よく使う言語</common><all>その他の言語</all><wildcard>すべてのフォーム言語 (*)</wildcard><specific>特定の言語</specific></resource>
                         <resource xml:lang="ar"><common>اللغات الأكثر شيوعاً</common><all>لغات أخرى</all><wildcard>جميع لغات النموذج (*)</wildcard><specific>لغات محددة</specific></resource>
+                        <resource xml:lang="ca"><common>Idiomes més habituals</common><all>Altres idiomes</all><wildcard>Tots els idiomes del formulari (*)</wildcard><specific>Idiomes específics</specific></resource>
                     </_>
                 </xf:instance>
             </xf:model>
@@ -157,6 +158,7 @@
                         <resource xml:lang="ru"><common>Наиболее распространенные языки</common><all>Другие языки</all><wildcard>Все языки формы (*)</wildcard><specific>Выбранные языки</specific></resource>
                         <resource xml:lang="ja"><common>よく使う言語</common><all>その他の言語</all><wildcard>すべてのフォーム言語 (*)</wildcard><specific>特定の言語</specific></resource>
                         <resource xml:lang="ar"><common>اللغات الأكثر شيوعاً</common><all>لغات أخرى</all><wildcard>جميع لغات النموذج (*)</wildcard><specific>لغات محددة</specific></resource>
+                        <resource xml:lang="ca"><common>Idiomes més habituals</common><all>Altres idiomes</all><wildcard>Tots els idiomes del formulari (*)</wildcard><specific>Idiomes específics</specific></resource>
                     </_>
                 </xf:instance>
             </xf:model>

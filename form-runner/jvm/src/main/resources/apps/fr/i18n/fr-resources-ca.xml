@@ -84,7 +84,7 @@
 
         <test>&lt;i class="fa fa-fw fa-cog"&gt;&lt;/i&gt; Testejar</test>
         <test-formulas>&lt;i class="fa fa-fw fa-calculator"&gt;&lt;/i&gt; Inspeccionar fórmules</test-formulas>
-        <test-offline>&lt;i class="fa fa-fw fa-plane"&gt;&lt;/i&gt; Inspeccionar fora de línea</test-offline>
+        <test-offline>&lt;i class="fa fa-fw fa-plane"&gt;&lt;/i&gt; Provar fora de línia</test-offline>
         <excel-export>&lt;i class="fa fa-fw fa-file-excel-o"&gt;&lt;/i&gt; Exportar a excel</excel-export>
         <excel-export-with-search>&lt;i class="fa fa-fw fa-file-excel-o"&gt;&lt;/i&gt; Exportar a excel</excel-export-with-search>
         <xml-export>&lt;i class="fa fa-fw fa-file-excel-o"&gt;&lt;/i&gt; Exportar a XML</xml-export>
@@ -520,338 +520,339 @@
         <title>Administració de formularis</title>
     </admin>
     <console>
-        <title todo="true">Admin Console</title>
+        <title>Consola d'administració</title>
         <cards>
-            <jvm-heap todo="true">JVM Heap Memory</jvm-heap>
-            <caches-heap todo="true">Estimated Cache Heap</caches-heap>
-            <disk-stores todo="true">Cache Disk Stores</disk-stores>
-            <sessions-documents todo="true">Sessions &amp; Live Documents</sessions-documents>
+            <jvm-heap>Memòria JVM (heap)</jvm-heap>
+            <caches-heap>Memòria estimada de les memòries cau</caches-heap>
+            <disk-stores>Magatzems en disc de la memòria cau</disk-stores>
+            <sessions-documents>Sessions i documents actius</sessions-documents>
         </cards>
         <tabs>
-            <caches todo="true">Caches &amp; State Stores</caches>
-            <static-states todo="true">XForms Static States</static-states>
-            <live-documents todo="true">Live XForms Documents</live-documents>
-            <jvm todo="true">JVM &amp; Runtime</jvm>
+            <caches>Memòries cau i magatzems d'estat</caches>
+            <static-states>Estats estàtics XForms</static-states>
+            <live-documents>Documents XForms actius</live-documents>
+            <jvm>JVM i entorn d'execució</jvm>
         </tabs>
         <sections>
-            <documents-by-path todo="true">Live Documents by Request Path</documents-by-path>
-            <individual-documents todo="true">Live Document Instances</individual-documents>
-            <runtime-info todo="true">Runtime &amp; Memory Flags</runtime-info>
-            <memory-pools todo="true">JVM Memory Pools</memory-pools>
-            <garbage-collectors todo="true">Garbage Collectors</garbage-collectors>
+            <documents-by-path>Documents actius per camí de la sol·licitud</documents-by-path>
+            <individual-documents>Instàncies de documents actius</individual-documents>
+            <runtime-info>Entorn d'execució i paràmetres de memòria</runtime-info>
+            <memory-pools>Agrupacions de memòria de la JVM</memory-pools>
+            <garbage-collectors>Recol·lectors de brossa</garbage-collectors>
         </sections>
         <columns>
-            <cache-name todo="true">Cache / Store</cache-name>
-            <engine todo="true">Engine</engine>
-            <heap-entries todo="true">Heap Entries</heap-entries>
-            <total-entries todo="true">Total Entries</total-entries>
-            <limits todo="true">Limits &amp; Expiration</limits>
-            <est-heap todo="true">Est. Heap</est-heap>
-            <disk-store todo="true">Disk Store (Files)</disk-store>
-            <hits-misses todo="true">Hits / Misses</hits-misses>
-            <hit-rate todo="true">Hit Rate</hit-rate>
-            <evictions todo="true">Evictions</evictions>
-            <actions todo="true">Actions</actions>
-            <form-or-path todo="true">Form / Path</form-or-path>
-            <mode todo="true">Mode</mode>
-            <digest todo="true">Digest</digest>
-            <controls todo="true">Controls</controls>
-            <models todo="true">Models</models>
-            <template-size todo="true">Template</template-size>
-            <static-dom-size todo="true">Static DOM</static-dom-size>
-            <encoded-size todo="true">Encoded State</encoded-size>
-            <compiled todo="true">Compiled</compiled>
-            <idle todo="true">Idle</idle>
-            <request-path todo="true">Request Path</request-path>
-            <document-count todo="true">Documents</document-count>
-            <max-sequence todo="true">Max Sequence</max-sequence>
-            <uuid todo="true">Document UUID</uuid>
-            <status todo="true">Status</status>
-            <sequence todo="true">Ajax Updates</sequence>
-            <pool-name todo="true">Memory Pool</pool-name>
-            <type todo="true">Type</type>
-            <used todo="true">Used</used>
-            <committed todo="true">Committed</committed>
-            <max todo="true">Max</max>
-            <gc-name todo="true">Collector</gc-name>
-            <collections todo="true">Collections</collections>
-            <total-time todo="true">Total Time</total-time>
+            <cache-name>Memòria cau / magatzem</cache-name>
+            <engine>Motor</engine>
+            <heap-entries>Entrades en memòria</heap-entries>
+            <total-entries>Total d'entrades</total-entries>
+            <limits>Límits i caducitat</limits>
+            <est-heap>Memòria estimada</est-heap>
+            <disk-store>Magatzem en disc (fitxers)</disk-store>
+            <hits-misses>Encerts / errades</hits-misses>
+            <hit-rate>Taxa d'encerts</hit-rate>
+            <evictions>Expulsions</evictions>
+            <actions>Accions</actions>
+            <form-or-path>Formulari / camí</form-or-path>
+            <mode>Mode</mode>
+            <digest>Empremta</digest>
+            <controls>Controls</controls>
+            <models>Models</models>
+            <template-size>Plantilla</template-size>
+            <static-dom-size>DOM estàtic</static-dom-size>
+            <encoded-size>Estat codificat</encoded-size>
+            <compiled>Compilat</compiled>
+            <idle>Inactiu</idle>
+            <request-path>Camí de la sol·licitud</request-path>
+            <document-count>Documents</document-count>
+            <max-sequence>Seqüència màxima</max-sequence>
+            <uuid>UUID del document</uuid>
+            <status>Estat</status>
+            <sequence>Actualitzacions Ajax</sequence>
+            <pool-name>Agrupació de memòria</pool-name>
+            <type>Tipus</type>
+            <used>Utilitzada</used>
+            <committed>Reservada</committed>
+            <max>Màx.</max>
+            <gc-name>Recol·lector</gc-name>
+            <collections>Recol·leccions</collections>
+            <total-time>Temps total</total-time>
         </columns>
         <labels>
-            <orbeon-version todo="true">Orbeon Forms</orbeon-version>
-            <uptime todo="true">Uptime</uptime>
-            <updated todo="true">Snapshot</updated>
-            <committed todo="true">Committed</committed>
-            <of-max-heap todo="true">of max heap</of-max-heap>
-            <files-on-disk todo="true">files on disk</files-on-disk>
-            <live-docs todo="true">live in heap</live-docs>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <active-requests todo="true">active locks</active-requests>
-            <status-cached todo="true">Cached</status-cached>
-            <status-in-request todo="true">In request</status-in-request>
-            <status-cached-lower todo="true">cached</status-cached-lower>
-            <status-in-request-lower todo="true">in request</status-in-request-lower>
-            <store-entries todo="true">entries</store-entries>
-            <processors todo="true">Processors</processors>
-            <non-heap todo="true">Non-Heap Used</non-heap>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <max-heap todo="true">Max heap</max-heap>
+            <orbeon-version>Orbeon Forms</orbeon-version>
+            <uptime>Temps en funcionament</uptime>
+            <updated>Captura</updated>
+            <committed>Reservada</committed>
+            <of-max-heap>de la memòria màxima</of-max-heap>
+            <files-on-disk>fitxers en disc</files-on-disk>
+            <live-docs>actius en memòria</live-docs>
+            <http-sessions>sessions HTTP</http-sessions>
+            <active-requests>bloquejos actius</active-requests>
+            <status-cached>En memòria cau</status-cached>
+            <status-in-request>En sol·licitud</status-in-request>
+            <status-cached-lower>en memòria cau</status-cached-lower>
+            <status-in-request-lower>en sol·licitud</status-in-request-lower>
+            <store-entries>entrades</store-entries>
+            <processors>Processadors</processors>
+            <non-heap>Memòria no heap utilitzada</non-heap>
+            <sort-ascending>ascendent</sort-ascending>
+            <sort-descending>descendent</sort-descending>
+            <window>Període</window>
+            <auto-refresh>Actualització automàtica</auto-refresh>
+            <auto-off>Desactivada</auto-off>
+            <max-heap>Memòria màxima</max-heap>
         </labels>
         <pages>
-            <summary todo="true">Form Runner Summary</summary>
-            <home todo="true">Forms Admin</home>
-            <landing todo="true">Landing</landing>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <summary>Pàgina de resum de Form Runner</summary>
+            <home>Administració de formularis</home>
+            <landing>Inici</landing>
+            <console>Consola d'administració</console>
+            <analytics>Analítica de formularis</analytics>
         </pages>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <clear todo="true">Clear</clear>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Actualitzar</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Gràfics</charts>
+            <clear>Buidar</clear>
         </buttons>
         <messages>
-            <no-static-states todo="true">No XForms static states are currently cached in memory.</no-static-states>
-            <no-live-documents todo="true">No live XForms documents are currently in JVM heap.</no-live-documents>
-            <live-documents-note todo="true">Only documents currently in JVM heap (cached in xforms.cache.live-documents or actively handling a request) appear below. Open forms evicted when this cache reaches its limit remain active in xforms.store.dynamic-states and rehydrate automatically on interaction.</live-documents-note>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
-            <no-chart-data todo="true">No data available yet.</no-chart-data>
+            <no-static-states>No hi ha cap estat estàtic XForms a la memòria cau en aquest moment.</no-static-states>
+            <no-live-documents>No hi ha cap document XForms actiu a la memòria JVM en aquest moment.</no-live-documents>
+            <live-documents-note>Només es mostren els documents que són a la memòria JVM en aquest moment (a la memòria cau xforms.cache.live-documents o processant una sol·licitud). Els formularis oberts que s'expulsen quan aquesta memòria cau arriba al seu límit continuen actius a xforms.store.dynamic-states i es restauren automàticament quan l'usuari hi interactua.</live-documents-note>
+            <sorted-announcement>Ordenat per {0}, {1}</sorted-announcement>
+            <no-chart-data>Encara no hi ha dades disponibles.</no-chart-data>
         </messages>
         <charts>
-            <memory-trend title="Memory &amp; Disk Trend" subtitle="JVM heap, estimated cache heap, and disk stores"/>
-            <activity-trend title="Cache Throughput &amp; Evictions" subtitle="Aggregate lookup rates and eviction deltas"/>
-            <heap-breakdown title="Estimated Cache Heap Share" subtitle="Top caches and stores by estimated heap footprint"/>
-            <static-anatomy title="Compiled Form Memory Anatomy" subtitle="Top compiled forms by static DOM, HTML template, and XPath/control analysis"/>
-            <live-docs-trend title="Sessions, Live Heap &amp; State Store" subtitle="Open HTTP sessions, live heap documents, and dynamic state store entries"/>
-            <live-docs-by-path title="Live Document Heap by Request Path" subtitle="Top active form paths by total estimated heap"/>
-            <gc-trend title="GC Pause Activity" subtitle="Collection pause time and collection count per sample interval"/>
-            <memory-pools title="JVM Memory Pools" subtitle="Used vs. committed headroom across heap and non-heap pools"/>
+            <memory-trend title="Evolució de la memòria i del disc" subtitle="Memòria JVM, memòria estimada de les memòries cau i magatzems en disc"/>
+            <activity-trend title="Rendiment i expulsions de la memòria cau" subtitle="Taxes agregades de consultes i increments d'expulsions"/>
+            <heap-breakdown title="Proporció estimada de memòria de les memòries cau" subtitle="Principals memòries cau i magatzems per ocupació estimada de memòria"/>
+            <static-anatomy title="Anatomia de la memòria dels formularis compilats" subtitle="Principals formularis compilats per DOM estàtic, plantilla HTML i anàlisi d'XPath i de controls"/>
+            <live-docs-trend title="Sessions, memòria activa i magatzem d'estat" subtitle="Sessions HTTP obertes, documents actius en memòria i entrades del magatzem d'estats dinàmics"/>
+            <live-docs-by-path title="Memòria dels documents actius per camí de la sol·licitud" subtitle="Principals camins de formularis actius per memòria total estimada"/>
+            <gc-trend title="Activitat de pauses del GC" subtitle="Temps de pausa i nombre de recol·leccions per interval de mostreig"/>
+            <memory-pools title="Agrupacions de memòria de la JVM" subtitle="Memòria utilitzada respecte al marge reservat a les agrupacions heap i no heap"/>
             <series>
-                <heap-used todo="true">JVM Heap Used</heap-used>
-                <cache-heap todo="true">Est. Cache Heap</cache-heap>
-                <disk-store todo="true">Disk Stores</disk-store>
-                <heap-committed todo="true">Heap Committed</heap-committed>
-                <hits-rate todo="true">Hits / sec</hits-rate>
-                <misses-rate todo="true">Misses / sec</misses-rate>
-                <evictions todo="true">Evictions</evictions>
-                <static-dom todo="true">Static DOM</static-dom>
-                <template todo="true">HTML Template</template>
-                <analysis-other todo="true">XPath &amp; Control Analysis</analysis-other>
-                <live-docs todo="true">Live Docs (Heap)</live-docs>
-                <state-store todo="true">Dynamic State Store</state-store>
-                <sessions todo="true">HTTP Sessions</sessions>
-                <live-doc-heap todo="true">Live Document Heap</live-doc-heap>
-                <gc-pause-ms todo="true">GC Pause Time</gc-pause-ms>
-                <gc-collections todo="true">Collections</gc-collections>
-                <pool-used todo="true">Used</pool-used>
-                <pool-headroom todo="true">Committed Headroom</pool-headroom>
+                <heap-used>Memòria JVM utilitzada</heap-used>
+                <cache-heap>Memòria est. de les memòries cau</cache-heap>
+                <disk-store>Magatzems en disc</disk-store>
+                <heap-committed>Memòria reservada</heap-committed>
+                <hits-rate>Encerts / s</hits-rate>
+                <misses-rate>Errades / s</misses-rate>
+                <evictions>Expulsions</evictions>
+                <static-dom>DOM estàtic</static-dom>
+                <template>Plantilla HTML</template>
+                <analysis-other>Anàlisi d'XPath i de controls</analysis-other>
+                <live-docs>Documents actius (memòria)</live-docs>
+                <state-store>Magatzem d'estats dinàmics</state-store>
+                <sessions>Sessions HTTP</sessions>
+                <live-doc-heap>Memòria dels documents actius</live-doc-heap>
+                <gc-pause-ms>Temps de pausa del GC</gc-pause-ms>
+                <gc-collections>Recol·leccions</gc-collections>
+                <pool-used>Utilitzada</pool-used>
+                <pool-headroom>Marge reservat</pool-headroom>
             </series>
         </charts>
         <cache-descriptions>
-            <core-cache-pipelines todo="true" title="Pipeline &amp; Resource Cache">Caches compiled XPL pipelines, XSLT stylesheets, and parsed XML configuration files in memory so Orbeon Forms does not have to re-parse them on every request. Entries are automatically invalidated whenever an underlying resource changes, and clearing this cache is safe.</core-cache-pipelines>
-            <core-cache-properties todo="true" title="Configuration Properties Cache">Caches parsed configuration property sets (from XML files and the Configuration UI) along with their change tags so property lookups stay fast on every request. Clearing this cache is safe and forces a fresh reload from property providers on the next request.</core-cache-properties>
-            <core-cache-xpath todo="true" title="XPath Expression Cache">Caches compiled XPath expressions used by formulas, validations, visibility rules, and actions across all forms. Evicting or clearing entries is safe — expressions are recompiled automatically the next time they are evaluated.</core-cache-xpath>
-            <fr-cache-form-metadata todo="true" title="Form Metadata Cache">Caches published form metadata queried from the database (such as latest version numbers, permissions, indexed fields, and encrypted fields) for a short time to reduce database traffic. Publishing a form invalidates its entry automatically, and clearing this cache is safe.</fr-cache-form-metadata>
-            <fr-store-external-modes todo="true" title="External Mode State Store">Temporarily stores encrypted form state tokens when transitioning between Form Runner and external workflows (such as external review, PDF, or callback pages). Entries expire automatically after a short time.</fr-store-external-modes>
-            <xforms-cache-live-documents todo="true" title="Live Form Documents Cache">Keeps recently used open form instances ready in JVM memory for fast interactive updates. When this cache reaches its entry or memory limit, the least recently used open forms are passivated to &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; rather than lost, and rehydrate automatically when the user interacts with them again.</xforms-cache-live-documents>
-            <xforms-cache-shared-instances todo="true" title="Shared Read-Only Instances Cache">Shares read-only XML data instances (such as localized form resources and static lookup lists) across all users viewing the same form so each open form does not keep its own copy in memory. Clearing this cache is safe — shared data is reloaded on demand.</xforms-cache-shared-instances>
-            <xforms-cache-static-states todo="true" title="Compiled Form Definitions Cache">Holds the analyzed structure, formulas, and HTML template of each loaded form in JVM memory, shared by all users opening that form. If an entry is evicted or cleared, Orbeon Forms restores it automatically from &lt;code&gt;xforms.store.static-states&lt;/code&gt; (or recompiles the form if needed).</xforms-cache-static-states>
-            <xforms-cache-xbl-bindings todo="true" title="Global XBL Component Library">Holds the shared definitions of built-in and custom UI controls (such as date pickers, dropdowns, grids, and section templates) loaded once for the entire server. Because all forms share this single library in memory, it stays resident for the lifetime of the server.</xforms-cache-xbl-bindings>
-            <xforms-store-asset-bundles todo="true" title="Combined JS &amp; CSS Bundles Store">Maps hashed JavaScript and CSS bundle URLs to the list of scripts and stylesheets needed by each page, overflowing older mappings to disk when needed so browsers can reliably load combined page assets.</xforms-store-asset-bundles>
-            <xforms-store-dynamic-states todo="true" title="Form Session State Store">Stores the initial and passivated data of open user forms (in memory and overflowed to disk) so users never lose their work when a form leaves &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; or when navigating back in the browser. Entries are cleaned up automatically when user sessions end or expire.</xforms-store-dynamic-states>
-            <xforms-store-static-states todo="true" title="Compressed Form Definitions Store">Stores compact, compressed snapshots of compiled forms (with disk overflow) behind &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. When a large form leaves the in-memory static state cache, it is restored quickly from this store without recompiling from scratch.</xforms-store-static-states>
+            <core-cache-pipelines title="Memòria cau de pipelines i recursos">Desa a la memòria cau els pipelines XPL compilats, els fulls d'estil XSLT i els fitxers de configuració XML analitzats perquè Orbeon Forms no els hagi de tornar a analitzar a cada sol·licitud. Les entrades s'invaliden automàticament quan canvia el recurs corresponent, i buidar aquesta memòria cau és segur.</core-cache-pipelines>
+            <core-cache-properties title="Memòria cau de propietats de configuració">Desa a la memòria cau els conjunts de propietats de configuració analitzats (dels fitxers XML i de la interfície de configuració) amb les seves etiquetes de canvi, perquè la consulta de propietats sigui ràpida a cada sol·licitud. Buidar aquesta memòria cau és segur i força una nova càrrega des dels proveïdors de propietats a la sol·licitud següent.</core-cache-properties>
+            <core-cache-xpath title="Memòria cau d'expressions XPath">Desa a la memòria cau les expressions XPath compilades que fan servir les fórmules, les validacions, les regles de visibilitat i les accions de tots els formularis. Expulsar o buidar entrades és segur: les expressions es tornen a compilar automàticament la propera vegada que s'avaluen.</core-cache-xpath>
+            <fr-cache-form-metadata title="Memòria cau de metadades de formularis">Desa a la memòria cau durant poc temps les metadades dels formularis publicats consultades a la base de dades (com ara els números de l'última versió, els permisos, els camps indexats i els camps xifrats) per reduir el trànsit amb la base de dades. Publicar un formulari invalida automàticament la seva entrada, i buidar aquesta memòria cau és segur.</fr-cache-form-metadata>
+            <fr-store-external-modes title="Magatzem d'estat dels modes externs">Desa temporalment els testimonis xifrats de l'estat del formulari en passar de Form Runner a fluxos externs (com ara les pàgines de revisió externa, de PDF o de retorn). Les entrades caduquen automàticament al cap de poc temps.</fr-store-external-modes>
+            <xforms-cache-live-documents title="Memòria cau de documents de formulari actius">Manté a la memòria JVM les instàncies de formularis oberts utilitzades recentment, a punt per a actualitzacions interactives ràpides. Quan aquesta memòria cau arriba al límit d'entrades o de memòria, els formularis oberts utilitzats fa més temps es passiven a &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; en lloc de perdre's, i es restauren automàticament quan l'usuari hi torna a interactuar.</xforms-cache-live-documents>
+            <xforms-cache-shared-instances title="Memòria cau d'instàncies compartides de només lectura">Comparteix les instàncies de dades XML de només lectura (com ara els recursos localitzats del formulari i les llistes de valors estàtiques) entre tots els usuaris que visualitzen el mateix formulari, perquè cada formulari obert no en guardi la seva pròpia còpia a la memòria. Buidar aquesta memòria cau és segur: les dades compartides es tornen a carregar quan cal.</xforms-cache-shared-instances>
+            <xforms-cache-static-states title="Memòria cau de definicions de formularis compilades">Conserva a la memòria JVM l'estructura analitzada, les fórmules i la plantilla HTML de cada formulari carregat, compartides per tots els usuaris que obren aquest formulari. Si una entrada s'expulsa o es buida, Orbeon Forms la restaura automàticament des de &lt;code&gt;xforms.store.static-states&lt;/code&gt; (o torna a compilar el formulari si cal).</xforms-cache-static-states>
+            <xforms-cache-xbl-bindings title="Biblioteca global de components XBL">Conserva les definicions compartides dels controls d'interfície integrats i personalitzats (com ara selectors de data, desplegables, graelles i plantilles de secció), carregades una sola vegada per a tot el servidor. Com que tots els formularis comparteixen aquesta única biblioteca a la memòria, hi roman durant tota la vida del servidor.</xforms-cache-xbl-bindings>
+            <xforms-store-asset-bundles title="Magatzem de paquets JS i CSS combinats">Associa els URL dels paquets JavaScript i CSS amb hash a la llista d'scripts i fulls d'estil que necessita cada pàgina, i desa al disc les associacions més antigues quan cal, perquè els navegadors puguin carregar de manera fiable els recursos combinats de la pàgina.</xforms-store-asset-bundles>
+            <xforms-store-dynamic-states title="Magatzem d'estat de les sessions de formulari">Desa les dades inicials i passivades dels formularis oberts pels usuaris (en memòria i, si cal, al disc) perquè els usuaris no perdin mai la feina quan un formulari surt de &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; o quan tornen enrere al navegador. Les entrades s'eliminen automàticament quan les sessions dels usuaris es tanquen o caduquen.</xforms-store-dynamic-states>
+            <xforms-store-static-states title="Magatzem de definicions de formularis comprimides">Desa instantànies compactes i comprimides dels formularis compilats (amb desbordament al disc) darrere de &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. Quan un formulari gran surt de la memòria cau d'estats estàtics, es restaura ràpidament des d'aquest magatzem sense tornar-lo a compilar des de zero.</xforms-store-static-states>
         </cache-descriptions>
     </console>
     <analytics>
-        <title todo="true">Forms Analytics</title>
+        <title>Analítica de formularis</title>
         <cards>
-            <active-sessions todo="true">Active Form Sessions</active-sessions>
-            <active-users todo="true">Connected &amp; Active Users</active-users>
-            <completion-rate todo="true">Session Completion Rate</completion-rate>
-            <sessions-with-errors todo="true">Sessions with Errors</sessions-with-errors>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
+            <active-sessions>Sessions de formulari actives</active-sessions>
+            <active-users>Usuaris connectats i actius</active-users>
+            <completion-rate>Taxa de finalització de les sessions</completion-rate>
+            <sessions-with-errors>Sessions amb errors</sessions-with-errors>
+            <submitted-data>Dades tramitades</submitted-data>
+            <published-forms>Formularis publicats</published-forms>
         </cards>
         <tabs>
-            <form-sessions todo="true">Form Sessions</form-sessions>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
-            <users todo="true">Users</users>
-            <timings todo="true">Timings</timings>
+            <form-sessions>Sessions de formulari</form-sessions>
+            <submitted-data>Dades tramitades</submitted-data>
+            <published-forms>Formularis publicats</published-forms>
+            <users>Usuaris</users>
+            <timings>Temps de resposta</timings>
         </tabs>
         <sections>
-            <funnel-by-form todo="true">Session Funnel &amp; Outcomes by Form</funnel-by-form>
-            <active-recent-sessions todo="true">Active &amp; Recent Form Sessions</active-recent-sessions>
-            <submitted-by-form todo="true">Submitted Data &amp; Drafts by Form</submitted-by-form>
-            <workflow-stages todo="true">Workflow Stages Breakdown</workflow-stages>
-            <apps-summary todo="true">Applications Summary</apps-summary>
-            <published-inventory todo="true">Published Forms Inventory</published-inventory>
-            <submitting-users todo="true">Submitting Users Breakdown</submitting-users>
-            <active-user-sessions todo="true">Currently Connected User Sessions</active-user-sessions>
-            <timings-by-category todo="true">Latency by Operation Category</timings-by-category>
-            <timings-by-form todo="true">Latency by Form</timings-by-form>
+            <funnel-by-form>Embut de sessions i resultats per formulari</funnel-by-form>
+            <active-recent-sessions>Sessions de formulari actives i recents</active-recent-sessions>
+            <submitted-by-form>Dades tramitades i esborranys per formulari</submitted-by-form>
+            <workflow-stages>Desglossament per estat del flux de treball</workflow-stages>
+            <apps-summary>Resum de les aplicacions</apps-summary>
+            <published-inventory>Inventari de formularis publicats</published-inventory>
+            <submitting-users>Desglossament per usuari que tramita</submitting-users>
+            <active-user-sessions>Sessions d'usuari connectades actualment</active-user-sessions>
+            <timings-by-category>Latència per categoria d'operació</timings-by-category>
+            <timings-by-form>Latència per formulari</timings-by-form>
         </sections>
         <columns>
-            <app todo="true">Application</app>
-            <form todo="true">Form</form>
-            <title todo="true">Title</title>
-            <version todo="true">Version</version>
-            <versions todo="true">Versions</versions>
-            <mode todo="true">Mode</mode>
-            <status todo="true">Status</status>
-            <user todo="true">User</user>
-            <opened todo="true">Opened</opened>
-            <bounced todo="true">Bounced</bounced>
-            <interacted todo="true">Interacted</interacted>
-            <drafts-saved todo="true">Drafts Saved</drafts-saved>
-            <submitted todo="true">Submitted</submitted>
-            <in-window todo="true">In Window</in-window>
-            <drafts todo="true">Drafts</drafts>
-            <abandoned todo="true">Abandoned</abandoned>
-            <completion todo="true">Completion</completion>
-            <errors todo="true">Errors</errors>
-            <avg-time-spent todo="true">Avg Time Spent</avg-time-spent>
-            <time-spent todo="true">Time Spent</time-spent>
-            <ajax-updates todo="true">Ajax Updates</ajax-updates>
-            <active-serialized todo="true">Active / Serialized</active-serialized>
-            <expires-in todo="true">Expires In</expires-in>
-            <latest-submission todo="true">Latest Activity</latest-submission>
-            <workflow-stage todo="true">Workflow Stage</workflow-stage>
-            <share todo="true">Share</share>
-            <published-forms todo="true">Forms</published-forms>
-            <available todo="true">Available</available>
-            <unavailable todo="true">Unavailable</unavailable>
-            <last-modified todo="true">Last Modified</last-modified>
-            <modified-by todo="true">Modified By</modified-by>
-            <distinct-forms todo="true">Forms</distinct-forms>
-            <session todo="true">Session</session>
-            <active-forms todo="true">Active Forms</active-forms>
-            <session-age todo="true">Session Age</session-age>
-            <idle todo="true">Idle</idle>
-            <category todo="true">Operation</category>
-            <count todo="true">Count</count>
-            <avg todo="true">Avg</avg>
-            <p50 todo="true">p50</p50>
-            <p95 todo="true">p95</p95>
-            <max todo="true">Max</max>
-            <loads todo="true">Loads</loads>
-            <avg-load todo="true">Avg Load</avg-load>
-            <p95-load todo="true">p95 Load</p95-load>
-            <avg-ajax todo="true">Avg Ajax</avg-ajax>
-            <saves todo="true">Saves</saves>
-            <avg-save todo="true">Avg Save</avg-save>
-            <service-calls todo="true">Services</service-calls>
-            <avg-service todo="true">Avg Service</avg-service>
-            <actions todo="true">Actions</actions>
+            <app>Aplicació</app>
+            <form>Formulari</form>
+            <title>Títol</title>
+            <version>Versió</version>
+            <versions>Versions</versions>
+            <mode>Mode</mode>
+            <status>Estat</status>
+            <user>Usuari</user>
+            <opened>Obertes</opened>
+            <bounced>Sense interacció</bounced>
+            <interacted>Amb interacció</interacted>
+            <drafts-saved>Esborranys desats</drafts-saved>
+            <submitted>Tramitades</submitted>
+            <in-window>En el període</in-window>
+            <drafts>Esborranys</drafts>
+            <abandoned>Abandonades</abandoned>
+            <completion>Finalització</completion>
+            <errors>Errors</errors>
+            <avg-time-spent>Temps mitjà dedicat</avg-time-spent>
+            <time-spent>Temps dedicat</time-spent>
+            <ajax-updates>Actualitzacions Ajax</ajax-updates>
+            <active-serialized>Actiu / serialitzat</active-serialized>
+            <expires-in>Caduca d'aquí a</expires-in>
+            <latest-submission>Darrera activitat</latest-submission>
+            <workflow-stage>Estat del flux de treball</workflow-stage>
+            <share>Proporció</share>
+            <published-forms>Formularis</published-forms>
+            <available>Disponibles</available>
+            <unavailable>No disponibles</unavailable>
+            <last-modified>Darrera modificació</last-modified>
+            <modified-by>Modificat per</modified-by>
+            <distinct-forms>Formularis</distinct-forms>
+            <session>Sessió</session>
+            <active-forms>Formularis actius</active-forms>
+            <session-age>Antiguitat de la sessió</session-age>
+            <idle>Inactiu</idle>
+            <category>Operació</category>
+            <count>Recompte</count>
+            <avg>Mitj.</avg>
+            <p50>p50</p50>
+            <p95>p95</p95>
+            <max>Màx.</max>
+            <loads>Càrregues</loads>
+            <avg-load>Càrrega mitj.</avg-load>
+            <p95-load>Càrrega p95</p95-load>
+            <avg-ajax>Ajax mitj.</avg-ajax>
+            <saves>Desaments</saves>
+            <avg-save>Desament mitj.</avg-save>
+            <service-calls>Serveis</service-calls>
+            <avg-service>Servei mitj.</avg-service>
+            <actions>Accions</actions>
         </columns>
         <labels>
-            <updated todo="true">Updated</updated>
-            <scope-all todo="true">Scope: All applications</scope-all>
-            <scope-restricted todo="true">Scope: Restricted</scope-restricted>
-            <all-apps todo="true">All applications</all-apps>
-            <all-forms todo="true">All forms</all-forms>
-            <app-filter todo="true">App</app-filter>
-            <form-filter todo="true">Form</form-filter>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <in-heap todo="true">in memory</in-heap>
-            <passivated todo="true">passivated</passivated>
-            <active-5m todo="true">active (5m)</active-5m>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <authenticated todo="true">authenticated</authenticated>
-            <anonymous todo="true">anonymous</anonymous>
-            <anonymous-user todo="true">(anonymous)</anonymous-user>
-            <opened-short todo="true">opened</opened-short>
-            <submitted-short todo="true">submitted</submitted-short>
-            <abandoned-short todo="true">abandoned</abandoned-short>
-            <of-opened todo="true">of opened sessions</of-opened>
-            <in-selected-window todo="true">in window</in-selected-window>
-            <drafts-short todo="true">drafts</drafts-short>
-            <across-apps todo="true">across {0} apps</across-apps>
-            <available-short todo="true">available</available-short>
-            <unavailable-short todo="true">unavailable</unavailable-short>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
+            <updated>Actualitzat</updated>
+            <scope-all>Abast: totes les aplicacions</scope-all>
+            <scope-restricted>Abast: restringit</scope-restricted>
+            <all-apps>Totes les aplicacions</all-apps>
+            <all-forms>Tots els formularis</all-forms>
+            <app-filter>Aplicació</app-filter>
+            <form-filter>Formulari</form-filter>
+            <window>Període</window>
+            <auto-refresh>Actualització automàtica</auto-refresh>
+            <auto-off>Desactivada</auto-off>
+            <in-heap>en memòria</in-heap>
+            <passivated>passivades</passivated>
+            <active-5m>actius (5 min)</active-5m>
+            <http-sessions>sessions HTTP</http-sessions>
+            <authenticated>autenticats</authenticated>
+            <anonymous>anònims</anonymous>
+            <anonymous-user>(anònim)</anonymous-user>
+            <opened-short>obertes</opened-short>
+            <submitted-short>tramitades</submitted-short>
+            <abandoned-short>abandonades</abandoned-short>
+            <of-opened>de les sessions obertes</of-opened>
+            <in-selected-window>en el període</in-selected-window>
+            <drafts-short>esborranys</drafts-short>
+            <across-apps>en {0} aplicacions</across-apps>
+            <available-short>disponibles</available-short>
+            <unavailable-short>no disponibles</unavailable-short>
+            <sort-ascending>ascendent</sort-ascending>
+            <sort-descending>descendent</sort-descending>
         </labels>
         <states>
-            <active-heap todo="true">Active in Memory</active-heap>
-            <passivated todo="true">Passivated</passivated>
-            <submitted todo="true">Submitted</submitted>
-            <draft-saved todo="true">Draft Saved</draft-saved>
-            <abandoned todo="true">Abandoned</abandoned>
-            <bounced todo="true">Bounced (0 int.)</bounced>
-            <error todo="true">Error</error>
-            <closed todo="true">Closed</closed>
+            <active-heap>Activa en memòria</active-heap>
+            <passivated>Passivada</passivated>
+            <submitted>Tramitada</submitted>
+            <draft-saved>Esborrany desat</draft-saved>
+            <abandoned>Abandonada</abandoned>
+            <bounced>Sense interacció (0 int.)</bounced>
+            <error>Error</error>
+            <closed>Tancada</closed>
         </states>
         <timing-categories>
-            <form-load todo="true">Form Load &amp; Initialization</form-load>
-            <ajax-update todo="true">Ajax Interactive Updates</ajax-update>
-            <save-action todo="true">Save Data &amp; Attachments</save-action>
-            <send-process todo="true">Send / Email / PDF Actions</send-process>
-            <service-call todo="true">External Service Submissions</service-call>
-            <persistence-call todo="true">Persistence Submissions</persistence-call>
+            <form-load>Càrrega i inicialització del formulari</form-load>
+            <ajax-update>Actualitzacions interactives Ajax</ajax-update>
+            <save-action>Desament de dades i adjunts</save-action>
+            <send-process>Accions d'enviament, correu i PDF</send-process>
+            <service-call>Crides a serveis externs</service-call>
+            <persistence-call>Crides a la persistència</persistence-call>
         </timing-categories>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <summary todo="true">Summary</summary>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Actualitzar</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Gràfics</charts>
+            <summary>Resum</summary>
         </buttons>
         <messages>
-            <no-funnel-data todo="true">No form sessions recorded in the selected window yet.</no-funnel-data>
-            <no-sessions todo="true">No active or recent form sessions match the current filters.</no-sessions>
-            <no-submitted-data todo="true">No submitted form records or drafts found for the selected scope.</no-submitted-data>
-            <no-workflow-stages todo="true">No submitted records with workflow stages found.</no-workflow-stages>
-            <no-published-forms todo="true">No published form definitions found for the selected scope.</no-published-forms>
-            <no-submitting-users todo="true">No user submissions found for the selected scope.</no-submitting-users>
-            <no-active-users todo="true">No connected user sessions currently match the selected scope.</no-active-users>
-            <no-form-timings todo="true">No per-form request timings recorded in the selected window yet.</no-form-timings>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
+            <no-funnel-data>Encara no s'ha registrat cap sessió de formulari en el període seleccionat.</no-funnel-data>
+            <no-sessions>Cap sessió de formulari activa o recent coincideix amb els filtres actuals.</no-sessions>
+            <no-submitted-data>No s'han trobat registres tramitats ni esborranys per a l'abast seleccionat.</no-submitted-data>
+            <no-workflow-stages>No s'han trobat registres tramitats amb estats del flux de treball.</no-workflow-stages>
+            <no-published-forms>No s'han trobat definicions de formularis publicats per a l'abast seleccionat.</no-published-forms>
+            <no-submitting-users>No s'han trobat tramitacions d'usuaris per a l'abast seleccionat.</no-submitting-users>
+            <no-active-users>Cap sessió d'usuari connectada coincideix ara amb l'abast seleccionat.</no-active-users>
+            <no-form-timings>Encara no s'han registrat temps de sol·licitud per formulari en el període seleccionat.</no-form-timings>
+            <sorted-announcement>Ordenat per {0}, {1}</sorted-announcement>
         </messages>
         <charts>
-            <empty todo="true">No data in the selected window yet.</empty>
-            <sessions-activity-title todo="true">Form Session Activity Over Time</sessions-activity-title>
-            <sessions-activity-subtitle todo="true">Opened, submitted, abandoned, and errored sessions per time bucket</sessions-activity-subtitle>
-            <sessions-funnel-title todo="true">Session Conversion Funnel</sessions-funnel-title>
-            <sessions-funnel-subtitle todo="true">Interactive form session progression and drop-off in window</sessions-funnel-subtitle>
-            <data-trend-title todo="true">Persisted Submissions &amp; Drafts Over Time</data-trend-title>
-            <data-trend-subtitle todo="true">Records created in relational persistence within the selected window</data-trend-subtitle>
-            <data-top-forms-title todo="true">Top Forms by Stored Volume</data-top-forms-title>
-            <data-top-forms-subtitle todo="true">Submitted records vs active drafts (top 10 forms)</data-top-forms-subtitle>
-            <inventory-forms-title todo="true">Published Forms by Application</inventory-forms-title>
-            <inventory-forms-subtitle todo="true">Available vs unavailable form definitions per app</inventory-forms-subtitle>
-            <inventory-data-title todo="true">Stored Records by Application</inventory-data-title>
-            <inventory-data-subtitle todo="true">Total submitted records and drafts grouped by app</inventory-data-subtitle>
-            <users-breakdown-title todo="true">Top Submitting Users</users-breakdown-title>
-            <users-breakdown-subtitle todo="true">Submitted records by user and anonymous submissions</users-breakdown-subtitle>
-            <users-trend-title todo="true">Active Users &amp; Connected Sessions</users-trend-title>
-            <users-trend-subtitle todo="true">Peak active form users and HTTP sessions per bucket</users-trend-subtitle>
-            <timings-trend-title todo="true">Request &amp; Action Latency Over Time</timings-trend-title>
-            <timings-trend-subtitle todo="true">Average form load, Ajax update, save, and service call latency</timings-trend-subtitle>
-            <timings-slowest-title todo="true">Slowest Forms (Load &amp; Save)</timings-slowest-title>
-            <timings-slowest-subtitle todo="true">Average initialization and save durations (top 10 forms)</timings-slowest-subtitle>
+            <empty>Encara no hi ha dades en el període seleccionat.</empty>
+            <sessions-activity-title>Activitat de les sessions de formulari al llarg del temps</sessions-activity-title>
+            <sessions-activity-subtitle>Sessions obertes, tramitades, abandonades i amb errors per interval de temps</sessions-activity-subtitle>
+            <sessions-funnel-title>Embut de conversió de les sessions</sessions-funnel-title>
+            <sessions-funnel-subtitle>Progressió i abandonament de les sessions de formulari interactives en el període</sessions-funnel-subtitle>
+            <data-trend-title>Tramitacions i esborranys desats al llarg del temps</data-trend-title>
+            <data-trend-subtitle>Registres creats a la persistència relacional en el període seleccionat</data-trend-subtitle>
+            <data-top-forms-title>Formularis amb més volum desat</data-top-forms-title>
+            <data-top-forms-subtitle>Registres tramitats respecte a esborranys actius (10 formularis principals)</data-top-forms-subtitle>
+            <inventory-forms-title>Formularis publicats per aplicació</inventory-forms-title>
+            <inventory-forms-subtitle>Definicions de formularis disponibles i no disponibles per aplicació</inventory-forms-subtitle>
+            <inventory-data-title>Registres desats per aplicació</inventory-data-title>
+            <inventory-data-subtitle>Total de registres tramitats i esborranys agrupats per aplicació</inventory-data-subtitle>
+            <users-breakdown-title>Usuaris amb més tramitacions</users-breakdown-title>
+            <users-breakdown-subtitle>Registres tramitats per usuari i tramitacions anònimes</users-breakdown-subtitle>
+            <users-trend-title>Usuaris actius i sessions connectades</users-trend-title>
+            <users-trend-subtitle>Màxim d'usuaris actius de formularis i de sessions HTTP per interval</users-trend-subtitle>
+            <timings-trend-title>Latència de sol·licituds i accions al llarg del temps</timings-trend-title>
+            <timings-trend-subtitle>Latència mitjana de càrrega de formularis, actualitzacions Ajax, desaments i crides a serveis</timings-trend-subtitle>
+            <timings-slowest-title>Formularis més lents (càrrega i desament)</timings-slowest-title>
+            <timings-slowest-subtitle>Durada mitjana d'inicialització i de desament (10 formularis principals)</timings-slowest-subtitle>
             <series>
-                <sessions-opened todo="true">Opened</sessions-opened>
-                <sessions-submitted todo="true">Submitted</sessions-submitted>
-                <sessions-abandoned todo="true">Abandoned</sessions-abandoned>
-                <sessions-errors todo="true">With Errors</sessions-errors>
-                <funnel-sessions todo="true">Sessions</funnel-sessions>
-                <data-submitted todo="true">Submitted</data-submitted>
-                <data-drafts todo="true">Drafts</data-drafts>
-                <forms-available todo="true">Available</forms-available>
-                <forms-unavailable todo="true">Unavailable</forms-unavailable>
-                <active-users todo="true">Active Users</active-users>
-                <connected-sessions todo="true">HTTP Sessions</connected-sessions>
-                <avg-form-load todo="true">Avg Form Load</avg-form-load>
-                <avg-ajax-update todo="true">Avg Ajax Update</avg-ajax-update>
-                <avg-save-action todo="true">Avg Save</avg-save-action>
-                <avg-service-call todo="true">Avg Service Call</avg-service-call>
+                <sessions-opened>Obertes</sessions-opened>
+                <sessions-submitted>Tramitades</sessions-submitted>
+                <sessions-abandoned>Abandonades</sessions-abandoned>
+                <sessions-errors>Amb errors</sessions-errors>
+                <funnel-sessions>Sessions</funnel-sessions>
+                <data-submitted>Tramitats</data-submitted>
+                <data-drafts>Esborranys</data-drafts>
+                <forms-available>Disponibles</forms-available>
+                <forms-unavailable>No disponibles</forms-unavailable>
+                <active-users>Usuaris actius</active-users>
+                <connected-sessions>Sessions HTTP</connected-sessions>
+                <avg-form-load>Càrrega mitjana del formulari</avg-form-load>
+                <avg-ajax-update>Actualització Ajax mitjana</avg-ajax-update>
+                <avg-save-action>Desament mitjà</avg-save-action>
+                <avg-service-call>Crida a servei mitjana</avg-service-call>
             </series>
         </charts>
     </analytics>
+
     <landing>
         <title>Pàgina de benvinguda</title>
         <titles>
@@ -865,12 +866,12 @@
             <quick-links>Dreceres</quick-links>
             <admin>Administració</admin>
             <form-runner-admin>Administrador de formularis</form-runner-admin>
-            <admin-console todo="true">Admin Console</admin-console>
-            <forms-analytics todo="true">Forms Analytics</forms-analytics>
+            <admin-console>Consola d'administració</admin-console>
+            <forms-analytics>Analítica de formularis</forms-analytics>
             <configuration>Configuració</configuration>
         </titles>
         <descriptions>
-            <forms>Accediu als formularis publicats i en curs</forms>
+            <forms>Accedir als formularis publicats i en curs</forms>
             <published-forms>Accedir als teus formularis publicats</published-forms>
             <form-builder-forms>Veure i editar els teus formularis en creació</form-builder-forms>
             <demo-forms>Proveu la col·lecció de formularis de demostració d'Orbeon Forms</demo-forms>
@@ -897,9 +898,9 @@
             <sort-by-last-modified>Ordenar per data de modificació</sort-by-last-modified>
             <new-form>Formulari nou</new-form>
             <clear-filter>Esborra el filtre</clear-filter>
-            <edit-in-form-builder>Edita a Form Builder</edit-in-form-builder>
-            <edit-in-form-builder-modified>Edita a Form Builder (canvis sense publicar)</edit-in-form-builder-modified>
-            <view-in-form-builder>Visualitza a Form Builder</view-in-form-builder>
+            <edit-in-form-builder>Editar a Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Editar a Form Builder (canvis sense publicar)</edit-in-form-builder-modified>
+            <view-in-form-builder>Veure a Form Builder</view-in-form-builder>
         </buttons>
         <messages>
             <no-forms-union>No hi ha formularis</no-forms-union>
@@ -948,8 +949,8 @@
             <reencrypt>Re encriptar definicions de formularis</reencrypt>
             <reload-resources>Recarregar recursos</reload-resources>
             <configuration>Configuració</configuration>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <console>Consola d'administració</console>
+            <analytics>Analítica de formularis</analytics>
             <reload-properties>Recarregar propietats</reload-properties>
         </buttons>
         <titles>
@@ -1208,7 +1209,7 @@
             <show-search-options>Mostrar opcions de cerca</show-search-options>
             <close-search-options>Tancar opcions de cerca</close-search-options>
             <search-options>Opcions de cerca</search-options>
-            <exact-match-hint>Exact match</exact-match-hint>
+            <exact-match-hint>Coincidència exacta</exact-match-hint>
             <partial-match-hint>Coincidència parcial</partial-match-hint>
             <any>Qualsevol</any>
             <dates>

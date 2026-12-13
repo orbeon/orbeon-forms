@@ -150,6 +150,18 @@
                             <empty>لا توجد إعدادات مخصصة لعناصر التحكم. اختر عنصر تحكم أعلاه لتجاوز إعداداته الافتراضية.</empty>
                             <none-value>(لا شيء)</none-value>
                         </resource>
+                        <resource xml:lang="ca">
+                            <select-placeholder>Trieu un control per configurar...</select-placeholder>
+                            <configure-button>Configurar</configure-button>
+                            <edit>Editar</edit>
+                            <view>Veure</view>
+                            <revert>Restablir</revert>
+                            <apply>Aplicar</apply>
+                            <cancel>Cancel·lar</cancel>
+                            <back>Enrere</back>
+                            <empty>No hi ha cap configuració personalitzada de controls. Trieu un control a dalt per redefinir-ne la configuració per defecte.</empty>
+                            <none-value>(cap)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

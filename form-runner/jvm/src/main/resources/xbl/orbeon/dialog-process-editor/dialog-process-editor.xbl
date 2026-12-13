@@ -1418,6 +1418,94 @@
                                 <remove-header>إزالة الترويسة</remove-header>
                             </http-headers>
                         </resource>
+                        <resource xml:lang="ca">
+                            <label>Editor de processos</label>
+                            <apply>Aplicar</apply>
+                            <cancel>Cancel·lar</cancel>
+                            <or>o</or>
+                            <process-name>
+                                <label>Nom del procés</label>
+                                <hint>Nom únic que identifica aquest procés (p. ex. save-final)</hint>
+                                <alert>Cal un nom de procés vàlid i únic</alert>
+                            </process-name>
+                            <process-definition>
+                                <label>Definició del procés</label>
+                                <hint>Accions separades per combinadors, p. ex. validate then save</hint>
+                                <alert>La sintaxi del procés no és vàlida</alert>
+                            </process-definition>
+                            <delete-process>Eliminar el procés</delete-process>
+                            <new-process>Nou procés</new-process>
+                            <no-steps>No hi ha cap pas definit per a aquest procés.</no-steps>
+                            <add-step>Afegir un pas</add-step>
+                            <select-action>Seleccioneu una acció…</select-action>
+                            <visual-editor>Visual</visual-editor>
+                            <code-editor>Codi</code-editor>
+                            <format>Formatar</format>
+                            <copy>Copiar</copy>
+                            <add-parameter>+ Paràmetre</add-parameter>
+                            <custom-parameter>Paràmetre personalitzat…</custom-parameter>
+                            <remove-parameter>Eliminar el paràmetre</remove-parameter>
+                            <avt-toggle>Activar o desactivar la plantilla de valor dinàmic ({…})</avt-toggle>
+                            <action-picker>
+                                <search-placeholder>Cerca accions (p. ex. save, send, xf:setvalue)…</search-placeholder>
+                                <no-results>Cap acció coincident</no-results>
+                                <all>Totes</all>
+                            </action-picker>
+                            <categories>
+                                <data-persistence>Dades i persistència</data-persistence>
+                                <data-persistence-short>Dades</data-persistence-short>
+                                <validation-errors>Validació i errors</validation-errors>
+                                <validation-errors-short>Validació</validation-errors-short>
+                                <dialogs-messages>Diàlegs i missatges</dialogs-messages>
+                                <dialogs-messages-short>Diàlegs</dialogs-messages-short>
+                                <navigation-modes>Navegació i modes</navigation-modes>
+                                <navigation-modes-short>Navegació</navigation-modes-short>
+                                <sections-wizard>Seccions i assistent</sections-wizard>
+                                <sections-wizard-short>Seccions</sections-wizard-short>
+                                <integrations>Integracions i utilitats</integrations>
+                                <integrations-short>Integracions</integrations-short>
+                                <flow-control>Control de flux</flow-control>
+                                <flow-control-short>Flux</flow-control-short>
+                                <xforms>Accions XForms</xforms>
+                                <xforms-short>XForms</xforms-short>
+                                <sub-process>Subprocessos integrats</sub-process>
+                                <form-processes>Processos personalitzats</form-processes>
+                            </categories>
+                            <alerts>
+                                <required>Valor requerit</required>
+                                <action-required>Cal una acció</action-required>
+                                <step-required>Cal com a mínim un pas</step-required>
+                                <invalid-xpath>Expressió XPath incorrecta</invalid-xpath>
+                                <invalid-avt>Plantilla de valor XPath incorrecta</invalid-avt>
+                                <invalid-boolean>Ha de ser "true", "false" o una expressió AVT</invalid-boolean>
+                                <invalid-choice>Valor de paràmetre no vàlid</invalid-choice>
+                                <invalid-token>Conté un valor no admès</invalid-token>
+                                <invalid-duration>Ha de ser una durada vàlida amb unitat (p. ex. 1000ms o 5s)</invalid-duration>
+                                <invalid-at>Ha de ser "start", "end", "all" o un enter positiu</invalid-at>
+                                <invalid-mode>Mode de destinació no admès</invalid-mode>
+                                <invalid-ncname>Ha de ser un identificador XML vàlid</invalid-ncname>
+                                <unknown-control>Nom de control desconegut</unknown-control>
+                                <unknown-section>Nom de secció desconegut</unknown-section>
+                                <unknown-process>Nom de subprocés desconegut</unknown-process>
+                                <self-process>Un procés no es pot cridar a si mateix</self-process>
+                                <unknown-param>Paràmetre no admès per a aquesta acció</unknown-param>
+                                <invalid-param-name>Cal un nom de paràmetre únic i vàlid</invalid-param-name>
+                                <invalid-header-name>Cal un nom de capçalera HTTP vàlid</invalid-header-name>
+                                <invalid-secret-name>Nom de secret no vàlid</invalid-secret-name>
+                            </alerts>
+                            <http-headers>
+                                <name-placeholder>Nom de la capçalera</name-placeholder>
+                                <value-placeholder>Valor de la capçalera</value-placeholder>
+                                <formula-placeholder>Fórmula</formula-placeholder>
+                                <text>Text</text>
+                                <formula>Fórmula</formula>
+                                <secret>Secret</secret>
+                                <raw>Valor en brut</raw>
+                                <bearer>Token Bearer</bearer>
+                                <add-header>Afegir una capçalera</add-header>
+                                <remove-header>Eliminar la capçalera</remove-header>
+                            </http-headers>
+                        </resource>
                     </_>
                 </xf:instance>
 

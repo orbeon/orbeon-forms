@@ -118,6 +118,9 @@
                         <resource xml:lang="ja">
                             <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; PDFをダウンロード</download-pdf>
                         </resource>
+                        <resource xml:lang="ca">
+                            <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; Baixar el PDF</download-pdf>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

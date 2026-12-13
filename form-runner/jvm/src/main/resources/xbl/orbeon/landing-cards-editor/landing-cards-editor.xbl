@@ -982,6 +982,120 @@
                             <alert-version>أدخل عددًا صحيحًا ≥ 1</alert-version>
                             <alert-duplicate-lang>لغة مكررة</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="ca">
+                            <readonly-hint>Activeu "Redefinir" per afegir, eliminar, reordenar o personalitzar targetes.</readonly-hint>
+                            <add-published-forms>Formularis publicats</add-published-forms>
+                            <add-form-data>Dades del formulari</add-form-data>
+                            <add-quick-links>Dreceres</add-quick-links>
+                            <add-preset>Afegir un predefinit…</add-preset>
+                            <preset-quick-links>Dreceres (creació)</preset-quick-links>
+                            <preset-admin>Enllaços d'administració</preset-admin>
+                            <preset-forms>Formularis (publicats i en curs)</preset-forms>
+                            <preset-published-forms>Formularis publicats</preset-published-forms>
+                            <preset-form-builder-forms>Formularis en construcció</preset-form-builder-forms>
+                            <preset-demo-forms>Formularis de demostració</preset-demo-forms>
+                            <preset-demo-features>Demostració de funcions</preset-demo-features>
+                            <preset-bookshelf>Prestatgeria</preset-bookshelf>
+                            <expand-all>Desplegar-ho tot</expand-all>
+                            <collapse-all>Plegar-ho tot</collapse-all>
+                            <reset-defaults>Restablir els valors predeterminats</reset-defaults>
+                            <empty-cards>No hi ha cap targeta configurada. Afegiu una targeta o un predefinit més amunt.</empty-cards>
+                            <drag-to-reorder>Arrossegar per reordenar</drag-to-reorder>
+                            <move-up>Moure la targeta amunt</move-up>
+                            <move-down>Moure la targeta avall</move-down>
+                            <remove-card>Eliminar la targeta</remove-card>
+                            <moved-announcement>{0} s''ha mogut a la posició {1} de {2}</moved-announcement>
+                            <removed-announcement>{0} s''ha eliminat</removed-announcement>
+                            <type-quick-links>Dreceres</type-quick-links>
+                            <type-published-forms>Formularis publicats</type-published-forms>
+                            <type-form-data>Dades del formulari</type-form-data>
+                            <untitled-card>Targeta sense títol</untitled-card>
+                            <links-label>Enllaços inclosos</links-label>
+                            <links-main>Enllaços de creació (Formulari nou, Formularis en construcció, Formularis publicats)</links-main>
+                            <links-admin>Enllaços d'administració (Administració de formularis, Configuració, Consola, Analítica)</links-admin>
+                            <links-all>Tots els enllaços integrats</links-all>
+                            <links-custom>Selecció personalitzada d'enllaços…</links-custom>
+                            <links-custom-label>Enllaços seleccionats</links-custom-label>
+                            <links-summary-main>Enllaços de creació</links-summary-main>
+                            <links-summary-admin>Enllaços d'administració</links-summary-admin>
+                            <links-summary-all>Tots els enllaços</links-summary-all>
+                            <links-summary-custom>{0} enllaços</links-summary-custom>
+                            <layout-label>Disposició de la targeta</layout-label>
+                            <layout-tiles>Mosaic 2×2</layout-tiles>
+                            <layout-list>Llista compacta</layout-list>
+                            <app-scope-label>Abast d'aplicacions</app-scope-label>
+                            <app-all>Totes les aplicacions</app-all>
+                            <app-all-excluding>Totes les aplicacions (excepte {0})</app-all-excluding>
+                            <app-specific>Aplicació específica</app-specific>
+                            <app-label>Nom de l'aplicació</app-label>
+                            <exclude-apps-label>Aplicacions excloses</exclude-apps-label>
+                            <exclude-apps-hint>Noms separats per espais (per exemple: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Nom del formulari</form-label>
+                            <version-mode-label>Versió del formulari</version-mode-label>
+                            <version-specific>Versió específica</version-specific>
+                            <version-default>Predeterminada (v1)</version-default>
+                            <version-number-label>Versió</version-number-label>
+                            <published-versions-hint>Versions publicades: {0}</published-versions-hint>
+                            <link-to-label>Destinació en fer clic a una fila</link-to-label>
+                            <link-to-default>Predeterminada</link-to-default>
+                            <link-to-summary>Pàgina de resum</link-to-summary>
+                            <link-to-new>Pàgina de formulari nou</link-to-new>
+                            <link-to-summary-new>Pàgina de resum + acció ràpida Nou</link-to-summary-new>
+                            <link-to-new-summary>Pàgina de formulari nou + acció ràpida Resum</link-to-new-summary>
+                            <sort-by-label>Camp d'ordenació inicial</sort-by-label>
+                            <sort-by-default>Predeterminat (darrera modificació)</sort-by-default>
+                            <sort-by-last-modified>Data de darrera modificació</sort-by-last-modified>
+                            <sort-by-title>Títol del formulari</sort-by-title>
+                            <sort-by-created>Data de creació</sort-by-created>
+                            <sort-by-app-name>Nom de l'aplicació</sort-by-app-name>
+                            <sort-by-form-name>Nom del formulari</sort-by-form-name>
+                            <sort-by-form-version>Versió del formulari</sort-by-form-version>
+                            <sort-by-last-modified-by>Darrera modificació per</sort-by-last-modified-by>
+                            <sort-dir-label>Sentit de l'ordenació</sort-dir-label>
+                            <sort-dir-default>Predeterminat per al camp</sort-dir-default>
+                            <sort-dir-asc>Ascendent</sort-dir-asc>
+                            <sort-dir-desc>Descendent</sort-dir-desc>
+                            <include-in-progress-label>Formularis en curs</include-in-progress-label>
+                            <include-in-progress-no>Només formularis publicats</include-in-progress-no>
+                            <include-in-progress-yes>Incloure els formularis de Form Builder en curs</include-in-progress-yes>
+                            <show-edit-link-label>Enllaç d'edició a Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Predeterminat (es mostra si s'inclouen els formularis en curs)</show-edit-link-default>
+                            <show-edit-link-yes>Mostrar la icona d'edició si està permès</show-edit-link-yes>
+                            <show-edit-link-no>Amagar la icona d'edició</show-edit-link-no>
+                            <title-label>Títol de la targeta</title-label>
+                            <description-label>Descripció de la targeta</description-label>
+                            <text-mode-auto-card>Automàtic</text-mode-auto-card>
+                            <text-mode-auto-form>De les metadades del formulari</text-mode-auto-form>
+                            <text-mode-none>Cap</text-mode-none>
+                            <text-mode-resource>Etiqueta localitzada integrada</text-mode-resource>
+                            <text-mode-single>Text personalitzat</text-mode-single>
+                            <text-mode-localized>Traduït per idioma</text-mode-localized>
+                            <custom-text-placeholder>Introduïu text…</custom-text-placeholder>
+                            <builtin-key-label>Clau de recurs integrada</builtin-key-label>
+                            <language-label>Idioma</language-label>
+                            <translation-label>Text</translation-label>
+                            <add-translation>Afegir un idioma</add-translation>
+                            <remove-translation>Eliminar l'idioma</remove-translation>
+                            <icon-label>Icona de la targeta</icon-label>
+                            <icon-mode-auto-form>De les metadades del formulari</icon-mode-auto-form>
+                            <icon-mode-none>Cap</icon-mode-none>
+                            <icon-mode-preset>Icona integrada</icon-mode-preset>
+                            <icon-mode-custom>URL d'imatge personalitzada</icon-mode-custom>
+                            <icon-custom-label>Camí o URL de la imatge</icon-custom-label>
+                            <icon-book>Llista de comprovació</icon-book>
+                            <icon-sports-car>Destacat / estrella</icon-sports-car>
+                            <icon-checkboxes>Graella de funcions</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Administració</icon-cogwheels>
+                            <icon-configuration>Configuració</icon-configuration>
+                            <icon-console>Consola</icon-console>
+                            <icon-analytics>Analítica</icon-analytics>
+                            <icon-crane>Treball en curs</icon-crane>
+                            <alert-required>Obligatori</alert-required>
+                            <alert-slug>Utilitzeu lletres, xifres, guions o guions baixos</alert-slug>
+                            <alert-version>Introduïu un enter ≥ 1</alert-version>
+                            <alert-duplicate-lang>Idioma duplicat</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

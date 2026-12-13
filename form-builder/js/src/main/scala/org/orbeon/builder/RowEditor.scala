@@ -139,8 +139,7 @@ object RowEditor {
         val canMove   =
           totalRows > 1 && {
             val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
-            Cell.canRowMoveTo(gridModel.cells, track.rowIndex0, track.rowIndex0 - 1) ||
-            Cell.canRowMoveTo(gridModel.cells, track.rowIndex0, track.rowIndex0 + 1)
+            Cell.rowBands(gridModel.cells).size > 1
           }
         RowState(
           gridEl     = gridEl,
@@ -215,12 +214,14 @@ object RowEditor {
 
   private sealed trait RowHoverMode
   private object RowHoverMode {
-    case object HighlightRow                      extends RowHoverMode
+    case object HighlightMove                     extends RowHoverMode
+    case object HighlightDelete                   extends RowHoverMode
     case class  InsertLine(aboveBelow: AboveBelow) extends RowHoverMode
   }
 
   def clearRowDndHover(): Unit = {
     dom.document.querySelectorAllT(".fr-grid-td.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
+    dom.document.querySelectorAllT(".fr-grid-td.fb-row-delete-cell-hover").foreach(_.classList.remove("fb-row-delete-cell-hover"))
     dom.document.querySelectorAllT(".fr-grid.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
     dom.document.querySelectorAllT(".fr-grid.fb-row-insert-hover").foreach(_.classList.remove("fb-row-insert-hover"))
     rowDndHoverFrameOpt.foreach(_.remove())
@@ -229,15 +230,44 @@ object RowEditor {
     rowInsertIndicatorOpt = None
   }
 
-  private def rowBoundsOpt(state: RowState, cells: List[html.Element]): Option[(Double, Double, Double, Double)] = {
-    val hasSpanningCell =
-      state.gridBodyEl.childrenT(".fr-grid-td").exists { cellEl =>
-        val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
-        val h  = HtmlElementCellOps.h(cellEl).getOrElse(1)
-        h > 1 && y0 <= state.rowIndex0 && state.rowIndex0 < y0 + h
-      }
+  private def hasSpanningCellOnRow(gridBodyEl: html.Element, rowIndex0: Int): Boolean =
+    gridBodyEl.childrenT(".fr-grid-td").exists { cellEl =>
+      val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
+      val h  = HtmlElementCellOps.h(cellEl).getOrElse(1)
+      h > 1 && y0 <= rowIndex0 && rowIndex0 < y0 + h
+    }
 
-    if (! hasSpanningCell && cells.nonEmpty) {
+  private def bandForRowOpt(gridBodyEl: html.Element, rowIndex0: Int): Option[Cell.RowBand] = {
+    val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
+    Cell.rowBands(gridModel.cells).find(_.contains(rowIndex0))
+  }
+
+  private def bandBoundsOpt(
+    state: RowState,
+    band : Cell.RowBand,
+    cells: List[html.Element]
+  ): Option[(Double, Double, Double, Double)] =
+    if (band.height == 1 && cells.nonEmpty) {
+      val rects = cells.map(_.getBoundingClientRect())
+      Some((
+        rects.map(_.left).min,
+        rects.map(_.top).min,
+        rects.map(_.right).max,
+        rects.map(_.bottom).max
+      ))
+    } else {
+      val gridBodyRect = state.gridBodyEl.getBoundingClientRect()
+      val tracks       = computeRowTracks(state.gridBodyEl, gridBodyRect.top + state.gridBodyEl.clientTop)
+      tracks.lift(band.startRow0).flatMap { firstTrack =>
+        tracks.lift(band.endRow0).map { lastTrack =>
+          val left = gridBodyRect.left + state.gridBodyEl.clientLeft
+          (left, firstTrack.top, left + state.gridBodyEl.clientWidth, lastTrack.bottom)
+        }
+      }
+    }
+
+  private def rowBoundsOpt(state: RowState, cells: List[html.Element]): Option[(Double, Double, Double, Double)] =
+    if (! hasSpanningCellOnRow(state.gridBodyEl, state.rowIndex0) && cells.nonEmpty) {
       val rects = cells.map(_.getBoundingClientRect())
       Some((
         rects.map(_.left).min,
@@ -253,31 +283,59 @@ object RowEditor {
         (left, track.top, left + state.gridBodyEl.clientWidth, track.bottom)
       }
     }
+
+  private def appendRowHoverFrame(
+    frGridEl : html.Element,
+    minLeft  : Double,
+    minTop   : Double,
+    maxRight : Double,
+    maxBottom: Double
+  ): Unit = {
+    val frame = dom.document.createElementT("div")
+    frame.classList.add("fb-row-dnd-hover-frame")
+    frGridEl.append(frame)
+    frame.setOffset(DomSupport.Offset(
+      left = minLeft + dom.window.pageXOffset,
+      top  = minTop  + dom.window.pageYOffset
+    ))
+    frame.style.width  = s"${maxRight - minLeft}px"
+    frame.style.height = s"${maxBottom - minTop}px"
+    rowDndHoverFrameOpt = Some(frame)
   }
 
   private def setRowHover(modeOpt: Option[RowHoverMode]): Unit = {
     clearRowDndHover()
     modeOpt.foreach { mode =>
       activeRowStateOpt.foreach { state =>
-        val cells = rowCellsForHighlight(state.gridBodyEl, state.rowIndex0)
-        rowBoundsOpt(state, cells).foreach { case (minLeft, minTop, maxRight, maxBottom) =>
-          mode match {
-            case RowHoverMode.HighlightRow =>
+        mode match {
+          case RowHoverMode.HighlightMove =>
+            val band  = bandForRowOpt(state.gridBodyEl, state.rowIndex0).getOrElse(Cell.RowBand(state.rowIndex0, state.rowIndex0))
+            val cells = rowCellsInBand(state.gridBodyEl, band)
+            bandBoundsOpt(state, band, cells).foreach { case (minLeft, minTop, maxRight, maxBottom) =>
               state.frGridEl.classList.add("fb-row-dnd-hover")
               cells.foreach(_.classList.add("fb-row-dnd-hover"))
+              appendRowHoverFrame(state.frGridEl, minLeft, minTop, maxRight, maxBottom)
+            }
 
-              val frame = dom.document.createElementT("div")
-              frame.classList.add("fb-row-dnd-hover-frame")
-              state.frGridEl.append(frame)
-              frame.setOffset(DomSupport.Offset(
-                left = minLeft + dom.window.pageXOffset,
-                top  = minTop  + dom.window.pageYOffset
-              ))
-              frame.style.width  = s"${maxRight - minLeft}px"
-              frame.style.height = s"${maxBottom - minTop}px"
-              rowDndHoverFrameOpt = Some(frame)
+          case RowHoverMode.HighlightDelete =>
+            val cells = rowCellsStartingOnRow(state.gridBodyEl, state.rowIndex0)
+            if (hasSpanningCellOnRow(state.gridBodyEl, state.rowIndex0) && cells.nonEmpty) {
+              state.frGridEl.classList.add("fb-row-dnd-hover")
+              cells.foreach { cellEl =>
+                cellEl.classList.add("fb-row-dnd-hover")
+                cellEl.classList.add("fb-row-delete-cell-hover")
+              }
+            } else {
+              rowBoundsOpt(state, cells).foreach { case (minLeft, minTop, maxRight, maxBottom) =>
+                state.frGridEl.classList.add("fb-row-dnd-hover")
+                cells.foreach(_.classList.add("fb-row-dnd-hover"))
+                appendRowHoverFrame(state.frGridEl, minLeft, minTop, maxRight, maxBottom)
+              }
+            }
 
-            case RowHoverMode.InsertLine(aboveBelow) =>
+          case RowHoverMode.InsertLine(aboveBelow) =>
+            val cells = rowCellsStartingOnRow(state.gridBodyEl, state.rowIndex0)
+            rowBoundsOpt(state, cells).foreach { case (minLeft, minTop, maxRight, maxBottom) =>
               state.frGridEl.classList.add("fb-row-insert-hover")
               val boundaryY = aboveBelow match {
                 case AboveBelow.Above => minTop
@@ -289,17 +347,26 @@ object RowEditor {
                 Some(IndicatorLine(left = minLeft, boundaryY = boundaryY, width = maxRight - minLeft, isNoop = false))
               )
               rowInsertIndicatorOpt = Some(indicator)
-          }
+            }
         }
       }
     }
   }
 
-  private def rowCellsForHighlight(gridBodyEl: html.Element, rowIndex0: Int): List[html.Element] =
+  private def rowCellsInBand(gridBodyEl: html.Element, band: Cell.RowBand): List[html.Element] =
+    gridBodyEl.childrenT(".fr-grid-td").toList
+      .filter { cellEl =>
+        val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
+        band.contains(y0)
+      }
+      .sortBy { cellEl =>
+        (HtmlElementCellOps.y(cellEl).getOrElse(1), HtmlElementCellOps.x(cellEl).getOrElse(1))
+      }
+
+  private def rowCellsStartingOnRow(gridBodyEl: html.Element, rowIndex0: Int): List[html.Element] =
     gridBodyEl.childrenT(".fr-grid-td").toList.filter { cellEl =>
       val y0 = HtmlElementCellOps.y(cellEl).getOrElse(1) - 1
-      val h  = HtmlElementCellOps.h(cellEl).getOrElse(1)
-      y0 == rowIndex0 && h == 1
+      y0 == rowIndex0
     }
 
   Position.currentContainerChanged(
@@ -449,8 +516,10 @@ object RowEditor {
       RowHoverMode.InsertLine(AboveBelow.Above)
     else if (trigger.matches(InsertBelow.classNameSelector))
       RowHoverMode.InsertLine(AboveBelow.Below)
+    else if (trigger.matches(Delete.classNameSelector))
+      RowHoverMode.HighlightDelete
     else
-      RowHoverMode.HighlightRow
+      RowHoverMode.HighlightMove
 
   // Highlight target row when hovering `.fb-row-handle` or `.fb-row-delete`, or show insertion bar for insert row actions
   dom.document.addEventListener(
@@ -478,6 +547,8 @@ object RowEditor {
       draggedRowIndex0 : Int
     )
 
+    private var currentBands        : IndexedSeq[Cell.RowBand] = IndexedSeq.empty
+    private var draggedBandIdx      : Int                      = -1
     private var dropTargets         : List[LinearDropTarget]   = Nil
     private var activeDropTargetOpt : Option[LinearDropTarget] = None
     private var ghostElOpt          : Option[html.Element]     = None
@@ -541,32 +612,34 @@ object RowEditor {
     }
 
     private def recomputeDropTargets(ctx: DragContext): Unit = {
-      val gridModel      = Cell.analyze12ColumnGridAndFillHoles(ctx.gridBodyEl, simplify = false, transpose = false)
-      val movableIndices = Cell.movableTargetRowIndices(gridModel.cells, ctx.draggedRowIndex0)
-      val gridBodyRect   = ctx.gridBodyEl.getBoundingClientRect()
-      val heights        = Position.tracksWidth(ctx.gridBodyEl, Orientation.Horizontal)
-      val gap            = rowGapPx(ctx.gridBodyEl)
-      var cursor         = gridBodyRect.top
-      val bounds         =
-        heights.toIndexedSeq.map { h =>
-          val top    = cursor
-          val bottom = top + h
-          cursor     = bottom + gap
-          (top, bottom)
-        }
+      val gridModel    = Cell.analyze12ColumnGridAndFillHoles(ctx.gridBodyEl, simplify = false, transpose = false)
+      val bands        = Cell.rowBands(gridModel.cells)
+      val bandIdx      = bands.indexWhere(_.contains(ctx.draggedRowIndex0))
+      val gridBodyRect = ctx.gridBodyEl.getBoundingClientRect()
+      val tracks       = computeRowTracks(ctx.gridBodyEl, gridBodyRect.top + ctx.gridBodyEl.clientTop)
 
-      dropTargets =
-        computeLinearDropTargetsFromRects(
-          containerLeft      = gridBodyRect.left,
-          containerWidth     = gridBodyRect.width,
-          itemTopsAndBottoms = bounds,
-          movableIndices     = movableIndices,
-          draggedIndex       = ctx.draggedRowIndex0
-        )
+      currentBands   = bands
+      draggedBandIdx = bandIdx
+
+      if (bands.size < 2 || bandIdx < 0 || tracks.size < gridModel.cells.size) {
+        dropTargets = Nil
+      } else {
+        val bandBounds =
+          bands.map(b => (tracks(b.startRow0).top, tracks(b.endRow0).bottom))
+
+        dropTargets =
+          computeLinearDropTargetsFromRects(
+            containerLeft      = gridBodyRect.left + ctx.gridBodyEl.clientLeft,
+            containerWidth     = ctx.gridBodyEl.clientWidth,
+            itemTopsAndBottoms = bandBounds,
+            movableIndices     = bands.indices,
+            draggedIndex       = bandIdx
+          )
+      }
     }
 
-    private def rowGhostLabel(gridBodyEl: html.Element, rowIndex0: Int): String = {
-      val cells = rowCellsForHighlight(gridBodyEl, rowIndex0)
+    private def rowGhostLabel(gridBodyEl: html.Element, band: Cell.RowBand): String = {
+      val cells = rowCellsInBand(gridBodyEl, band)
       val names =
         cells.flatMap { cellEl =>
           cellEl.childrenT.collectFirst {
@@ -585,7 +658,12 @@ object RowEditor {
           }.filter(_.nonEmpty)
         }
 
-      val prefix = s"#${rowIndex0 + 1}"
+      val prefix =
+        if (band.startRow0 == band.endRow0)
+          s"#${band.startRow0 + 1}"
+        else
+          s"#${band.startRow0 + 1}–${band.endRow0 + 1}"
+
       if (names.isEmpty)
         prefix
       else {
@@ -597,8 +675,10 @@ object RowEditor {
 
     private def startDrag(ctx: DragContext): Boolean = {
       recomputeDropTargets(ctx)
-      if (! dropTargets.exists(! _.isOriginalPosition)) {
-        dropTargets = Nil
+      if (! dropTargets.exists(! _.isOriginalPosition) || ! currentBands.indices.contains(draggedBandIdx)) {
+        dropTargets    = Nil
+        currentBands   = IndexedSeq.empty
+        draggedBandIdx = -1
         false
       } else {
         clearRowDndHover()
@@ -607,14 +687,16 @@ object RowEditor {
         SectionGridEditor.sectionGridEditorContainerOpt.foreach(_.hide())
         SectionGridEditor.gridMoveHandleContainerOpt.foreach(_.hide())
 
-        dimmedCells = rowCellsForHighlight(ctx.gridBodyEl, ctx.draggedRowIndex0)
+        val draggedBand = currentBands(draggedBandIdx)
+        ctx.frGridEl.classList.add("fb-row-dnd-dragging")
+        dimmedCells = rowCellsInBand(ctx.gridBodyEl, draggedBand)
         dimmedCells.foreach(_.classList.add(SourceClass))
 
         ghostElOpt = Some(
           createPillGhost(
             hostEl       = overlayHostEl(ctx.gridEl),
             iconClass    = "fa-grip-vertical",
-            labelText    = rowGhostLabel(ctx.gridBodyEl, ctx.draggedRowIndex0),
+            labelText    = rowGhostLabel(ctx.gridBodyEl, draggedBand),
             extraClasses = List("fb-canvas-dnd")
           )
         )
@@ -631,17 +713,26 @@ object RowEditor {
     private def performDrop(ctx: DragContext): Unit =
       for {
         target        <- activeDropTargetOpt
-        targetRowIdx0 <- target.targetIndexOpt
-        if targetRowIdx0 != ctx.draggedRowIndex0
+        targetBandIdx <- target.targetIndexOpt
+        if currentBands.indices.contains(draggedBandIdx) &&
+           currentBands.indices.contains(targetBandIdx)  &&
+           targetBandIdx != draggedBandIdx
       } locally {
-        FormBuilderRpcClient.api.rowMove(ctx.gridEl.id, ctx.draggedRowIndex0, targetRowIdx0)
+        FormBuilderRpcClient.api.rowMove(
+          ctx.gridEl.id,
+          currentBands(draggedBandIdx).startRow0,
+          currentBands(targetBandIdx).startRow0
+        )
       }
 
     private def cleanupVisuals(): Unit = {
+      dom.document.querySelectorAllT(".fr-grid.fb-row-dnd-dragging").foreach(_.classList.remove("fb-row-dnd-dragging"))
       dimmedCells.foreach(_.classList.remove(SourceClass))
       dimmedCells = Nil
       ghostElOpt.foreach(_.remove())
       ghostElOpt = None
+      currentBands = IndexedSeq.empty
+      draggedBandIdx = -1
       dropTargets = Nil
       activeDropTargetOpt = None
       RowEditor.unmask()

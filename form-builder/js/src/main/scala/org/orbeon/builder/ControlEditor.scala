@@ -417,7 +417,10 @@ object ControlEditor {
     }
 
   private def hideEditors(): Unit = {
-    RowEditor.clearRowDndHover()
+    val pointerTop  = Position.pointerPos.top  + Position.scrollTop
+    val pointerLeft = Position.pointerPos.left + Position.scrollLeft
+    if (RowEditor.activeStandaloneRowEditorGridBodyOpt(pointerTop, pointerLeft).isEmpty)
+      RowEditor.clearRowDndHover()
     controlEditorLeft().foreach(_.hide())
     controlEditorRight().foreach(_.hide())
     controlEditorTop().foreach(_.hide())

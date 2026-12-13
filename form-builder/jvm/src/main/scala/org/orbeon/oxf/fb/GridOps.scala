@@ -303,26 +303,27 @@ trait GridOps extends ContainerOps {
     val allCells      = gridModel.cells
     val adjustedFrom0 = fromRowPos0 % allCells.size
     val adjustedTo0   = toRowPos0   % allCells.size
+    val bands         = Cell.rowBands(allCells)
+    val fromBandIdx   = bands.indexWhere(_.contains(adjustedFrom0))
+    val toBandIdx     = bands.indexWhere(_.contains(adjustedTo0))
 
-    Cell.canRowMoveTo(allCells, adjustedFrom0, adjustedTo0) flatOption
+    (fromBandIdx >= 0 && toBandIdx >= 0 && fromBandIdx != toBandIdx) flatOption
       withDebugGridOperation("move row") {
 
-        val undo = MoveRow(gridId, adjustedFrom0, adjustedTo0)
+        val movedPairs = Cell.moveRowBand(bands, fromBandIdx, toBandIdx)
+        val newBands   = movedPairs.map(_._2)
+        val undo       = MoveRow(gridId, newBands(fromBandIdx).startRow0, newBands(toBandIdx).startRow0)
 
-        def updateY(row0: Int, newPos1: Int): Unit =
-          allCells(row0).foreach {
-            case Cell(Some(u), None, _, _, 1, _) => NodeInfoCellOps.updateY(u, newPos1)
-            case _ =>
-          }
-
-        updateY(adjustedFrom0, adjustedTo0 + 1)
-
-        if (adjustedFrom0 < adjustedTo0)
-          for (k <- (adjustedFrom0 + 1) to adjustedTo0)
-            updateY(k, k)
-        else
-          for (k <- adjustedTo0 until adjustedFrom0)
-            updateY(k, k + 2)
+        movedPairs.foreach { case (oldBand, newBand) =>
+          val deltaY = newBand.startRow0 - oldBand.startRow0
+          if (deltaY != 0)
+            (oldBand.startRow0 to oldBand.endRow0).foreach { row0 =>
+              allCells(row0).foreach {
+                case Cell(Some(u), None, _, y, _, _) => NodeInfoCellOps.updateY(u, y + deltaY)
+                case _                               =>
+              }
+            }
+        }
 
         // We want the underlying elements to be in the correct order in the XML, so re-sort all cells
         locally {

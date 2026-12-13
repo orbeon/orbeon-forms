@@ -319,76 +319,129 @@ class GridOpsTest
             |FGc
             |""".stripMargin.trim
 
-        FormBuilder.rowMove(
-          gridId      = gridElem.id,
-          fromRowPos0 = 0,
-          toRowPos0   = 1
+        assert(
+          Cell.rowBands(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = false, transpose = false).cells) ==
+            IndexedSeq(Cell.RowBand(0, 2))
         )
 
-        val afterS1 =
-          """
-            |DEC
-            |ABc
-            |FGc
-          """.stripMargin.trim
-
-        assert(afterS1 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
-
-        FormBuilder.rowMove(
-          gridId      = gridElem.id,
-          fromRowPos0 = 1,
-          toRowPos0   = 2
-        )
-
-        val afterS2 =
-          """
-            |DEC
-            |FGc
-            |ABc
-          """.stripMargin.trim
-
-        assert(afterS2 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
-
-        FormBuilder.rowMove(
-          gridId      = gridElem.id,
-          fromRowPos0 = 2,
-          toRowPos0   = 1
-        )
-
-        assert(afterS1 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
-
-        FormBuilder.rowMove(
-          gridId      = gridElem.id,
-          fromRowPos0 = 1,
-          toRowPos0   = 0
+        assert(
+          FormBuilder.rowMove(
+            gridId      = gridElem.id,
+            fromRowPos0 = 0,
+            toRowPos0   = 1
+          ).isEmpty
         )
 
         assert(beforeS == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
 
-        // Multi-row DnD shift across 2 rows (0 -> 2 shifts intermediate row 1 up rather than swapping 0 and 2)
+        rowInsertBelow(gridElem, 2)
+        val (_, mappingWithRow4) = Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)
+
+        val beforeWithRow4 =
+          """
+            |ABC
+            |DEc
+            |FGc
+            |HIJ
+          """.stripMargin.trim
+
+        assert(beforeWithRow4 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow4)._1)
+
         assert(
           Cell.movableTargetRowIndices(
             Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = false, transpose = false).cells,
             fromRowPos0 = 0
-          ) == IndexedSeq(0, 1, 2)
+          ) == IndexedSeq(0, 3)
         )
+
+        val undoMoveBandDown =
+          FormBuilder.rowMove(
+            gridId      = gridElem.id,
+            fromRowPos0 = 0,
+            toRowPos0   = 3
+          )
+
+        assert(undoMoveBandDown.contains(UndoAction.MoveRow(gridElem.id, 0, 1)))
+
+        val afterBandDown =
+          """
+            |HIJ
+            |ABC
+            |DEc
+            |FGc
+          """.stripMargin.trim
+
+        assert(afterBandDown == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow4)._1)
+
+        val redoMoveBandDown =
+          FormBuilder.rowMove(
+            gridId      = gridElem.id,
+            fromRowPos0 = 1,
+            toRowPos0   = 0
+          )
+
+        assert(redoMoveBandDown.contains(UndoAction.MoveRow(gridElem.id, 3, 0)))
+        assert(beforeWithRow4 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow4)._1)
+
+        val undoMoveRow4Up =
+          FormBuilder.rowMove(
+            gridId      = gridElem.id,
+            fromRowPos0 = 3,
+            toRowPos0   = 0
+          )
+
+        assert(undoMoveRow4Up.contains(UndoAction.MoveRow(gridElem.id, 1, 0)))
+        assert(afterBandDown == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow4)._1)
 
         FormBuilder.rowMove(
           gridId      = gridElem.id,
           fromRowPos0 = 0,
-          toRowPos0   = 2
+          toRowPos0   = 1
         )
 
-        assert(afterS2 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
+        assert(beforeWithRow4 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow4)._1)
 
-        // Inverse multi-row shift (2 -> 0, as used by Undo) restores the original order
+        rowInsertBelow(gridElem, 3)
+        val (_, mappingWithRow5) = Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow4)
+
+        val beforeWithRow5 =
+          """
+            |ABC
+            |DEc
+            |FGc
+            |HIJ
+            |KLM
+          """.stripMargin.trim
+
+        assert(beforeWithRow5 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow5)._1)
+
+        val undoShiftBandToEnd =
+          FormBuilder.rowMove(
+            gridId      = gridElem.id,
+            fromRowPos0 = 0,
+            toRowPos0   = 4
+          )
+
+        assert(undoShiftBandToEnd.contains(UndoAction.MoveRow(gridElem.id, 0, 2)))
+
+        val afterShiftBandToEnd =
+          """
+            |HIJ
+            |KLM
+            |ABC
+            |DEc
+            |FGc
+          """.stripMargin.trim
+
+        assert(afterShiftBandToEnd == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow5)._1)
+
         FormBuilder.rowMove(
           gridId      = gridElem.id,
           fromRowPos0 = 2,
           toRowPos0   = 0
         )
 
-        assert(beforeS == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mapping)._1)
+        assert(beforeWithRow5 == Cell.makeASCII(Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = true, transpose = false), mappingWithRow5)._1)
       }
     }
 

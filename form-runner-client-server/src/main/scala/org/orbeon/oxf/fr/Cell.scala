@@ -508,55 +508,78 @@ object Cell {
     }
   }
 
-  def isSingleHeightCell[Underlying](cell: Cell[Underlying]): Boolean =
-    cell match {
-      case Cell(Some(_), None,         _, _, 1, _)                  => true
-      case Cell(Some(_), Some(origin), _, y, 1, _) if origin.y == y => true
-      case _                                                        => false
-    }
+  case class RowBand(startRow0: Int, endRow0: Int) {
+    def height: Int = endRow0 - startRow0 + 1
+    def contains(row0: Int): Boolean = row0 >= startRow0 && row0 <= endRow0
+  }
 
-  private def originUnderlyingOpt[Underlying](cell: Cell[Underlying]): Option[Underlying] =
-    cell match {
-      case Cell(Some(u), None,                            _, _, _, _) => Some(u)
-      case Cell(Some(_), Some(Cell(uOpt, _, _, _, _, _)), _, _, _, _) => uOpt
-      case _                                                          => None
-    }
+  def rowBands[Underlying](allCells: List[List[Cell[Underlying]]]): IndexedSeq[RowBand] = {
+    val numRows = allCells.size
+    if (numRows == 0)
+      IndexedSeq.empty
+    else {
+      val maxEndByRow =
+        allCells.indices.map { row0 =>
+          allCells(row0).foldLeft(row0) { (acc, cell) =>
+            val endRow0 = cell match {
+              case Cell(Some(_), None,         _, y, h, _) => (y - 1) + h - 1
+              case Cell(Some(_), Some(origin), _, _, _, _) => (origin.y - 1) + origin.h - 1
+              case _                                       => row0
+            }
+            Math.max(acc, Math.min(endRow0, numRows - 1))
+          }
+        }
 
-  def areRowsCompatibleForMove[Underlying](
-    rowA: List[Cell[Underlying]],
-    rowB: List[Cell[Underlying]]
-  ): Boolean =
-    rowA.length == rowB.length &&
-      rowA.zip(rowB).forall { case (cellA, cellB) =>
-        if (isSingleHeightCell(cellA) && isSingleHeightCell(cellB))
-          true
-        else
-          ! isSingleHeightCell(cellA) &&
-          ! isSingleHeightCell(cellB) &&
-          originUnderlyingOpt(cellA).exists(originUnderlyingOpt(cellB).contains)
+      val (bands, lastStart, lastEnd) =
+        maxEndByRow.indices.tail.foldLeft((Vector.empty[RowBand], 0, maxEndByRow(0))) {
+          case ((acc, bandStart, bandEnd), row0) =>
+            if (row0 > bandEnd)
+              (acc :+ RowBand(bandStart, bandEnd), row0, maxEndByRow(row0))
+            else
+              (acc, bandStart, Math.max(bandEnd, maxEndByRow(row0)))
+        }
+
+      bands :+ RowBand(lastStart, lastEnd)
+    }
+  }
+
+  def moveRowBand(
+    bands      : IndexedSeq[RowBand],
+    fromBandIdx: Int,
+    toBandIdx  : Int
+  ): IndexedSeq[(RowBand, RowBand)] = {
+    val movedBand = bands(fromBandIdx)
+    val reordered = bands.patch(fromBandIdx, Nil, 1).patch(toBandIdx, Vector(movedBand), 0)
+    val (_, pairs) =
+      reordered.foldLeft((0, Vector.empty[(RowBand, RowBand)])) { case ((cursor, acc), oldBand) =>
+        val newBand = RowBand(cursor, cursor + oldBand.height - 1)
+        (cursor + oldBand.height, acc :+ (oldBand -> newBand))
       }
+    pairs
+  }
 
   def canRowMoveTo[Underlying](
     allCells   : List[List[Cell[Underlying]]],
     fromRowPos0: Int,
     toRowPos0  : Int
-  ): Boolean =
-    allCells.indices.contains(fromRowPos0) &&
-    allCells.indices.contains(toRowPos0)   &&
-    fromRowPos0 != toRowPos0               && {
-      val intermediateAndTarget =
-        if (fromRowPos0 < toRowPos0)
-          (fromRowPos0 + 1) to toRowPos0
-        else
-          toRowPos0 until fromRowPos0
-      intermediateAndTarget.forall(k => areRowsCompatibleForMove(allCells(fromRowPos0), allCells(k)))
-    }
+  ): Boolean = {
+    val bands       = rowBands(allCells)
+    val fromBandIdx = bands.indexWhere(_.contains(fromRowPos0))
+    val toBandIdx   = bands.indexWhere(_.contains(toRowPos0))
+    fromBandIdx >= 0 && toBandIdx >= 0 && fromBandIdx != toBandIdx
+  }
 
   def movableTargetRowIndices[Underlying](
     allCells   : List[List[Cell[Underlying]]],
     fromRowPos0: Int
-  ): IndexedSeq[Int] =
-    allCells.indices.filter(to0 => to0 == fromRowPos0 || canRowMoveTo(allCells, fromRowPos0, to0))
+  ): IndexedSeq[Int] = {
+    val bands       = rowBands(allCells)
+    val fromBandIdx = bands.indexWhere(_.contains(fromRowPos0))
+    if (fromBandIdx < 0)
+      IndexedSeq.empty
+    else
+      bands.map(_.startRow0)
+  }
 
   // For tests
   // 2025-10-01: Use `id` attribute for identifying "same" underlying elements, instead of underlying object identity,

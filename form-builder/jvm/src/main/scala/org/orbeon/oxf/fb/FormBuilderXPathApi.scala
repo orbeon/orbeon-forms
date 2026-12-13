@@ -105,18 +105,22 @@ object FormBuilderXPathApi {
   ): Unit = {
     implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
 
-    val ops  = implicitly[CellOps[NodeInfo]]
+    val ops      = implicitly[CellOps[NodeInfo]]
+    val gridElem = ops.gridForCell(currentCellElem)
+    val allCells = Cell.analyze12ColumnGridAndFillHoles(gridElem, simplify = false, transpose = false).cells
+    val bands    = Cell.rowBands(allCells)
+    val cellY0   = ops.y(currentCellElem).getOrElse(1) - 1
+    val fromIdx  = bands.indexWhere(_.contains(cellY0))
+    val toIdx    = if (Direction.withName(direction) == Direction.Up) fromIdx - 1 else fromIdx + 1
 
-    val cellY      = ops.y(currentCellElem).getOrElse(1)
-    val fromRowPos = cellY - 1
-
-    FormBuilder
-      .rowMove(
-        gridId      = ops.gridForCell(currentCellElem).id,
-        fromRowPos0 = fromRowPos,
-        toRowPos0   = if (Direction.withName(direction) == Direction.Up) fromRowPos - 1 else fromRowPos + 1
-      )
-      .foreach(Undo.pushUserUndoAction)
+    if (bands.indices.contains(fromIdx) && bands.indices.contains(toIdx))
+      FormBuilder
+        .rowMove(
+          gridId      = gridElem.id,
+          fromRowPos0 = bands(fromIdx).startRow0,
+          toRowPos0   = bands(toIdx).startRow0
+        )
+        .foreach(Undo.pushUserUndoAction)
   }
 
   def doPublish(

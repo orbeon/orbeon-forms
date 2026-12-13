@@ -939,6 +939,7 @@ body.orbeon {
     }
 
     .fr-grid.fb-row-dnd-hover,
+    .fr-grid.fb-row-dnd-dragging,
     .fr-grid.fb-row-insert-hover,
     .fr-grid.fb-grid-dnd-hover,
     .fr-section-container.fb-section-dnd-hover,
@@ -6398,11 +6399,27 @@ body.orbeon {
                     }
                 }
 
+                .fr-grid-td.fb-row-delete-cell-hover,
+                .fr-grid-td.fb-row-delete-cell-hover.fb-selected {
+                    &::after {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        pointer-events: none;
+                        box-sizing: border-box;
+                        border: 1.5px dashed var(--orbeon-fb-canvas-accent-color);
+                        border-radius: 3px;
+                        box-shadow: none;
+                        opacity: 1;
+                        z-index: 3;
+                    }
+                }
+
                 &.fb-row-insert-hover .fr-grid-td.fb-selected::after {
                     opacity: 0;
                 }
 
-                &:not(.fb-row-dnd-hover):not(.fb-row-insert-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected):not(:has(.fb-control-editor-right > div:hover, .fb-control-editor-left :is(.fb-x-merge, .fb-x-split, .fb-y-merge, .fb-y-split, .fb-cell-halign, .fb-cell-valign):not(.disabled):hover)) { // Highlight on hover on non-selected cell, to indicate it can be selected
+                &:not(.fb-row-dnd-hover):not(.fb-row-dnd-dragging):not(.fb-row-insert-hover):not(.fb-grid-dnd-hover) .fr-grid-td:hover:not(.fb-selected):not(:has(.fb-control-editor-right > div:hover, .fb-control-editor-left :is(.fb-x-merge, .fb-x-split, .fb-y-merge, .fb-y-split, .fb-cell-halign, .fb-cell-valign):not(.disabled):hover)) { // Highlight on hover on non-selected cell, to indicate it can be selected
                     background-color: var(--orbeon-fb-canvas-hover-background-color);
                     border-radius: var(--orbeon-fb-selected-border-radius);
 

@@ -126,6 +126,18 @@
                             <empty>Nenhuma definição personalizada de controlos configurada. Escolha um controlo acima para redefinir as suas definições predefinidas.</empty>
                             <none-value>(nenhum)</none-value>
                         </resource>
+                        <resource xml:lang="nl">
+                            <select-placeholder>Kies een besturingselement om te configureren...</select-placeholder>
+                            <configure-button>Configureren</configure-button>
+                            <edit>Bewerken</edit>
+                            <view>Bekijken</view>
+                            <revert>Terugdraaien</revert>
+                            <apply>Toepassen</apply>
+                            <cancel>Annuleren</cancel>
+                            <back>Terug</back>
+                            <empty>Geen aangepaste instellingen voor besturingselementen geconfigureerd. Kies hierboven een besturingselement om de standaardinstellingen ervan te overschrijven.</empty>
+                            <none-value>(geen)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

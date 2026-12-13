@@ -754,6 +754,120 @@
                             <alert-version>Introduza um número inteiro ≥ 1</alert-version>
                             <alert-duplicate-lang>Idioma duplicado</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="nl">
+                            <readonly-hint>Schakel Overschrijven in om kaarten toe te voegen, te verwijderen, opnieuw te ordenen of aan te passen.</readonly-hint>
+                            <add-published-forms>Gepubliceerde formulieren</add-published-forms>
+                            <add-form-data>Formuliergegevens</add-form-data>
+                            <add-quick-links>Snelle koppelingen</add-quick-links>
+                            <add-preset>Voorinstelling toevoegen…</add-preset>
+                            <preset-quick-links>Snelle koppelingen (ontwerpen)</preset-quick-links>
+                            <preset-admin>Beheerkoppelingen</preset-admin>
+                            <preset-forms>Formulieren (gepubliceerd en in bewerking)</preset-forms>
+                            <preset-published-forms>Gepubliceerde forms</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder-forms</preset-form-builder-forms>
+                            <preset-demo-forms>Demoforms</preset-demo-forms>
+                            <preset-demo-features>Demofuncties</preset-demo-features>
+                            <preset-bookshelf>Boekenplank</preset-bookshelf>
+                            <expand-all>Alles uitvouwen</expand-all>
+                            <collapse-all>Alles samenvouwen</collapse-all>
+                            <reset-defaults>Standaardwaarden herstellen</reset-defaults>
+                            <empty-cards>Geen kaarten geconfigureerd. Voeg hierboven een kaart of voorinstelling toe.</empty-cards>
+                            <drag-to-reorder>Slepen om de volgorde te wijzigen</drag-to-reorder>
+                            <move-up>Kaart omhoog verplaatsen</move-up>
+                            <move-down>Kaart omlaag verplaatsen</move-down>
+                            <remove-card>Kaart verwijderen</remove-card>
+                            <moved-announcement>{0} verplaatst naar positie {1} van {2}</moved-announcement>
+                            <removed-announcement>{0} verwijderd</removed-announcement>
+                            <type-quick-links>Snelle koppelingen</type-quick-links>
+                            <type-published-forms>Gepubliceerde formulieren</type-published-forms>
+                            <type-form-data>Formuliergegevens</type-form-data>
+                            <untitled-card>Naamloze kaart</untitled-card>
+                            <links-label>Opgenomen koppelingen</links-label>
+                            <links-main>Ontwerpkoppelingen (Nieuw formulier, Form Builder-forms, Gepubliceerde forms)</links-main>
+                            <links-admin>Beheerkoppelingen (Formulierenbeheer, Configuratie, Console, Analyse)</links-admin>
+                            <links-all>Alle ingebouwde koppelingen</links-all>
+                            <links-custom>Aangepaste selectie van koppelingen…</links-custom>
+                            <links-custom-label>Geselecteerde koppelingen</links-custom-label>
+                            <links-summary-main>Ontwerpkoppelingen</links-summary-main>
+                            <links-summary-admin>Beheerkoppelingen</links-summary-admin>
+                            <links-summary-all>Alle koppelingen</links-summary-all>
+                            <links-summary-custom>{0} koppelingen</links-summary-custom>
+                            <layout-label>Kaartindeling</layout-label>
+                            <layout-tiles>Tegels 2×2</layout-tiles>
+                            <layout-list>Compacte lijst</layout-list>
+                            <app-scope-label>Applicatiebereik</app-scope-label>
+                            <app-all>Alle applicaties</app-all>
+                            <app-all-excluding>Alle applicaties (behalve {0})</app-all-excluding>
+                            <app-specific>Specifieke applicatie</app-specific>
+                            <app-label>Applicatienaam</app-label>
+                            <exclude-apps-label>Uitgesloten applicaties</exclude-apps-label>
+                            <exclude-apps-hint>Namen gescheiden door spaties (bijvoorbeeld: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Formuliernaam</form-label>
+                            <version-mode-label>Formulierversie</version-mode-label>
+                            <version-specific>Specifieke versie</version-specific>
+                            <version-default>Standaard (v1)</version-default>
+                            <version-number-label>Versie</version-number-label>
+                            <published-versions-hint>Gepubliceerde versies: {0}</published-versions-hint>
+                            <link-to-label>Doel bij klikken op een rij</link-to-label>
+                            <link-to-default>Standaard</link-to-default>
+                            <link-to-summary>Samenvattingspagina</link-to-summary>
+                            <link-to-new>Pagina nieuw formulier</link-to-new>
+                            <link-to-summary-new>Samenvattingspagina + snelle actie Nieuw</link-to-summary-new>
+                            <link-to-new-summary>Pagina nieuw formulier + snelle actie Samenvatting</link-to-new-summary>
+                            <sort-by-label>Initieel sorteerveld</sort-by-label>
+                            <sort-by-default>Standaard (Laatst gewijzigd)</sort-by-default>
+                            <sort-by-last-modified>Datum laatste wijziging</sort-by-last-modified>
+                            <sort-by-title>Formuliertitel</sort-by-title>
+                            <sort-by-created>Aanmaakdatum</sort-by-created>
+                            <sort-by-app-name>Applicatienaam</sort-by-app-name>
+                            <sort-by-form-name>Formuliernaam</sort-by-form-name>
+                            <sort-by-form-version>Formulierversie</sort-by-form-version>
+                            <sort-by-last-modified-by>Laatst gewijzigd door</sort-by-last-modified-by>
+                            <sort-dir-label>Sorteerrichting</sort-dir-label>
+                            <sort-dir-default>Standaard voor het veld</sort-dir-default>
+                            <sort-dir-asc>Oplopend</sort-dir-asc>
+                            <sort-dir-desc>Aflopend</sort-dir-desc>
+                            <include-in-progress-label>Formulieren in bewerking</include-in-progress-label>
+                            <include-in-progress-no>Alleen gepubliceerde formulieren</include-in-progress-no>
+                            <include-in-progress-yes>Form Builder-formulieren in bewerking opnemen</include-in-progress-yes>
+                            <show-edit-link-label>Bewerkingskoppeling naar Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Standaard (getoond als formulieren in bewerking zijn opgenomen)</show-edit-link-default>
+                            <show-edit-link-yes>Bewerkingspictogram tonen indien toegestaan</show-edit-link-yes>
+                            <show-edit-link-no>Bewerkingspictogram verbergen</show-edit-link-no>
+                            <title-label>Kaarttitel</title-label>
+                            <description-label>Kaartbeschrijving</description-label>
+                            <text-mode-auto-card>Automatisch</text-mode-auto-card>
+                            <text-mode-auto-form>Uit formuliermetadata</text-mode-auto-form>
+                            <text-mode-none>Geen</text-mode-none>
+                            <text-mode-resource>Ingebouwd gelokaliseerd label</text-mode-resource>
+                            <text-mode-single>Aangepaste tekst</text-mode-single>
+                            <text-mode-localized>Vertaald per taal</text-mode-localized>
+                            <custom-text-placeholder>Voer tekst in…</custom-text-placeholder>
+                            <builtin-key-label>Ingebouwde resourcesleutel</builtin-key-label>
+                            <language-label>Taal</language-label>
+                            <translation-label>Tekst</translation-label>
+                            <add-translation>Taal toevoegen</add-translation>
+                            <remove-translation>Taal verwijderen</remove-translation>
+                            <icon-label>Kaartpictogram</icon-label>
+                            <icon-mode-auto-form>Uit formuliermetadata</icon-mode-auto-form>
+                            <icon-mode-none>Geen</icon-mode-none>
+                            <icon-mode-preset>Ingebouwd pictogram</icon-mode-preset>
+                            <icon-mode-custom>Aangepaste afbeeldings-URL</icon-mode-custom>
+                            <icon-custom-label>Afbeeldingspad of URL</icon-custom-label>
+                            <icon-book>Checklist</icon-book>
+                            <icon-sports-car>Uitgelicht / ster</icon-sports-car>
+                            <icon-checkboxes>Functieraster</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Beheer</icon-cogwheels>
+                            <icon-configuration>Instellingen</icon-configuration>
+                            <icon-console>Console</icon-console>
+                            <icon-analytics>Analyse</icon-analytics>
+                            <icon-crane>In ontwikkeling</icon-crane>
+                            <alert-required>Verplicht</alert-required>
+                            <alert-slug>Gebruik letters, cijfers, koppeltekens of onderstrepingstekens</alert-slug>
+                            <alert-version>Voer een geheel getal ≥ 1 in</alert-version>
+                            <alert-duplicate-lang>Dubbele taal</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

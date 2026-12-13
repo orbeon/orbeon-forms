@@ -96,7 +96,7 @@
         <move-wall>verwijder muur</move-wall>
         <split-cell>splits cel</split-cell>
         <merge-cell>voeg cellen samen</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>label</control-lhha>
         <control-settings-batch>overzicht van controls</control-settings-batch>
         <move-control-label>label verplaatsen</move-control-label>
         <move-separate-lhha>label verplaatsen</move-separate-lhha>
@@ -739,7 +739,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>Waarde van besturingselement bewaren</label>
                 <help>
                     &lt;p&gt;Indien ingeschakeld, wat de standaard is voor de meeste formulierbesturingselementen, wordt de waarde van dit besturingselement opgeslagen in de database. Dit is standaard uitgeschakeld voor:&lt;/p&gt;
                     &lt;ul&gt;
@@ -756,7 +756,7 @@
                 <value>fr-persist</value>
             </item>
             <item>
-                <label>Index control</label>
+                <label>Besturingselement indexeren</label>
                 <help>
                     &lt;p&gt;Indien ingeschakeld, wordt de waarde van dit besturingselement geïndexeerd in de database.&lt;/p&gt;
                 </help>
@@ -812,7 +812,7 @@
             <label>Control weergave</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>Besturingselement wijzigen in</label>
             <show-all>Alle besturingstypen weergeven</show-all>
             <compatible-group>Compatibel</compatible-group>
             <other-group>Overige</other-group>
@@ -1395,24 +1395,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>XML Schema uploaden</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>XML Schema</label>
+        <description>Voeg een XML Schema (.xsd) toe om besturingselementen met aangepaste eenvoudige typen te valideren.</description>
+        <attached-label>XML Schema</attached-label>
+        <status-new>Nieuw</status-new>
+        <status-modified>Gewijzigd</status-modified>
+        <download>Downloaden</download>
+        <replace>Vervangen</replace>
+        <cancel-replace>Annuleren</cancel-replace>
+        <remove>Verwijderen</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>Type</type>
+            <restriction>Basis / Beperking</restriction>
+            <in-use>In gebruik</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#1 besturingselement|1&lt;{0,number,integer} besturingselementen}</in-use-count>
+        <reset-orphaned-types>Gegevenstype van de betrokken besturingselementen terugzetten naar String</reset-orphaned-types>
         <schema-type>
-            <label>Beschikbare schema typen</label>
+            <label>Beschikbare eenvoudige typen</label>
             <hint>De beschikbare simple types in het geüploade schema</hint>
         </schema-type>
         <namespace-uri>
@@ -1436,13 +1436,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>Uw schema lijkt geen simple types te bevatten. U zult geen typen kunnen selecteren uit dit schema voor validatie</no-simple-types>
-            <has-includes>Uw schema bevat imports of includes. Deze worden gedeactiveerd.</has-includes>
-            <not-a-schema>Het geüploade bestand is geen geldig schema.</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>Uw schema bevat imports of includes. Deze zijn verwijderd omdat het insluiten van externe schema's niet wordt ondersteund.</has-includes>
+            <not-a-schema>Het geüploade bestand is geen geldig XML Schema (.xsd).</not-a-schema>
+            <malformed-xml>Het geüploade bestand is geen goed gevormde XML.</malformed-xml>
+            <invalid-schema>Het geüploade XML Schema bevat fouten: {0}</invalid-schema>
+            <pending-removal>Het bestaande XML Schema wordt verwijderd wanneer u op Toepassen klikt.</pending-removal>
+            <readonly-empty>Er is geen XML Schema aan dit formulier toegevoegd.</readonly-empty>
+            <orphaned-types>{0,choice,1#1 besturingselement gebruikt een XML Schema-type dat niet is gedefinieerd|1&lt;{0,number,integer} besturingselementen gebruiken XML Schema-typen die niet zijn gedefinieerd}: {1}.</orphaned-types>
             <new-schema-information>Nieuw schema-informatie</new-schema-information>
             <existing-schema-information>Bestaande schema-informatie</existing-schema-information>
         </messages>
@@ -1951,43 +1951,43 @@
             <new-window>Nieuw venster</new-window>
         </target>
         <set-control-value-unavailable>Bedieningswaarde instellen is alleen beschikbaar wanneer "nadat de besturingselementen klaar zijn" is geselecteerd</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>Itereren over gegevens</data-iterate>
+        <if>Voorwaarde (if)</if>
+        <repeat-clear>Herhaling wissen</repeat-clear>
+        <repeat-add-iteration>Iteratie aan herhaling toevoegen</repeat-add-iteration>
+        <repeat-remove-iteration>Iteratie uit herhaling verwijderen</repeat-remove-iteration>
+        <copy-content>Inhoud kopiëren</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>XPath van de items</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>XPath van de voorwaarde</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>Relatief ten opzichte van de huidige iteratie</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>Doelherhaling</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>Formules voor initiële waarde toepassen</label>
         </apply-defaults>
         <at>
-            <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <label>Iteratie</label>
+            <end>Laatste iteratie</end>
+            <start>Eerste iteratie</start>
+            <all>Alle iteraties</all>
+            <index>Specifieke iteratie</index>
+            <position>Iteratienummer</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>Waarschuwen als doelgegevens worden overschreven</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>In iteratie plaatsen</wrap-iterate>
+        <wrap-if>In voorwaarde plaatsen</wrap-if>
+        <ungroup>Groepering opheffen</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>De actie in het volgende geval uitvoeren</label>
+            <always>Altijd</always>
+            <new-only>Alleen in de modus "nieuw"</new-only>
         </event-mode>
         <trigger-modes>
             <label>Modi</label>
@@ -2012,7 +2012,7 @@
         <add-trigger>+ Trigger</add-trigger>
         <shared-trigger-note>Triggert ook: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>Stappen</label>
         </steps>
 
         <attachment-metadata>
@@ -2022,10 +2022,10 @@
         </attachment-metadata>
         <add-param>+ Parameter</add-param>
         <add-mapping>+ Koppeling</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>Selecteer een stap…</select-step>
+        <step-label>Stap</step-label>
+        <no-steps>Geen stappen gedefinieerd voor deze actie.</no-steps>
+        <add-step>Stap toevoegen</add-step>
         <visual-editor>Visueel</visual-editor>
         <code-editor>Code</code-editor>
         <format>Formatteren</format>
@@ -2034,25 +2034,25 @@
             <hint>Actiestappen in XML-indeling</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
+            <services-and-processes>Services en processen</services-and-processes>
+            <controls>Waarden en status van besturingselementen</controls>
+            <repeats>Herhalingen</repeats>
             <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <flow-control>Verloopbesturing</flow-control>
+            <navigation>Navigatie en feedback</navigation>
+            <form-processes>Aangepaste processen</form-processes>
+            <sub-processes>Ingebouwde subprocessen</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>Een geldige en unieke actienaam is vereist</invalid-action-name>
+            <required>Waarde is vereist</required>
+            <step-required>Een stap is vereist</step-required>
             <triggers-required>Minstens één trigger is vereist</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>Ten minste één stap is vereist</steps-required>
+            <container-empty>Container moet ten minste één stap bevatten</container-empty>
+            <invalid-avt>Onjuiste XPath-waardesjabloon</invalid-avt>
+            <invalid-ncname>Moet een geldige XML-identifier zijn</invalid-ncname>
+            <invalid-positive-integer>Moet een positief geheel getal zijn</invalid-positive-integer>
             <invalid-xml>Actie-XML is ongeldig</invalid-xml>
             <invalid-secret-name>Ongeldige geheimnaam</invalid-secret-name>
         </alerts>
@@ -2306,48 +2306,48 @@
     <dialog-process-editor>
         <label>Processen</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>Procesnaam</label>
+            <hint>Unieke naam die dit proces identificeert (bijv. save-final)</hint>
+            <alert>Een geldige en unieke procesnaam is vereist</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>Procesdefinitie</label>
+            <hint>Acties gescheiden door combinators, bijv. validate then save</hint>
+            <alert>Processyntaxis is ongeldig</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>Proces verwijderen</delete-process>
+        <new-process>Nieuw proces</new-process>
+        <no-steps>Geen stappen gedefinieerd voor dit proces.</no-steps>
+        <add-step>Stap toevoegen</add-step>
+        <process-preview>Voorbeeld van de processyntaxis</process-preview>
+        <add-parameter>+ Parameter</add-parameter>
+        <custom-parameter>Aangepaste parameter…</custom-parameter>
+        <remove-parameter>Parameter verwijderen</remove-parameter>
+        <avt-toggle>Dynamische waardesjabloon in- of uitschakelen ({…})</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>Form Runner-acties</form-runner>
+            <sub-process>Subprocessen</sub-process>
+            <flow-control>Verloopbesturing</flow-control>
+            <xforms>XForms-acties</xforms>
+            <form-processes>Processen van dit formulier</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>Waarde is vereist</required>
+            <invalid-xpath>Onjuiste XPath-expressie</invalid-xpath>
+            <invalid-avt>Onjuiste attribuutwaardesjabloon</invalid-avt>
+            <invalid-boolean>Moet "true", "false" of een AVT-expressie zijn</invalid-boolean>
+            <invalid-choice>Ongeldige parameterwaarde</invalid-choice>
+            <invalid-token>Bevat een niet-ondersteunde waarde</invalid-token>
+            <invalid-duration>Moet een geldige duur met eenheid zijn (bijv. 1000ms of 5s)</invalid-duration>
+            <invalid-at>Moet "start", "end", "all" of een positief geheel getal zijn</invalid-at>
+            <invalid-mode>Niet-ondersteunde doelmodus</invalid-mode>
+            <invalid-ncname>Moet een geldige XML-identifier zijn</invalid-ncname>
+            <unknown-control>Onbekende naam van besturingselement</unknown-control>
+            <unknown-section>Onbekende sectienaam</unknown-section>
+            <unknown-process>Onbekende naam van subproces</unknown-process>
+            <self-process>Een proces kan zichzelf niet aanroepen</self-process>
+            <unknown-param>Niet-ondersteunde parameter voor deze actie</unknown-param>
+            <invalid-param-name>Een unieke, geldige parameternaam is vereist</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2422,41 +2422,41 @@
         <duplicate>Dubbele rol</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>Naam</control-name>
+        <control-appearance>Weergave</control-appearance>
+        <choices>Keuzes</choices>
+        <validations>Validaties</validations>
+        <calculate>Berekend</calculate>
+        <default>Initieel</default>
+        <show-cell-badges>Badges van besturingselementen tonen</show-cell-badges>
+        <show-toolbar>Werkbalk tonen</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>Formulier controleren</label>
+        <no-issues>Er zijn geen problemen gevonden in deze formulierdefinitie.</no-issues>
         <blocking-errors>Los de blokkerende fouten op voordat u publiceert.</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>Corrigeer de volgende structurele fouten in de formulierbroncode:</structural-errors>
         <source-warnings>Er zijn waarschuwingen gevonden in de formulierbroncode. Bekijk ze hieronder of klik nogmaals op Toepassen om toch op te slaan:</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>Fouten</errors>
+        <warnings>Waarschuwingen</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>De gegevensstructuur van dit formulier is compatibel met de bestaande gegevens voor versie {0,number,integer}.</compatible>
+            <migration-required>Er zijn structurele wijzigingen gevonden ten opzichte van versie {0,number,integer} (toegevoegde, verwijderde of verplaatste besturingselementen). Zorg ervoor dat Eenvoudige gegevensmigratie is ingeschakeld als er bestaande gegevens in de database staan.</migration-required>
+            <incompatible>Er zijn incompatibele wijzigingen in structuur of gegevenstype gevonden ten opzichte van versie {0,number,integer}. Het overschrijven van deze versie kan problemen veroorzaken met bestaande gegevens in de database.</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>Circulaire afhankelijkheid in formules voor Berekende waarde met de besturingselementen: {0}</circular-dependency-calculate>
+            <circular-dependency-default>Circulaire afhankelijkheid in formules voor Initiële waarde met de besturingselementen: {0}</circular-dependency-default>
+            <invalid-xpath>Ongeldige XPath-expressie in {0} ({1}): {2}</invalid-xpath>
+            <unresolved-variable>Verwijzing naar onbekende variabele "${2}" in {0} ({1})</unresolved-variable>
+            <unresolved-control>Verwijzing naar onbekend besturingselement "{2}" in {0} ({1})</unresolved-control>
+            <token-without-permissions>Link met token voor de modus "{2}" in {0} ({1}) vereist de machtiging "Vereist token" voor: {3}</token-without-permissions>
+            <container-repeat-changed>Container "{0}" heeft een gewijzigde herhalingsinstelling ({1} naar {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>Besturingselement "{0}" is over herhalingsgrenzen verplaatst ({1} naar {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>Besturingselement "{0}" heeft een ander gegevenstype: "{1}" naar "{2}"</incompatible-datatype-change>
+            <data-migration-required>Wijzigingen in de gegevensstructuur ten opzichte van de gepubliceerde versie ({0})</data-migration-required>
+            <invalid-process>Ongeldig proces "{0}": {1}</invalid-process>
+            <unresolved-schema-type>Besturingselement "{0}" gebruikt onbekend XML Schema-type "{1}"</unresolved-schema-type>
             <unresolved-validation>Melding op {0} verwijst naar onbekende validatie "{1}"</unresolved-validation>
             <unresolved-separate-label>Afzonderlijk label op {0} verwijst naar onbekende besturingselement-ID "{1}"</unresolved-separate-label>
             <duplicate-control-label>Besturingselement "{0}" heeft zowel een inline label als een afzonderlijk label</duplicate-control-label>
@@ -2474,10 +2474,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>Focus op sectie</focus>
+        <unfocus>Sectiefocus verlaten</unfocus>
+        <focused-on>Focus op:</focused-on>
+        <show-all>Alle secties tonen</show-all>
     </section-focus>
     <dialog-controls>
         <label>Overzicht van controls</label>

@@ -183,6 +183,10 @@ object ControlEditor {
 
   private def showEditors(cell: Block): Unit = {
 
+    def ensureParent(parent: html.Element, child: html.Element): Unit =
+      if (child.parentElement ne parent)
+        parent.append(child)
+
     def showAndPositionLeftOrRightEditor(
       editor    : html.Element,
       offsetLeft: => Double, // by name so that this can be computed after `show()` (#7669)
@@ -235,7 +239,7 @@ object ControlEditor {
 
       controlEditorRight().foreach { rightEditor =>
         // Right editor: must be appended inside `controlEl` so Dragula sees `.fb-control-handle` as a descendant of `controlEl`
-        controlEl.append(rightEditor)
+        ensureParent(controlEl, rightEditor)
 
         val gridElOpt        = cell.el.closestOpt(".fr-grid")
         val hasSeparateLabel = ! isSepLabel && gridElOpt.exists(gridHasSeparateLabelFor(_, controlName))
@@ -270,7 +274,7 @@ object ControlEditor {
 
       controlEditorTop().foreach { topEditor =>
         // Top editor: append to `cell.el` when `isSepLabel` so badge text never pollutes `<label>`'s `innerText`/`innerHTML`
-        (if (isSepLabel) cell.el else controlEl).append(topEditor)
+        ensureParent(if (isSepLabel) cell.el else controlEl, topEditor)
         topEditor.toggleClass("fb-is-separate-label", isSepLabel)
 
         val badgeText =
@@ -298,7 +302,7 @@ object ControlEditor {
             case Some((el, _, false)) => el
             case _                    => cell.el
           }
-        leftHost.append(leftEditor)
+        ensureParent(leftHost, leftEditor)
 
         // Show only applicable split/merge icons
         val allowedDirections = Cell.canChangeSize(cell.el)

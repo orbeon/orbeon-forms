@@ -61,7 +61,7 @@
                         <resource xml:lang="sv"><yes>Ja</yes><no>Nej</no><formula-choice>Formel</formula-choice><formula>Formel</formula><alert>Felaktigt XPath-uttryck</alert></resource>
                         <resource xml:lang="fi"><yes>Kyllä</yes><no>Ei</no><formula-choice>Kaava</formula-choice><formula>Kaava</formula><alert>Virheellinen XPath-lauseke</alert></resource>
                         <resource xml:lang="nl"><yes>Ja</yes><no>Nee</no><formula-choice>Formule</formula-choice><formula>Formule</formula><alert>Ongeldige XPath expressie</alert></resource>
-                        <resource xml:lang="no"><yes>Ja</yes><no>Nei</no><formula-choice>XPath</formula-choice><formula>Formel</formula><alert>Galt XPath-uttrykk</alert></resource>
+                        <resource xml:lang="no"><yes>Ja</yes><no>Nei</no><formula-choice>Formel</formula-choice><formula>Formel</formula><alert>Galt XPath-uttrykk</alert></resource>
                         <resource xml:lang="pl"><yes>Tak</yes><no>Nie</no><formula-choice>Formuła</formula-choice><formula>Formuła</formula><alert>Niepoprawne wyrażenie XPath</alert></resource>
                         <resource xml:lang="ru"><yes>Да</yes><no>Нет</no><formula-choice>XPath</formula-choice><formula>Формула</formula><alert>Некорректное выражение XPath</alert></resource>
                         <resource xml:lang="ja"><yes>はい</yes><no>いいえ</no><formula-choice>計算式</formula-choice><formula>計算式</formula><alert>XPath式が不正です</alert></resource>

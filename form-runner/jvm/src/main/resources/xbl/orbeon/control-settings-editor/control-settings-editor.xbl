@@ -210,6 +210,18 @@
                             <empty>カスタムのコントロール設定はありません。上でコントロールを選択すると、そのデフォルト設定をオーバーライドできます。</empty>
                             <none-value>(なし)</none-value>
                         </resource>
+                        <resource xml:lang="no">
+                            <select-placeholder>Velg en kontroll som skal konfigureres...</select-placeholder>
+                            <configure-button>Konfigurer</configure-button>
+                            <edit>Rediger</edit>
+                            <view>Vis</view>
+                            <revert>Tilbakestill</revert>
+                            <apply>Bruk</apply>
+                            <cancel>Avbryt</cancel>
+                            <back>Tilbake</back>
+                            <empty>Ingen tilpassede kontrollinnstillinger er konfigurert. Velg en kontroll ovenfor for å overstyre standardinnstillingene.</empty>
+                            <none-value>(ingen)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

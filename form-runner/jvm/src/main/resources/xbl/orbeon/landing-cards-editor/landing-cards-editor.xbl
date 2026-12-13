@@ -1552,6 +1552,120 @@
                             <alert-version>1 以上の整数を入力してください</alert-version>
                             <alert-duplicate-lang>言語が重複しています</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="no">
+                            <readonly-hint>Aktiver Overstyr for å legge til, fjerne, endre rekkefølge på eller tilpasse kort.</readonly-hint>
+                            <add-published-forms>Publiserte skjemaer</add-published-forms>
+                            <add-form-data>Skjemadata</add-form-data>
+                            <add-quick-links>Hurtiglenker</add-quick-links>
+                            <add-preset>Legg til forhåndsvalg…</add-preset>
+                            <preset-quick-links>Hurtiglenker (utforming)</preset-quick-links>
+                            <preset-admin>Administrasjonslenker</preset-admin>
+                            <preset-forms>Skjemaer (publiserte og under arbeid)</preset-forms>
+                            <preset-published-forms>Publiserte skjemaer</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder-skjemaer</preset-form-builder-forms>
+                            <preset-demo-forms>Demoskjemaer</preset-demo-forms>
+                            <preset-demo-features>Demofunksjoner</preset-demo-features>
+                            <preset-bookshelf>Bokhylle</preset-bookshelf>
+                            <expand-all>Utvid alle</expand-all>
+                            <collapse-all>Skjul alle</collapse-all>
+                            <reset-defaults>Tilbakestill til standard</reset-defaults>
+                            <empty-cards>Ingen kort er konfigurert. Legg til et kort eller et forhåndsvalg ovenfor.</empty-cards>
+                            <drag-to-reorder>Dra for å endre rekkefølge</drag-to-reorder>
+                            <move-up>Flytt kortet opp</move-up>
+                            <move-down>Flytt kortet ned</move-down>
+                            <remove-card>Fjern kortet</remove-card>
+                            <moved-announcement>Flyttet {0} til posisjon {1} av {2}</moved-announcement>
+                            <removed-announcement>Fjernet {0}</removed-announcement>
+                            <type-quick-links>Hurtiglenker</type-quick-links>
+                            <type-published-forms>Publiserte skjemaer</type-published-forms>
+                            <type-form-data>Skjemadata</type-form-data>
+                            <untitled-card>Kort uten tittel</untitled-card>
+                            <links-label>Inkluderte lenker</links-label>
+                            <links-main>Utformingslenker (Nytt skjema, Form Builder-skjemaer, Publiserte skjemaer)</links-main>
+                            <links-admin>Administrasjonslenker (Skjemabehandling, Konfigurasjon, Konsoll, Analyse)</links-admin>
+                            <links-all>Alle innebygde lenker</links-all>
+                            <links-custom>Tilpasset utvalg av lenker…</links-custom>
+                            <links-custom-label>Valgte lenker</links-custom-label>
+                            <links-summary-main>Utformingslenker</links-summary-main>
+                            <links-summary-admin>Administrasjonslenker</links-summary-admin>
+                            <links-summary-all>Alle lenker</links-summary-all>
+                            <links-summary-custom>{0} lenker</links-summary-custom>
+                            <layout-label>Kortoppsett</layout-label>
+                            <layout-tiles>2×2-fliser</layout-tiles>
+                            <layout-list>Kompakt liste</layout-list>
+                            <app-scope-label>Applikasjonsomfang</app-scope-label>
+                            <app-all>Alle applikasjoner</app-all>
+                            <app-all-excluding>Alle applikasjoner (unntatt {0})</app-all-excluding>
+                            <app-specific>Bestemt applikasjon</app-specific>
+                            <app-label>Applikasjonsnavn</app-label>
+                            <exclude-apps-label>Utelatte applikasjoner</exclude-apps-label>
+                            <exclude-apps-hint>Navn atskilt med mellomrom (for eksempel: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Skjemanavn</form-label>
+                            <version-mode-label>Skjemaversjon</version-mode-label>
+                            <version-specific>Bestemt versjon</version-specific>
+                            <version-default>Standard (v1)</version-default>
+                            <version-number-label>Versjon</version-number-label>
+                            <published-versions-hint>Publiserte versjoner: {0}</published-versions-hint>
+                            <link-to-label>Mål ved klikk på rad</link-to-label>
+                            <link-to-default>Standard</link-to-default>
+                            <link-to-summary>Oversiktsside</link-to-summary>
+                            <link-to-new>Side for nytt skjema</link-to-new>
+                            <link-to-summary-new>Oversiktsside + hurtighandlingen Ny</link-to-summary-new>
+                            <link-to-new-summary>Side for nytt skjema + hurtighandlingen Oversikt</link-to-new-summary>
+                            <sort-by-label>Første sorteringsfelt</sort-by-label>
+                            <sort-by-default>Standard (Sist endret)</sort-by-default>
+                            <sort-by-last-modified>Dato sist endret</sort-by-last-modified>
+                            <sort-by-title>Skjematittel</sort-by-title>
+                            <sort-by-created>Opprettelsesdato</sort-by-created>
+                            <sort-by-app-name>Applikasjonsnavn</sort-by-app-name>
+                            <sort-by-form-name>Skjemanavn</sort-by-form-name>
+                            <sort-by-form-version>Skjemaversjon</sort-by-form-version>
+                            <sort-by-last-modified-by>Sist endret av</sort-by-last-modified-by>
+                            <sort-dir-label>Sorteringsretning</sort-dir-label>
+                            <sort-dir-default>Standard for feltet</sort-dir-default>
+                            <sort-dir-asc>Stigende</sort-dir-asc>
+                            <sort-dir-desc>Synkende</sort-dir-desc>
+                            <include-in-progress-label>Skjemaer under arbeid</include-in-progress-label>
+                            <include-in-progress-no>Bare publiserte skjemaer</include-in-progress-no>
+                            <include-in-progress-yes>Ta med Form Builder-skjemaer under arbeid</include-in-progress-yes>
+                            <show-edit-link-label>Redigeringslenke til Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Standard (vises når skjemaer under arbeid er tatt med)</show-edit-link-default>
+                            <show-edit-link-yes>Vis redigeringsikon når det er tillatt</show-edit-link-yes>
+                            <show-edit-link-no>Skjul redigeringsikon</show-edit-link-no>
+                            <title-label>Korttittel</title-label>
+                            <description-label>Kortbeskrivelse</description-label>
+                            <text-mode-auto-card>Automatisk</text-mode-auto-card>
+                            <text-mode-auto-form>Fra skjemaets metadata</text-mode-auto-form>
+                            <text-mode-none>Ingen</text-mode-none>
+                            <text-mode-resource>Innebygd lokalisert etikett</text-mode-resource>
+                            <text-mode-single>Tilpasset tekst</text-mode-single>
+                            <text-mode-localized>Oversatt per språk</text-mode-localized>
+                            <custom-text-placeholder>Skriv inn tekst…</custom-text-placeholder>
+                            <builtin-key-label>Innebygd ressursnøkkel</builtin-key-label>
+                            <language-label>Språk</language-label>
+                            <translation-label>Tekst</translation-label>
+                            <add-translation>Legg til språk</add-translation>
+                            <remove-translation>Fjern språk</remove-translation>
+                            <icon-label>Kortikon</icon-label>
+                            <icon-mode-auto-form>Fra skjemaets metadata</icon-mode-auto-form>
+                            <icon-mode-none>Ingen</icon-mode-none>
+                            <icon-mode-preset>Innebygd ikon</icon-mode-preset>
+                            <icon-mode-custom>Tilpasset bilde-URL</icon-mode-custom>
+                            <icon-custom-label>Bildebane eller URL</icon-custom-label>
+                            <icon-book>Sjekkliste</icon-book>
+                            <icon-sports-car>Utvalgt / stjerne</icon-sports-car>
+                            <icon-checkboxes>Funksjonsrutenett</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Administrasjon</icon-cogwheels>
+                            <icon-configuration>Innstillinger</icon-configuration>
+                            <icon-console>Konsoll</icon-console>
+                            <icon-analytics>Analyse</icon-analytics>
+                            <icon-crane>Under arbeid</icon-crane>
+                            <alert-required>Obligatorisk</alert-required>
+                            <alert-slug>Bruk bokstaver, sifre, bindestreker eller understreker</alert-slug>
+                            <alert-version>Angi et heltall ≥ 1</alert-version>
+                            <alert-duplicate-lang>Språket finnes allerede</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

@@ -2906,7 +2906,7 @@ body.orbeon {
                 align-items: center;
                 column-gap: 6px; // between the radio buttons and the "Other" field
 
-                label.radio {
+                .xforms-select1 .xforms-items, label.radio {
                     margin-bottom: 0; // remove extra margin for `align-items`
                 }
 
@@ -4046,6 +4046,7 @@ body.orbeon {
 
         .fr-grid .fb-control-settings-alert-block {
             display: flex;
+            align-items: center;
             margin: 4px;
 
             .xforms-label {
@@ -4057,6 +4058,10 @@ body.orbeon {
             .xforms-input.xforms-type-boolean {
                 flex-grow: 0;
                 margin: 0 4px;
+
+                input {
+                    display: block;
+                }
             }
         }
 
@@ -4251,6 +4256,7 @@ body.orbeon {
         .fb-summary-metadata-section > .xforms-label,
         .fb-summary-fields-header .xforms-label {
             font-weight: 600;
+            margin-top: 0;
             margin-bottom: 8px;
         }
 
@@ -4815,6 +4821,10 @@ body.orbeon {
                 .fbStickyTableFrame();
                 max-height: 380px;
                 overflow-y: auto;
+
+                > .table td {
+                    vertical-align: baseline;
+                }
             }
 
             .fb-schema-types-table {
@@ -5437,6 +5447,7 @@ body.orbeon {
 
             .fb-controls-checkbox:not(.xforms-disabled) {
                 display: inline-flex;
+                vertical-align: middle;
                 justify-content: center;
                 margin: 0;
 
@@ -6199,6 +6210,9 @@ body.orbeon {
                 flex-grow: 0;
 
                 .fb-console-title {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
                     background-color: var(--orbeon-fb-console-title-background-color);
                     margin: 0 -1px;
                     border: none;
@@ -6212,10 +6226,6 @@ body.orbeon {
                     .fa {
                         color: var(--orbeon-fb-console-title-color);
                     }
-                }
-
-                .fb-console-close {
-                    float: right;
                 }
 
                 .xbl-fr-console {

@@ -140,7 +140,9 @@ class HighlightBackdrop(
     updateSizeAndStyles()
     syncScroll()
     highlightsElemOpt.foreach { highlightsElem =>
-      val value           = valueOpt.getOrElse(getFieldValue)
+      val isInput         = fieldElemOpt.exists(_.isInstanceOf[html.Input])
+      val fieldValue      = valueOpt.getOrElse(getFieldValue)
+      val value           = if (isInput) fieldValue.filterNot(c => c == '\n' || c == '\r') else fieldValue // as the browser does
       val highlightedHtml = highlightFn(value)
       val finalHtml       = if (value.endsWith("\n")) highlightedHtml + " " else highlightedHtml
       highlightsElem.innerHTML = finalHtml

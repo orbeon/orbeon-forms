@@ -653,14 +653,17 @@
                                 column-gap: var(--orbeon-help-icon-gap);
                                 align-items: start;
 
+                                // In a grid, the top margin of the label doesn't collapse with the margin of the control
                                 & > .xforms-help {
                                     grid-row: 1;
                                     grid-column: var(--orbeon-help-icon-grid-column);
+                                    margin-top: ~"calc((@{fluidLineHeight} - 14px) / 2)";
                                 }
 
                                 & > .xforms-label {
                                     grid-row: 1;
                                     grid-column: var(--orbeon-label-grid-column);
+                                    margin-top: 0;
                                 }
 
                                 & > :not(.xforms-help):not(.xforms-label) {

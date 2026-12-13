@@ -115,7 +115,7 @@
         <move-wall>壁を移動</move-wall>
         <split-cell>セルを分割</split-cell>
         <merge-cell>セルを結合</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>ラベルを編集</control-lhha>
         <control-settings-batch>コントロール一覧</control-settings-batch>
         <move-control-label>ラベルの移動</move-control-label>
         <move-separate-lhha>ラベルの移動</move-separate-lhha>
@@ -758,7 +758,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>コントロールの値を保持</label>
                 <help>
                     &lt;p&gt;有効にすると (ほとんどのフォーム コントロールのデフォルト)、このコントロールの値がデータベースに保存されます。これは、次の場合はデフォルトで無効になっています。&lt;/p&gt;
                     &lt;ul&gt;
@@ -831,7 +831,7 @@
             <label>表示形式</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>コントロールの種類を変更</label>
             <show-all>すべてのコントロールタイプを表示</show-all>
             <compatible-group>互換性あり</compatible-group>
             <other-group>その他</other-group>
@@ -1406,24 +1406,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>XMLスキーマをアップロード</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>XMLスキーマ</label>
+        <description>独自の単純型を使うコントロールを検証するため、XMLスキーマ (.xsd) を添付します。</description>
+        <attached-label>XMLスキーマ</attached-label>
+        <status-new>新規</status-new>
+        <status-modified>変更あり</status-modified>
+        <download>ダウンロード</download>
+        <replace>置き換え</replace>
+        <cancel-replace>キャンセル</cancel-replace>
+        <remove>削除</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>型</type>
+            <restriction>基本型 / 制約</restriction>
+            <in-use>使用中</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#1 個のコントロール|1&lt;{0,number,integer} 個のコントロール}</in-use-count>
+        <reset-orphaned-types>該当するコントロールのデータ型を文字列に戻す</reset-orphaned-types>
         <schema-type>
-            <label>利用可能なスキーマ型</label>
+            <label>利用可能な単純型</label>
             <hint>アップロードしたスキーマ内の単純型</hint>
         </schema-type>
         <namespace-uri>
@@ -1447,13 +1447,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>スキーマに単純型がないようです。このスキーマから型を選択できません。</no-simple-types>
-            <has-includes>スキーマにimport / includeが含まれています。これらは無効化されます。</has-includes>
-            <not-a-schema>アップロードされたファイルは有効なスキーマではありません。</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>スキーマにimport / includeが含まれていますが、外部スキーマの取り込みはサポートされていないため削除されました。</has-includes>
+            <not-a-schema>アップロードされたファイルは有効なXMLスキーマ (.xsd) ではありません。</not-a-schema>
+            <malformed-xml>アップロードされたファイルは整形式のXMLではありません。</malformed-xml>
+            <invalid-schema>アップロードされたXMLスキーマにエラーがあります：{0}</invalid-schema>
+            <pending-removal>「適用」をクリックすると、既存のXMLスキーマは削除されます。</pending-removal>
+            <readonly-empty>このフォームにはXMLスキーマが添付されていません。</readonly-empty>
+            <orphaned-types>{0,choice,1#1 個のコントロールが定義されていないXMLスキーマ型を使用しています|1&lt;{0,number,integer} 個のコントロールが定義されていないXMLスキーマ型を使用しています}：{1}。</orphaned-types>
             <new-schema-information>新しいスキーマ情報</new-schema-information>
             <existing-schema-information>既存のスキーマ情報</existing-schema-information>
         </messages>
@@ -1962,43 +1962,43 @@
             <new-window>新しいウィンドウ</new-window>
         </target>
         <set-control-value-unavailable>「コントロール準備後」の場合のみコントロール値の設定が可能です</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>データを反復処理</data-iterate>
+        <if>条件 (if)</if>
+        <repeat-clear>繰り返しをクリア</repeat-clear>
+        <repeat-add-iteration>繰り返し項目を追加</repeat-add-iteration>
+        <repeat-remove-iteration>繰り返し項目を削除</repeat-remove-iteration>
+        <copy-content>内容をコピー</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>項目のXPath</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>条件のXPath</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>現在の繰り返し項目からの相対</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>対象の繰り返し</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>初期値の式を適用</label>
         </apply-defaults>
         <at>
-            <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <label>繰り返し項目</label>
+            <end>最後の繰り返し項目</end>
+            <start>最初の繰り返し項目</start>
+            <all>すべての繰り返し項目</all>
+            <index>特定の繰り返し項目</index>
+            <position>繰り返し項目の番号</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>対象のデータが上書きされる場合に警告する</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>反復処理で囲む</wrap-iterate>
+        <wrap-if>条件で囲む</wrap-if>
+        <ungroup>グループ解除</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>次の場合にアクションを実行</label>
+            <always>常に</always>
+            <new-only>「新規」モードのみ</new-only>
         </event-mode>
         <trigger-modes>
             <label>モード</label>
@@ -2023,7 +2023,7 @@
         <add-trigger>+ トリガー</add-trigger>
         <shared-trigger-note>同時に実行: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>ステップ</label>
         </steps>
 
         <attachment-metadata>
@@ -2033,10 +2033,10 @@
         </attachment-metadata>
         <add-param>+ パラメーター</add-param>
         <add-mapping>+ マッピング</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>ステップを選択…</select-step>
+        <step-label>ステップ</step-label>
+        <no-steps>このアクションにはステップが定義されていません。</no-steps>
+        <add-step>ステップを追加</add-step>
         <visual-editor>ビジュアル</visual-editor>
         <code-editor>コード</code-editor>
         <format>フォーマット</format>
@@ -2045,25 +2045,25 @@
             <hint>XML 形式のアクションステップ</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
-            <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <services-and-processes>サービスとプロセス</services-and-processes>
+            <controls>コントロールの値と状態</controls>
+            <repeats>繰り返し</repeats>
+            <datasets>データセット</datasets>
+            <flow-control>フロー制御</flow-control>
+            <navigation>ナビゲーションとフィードバック</navigation>
+            <form-processes>カスタムプロセス</form-processes>
+            <sub-processes>組み込みサブプロセス</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>有効で一意なアクション名が必要です</invalid-action-name>
+            <required>値は必須です</required>
+            <step-required>ステップが必要です</step-required>
             <triggers-required>少なくとも1つのトリガーが必要です</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>少なくとも 1 つのステップが必要です</steps-required>
+            <container-empty>コンテナには少なくとも 1 つのステップが必要です</container-empty>
+            <invalid-avt>XPath値テンプレートが正しくありません</invalid-avt>
+            <invalid-ncname>有効なXML識別子である必要があります</invalid-ncname>
+            <invalid-positive-integer>正の整数である必要があります</invalid-positive-integer>
             <invalid-xml>アクション XML が無効です</invalid-xml>
             <invalid-secret-name>無効なシークレット名です</invalid-secret-name>
         </alerts>
@@ -2317,48 +2317,48 @@
     <dialog-process-editor>
         <label>プロセス</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>プロセス名</label>
+            <hint>このプロセスを識別する一意な名前 (例: save-final)</hint>
+            <alert>有効で一意なプロセス名が必要です</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>プロセス定義</label>
+            <hint>結合子で区切ったアクション (例: validate then save)</hint>
+            <alert>プロセスの構文が正しくありません</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>プロセスを削除</delete-process>
+        <new-process>新しいプロセス</new-process>
+        <no-steps>このプロセスにはステップが定義されていません。</no-steps>
+        <add-step>ステップを追加</add-step>
+        <process-preview>プロセス構文のプレビュー</process-preview>
+        <add-parameter>+ パラメーター</add-parameter>
+        <custom-parameter>カスタムパラメーター…</custom-parameter>
+        <remove-parameter>パラメーターを削除</remove-parameter>
+        <avt-toggle>動的な値テンプレート ({…}) の切り替え</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>Form Runner アクション</form-runner>
+            <sub-process>サブプロセス</sub-process>
+            <flow-control>フロー制御</flow-control>
+            <xforms>XForms アクション</xforms>
+            <form-processes>このフォームのプロセス</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>値は必須です</required>
+            <invalid-xpath>XPath式が正しくありません</invalid-xpath>
+            <invalid-avt>属性値テンプレートが正しくありません</invalid-avt>
+            <invalid-boolean>"true"、"false"、またはAVT式である必要があります</invalid-boolean>
+            <invalid-choice>パラメーターの値が無効です</invalid-choice>
+            <invalid-token>サポートされていない値が含まれています</invalid-token>
+            <invalid-duration>単位付きの有効な期間である必要があります (例: 1000ms、5s)</invalid-duration>
+            <invalid-at>"start"、"end"、"all"、または正の整数である必要があります</invalid-at>
+            <invalid-mode>サポートされていないターゲットモードです</invalid-mode>
+            <invalid-ncname>有効なXML識別子である必要があります</invalid-ncname>
+            <unknown-control>不明なコントロール名です</unknown-control>
+            <unknown-section>不明なセクション名です</unknown-section>
+            <unknown-process>不明なサブプロセス名です</unknown-process>
+            <self-process>プロセスは自分自身を呼び出せません</self-process>
+            <unknown-param>このアクションではサポートされていないパラメーターです</unknown-param>
+            <invalid-param-name>一意で有効なパラメーター名が必要です</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2433,41 +2433,41 @@
         <duplicate>ロールが重複しています</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>名前</control-name>
+        <control-appearance>外観</control-appearance>
+        <choices>選択肢</choices>
+        <validations>検証</validations>
+        <calculate>計算値</calculate>
+        <default>初期値</default>
+        <show-cell-badges>コントロールのバッジを表示</show-cell-badges>
+        <show-toolbar>ツールバーを表示</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>フォームをチェック</label>
+        <no-issues>このフォーム定義に問題は見つかりませんでした。</no-issues>
         <blocking-errors>公開する前にブロッキングエラーを修正してください。</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>フォームソースの次の構造エラーを修正してください：</structural-errors>
         <source-warnings>フォームソースに警告が見つかりました。以下を確認するか、もう一度「適用」をクリックしてそのまま保存してください：</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>エラー</errors>
+        <warnings>警告</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>このフォームのデータ構造は、バージョン {0,number,integer} の既存データと互換性があります。</compatible>
+            <migration-required>バージョン {0,number,integer} と比べて構造の変更 (コントロールの追加、削除、移動) が検出されました。データベースに既存のデータがある場合は、簡易データ移行が有効になっていることを確認してください。</migration-required>
+            <incompatible>バージョン {0,number,integer} と比べて、互換性のない構造またはデータ型の変更が検出されました。このバージョンを上書きすると、データベースの既存データで問題が起きる可能性があります。</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>計算値の式に循環依存があります。関係するコントロール：{0}</circular-dependency-calculate>
+            <circular-dependency-default>初期値の式に循環依存があります。関係するコントロール：{0}</circular-dependency-default>
+            <invalid-xpath>{0} ({1}) のXPath式が無効です：{2}</invalid-xpath>
+            <unresolved-variable>{0} ({1}) が不明な変数「${2}」を参照しています</unresolved-variable>
+            <unresolved-control>{0} ({1}) が不明なコントロール「{2}」を参照しています</unresolved-control>
+            <token-without-permissions>{0} ({1}) の「{2}」モードのトークン付きリンクには、次に対する「トークン必須」権限が必要です：{3}</token-without-permissions>
+            <container-repeat-changed>コンテナ「{0}」の繰り返し設定が変更されました ({1} から {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>コントロール「{0}」が繰り返しの境界をまたいで移動しました ({1} から {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>コントロール「{0}」のデータ型が「{1}」から「{2}」に変更されました</incompatible-datatype-change>
+            <data-migration-required>公開済みバージョン ({0}) と比べてデータ構造が変更されています</data-migration-required>
+            <invalid-process>無効なプロセス「{0}」：{1}</invalid-process>
+            <unresolved-schema-type>コントロール「{0}」が不明なXMLスキーマ型「{1}」を使用しています</unresolved-schema-type>
             <unresolved-validation>{0} のアラートが不明な検証「{1}」を参照しています</unresolved-validation>
             <unresolved-separate-label>{0} の個別ラベルが不明なコントロール ID「{1}」を参照しています</unresolved-separate-label>
             <duplicate-control-label>コントロール「{0}」にインラインラベルと個別ラベルの両方があります</duplicate-control-label>
@@ -2485,10 +2485,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>セクションに集中</focus>
+        <unfocus>セクション集中モードを終了</unfocus>
+        <focused-on>集中中：</focused-on>
+        <show-all>すべてのセクションを表示</show-all>
     </section-focus>
     <dialog-controls>
         <label>コントロール一覧</label>

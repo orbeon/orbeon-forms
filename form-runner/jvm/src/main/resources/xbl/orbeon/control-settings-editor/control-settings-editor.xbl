@@ -198,6 +198,18 @@
                             <empty>Nincsenek egyéni vezérlőbeállítások. Válasszon fent egy vezérlőt az alapértelmezett beállításainak felülbírálásához.</empty>
                             <none-value>(nincs)</none-value>
                         </resource>
+                        <resource xml:lang="ja">
+                            <select-placeholder>設定するコントロールを選択...</select-placeholder>
+                            <configure-button>設定</configure-button>
+                            <edit>編集</edit>
+                            <view>表示</view>
+                            <revert>元に戻す</revert>
+                            <apply>適用</apply>
+                            <cancel>キャンセル</cancel>
+                            <back>戻る</back>
+                            <empty>カスタムのコントロール設定はありません。上でコントロールを選択すると、そのデフォルト設定をオーバーライドできます。</empty>
+                            <none-value>(なし)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

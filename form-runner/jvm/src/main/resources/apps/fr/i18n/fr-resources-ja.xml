@@ -494,335 +494,335 @@
         <title>フォーム管理</title>
     </admin>
     <console>
-        <title todo="true">Admin Console</title>
+        <title>管理コンソール</title>
         <cards>
-            <jvm-heap todo="true">JVM Heap Memory</jvm-heap>
-            <caches-heap todo="true">Estimated Cache Heap</caches-heap>
-            <disk-stores todo="true">Cache Disk Stores</disk-stores>
-            <sessions-documents todo="true">Sessions &amp; Live Documents</sessions-documents>
+            <jvm-heap>JVMヒープメモリ</jvm-heap>
+            <caches-heap>キャッシュの推定ヒープ</caches-heap>
+            <disk-stores>キャッシュのディスクストア</disk-stores>
+            <sessions-documents>セッションとライブドキュメント</sessions-documents>
         </cards>
         <tabs>
-            <caches todo="true">Caches &amp; State Stores</caches>
-            <static-states todo="true">XForms Static States</static-states>
-            <live-documents todo="true">Live XForms Documents</live-documents>
-            <jvm todo="true">JVM &amp; Runtime</jvm>
+            <caches>キャッシュと状態ストア</caches>
+            <static-states>XForms静的状態</static-states>
+            <live-documents>ライブXFormsドキュメント</live-documents>
+            <jvm>JVMとランタイム</jvm>
         </tabs>
         <sections>
-            <documents-by-path todo="true">Live Documents by Request Path</documents-by-path>
-            <individual-documents todo="true">Live Document Instances</individual-documents>
-            <runtime-info todo="true">Runtime &amp; Memory Flags</runtime-info>
-            <memory-pools todo="true">JVM Memory Pools</memory-pools>
-            <garbage-collectors todo="true">Garbage Collectors</garbage-collectors>
+            <documents-by-path>リクエストパス別のライブドキュメント</documents-by-path>
+            <individual-documents>ライブドキュメントのインスタンス</individual-documents>
+            <runtime-info>ランタイムとメモリのフラグ</runtime-info>
+            <memory-pools>JVMメモリプール</memory-pools>
+            <garbage-collectors>ガベージコレクター</garbage-collectors>
         </sections>
         <columns>
-            <cache-name todo="true">Cache / Store</cache-name>
-            <engine todo="true">Engine</engine>
-            <heap-entries todo="true">Heap Entries</heap-entries>
-            <total-entries todo="true">Total Entries</total-entries>
-            <limits todo="true">Limits &amp; Expiration</limits>
-            <est-heap todo="true">Est. Heap</est-heap>
-            <disk-store todo="true">Disk Store (Files)</disk-store>
-            <hits-misses todo="true">Hits / Misses</hits-misses>
-            <hit-rate todo="true">Hit Rate</hit-rate>
-            <evictions todo="true">Evictions</evictions>
-            <actions todo="true">Actions</actions>
-            <form-or-path todo="true">Form / Path</form-or-path>
-            <mode todo="true">Mode</mode>
-            <digest todo="true">Digest</digest>
-            <controls todo="true">Controls</controls>
-            <models todo="true">Models</models>
-            <template-size todo="true">Template</template-size>
-            <static-dom-size todo="true">Static DOM</static-dom-size>
-            <encoded-size todo="true">Encoded State</encoded-size>
-            <compiled todo="true">Compiled</compiled>
-            <idle todo="true">Idle</idle>
-            <request-path todo="true">Request Path</request-path>
-            <document-count todo="true">Documents</document-count>
-            <max-sequence todo="true">Max Sequence</max-sequence>
-            <uuid todo="true">Document UUID</uuid>
-            <status todo="true">Status</status>
-            <sequence todo="true">Ajax Updates</sequence>
-            <pool-name todo="true">Memory Pool</pool-name>
-            <type todo="true">Type</type>
-            <used todo="true">Used</used>
-            <committed todo="true">Committed</committed>
-            <max todo="true">Max</max>
-            <gc-name todo="true">Collector</gc-name>
-            <collections todo="true">Collections</collections>
-            <total-time todo="true">Total Time</total-time>
+            <cache-name>キャッシュ / ストア</cache-name>
+            <engine>エンジン</engine>
+            <heap-entries>ヒープ内エントリ</heap-entries>
+            <total-entries>総エントリ数</total-entries>
+            <limits>上限と有効期限</limits>
+            <est-heap>推定ヒープ</est-heap>
+            <disk-store>ディスクストア (ファイル)</disk-store>
+            <hits-misses>ヒット / ミス</hits-misses>
+            <hit-rate>ヒット率</hit-rate>
+            <evictions>退避</evictions>
+            <actions>操作</actions>
+            <form-or-path>フォーム / パス</form-or-path>
+            <mode>モード</mode>
+            <digest>ダイジェスト</digest>
+            <controls>コントロール</controls>
+            <models>モデル</models>
+            <template-size>テンプレート</template-size>
+            <static-dom-size>静的DOM</static-dom-size>
+            <encoded-size>エンコード済み状態</encoded-size>
+            <compiled>コンパイル日時</compiled>
+            <idle>アイドル</idle>
+            <request-path>リクエストパス</request-path>
+            <document-count>ドキュメント</document-count>
+            <max-sequence>最大シーケンス</max-sequence>
+            <uuid>ドキュメントUUID</uuid>
+            <status>状態</status>
+            <sequence>Ajax更新</sequence>
+            <pool-name>メモリプール</pool-name>
+            <type>種類</type>
+            <used>使用中</used>
+            <committed>コミット済み</committed>
+            <max>最大</max>
+            <gc-name>コレクター</gc-name>
+            <collections>コレクション回数</collections>
+            <total-time>合計時間</total-time>
         </columns>
         <labels>
-            <orbeon-version todo="true">Orbeon Forms</orbeon-version>
-            <uptime todo="true">Uptime</uptime>
-            <updated todo="true">Snapshot</updated>
-            <committed todo="true">Committed</committed>
-            <of-max-heap todo="true">of max heap</of-max-heap>
-            <files-on-disk todo="true">files on disk</files-on-disk>
-            <live-docs todo="true">live in heap</live-docs>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <active-requests todo="true">active locks</active-requests>
-            <status-cached todo="true">Cached</status-cached>
-            <status-in-request todo="true">In request</status-in-request>
-            <status-cached-lower todo="true">cached</status-cached-lower>
-            <status-in-request-lower todo="true">in request</status-in-request-lower>
-            <store-entries todo="true">entries</store-entries>
-            <processors todo="true">Processors</processors>
-            <non-heap todo="true">Non-Heap Used</non-heap>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <max-heap todo="true">Max heap</max-heap>
+            <orbeon-version>Orbeon Forms</orbeon-version>
+            <uptime>稼働時間</uptime>
+            <updated>スナップショット</updated>
+            <committed>コミット済み</committed>
+            <of-max-heap>(最大ヒープ比)</of-max-heap>
+            <files-on-disk>ディスク上のファイル</files-on-disk>
+            <live-docs>ヒープ内のライブ</live-docs>
+            <http-sessions>HTTPセッション</http-sessions>
+            <active-requests>アクティブなロック</active-requests>
+            <status-cached>キャッシュ済み</status-cached>
+            <status-in-request>リクエスト処理中</status-in-request>
+            <status-cached-lower>キャッシュ済み</status-cached-lower>
+            <status-in-request-lower>リクエスト処理中</status-in-request-lower>
+            <store-entries>エントリ</store-entries>
+            <processors>プロセッサー</processors>
+            <non-heap>非ヒープ使用量</non-heap>
+            <sort-ascending>昇順</sort-ascending>
+            <sort-descending>降順</sort-descending>
+            <window>期間</window>
+            <auto-refresh>自動更新</auto-refresh>
+            <auto-off>オフ</auto-off>
+            <max-heap>最大ヒープ</max-heap>
         </labels>
         <pages>
-            <summary todo="true">Form Runner Summary</summary>
-            <home todo="true">Forms Admin</home>
-            <landing todo="true">Landing</landing>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <summary>Form Runner 一覧</summary>
+            <home>フォーム管理</home>
+            <landing>ランディング</landing>
+            <console>管理コンソール</console>
+            <analytics>フォーム分析</analytics>
         </pages>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <clear todo="true">Clear</clear>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; 更新</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; グラフ</charts>
+            <clear>クリア</clear>
         </buttons>
         <messages>
-            <no-static-states todo="true">No XForms static states are currently cached in memory.</no-static-states>
-            <no-live-documents todo="true">No live XForms documents are currently in JVM heap.</no-live-documents>
-            <live-documents-note todo="true">Only documents currently in JVM heap (cached in xforms.cache.live-documents or actively handling a request) appear below. Open forms evicted when this cache reaches its limit remain active in xforms.store.dynamic-states and rehydrate automatically on interaction.</live-documents-note>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
-            <no-chart-data todo="true">No data available yet.</no-chart-data>
+            <no-static-states>現在メモリにキャッシュされているXForms静的状態はありません。</no-static-states>
+            <no-live-documents>現在JVMヒープにあるライブXFormsドキュメントはありません。</no-live-documents>
+            <live-documents-note>以下には、現在JVMヒープにあるドキュメント (xforms.cache.live-documents にキャッシュされているもの、またはリクエストを処理中のもの) のみが表示されます。このキャッシュが上限に達して退避された開いているフォームは、xforms.store.dynamic-states で引き続き有効で、操作すると自動的に復元されます。</live-documents-note>
+            <sorted-announcement>{0} の{1}で並べ替え</sorted-announcement>
+            <no-chart-data>まだデータがありません。</no-chart-data>
         </messages>
         <charts>
-            <memory-trend title="Memory &amp; Disk Trend" subtitle="JVM heap, estimated cache heap, and disk stores"/>
-            <activity-trend title="Cache Throughput &amp; Evictions" subtitle="Aggregate lookup rates and eviction deltas"/>
-            <heap-breakdown title="Estimated Cache Heap Share" subtitle="Top caches and stores by estimated heap footprint"/>
-            <static-anatomy title="Compiled Form Memory Anatomy" subtitle="Top compiled forms by static DOM, HTML template, and XPath/control analysis"/>
-            <live-docs-trend title="Sessions, Live Heap &amp; State Store" subtitle="Open HTTP sessions, live heap documents, and dynamic state store entries"/>
-            <live-docs-by-path title="Live Document Heap by Request Path" subtitle="Top active form paths by total estimated heap"/>
-            <gc-trend title="GC Pause Activity" subtitle="Collection pause time and collection count per sample interval"/>
-            <memory-pools title="JVM Memory Pools" subtitle="Used vs. committed headroom across heap and non-heap pools"/>
+            <memory-trend title="メモリとディスクの推移" subtitle="JVMヒープ、キャッシュの推定ヒープ、ディスクストア"/>
+            <activity-trend title="キャッシュのスループットと退避" subtitle="ルックアップ率の合計と退避数の増分"/>
+            <heap-breakdown title="キャッシュの推定ヒープの内訳" subtitle="推定ヒープ使用量の多いキャッシュとストア"/>
+            <static-anatomy title="コンパイル済みフォームのメモリ構成" subtitle="静的DOM、HTMLテンプレート、XPath/コントロール解析の多いコンパイル済みフォーム"/>
+            <live-docs-trend title="セッション、ライブヒープ、状態ストア" subtitle="開いているHTTPセッション、ヒープ内のライブドキュメント、動的状態ストアのエントリ"/>
+            <live-docs-by-path title="リクエストパス別のライブドキュメントのヒープ" subtitle="推定ヒープ合計の多いアクティブなフォームパス"/>
+            <gc-trend title="GC停止の状況" subtitle="サンプル間隔ごとのGC停止時間とコレクション回数"/>
+            <memory-pools title="JVMメモリプール" subtitle="ヒープと非ヒープのプールにおける使用量とコミット済みの余裕"/>
             <series>
-                <heap-used todo="true">JVM Heap Used</heap-used>
-                <cache-heap todo="true">Est. Cache Heap</cache-heap>
-                <disk-store todo="true">Disk Stores</disk-store>
-                <heap-committed todo="true">Heap Committed</heap-committed>
-                <hits-rate todo="true">Hits / sec</hits-rate>
-                <misses-rate todo="true">Misses / sec</misses-rate>
-                <evictions todo="true">Evictions</evictions>
-                <static-dom todo="true">Static DOM</static-dom>
-                <template todo="true">HTML Template</template>
-                <analysis-other todo="true">XPath &amp; Control Analysis</analysis-other>
-                <live-docs todo="true">Live Docs (Heap)</live-docs>
-                <state-store todo="true">Dynamic State Store</state-store>
-                <sessions todo="true">HTTP Sessions</sessions>
-                <live-doc-heap todo="true">Live Document Heap</live-doc-heap>
-                <gc-pause-ms todo="true">GC Pause Time</gc-pause-ms>
-                <gc-collections todo="true">Collections</gc-collections>
-                <pool-used todo="true">Used</pool-used>
-                <pool-headroom todo="true">Committed Headroom</pool-headroom>
+                <heap-used>JVMヒープ使用量</heap-used>
+                <cache-heap>キャッシュの推定ヒープ</cache-heap>
+                <disk-store>ディスクストア</disk-store>
+                <heap-committed>コミット済みヒープ</heap-committed>
+                <hits-rate>ヒット / 秒</hits-rate>
+                <misses-rate>ミス / 秒</misses-rate>
+                <evictions>退避</evictions>
+                <static-dom>静的DOM</static-dom>
+                <template>HTMLテンプレート</template>
+                <analysis-other>XPathとコントロールの解析</analysis-other>
+                <live-docs>ライブドキュメント (ヒープ)</live-docs>
+                <state-store>動的状態ストア</state-store>
+                <sessions>HTTPセッション</sessions>
+                <live-doc-heap>ライブドキュメントのヒープ</live-doc-heap>
+                <gc-pause-ms>GC停止時間</gc-pause-ms>
+                <gc-collections>コレクション回数</gc-collections>
+                <pool-used>使用中</pool-used>
+                <pool-headroom>コミット済みの余裕</pool-headroom>
             </series>
         </charts>
         <cache-descriptions>
-            <core-cache-pipelines todo="true" title="Pipeline &amp; Resource Cache">Caches compiled XPL pipelines, XSLT stylesheets, and parsed XML configuration files in memory so Orbeon Forms does not have to re-parse them on every request. Entries are automatically invalidated whenever an underlying resource changes, and clearing this cache is safe.</core-cache-pipelines>
-            <core-cache-properties todo="true" title="Configuration Properties Cache">Caches parsed configuration property sets (from XML files and the Configuration UI) along with their change tags so property lookups stay fast on every request. Clearing this cache is safe and forces a fresh reload from property providers on the next request.</core-cache-properties>
-            <core-cache-xpath todo="true" title="XPath Expression Cache">Caches compiled XPath expressions used by formulas, validations, visibility rules, and actions across all forms. Evicting or clearing entries is safe — expressions are recompiled automatically the next time they are evaluated.</core-cache-xpath>
-            <fr-cache-form-metadata todo="true" title="Form Metadata Cache">Caches published form metadata queried from the database (such as latest version numbers, permissions, indexed fields, and encrypted fields) for a short time to reduce database traffic. Publishing a form invalidates its entry automatically, and clearing this cache is safe.</fr-cache-form-metadata>
-            <fr-store-external-modes todo="true" title="External Mode State Store">Temporarily stores encrypted form state tokens when transitioning between Form Runner and external workflows (such as external review, PDF, or callback pages). Entries expire automatically after a short time.</fr-store-external-modes>
-            <xforms-cache-live-documents todo="true" title="Live Form Documents Cache">Keeps recently used open form instances ready in JVM memory for fast interactive updates. When this cache reaches its entry or memory limit, the least recently used open forms are passivated to &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; rather than lost, and rehydrate automatically when the user interacts with them again.</xforms-cache-live-documents>
-            <xforms-cache-shared-instances todo="true" title="Shared Read-Only Instances Cache">Shares read-only XML data instances (such as localized form resources and static lookup lists) across all users viewing the same form so each open form does not keep its own copy in memory. Clearing this cache is safe — shared data is reloaded on demand.</xforms-cache-shared-instances>
-            <xforms-cache-static-states todo="true" title="Compiled Form Definitions Cache">Holds the analyzed structure, formulas, and HTML template of each loaded form in JVM memory, shared by all users opening that form. If an entry is evicted or cleared, Orbeon Forms restores it automatically from &lt;code&gt;xforms.store.static-states&lt;/code&gt; (or recompiles the form if needed).</xforms-cache-static-states>
-            <xforms-cache-xbl-bindings todo="true" title="Global XBL Component Library">Holds the shared definitions of built-in and custom UI controls (such as date pickers, dropdowns, grids, and section templates) loaded once for the entire server. Because all forms share this single library in memory, it stays resident for the lifetime of the server.</xforms-cache-xbl-bindings>
-            <xforms-store-asset-bundles todo="true" title="Combined JS &amp; CSS Bundles Store">Maps hashed JavaScript and CSS bundle URLs to the list of scripts and stylesheets needed by each page, overflowing older mappings to disk when needed so browsers can reliably load combined page assets.</xforms-store-asset-bundles>
-            <xforms-store-dynamic-states todo="true" title="Form Session State Store">Stores the initial and passivated data of open user forms (in memory and overflowed to disk) so users never lose their work when a form leaves &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; or when navigating back in the browser. Entries are cleaned up automatically when user sessions end or expire.</xforms-store-dynamic-states>
-            <xforms-store-static-states todo="true" title="Compressed Form Definitions Store">Stores compact, compressed snapshots of compiled forms (with disk overflow) behind &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. When a large form leaves the in-memory static state cache, it is restored quickly from this store without recompiling from scratch.</xforms-store-static-states>
+            <core-cache-pipelines title="パイプラインとリソースのキャッシュ">コンパイル済みのXPLパイプライン、XSLTスタイルシート、解析済みのXML設定ファイルをメモリにキャッシュし、Orbeon Forms がリクエストごとに再解析しなくて済むようにします。元のリソースが変更されるとエントリは自動的に無効化されます。このキャッシュはクリアしても安全です。</core-cache-pipelines>
+            <core-cache-properties title="設定プロパティのキャッシュ">解析済みの設定プロパティセット (XMLファイルと設定画面から) を変更タグとともにキャッシュし、リクエストごとのプロパティ参照を高速に保ちます。このキャッシュはクリアしても安全で、次のリクエストでプロパティプロバイダーから再読み込みされます。</core-cache-properties>
+            <core-cache-xpath title="XPath式のキャッシュ">すべてのフォームの計算式、検証、表示ルール、アクションで使われるコンパイル済みXPath式をキャッシュします。エントリの退避やクリアは安全です。式は次に評価されるときに自動的に再コンパイルされます。</core-cache-xpath>
+            <fr-cache-form-metadata title="フォームメタデータのキャッシュ">データベースから取得した公開済みフォームのメタデータ (最新バージョン番号、権限、インデックス項目、暗号化項目など) を短時間キャッシュし、データベースへのアクセスを減らします。フォームを公開するとそのエントリは自動的に無効化されます。このキャッシュはクリアしても安全です。</fr-cache-form-metadata>
+            <fr-store-external-modes title="外部モードの状態ストア">Form Runner と外部のワークフロー (外部レビュー、PDF、コールバックページなど) の間を移動するときに、暗号化されたフォーム状態トークンを一時的に保存します。エントリは短時間で自動的に期限切れになります。</fr-store-external-modes>
+            <xforms-cache-live-documents title="ライブフォームドキュメントのキャッシュ">最近使われた開いているフォームのインスタンスをJVMメモリに保持し、操作に素早く応答できるようにします。このキャッシュがエントリ数またはメモリの上限に達すると、最も長く使われていない開いているフォームは失われずに &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; へパッシベートされ、ユーザーが再び操作すると自動的に復元されます。</xforms-cache-live-documents>
+            <xforms-cache-shared-instances title="共有読み取り専用インスタンスのキャッシュ">読み取り専用のXMLデータインスタンス (ローカライズされたフォームリソースや静的な参照リストなど) を、同じフォームを表示するすべてのユーザーで共有し、開いているフォームごとにメモリ上のコピーを持たないようにします。このキャッシュはクリアしても安全です。共有データは必要に応じて再読み込みされます。</xforms-cache-shared-instances>
+            <xforms-cache-static-states title="コンパイル済みフォーム定義のキャッシュ">読み込まれた各フォームの解析済み構造、計算式、HTMLテンプレートをJVMメモリに保持し、そのフォームを開くすべてのユーザーで共有します。エントリが退避またはクリアされると、Orbeon Forms は &lt;code&gt;xforms.store.static-states&lt;/code&gt; から自動的に復元します (必要な場合はフォームを再コンパイルします)。</xforms-cache-static-states>
+            <xforms-cache-xbl-bindings title="グローバルXBLコンポーネントライブラリ">組み込みおよびカスタムのUIコントロール (日付選択、ドロップダウン、グリッド、セクションテンプレートなど) の共有定義を保持します。これらはサーバー全体で一度だけ読み込まれます。すべてのフォームがメモリ上のこの1つのライブラリを共有するため、サーバーの稼働中は常に保持されます。</xforms-cache-xbl-bindings>
+            <xforms-store-asset-bundles title="結合JS / CSSバンドルのストア">ハッシュ付きのJavaScriptおよびCSSバンドルのURLを、各ページに必要なスクリプトとスタイルシートの一覧に対応付けます。古い対応付けは必要に応じてディスクに書き出され、ブラウザーが結合されたページアセットを確実に読み込めるようにします。</xforms-store-asset-bundles>
+            <xforms-store-dynamic-states title="フォームセッションの状態ストア">開いているユーザーフォームの初期データとパッシベートされたデータを (メモリ内に、あふれた分はディスクに) 保存し、フォームが &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; から外れたときやブラウザーで戻ったときにも作業内容が失われないようにします。エントリはユーザーセッションが終了または期限切れになると自動的に削除されます。</xforms-store-dynamic-states>
+            <xforms-store-static-states title="圧縮フォーム定義のストア">コンパイル済みフォームのコンパクトな圧縮スナップショットを、&lt;code&gt;xforms.cache.static-states&lt;/code&gt; の背後に (ディスクへのあふれ出しありで) 保存します。大きなフォームがメモリ内の静的状態キャッシュから外れても、最初から再コンパイルせずにこのストアから素早く復元されます。</xforms-store-static-states>
         </cache-descriptions>
     </console>
     <analytics>
-        <title todo="true">Forms Analytics</title>
+        <title>フォーム分析</title>
         <cards>
-            <active-sessions todo="true">Active Form Sessions</active-sessions>
-            <active-users todo="true">Connected &amp; Active Users</active-users>
-            <completion-rate todo="true">Session Completion Rate</completion-rate>
-            <sessions-with-errors todo="true">Sessions with Errors</sessions-with-errors>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
+            <active-sessions>アクティブなフォームセッション</active-sessions>
+            <active-users>接続中とアクティブなユーザー</active-users>
+            <completion-rate>セッション完了率</completion-rate>
+            <sessions-with-errors>エラーのあるセッション</sessions-with-errors>
+            <submitted-data>送信済みデータ</submitted-data>
+            <published-forms>公開済みフォーム</published-forms>
         </cards>
         <tabs>
-            <form-sessions todo="true">Form Sessions</form-sessions>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
-            <users todo="true">Users</users>
-            <timings todo="true">Timings</timings>
+            <form-sessions>フォームセッション</form-sessions>
+            <submitted-data>送信済みデータ</submitted-data>
+            <published-forms>公開済みフォーム</published-forms>
+            <users>ユーザー</users>
+            <timings>所要時間</timings>
         </tabs>
         <sections>
-            <funnel-by-form todo="true">Session Funnel &amp; Outcomes by Form</funnel-by-form>
-            <active-recent-sessions todo="true">Active &amp; Recent Form Sessions</active-recent-sessions>
-            <submitted-by-form todo="true">Submitted Data &amp; Drafts by Form</submitted-by-form>
-            <workflow-stages todo="true">Workflow Stages Breakdown</workflow-stages>
-            <apps-summary todo="true">Applications Summary</apps-summary>
-            <published-inventory todo="true">Published Forms Inventory</published-inventory>
-            <submitting-users todo="true">Submitting Users Breakdown</submitting-users>
-            <active-user-sessions todo="true">Currently Connected User Sessions</active-user-sessions>
-            <timings-by-category todo="true">Latency by Operation Category</timings-by-category>
-            <timings-by-form todo="true">Latency by Form</timings-by-form>
+            <funnel-by-form>フォーム別のセッションファネルと結果</funnel-by-form>
+            <active-recent-sessions>アクティブおよび最近のフォームセッション</active-recent-sessions>
+            <submitted-by-form>フォーム別の送信済みデータと下書き</submitted-by-form>
+            <workflow-stages>ワークフローステージ別の内訳</workflow-stages>
+            <apps-summary>アプリケーションの概要</apps-summary>
+            <published-inventory>公開済みフォームの一覧</published-inventory>
+            <submitting-users>送信ユーザーの内訳</submitting-users>
+            <active-user-sessions>現在接続中のユーザーセッション</active-user-sessions>
+            <timings-by-category>操作カテゴリ別のレイテンシ</timings-by-category>
+            <timings-by-form>フォーム別のレイテンシ</timings-by-form>
         </sections>
         <columns>
-            <app todo="true">Application</app>
-            <form todo="true">Form</form>
-            <title todo="true">Title</title>
-            <version todo="true">Version</version>
-            <versions todo="true">Versions</versions>
-            <mode todo="true">Mode</mode>
-            <status todo="true">Status</status>
-            <user todo="true">User</user>
-            <opened todo="true">Opened</opened>
-            <bounced todo="true">Bounced</bounced>
-            <interacted todo="true">Interacted</interacted>
-            <drafts-saved todo="true">Drafts Saved</drafts-saved>
-            <submitted todo="true">Submitted</submitted>
-            <in-window todo="true">In Window</in-window>
-            <drafts todo="true">Drafts</drafts>
-            <abandoned todo="true">Abandoned</abandoned>
-            <completion todo="true">Completion</completion>
-            <errors todo="true">Errors</errors>
-            <avg-time-spent todo="true">Avg Time Spent</avg-time-spent>
-            <time-spent todo="true">Time Spent</time-spent>
-            <ajax-updates todo="true">Ajax Updates</ajax-updates>
-            <active-serialized todo="true">Active / Serialized</active-serialized>
-            <expires-in todo="true">Expires In</expires-in>
-            <latest-submission todo="true">Latest Activity</latest-submission>
-            <workflow-stage todo="true">Workflow Stage</workflow-stage>
-            <share todo="true">Share</share>
-            <published-forms todo="true">Forms</published-forms>
-            <available todo="true">Available</available>
-            <unavailable todo="true">Unavailable</unavailable>
-            <last-modified todo="true">Last Modified</last-modified>
-            <modified-by todo="true">Modified By</modified-by>
-            <distinct-forms todo="true">Forms</distinct-forms>
-            <session todo="true">Session</session>
-            <active-forms todo="true">Active Forms</active-forms>
-            <session-age todo="true">Session Age</session-age>
-            <idle todo="true">Idle</idle>
-            <category todo="true">Operation</category>
-            <count todo="true">Count</count>
-            <avg todo="true">Avg</avg>
-            <p50 todo="true">p50</p50>
-            <p95 todo="true">p95</p95>
-            <max todo="true">Max</max>
-            <loads todo="true">Loads</loads>
-            <avg-load todo="true">Avg Load</avg-load>
-            <p95-load todo="true">p95 Load</p95-load>
-            <avg-ajax todo="true">Avg Ajax</avg-ajax>
-            <saves todo="true">Saves</saves>
-            <avg-save todo="true">Avg Save</avg-save>
-            <service-calls todo="true">Services</service-calls>
-            <avg-service todo="true">Avg Service</avg-service>
-            <actions todo="true">Actions</actions>
+            <app>アプリケーション</app>
+            <form>フォーム</form>
+            <title>タイトル</title>
+            <version>バージョン</version>
+            <versions>バージョン</versions>
+            <mode>モード</mode>
+            <status>状態</status>
+            <user>ユーザー</user>
+            <opened>開いた数</opened>
+            <bounced>操作なし</bounced>
+            <interacted>操作あり</interacted>
+            <drafts-saved>保存された下書き</drafts-saved>
+            <submitted>送信済み</submitted>
+            <in-window>期間内</in-window>
+            <drafts>下書き</drafts>
+            <abandoned>放棄</abandoned>
+            <completion>完了率</completion>
+            <errors>エラー</errors>
+            <avg-time-spent>平均所要時間</avg-time-spent>
+            <time-spent>所要時間</time-spent>
+            <ajax-updates>Ajax更新</ajax-updates>
+            <active-serialized>アクティブ / シリアライズ済み</active-serialized>
+            <expires-in>有効期限まで</expires-in>
+            <latest-submission>最終アクティビティ</latest-submission>
+            <workflow-stage>ワークフローステージ</workflow-stage>
+            <share>割合</share>
+            <published-forms>フォーム</published-forms>
+            <available>利用可能</available>
+            <unavailable>利用不可</unavailable>
+            <last-modified>最終更新</last-modified>
+            <modified-by>更新者</modified-by>
+            <distinct-forms>フォーム</distinct-forms>
+            <session>セッション</session>
+            <active-forms>アクティブなフォーム</active-forms>
+            <session-age>セッション経過時間</session-age>
+            <idle>アイドル</idle>
+            <category>操作</category>
+            <count>件数</count>
+            <avg>平均</avg>
+            <p50>p50</p50>
+            <p95>p95</p95>
+            <max>最大</max>
+            <loads>読み込み</loads>
+            <avg-load>平均読み込み</avg-load>
+            <p95-load>p95 読み込み</p95-load>
+            <avg-ajax>平均 Ajax</avg-ajax>
+            <saves>保存</saves>
+            <avg-save>平均保存</avg-save>
+            <service-calls>サービス</service-calls>
+            <avg-service>平均サービス</avg-service>
+            <actions>操作</actions>
         </columns>
         <labels>
-            <updated todo="true">Updated</updated>
-            <scope-all todo="true">Scope: All applications</scope-all>
-            <scope-restricted todo="true">Scope: Restricted</scope-restricted>
-            <all-apps todo="true">All applications</all-apps>
-            <all-forms todo="true">All forms</all-forms>
-            <app-filter todo="true">App</app-filter>
-            <form-filter todo="true">Form</form-filter>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <in-heap todo="true">in memory</in-heap>
-            <passivated todo="true">passivated</passivated>
-            <active-5m todo="true">active (5m)</active-5m>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <authenticated todo="true">authenticated</authenticated>
-            <anonymous todo="true">anonymous</anonymous>
-            <anonymous-user todo="true">(anonymous)</anonymous-user>
-            <opened-short todo="true">opened</opened-short>
-            <submitted-short todo="true">submitted</submitted-short>
-            <abandoned-short todo="true">abandoned</abandoned-short>
-            <of-opened todo="true">of opened sessions</of-opened>
-            <in-selected-window todo="true">in window</in-selected-window>
-            <drafts-short todo="true">drafts</drafts-short>
-            <across-apps todo="true">across {0} apps</across-apps>
-            <available-short todo="true">available</available-short>
-            <unavailable-short todo="true">unavailable</unavailable-short>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
+            <updated>更新日時</updated>
+            <scope-all>範囲: すべてのアプリケーション</scope-all>
+            <scope-restricted>範囲: 制限あり</scope-restricted>
+            <all-apps>すべてのアプリケーション</all-apps>
+            <all-forms>すべてのフォーム</all-forms>
+            <app-filter>アプリ</app-filter>
+            <form-filter>フォーム</form-filter>
+            <window>期間</window>
+            <auto-refresh>自動更新</auto-refresh>
+            <auto-off>オフ</auto-off>
+            <in-heap>メモリ内</in-heap>
+            <passivated>パッシベート済み</passivated>
+            <active-5m>アクティブ (5分)</active-5m>
+            <http-sessions>HTTPセッション</http-sessions>
+            <authenticated>認証済み</authenticated>
+            <anonymous>匿名</anonymous>
+            <anonymous-user>(匿名)</anonymous-user>
+            <opened-short>開いた</opened-short>
+            <submitted-short>送信済み</submitted-short>
+            <abandoned-short>放棄</abandoned-short>
+            <of-opened>(開いたセッション比)</of-opened>
+            <in-selected-window>期間内</in-selected-window>
+            <drafts-short>下書き</drafts-short>
+            <across-apps>{0} 個のアプリ全体</across-apps>
+            <available-short>利用可能</available-short>
+            <unavailable-short>利用不可</unavailable-short>
+            <sort-ascending>昇順</sort-ascending>
+            <sort-descending>降順</sort-descending>
         </labels>
         <states>
-            <active-heap todo="true">Active in Memory</active-heap>
-            <passivated todo="true">Passivated</passivated>
-            <submitted todo="true">Submitted</submitted>
-            <draft-saved todo="true">Draft Saved</draft-saved>
-            <abandoned todo="true">Abandoned</abandoned>
-            <bounced todo="true">Bounced (0 int.)</bounced>
-            <error todo="true">Error</error>
-            <closed todo="true">Closed</closed>
+            <active-heap>メモリ内でアクティブ</active-heap>
+            <passivated>パッシベート済み</passivated>
+            <submitted>送信済み</submitted>
+            <draft-saved>下書き保存済み</draft-saved>
+            <abandoned>放棄</abandoned>
+            <bounced>操作なし (0回)</bounced>
+            <error>エラー</error>
+            <closed>終了</closed>
         </states>
         <timing-categories>
-            <form-load todo="true">Form Load &amp; Initialization</form-load>
-            <ajax-update todo="true">Ajax Interactive Updates</ajax-update>
-            <save-action todo="true">Save Data &amp; Attachments</save-action>
-            <send-process todo="true">Send / Email / PDF Actions</send-process>
-            <service-call todo="true">External Service Submissions</service-call>
-            <persistence-call todo="true">Persistence Submissions</persistence-call>
+            <form-load>フォームの読み込みと初期化</form-load>
+            <ajax-update>Ajaxによる対話的な更新</ajax-update>
+            <save-action>データと添付ファイルの保存</save-action>
+            <send-process>送信 / メール / PDFアクション</send-process>
+            <service-call>外部サービスへの送信</service-call>
+            <persistence-call>永続化レイヤーへの送信</persistence-call>
         </timing-categories>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <summary todo="true">Summary</summary>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; 更新</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; グラフ</charts>
+            <summary>一覧</summary>
         </buttons>
         <messages>
-            <no-funnel-data todo="true">No form sessions recorded in the selected window yet.</no-funnel-data>
-            <no-sessions todo="true">No active or recent form sessions match the current filters.</no-sessions>
-            <no-submitted-data todo="true">No submitted form records or drafts found for the selected scope.</no-submitted-data>
-            <no-workflow-stages todo="true">No submitted records with workflow stages found.</no-workflow-stages>
-            <no-published-forms todo="true">No published form definitions found for the selected scope.</no-published-forms>
-            <no-submitting-users todo="true">No user submissions found for the selected scope.</no-submitting-users>
-            <no-active-users todo="true">No connected user sessions currently match the selected scope.</no-active-users>
-            <no-form-timings todo="true">No per-form request timings recorded in the selected window yet.</no-form-timings>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
+            <no-funnel-data>選択した期間に記録されたフォームセッションはまだありません。</no-funnel-data>
+            <no-sessions>現在のフィルターに一致するアクティブまたは最近のフォームセッションはありません。</no-sessions>
+            <no-submitted-data>選択した範囲に送信済みフォームデータまたは下書きはありません。</no-submitted-data>
+            <no-workflow-stages>ワークフローステージのある送信済みデータはありません。</no-workflow-stages>
+            <no-published-forms>選択した範囲に公開済みフォーム定義はありません。</no-published-forms>
+            <no-submitting-users>選択した範囲にユーザーの送信はありません。</no-submitting-users>
+            <no-active-users>選択した範囲に一致する接続中のユーザーセッションは現在ありません。</no-active-users>
+            <no-form-timings>選択した期間に記録されたフォームごとのリクエスト所要時間はまだありません。</no-form-timings>
+            <sorted-announcement>{0} の{1}で並べ替え</sorted-announcement>
         </messages>
         <charts>
-            <empty todo="true">No data in the selected window yet.</empty>
-            <sessions-activity-title todo="true">Form Session Activity Over Time</sessions-activity-title>
-            <sessions-activity-subtitle todo="true">Opened, submitted, abandoned, and errored sessions per time bucket</sessions-activity-subtitle>
-            <sessions-funnel-title todo="true">Session Conversion Funnel</sessions-funnel-title>
-            <sessions-funnel-subtitle todo="true">Interactive form session progression and drop-off in window</sessions-funnel-subtitle>
-            <data-trend-title todo="true">Persisted Submissions &amp; Drafts Over Time</data-trend-title>
-            <data-trend-subtitle todo="true">Records created in relational persistence within the selected window</data-trend-subtitle>
-            <data-top-forms-title todo="true">Top Forms by Stored Volume</data-top-forms-title>
-            <data-top-forms-subtitle todo="true">Submitted records vs active drafts (top 10 forms)</data-top-forms-subtitle>
-            <inventory-forms-title todo="true">Published Forms by Application</inventory-forms-title>
-            <inventory-forms-subtitle todo="true">Available vs unavailable form definitions per app</inventory-forms-subtitle>
-            <inventory-data-title todo="true">Stored Records by Application</inventory-data-title>
-            <inventory-data-subtitle todo="true">Total submitted records and drafts grouped by app</inventory-data-subtitle>
-            <users-breakdown-title todo="true">Top Submitting Users</users-breakdown-title>
-            <users-breakdown-subtitle todo="true">Submitted records by user and anonymous submissions</users-breakdown-subtitle>
-            <users-trend-title todo="true">Active Users &amp; Connected Sessions</users-trend-title>
-            <users-trend-subtitle todo="true">Peak active form users and HTTP sessions per bucket</users-trend-subtitle>
-            <timings-trend-title todo="true">Request &amp; Action Latency Over Time</timings-trend-title>
-            <timings-trend-subtitle todo="true">Average form load, Ajax update, save, and service call latency</timings-trend-subtitle>
-            <timings-slowest-title todo="true">Slowest Forms (Load &amp; Save)</timings-slowest-title>
-            <timings-slowest-subtitle todo="true">Average initialization and save durations (top 10 forms)</timings-slowest-subtitle>
+            <empty>選択した期間のデータはまだありません。</empty>
+            <sessions-activity-title>フォームセッションの推移</sessions-activity-title>
+            <sessions-activity-subtitle>時間区分ごとの開いた、送信済み、放棄、エラーのセッション</sessions-activity-subtitle>
+            <sessions-funnel-title>セッションのコンバージョンファネル</sessions-funnel-title>
+            <sessions-funnel-subtitle>期間内の対話的なフォームセッションの進行と離脱</sessions-funnel-subtitle>
+            <data-trend-title>保存された送信と下書きの推移</data-trend-title>
+            <data-trend-subtitle>選択期間内にリレーショナル永続化レイヤーで作成されたレコード</data-trend-subtitle>
+            <data-top-forms-title>保存量の多いフォーム</data-top-forms-title>
+            <data-top-forms-subtitle>送信済みレコードとアクティブな下書き (上位10フォーム)</data-top-forms-subtitle>
+            <inventory-forms-title>アプリケーション別の公開済みフォーム</inventory-forms-title>
+            <inventory-forms-subtitle>アプリごとの利用可能 / 利用不可のフォーム定義</inventory-forms-subtitle>
+            <inventory-data-title>アプリケーション別の保存済みレコード</inventory-data-title>
+            <inventory-data-subtitle>アプリ別の送信済みレコードと下書きの合計</inventory-data-subtitle>
+            <users-breakdown-title>送信の多いユーザー</users-breakdown-title>
+            <users-breakdown-subtitle>ユーザー別の送信済みレコードと匿名の送信</users-breakdown-subtitle>
+            <users-trend-title>アクティブなユーザーと接続中のセッション</users-trend-title>
+            <users-trend-subtitle>時間区分ごとのアクティブなフォームユーザーとHTTPセッションのピーク</users-trend-subtitle>
+            <timings-trend-title>リクエストとアクションのレイテンシの推移</timings-trend-title>
+            <timings-trend-subtitle>フォームの読み込み、Ajax更新、保存、サービス呼び出しの平均レイテンシ</timings-trend-subtitle>
+            <timings-slowest-title>最も遅いフォーム (読み込みと保存)</timings-slowest-title>
+            <timings-slowest-subtitle>初期化と保存の平均所要時間 (上位10フォーム)</timings-slowest-subtitle>
             <series>
-                <sessions-opened todo="true">Opened</sessions-opened>
-                <sessions-submitted todo="true">Submitted</sessions-submitted>
-                <sessions-abandoned todo="true">Abandoned</sessions-abandoned>
-                <sessions-errors todo="true">With Errors</sessions-errors>
-                <funnel-sessions todo="true">Sessions</funnel-sessions>
-                <data-submitted todo="true">Submitted</data-submitted>
-                <data-drafts todo="true">Drafts</data-drafts>
-                <forms-available todo="true">Available</forms-available>
-                <forms-unavailable todo="true">Unavailable</forms-unavailable>
-                <active-users todo="true">Active Users</active-users>
-                <connected-sessions todo="true">HTTP Sessions</connected-sessions>
-                <avg-form-load todo="true">Avg Form Load</avg-form-load>
-                <avg-ajax-update todo="true">Avg Ajax Update</avg-ajax-update>
-                <avg-save-action todo="true">Avg Save</avg-save-action>
-                <avg-service-call todo="true">Avg Service Call</avg-service-call>
+                <sessions-opened>開いた</sessions-opened>
+                <sessions-submitted>送信済み</sessions-submitted>
+                <sessions-abandoned>放棄</sessions-abandoned>
+                <sessions-errors>エラーあり</sessions-errors>
+                <funnel-sessions>セッション</funnel-sessions>
+                <data-submitted>送信済み</data-submitted>
+                <data-drafts>下書き</data-drafts>
+                <forms-available>利用可能</forms-available>
+                <forms-unavailable>利用不可</forms-unavailable>
+                <active-users>アクティブなユーザー</active-users>
+                <connected-sessions>HTTPセッション</connected-sessions>
+                <avg-form-load>フォーム読み込みの平均</avg-form-load>
+                <avg-ajax-update>Ajax更新の平均</avg-ajax-update>
+                <avg-save-action>保存の平均</avg-save-action>
+                <avg-service-call>サービス呼び出しの平均</avg-service-call>
             </series>
         </charts>
     </analytics>
@@ -839,8 +839,8 @@
             <quick-links>クイックリンク</quick-links>
             <admin>管理</admin>
             <form-runner-admin>フォーム管理</form-runner-admin>
-            <admin-console todo="true">Admin Console</admin-console>
-            <forms-analytics todo="true">Forms Analytics</forms-analytics>
+            <admin-console>管理コンソール</admin-console>
+            <forms-analytics>フォーム分析</forms-analytics>
             <configuration>設定</configuration>
         </titles>
         <descriptions>
@@ -922,8 +922,8 @@
             <reencrypt>フォーム定義を再暗号化</reencrypt>
             <reload-resources>リソースを再読み込み</reload-resources>
             <configuration>設定</configuration>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <console>管理コンソール</console>
+            <analytics>フォーム分析</analytics>
             <reload-properties>プロパティを再読み込み</reload-properties>
         </buttons>
         <titles>
@@ -1174,7 +1174,7 @@
             <show-search-options>&lt;i class="fa fa-fw fa-caret-down"&gt;&lt;/i&gt; 検索オプションを表示</show-search-options>
             <close-search-options>&lt;i class="fa fa-fw fa-caret-up"&gt;&lt;/i&gt; 検索オプションを非表示</close-search-options>
             <search-options>検索オプション</search-options>
-            <exact-match-hint>Exact match</exact-match-hint>
+            <exact-match-hint>完全一致</exact-match-hint>
             <partial-match-hint>部分一致</partial-match-hint>
             <any>すべて</any>
             <dates>

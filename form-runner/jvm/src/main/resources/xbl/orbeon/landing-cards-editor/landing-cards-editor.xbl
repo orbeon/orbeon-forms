@@ -1438,6 +1438,120 @@
                             <alert-version>Adjon meg egy 1-nél nem kisebb egész számot</alert-version>
                             <alert-duplicate-lang>Ismétlődő nyelv</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="ja">
+                            <readonly-hint>カードの追加、削除、並べ替え、カスタマイズを行うには、「オーバーライド」を有効にしてください。</readonly-hint>
+                            <add-published-forms>公開済みフォーム</add-published-forms>
+                            <add-form-data>フォームデータ</add-form-data>
+                            <add-quick-links>クイックリンク</add-quick-links>
+                            <add-preset>プリセットを追加…</add-preset>
+                            <preset-quick-links>クイックリンク (作成)</preset-quick-links>
+                            <preset-admin>管理リンク</preset-admin>
+                            <preset-forms>フォーム (公開済みと作成中)</preset-forms>
+                            <preset-published-forms>公開済みフォーム</preset-published-forms>
+                            <preset-form-builder-forms>Form Builderフォーム</preset-form-builder-forms>
+                            <preset-demo-forms>デモフォーム</preset-demo-forms>
+                            <preset-demo-features>デモ機能</preset-demo-features>
+                            <preset-bookshelf>本棚</preset-bookshelf>
+                            <expand-all>すべて展開</expand-all>
+                            <collapse-all>すべて折りたたむ</collapse-all>
+                            <reset-defaults>デフォルトに戻す</reset-defaults>
+                            <empty-cards>カードが設定されていません。上でカードまたはプリセットを追加してください。</empty-cards>
+                            <drag-to-reorder>ドラッグして並べ替え</drag-to-reorder>
+                            <move-up>カードを上へ移動</move-up>
+                            <move-down>カードを下へ移動</move-down>
+                            <remove-card>カードを削除</remove-card>
+                            <moved-announcement>{0} を {2} 件中 {1} 番目に移動しました</moved-announcement>
+                            <removed-announcement>{0} を削除しました</removed-announcement>
+                            <type-quick-links>クイックリンク</type-quick-links>
+                            <type-published-forms>公開済みフォーム</type-published-forms>
+                            <type-form-data>フォームデータ</type-form-data>
+                            <untitled-card>無題のカード</untitled-card>
+                            <links-label>含めるリンク</links-label>
+                            <links-main>作成用リンク (新規フォーム、Form Builderフォーム、公開済みフォーム)</links-main>
+                            <links-admin>管理リンク (フォーム管理、設定、コンソール、分析)</links-admin>
+                            <links-all>すべての組み込みリンク</links-all>
+                            <links-custom>リンクを個別に選択…</links-custom>
+                            <links-custom-label>選択したリンク</links-custom-label>
+                            <links-summary-main>作成用リンク</links-summary-main>
+                            <links-summary-admin>管理リンク</links-summary-admin>
+                            <links-summary-all>すべてのリンク</links-summary-all>
+                            <links-summary-custom>{0} 件のリンク</links-summary-custom>
+                            <layout-label>カードのレイアウト</layout-label>
+                            <layout-tiles>2×2 タイル</layout-tiles>
+                            <layout-list>コンパクトなリスト</layout-list>
+                            <app-scope-label>アプリケーションの範囲</app-scope-label>
+                            <app-all>すべてのアプリケーション</app-all>
+                            <app-all-excluding>すべてのアプリケーション ({0} を除く)</app-all-excluding>
+                            <app-specific>特定のアプリケーション</app-specific>
+                            <app-label>アプリケーション名</app-label>
+                            <exclude-apps-label>除外するアプリケーション</exclude-apps-label>
+                            <exclude-apps-hint>スペース区切りの名前 (例: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>フォーム名</form-label>
+                            <version-mode-label>フォームのバージョン</version-mode-label>
+                            <version-specific>特定のバージョン</version-specific>
+                            <version-default>デフォルト (v1)</version-default>
+                            <version-number-label>バージョン</version-number-label>
+                            <published-versions-hint>公開済みバージョン: {0}</published-versions-hint>
+                            <link-to-label>行クリック時の移動先</link-to-label>
+                            <link-to-default>デフォルト</link-to-default>
+                            <link-to-summary>一覧ページ</link-to-summary>
+                            <link-to-new>新規フォームページ</link-to-new>
+                            <link-to-summary-new>一覧ページ + 新規クイック操作</link-to-summary-new>
+                            <link-to-new-summary>新規フォームページ + 一覧クイック操作</link-to-new-summary>
+                            <sort-by-label>初期の並べ替え項目</sort-by-label>
+                            <sort-by-default>デフォルト (最終更新日時)</sort-by-default>
+                            <sort-by-last-modified>最終更新日時</sort-by-last-modified>
+                            <sort-by-title>フォームのタイトル</sort-by-title>
+                            <sort-by-created>作成日時</sort-by-created>
+                            <sort-by-app-name>アプリケーション名</sort-by-app-name>
+                            <sort-by-form-name>フォーム名</sort-by-form-name>
+                            <sort-by-form-version>フォームのバージョン</sort-by-form-version>
+                            <sort-by-last-modified-by>最終更新者</sort-by-last-modified-by>
+                            <sort-dir-label>並べ替えの方向</sort-dir-label>
+                            <sort-dir-default>項目のデフォルト</sort-dir-default>
+                            <sort-dir-asc>昇順</sort-dir-asc>
+                            <sort-dir-desc>降順</sort-dir-desc>
+                            <include-in-progress-label>作成中のフォーム</include-in-progress-label>
+                            <include-in-progress-no>公開済みフォームのみ</include-in-progress-no>
+                            <include-in-progress-yes>作成中のForm Builderフォームを含める</include-in-progress-yes>
+                            <show-edit-link-label>Form Builderの編集リンク</show-edit-link-label>
+                            <show-edit-link-default>デフォルト (作成中のフォームを含む場合に表示)</show-edit-link-default>
+                            <show-edit-link-yes>許可されている場合は編集アイコンを表示</show-edit-link-yes>
+                            <show-edit-link-no>編集アイコンを非表示</show-edit-link-no>
+                            <title-label>カードのタイトル</title-label>
+                            <description-label>カードの説明</description-label>
+                            <text-mode-auto-card>自動</text-mode-auto-card>
+                            <text-mode-auto-form>フォームのメタデータから</text-mode-auto-form>
+                            <text-mode-none>なし</text-mode-none>
+                            <text-mode-resource>組み込みのローカライズ済みラベル</text-mode-resource>
+                            <text-mode-single>カスタムテキスト</text-mode-single>
+                            <text-mode-localized>言語ごとに翻訳</text-mode-localized>
+                            <custom-text-placeholder>テキストを入力…</custom-text-placeholder>
+                            <builtin-key-label>組み込みリソースキー</builtin-key-label>
+                            <language-label>言語</language-label>
+                            <translation-label>テキスト</translation-label>
+                            <add-translation>言語を追加</add-translation>
+                            <remove-translation>言語を削除</remove-translation>
+                            <icon-label>カードのアイコン</icon-label>
+                            <icon-mode-auto-form>フォームのメタデータから</icon-mode-auto-form>
+                            <icon-mode-none>なし</icon-mode-none>
+                            <icon-mode-preset>組み込みアイコン</icon-mode-preset>
+                            <icon-mode-custom>カスタム画像のURL</icon-mode-custom>
+                            <icon-custom-label>画像のパスまたはURL</icon-custom-label>
+                            <icon-book>チェックリスト</icon-book>
+                            <icon-sports-car>おすすめ / スター</icon-sports-car>
+                            <icon-checkboxes>機能グリッド</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>管理</icon-cogwheels>
+                            <icon-configuration>設定</icon-configuration>
+                            <icon-console>コンソール</icon-console>
+                            <icon-analytics>分析</icon-analytics>
+                            <icon-crane>作業中</icon-crane>
+                            <alert-required>必須</alert-required>
+                            <alert-slug>英字、数字、ハイフン、アンダースコアを使用してください</alert-slug>
+                            <alert-version>1 以上の整数を入力してください</alert-version>
+                            <alert-duplicate-lang>言語が重複しています</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

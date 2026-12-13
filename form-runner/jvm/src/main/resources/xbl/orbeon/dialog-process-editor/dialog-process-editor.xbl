@@ -281,12 +281,12 @@
                             <or>ou</or>
                             <process-name>
                                 <label>Nom du processus</label>
-                                <hint>Nom unique identifiant ce processus (ex: save-final)</hint>
+                                <hint>Nom unique identifiant ce processus (ex : save-final)</hint>
                                 <alert>Un nom de processus valide et unique est requis</alert>
                             </process-name>
                             <process-definition>
                                 <label>Définition du processus</label>
-                                <hint>Actions séparées par des combinateurs, ex: validate then save</hint>
+                                <hint>Actions séparées par des combinateurs, ex : validate then save</hint>
                                 <alert>La syntaxe du processus est invalide</alert>
                             </process-definition>
                             <delete-process>Supprimer le processus</delete-process>
@@ -316,7 +316,7 @@
                                 <dialogs-messages-short>Dialogues</dialogs-messages-short>
                                 <navigation-modes>Navigation et modes</navigation-modes>
                                 <navigation-modes-short>Navigation</navigation-modes-short>
-                                <sections-wizard>Sections et assistant</sections-wizard>
+                                <sections-wizard>Sections et wizard</sections-wizard>
                                 <sections-wizard-short>Sections</sections-wizard-short>
                                 <integrations>Intégrations et utilitaires</integrations>
                                 <integrations-short>Intégrations</integrations-short>

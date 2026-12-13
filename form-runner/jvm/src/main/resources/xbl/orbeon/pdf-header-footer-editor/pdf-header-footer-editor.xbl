@@ -275,7 +275,7 @@
                             <type-link-to-edit-page>Lien vers la page d'édition</type-link-to-edit-page>
                             <type-link-to-pdf>Lien vers le PDF</type-link-to-pdf>
                             <type-link-to-new-page>Lien vers un nouveau formulaire</type-link-to-new-page>
-                            <type-link-to-summary-page>Lien vers la page résumé</type-link-to-summary-page>
+                            <type-link-to-summary-page>Lien vers la page de sommaire</type-link-to-summary-page>
                             <type-link-to-home-page>Lien vers la page d'accueil</type-link-to-home-page>
                             <type-link-to-forms-page>Lien vers la liste des formulaires</type-link-to-forms-page>
                             <type-link-to-admin-page>Lien vers l'administration</type-link-to-admin-page>

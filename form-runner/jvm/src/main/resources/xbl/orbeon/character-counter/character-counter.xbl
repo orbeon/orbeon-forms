@@ -49,7 +49,7 @@
             <display-name lang="pl">Licznik znaków</display-name>
             <display-name lang="ja">文字数カウンター</display-name>
             <appearance-display-name lang="en">With Character Counter</appearance-display-name>
-            <appearance-display-name lang="fr">Avec compteur de charactères</appearance-display-name>
+            <appearance-display-name lang="fr">Avec compteur de caractères</appearance-display-name>
             <appearance-display-name lang="no">Med tegnantall</appearance-display-name>
             <appearance-display-name lang="ru">Со счётчиком символов</appearance-display-name>
             <appearance-display-name lang="it">Con contatore di caratteri</appearance-display-name>

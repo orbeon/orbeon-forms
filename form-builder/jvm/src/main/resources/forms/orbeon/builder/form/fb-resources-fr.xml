@@ -8,7 +8,7 @@
             &lt;/p&gt;
             &lt;ul&gt;
                 &lt;li&gt;un nom de compagnie, comme "acme"&lt;/li&gt;
-                &lt;li&gt;une entité dans une compagnie, comme "rh" ou "ventes" or "recherche"&lt;/li&gt;
+                &lt;li&gt;une entité dans une compagnie, comme "rh" ou "ventes" ou "recherche"&lt;/li&gt;
                 &lt;li&gt;un nom de projet comme "mercury" ou "phoenix"&lt;/li&gt;
             &lt;/ul&gt;
             &lt;p&gt;
@@ -245,10 +245,10 @@
             <label>Souhaitez-vous ouvrir la bibliothèque ?</label>
         </one>
         <several>
-            <label>Plusieurs bibliothèques ont été trouvées. Choisissez-en une sur la page de résumé.</label>
+            <label>Plusieurs bibliothèques ont été trouvées. Choisissez-en une sur la page de sommaire.</label>
         </several>
         <open-summary>
-            <label>Ouvrir le résumé</label>
+            <label>Ouvrir le sommaire</label>
         </open-summary>
     </library-dialog>
     <enter-section-title>
@@ -702,7 +702,7 @@
             <title>Colonnes de métadonnées</title>
             <created><label>Date de création</label></created>
             <last-modified><label>Dernière modification</label></last-modified>
-            <workflow-stage><label>Étape du processus</label></workflow-stage>
+            <workflow-stage><label>Étape du workflow</label></workflow-stage>
             <created-by><label>Créé par</label></created-by>
             <last-modified-by><label>Modifié par</label></last-modified-by>
             <show>
@@ -713,9 +713,9 @@
         </summary-metadata-columns>
         <summary-control-columns>
             <title>Champs du formulaire</title>
-            <hint>Faites glisser les champs pour choisir leur ordre sur la page Récapitulatif</hint>
+            <hint>Faites glisser les champs pour choisir leur ordre sur la page de sommaire</hint>
             <reset>Rétablir l'ordre du formulaire</reset>
-            <empty>Aucun contrôle n'est configuré pour s'afficher sur la page Récapitulatif.</empty>
+            <empty>Aucun contrôle n'est configuré pour s'afficher sur la page de sommaire.</empty>
             <move-up>Monter</move-up>
             <move-down>Descendre</move-down>
         </summary-control-columns>
@@ -756,7 +756,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>Enregistrer la valeur du contrôle</label>
                 <help>
                     &lt;p&gt;
                         Si activé, ce qui est le cas par défaut pour la plupart des contrôles, la valeur de ce contrôle sera sauvegardée dans la base de données. Ceci est désactivé par défaut pour :
@@ -1200,12 +1200,12 @@
                 <label>Source des choix</label>
                 <static>Liste statique</static>
                 <service>Service HTTP</service>
-                <dataset>Jeu de données</dataset>
+                <dataset>Dataset</dataset>
                 <repeat>Grille / section répétée</repeat>
                 <xpath>Expression XPath</xpath>
-                <dataset-or-formula>Jeu de données / Formule</dataset-or-formula>
+                <dataset-or-formula>Dataset / Formule</dataset-or-formula>
                 <origin>Origine</origin>
-                <from-dataset>Depuis un jeu de données</from-dataset>
+                <from-dataset>Depuis un dataset</from-dataset>
                 <custom-formula>Formule personnalisée</custom-formula>
             </choices-source>
             <show-value>Afficher la valeur du choix comme badge (et inclure dans la recherche)</show-value>
@@ -1218,14 +1218,14 @@
                 <show-all-checkboxes>Montrer toutes les valeurs comme cases à cocher</show-all-checkboxes>
             </automatic-pdf>
             <dataset>
-                <name>Nom du jeu de données</name>
-                <name-hint>Sélectionner ou saisir un nom de jeu de données</name-hint>
+                <name>Nom du dataset</name>
+                <name-hint>Sélectionner ou saisir un nom de dataset</name-hint>
             </dataset>
             <repeat>
                 <name>Grille / section répétée</name>
                 <label-control>Champ du libellé</label-control>
                 <value-control>Champ de la valeur</value-control>
-                <hint-control>Champ de l’indice</hint-control>
+                <hint-control>Champ de la suggestion</hint-control>
                 <same-as-label>Identique au libellé</same-as-label>
                 <none>Aucun</none>
                 <no-repeats>Aucune grille ou section répétée trouvée dans ce formulaire.</no-repeats>
@@ -1243,7 +1243,7 @@
             </open-selection-hints>
             <choices-count>{0,choice,0#0 choix|1#1 choix|1&lt;{0,number,integer} choix}</choices-count>
             <apply-and-edit-choices>Appliquer et modifier les choix…</apply-and-edit-choices>
-            <choices-from-dataset>Choix depuis un jeu de données</choices-from-dataset>
+            <choices-from-dataset>Choix depuis un dataset</choices-from-dataset>
             <choices-from-repeat>Choix depuis une répétition</choices-from-repeat>
             <choices-from-xpath>Choix depuis XPath</choices-from-xpath>
         </selection-settings>
@@ -1591,7 +1591,7 @@
             <label>Édition</label>
         </edit-menu>
         <clear-default>
-            <label>Effacer par défaut</label>
+            <label>Effacer la sélection par défaut</label>
         </clear-default>
         <filter>
             <label>Formule filtre</label>
@@ -1693,7 +1693,7 @@
             <label>Mot de passe</label>
         </password>
         <authentication-secret-mode>
-            <label>Source du secret</label>
+            <label>Source des identifiants</label>
             <password>Mot de passe</password>
             <secret>Secret</secret>
         </authentication-secret-mode>
@@ -2345,12 +2345,12 @@
         <label>Processus</label>
         <process-name>
             <label>Nom du processus</label>
-            <hint>Nom unique identifiant ce processus (ex: save-final)</hint>
+            <hint>Nom unique identifiant ce processus (ex : save-final)</hint>
             <alert>Un nom de processus valide et unique est requis</alert>
         </process-name>
         <process-definition>
             <label>Définition du processus</label>
-            <hint>Actions séparées par des combinateurs, ex: validate then save</hint>
+            <hint>Actions séparées par des combinateurs, ex : validate then save</hint>
             <alert>La syntaxe du processus est invalide</alert>
         </process-definition>
         <delete-process>Supprimer le processus</delete-process>
@@ -2455,9 +2455,9 @@
         <restrict>Restreindre au rôle</restrict>
         <all>Tous les</all>
         <any>Au moins un des</any>
-        <of-the-following>rôles suivants:</of-the-following>
+        <of-the-following>rôles suivants :</of-the-following>
         <empty>Rôle vide</empty>
-        <duplicate>Rôle à double</duplicate>
+        <duplicate>Rôle en double</duplicate>
     </role-restriction>
     <control-settings-toolbar>
         <control-name>Nom</control-name>
@@ -2488,7 +2488,7 @@
             <invalid-xpath>Expression XPath invalide dans {0} ({1}) : {2}</invalid-xpath>
             <unresolved-variable>Référence à une variable inconnue « ${2} » dans {0} ({1})</unresolved-variable>
             <unresolved-control>Référence à un contrôle inconnu « {2} » dans {0} ({1})</unresolved-control>
-            <token-without-permissions>Le lien avec jeton pour le mode « {2} » dans {0} ({1}) requiert la permission « Jetons requis » pour : {3}</token-without-permissions>
+            <token-without-permissions>Le lien avec jeton pour le mode « {2} » dans {0} ({1}) requiert la permission « Nécessiter un jeton » pour : {3}</token-without-permissions>
             <container-repeat-changed>Le conteneur « {0} » a changé de paramètre de répétition ({1} vers {2})</container-repeat-changed>
             <control-repeat-ancestry-changed>Le contrôle « {0} » a été déplacé à travers une limite de répétition ({1} vers {2})</control-repeat-ancestry-changed>
             <incompatible-datatype-change>Le contrôle « {0} » a changé de type de données de « {1} » vers « {2} »</incompatible-datatype-change>
@@ -2496,8 +2496,8 @@
             <invalid-process>Processus invalide « {0} » : {1}</invalid-process>
             <unresolved-schema-type>Le contrôle « {0} » utilise un type de schéma XML inconnu « {1} »</unresolved-schema-type>
             <unresolved-validation>L''alerte sur {0} référence une validation inconnue « {1} »</unresolved-validation>
-            <unresolved-separate-label>L''étiquette séparée sur {0} référence un identifiant de contrôle inconnu « {1} »</unresolved-separate-label>
-            <duplicate-control-label>Le contrôle « {0} » possède à la fois une étiquette intégrée et une étiquette séparée</duplicate-control-label>
+            <unresolved-separate-label>Le libellé séparé sur {0} référence un identifiant de contrôle inconnu « {1} »</unresolved-separate-label>
+            <duplicate-control-label>Le contrôle « {0} » possède à la fois un libellé intégré et un libellé séparé</duplicate-control-label>
             <unresolved-action>L''écouteur ({0}) référence une action inconnue « {1} »</unresolved-action>
             <unresolved-service>L''action « {0} » référence un service inconnu « {1} »</unresolved-service>
             <invalid-xml-schema>Schéma XML intégré invalide : {0}</invalid-xml-schema>
@@ -2543,7 +2543,7 @@
             <label>Libellé</label>
             <hint>Suggestion</hint>
             <required>Req.</required>
-            <summary>Résumé</summary>
+            <summary>Sommaire</summary>
             <rules>Règles</rules>
             <pdf>Nom du champ PDF</pdf>
             <excel>Nom de plage Excel</excel>

@@ -241,10 +241,10 @@
                         <resource xml:lang="fr">
                             <bar-edit>Édition / Nouveau</bar-edit>
                             <bar-view>Consultation / Révision</bar-view>
-                            <bar-inner>Intérieur (corps / assistant)</bar-inner>
+                            <bar-inner>Intérieur (corps / wizard)</bar-inner>
                             <bar-edit-hint>Boutons affichés dans la barre inférieure lors de la création ou de la modification</bar-edit-hint>
                             <bar-view-hint>Boutons affichés dans la barre inférieure sur les pages en lecture seule et de révision</bar-view-hint>
-                            <bar-inner-hint>Boutons placés à l'intérieur du corps du formulaire ou de l'assistant plutôt que dans la barre inférieure</bar-inner-hint>
+                            <bar-inner-hint>Boutons placés à l'intérieur du corps du formulaire ou du wizard plutôt que dans la barre inférieure</bar-inner-hint>
                             <override-list>Surcharger la liste de boutons</override-list>
                             <inherited-note>Affichage des boutons hérités. Ajoutez, supprimez ou glissez des boutons pour surcharger la liste, ou cliquez sur Configurer pour ne personnaliser que le libellé, les conditions ou le processus d'un bouton.</inherited-note>
                             <add-standard-placeholder>Ajouter un bouton standard…</add-standard-placeholder>
@@ -254,7 +254,7 @@
                             <empty-bar>Aucun bouton dans cette barre.</empty-bar>
                             <empty-bar-overridden>Cette barre est explicitement configurée sans aucun bouton.</empty-bar-overridden>
                             <cat-workflow>Enregistrement et flux</cat-workflow>
-                            <cat-navigation>Navigation et assistant</cat-navigation>
+                            <cat-navigation>Navigation et wizard</cat-navigation>
                             <cat-export>Export et utilitaires</cat-export>
                             <badge-primary>Principal</badge-primary>
                             <badge-primary-hint>Le dernier bouton visible de la barre reçoit automatiquement le style d'action principale</badge-primary-hint>
@@ -320,7 +320,7 @@
                             <builtin-default-prefix>Valeur intégrée :</builtin-default-prefix>
                             <builtin-always-enabled>Toujours activé</builtin-always-enabled>
                             <insert-formula>Insérer :</insert-formula>
-                            <chip-wizard-last>Dernière page de l'assistant</chip-wizard-last>
+                            <chip-wizard-last>Dernière page du wizard</chip-wizard-last>
                             <chip-edit-mode>Mode édition</chip-edit-mode>
                             <chip-new-mode>Mode création</chip-new-mode>
                             <chip-admin-role>Rôle utilisateur</chip-admin-role>
@@ -331,7 +331,7 @@
                             <process-status-overridden>Surchargé dans cette portée</process-status-overridden>
                             <process-status-custom>Processus personnalisé dans cette portée</process-status-custom>
                             <process-status-missing>Aucun processus défini</process-status-missing>
-                            <process-missing-hint>Enregistrez ou cliquez sur Définir le processus pour configurer l'action exécutée au clic.</process-missing-hint>
+                            <process-missing-hint>Enregistrez et cliquez sur Définir le processus pour configurer l'action exécutée au clic.</process-missing-hint>
                             <process-override-btn>Surcharger le processus…</process-override-btn>
                             <process-edit-btn>Modifier le processus…</process-edit-btn>
                             <process-define-btn>Définir le processus…</process-define-btn>

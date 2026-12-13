@@ -240,10 +240,10 @@
                             <published-versions-hint>Versions publiées : {0}</published-versions-hint>
                             <link-to-label>Cible au clic</link-to-label>
                             <link-to-default>Par défaut</link-to-default>
-                            <link-to-summary>Page résumé</link-to-summary>
+                            <link-to-summary>Page de sommaire</link-to-summary>
                             <link-to-new>Nouveau formulaire</link-to-new>
-                            <link-to-summary-new>Page résumé + bouton Nouveau</link-to-summary-new>
-                            <link-to-new-summary>Nouveau formulaire + bouton Résumé</link-to-new-summary>
+                            <link-to-summary-new>Page de sommaire + bouton Nouveau</link-to-summary-new>
+                            <link-to-new-summary>Nouveau formulaire + bouton Sommaire</link-to-new-summary>
                             <sort-by-label>Tri initial</sort-by-label>
                             <sort-by-default>Par défaut (Date de modification)</sort-by-default>
                             <sort-by-last-modified>Date de modification</sort-by-last-modified>
@@ -261,7 +261,7 @@
                             <include-in-progress-no>Formulaires publiés uniquement</include-in-progress-no>
                             <include-in-progress-yes>Inclure les formulaires Form Builder en cours</include-in-progress-yes>
                             <show-edit-link-label>Lien d'édition Form Builder</show-edit-link-label>
-                            <show-edit-link-default>Par défaut (affiché si en cours inclus)</show-edit-link-default>
+                            <show-edit-link-default>Par défaut (affiché si les formulaires en cours sont inclus)</show-edit-link-default>
                             <show-edit-link-yes>Afficher l'icône d'édition si autorisé</show-edit-link-yes>
                             <show-edit-link-no>Masquer l'icône d'édition</show-edit-link-no>
                             <title-label>Titre de la carte</title-label>

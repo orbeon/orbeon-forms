@@ -745,7 +745,7 @@
         </item>
     </navbar-revision-history>
     <navbar-workflow-stage>
-        <label>Étape du flux de travail</label>
+        <label>Étape du workflow</label>
         <hint>Afficher l'étape du workflow dans la barre de navigation &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.workflow-stage.enable.*.*&lt;/code&gt;</hint>
         <item>
             <label>Par défaut (Non)</label>
@@ -965,7 +965,7 @@
         </item>
     </static-readonly-alert>
     <static-readonly-required>
-        <label>Afficher les indicateurs obligatoire</label>
+        <label>Afficher les indicateurs de champ obligatoire</label>
         <hint>Afficher l'indicateur de champ requis en mode visualisation et PDF &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.static-readonly-required.*.*&lt;/code&gt;</hint>
         <item>
             <label>Par défaut (Non)</label>
@@ -1736,7 +1736,7 @@
     </attachment-max-files-per-control>
     <attachment-mediatypes>
         <label>Types MIME autorisés pour les pièces jointes</label>
-        <hint>Types MIME séparés par des espaces &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.attachment.mediatypes.*.*&lt;/code&gt;</hint>
+        <hint>Types MIME séparés par des espaces, ex. &lt;code&gt;image/* application/pdf&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.attachment.mediatypes.*.*&lt;/code&gt;</hint>
     </attachment-mediatypes>
     <upload-reject-empty-files>
         <label>Rejeter les fichiers vides</label>
@@ -2015,7 +2015,7 @@
         </item>
     </summary-show-last-modified>
     <summary-show-workflow-stage>
-        <label>Étape du flux de travail</label>
+        <label>Étape du workflow</label>
         <hint>Afficher l'étape du workflow sur le sommaire &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.show-workflow-stage.*.*&lt;/code&gt;</hint>
         <item>
             <label>Par défaut (Non)</label>

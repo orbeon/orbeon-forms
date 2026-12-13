@@ -592,7 +592,7 @@
             <max-heap>Tas max</max-heap>
         </labels>
         <pages>
-            <summary>Résumé Form Runner</summary>
+            <summary>Sommaire Form Runner</summary>
             <home>Administration des formulaires</home>
             <landing>Accueil</landing>
             <console>Console d'administration</console>
@@ -860,7 +860,7 @@
             <configuration>Configuration</configuration>
         </titles>
         <descriptions>
-            <forms>Accéder aux formulaires publiés et en cours</forms>
+            <forms>Accédez aux formulaires publiés et en cours</forms>
             <published-forms>Accédez vos formulaires publiés</published-forms>
             <form-builder-forms>Visualisez et éditez vos formulaires en cours créés avec Form Builder</form-builder-forms>
             <demo-forms>Essayez les formulaires de démonstration d'Orbeon Forms</demo-forms>
@@ -882,7 +882,7 @@
         <buttons>
             <refresh>Actualiser</refresh>
             <new>Nouveau</new>
-            <summary>Résumé</summary>
+            <summary>Sommaire</summary>
             <sort-by-title>Trier par titre</sort-by-title>
             <sort-by-last-modified>Trier par date de modification</sort-by-last-modified>
             <new-form>Nouveau formulaire</new-form>

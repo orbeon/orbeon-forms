@@ -526,6 +526,120 @@
                             <alert-version>Introduzca un entero ≥ 1</alert-version>
                             <alert-duplicate-lang>Idioma duplicado</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="it">
+                            <readonly-hint>Attiva Sovrascrivi per aggiungere, rimuovere, riordinare o personalizzare le schede.</readonly-hint>
+                            <add-published-forms>Moduli pubblicati</add-published-forms>
+                            <add-form-data>Dati del modulo</add-form-data>
+                            <add-quick-links>Link rapidi</add-quick-links>
+                            <add-preset>Aggiungi predefinito…</add-preset>
+                            <preset-quick-links>Link rapidi (creazione)</preset-quick-links>
+                            <preset-admin>Link di amministrazione</preset-admin>
+                            <preset-forms>Moduli (pubblicati e in corso)</preset-forms>
+                            <preset-published-forms>Moduli pubblicati</preset-published-forms>
+                            <preset-form-builder-forms>Moduli di Form Builder</preset-form-builder-forms>
+                            <preset-demo-forms>Moduli demo</preset-demo-forms>
+                            <preset-demo-features>Funzionalità demo</preset-demo-features>
+                            <preset-bookshelf>Bookshelf</preset-bookshelf>
+                            <expand-all>Espandi tutto</expand-all>
+                            <collapse-all>Comprimi tutto</collapse-all>
+                            <reset-defaults>Ripristina i valori predefiniti</reset-defaults>
+                            <empty-cards>Nessuna scheda configurata. Aggiungi una scheda o un predefinito qui sopra.</empty-cards>
+                            <drag-to-reorder>Trascina per riordinare</drag-to-reorder>
+                            <move-up>Sposta la scheda in alto</move-up>
+                            <move-down>Sposta la scheda in basso</move-down>
+                            <remove-card>Rimuovi la scheda</remove-card>
+                            <moved-announcement>{0} spostata in posizione {1} di {2}</moved-announcement>
+                            <removed-announcement>{0} rimossa</removed-announcement>
+                            <type-quick-links>Link rapidi</type-quick-links>
+                            <type-published-forms>Moduli pubblicati</type-published-forms>
+                            <type-form-data>Dati del modulo</type-form-data>
+                            <untitled-card>Scheda senza titolo</untitled-card>
+                            <links-label>Link inclusi</links-label>
+                            <links-main>Link di creazione (Nuovo modulo, Moduli di Form Builder, Moduli pubblicati)</links-main>
+                            <links-admin>Link di amministrazione (Amministrazione moduli, Configurazione, Console, Analisi)</links-admin>
+                            <links-all>Tutti i link integrati</links-all>
+                            <links-custom>Selezione personalizzata dei link…</links-custom>
+                            <links-custom-label>Link selezionati</links-custom-label>
+                            <links-summary-main>Link di creazione</links-summary-main>
+                            <links-summary-admin>Link di amministrazione</links-summary-admin>
+                            <links-summary-all>Tutti i link</links-summary-all>
+                            <links-summary-custom>{0} link</links-summary-custom>
+                            <layout-label>Layout della scheda</layout-label>
+                            <layout-tiles>Riquadri 2×2</layout-tiles>
+                            <layout-list>Elenco compatto</layout-list>
+                            <app-scope-label>Ambito delle applicazioni</app-scope-label>
+                            <app-all>Tutte le applicazioni</app-all>
+                            <app-all-excluding>Tutte le applicazioni (tranne {0})</app-all-excluding>
+                            <app-specific>Applicazione specifica</app-specific>
+                            <app-label>Nome dell'applicazione</app-label>
+                            <exclude-apps-label>Applicazioni escluse</exclude-apps-label>
+                            <exclude-apps-hint>Nomi separati da spazi (ad esempio: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Nome del modulo</form-label>
+                            <version-mode-label>Versione del modulo</version-mode-label>
+                            <version-specific>Versione specifica</version-specific>
+                            <version-default>Predefinita (v1)</version-default>
+                            <version-number-label>Versione</version-number-label>
+                            <published-versions-hint>Versioni pubblicate: {0}</published-versions-hint>
+                            <link-to-label>Destinazione del clic sulla riga</link-to-label>
+                            <link-to-default>Predefinito</link-to-default>
+                            <link-to-summary>Pagina Sommario</link-to-summary>
+                            <link-to-new>Pagina Nuovo modulo</link-to-new>
+                            <link-to-summary-new>Pagina Sommario + azione rapida Nuovo</link-to-summary-new>
+                            <link-to-new-summary>Pagina Nuovo modulo + azione rapida Sommario</link-to-new-summary>
+                            <sort-by-label>Campo di ordinamento iniziale</sort-by-label>
+                            <sort-by-default>Predefinito (Ultima modifica)</sort-by-default>
+                            <sort-by-last-modified>Data di ultima modifica</sort-by-last-modified>
+                            <sort-by-title>Titolo del modulo</sort-by-title>
+                            <sort-by-created>Data di creazione</sort-by-created>
+                            <sort-by-app-name>Nome dell'applicazione</sort-by-app-name>
+                            <sort-by-form-name>Nome del modulo</sort-by-form-name>
+                            <sort-by-form-version>Versione del modulo</sort-by-form-version>
+                            <sort-by-last-modified-by>Ultima modifica di</sort-by-last-modified-by>
+                            <sort-dir-label>Direzione di ordinamento</sort-dir-label>
+                            <sort-dir-default>Predefinita per il campo</sort-dir-default>
+                            <sort-dir-asc>Crescente</sort-dir-asc>
+                            <sort-dir-desc>Decrescente</sort-dir-desc>
+                            <include-in-progress-label>Moduli in corso</include-in-progress-label>
+                            <include-in-progress-no>Solo moduli pubblicati</include-in-progress-no>
+                            <include-in-progress-yes>Includi i moduli di Form Builder in corso</include-in-progress-yes>
+                            <show-edit-link-label>Link di modifica in Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Predefinito (visibile se i moduli in corso sono inclusi)</show-edit-link-default>
+                            <show-edit-link-yes>Mostra l'icona di modifica se consentito</show-edit-link-yes>
+                            <show-edit-link-no>Nascondi l'icona di modifica</show-edit-link-no>
+                            <title-label>Titolo della scheda</title-label>
+                            <description-label>Descrizione della scheda</description-label>
+                            <text-mode-auto-card>Automatico</text-mode-auto-card>
+                            <text-mode-auto-form>Dai metadati del modulo</text-mode-auto-form>
+                            <text-mode-none>Nessuno</text-mode-none>
+                            <text-mode-resource>Etichetta localizzata integrata</text-mode-resource>
+                            <text-mode-single>Testo personalizzato</text-mode-single>
+                            <text-mode-localized>Tradotto per lingua</text-mode-localized>
+                            <custom-text-placeholder>Inserisci il testo…</custom-text-placeholder>
+                            <builtin-key-label>Chiave di risorsa integrata</builtin-key-label>
+                            <language-label>Lingua</language-label>
+                            <translation-label>Testo</translation-label>
+                            <add-translation>Aggiungi lingua</add-translation>
+                            <remove-translation>Rimuovi lingua</remove-translation>
+                            <icon-label>Icona della scheda</icon-label>
+                            <icon-mode-auto-form>Dai metadati del modulo</icon-mode-auto-form>
+                            <icon-mode-none>Nessuna</icon-mode-none>
+                            <icon-mode-preset>Icona integrata</icon-mode-preset>
+                            <icon-mode-custom>URL di immagine personalizzata</icon-mode-custom>
+                            <icon-custom-label>Percorso o URL dell'immagine</icon-custom-label>
+                            <icon-book>Elenco di controllo</icon-book>
+                            <icon-sports-car>In evidenza / Stella</icon-sports-car>
+                            <icon-checkboxes>Griglia delle funzionalità</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Amministrazione</icon-cogwheels>
+                            <icon-configuration>Impostazioni</icon-configuration>
+                            <icon-console>Console</icon-console>
+                            <icon-analytics>Analisi</icon-analytics>
+                            <icon-crane>Lavori in corso</icon-crane>
+                            <alert-required>Obbligatorio</alert-required>
+                            <alert-slug>Usa lettere, cifre, trattini o trattini bassi</alert-slug>
+                            <alert-version>Inserisci un numero intero ≥ 1</alert-version>
+                            <alert-duplicate-lang>Lingua duplicata</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

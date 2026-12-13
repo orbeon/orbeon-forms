@@ -745,7 +745,7 @@
         </item>
     </navbar-revision-history>
     <navbar-workflow-stage>
-        <label>Fase del flusso di lavoro</label>
+        <label>Fase del workflow</label>
         <hint>Visualizza la fase corrente del workflow nella barra di navigazione &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.workflow-stage.enable.*.*&lt;/code&gt;</hint>
         <item>
             <label>Predefinito (No)</label>
@@ -2015,7 +2015,7 @@
         </item>
     </summary-show-last-modified>
     <summary-show-workflow-stage>
-        <label>Fase del flusso di lavoro</label>
+        <label>Fase del workflow</label>
         <hint>Mostra la colonna della fase del workflow nella pagina Sommario &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.show-workflow-stage.*.*&lt;/code&gt;</hint>
         <item>
             <label>Predefinito (No)</label>

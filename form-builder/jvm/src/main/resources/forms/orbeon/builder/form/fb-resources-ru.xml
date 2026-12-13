@@ -3,7 +3,19 @@
     <application-name>
         <label>Название приложения</label>
         <hint>Определяет логическую группу форм. Например, по функциональности или по принадлежности к департаменту (например, "hr"). Если группа форм всего одна, можно использовать название организации. Название приложения входит в URL формы, поэтому рекомендуется использовать для него строчные латинские буквы.</hint>
-        <help />
+        <help>
+            &lt;p&gt;
+            Имя приложения позволяет группировать формы. Имя приложения может быть, например:
+            &lt;/p&gt;
+            &lt;ul&gt;
+                &lt;li&gt;названием компании, например "acme"&lt;/li&gt;
+                &lt;li&gt;подразделением компании, например "hr", "sales" или "engineering"&lt;/li&gt;
+                &lt;li&gt;названием проекта, например "mercury" или "phoenix"&lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;p&gt;
+            Это имя входит в URL развёрнутой формы, поэтому рекомендуется использовать только строчные буквы.
+            &lt;/p&gt;
+        </help>
         <alert>Используйте максимум 255 символов ASCII, цифр, "-" или "_"</alert>
     </application-name>
     <form-name>
@@ -95,7 +107,7 @@
         <move-wall>перемещение разделителя</move-wall>
         <split-cell>разделение ячейки</split-cell>
         <merge-cell>объединение ячеек</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>метка</control-lhha>
         <control-settings-batch>обзор элементов управления</control-settings-batch>
         <move-control-label>перемещение подписи</move-control-label>
         <move-separate-lhha>перемещение подписи</move-separate-lhha>
@@ -738,7 +750,7 @@
         </excel-field-name>
         <options>
             <item>
-                <label>Persist control value</label>
+                <label>Сохранять значение элемента управления</label>
                 <help>
                     &lt;p&gt;Если этот параметр включен (это значение по умолчанию для большинства элементов управления форм), значение этого элемента управления будет сохранено в базе данных. По умолчанию это отключено для:&lt;/p&gt;
                     &lt;ul&gt;
@@ -811,7 +823,7 @@
             <label>Внешний вид элемента</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>Заменить элемент управления на</label>
             <show-all>Показать все типы элементов управления</show-all>
             <compatible-group>Совместимые</compatible-group>
             <other-group>Другие</other-group>
@@ -1394,24 +1406,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>Загрузка схемы XML</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>Схема XML</label>
+        <description>Прикрепите схему XML (.xsd) для проверки элементов управления, использующих пользовательские простые типы.</description>
+        <attached-label>Схема XML</attached-label>
+        <status-new>Новая</status-new>
+        <status-modified>Изменена</status-modified>
+        <download>Скачать</download>
+        <replace>Заменить</replace>
+        <cancel-replace>Отмена</cancel-replace>
+        <remove>Удалить</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>Тип</type>
+            <restriction>Базовый тип / ограничение</restriction>
+            <in-use>Используется</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#1 элемент управления|1&lt;элементов управления: {0,number,integer}}</in-use-count>
+        <reset-orphaned-types>Сбросить тип данных затронутых элементов управления на String</reset-orphaned-types>
         <schema-type>
-            <label>Доступные типы схемы</label>
+            <label>Доступные простые типы</label>
             <hint>Список простых типов, доступных в загруженной схеме</hint>
         </schema-type>
         <namespace-uri>
@@ -1435,13 +1447,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>Похоже, загруженная схема не содержит простых типов. Вы не сможете выбрать типы этой схемы для автоматической проверки.</no-simple-types>
-            <has-includes>Схема содержит импортирование (import) или включение (include). Они не будут работать.</has-includes>
-            <not-a-schema>Загруженный файл не является корректной схемой.</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>Схема содержит импорты (import) или включения (include), которые были удалены, так как внешние включения схем не поддерживаются.</has-includes>
+            <not-a-schema>Загруженный файл не является корректной схемой XML (.xsd).</not-a-schema>
+            <malformed-xml>Загруженный файл не является корректно сформированным XML.</malformed-xml>
+            <invalid-schema>Загруженная схема XML содержит ошибки: {0}</invalid-schema>
+            <pending-removal>Существующая схема XML будет удалена, когда вы нажмёте «Применить».</pending-removal>
+            <readonly-empty>К этой форме не прикреплена схема XML.</readonly-empty>
+            <orphaned-types>Элементы управления ({0,number,integer}) используют типы схемы XML, которые не определены: {1}.</orphaned-types>
             <new-schema-information>Информация о новой схеме</new-schema-information>
             <existing-schema-information>Информация о текущей схеме</existing-schema-information>
         </messages>
@@ -1950,43 +1962,43 @@
             <new-window>Новое окно</new-window>
         </target>
         <set-control-value-unavailable>Установить значение элемента управления доступно только при выборе «после подготовки элементов управления»</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>Перебор данных</data-iterate>
+        <if>Условие (if)</if>
+        <repeat-clear>Очистить повторяющуюся сетку/секцию</repeat-clear>
+        <repeat-add-iteration>Добавить повторение</repeat-add-iteration>
+        <repeat-remove-iteration>Удалить повторение</repeat-remove-iteration>
+        <copy-content>Копировать содержимое</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>XPath элементов</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>XPath условия</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>Относительно текущего повторения</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>Целевая повторяющаяся сетка/секция</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>Применить формулы начальных значений</label>
         </apply-defaults>
         <at>
-            <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <label>Повторение</label>
+            <end>Последнее повторение</end>
+            <start>Первое повторение</start>
+            <all>Все повторения</all>
+            <index>Определённое повторение</index>
+            <position>Номер повторения</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>Предупреждать, если целевые данные будут перезаписаны</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>Обернуть в перебор</wrap-iterate>
+        <wrap-if>Обернуть в условие</wrap-if>
+        <ungroup>Разгруппировать</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>Выполнять действие в следующем случае</label>
+            <always>Всегда</always>
+            <new-only>Только в режиме «new»</new-only>
         </event-mode>
         <trigger-modes>
             <label>Режимы</label>
@@ -2011,7 +2023,7 @@
         <add-trigger>+ Триггер</add-trigger>
         <shared-trigger-note>Также запускает: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>Шаги</label>
         </steps>
 
         <attachment-metadata>
@@ -2021,10 +2033,10 @@
         </attachment-metadata>
         <add-param>+ Параметр</add-param>
         <add-mapping>+ Сопоставление</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>Выберите шаг…</select-step>
+        <step-label>Шаг</step-label>
+        <no-steps>Для этого действия не определены шаги.</no-steps>
+        <add-step>Добавить шаг</add-step>
         <visual-editor>Визуальный</visual-editor>
         <code-editor>Код</code-editor>
         <format>Форматировать</format>
@@ -2033,25 +2045,25 @@
             <hint>Шаги действия в формате XML</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
-            <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <services-and-processes>Сервисы и процессы</services-and-processes>
+            <controls>Значения и состояние элементов управления</controls>
+            <repeats>Повторяющиеся сетки и секции</repeats>
+            <datasets>Наборы данных</datasets>
+            <flow-control>Управление потоком</flow-control>
+            <navigation>Навигация и обратная связь</navigation>
+            <form-processes>Пользовательские процессы</form-processes>
+            <sub-processes>Встроенные подпроцессы</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>Требуется допустимое и уникальное имя действия</invalid-action-name>
+            <required>Значение обязательно</required>
+            <step-required>Требуется шаг</step-required>
             <triggers-required>Требуется хотя бы один триггер</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>Требуется хотя бы один шаг</steps-required>
+            <container-empty>Контейнер должен содержать хотя бы один шаг</container-empty>
+            <invalid-avt>Неверный шаблон значения XPath</invalid-avt>
+            <invalid-ncname>Должен быть допустимым идентификатором XML</invalid-ncname>
+            <invalid-positive-integer>Должно быть положительным целым числом</invalid-positive-integer>
             <invalid-xml>XML действия некорректен</invalid-xml>
             <invalid-secret-name>Недопустимое имя секрета</invalid-secret-name>
         </alerts>
@@ -2305,48 +2317,48 @@
     <dialog-process-editor>
         <label>Процессы</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>Имя процесса</label>
+            <hint>Уникальное имя этого процесса (например, save-final)</hint>
+            <alert>Требуется допустимое и уникальное имя процесса</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>Определение процесса</label>
+            <hint>Действия, разделённые комбинаторами, например validate then save</hint>
+            <alert>Неверный синтаксис процесса</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>Удалить процесс</delete-process>
+        <new-process>Новый процесс</new-process>
+        <no-steps>Для этого процесса не определены шаги.</no-steps>
+        <add-step>Добавить шаг</add-step>
+        <process-preview>Предпросмотр синтаксиса процесса</process-preview>
+        <add-parameter>+ Параметр</add-parameter>
+        <custom-parameter>Пользовательский параметр…</custom-parameter>
+        <remove-parameter>Удалить параметр</remove-parameter>
+        <avt-toggle>Переключить шаблон динамического значения ({…})</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>Действия Form Runner</form-runner>
+            <sub-process>Подпроцессы</sub-process>
+            <flow-control>Управление потоком</flow-control>
+            <xforms>Действия XForms</xforms>
+            <form-processes>Процессы этой формы</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>Значение обязательно</required>
+            <invalid-xpath>Неверное выражение XPath</invalid-xpath>
+            <invalid-avt>Неверный шаблон значения атрибута</invalid-avt>
+            <invalid-boolean>Должно быть "true", "false" или выражением AVT</invalid-boolean>
+            <invalid-choice>Недопустимое значение параметра</invalid-choice>
+            <invalid-token>Содержит неподдерживаемое значение</invalid-token>
+            <invalid-duration>Должно быть допустимой длительностью с единицей (например, 1000ms или 5s)</invalid-duration>
+            <invalid-at>Должно быть "start", "end", "all" или положительным целым числом</invalid-at>
+            <invalid-mode>Неподдерживаемый целевой режим</invalid-mode>
+            <invalid-ncname>Должен быть допустимым идентификатором XML</invalid-ncname>
+            <unknown-control>Неизвестное имя элемента управления</unknown-control>
+            <unknown-section>Неизвестное имя секции</unknown-section>
+            <unknown-process>Неизвестное имя подпроцесса</unknown-process>
+            <self-process>Процесс не может вызывать сам себя</self-process>
+            <unknown-param>Параметр не поддерживается этим действием</unknown-param>
+            <invalid-param-name>Требуется уникальное допустимое имя параметра</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2421,41 +2433,41 @@
         <duplicate>Дублирующаяся роль</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>Имя</control-name>
+        <control-appearance>Внешний вид</control-appearance>
+        <choices>Варианты</choices>
+        <validations>Проверки</validations>
+        <calculate>Вычисляемое</calculate>
+        <default>Начальное</default>
+        <show-cell-badges>Показывать значки элементов управления</show-cell-badges>
+        <show-toolbar>Показывать панель инструментов</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>Проверка формы</label>
+        <no-issues>В этом определении формы проблем не найдено.</no-issues>
         <blocking-errors>Исправьте блокирующие ошибки перед публикацией.</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>Исправьте следующие структурные ошибки в исходном коде формы:</structural-errors>
         <source-warnings>В исходном коде формы найдены предупреждения. Проверьте их ниже или нажмите «Применить» ещё раз, чтобы сохранить несмотря на них:</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>Ошибки</errors>
+        <warnings>Предупреждения</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>Структура данных этой формы совместима с существующими данными версии {0,number,integer}.</compatible>
+            <migration-required>Обнаружены структурные изменения по сравнению с версией {0,number,integer} (добавленные, удалённые или перемещённые элементы управления). Если в базе данных есть существующие данные, убедитесь, что включена простая миграция данных.</migration-required>
+            <incompatible>Обнаружены несовместимые изменения структуры или типов данных по сравнению с версией {0,number,integer}. Перезапись этой версии может вызвать проблемы с существующими данными в базе данных.</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>Циклическая зависимость в формулах «Вычисляемое значение» для элементов управления: {0}</circular-dependency-calculate>
+            <circular-dependency-default>Циклическая зависимость в формулах «Начальное значение» для элементов управления: {0}</circular-dependency-default>
+            <invalid-xpath>Неверное выражение XPath в {0} ({1}): {2}</invalid-xpath>
+            <unresolved-variable>Ссылка на неизвестную переменную «${2}» в {0} ({1})</unresolved-variable>
+            <unresolved-control>Ссылка на неизвестный элемент управления «{2}» в {0} ({1})</unresolved-control>
+            <token-without-permissions>Ссылка с токеном для режима «{2}» в {0} ({1}) требует разрешения «Требуется токен» для: {3}</token-without-permissions>
+            <container-repeat-changed>У контейнера «{0}» изменён параметр повторения ({1} на {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>Элемент управления «{0}» перемещён через границы повторения ({1} на {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>У элемента управления «{0}» изменён тип данных с «{1}» на «{2}»</incompatible-datatype-change>
+            <data-migration-required>Изменения структуры данных по сравнению с опубликованной версией ({0})</data-migration-required>
+            <invalid-process>Неверный процесс «{0}»: {1}</invalid-process>
+            <unresolved-schema-type>Элемент управления «{0}» использует неизвестный тип схемы XML «{1}»</unresolved-schema-type>
             <unresolved-validation>Предупреждение для {0} ссылается на неизвестную проверку «{1}»</unresolved-validation>
             <unresolved-separate-label>Отдельная подпись для {0} ссылается на неизвестный идентификатор элемента «{1}»</unresolved-separate-label>
             <duplicate-control-label>Элемент управления «{0}» имеет одновременно встроенную и отдельную подпись</duplicate-control-label>
@@ -2473,10 +2485,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>Сфокусироваться на секции</focus>
+        <unfocus>Выйти из фокуса секции</unfocus>
+        <focused-on>В фокусе:</focused-on>
+        <show-all>Показать все секции</show-all>
     </section-focus>
     <dialog-controls>
         <label>Обзор элементов управления</label>

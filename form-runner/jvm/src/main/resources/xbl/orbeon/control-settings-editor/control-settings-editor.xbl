@@ -234,6 +234,18 @@
                             <empty>Nie skonfigurowano niestandardowych ustawień kontrolek. Wybierz kontrolkę powyżej, aby nadpisać jej ustawienia domyślne.</empty>
                             <none-value>(brak)</none-value>
                         </resource>
+                        <resource xml:lang="ru">
+                            <select-placeholder>Выберите элемент управления для настройки...</select-placeholder>
+                            <configure-button>Настроить</configure-button>
+                            <edit>Изменить</edit>
+                            <view>Просмотр</view>
+                            <revert>Отменить изменения</revert>
+                            <apply>Применить</apply>
+                            <cancel>Отмена</cancel>
+                            <back>Назад</back>
+                            <empty>Пользовательские настройки элементов управления не заданы. Выберите элемент управления выше, чтобы переопределить его настройки по умолчанию.</empty>
+                            <none-value>(нет)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

@@ -1780,6 +1780,120 @@
                             <alert-version>Wprowadź liczbę całkowitą ≥ 1</alert-version>
                             <alert-duplicate-lang>Powtórzony język</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="ru">
+                            <readonly-hint>Включите «Переопределить», чтобы добавлять, удалять, переупорядочивать или настраивать карточки.</readonly-hint>
+                            <add-published-forms>Опубликованные формы</add-published-forms>
+                            <add-form-data>Данные форм</add-form-data>
+                            <add-quick-links>Быстрые ссылки</add-quick-links>
+                            <add-preset>Добавить набор…</add-preset>
+                            <preset-quick-links>Быстрые ссылки (разработка)</preset-quick-links>
+                            <preset-admin>Ссылки администрирования</preset-admin>
+                            <preset-forms>Формы (опубликованные и в работе)</preset-forms>
+                            <preset-published-forms>Опубликованные формы</preset-published-forms>
+                            <preset-form-builder-forms>Формы Form Builder</preset-form-builder-forms>
+                            <preset-demo-forms>Демонстрационные формы</preset-demo-forms>
+                            <preset-demo-features>Демонстрация возможностей</preset-demo-features>
+                            <preset-bookshelf>Книжная полка</preset-bookshelf>
+                            <expand-all>Развернуть все</expand-all>
+                            <collapse-all>Свернуть все</collapse-all>
+                            <reset-defaults>Восстановить значения по умолчанию</reset-defaults>
+                            <empty-cards>Карточки не настроены. Добавьте карточку или набор выше.</empty-cards>
+                            <drag-to-reorder>Перетащите, чтобы изменить порядок</drag-to-reorder>
+                            <move-up>Переместить карточку вверх</move-up>
+                            <move-down>Переместить карточку вниз</move-down>
+                            <remove-card>Удалить карточку</remove-card>
+                            <moved-announcement>{0} перемещено на позицию {1} из {2}</moved-announcement>
+                            <removed-announcement>Удалено: {0}</removed-announcement>
+                            <type-quick-links>Быстрые ссылки</type-quick-links>
+                            <type-published-forms>Опубликованные формы</type-published-forms>
+                            <type-form-data>Данные форм</type-form-data>
+                            <untitled-card>Карточка без названия</untitled-card>
+                            <links-label>Включённые ссылки</links-label>
+                            <links-main>Ссылки для разработки (Новая форма, Формы Form Builder, Опубликованные формы)</links-main>
+                            <links-admin>Ссылки администрирования (Администрирование форм, Конфигурация, Консоль, Аналитика)</links-admin>
+                            <links-all>Все встроенные ссылки</links-all>
+                            <links-custom>Выбрать ссылки…</links-custom>
+                            <links-custom-label>Выбранные ссылки</links-custom-label>
+                            <links-summary-main>Ссылки для разработки</links-summary-main>
+                            <links-summary-admin>Ссылки администрирования</links-summary-admin>
+                            <links-summary-all>Все ссылки</links-summary-all>
+                            <links-summary-custom>Ссылок: {0}</links-summary-custom>
+                            <layout-label>Макет карточки</layout-label>
+                            <layout-tiles>Плитки 2×2</layout-tiles>
+                            <layout-list>Компактный список</layout-list>
+                            <app-scope-label>Область приложений</app-scope-label>
+                            <app-all>Все приложения</app-all>
+                            <app-all-excluding>Все приложения (кроме {0})</app-all-excluding>
+                            <app-specific>Определённое приложение</app-specific>
+                            <app-label>Имя приложения</app-label>
+                            <exclude-apps-label>Исключённые приложения</exclude-apps-label>
+                            <exclude-apps-hint>Имена через пробел (например: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Имя формы</form-label>
+                            <version-mode-label>Версия формы</version-mode-label>
+                            <version-specific>Определённая версия</version-specific>
+                            <version-default>По умолчанию (v1)</version-default>
+                            <version-number-label>Версия</version-number-label>
+                            <published-versions-hint>Опубликованные версии: {0}</published-versions-hint>
+                            <link-to-label>Действие при щелчке по строке</link-to-label>
+                            <link-to-default>По умолчанию</link-to-default>
+                            <link-to-summary>Страница сводки</link-to-summary>
+                            <link-to-new>Страница новой формы</link-to-new>
+                            <link-to-summary-new>Страница сводки + быстрое действие «Новая»</link-to-summary-new>
+                            <link-to-new-summary>Страница новой формы + быстрое действие «Сводка»</link-to-new-summary>
+                            <sort-by-label>Поле начальной сортировки</sort-by-label>
+                            <sort-by-default>По умолчанию (последнее изменение)</sort-by-default>
+                            <sort-by-last-modified>Дата последнего изменения</sort-by-last-modified>
+                            <sort-by-title>Заголовок формы</sort-by-title>
+                            <sort-by-created>Дата создания</sort-by-created>
+                            <sort-by-app-name>Имя приложения</sort-by-app-name>
+                            <sort-by-form-name>Имя формы</sort-by-form-name>
+                            <sort-by-form-version>Версия формы</sort-by-form-version>
+                            <sort-by-last-modified-by>Кем изменено последним</sort-by-last-modified-by>
+                            <sort-dir-label>Направление сортировки</sort-dir-label>
+                            <sort-dir-default>По умолчанию для поля</sort-dir-default>
+                            <sort-dir-asc>По возрастанию</sort-dir-asc>
+                            <sort-dir-desc>По убыванию</sort-dir-desc>
+                            <include-in-progress-label>Формы в работе</include-in-progress-label>
+                            <include-in-progress-no>Только опубликованные формы</include-in-progress-no>
+                            <include-in-progress-yes>Включать формы Form Builder в работе</include-in-progress-yes>
+                            <show-edit-link-label>Ссылка на редактирование в Form Builder</show-edit-link-label>
+                            <show-edit-link-default>По умолчанию (отображается, если включены формы в работе)</show-edit-link-default>
+                            <show-edit-link-yes>Показывать значок редактирования, если это разрешено</show-edit-link-yes>
+                            <show-edit-link-no>Скрывать значок редактирования</show-edit-link-no>
+                            <title-label>Заголовок карточки</title-label>
+                            <description-label>Описание карточки</description-label>
+                            <text-mode-auto-card>Автоматически</text-mode-auto-card>
+                            <text-mode-auto-form>Из метаданных формы</text-mode-auto-form>
+                            <text-mode-none>Нет</text-mode-none>
+                            <text-mode-resource>Встроенная локализованная метка</text-mode-resource>
+                            <text-mode-single>Пользовательский текст</text-mode-single>
+                            <text-mode-localized>Перевод для каждого языка</text-mode-localized>
+                            <custom-text-placeholder>Введите текст…</custom-text-placeholder>
+                            <builtin-key-label>Ключ встроенного ресурса</builtin-key-label>
+                            <language-label>Язык</language-label>
+                            <translation-label>Текст</translation-label>
+                            <add-translation>Добавить язык</add-translation>
+                            <remove-translation>Удалить язык</remove-translation>
+                            <icon-label>Значок карточки</icon-label>
+                            <icon-mode-auto-form>Из метаданных формы</icon-mode-auto-form>
+                            <icon-mode-none>Нет</icon-mode-none>
+                            <icon-mode-preset>Встроенный значок</icon-mode-preset>
+                            <icon-mode-custom>URL пользовательского изображения</icon-mode-custom>
+                            <icon-custom-label>Путь или URL изображения</icon-custom-label>
+                            <icon-book>Контрольный список</icon-book>
+                            <icon-sports-car>Избранное / звезда</icon-sports-car>
+                            <icon-checkboxes>Сетка возможностей</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Администрирование</icon-cogwheels>
+                            <icon-configuration>Настройки</icon-configuration>
+                            <icon-console>Консоль</icon-console>
+                            <icon-analytics>Аналитика</icon-analytics>
+                            <icon-crane>В разработке</icon-crane>
+                            <alert-required>Обязательно</alert-required>
+                            <alert-slug>Используйте буквы, цифры, дефисы или подчёркивания</alert-slug>
+                            <alert-version>Введите целое число ≥ 1</alert-version>
+                            <alert-duplicate-lang>Повторяющийся язык</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

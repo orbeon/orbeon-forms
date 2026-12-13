@@ -745,7 +745,7 @@
         </item>
     </navbar-revision-history>
     <navbar-workflow-stage>
-        <label>Этап рабочего процесса</label>
+        <label>Стадия рабочего процесса</label>
         <hint>Отображать текущую стадию рабочего процесса на панели навигации &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.workflow-stage.enable.*.*&lt;/code&gt;</hint>
         <item>
             <label>По умолчанию (Нет)</label>
@@ -2015,7 +2015,7 @@
         </item>
     </summary-show-last-modified>
     <summary-show-workflow-stage>
-        <label>Этап рабочего процесса</label>
+        <label>Стадия рабочего процесса</label>
         <hint>Показывать столбец стадии рабочего процесса на странице общей информации &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.show-workflow-stage.*.*&lt;/code&gt;</hint>
         <item>
             <label>По умолчанию (Нет)</label>

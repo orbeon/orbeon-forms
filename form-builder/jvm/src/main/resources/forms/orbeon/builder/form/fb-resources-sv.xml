@@ -115,7 +115,7 @@
         <move-wall>flytta avdelare</move-wall>
         <split-cell>dela cell</split-cell>
         <merge-cell>sammanfoga cell</merge-cell>
-        <control-lhha todo="true">label</control-lhha>
+        <control-lhha>etikett</control-lhha>
         <control-settings-batch>översikt över kontroller</control-settings-batch>
         <move-control-label>flytta etikett</move-control-label>
         <move-separate-lhha>flytta etikett</move-separate-lhha>
@@ -831,7 +831,7 @@
             <label>Kontrollens utseende</label>
         </control-appearance>
         <control-conversion>
-            <label todo="true">Change Control To</label>
+            <label>Ändra kontroll till</label>
             <show-all>Visa alla kontrolltyper</show-all>
             <compatible-group>Kompatibla</compatible-group>
             <other-group>Övriga</other-group>
@@ -1414,24 +1414,24 @@
         </open-settings>
     </dialog-search>
     <dialog-upload-schema>
-        <label>Ladda upp XML-schema</label>
-        <description todo="true">Attach an XML Schema (.xsd) to validate controls using custom simple types.</description>
-        <attached-label todo="true">XML Schema</attached-label>
-        <status-new todo="true">New</status-new>
-        <status-modified todo="true">Modified</status-modified>
-        <download todo="true">Download</download>
-        <replace todo="true">Replace</replace>
-        <cancel-replace todo="true">Cancel</cancel-replace>
-        <remove todo="true">Remove</remove>
+        <label>XML-schema</label>
+        <description>Bifoga ett XML-schema (.xsd) för att validera kontroller som använder anpassade enkla typer.</description>
+        <attached-label>XML-schema</attached-label>
+        <status-new>Ny</status-new>
+        <status-modified>Ändrad</status-modified>
+        <download>Ladda ned</download>
+        <replace>Ersätt</replace>
+        <cancel-replace>Avbryt</cancel-replace>
+        <remove>Ta bort</remove>
         <types-header>
-            <type todo="true">Type</type>
-            <restriction todo="true">Base / Restriction</restriction>
-            <in-use todo="true">In Use</in-use>
+            <type>Typ</type>
+            <restriction>Bas / begränsning</restriction>
+            <in-use>Används</in-use>
         </types-header>
-        <in-use-count todo="true">{0,choice,0#—|1#1 control|1&lt;{0,number,integer} controls}</in-use-count>
-        <reset-orphaned-types todo="true">Reset data type of affected controls to String</reset-orphaned-types>
+        <in-use-count>{0,choice,0#—|1#1 kontroll|1&lt;{0,number,integer} kontroller}</in-use-count>
+        <reset-orphaned-types>Återställ datatypen för berörda kontroller till sträng</reset-orphaned-types>
         <schema-type>
-            <label>Tillgängliga schematyper</label>
+            <label>Tillgängliga enkla typer</label>
             <hint>Enkla typer tillgängliga i det uppladdade schemat</hint>
         </schema-type>
         <namespace-uri>
@@ -1455,13 +1455,13 @@
         </upload-schema>
         <messages>
             <no-simple-types>Schemat ser inte ut att innehålla enkla typer. Du kommer inte att kunna välja typer från detta schema för validering.</no-simple-types>
-            <has-includes>Schemat innehåller import- eller include-kommandon. De används inte.</has-includes>
-            <not-a-schema>Den uppladdade filen är inte ett giltigt schema.</not-a-schema>
-            <malformed-xml todo="true">The uploaded file is not well-formed XML.</malformed-xml>
-            <invalid-schema todo="true">The uploaded XML Schema contains errors: {0}</invalid-schema>
-            <pending-removal todo="true">The existing XML Schema will be removed when you click Apply.</pending-removal>
-            <readonly-empty todo="true">No XML Schema is attached to this form.</readonly-empty>
-            <orphaned-types todo="true">{0,choice,1#1 control uses an XML Schema type that is not defined|1&lt;{0,number,integer} controls use XML Schema types that are not defined}: {1}.</orphaned-types>
+            <has-includes>Schemat innehåller import- eller include-satser, som har tagits bort eftersom externa schemainkluderingar inte stöds.</has-includes>
+            <not-a-schema>Den uppladdade filen är inte ett giltigt XML-schema (.xsd).</not-a-schema>
+            <malformed-xml>Den uppladdade filen är inte välformad XML.</malformed-xml>
+            <invalid-schema>Det uppladdade XML-schemat innehåller fel: {0}</invalid-schema>
+            <pending-removal>Det befintliga XML-schemat tas bort när du klickar på Verkställ.</pending-removal>
+            <readonly-empty>Inget XML-schema är bifogat till detta formulär.</readonly-empty>
+            <orphaned-types>{0,choice,1#1 kontroll använder en XML-schematyp som inte är definierad|1&lt;{0,number,integer} kontroller använder XML-schematyper som inte är definierade}: {1}.</orphaned-types>
             <new-schema-information>Ny schemainformation</new-schema-information>
             <existing-schema-information>Existerande schemainformation</existing-schema-information>
         </messages>
@@ -1998,43 +1998,43 @@
             <new-window>Nytt fönster</new-window>
         </target>
         <set-control-value-unavailable>Ange kontrollvärde är endast tillgängligt när "efter att kontrollerna är klara" har valts</set-control-value-unavailable>
-        <data-iterate>Iterate over data</data-iterate>
-        <if>Run only if condition is met</if>
-        <repeat-clear>Clear repeat</repeat-clear>
-        <repeat-add-iteration>Add repeat iteration</repeat-add-iteration>
-        <repeat-remove-iteration>Remove repeat iteration</repeat-remove-iteration>
-        <copy-content>Copy content</copy-content>
+        <data-iterate>Iterera över data</data-iterate>
+        <if>Villkor (if)</if>
+        <repeat-clear>Rensa upprepning</repeat-clear>
+        <repeat-add-iteration>Lägg till iteration</repeat-add-iteration>
+        <repeat-remove-iteration>Ta bort iteration</repeat-remove-iteration>
+        <copy-content>Kopiera innehåll</copy-content>
         <iteration-xpath>
-            <label>Items XPath</label>
+            <label>XPath för objekt</label>
         </iteration-xpath>
         <condition-xpath>
-            <label>Condition XPath</label>
+            <label>XPath för villkor</label>
         </condition-xpath>
-        <expression-context-current-iteration>Relative to current iteration</expression-context-current-iteration>
+        <expression-context-current-iteration>Relativt aktuell iteration</expression-context-current-iteration>
         <destination-repeat>
-            <label>Target repeat</label>
+            <label>Målupprepning</label>
         </destination-repeat>
         <apply-defaults>
-            <label>Apply initial value formulas</label>
+            <label>Tillämpa startvärdesformler</label>
         </apply-defaults>
         <at>
             <label>Iteration</label>
-            <end>Last iteration</end>
-            <start>First iteration</start>
-            <all>All iterations</all>
-            <index>Specific iteration</index>
-            <position>Iteration number</position>
+            <end>Sista iterationen</end>
+            <start>Första iterationen</start>
+            <all>Alla iterationer</all>
+            <index>Specifik iteration</index>
+            <position>Iterationsnummer</position>
         </at>
         <copy-content-warn>
-            <label>Warn if target data will be overwritten</label>
+            <label>Varna om måldata kommer att skrivas över</label>
         </copy-content-warn>
-        <wrap-iterate>Wrap in Iteration</wrap-iterate>
-        <wrap-if>Wrap in Condition</wrap-if>
-        <ungroup>Ungroup</ungroup>
+        <wrap-iterate>Omslut med iteration</wrap-iterate>
+        <wrap-if>Omslut med villkor</wrap-if>
+        <ungroup>Avgruppera</ungroup>
         <event-mode>
-            <label>Run the action in the following case</label>
-            <always>Always</always>
-            <new-only>In the "new" mode only</new-only>
+            <label>Kör åtgärden i följande fall</label>
+            <always>Alltid</always>
+            <new-only>Endast i läget "Ny"</new-only>
         </event-mode>
         <trigger-modes>
             <label>Lägen</label>
@@ -2059,7 +2059,7 @@
         <add-trigger>+ Utlösare</add-trigger>
         <shared-trigger-note>Utlöser även: {0}</shared-trigger-note>
         <steps>
-            <label>Steps</label>
+            <label>Steg</label>
         </steps>
 
         <attachment-metadata>
@@ -2069,10 +2069,10 @@
         </attachment-metadata>
         <add-param>+ Parameter</add-param>
         <add-mapping>+ Mappning</add-mapping>
-        <select-step>Select a step…</select-step>
-        <step-label>Step</step-label>
-        <no-steps>No steps defined for this action.</no-steps>
-        <add-step>Add Step</add-step>
+        <select-step>Välj ett steg…</select-step>
+        <step-label>Steg</step-label>
+        <no-steps>Inga steg har definierats för denna åtgärd.</no-steps>
+        <add-step>Lägg till steg</add-step>
         <visual-editor>Visuell</visual-editor>
         <code-editor>Kod</code-editor>
         <format>Formatera</format>
@@ -2081,25 +2081,25 @@
             <hint>Åtgärdssteg i XML-format</hint>
         </xml-definition>
         <categories>
-            <services-and-processes>Services and Processes</services-and-processes>
-            <controls>Control Values and State</controls>
-            <repeats>Repeats</repeats>
-            <datasets>Datasets</datasets>
-            <flow-control>Flow Control</flow-control>
-            <navigation>Navigation and Feedback</navigation>
-            <form-processes>Custom Processes</form-processes>
-            <sub-processes>Built-in Sub-processes</sub-processes>
+            <services-and-processes>Tjänster och processer</services-and-processes>
+            <controls>Kontrollvärden och status</controls>
+            <repeats>Upprepningar</repeats>
+            <datasets>Dataset</datasets>
+            <flow-control>Flödeskontroll</flow-control>
+            <navigation>Navigering och återkoppling</navigation>
+            <form-processes>Anpassade processer</form-processes>
+            <sub-processes>Inbyggda delprocesser</sub-processes>
         </categories>
         <alerts>
-            <invalid-action-name>A valid and unique action name is required</invalid-action-name>
-            <required>Value is required</required>
-            <step-required>A step is required</step-required>
+            <invalid-action-name>Ett giltigt och unikt åtgärdsnamn krävs</invalid-action-name>
+            <required>Värde krävs</required>
+            <step-required>Ett steg krävs</step-required>
             <triggers-required>Minst en utlösare krävs</triggers-required>
-            <steps-required>At least one step is required</steps-required>
-            <container-empty>Container must contain at least one step</container-empty>
-            <invalid-avt>Incorrect XPath value template</invalid-avt>
-            <invalid-ncname>Must be a valid XML identifier</invalid-ncname>
-            <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
+            <steps-required>Minst ett steg krävs</steps-required>
+            <container-empty>Behållaren måste innehålla minst ett steg</container-empty>
+            <invalid-avt>Felaktig XPath-värdemall</invalid-avt>
+            <invalid-ncname>Måste vara en giltig XML-identifierare</invalid-ncname>
+            <invalid-positive-integer>Måste vara ett positivt heltal</invalid-positive-integer>
             <invalid-xml>Åtgärds-XML är ogiltig</invalid-xml>
             <invalid-secret-name>Ogiltigt hemlighetsnamn</invalid-secret-name>
         </alerts>
@@ -2353,48 +2353,48 @@
     <dialog-process-editor>
         <label>Processer</label>
         <process-name>
-            <label>Process name</label>
-            <hint>Unique name identifying this process (e.g. save-final)</hint>
-            <alert>A valid and unique process name is required</alert>
+            <label>Processnamn</label>
+            <hint>Unikt namn som identifierar denna process (t.ex. save-final)</hint>
+            <alert>Ett giltigt och unikt processnamn krävs</alert>
         </process-name>
         <process-definition>
-            <label>Process definition</label>
-            <hint>Actions separated by combinators, e.g. validate then save</hint>
-            <alert>Process syntax is invalid</alert>
+            <label>Processdefinition</label>
+            <hint>Åtgärder åtskilda av kombinatorer, t.ex. validate then save</hint>
+            <alert>Processens syntax är ogiltig</alert>
         </process-definition>
-        <delete-process>Delete Process</delete-process>
-        <new-process>New Process</new-process>
-        <no-steps>No steps defined for this process.</no-steps>
-        <add-step>Add Step</add-step>
-        <process-preview>Process syntax preview</process-preview>
-        <add-parameter todo="true">+ Parameter</add-parameter>
-        <custom-parameter todo="true">Custom parameter…</custom-parameter>
-        <remove-parameter todo="true">Remove parameter</remove-parameter>
-        <avt-toggle todo="true">Toggle dynamic value template ({…})</avt-toggle>
+        <delete-process>Ta bort process</delete-process>
+        <new-process>Ny process</new-process>
+        <no-steps>Inga steg har definierats för denna process.</no-steps>
+        <add-step>Lägg till steg</add-step>
+        <process-preview>Förhandsgranskning av processens syntax</process-preview>
+        <add-parameter>+ Parameter</add-parameter>
+        <custom-parameter>Anpassad parameter…</custom-parameter>
+        <remove-parameter>Ta bort parameter</remove-parameter>
+        <avt-toggle>Växla dynamisk värdemall ({…})</avt-toggle>
         <categories>
-            <form-runner todo="true">Form Runner Actions</form-runner>
-            <sub-process todo="true">Sub-processes</sub-process>
-            <flow-control todo="true">Flow Control</flow-control>
-            <xforms todo="true">XForms Actions</xforms>
-            <form-processes todo="true">This Form's Processes</form-processes>
+            <form-runner>Form Runner-åtgärder</form-runner>
+            <sub-process>Delprocesser</sub-process>
+            <flow-control>Flödeskontroll</flow-control>
+            <xforms>XForms-åtgärder</xforms>
+            <form-processes>Detta formulärs processer</form-processes>
         </categories>
         <alerts>
-            <required todo="true">Value is required</required>
-            <invalid-xpath todo="true">Incorrect XPath expression</invalid-xpath>
-            <invalid-avt todo="true">Incorrect attribute value template</invalid-avt>
-            <invalid-boolean todo="true">Must be "true", "false", or an AVT expression</invalid-boolean>
-            <invalid-choice todo="true">Invalid parameter value</invalid-choice>
-            <invalid-token todo="true">Contains an unsupported value</invalid-token>
-            <invalid-duration todo="true">Must be a valid duration with unit (e.g. 1000ms or 5s)</invalid-duration>
-            <invalid-at todo="true">Must be "start", "end", "all", or a positive integer</invalid-at>
-            <invalid-mode todo="true">Unsupported target mode</invalid-mode>
-            <invalid-ncname todo="true">Must be a valid XML identifier</invalid-ncname>
-            <unknown-control todo="true">Unknown control name</unknown-control>
-            <unknown-section todo="true">Unknown section name</unknown-section>
-            <unknown-process todo="true">Unknown sub-process name</unknown-process>
-            <self-process todo="true">A process cannot call itself</self-process>
-            <unknown-param todo="true">Unsupported parameter for this action</unknown-param>
-            <invalid-param-name todo="true">A unique, valid parameter name is required</invalid-param-name>
+            <required>Värde krävs</required>
+            <invalid-xpath>Felaktigt XPath-uttryck</invalid-xpath>
+            <invalid-avt>Felaktig attributvärdemall</invalid-avt>
+            <invalid-boolean>Måste vara "true", "false" eller ett AVT-uttryck</invalid-boolean>
+            <invalid-choice>Ogiltigt parametervärde</invalid-choice>
+            <invalid-token>Innehåller ett värde som inte stöds</invalid-token>
+            <invalid-duration>Måste vara en giltig varaktighet med enhet (t.ex. 1000ms eller 5s)</invalid-duration>
+            <invalid-at>Måste vara "start", "end", "all" eller ett positivt heltal</invalid-at>
+            <invalid-mode>Målläget stöds inte</invalid-mode>
+            <invalid-ncname>Måste vara en giltig XML-identifierare</invalid-ncname>
+            <unknown-control>Okänt kontrollnamn</unknown-control>
+            <unknown-section>Okänt sektionsnamn</unknown-section>
+            <unknown-process>Okänt delprocessnamn</unknown-process>
+            <self-process>En process kan inte anropa sig själv</self-process>
+            <unknown-param>Parametern stöds inte för denna åtgärd</unknown-param>
+            <invalid-param-name>Ett unikt och giltigt parameternamn krävs</invalid-param-name>
         </alerts>
     </dialog-process-editor>
     <modes>
@@ -2469,41 +2469,41 @@
         <duplicate>Duplicerad roll</duplicate>
     </role-restriction>
     <control-settings-toolbar>
-        <control-name todo="true">Name</control-name>
-        <control-appearance todo="true">Appearance</control-appearance>
-        <choices todo="true">Choices</choices>
-        <validations todo="true">Validations</validations>
-        <calculate todo="true">Calculated</calculate>
-        <default todo="true">Initial</default>
-        <show-cell-badges todo="true">Show Control Badges</show-cell-badges>
-        <show-toolbar todo="true">Show Toolbar</show-toolbar>
+        <control-name>Namn</control-name>
+        <control-appearance>Utseende</control-appearance>
+        <choices>Val</choices>
+        <validations>Valideringar</validations>
+        <calculate>Beräknat</calculate>
+        <default>Förvalt</default>
+        <show-cell-badges>Visa kontrollmärken</show-cell-badges>
+        <show-toolbar>Visa verktygsfält</show-toolbar>
     </control-settings-toolbar>
     <dialog-check-form>
-        <label todo="true">Check Form</label>
-        <no-issues todo="true">No issues were found in this form definition.</no-issues>
+        <label>Kontrollera formulär</label>
+        <no-issues>Inga problem hittades i denna formulärdefinition.</no-issues>
         <blocking-errors>Åtgärda de blockerande felen innan du publicerar.</blocking-errors>
-        <structural-errors todo="true">Please fix the following structural errors in the form source:</structural-errors>
+        <structural-errors>Åtgärda följande strukturella fel i formulärets källkod:</structural-errors>
         <source-warnings>Varningar hittades i formulärets källkod. Granska dem nedan eller klicka på Verkställ igen för att spara ändå:</source-warnings>
-        <errors todo="true">Errors</errors>
-        <warnings todo="true">Warnings</warnings>
+        <errors>Fel</errors>
+        <warnings>Varningar</warnings>
         <compatibility>
-            <compatible todo="true">The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required todo="true">Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible todo="true">Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <compatible>Datastrukturen i detta formulär är kompatibel med befintliga data för version {0,number,integer}.</compatible>
+            <migration-required>Strukturella ändringar upptäcktes jämfört med version {0,number,integer} (tillagda, borttagna eller flyttade kontroller). Se till att Enkel datamigrering är aktiverad om det finns befintliga data i databasen.</migration-required>
+            <incompatible>Inkompatibla ändringar av struktur eller datatyp upptäcktes jämfört med version {0,number,integer}. Att skriva över denna version kan orsaka problem med befintliga data i databasen.</incompatible>
         </compatibility>
         <issue>
-            <circular-dependency-calculate todo="true">Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
-            <circular-dependency-default todo="true">Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
-            <invalid-xpath todo="true">Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
-            <unresolved-variable todo="true">Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
-            <unresolved-control todo="true">Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
-            <token-without-permissions todo="true">Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
-            <container-repeat-changed todo="true">Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
-            <control-repeat-ancestry-changed todo="true">Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
-            <incompatible-datatype-change todo="true">Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
-            <data-migration-required todo="true">Data structure changes compared to published version ({0})</data-migration-required>
-            <invalid-process todo="true">Invalid process "{0}": {1}</invalid-process>
-            <unresolved-schema-type todo="true">Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>
+            <circular-dependency-calculate>Cirkulärt beroende i formler för Beräknat värde som omfattar kontrollerna: {0}</circular-dependency-calculate>
+            <circular-dependency-default>Cirkulärt beroende i formler för Förvalt värde som omfattar kontrollerna: {0}</circular-dependency-default>
+            <invalid-xpath>Ogiltigt XPath-uttryck i {0} ({1}): {2}</invalid-xpath>
+            <unresolved-variable>Referens till okänd variabel "${2}" i {0} ({1})</unresolved-variable>
+            <unresolved-control>Referens till okänd kontroll "{2}" i {0} ({1})</unresolved-control>
+            <token-without-permissions>Länk med token för läget "{2}" i {0} ({1}) kräver rättigheten "Kräv token" för: {3}</token-without-permissions>
+            <container-repeat-changed>Behållaren "{0}" ändrade upprepningsinställning ({1} till {2})</container-repeat-changed>
+            <control-repeat-ancestry-changed>Kontrollen "{0}" flyttades över upprepningsgränser ({1} till {2})</control-repeat-ancestry-changed>
+            <incompatible-datatype-change>Kontrollen "{0}" ändrade datatyp från "{1}" till "{2}"</incompatible-datatype-change>
+            <data-migration-required>Ändringar i datastrukturen jämfört med publicerad version ({0})</data-migration-required>
+            <invalid-process>Ogiltig process "{0}": {1}</invalid-process>
+            <unresolved-schema-type>Kontrollen "{0}" använder okänd XML-schematyp "{1}"</unresolved-schema-type>
             <unresolved-validation>Felmeddelande på {0} refererar till okänd validering "{1}"</unresolved-validation>
             <unresolved-separate-label>Separat etikett på {0} refererar till okänt kontroll-ID "{1}"</unresolved-separate-label>
             <duplicate-control-label>Kontrollen "{0}" har både en inbäddad etikett och en separat etikett</duplicate-control-label>
@@ -2521,10 +2521,10 @@
         </issue>
     </dialog-check-form>
     <section-focus>
-        <focus todo="true">Focus on Section</focus>
-        <unfocus todo="true">Exit Section Focus</unfocus>
-        <focused-on todo="true">Focused on:</focused-on>
-        <show-all todo="true">Show All Sections</show-all>
+        <focus>Fokusera på sektion</focus>
+        <unfocus>Avsluta sektionsfokus</unfocus>
+        <focused-on>Fokus på:</focused-on>
+        <show-all>Visa alla sektioner</show-all>
     </section-focus>
     <dialog-controls>
         <label>Översikt över kontroller</label>

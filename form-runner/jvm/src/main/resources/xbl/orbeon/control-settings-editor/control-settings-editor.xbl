@@ -246,6 +246,18 @@
                             <empty>Пользовательские настройки элементов управления не заданы. Выберите элемент управления выше, чтобы переопределить его настройки по умолчанию.</empty>
                             <none-value>(нет)</none-value>
                         </resource>
+                        <resource xml:lang="sv">
+                            <select-placeholder>Välj en kontroll att konfigurera...</select-placeholder>
+                            <configure-button>Konfigurera</configure-button>
+                            <edit>Redigera</edit>
+                            <view>Visa</view>
+                            <revert>Återställ</revert>
+                            <apply>Verkställ</apply>
+                            <cancel>Avbryt</cancel>
+                            <back>Tillbaka</back>
+                            <empty>Inga anpassade kontrollinställningar har konfigurerats. Välj en kontroll ovan för att åsidosätta dess standardinställningar.</empty>
+                            <none-value>(ingen)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

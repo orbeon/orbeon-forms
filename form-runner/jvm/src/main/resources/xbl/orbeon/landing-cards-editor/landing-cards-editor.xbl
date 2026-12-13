@@ -1894,6 +1894,120 @@
                             <alert-version>Введите целое число ≥ 1</alert-version>
                             <alert-duplicate-lang>Повторяющийся язык</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="sv">
+                            <readonly-hint>Aktivera Åsidosätt för att lägga till, ta bort, ändra ordning på eller anpassa kort.</readonly-hint>
+                            <add-published-forms>Publicerade formulär</add-published-forms>
+                            <add-form-data>Formulärdata</add-form-data>
+                            <add-quick-links>Snabblänkar</add-quick-links>
+                            <add-preset>Lägg till förval…</add-preset>
+                            <preset-quick-links>Snabblänkar (utveckling)</preset-quick-links>
+                            <preset-admin>Administrationslänkar</preset-admin>
+                            <preset-forms>Formulär (publicerade och pågående)</preset-forms>
+                            <preset-published-forms>Publicerade formulär</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder-formulär</preset-form-builder-forms>
+                            <preset-demo-forms>Demonstrationsformulär</preset-demo-forms>
+                            <preset-demo-features>Demonstrationsfunktioner</preset-demo-features>
+                            <preset-bookshelf>Bokhylla</preset-bookshelf>
+                            <expand-all>Expandera alla</expand-all>
+                            <collapse-all>Fäll ihop alla</collapse-all>
+                            <reset-defaults>Återställ standardvärden</reset-defaults>
+                            <empty-cards>Inga kort har konfigurerats. Lägg till ett kort eller ett förval ovan.</empty-cards>
+                            <drag-to-reorder>Dra för att ändra ordning</drag-to-reorder>
+                            <move-up>Flytta upp kortet</move-up>
+                            <move-down>Flytta ned kortet</move-down>
+                            <remove-card>Ta bort kortet</remove-card>
+                            <moved-announcement>Flyttade {0} till position {1} av {2}</moved-announcement>
+                            <removed-announcement>Tog bort {0}</removed-announcement>
+                            <type-quick-links>Snabblänkar</type-quick-links>
+                            <type-published-forms>Publicerade formulär</type-published-forms>
+                            <type-form-data>Formulärdata</type-form-data>
+                            <untitled-card>Kort utan titel</untitled-card>
+                            <links-label>Inkluderade länkar</links-label>
+                            <links-main>Utvecklingslänkar (Nytt formulär, Form Builder-formulär, Publicerade formulär)</links-main>
+                            <links-admin>Administrationslänkar (Formuläradministration, Konfiguration, Konsol, Analys)</links-admin>
+                            <links-all>Alla inbyggda länkar</links-all>
+                            <links-custom>Anpassat urval av länkar…</links-custom>
+                            <links-custom-label>Valda länkar</links-custom-label>
+                            <links-summary-main>Utvecklingslänkar</links-summary-main>
+                            <links-summary-admin>Administrationslänkar</links-summary-admin>
+                            <links-summary-all>Alla länkar</links-summary-all>
+                            <links-summary-custom>{0} länkar</links-summary-custom>
+                            <layout-label>Kortlayout</layout-label>
+                            <layout-tiles>2×2-rutor</layout-tiles>
+                            <layout-list>Kompakt lista</layout-list>
+                            <app-scope-label>Applikationsomfattning</app-scope-label>
+                            <app-all>Alla applikationer</app-all>
+                            <app-all-excluding>Alla applikationer (utom {0})</app-all-excluding>
+                            <app-specific>Specifik applikation</app-specific>
+                            <app-label>Applikationsnamn</app-label>
+                            <exclude-apps-label>Exkluderade applikationer</exclude-apps-label>
+                            <exclude-apps-hint>Namn åtskilda med blanksteg (till exempel: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Formulärnamn</form-label>
+                            <version-mode-label>Formulärversion</version-mode-label>
+                            <version-specific>Specifik version</version-specific>
+                            <version-default>Standard (v1)</version-default>
+                            <version-number-label>Version</version-number-label>
+                            <published-versions-hint>Publicerade versioner: {0}</published-versions-hint>
+                            <link-to-label>Mål vid klick på rad</link-to-label>
+                            <link-to-default>Standard</link-to-default>
+                            <link-to-summary>Sammanställningssida</link-to-summary>
+                            <link-to-new>Sida för nytt formulär</link-to-new>
+                            <link-to-summary-new>Sammanställningssida + snabbåtgärd Ny</link-to-summary-new>
+                            <link-to-new-summary>Sida för nytt formulär + snabbåtgärd Sammanställning</link-to-new-summary>
+                            <sort-by-label>Inledande sorteringsfält</sort-by-label>
+                            <sort-by-default>Standard (Senast ändrad)</sort-by-default>
+                            <sort-by-last-modified>Senast ändrad</sort-by-last-modified>
+                            <sort-by-title>Formulärtitel</sort-by-title>
+                            <sort-by-created>Skapad datum</sort-by-created>
+                            <sort-by-app-name>Applikationsnamn</sort-by-app-name>
+                            <sort-by-form-name>Formulärnamn</sort-by-form-name>
+                            <sort-by-form-version>Formulärversion</sort-by-form-version>
+                            <sort-by-last-modified-by>Senast ändrad av</sort-by-last-modified-by>
+                            <sort-dir-label>Sorteringsordning</sort-dir-label>
+                            <sort-dir-default>Standard för fältet</sort-dir-default>
+                            <sort-dir-asc>Stigande</sort-dir-asc>
+                            <sort-dir-desc>Fallande</sort-dir-desc>
+                            <include-in-progress-label>Pågående formulär</include-in-progress-label>
+                            <include-in-progress-no>Endast publicerade formulär</include-in-progress-no>
+                            <include-in-progress-yes>Inkludera pågående Form Builder-formulär</include-in-progress-yes>
+                            <show-edit-link-label>Redigeringslänk till Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Standard (visas när pågående formulär ingår)</show-edit-link-default>
+                            <show-edit-link-yes>Visa redigeringsikon när det är tillåtet</show-edit-link-yes>
+                            <show-edit-link-no>Dölj redigeringsikon</show-edit-link-no>
+                            <title-label>Korttitel</title-label>
+                            <description-label>Kortbeskrivning</description-label>
+                            <text-mode-auto-card>Automatisk</text-mode-auto-card>
+                            <text-mode-auto-form>Från formulärets metadata</text-mode-auto-form>
+                            <text-mode-none>Ingen</text-mode-none>
+                            <text-mode-resource>Inbyggd lokaliserad etikett</text-mode-resource>
+                            <text-mode-single>Anpassad text</text-mode-single>
+                            <text-mode-localized>Översatt per språk</text-mode-localized>
+                            <custom-text-placeholder>Ange text…</custom-text-placeholder>
+                            <builtin-key-label>Inbyggd resursnyckel</builtin-key-label>
+                            <language-label>Språk</language-label>
+                            <translation-label>Text</translation-label>
+                            <add-translation>Lägg till språk</add-translation>
+                            <remove-translation>Ta bort språk</remove-translation>
+                            <icon-label>Kortikon</icon-label>
+                            <icon-mode-auto-form>Från formulärets metadata</icon-mode-auto-form>
+                            <icon-mode-none>Ingen</icon-mode-none>
+                            <icon-mode-preset>Inbyggd ikon</icon-mode-preset>
+                            <icon-mode-custom>Anpassad bild-URL</icon-mode-custom>
+                            <icon-custom-label>Bildsökväg eller URL</icon-custom-label>
+                            <icon-book>Checklista</icon-book>
+                            <icon-sports-car>Utvald / stjärna</icon-sports-car>
+                            <icon-checkboxes>Funktionsrutnät</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Administration</icon-cogwheels>
+                            <icon-configuration>Inställningar</icon-configuration>
+                            <icon-console>Konsol</icon-console>
+                            <icon-analytics>Analys</icon-analytics>
+                            <icon-crane>Pågående arbete</icon-crane>
+                            <alert-required>Obligatoriskt</alert-required>
+                            <alert-slug>Använd bokstäver, siffror, bindestreck eller understreck</alert-slug>
+                            <alert-version>Ange ett heltal ≥ 1</alert-version>
+                            <alert-duplicate-lang>Språket finns redan</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

@@ -282,6 +282,18 @@
                             <empty>尚未配置自定义控件设置。请在上方选择一个控件以覆盖其默认设置。</empty>
                             <none-value>（无）</none-value>
                         </resource>
+                        <resource xml:lang="zh-Hant">
+                            <select-placeholder>選擇要設定的控制項...</select-placeholder>
+                            <configure-button>設定</configure-button>
+                            <edit>編輯</edit>
+                            <view>檢視</view>
+                            <revert>還原</revert>
+                            <apply>套用</apply>
+                            <cancel>取消</cancel>
+                            <back>返回</back>
+                            <empty>尚未設定自訂控制項設定。請在上方選擇一個控制項以覆寫其預設設定。</empty>
+                            <none-value>（無）</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

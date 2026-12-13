@@ -133,6 +133,9 @@
                         <resource xml:lang="zh-Hans">
                             <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; 下载 PDF</download-pdf>
                         </resource>
+                        <resource xml:lang="zh-Hant">
+                            <download-pdf>&lt;i class="fa fa-fw fa-file-pdf-o"&gt;&lt;/i&gt; 下載 PDF</download-pdf>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

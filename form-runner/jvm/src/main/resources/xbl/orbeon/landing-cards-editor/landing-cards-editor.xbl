@@ -2236,6 +2236,120 @@
                             <alert-version>请输入大于或等于 1 的整数</alert-version>
                             <alert-duplicate-lang>语言重复</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="zh-Hant">
+                            <readonly-hint>啟用「覆寫」以新增、移除、重新排序或自訂卡片。</readonly-hint>
+                            <add-published-forms>已發布的表單</add-published-forms>
+                            <add-form-data>表單資料</add-form-data>
+                            <add-quick-links>快速連結</add-quick-links>
+                            <add-preset>新增預設組合…</add-preset>
+                            <preset-quick-links>快速連結（製作）</preset-quick-links>
+                            <preset-admin>管理連結</preset-admin>
+                            <preset-forms>表單（已發布和進行中）</preset-forms>
+                            <preset-published-forms>已發布的表單</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder 表單</preset-form-builder-forms>
+                            <preset-demo-forms>示範表單</preset-demo-forms>
+                            <preset-demo-features>功能示範</preset-demo-features>
+                            <preset-bookshelf>書架</preset-bookshelf>
+                            <expand-all>全部展開</expand-all>
+                            <collapse-all>全部摺疊</collapse-all>
+                            <reset-defaults>還原為預設值</reset-defaults>
+                            <empty-cards>尚未設定任何卡片。請在上方新增卡片或預設組合。</empty-cards>
+                            <drag-to-reorder>拖曳以重新排序</drag-to-reorder>
+                            <move-up>上移卡片</move-up>
+                            <move-down>下移卡片</move-down>
+                            <remove-card>移除卡片</remove-card>
+                            <moved-announcement>已將 {0} 移至第 {1} 位（共 {2} 位）</moved-announcement>
+                            <removed-announcement>已移除 {0}</removed-announcement>
+                            <type-quick-links>快速連結</type-quick-links>
+                            <type-published-forms>已發布的表單</type-published-forms>
+                            <type-form-data>表單資料</type-form-data>
+                            <untitled-card>未命名卡片</untitled-card>
+                            <links-label>包含的連結</links-label>
+                            <links-main>製作連結（新增表單、Form Builder 表單、已發布的表單）</links-main>
+                            <links-admin>管理連結（表單管理、設定、控制台、分析）</links-admin>
+                            <links-all>所有內建連結</links-all>
+                            <links-custom>自訂連結選擇…</links-custom>
+                            <links-custom-label>已選取的連結</links-custom-label>
+                            <links-summary-main>製作連結</links-summary-main>
+                            <links-summary-admin>管理連結</links-summary-admin>
+                            <links-summary-all>所有連結</links-summary-all>
+                            <links-summary-custom>{0} 個連結</links-summary-custom>
+                            <layout-label>卡片版面配置</layout-label>
+                            <layout-tiles>2×2 磚塊</layout-tiles>
+                            <layout-list>精簡清單</layout-list>
+                            <app-scope-label>應用程式範圍</app-scope-label>
+                            <app-all>所有應用程式</app-all>
+                            <app-all-excluding>所有應用程式（{0} 除外）</app-all-excluding>
+                            <app-specific>特定應用程式</app-specific>
+                            <app-label>應用程式名稱</app-label>
+                            <exclude-apps-label>排除的應用程式</exclude-apps-label>
+                            <exclude-apps-hint>以空格分隔的名稱（例如：orbeon orbeon-demos orbeon-features test orbeon-screenshots）</exclude-apps-hint>
+                            <form-label>表單名稱</form-label>
+                            <version-mode-label>表單版本</version-mode-label>
+                            <version-specific>特定版本</version-specific>
+                            <version-default>預設（v1）</version-default>
+                            <version-number-label>版本</version-number-label>
+                            <published-versions-hint>已發布的版本：{0}</published-versions-hint>
+                            <link-to-label>點選列的目標</link-to-label>
+                            <link-to-default>預設</link-to-default>
+                            <link-to-summary>摘要頁面</link-to-summary>
+                            <link-to-new>新增表單頁面</link-to-new>
+                            <link-to-summary-new>摘要頁面 + 新增快速操作</link-to-summary-new>
+                            <link-to-new-summary>新增表單頁面 + 摘要快速操作</link-to-new-summary>
+                            <sort-by-label>初始排序欄位</sort-by-label>
+                            <sort-by-default>預設（最後修改時間）</sort-by-default>
+                            <sort-by-last-modified>最後修改日期</sort-by-last-modified>
+                            <sort-by-title>表單標題</sort-by-title>
+                            <sort-by-created>建立日期</sort-by-created>
+                            <sort-by-app-name>應用程式名稱</sort-by-app-name>
+                            <sort-by-form-name>表單名稱</sort-by-form-name>
+                            <sort-by-form-version>表單版本</sort-by-form-version>
+                            <sort-by-last-modified-by>最後修改者</sort-by-last-modified-by>
+                            <sort-dir-label>排序方向</sort-dir-label>
+                            <sort-dir-default>欄位預設值</sort-dir-default>
+                            <sort-dir-asc>升冪</sort-dir-asc>
+                            <sort-dir-desc>降冪</sort-dir-desc>
+                            <include-in-progress-label>進行中的表單</include-in-progress-label>
+                            <include-in-progress-no>僅已發布的表單</include-in-progress-no>
+                            <include-in-progress-yes>包含進行中的 Form Builder 表單</include-in-progress-yes>
+                            <show-edit-link-label>Form Builder 編輯連結</show-edit-link-label>
+                            <show-edit-link-default>預設（包含進行中的表單時顯示）</show-edit-link-default>
+                            <show-edit-link-yes>允許時顯示編輯圖示</show-edit-link-yes>
+                            <show-edit-link-no>隱藏編輯圖示</show-edit-link-no>
+                            <title-label>卡片標題</title-label>
+                            <description-label>卡片描述</description-label>
+                            <text-mode-auto-card>自動</text-mode-auto-card>
+                            <text-mode-auto-form>來自表單中繼資料</text-mode-auto-form>
+                            <text-mode-none>無</text-mode-none>
+                            <text-mode-resource>內建的在地化標籤</text-mode-resource>
+                            <text-mode-single>自訂文字</text-mode-single>
+                            <text-mode-localized>依語言翻譯</text-mode-localized>
+                            <custom-text-placeholder>輸入文字…</custom-text-placeholder>
+                            <builtin-key-label>內建資源鍵</builtin-key-label>
+                            <language-label>語言</language-label>
+                            <translation-label>文字</translation-label>
+                            <add-translation>新增語言</add-translation>
+                            <remove-translation>移除語言</remove-translation>
+                            <icon-label>卡片圖示</icon-label>
+                            <icon-mode-auto-form>來自表單中繼資料</icon-mode-auto-form>
+                            <icon-mode-none>無</icon-mode-none>
+                            <icon-mode-preset>內建圖示</icon-mode-preset>
+                            <icon-mode-custom>自訂圖片 URL</icon-mode-custom>
+                            <icon-custom-label>圖片路徑或 URL</icon-custom-label>
+                            <icon-book>檢查清單</icon-book>
+                            <icon-sports-car>精選 / 星號</icon-sports-car>
+                            <icon-checkboxes>功能網格</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>管理</icon-cogwheels>
+                            <icon-configuration>設定</icon-configuration>
+                            <icon-console>控制台</icon-console>
+                            <icon-analytics>分析</icon-analytics>
+                            <icon-crane>進行中</icon-crane>
+                            <alert-required>必填</alert-required>
+                            <alert-slug>請使用字母、數字、連字號或底線</alert-slug>
+                            <alert-version>請輸入大於或等於 1 的整數</alert-version>
+                            <alert-duplicate-lang>語言重複</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

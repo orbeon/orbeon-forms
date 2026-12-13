@@ -54,7 +54,7 @@
                     <_>
                         <resource xml:lang="en"><yes>Yes</yes><no>No</no><formula-choice>Formula</formula-choice><formula>Formula</formula><alert>Incorrect XPath expression</alert></resource>
                         <resource xml:lang="fr"><yes>Oui</yes><no>Non</no><formula-choice>Formule</formula-choice><formula>Formule</formula><alert>Expression XPath incorrecte</alert></resource>
-                        <resource xml:lang="de"><yes>Ja</yes><no>Nein</no><formula-choice>XPath</formula-choice><formula>Formel</formula><alert>Ungültiger XPath-Ausdruck</alert></resource>
+                        <resource xml:lang="de"><yes>Ja</yes><no>Nein</no><formula-choice>Formel</formula-choice><formula>Formel</formula><alert>Ungültiger XPath-Ausdruck</alert></resource>
                         <resource xml:lang="es"><yes>Si</yes><no>No</no><formula-choice>XPath</formula-choice><formula>Formula</formula><alert>Expresión XPath incorrecta</alert></resource>
                         <resource xml:lang="it"><yes>Sì</yes><no>No</no><formula-choice>XPath</formula-choice><formula>Formula</formula><alert>Espressione XPath non corretta</alert></resource>
                         <resource xml:lang="pt"><yes>Sim</yes><no>Não</no><formula-choice>XPath</formula-choice><formula>Fórmula</formula><alert>Expressão de XPath incorrecta</alert></resource>

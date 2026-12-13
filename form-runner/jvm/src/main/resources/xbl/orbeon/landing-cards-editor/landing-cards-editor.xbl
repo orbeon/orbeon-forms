@@ -298,6 +298,120 @@
                             <alert-version>Saisissez un entier ≥ 1</alert-version>
                             <alert-duplicate-lang>Langue en double</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="de">
+                            <readonly-hint>Aktivieren Sie „Überschreiben“, um Karten hinzuzufügen, zu entfernen, neu anzuordnen oder anzupassen.</readonly-hint>
+                            <add-published-forms>Veröffentlichte Formulare</add-published-forms>
+                            <add-form-data>Formulardaten</add-form-data>
+                            <add-quick-links>Schnellzugriffe</add-quick-links>
+                            <add-preset>Vorlage hinzufügen…</add-preset>
+                            <preset-quick-links>Schnellzugriffe (Erstellung)</preset-quick-links>
+                            <preset-admin>Verwaltungslinks</preset-admin>
+                            <preset-forms>Formulare (veröffentlicht und in Bearbeitung)</preset-forms>
+                            <preset-published-forms>Veröffentlichte Formulare</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder-Formulare</preset-form-builder-forms>
+                            <preset-demo-forms>Demoformulare</preset-demo-forms>
+                            <preset-demo-features>Demofunktionen</preset-demo-features>
+                            <preset-bookshelf>Bookshelf</preset-bookshelf>
+                            <expand-all>Alle aufklappen</expand-all>
+                            <collapse-all>Alle zuklappen</collapse-all>
+                            <reset-defaults>Auf Standardwerte zurücksetzen</reset-defaults>
+                            <empty-cards>Keine Karten konfiguriert. Fügen Sie oben eine Karte oder eine Vorlage hinzu.</empty-cards>
+                            <drag-to-reorder>Zum Neuanordnen ziehen</drag-to-reorder>
+                            <move-up>Karte nach oben verschieben</move-up>
+                            <move-down>Karte nach unten verschieben</move-down>
+                            <remove-card>Karte entfernen</remove-card>
+                            <moved-announcement>{0} an Position {1} von {2} verschoben</moved-announcement>
+                            <removed-announcement>{0} entfernt</removed-announcement>
+                            <type-quick-links>Schnellzugriffe</type-quick-links>
+                            <type-published-forms>Veröffentlichte Formulare</type-published-forms>
+                            <type-form-data>Formulardaten</type-form-data>
+                            <untitled-card>Karte ohne Titel</untitled-card>
+                            <links-label>Enthaltene Links</links-label>
+                            <links-main>Erstellungslinks (Neues Formular, Form Builder-Formulare, Veröffentlichte Formulare)</links-main>
+                            <links-admin>Verwaltungslinks (Formularverwaltung, Konfiguration, Konsole, Analyse)</links-admin>
+                            <links-all>Alle integrierten Links</links-all>
+                            <links-custom>Benutzerdefinierte Linkauswahl…</links-custom>
+                            <links-custom-label>Ausgewählte Links</links-custom-label>
+                            <links-summary-main>Erstellungslinks</links-summary-main>
+                            <links-summary-admin>Verwaltungslinks</links-summary-admin>
+                            <links-summary-all>Alle Links</links-summary-all>
+                            <links-summary-custom>{0} Links</links-summary-custom>
+                            <layout-label>Kartenlayout</layout-label>
+                            <layout-tiles>2×2-Kacheln</layout-tiles>
+                            <layout-list>Kompakte Liste</layout-list>
+                            <app-scope-label>Anwendungsbereich</app-scope-label>
+                            <app-all>Alle Anwendungen</app-all>
+                            <app-all-excluding>Alle Anwendungen (außer {0})</app-all-excluding>
+                            <app-specific>Bestimmte Anwendung</app-specific>
+                            <app-label>Anwendungsname</app-label>
+                            <exclude-apps-label>Ausgeschlossene Anwendungen</exclude-apps-label>
+                            <exclude-apps-hint>Durch Leerzeichen getrennte Namen (zum Beispiel: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Formularname</form-label>
+                            <version-mode-label>Formularversion</version-mode-label>
+                            <version-specific>Bestimmte Version</version-specific>
+                            <version-default>Standard (v1)</version-default>
+                            <version-number-label>Version</version-number-label>
+                            <published-versions-hint>Veröffentlichte Versionen: {0}</published-versions-hint>
+                            <link-to-label>Ziel beim Klick auf eine Zeile</link-to-label>
+                            <link-to-default>Standard</link-to-default>
+                            <link-to-summary>Übersichtsseite</link-to-summary>
+                            <link-to-new>Seite „Neues Formular“</link-to-new>
+                            <link-to-summary-new>Übersichtsseite + Schnellaktion „Neu“</link-to-summary-new>
+                            <link-to-new-summary>Seite „Neues Formular“ + Schnellaktion „Übersicht“</link-to-new-summary>
+                            <sort-by-label>Anfängliches Sortierfeld</sort-by-label>
+                            <sort-by-default>Standard (Zuletzt geändert)</sort-by-default>
+                            <sort-by-last-modified>Datum der letzten Änderung</sort-by-last-modified>
+                            <sort-by-title>Formulartitel</sort-by-title>
+                            <sort-by-created>Erstellungsdatum</sort-by-created>
+                            <sort-by-app-name>Anwendungsname</sort-by-app-name>
+                            <sort-by-form-name>Formularname</sort-by-form-name>
+                            <sort-by-form-version>Formularversion</sort-by-form-version>
+                            <sort-by-last-modified-by>Zuletzt geändert von</sort-by-last-modified-by>
+                            <sort-dir-label>Sortierrichtung</sort-dir-label>
+                            <sort-dir-default>Standard für das Feld</sort-dir-default>
+                            <sort-dir-asc>Aufsteigend</sort-dir-asc>
+                            <sort-dir-desc>Absteigend</sort-dir-desc>
+                            <include-in-progress-label>Formulare in Bearbeitung</include-in-progress-label>
+                            <include-in-progress-no>Nur veröffentlichte Formulare</include-in-progress-no>
+                            <include-in-progress-yes>Form Builder-Formulare in Bearbeitung einbeziehen</include-in-progress-yes>
+                            <show-edit-link-label>Link zum Bearbeiten in Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Standard (angezeigt, wenn Formulare in Bearbeitung einbezogen sind)</show-edit-link-default>
+                            <show-edit-link-yes>Bearbeitungssymbol anzeigen, wenn erlaubt</show-edit-link-yes>
+                            <show-edit-link-no>Bearbeitungssymbol ausblenden</show-edit-link-no>
+                            <title-label>Kartentitel</title-label>
+                            <description-label>Kartenbeschreibung</description-label>
+                            <text-mode-auto-card>Automatisch</text-mode-auto-card>
+                            <text-mode-auto-form>Aus den Formularmetadaten</text-mode-auto-form>
+                            <text-mode-none>Keine</text-mode-none>
+                            <text-mode-resource>Integrierte lokalisierte Beschriftung</text-mode-resource>
+                            <text-mode-single>Benutzerdefinierter Text</text-mode-single>
+                            <text-mode-localized>Pro Sprache übersetzt</text-mode-localized>
+                            <custom-text-placeholder>Text eingeben…</custom-text-placeholder>
+                            <builtin-key-label>Integrierter Ressourcenschlüssel</builtin-key-label>
+                            <language-label>Sprache</language-label>
+                            <translation-label>Text</translation-label>
+                            <add-translation>Sprache hinzufügen</add-translation>
+                            <remove-translation>Sprache entfernen</remove-translation>
+                            <icon-label>Kartensymbol</icon-label>
+                            <icon-mode-auto-form>Aus den Formularmetadaten</icon-mode-auto-form>
+                            <icon-mode-none>Keines</icon-mode-none>
+                            <icon-mode-preset>Integriertes Symbol</icon-mode-preset>
+                            <icon-mode-custom>Benutzerdefinierte Bild-URL</icon-mode-custom>
+                            <icon-custom-label>Bildpfad oder URL</icon-custom-label>
+                            <icon-book>Checkliste</icon-book>
+                            <icon-sports-car>Hervorgehoben / Stern</icon-sports-car>
+                            <icon-checkboxes>Funktionsraster</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Verwaltung</icon-cogwheels>
+                            <icon-configuration>Einstellungen</icon-configuration>
+                            <icon-console>Konsole</icon-console>
+                            <icon-analytics>Analyse</icon-analytics>
+                            <icon-crane>In Arbeit</icon-crane>
+                            <alert-required>Erforderlich</alert-required>
+                            <alert-slug>Verwenden Sie Buchstaben, Ziffern, Bindestriche oder Unterstriche</alert-slug>
+                            <alert-version>Geben Sie eine ganze Zahl ≥ 1 ein</alert-version>
+                            <alert-duplicate-lang>Doppelte Sprache</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

@@ -1096,6 +1096,120 @@
                             <alert-version>Introduïu un enter ≥ 1</alert-version>
                             <alert-duplicate-lang>Idioma duplicat</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="da">
+                            <readonly-hint>Aktivér "Tilsidesæt" for at tilføje, fjerne, omarrangere eller tilpasse kort.</readonly-hint>
+                            <add-published-forms>Offentliggjorte blanketter</add-published-forms>
+                            <add-form-data>Blanketdata</add-form-data>
+                            <add-quick-links>Genveje</add-quick-links>
+                            <add-preset>Tilføj forudindstilling…</add-preset>
+                            <preset-quick-links>Genveje (oprettelse)</preset-quick-links>
+                            <preset-admin>Administrationslinks</preset-admin>
+                            <preset-forms>Blanketter (offentliggjorte og igangværende)</preset-forms>
+                            <preset-published-forms>Offentliggjorte blanketter</preset-published-forms>
+                            <preset-form-builder-forms>Form Builder-blanketter</preset-form-builder-forms>
+                            <preset-demo-forms>Demoblanketter</preset-demo-forms>
+                            <preset-demo-features>Demofunktioner</preset-demo-features>
+                            <preset-bookshelf>Bogreol</preset-bookshelf>
+                            <expand-all>Udvid alle</expand-all>
+                            <collapse-all>Skjul alle</collapse-all>
+                            <reset-defaults>Nulstil til standard</reset-defaults>
+                            <empty-cards>Ingen kort konfigureret. Tilføj et kort eller en forudindstilling ovenfor.</empty-cards>
+                            <drag-to-reorder>Træk for at omarrangere</drag-to-reorder>
+                            <move-up>Flyt kort op</move-up>
+                            <move-down>Flyt kort ned</move-down>
+                            <remove-card>Fjern kort</remove-card>
+                            <moved-announcement>{0} flyttet til position {1} af {2}</moved-announcement>
+                            <removed-announcement>{0} fjernet</removed-announcement>
+                            <type-quick-links>Genveje</type-quick-links>
+                            <type-published-forms>Offentliggjorte blanketter</type-published-forms>
+                            <type-form-data>Blanketdata</type-form-data>
+                            <untitled-card>Kort uden titel</untitled-card>
+                            <links-label>Medtagne links</links-label>
+                            <links-main>Links til oprettelse (Ny blanket, Form Builder-blanketter, Offentliggjorte blanketter)</links-main>
+                            <links-admin>Administrationslinks (Blanketadministration, Konfiguration, Administrationskonsol, Blanketanalyse)</links-admin>
+                            <links-all>Alle indbyggede links</links-all>
+                            <links-custom>Brugerdefineret udvalg af links…</links-custom>
+                            <links-custom-label>Valgte links</links-custom-label>
+                            <links-summary-main>Links til oprettelse</links-summary-main>
+                            <links-summary-admin>Administrationslinks</links-summary-admin>
+                            <links-summary-all>Alle links</links-summary-all>
+                            <links-summary-custom>{0} links</links-summary-custom>
+                            <layout-label>Kortlayout</layout-label>
+                            <layout-tiles>2×2 felter</layout-tiles>
+                            <layout-list>Kompakt liste</layout-list>
+                            <app-scope-label>Applikationsomfang</app-scope-label>
+                            <app-all>Alle applikationer</app-all>
+                            <app-all-excluding>Alle applikationer (undtagen {0})</app-all-excluding>
+                            <app-specific>Bestemt applikation</app-specific>
+                            <app-label>Applikationsnavn</app-label>
+                            <exclude-apps-label>Udeladte applikationer</exclude-apps-label>
+                            <exclude-apps-hint>Navne adskilt af mellemrum (for eksempel: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Blanketnavn</form-label>
+                            <version-mode-label>Blanketversion</version-mode-label>
+                            <version-specific>Bestemt version</version-specific>
+                            <version-default>Standard (v1)</version-default>
+                            <version-number-label>Version</version-number-label>
+                            <published-versions-hint>Offentliggjorte versioner: {0}</published-versions-hint>
+                            <link-to-label>Mål ved klik på række</link-to-label>
+                            <link-to-default>Standard</link-to-default>
+                            <link-to-summary>Oversigtsside</link-to-summary>
+                            <link-to-new>Side for ny blanket</link-to-new>
+                            <link-to-summary-new>Oversigtsside + genvej til Ny</link-to-summary-new>
+                            <link-to-new-summary>Side for ny blanket + genvej til Oversigt</link-to-new-summary>
+                            <sort-by-label>Første sorteringsfelt</sort-by-label>
+                            <sort-by-default>Standard (senest ændret)</sort-by-default>
+                            <sort-by-last-modified>Ændringsdato</sort-by-last-modified>
+                            <sort-by-title>Blankettitel</sort-by-title>
+                            <sort-by-created>Oprettelsesdato</sort-by-created>
+                            <sort-by-app-name>Applikationsnavn</sort-by-app-name>
+                            <sort-by-form-name>Blanketnavn</sort-by-form-name>
+                            <sort-by-form-version>Blanketversion</sort-by-form-version>
+                            <sort-by-last-modified-by>Senest ændret af</sort-by-last-modified-by>
+                            <sort-dir-label>Sorteringsretning</sort-dir-label>
+                            <sort-dir-default>Standard for feltet</sort-dir-default>
+                            <sort-dir-asc>Stigende</sort-dir-asc>
+                            <sort-dir-desc>Faldende</sort-dir-desc>
+                            <include-in-progress-label>Igangværende blanketter</include-in-progress-label>
+                            <include-in-progress-no>Kun offentliggjorte blanketter</include-in-progress-no>
+                            <include-in-progress-yes>Medtag igangværende Form Builder-blanketter</include-in-progress-yes>
+                            <show-edit-link-label>Redigeringslink til Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Standard (vises, når igangværende blanketter er medtaget)</show-edit-link-default>
+                            <show-edit-link-yes>Vis redigeringsikon, når det er tilladt</show-edit-link-yes>
+                            <show-edit-link-no>Skjul redigeringsikon</show-edit-link-no>
+                            <title-label>Korttitel</title-label>
+                            <description-label>Kortbeskrivelse</description-label>
+                            <text-mode-auto-card>Automatisk</text-mode-auto-card>
+                            <text-mode-auto-form>Fra blanketmetadata</text-mode-auto-form>
+                            <text-mode-none>Ingen</text-mode-none>
+                            <text-mode-resource>Indbygget lokaliseret etiket</text-mode-resource>
+                            <text-mode-single>Brugerdefineret tekst</text-mode-single>
+                            <text-mode-localized>Oversat pr. sprog</text-mode-localized>
+                            <custom-text-placeholder>Indtast tekst…</custom-text-placeholder>
+                            <builtin-key-label>Indbygget ressourcenøgle</builtin-key-label>
+                            <language-label>Sprog</language-label>
+                            <translation-label>Tekst</translation-label>
+                            <add-translation>Tilføj sprog</add-translation>
+                            <remove-translation>Fjern sprog</remove-translation>
+                            <icon-label>Kortikon</icon-label>
+                            <icon-mode-auto-form>Fra blanketmetadata</icon-mode-auto-form>
+                            <icon-mode-none>Ingen</icon-mode-none>
+                            <icon-mode-preset>Indbygget ikon</icon-mode-preset>
+                            <icon-mode-custom>Brugerdefineret billed-URL</icon-mode-custom>
+                            <icon-custom-label>Billedsti eller URL</icon-custom-label>
+                            <icon-book>Tjekliste</icon-book>
+                            <icon-sports-car>Fremhævet / stjerne</icon-sports-car>
+                            <icon-checkboxes>Funktionsoversigt</icon-checkboxes>
+                            <icon-library>Form Builder</icon-library>
+                            <icon-cogwheels>Administration</icon-cogwheels>
+                            <icon-configuration>Indstillinger</icon-configuration>
+                            <icon-console>Konsol</icon-console>
+                            <icon-analytics>Analyse</icon-analytics>
+                            <icon-crane>Under udarbejdelse</icon-crane>
+                            <alert-required>Påkrævet</alert-required>
+                            <alert-slug>Brug bogstaver, cifre, bindestreger eller understregninger</alert-slug>
+                            <alert-version>Indtast et heltal ≥ 1</alert-version>
+                            <alert-duplicate-lang>Dobbelt sprog</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

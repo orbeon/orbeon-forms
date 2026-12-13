@@ -384,8 +384,8 @@
             <upload-max-size-per-file>Filer skal være mindre end {0}.</upload-max-size-per-file>
             <upload-max-size-aggregate-per-control>Den samlede filstørrelse skal være mindre end {0}.</upload-max-size-aggregate-per-control>
             <upload-max-size-aggregate-per-control-remaining>Den samlede filstørrelse i feltet skal være under {0} ({1} tilbage).</upload-max-size-aggregate-per-control-remaining>
-            <upload-max-size-aggregate-per-form>Den samlede filstørrelse i formularen skal være under {0}.</upload-max-size-aggregate-per-form>
-            <upload-max-size-aggregate-per-form-remaining>Den samlede filstørrelse i formularen skal være under {0} ({1} tilbage).</upload-max-size-aggregate-per-form-remaining>
+            <upload-max-size-aggregate-per-form>Den samlede filstørrelse i blanketten skal være under {0}.</upload-max-size-aggregate-per-form>
+            <upload-max-size-aggregate-per-form-remaining>Den samlede filstørrelse i blanketten skal være under {0} ({1} tilbage).</upload-max-size-aggregate-per-form-remaining>
             <upload-max-files-per-control>Du kan vedhæfte op til {0} filer.</upload-max-files-per-control>
             <upload-max-files-per-control-remaining>Du kan vedhæfte op til {0} filer ({1} tilbage).</upload-max-files-per-control-remaining>
             <upload-min-files-per-control>Du skal vedhæfte mindst {0} filer.</upload-min-files-per-control>
@@ -468,19 +468,19 @@
         <validity-status>
             <valid>
                 <title>Ingen fejl</title>
-                <body>Denne formular indeholder ingen valideringsfejl eller advarsler.</body>
+                <body>Denne blanket indeholder ingen valideringsfejl eller advarsler.</body>
             </valid>
             <error>
                 <title>{0,number,integer} fejl</title>
-                <body>Denne formular indeholder {0,number,integer} valideringsfejl.</body>
+                <body>Denne blanket indeholder {0,number,integer} valideringsfejl.</body>
             </error>
             <warning>
                 <title>{0,number,integer} {0,choice,1#advarsel|1&lt;advarsler}</title>
-                <body>Denne formular indeholder {0,number,integer} {0,choice,1#valideringsadvarsel|1&lt;valideringsadvarsler}.</body>
+                <body>Denne blanket indeholder {0,number,integer} {0,choice,1#valideringsadvarsel|1&lt;valideringsadvarsler}.</body>
             </warning>
             <info>
                 <title>{0,number,integer} {0,choice,1#informationsmeddelelse|1&lt;informationsmeddelelser}</title>
-                <body>Denne formular indeholder {0,number,integer} {0,choice,1#informationsmeddelelse|1&lt;informationsmeddelelser}.</body>
+                <body>Denne blanket indeholder {0,number,integer} {0,choice,1#informationsmeddelelse|1&lt;informationsmeddelelser}.</body>
             </info>
         </validity-status>
     </detail>
@@ -501,342 +501,343 @@
         <title>Blanketadministration</title>
     </admin>
     <console>
-        <title todo="true">Admin Console</title>
+        <title>Administrationskonsol</title>
         <cards>
-            <jvm-heap todo="true">JVM Heap Memory</jvm-heap>
-            <caches-heap todo="true">Estimated Cache Heap</caches-heap>
-            <disk-stores todo="true">Cache Disk Stores</disk-stores>
-            <sessions-documents todo="true">Sessions &amp; Live Documents</sessions-documents>
+            <jvm-heap>JVM-heaphukommelse</jvm-heap>
+            <caches-heap>Anslået cache-heap</caches-heap>
+            <disk-stores>Cache-disklagre</disk-stores>
+            <sessions-documents>Sessioner og aktive dokumenter</sessions-documents>
         </cards>
         <tabs>
-            <caches todo="true">Caches &amp; State Stores</caches>
-            <static-states todo="true">XForms Static States</static-states>
-            <live-documents todo="true">Live XForms Documents</live-documents>
-            <jvm todo="true">JVM &amp; Runtime</jvm>
+            <caches>Cacher og tilstandslagre</caches>
+            <static-states>Statiske XForms-tilstande</static-states>
+            <live-documents>Aktive XForms-dokumenter</live-documents>
+            <jvm>JVM og kørselsmiljø</jvm>
         </tabs>
         <sections>
-            <documents-by-path todo="true">Live Documents by Request Path</documents-by-path>
-            <individual-documents todo="true">Live Document Instances</individual-documents>
-            <runtime-info todo="true">Runtime &amp; Memory Flags</runtime-info>
-            <memory-pools todo="true">JVM Memory Pools</memory-pools>
-            <garbage-collectors todo="true">Garbage Collectors</garbage-collectors>
+            <documents-by-path>Aktive dokumenter efter anmodningssti</documents-by-path>
+            <individual-documents>Aktive dokumentinstanser</individual-documents>
+            <runtime-info>Kørselsmiljø og hukommelsesflag</runtime-info>
+            <memory-pools>JVM-hukommelsespuljer</memory-pools>
+            <garbage-collectors>Garbage collectors</garbage-collectors>
         </sections>
         <columns>
-            <cache-name todo="true">Cache / Store</cache-name>
-            <engine todo="true">Engine</engine>
-            <heap-entries todo="true">Heap Entries</heap-entries>
-            <total-entries todo="true">Total Entries</total-entries>
-            <limits todo="true">Limits &amp; Expiration</limits>
-            <est-heap todo="true">Est. Heap</est-heap>
-            <disk-store todo="true">Disk Store (Files)</disk-store>
-            <hits-misses todo="true">Hits / Misses</hits-misses>
-            <hit-rate todo="true">Hit Rate</hit-rate>
-            <evictions todo="true">Evictions</evictions>
-            <actions todo="true">Actions</actions>
-            <form-or-path todo="true">Form / Path</form-or-path>
-            <mode todo="true">Mode</mode>
-            <digest todo="true">Digest</digest>
-            <controls todo="true">Controls</controls>
-            <models todo="true">Models</models>
-            <template-size todo="true">Template</template-size>
-            <static-dom-size todo="true">Static DOM</static-dom-size>
-            <encoded-size todo="true">Encoded State</encoded-size>
-            <compiled todo="true">Compiled</compiled>
-            <idle todo="true">Idle</idle>
-            <request-path todo="true">Request Path</request-path>
-            <document-count todo="true">Documents</document-count>
-            <max-sequence todo="true">Max Sequence</max-sequence>
-            <uuid todo="true">Document UUID</uuid>
-            <status todo="true">Status</status>
-            <sequence todo="true">Ajax Updates</sequence>
-            <pool-name todo="true">Memory Pool</pool-name>
-            <type todo="true">Type</type>
-            <used todo="true">Used</used>
-            <committed todo="true">Committed</committed>
-            <max todo="true">Max</max>
-            <gc-name todo="true">Collector</gc-name>
-            <collections todo="true">Collections</collections>
-            <total-time todo="true">Total Time</total-time>
+            <cache-name>Cache / lager</cache-name>
+            <engine>Motor</engine>
+            <heap-entries>Poster i heap</heap-entries>
+            <total-entries>Poster i alt</total-entries>
+            <limits>Grænser og udløb</limits>
+            <est-heap>Anslået heap</est-heap>
+            <disk-store>Disklager (filer)</disk-store>
+            <hits-misses>Træf / bom</hits-misses>
+            <hit-rate>Træfrate</hit-rate>
+            <evictions>Fjernelser</evictions>
+            <actions>Handlinger</actions>
+            <form-or-path>Blanket / sti</form-or-path>
+            <mode>Tilstand</mode>
+            <digest>Hashværdi</digest>
+            <controls>Felter</controls>
+            <models>Modeller</models>
+            <template-size>Skabelon</template-size>
+            <static-dom-size>Statisk DOM</static-dom-size>
+            <encoded-size>Kodet tilstand</encoded-size>
+            <compiled>Kompileret</compiled>
+            <idle>Inaktiv</idle>
+            <request-path>Anmodningssti</request-path>
+            <document-count>Dokumenter</document-count>
+            <max-sequence>Maks. sekvens</max-sequence>
+            <uuid>Dokument-UUID</uuid>
+            <status>Status</status>
+            <sequence>Ajax-opdateringer</sequence>
+            <pool-name>Hukommelsespulje</pool-name>
+            <type>Type</type>
+            <used>Brugt</used>
+            <committed>Reserveret</committed>
+            <max>Maks.</max>
+            <gc-name>Opsamler</gc-name>
+            <collections>Opsamlinger</collections>
+            <total-time>Samlet tid</total-time>
         </columns>
         <labels>
-            <orbeon-version todo="true">Orbeon Forms</orbeon-version>
-            <uptime todo="true">Uptime</uptime>
-            <updated todo="true">Snapshot</updated>
-            <committed todo="true">Committed</committed>
-            <of-max-heap todo="true">of max heap</of-max-heap>
-            <files-on-disk todo="true">files on disk</files-on-disk>
-            <live-docs todo="true">live in heap</live-docs>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <active-requests todo="true">active locks</active-requests>
-            <status-cached todo="true">Cached</status-cached>
-            <status-in-request todo="true">In request</status-in-request>
-            <status-cached-lower todo="true">cached</status-cached-lower>
-            <status-in-request-lower todo="true">in request</status-in-request-lower>
-            <store-entries todo="true">entries</store-entries>
-            <processors todo="true">Processors</processors>
-            <non-heap todo="true">Non-Heap Used</non-heap>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <max-heap todo="true">Max heap</max-heap>
+            <orbeon-version>Orbeon Forms</orbeon-version>
+            <uptime>Oppetid</uptime>
+            <updated>Øjebliksbillede</updated>
+            <committed>Reserveret</committed>
+            <of-max-heap>af maks. heap</of-max-heap>
+            <files-on-disk>filer på disk</files-on-disk>
+            <live-docs>aktive i heap</live-docs>
+            <http-sessions>HTTP-sessioner</http-sessions>
+            <active-requests>aktive låse</active-requests>
+            <status-cached>Cachet</status-cached>
+            <status-in-request>I anmodning</status-in-request>
+            <status-cached-lower>cachet</status-cached-lower>
+            <status-in-request-lower>i anmodning</status-in-request-lower>
+            <store-entries>poster</store-entries>
+            <processors>Processorer</processors>
+            <non-heap>Brugt uden for heap</non-heap>
+            <sort-ascending>stigende</sort-ascending>
+            <sort-descending>faldende</sort-descending>
+            <window>Tidsvindue</window>
+            <auto-refresh>Automatisk opdatering</auto-refresh>
+            <auto-off>Fra</auto-off>
+            <max-heap>Maks. heap</max-heap>
         </labels>
         <pages>
-            <summary todo="true">Form Runner Summary</summary>
-            <home todo="true">Forms Admin</home>
-            <landing todo="true">Landing</landing>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <summary>Form Runner-oversigt</summary>
+            <home>Blanketadministration</home>
+            <landing>Landingsside</landing>
+            <console>Administrationskonsol</console>
+            <analytics>Blanketanalyse</analytics>
         </pages>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <clear todo="true">Clear</clear>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Opdater</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Diagrammer</charts>
+            <clear>Ryd</clear>
         </buttons>
         <messages>
-            <no-static-states todo="true">No XForms static states are currently cached in memory.</no-static-states>
-            <no-live-documents todo="true">No live XForms documents are currently in JVM heap.</no-live-documents>
-            <live-documents-note todo="true">Only documents currently in JVM heap (cached in xforms.cache.live-documents or actively handling a request) appear below. Open forms evicted when this cache reaches its limit remain active in xforms.store.dynamic-states and rehydrate automatically on interaction.</live-documents-note>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
-            <no-chart-data todo="true">No data available yet.</no-chart-data>
+            <no-static-states>Ingen statiske XForms-tilstande er i øjeblikket cachet i hukommelsen.</no-static-states>
+            <no-live-documents>Ingen aktive XForms-dokumenter er i øjeblikket i JVM-heap.</no-live-documents>
+            <live-documents-note>Kun dokumenter, der i øjeblikket er i JVM-heap (cachet i xforms.cache.live-documents eller i gang med at behandle en anmodning), vises nedenfor. Åbne blanketter, der fjernes, når denne cache når sin grænse, forbliver aktive i xforms.store.dynamic-states og genindlæses automatisk ved interaktion.</live-documents-note>
+            <sorted-announcement>Sorteret efter {0}, {1}</sorted-announcement>
+            <no-chart-data>Ingen data tilgængelige endnu.</no-chart-data>
         </messages>
         <charts>
-            <memory-trend title="Memory &amp; Disk Trend" subtitle="JVM heap, estimated cache heap, and disk stores"/>
-            <activity-trend title="Cache Throughput &amp; Evictions" subtitle="Aggregate lookup rates and eviction deltas"/>
-            <heap-breakdown title="Estimated Cache Heap Share" subtitle="Top caches and stores by estimated heap footprint"/>
-            <static-anatomy title="Compiled Form Memory Anatomy" subtitle="Top compiled forms by static DOM, HTML template, and XPath/control analysis"/>
-            <live-docs-trend title="Sessions, Live Heap &amp; State Store" subtitle="Open HTTP sessions, live heap documents, and dynamic state store entries"/>
-            <live-docs-by-path title="Live Document Heap by Request Path" subtitle="Top active form paths by total estimated heap"/>
-            <gc-trend title="GC Pause Activity" subtitle="Collection pause time and collection count per sample interval"/>
-            <memory-pools title="JVM Memory Pools" subtitle="Used vs. committed headroom across heap and non-heap pools"/>
+            <memory-trend title="Udvikling i hukommelse og disk" subtitle="JVM-heap, anslået cache-heap og disklagre"/>
+            <activity-trend title="Cache-gennemløb og fjernelser" subtitle="Samlede opslagsrater og ændringer i antal fjernelser"/>
+            <heap-breakdown title="Anslået fordeling af cache-heap" subtitle="Største cacher og lagre efter anslået heapforbrug"/>
+            <static-anatomy title="Hukommelsesforbrug for kompilerede blanketter" subtitle="Største kompilerede blanketter efter statisk DOM, HTML-skabelon og XPath-/feltanalyse"/>
+            <live-docs-trend title="Sessioner, aktiv heap og tilstandslager" subtitle="Åbne HTTP-sessioner, aktive dokumenter i heap og poster i det dynamiske tilstandslager"/>
+            <live-docs-by-path title="Heap for aktive dokumenter efter anmodningssti" subtitle="Største aktive blanketstier efter samlet anslået heap"/>
+            <gc-trend title="GC-pauseaktivitet" subtitle="Pausetid og antal opsamlinger pr. måleinterval"/>
+            <memory-pools title="JVM-hukommelsespuljer" subtitle="Brugt i forhold til reserveret margin i heap- og ikke-heap-puljer"/>
             <series>
-                <heap-used todo="true">JVM Heap Used</heap-used>
-                <cache-heap todo="true">Est. Cache Heap</cache-heap>
-                <disk-store todo="true">Disk Stores</disk-store>
-                <heap-committed todo="true">Heap Committed</heap-committed>
-                <hits-rate todo="true">Hits / sec</hits-rate>
-                <misses-rate todo="true">Misses / sec</misses-rate>
-                <evictions todo="true">Evictions</evictions>
-                <static-dom todo="true">Static DOM</static-dom>
-                <template todo="true">HTML Template</template>
-                <analysis-other todo="true">XPath &amp; Control Analysis</analysis-other>
-                <live-docs todo="true">Live Docs (Heap)</live-docs>
-                <state-store todo="true">Dynamic State Store</state-store>
-                <sessions todo="true">HTTP Sessions</sessions>
-                <live-doc-heap todo="true">Live Document Heap</live-doc-heap>
-                <gc-pause-ms todo="true">GC Pause Time</gc-pause-ms>
-                <gc-collections todo="true">Collections</gc-collections>
-                <pool-used todo="true">Used</pool-used>
-                <pool-headroom todo="true">Committed Headroom</pool-headroom>
+                <heap-used>Brugt JVM-heap</heap-used>
+                <cache-heap>Anslået cache-heap</cache-heap>
+                <disk-store>Disklagre</disk-store>
+                <heap-committed>Reserveret heap</heap-committed>
+                <hits-rate>Træf / sek.</hits-rate>
+                <misses-rate>Bom / sek.</misses-rate>
+                <evictions>Fjernelser</evictions>
+                <static-dom>Statisk DOM</static-dom>
+                <template>HTML-skabelon</template>
+                <analysis-other>XPath- og feltanalyse</analysis-other>
+                <live-docs>Aktive dok. (heap)</live-docs>
+                <state-store>Dynamisk tilstandslager</state-store>
+                <sessions>HTTP-sessioner</sessions>
+                <live-doc-heap>Heap for aktive dokumenter</live-doc-heap>
+                <gc-pause-ms>GC-pausetid</gc-pause-ms>
+                <gc-collections>Opsamlinger</gc-collections>
+                <pool-used>Brugt</pool-used>
+                <pool-headroom>Reserveret margin</pool-headroom>
             </series>
         </charts>
         <cache-descriptions>
-            <core-cache-pipelines todo="true" title="Pipeline &amp; Resource Cache">Caches compiled XPL pipelines, XSLT stylesheets, and parsed XML configuration files in memory so Orbeon Forms does not have to re-parse them on every request. Entries are automatically invalidated whenever an underlying resource changes, and clearing this cache is safe.</core-cache-pipelines>
-            <core-cache-properties todo="true" title="Configuration Properties Cache">Caches parsed configuration property sets (from XML files and the Configuration UI) along with their change tags so property lookups stay fast on every request. Clearing this cache is safe and forces a fresh reload from property providers on the next request.</core-cache-properties>
-            <core-cache-xpath todo="true" title="XPath Expression Cache">Caches compiled XPath expressions used by formulas, validations, visibility rules, and actions across all forms. Evicting or clearing entries is safe — expressions are recompiled automatically the next time they are evaluated.</core-cache-xpath>
-            <fr-cache-form-metadata todo="true" title="Form Metadata Cache">Caches published form metadata queried from the database (such as latest version numbers, permissions, indexed fields, and encrypted fields) for a short time to reduce database traffic. Publishing a form invalidates its entry automatically, and clearing this cache is safe.</fr-cache-form-metadata>
-            <fr-store-external-modes todo="true" title="External Mode State Store">Temporarily stores encrypted form state tokens when transitioning between Form Runner and external workflows (such as external review, PDF, or callback pages). Entries expire automatically after a short time.</fr-store-external-modes>
-            <xforms-cache-live-documents todo="true" title="Live Form Documents Cache">Keeps recently used open form instances ready in JVM memory for fast interactive updates. When this cache reaches its entry or memory limit, the least recently used open forms are passivated to &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; rather than lost, and rehydrate automatically when the user interacts with them again.</xforms-cache-live-documents>
-            <xforms-cache-shared-instances todo="true" title="Shared Read-Only Instances Cache">Shares read-only XML data instances (such as localized form resources and static lookup lists) across all users viewing the same form so each open form does not keep its own copy in memory. Clearing this cache is safe — shared data is reloaded on demand.</xforms-cache-shared-instances>
-            <xforms-cache-static-states todo="true" title="Compiled Form Definitions Cache">Holds the analyzed structure, formulas, and HTML template of each loaded form in JVM memory, shared by all users opening that form. If an entry is evicted or cleared, Orbeon Forms restores it automatically from &lt;code&gt;xforms.store.static-states&lt;/code&gt; (or recompiles the form if needed).</xforms-cache-static-states>
-            <xforms-cache-xbl-bindings todo="true" title="Global XBL Component Library">Holds the shared definitions of built-in and custom UI controls (such as date pickers, dropdowns, grids, and section templates) loaded once for the entire server. Because all forms share this single library in memory, it stays resident for the lifetime of the server.</xforms-cache-xbl-bindings>
-            <xforms-store-asset-bundles todo="true" title="Combined JS &amp; CSS Bundles Store">Maps hashed JavaScript and CSS bundle URLs to the list of scripts and stylesheets needed by each page, overflowing older mappings to disk when needed so browsers can reliably load combined page assets.</xforms-store-asset-bundles>
-            <xforms-store-dynamic-states todo="true" title="Form Session State Store">Stores the initial and passivated data of open user forms (in memory and overflowed to disk) so users never lose their work when a form leaves &lt;code&gt;xforms.cache.live-documents&lt;/code&gt; or when navigating back in the browser. Entries are cleaned up automatically when user sessions end or expire.</xforms-store-dynamic-states>
-            <xforms-store-static-states todo="true" title="Compressed Form Definitions Store">Stores compact, compressed snapshots of compiled forms (with disk overflow) behind &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. When a large form leaves the in-memory static state cache, it is restored quickly from this store without recompiling from scratch.</xforms-store-static-states>
+            <core-cache-pipelines title="Cache for pipelines og ressourcer">Cacher kompilerede XPL-pipelines, XSLT-stylesheets og fortolkede XML-konfigurationsfiler i hukommelsen, så Orbeon Forms ikke skal fortolke dem igen ved hver anmodning. Posterne ugyldiggøres automatisk, når en underliggende ressource ændres, og det er sikkert at rydde denne cache.</core-cache-pipelines>
+            <core-cache-properties title="Cache for konfigurationsegenskaber">Cacher fortolkede sæt af konfigurationsegenskaber (fra XML-filer og konfigurationssiden) sammen med deres ændringsmærker, så opslag af egenskaber forbliver hurtige ved hver anmodning. Det er sikkert at rydde denne cache, og det fremtvinger en ny indlæsning fra egenskabsudbyderne ved næste anmodning.</core-cache-properties>
+            <core-cache-xpath title="Cache for XPath-udtryk">Cacher kompilerede XPath-udtryk, der bruges af formler, valideringer, synlighedsregler og handlinger i alle blanketter. Det er sikkert at fjerne eller rydde poster: udtrykkene kompileres automatisk igen, næste gang de evalueres.</core-cache-xpath>
+            <fr-cache-form-metadata title="Cache for blanketmetadata">Cacher i kort tid metadata for offentliggjorte blanketter hentet fra databasen (f.eks. seneste versionsnumre, tilladelser, indekserede felter og krypterede felter) for at mindske databasetrafikken. Offentliggørelse af en blanket ugyldiggør automatisk dens post, og det er sikkert at rydde denne cache.</fr-cache-form-metadata>
+            <fr-store-external-modes title="Tilstandslager for eksterne visninger">Gemmer midlertidigt krypterede tokens for blankettens tilstand ved skift mellem Form Runner og eksterne arbejdsgange (f.eks. ekstern gennemgang, PDF eller callback-sider). Posterne udløber automatisk efter kort tid.</fr-store-external-modes>
+            <xforms-cache-live-documents title="Cache for aktive blanketdokumenter">Holder nyligt brugte åbne blanketinstanser klar i JVM-hukommelsen til hurtige interaktive opdateringer. Når denne cache når sin grænse for antal poster eller hukommelse, passiveres de mindst nyligt brugte åbne blanketter til &lt;code&gt;xforms.store.dynamic-states&lt;/code&gt; i stedet for at gå tabt, og de genindlæses automatisk, når brugeren interagerer med dem igen.</xforms-cache-live-documents>
+            <xforms-cache-shared-instances title="Cache for delte skrivebeskyttede instanser">Deler skrivebeskyttede XML-datainstanser (f.eks. lokaliserede blanketressourcer og statiske opslagslister) mellem alle brugere, der ser den samme blanket, så hver åben blanket ikke har sin egen kopi i hukommelsen. Det er sikkert at rydde denne cache: delte data indlæses igen efter behov.</xforms-cache-shared-instances>
+            <xforms-cache-static-states title="Cache for kompilerede blanketdefinitioner">Holder den analyserede struktur, formlerne og HTML-skabelonen for hver indlæst blanket i JVM-hukommelsen, delt af alle brugere, der åbner blanketten. Hvis en post fjernes eller ryddes, gendanner Orbeon Forms den automatisk fra &lt;code&gt;xforms.store.static-states&lt;/code&gt; (eller kompilerer blanketten igen om nødvendigt).</xforms-cache-static-states>
+            <xforms-cache-xbl-bindings title="Globalt XBL-komponentbibliotek">Holder de delte definitioner af indbyggede og brugerdefinerede felter (f.eks. datovælgere, rullelister, gitre og sektionsskabeloner), som indlæses én gang for hele serveren. Da alle blanketter deler dette ene bibliotek i hukommelsen, forbliver det indlæst, så længe serveren kører.</xforms-cache-xbl-bindings>
+            <xforms-store-asset-bundles title="Lager for samlede JS- og CSS-pakker">Knytter hashede URL'er for JavaScript- og CSS-pakker til listen over scripts og stylesheets, som hver side har brug for, og flytter ældre tilknytninger til disk efter behov, så browsere pålideligt kan indlæse sidens samlede ressourcer.</xforms-store-asset-bundles>
+            <xforms-store-dynamic-states title="Tilstandslager for blanketsessioner">Gemmer de oprindelige og passiverede data for brugernes åbne blanketter (i hukommelsen og ved overløb på disk), så brugerne aldrig mister deres arbejde, når en blanket forlader &lt;code&gt;xforms.cache.live-documents&lt;/code&gt;, eller når de går tilbage i browseren. Posterne ryddes automatisk op, når brugersessioner afsluttes eller udløber.</xforms-store-dynamic-states>
+            <xforms-store-static-states title="Lager for komprimerede blanketdefinitioner">Gemmer kompakte, komprimerede øjebliksbilleder af kompilerede blanketter (med overløb til disk) bag &lt;code&gt;xforms.cache.static-states&lt;/code&gt;. Når en stor blanket forlader cachen for statiske tilstande i hukommelsen, gendannes den hurtigt fra dette lager uden at blive kompileret forfra.</xforms-store-static-states>
         </cache-descriptions>
     </console>
     <analytics>
-        <title todo="true">Forms Analytics</title>
+        <title>Blanketanalyse</title>
         <cards>
-            <active-sessions todo="true">Active Form Sessions</active-sessions>
-            <active-users todo="true">Connected &amp; Active Users</active-users>
-            <completion-rate todo="true">Session Completion Rate</completion-rate>
-            <sessions-with-errors todo="true">Sessions with Errors</sessions-with-errors>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
+            <active-sessions>Aktive blanketsessioner</active-sessions>
+            <active-users>Tilsluttede og aktive brugere</active-users>
+            <completion-rate>Gennemførelsesrate for sessioner</completion-rate>
+            <sessions-with-errors>Sessioner med fejl</sessions-with-errors>
+            <submitted-data>Indsendte data</submitted-data>
+            <published-forms>Offentliggjorte blanketter</published-forms>
         </cards>
         <tabs>
-            <form-sessions todo="true">Form Sessions</form-sessions>
-            <submitted-data todo="true">Submitted Data</submitted-data>
-            <published-forms todo="true">Published Forms</published-forms>
-            <users todo="true">Users</users>
-            <timings todo="true">Timings</timings>
+            <form-sessions>Blanketsessioner</form-sessions>
+            <submitted-data>Indsendte data</submitted-data>
+            <published-forms>Offentliggjorte blanketter</published-forms>
+            <users>Brugere</users>
+            <timings>Svartider</timings>
         </tabs>
         <sections>
-            <funnel-by-form todo="true">Session Funnel &amp; Outcomes by Form</funnel-by-form>
-            <active-recent-sessions todo="true">Active &amp; Recent Form Sessions</active-recent-sessions>
-            <submitted-by-form todo="true">Submitted Data &amp; Drafts by Form</submitted-by-form>
-            <workflow-stages todo="true">Workflow Stages Breakdown</workflow-stages>
-            <apps-summary todo="true">Applications Summary</apps-summary>
-            <published-inventory todo="true">Published Forms Inventory</published-inventory>
-            <submitting-users todo="true">Submitting Users Breakdown</submitting-users>
-            <active-user-sessions todo="true">Currently Connected User Sessions</active-user-sessions>
-            <timings-by-category todo="true">Latency by Operation Category</timings-by-category>
-            <timings-by-form todo="true">Latency by Form</timings-by-form>
+            <funnel-by-form>Sessionstragt og resultater pr. blanket</funnel-by-form>
+            <active-recent-sessions>Aktive og seneste blanketsessioner</active-recent-sessions>
+            <submitted-by-form>Indsendte data og kladder pr. blanket</submitted-by-form>
+            <workflow-stages>Fordeling efter arbejdstrin</workflow-stages>
+            <apps-summary>Oversigt over applikationer</apps-summary>
+            <published-inventory>Oversigt over offentliggjorte blanketter</published-inventory>
+            <submitting-users>Fordeling efter indsendende brugere</submitting-users>
+            <active-user-sessions>Aktuelt tilsluttede brugersessioner</active-user-sessions>
+            <timings-by-category>Svartid efter handlingstype</timings-by-category>
+            <timings-by-form>Svartid pr. blanket</timings-by-form>
         </sections>
         <columns>
-            <app todo="true">Application</app>
-            <form todo="true">Form</form>
-            <title todo="true">Title</title>
-            <version todo="true">Version</version>
-            <versions todo="true">Versions</versions>
-            <mode todo="true">Mode</mode>
-            <status todo="true">Status</status>
-            <user todo="true">User</user>
-            <opened todo="true">Opened</opened>
-            <bounced todo="true">Bounced</bounced>
-            <interacted todo="true">Interacted</interacted>
-            <drafts-saved todo="true">Drafts Saved</drafts-saved>
-            <submitted todo="true">Submitted</submitted>
-            <in-window todo="true">In Window</in-window>
-            <drafts todo="true">Drafts</drafts>
-            <abandoned todo="true">Abandoned</abandoned>
-            <completion todo="true">Completion</completion>
-            <errors todo="true">Errors</errors>
-            <avg-time-spent todo="true">Avg Time Spent</avg-time-spent>
-            <time-spent todo="true">Time Spent</time-spent>
-            <ajax-updates todo="true">Ajax Updates</ajax-updates>
-            <active-serialized todo="true">Active / Serialized</active-serialized>
-            <expires-in todo="true">Expires In</expires-in>
-            <latest-submission todo="true">Latest Activity</latest-submission>
-            <workflow-stage todo="true">Workflow Stage</workflow-stage>
-            <share todo="true">Share</share>
-            <published-forms todo="true">Forms</published-forms>
-            <available todo="true">Available</available>
-            <unavailable todo="true">Unavailable</unavailable>
-            <last-modified todo="true">Last Modified</last-modified>
-            <modified-by todo="true">Modified By</modified-by>
-            <distinct-forms todo="true">Forms</distinct-forms>
-            <session todo="true">Session</session>
-            <active-forms todo="true">Active Forms</active-forms>
-            <session-age todo="true">Session Age</session-age>
-            <idle todo="true">Idle</idle>
-            <category todo="true">Operation</category>
-            <count todo="true">Count</count>
-            <avg todo="true">Avg</avg>
-            <p50 todo="true">p50</p50>
-            <p95 todo="true">p95</p95>
-            <max todo="true">Max</max>
-            <loads todo="true">Loads</loads>
-            <avg-load todo="true">Avg Load</avg-load>
-            <p95-load todo="true">p95 Load</p95-load>
-            <avg-ajax todo="true">Avg Ajax</avg-ajax>
-            <saves todo="true">Saves</saves>
-            <avg-save todo="true">Avg Save</avg-save>
-            <service-calls todo="true">Services</service-calls>
-            <avg-service todo="true">Avg Service</avg-service>
-            <actions todo="true">Actions</actions>
+            <app>Applikation</app>
+            <form>Blanket</form>
+            <title>Titel</title>
+            <version>Version</version>
+            <versions>Versioner</versions>
+            <mode>Tilstand</mode>
+            <status>Status</status>
+            <user>Bruger</user>
+            <opened>Åbnet</opened>
+            <bounced>Uden interaktion</bounced>
+            <interacted>Med interaktion</interacted>
+            <drafts-saved>Gemte kladder</drafts-saved>
+            <submitted>Indsendt</submitted>
+            <in-window>I tidsvinduet</in-window>
+            <drafts>Kladder</drafts>
+            <abandoned>Forladt</abandoned>
+            <completion>Gennemførelse</completion>
+            <errors>Fejl</errors>
+            <avg-time-spent>Gns. tidsforbrug</avg-time-spent>
+            <time-spent>Tidsforbrug</time-spent>
+            <ajax-updates>Ajax-opdateringer</ajax-updates>
+            <active-serialized>Aktiv / serialiseret</active-serialized>
+            <expires-in>Udløber om</expires-in>
+            <latest-submission>Seneste aktivitet</latest-submission>
+            <workflow-stage>Arbejdstrin</workflow-stage>
+            <share>Andel</share>
+            <published-forms>Blanketter</published-forms>
+            <available>Tilgængelig</available>
+            <unavailable>Utilgængelig</unavailable>
+            <last-modified>Senest ændret</last-modified>
+            <modified-by>Ændret af</modified-by>
+            <distinct-forms>Blanketter</distinct-forms>
+            <session>Session</session>
+            <active-forms>Aktive blanketter</active-forms>
+            <session-age>Sessionsalder</session-age>
+            <idle>Inaktiv</idle>
+            <category>Handling</category>
+            <count>Antal</count>
+            <avg>Gns.</avg>
+            <p50>p50</p50>
+            <p95>p95</p95>
+            <max>Maks.</max>
+            <loads>Indlæsninger</loads>
+            <avg-load>Gns. indlæsning</avg-load>
+            <p95-load>p95 indlæsning</p95-load>
+            <avg-ajax>Gns. Ajax</avg-ajax>
+            <saves>Gemninger</saves>
+            <avg-save>Gns. gemning</avg-save>
+            <service-calls>Tjenester</service-calls>
+            <avg-service>Gns. tjenestekald</avg-service>
+            <actions>Handlinger</actions>
         </columns>
         <labels>
-            <updated todo="true">Updated</updated>
-            <scope-all todo="true">Scope: All applications</scope-all>
-            <scope-restricted todo="true">Scope: Restricted</scope-restricted>
-            <all-apps todo="true">All applications</all-apps>
-            <all-forms todo="true">All forms</all-forms>
-            <app-filter todo="true">App</app-filter>
-            <form-filter todo="true">Form</form-filter>
-            <window todo="true">Window</window>
-            <auto-refresh todo="true">Auto-refresh</auto-refresh>
-            <auto-off todo="true">Off</auto-off>
-            <in-heap todo="true">in memory</in-heap>
-            <passivated todo="true">passivated</passivated>
-            <active-5m todo="true">active (5m)</active-5m>
-            <http-sessions todo="true">HTTP sessions</http-sessions>
-            <authenticated todo="true">authenticated</authenticated>
-            <anonymous todo="true">anonymous</anonymous>
-            <anonymous-user todo="true">(anonymous)</anonymous-user>
-            <opened-short todo="true">opened</opened-short>
-            <submitted-short todo="true">submitted</submitted-short>
-            <abandoned-short todo="true">abandoned</abandoned-short>
-            <of-opened todo="true">of opened sessions</of-opened>
-            <in-selected-window todo="true">in window</in-selected-window>
-            <drafts-short todo="true">drafts</drafts-short>
-            <across-apps todo="true">across {0} apps</across-apps>
-            <available-short todo="true">available</available-short>
-            <unavailable-short todo="true">unavailable</unavailable-short>
-            <sort-ascending todo="true">ascending</sort-ascending>
-            <sort-descending todo="true">descending</sort-descending>
+            <updated>Opdateret</updated>
+            <scope-all>Omfang: alle applikationer</scope-all>
+            <scope-restricted>Omfang: begrænset</scope-restricted>
+            <all-apps>Alle applikationer</all-apps>
+            <all-forms>Alle blanketter</all-forms>
+            <app-filter>Applikation</app-filter>
+            <form-filter>Blanket</form-filter>
+            <window>Tidsvindue</window>
+            <auto-refresh>Automatisk opdatering</auto-refresh>
+            <auto-off>Fra</auto-off>
+            <in-heap>i hukommelsen</in-heap>
+            <passivated>passiveret</passivated>
+            <active-5m>aktive (5 min)</active-5m>
+            <http-sessions>HTTP-sessioner</http-sessions>
+            <authenticated>godkendte</authenticated>
+            <anonymous>anonyme</anonymous>
+            <anonymous-user>(anonym)</anonymous-user>
+            <opened-short>åbnet</opened-short>
+            <submitted-short>indsendt</submitted-short>
+            <abandoned-short>forladt</abandoned-short>
+            <of-opened>af åbnede sessioner</of-opened>
+            <in-selected-window>i tidsvinduet</in-selected-window>
+            <drafts-short>kladder</drafts-short>
+            <across-apps>på tværs af {0} applikationer</across-apps>
+            <available-short>tilgængelige</available-short>
+            <unavailable-short>utilgængelige</unavailable-short>
+            <sort-ascending>stigende</sort-ascending>
+            <sort-descending>faldende</sort-descending>
         </labels>
         <states>
-            <active-heap todo="true">Active in Memory</active-heap>
-            <passivated todo="true">Passivated</passivated>
-            <submitted todo="true">Submitted</submitted>
-            <draft-saved todo="true">Draft Saved</draft-saved>
-            <abandoned todo="true">Abandoned</abandoned>
-            <bounced todo="true">Bounced (0 int.)</bounced>
-            <error todo="true">Error</error>
-            <closed todo="true">Closed</closed>
+            <active-heap>Aktiv i hukommelsen</active-heap>
+            <passivated>Passiveret</passivated>
+            <submitted>Indsendt</submitted>
+            <draft-saved>Kladde gemt</draft-saved>
+            <abandoned>Forladt</abandoned>
+            <bounced>Uden interaktion (0 int.)</bounced>
+            <error>Fejl</error>
+            <closed>Lukket</closed>
         </states>
         <timing-categories>
-            <form-load todo="true">Form Load &amp; Initialization</form-load>
-            <ajax-update todo="true">Ajax Interactive Updates</ajax-update>
-            <save-action todo="true">Save Data &amp; Attachments</save-action>
-            <send-process todo="true">Send / Email / PDF Actions</send-process>
-            <service-call todo="true">External Service Submissions</service-call>
-            <persistence-call todo="true">Persistence Submissions</persistence-call>
+            <form-load>Indlæsning og initialisering af blanket</form-load>
+            <ajax-update>Interaktive Ajax-opdateringer</ajax-update>
+            <save-action>Gem data og vedhæftninger</save-action>
+            <send-process>Send-, email- og PDF-handlinger</send-process>
+            <service-call>Kald til eksterne tjenester</service-call>
+            <persistence-call>Kald til persistenslaget</persistence-call>
         </timing-categories>
         <buttons>
-            <refresh todo="true">&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Refresh</refresh>
-            <charts todo="true">&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Charts</charts>
-            <summary todo="true">Summary</summary>
+            <refresh>&lt;i class="fa fa-fw fa-refresh" aria-hidden="true"&gt;&lt;/i&gt; Opdater</refresh>
+            <charts>&lt;i class="fa fa-fw fa-chart-line" aria-hidden="true"&gt;&lt;/i&gt; Diagrammer</charts>
+            <summary>Oversigt</summary>
         </buttons>
         <messages>
-            <no-funnel-data todo="true">No form sessions recorded in the selected window yet.</no-funnel-data>
-            <no-sessions todo="true">No active or recent form sessions match the current filters.</no-sessions>
-            <no-submitted-data todo="true">No submitted form records or drafts found for the selected scope.</no-submitted-data>
-            <no-workflow-stages todo="true">No submitted records with workflow stages found.</no-workflow-stages>
-            <no-published-forms todo="true">No published form definitions found for the selected scope.</no-published-forms>
-            <no-submitting-users todo="true">No user submissions found for the selected scope.</no-submitting-users>
-            <no-active-users todo="true">No connected user sessions currently match the selected scope.</no-active-users>
-            <no-form-timings todo="true">No per-form request timings recorded in the selected window yet.</no-form-timings>
-            <sorted-announcement todo="true">Sorted by {0}, {1}</sorted-announcement>
+            <no-funnel-data>Ingen blanketsessioner registreret i det valgte tidsvindue endnu.</no-funnel-data>
+            <no-sessions>Ingen aktive eller nylige blanketsessioner matcher de aktuelle filtre.</no-sessions>
+            <no-submitted-data>Ingen indsendte blanketposter eller kladder fundet for det valgte omfang.</no-submitted-data>
+            <no-workflow-stages>Ingen indsendte poster med arbejdstrin fundet.</no-workflow-stages>
+            <no-published-forms>Ingen offentliggjorte blanketdefinitioner fundet for det valgte omfang.</no-published-forms>
+            <no-submitting-users>Ingen brugerindsendelser fundet for det valgte omfang.</no-submitting-users>
+            <no-active-users>Ingen tilsluttede brugersessioner matcher i øjeblikket det valgte omfang.</no-active-users>
+            <no-form-timings>Ingen svartider pr. blanket registreret i det valgte tidsvindue endnu.</no-form-timings>
+            <sorted-announcement>Sorteret efter {0}, {1}</sorted-announcement>
         </messages>
         <charts>
-            <empty todo="true">No data in the selected window yet.</empty>
-            <sessions-activity-title todo="true">Form Session Activity Over Time</sessions-activity-title>
-            <sessions-activity-subtitle todo="true">Opened, submitted, abandoned, and errored sessions per time bucket</sessions-activity-subtitle>
-            <sessions-funnel-title todo="true">Session Conversion Funnel</sessions-funnel-title>
-            <sessions-funnel-subtitle todo="true">Interactive form session progression and drop-off in window</sessions-funnel-subtitle>
-            <data-trend-title todo="true">Persisted Submissions &amp; Drafts Over Time</data-trend-title>
-            <data-trend-subtitle todo="true">Records created in relational persistence within the selected window</data-trend-subtitle>
-            <data-top-forms-title todo="true">Top Forms by Stored Volume</data-top-forms-title>
-            <data-top-forms-subtitle todo="true">Submitted records vs active drafts (top 10 forms)</data-top-forms-subtitle>
-            <inventory-forms-title todo="true">Published Forms by Application</inventory-forms-title>
-            <inventory-forms-subtitle todo="true">Available vs unavailable form definitions per app</inventory-forms-subtitle>
-            <inventory-data-title todo="true">Stored Records by Application</inventory-data-title>
-            <inventory-data-subtitle todo="true">Total submitted records and drafts grouped by app</inventory-data-subtitle>
-            <users-breakdown-title todo="true">Top Submitting Users</users-breakdown-title>
-            <users-breakdown-subtitle todo="true">Submitted records by user and anonymous submissions</users-breakdown-subtitle>
-            <users-trend-title todo="true">Active Users &amp; Connected Sessions</users-trend-title>
-            <users-trend-subtitle todo="true">Peak active form users and HTTP sessions per bucket</users-trend-subtitle>
-            <timings-trend-title todo="true">Request &amp; Action Latency Over Time</timings-trend-title>
-            <timings-trend-subtitle todo="true">Average form load, Ajax update, save, and service call latency</timings-trend-subtitle>
-            <timings-slowest-title todo="true">Slowest Forms (Load &amp; Save)</timings-slowest-title>
-            <timings-slowest-subtitle todo="true">Average initialization and save durations (top 10 forms)</timings-slowest-subtitle>
+            <empty>Ingen data i det valgte tidsvindue endnu.</empty>
+            <sessions-activity-title>Aktivitet i blanketsessioner over tid</sessions-activity-title>
+            <sessions-activity-subtitle>Åbnede, indsendte, forladte og fejlbehæftede sessioner pr. tidsinterval</sessions-activity-subtitle>
+            <sessions-funnel-title>Konverteringstragt for sessioner</sessions-funnel-title>
+            <sessions-funnel-subtitle>Forløb og frafald for interaktive blanketsessioner i tidsvinduet</sessions-funnel-subtitle>
+            <data-trend-title>Gemte indsendelser og kladder over tid</data-trend-title>
+            <data-trend-subtitle>Poster oprettet i relationel persistens i det valgte tidsvindue</data-trend-subtitle>
+            <data-top-forms-title>Største blanketter efter lagret mængde</data-top-forms-title>
+            <data-top-forms-subtitle>Indsendte poster i forhold til aktive kladder (top 10 blanketter)</data-top-forms-subtitle>
+            <inventory-forms-title>Offentliggjorte blanketter pr. applikation</inventory-forms-title>
+            <inventory-forms-subtitle>Tilgængelige og utilgængelige blanketdefinitioner pr. applikation</inventory-forms-subtitle>
+            <inventory-data-title>Lagrede poster pr. applikation</inventory-data-title>
+            <inventory-data-subtitle>Indsendte poster og kladder i alt, grupperet efter applikation</inventory-data-subtitle>
+            <users-breakdown-title>Brugere med flest indsendelser</users-breakdown-title>
+            <users-breakdown-subtitle>Indsendte poster pr. bruger og anonyme indsendelser</users-breakdown-subtitle>
+            <users-trend-title>Aktive brugere og tilsluttede sessioner</users-trend-title>
+            <users-trend-subtitle>Højeste antal aktive blanketbrugere og HTTP-sessioner pr. tidsinterval</users-trend-subtitle>
+            <timings-trend-title>Svartid for anmodninger og handlinger over tid</timings-trend-title>
+            <timings-trend-subtitle>Gennemsnitlig svartid for indlæsning af blanketter, Ajax-opdateringer, gemning og tjenestekald</timings-trend-subtitle>
+            <timings-slowest-title>Langsomste blanketter (indlæsning og gemning)</timings-slowest-title>
+            <timings-slowest-subtitle>Gennemsnitlig varighed af initialisering og gemning (top 10 blanketter)</timings-slowest-subtitle>
             <series>
-                <sessions-opened todo="true">Opened</sessions-opened>
-                <sessions-submitted todo="true">Submitted</sessions-submitted>
-                <sessions-abandoned todo="true">Abandoned</sessions-abandoned>
-                <sessions-errors todo="true">With Errors</sessions-errors>
-                <funnel-sessions todo="true">Sessions</funnel-sessions>
-                <data-submitted todo="true">Submitted</data-submitted>
-                <data-drafts todo="true">Drafts</data-drafts>
-                <forms-available todo="true">Available</forms-available>
-                <forms-unavailable todo="true">Unavailable</forms-unavailable>
-                <active-users todo="true">Active Users</active-users>
-                <connected-sessions todo="true">HTTP Sessions</connected-sessions>
-                <avg-form-load todo="true">Avg Form Load</avg-form-load>
-                <avg-ajax-update todo="true">Avg Ajax Update</avg-ajax-update>
-                <avg-save-action todo="true">Avg Save</avg-save-action>
-                <avg-service-call todo="true">Avg Service Call</avg-service-call>
+                <sessions-opened>Åbnet</sessions-opened>
+                <sessions-submitted>Indsendt</sessions-submitted>
+                <sessions-abandoned>Forladt</sessions-abandoned>
+                <sessions-errors>Med fejl</sessions-errors>
+                <funnel-sessions>Sessioner</funnel-sessions>
+                <data-submitted>Indsendt</data-submitted>
+                <data-drafts>Kladder</data-drafts>
+                <forms-available>Tilgængelig</forms-available>
+                <forms-unavailable>Utilgængelig</forms-unavailable>
+                <active-users>Aktive brugere</active-users>
+                <connected-sessions>HTTP-sessioner</connected-sessions>
+                <avg-form-load>Gns. indlæsning af blanket</avg-form-load>
+                <avg-ajax-update>Gns. Ajax-opdatering</avg-ajax-update>
+                <avg-save-action>Gns. gemning</avg-save-action>
+                <avg-service-call>Gns. tjenestekald</avg-service-call>
             </series>
         </charts>
     </analytics>
+
     <landing>
         <title>Landing</title>
         <titles>
-            <forms>Formularer</forms>
+            <forms>Blanketter</forms>
             <published-forms>Offentliggjorte blanketter</published-forms>
             <form-builder-forms>Form Builder-blanketter</form-builder-forms>
             <form-builder-new>Ny Form Builder-blanket</form-builder-new>
@@ -846,12 +847,12 @@
             <quick-links>Genveje</quick-links>
             <admin>Administration</admin>
             <form-runner-admin>Blanketadministration</form-runner-admin>
-            <admin-console todo="true">Admin Console</admin-console>
-            <forms-analytics todo="true">Forms Analytics</forms-analytics>
+            <admin-console>Administrationskonsol</admin-console>
+            <forms-analytics>Blanketanalyse</forms-analytics>
             <configuration>Konfiguration</configuration>
         </titles>
         <descriptions>
-            <forms>Få adgang til offentliggjorte formularer og formularer under udarbejdelse</forms>
+            <forms>Gå til offentliggjorte og igangværende blanketter</forms>
             <published-forms>Gå til dine offentliggjorte blanketter</published-forms>
             <form-builder-forms>Vis og rediger dine igangværende blanketter oprettet med Form Builder</form-builder-forms>
             <demo-forms>Prøv samlingen af Orbeon Forms-demoblanketter</demo-forms>
@@ -876,18 +877,18 @@
             <summary>Oversigt</summary>
             <sort-by-title>Sortér efter titel</sort-by-title>
             <sort-by-last-modified>Sortér efter ændringsdato</sort-by-last-modified>
-            <new-form>Ny formular</new-form>
+            <new-form>Ny blanket</new-form>
             <clear-filter>Ryd filter</clear-filter>
             <edit-in-form-builder>Rediger i Form Builder</edit-in-form-builder>
             <edit-in-form-builder-modified>Rediger i Form Builder (har ikke-offentliggjorte ændringer)</edit-in-form-builder-modified>
             <view-in-form-builder>Vis i Form Builder</view-in-form-builder>
         </buttons>
         <messages>
-            <no-forms-union>Ingen formularer</no-forms-union>
-            <no-forms-union-onboarding>Ingen formularer endnu. Opret en formular i Form Builder for at se den her.</no-forms-union-onboarding>
-            <no-forms>Ingen publicerede formularer</no-forms>
-            <no-forms-onboarding>Ingen publicerede formularer endnu. Opret og publicer en formular i Form Builder for at se den her.</no-forms-onboarding>
-            <no-data>Ingen formulardata</no-data>
+            <no-forms-union>Ingen blanketter</no-forms-union>
+            <no-forms-union-onboarding>Ingen blanketter endnu. Opret en blanket i Form Builder for at se den her.</no-forms-union-onboarding>
+            <no-forms>Ingen offentliggjorte blanketter</no-forms>
+            <no-forms-onboarding>Ingen offentliggjorte blanketter endnu. Opret og offentliggør en blanket i Form Builder for at se den her.</no-forms-onboarding>
+            <no-data>Ingen blanketdata</no-data>
             <sorted-by-ascending>Sorteret efter {0}, stigende</sorted-by-ascending>
             <sorted-by-descending>Sorteret efter {0}, faldende</sorted-by-descending>
             <filter-placeholder>Filtrer kort…</filter-placeholder>
@@ -929,8 +930,8 @@
             <reencrypt>Krypter blanketdefinitioner igen</reencrypt>
             <reload-resources>Genindlæs ressourcer</reload-resources>
             <configuration>Konfiguration</configuration>
-            <console todo="true">Admin Console</console>
-            <analytics todo="true">Forms Analytics</analytics>
+            <console>Administrationskonsol</console>
+            <analytics>Blanketanalyse</analytics>
             <reload-properties>Genindlæs egenskaber</reload-properties>
         </buttons>
         <titles>
@@ -1063,8 +1064,8 @@
         </import>
         <existing-records>
             <label>Slet alle eksisterende poster i databasen først</label>
-            <help>Når dette er valgt, slettes alle eksisterende databaseposter for denne formular permanent, før de nye data importeres. Når dette ikke er valgt, bevares eksisterende poster, og de importerede data føjes til databasen.</help>
-            <hint>Slet alle eksisterende databaseposter for denne formular, før der importeres nye data.</hint>
+            <help>Når dette er valgt, slettes alle eksisterende databaseposter for denne blanket permanent, før de nye data importeres. Når dette ikke er valgt, bevares eksisterende poster, og de importerede data føjes til databasen.</help>
+            <hint>Slet alle eksisterende databaseposter for denne blanket, før der importeres nye data.</hint>
         </existing-records>
         <invalid-data>
             <label>Importér poster med ugyldige data</label>
@@ -1181,7 +1182,7 @@
             <show-search-options>&lt;i class="fa fa-fw fa-caret-down"&gt;&lt;/i&gt; Vis alternativer for søgning</show-search-options>
             <close-search-options>&lt;i class="fa fa-fw fa-caret-up"&gt;&lt;/i&gt; Luk alternativer for søgnng</close-search-options>
             <search-options>Alternativer for søgning</search-options>
-            <exact-match-hint>Exact match</exact-match-hint>
+            <exact-match-hint>Nøjagtigt match</exact-match-hint>
             <partial-match-hint>Delvis match</partial-match-hint>
             <any>Vilkårlig</any>
             <dates>

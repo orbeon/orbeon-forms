@@ -1506,6 +1506,94 @@
                                 <remove-header>Eliminar la capçalera</remove-header>
                             </http-headers>
                         </resource>
+                        <resource xml:lang="da">
+                            <label>Proceseditor</label>
+                            <apply>Anvend</apply>
+                            <cancel>Afbryd</cancel>
+                            <or>eller</or>
+                            <process-name>
+                                <label>Procesnavn</label>
+                                <hint>Entydigt navn, der identificerer denne proces (f.eks. save-final)</hint>
+                                <alert>Et gyldigt og entydigt procesnavn er påkrævet</alert>
+                            </process-name>
+                            <process-definition>
+                                <label>Procesdefinition</label>
+                                <hint>Handlinger adskilt af kombinatorer, f.eks. validate then save</hint>
+                                <alert>Processyntaksen er ugyldig</alert>
+                            </process-definition>
+                            <delete-process>Slet proces</delete-process>
+                            <new-process>Ny proces</new-process>
+                            <no-steps>Der er ikke defineret nogen trin for denne proces.</no-steps>
+                            <add-step>Tilføj trin</add-step>
+                            <select-action>Vælg en handling…</select-action>
+                            <visual-editor>Visuel</visual-editor>
+                            <code-editor>Kode</code-editor>
+                            <format>Formatér</format>
+                            <copy>Kopiér</copy>
+                            <add-parameter>+ Parameter</add-parameter>
+                            <custom-parameter>Brugerdefineret parameter…</custom-parameter>
+                            <remove-parameter>Fjern parameter</remove-parameter>
+                            <avt-toggle>Slå dynamisk værdiskabelon til/fra ({…})</avt-toggle>
+                            <action-picker>
+                                <search-placeholder>Søg efter handlinger (f.eks. save, send, xf:setvalue)…</search-placeholder>
+                                <no-results>Ingen matchende handlinger</no-results>
+                                <all>Alle</all>
+                            </action-picker>
+                            <categories>
+                                <data-persistence>Data og lagring</data-persistence>
+                                <data-persistence-short>Data</data-persistence-short>
+                                <validation-errors>Validering og fejl</validation-errors>
+                                <validation-errors-short>Validering</validation-errors-short>
+                                <dialogs-messages>Dialoger og meddelelser</dialogs-messages>
+                                <dialogs-messages-short>Dialoger</dialogs-messages-short>
+                                <navigation-modes>Navigation og tilstande</navigation-modes>
+                                <navigation-modes-short>Navigation</navigation-modes-short>
+                                <sections-wizard>Sektioner og guide</sections-wizard>
+                                <sections-wizard-short>Sektioner</sections-wizard-short>
+                                <integrations>Integrationer og værktøjer</integrations>
+                                <integrations-short>Integrationer</integrations-short>
+                                <flow-control>Flowkontrol</flow-control>
+                                <flow-control-short>Flow</flow-control-short>
+                                <xforms>XForms-handlinger</xforms>
+                                <xforms-short>XForms</xforms-short>
+                                <sub-process>Indbyggede delprocesser</sub-process>
+                                <form-processes>Brugerdefinerede processer</form-processes>
+                            </categories>
+                            <alerts>
+                                <required>Værdi er påkrævet</required>
+                                <action-required>En handling er påkrævet</action-required>
+                                <step-required>Mindst ét trin er påkrævet</step-required>
+                                <invalid-xpath>Forkert XPath-udtryk</invalid-xpath>
+                                <invalid-avt>Forkert XPath-værdiskabelon</invalid-avt>
+                                <invalid-boolean>Skal være "true", "false" eller et AVT-udtryk</invalid-boolean>
+                                <invalid-choice>Ugyldig parameterværdi</invalid-choice>
+                                <invalid-token>Indeholder en værdi, der ikke understøttes</invalid-token>
+                                <invalid-duration>Skal være en gyldig varighed med enhed (f.eks. 1000ms eller 5s)</invalid-duration>
+                                <invalid-at>Skal være "start", "end", "all" eller et positivt heltal</invalid-at>
+                                <invalid-mode>Måltilstanden understøttes ikke</invalid-mode>
+                                <invalid-ncname>Skal være en gyldig XML-identifikator</invalid-ncname>
+                                <unknown-control>Ukendt kontrolnavn</unknown-control>
+                                <unknown-section>Ukendt sektionsnavn</unknown-section>
+                                <unknown-process>Ukendt delprocesnavn</unknown-process>
+                                <self-process>En proces kan ikke kalde sig selv</self-process>
+                                <unknown-param>Parameteren understøttes ikke for denne handling</unknown-param>
+                                <invalid-param-name>Et entydigt, gyldigt parameternavn er påkrævet</invalid-param-name>
+                                <invalid-header-name>Et gyldigt HTTP-headernavn er påkrævet</invalid-header-name>
+                                <invalid-secret-name>Ugyldigt hemmelighedsnavn</invalid-secret-name>
+                            </alerts>
+                            <http-headers>
+                                <name-placeholder>Headernavn</name-placeholder>
+                                <value-placeholder>Headerværdi</value-placeholder>
+                                <formula-placeholder>Formel</formula-placeholder>
+                                <text>Tekst</text>
+                                <formula>Formel</formula>
+                                <secret>Hemmelighed</secret>
+                                <raw>Rå værdi</raw>
+                                <bearer>Bearer-token</bearer>
+                                <add-header>Tilføj header</add-header>
+                                <remove-header>Fjern header</remove-header>
+                            </http-headers>
+                        </resource>
                     </_>
                 </xf:instance>
 

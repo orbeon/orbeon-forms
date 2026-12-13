@@ -158,6 +158,13 @@
                             <value-header>Valor</value-header>
                             <all-languages>Tots els idiomes (*)</all-languages>
                         </resource>
+                        <resource xml:lang="da">
+                            <language-header>Sprog</language-header>
+                            <name-header>Navn</name-header>
+                            <use-html>Brug HTML</use-html>
+                            <value-header>Værdi</value-header>
+                            <all-languages>Alle sprog (*)</all-languages>
+                        </resource>
                     </_>
                 </xf:instance>
 

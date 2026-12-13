@@ -1682,6 +1682,94 @@
                                 <remove-header>Fejléc eltávolítása</remove-header>
                             </http-headers>
                         </resource>
+                        <resource xml:lang="tr">
+                            <label>Süreç Düzenleyici</label>
+                            <apply>Uygula</apply>
+                            <cancel>İptal</cancel>
+                            <or>veya</or>
+                            <process-name>
+                                <label>Süreç adı</label>
+                                <hint>Bu süreci tanımlayan benzersiz ad (ör. save-final)</hint>
+                                <alert>Geçerli ve benzersiz bir süreç adı gerekli</alert>
+                            </process-name>
+                            <process-definition>
+                                <label>Süreç tanımı</label>
+                                <hint>Birleştiricilerle ayrılmış eylemler, ör. validate then save</hint>
+                                <alert>Süreç sözdizimi geçersiz</alert>
+                            </process-definition>
+                            <delete-process>Süreci Sil</delete-process>
+                            <new-process>Yeni Süreç</new-process>
+                            <no-steps>Bu süreç için tanımlı adım yok.</no-steps>
+                            <add-step>Adım Ekle</add-step>
+                            <select-action>Bir eylem seçin…</select-action>
+                            <visual-editor>Görsel</visual-editor>
+                            <code-editor>Kod</code-editor>
+                            <format>Biçimlendir</format>
+                            <copy>Kopyala</copy>
+                            <add-parameter>+ Parametre</add-parameter>
+                            <custom-parameter>Özel parametre…</custom-parameter>
+                            <remove-parameter>Parametreyi kaldır</remove-parameter>
+                            <avt-toggle>Dinamik değer şablonunu aç/kapat ({…})</avt-toggle>
+                            <action-picker>
+                                <search-placeholder>Eylem ara (ör. save, send, xf:setvalue)…</search-placeholder>
+                                <no-results>Eşleşen eylem yok</no-results>
+                                <all>Tümü</all>
+                            </action-picker>
+                            <categories>
+                                <data-persistence>Veri ve Kalıcılık</data-persistence>
+                                <data-persistence-short>Veri</data-persistence-short>
+                                <validation-errors>Doğrulama ve Hatalar</validation-errors>
+                                <validation-errors-short>Doğrulama</validation-errors-short>
+                                <dialogs-messages>İletişim Kutuları ve Mesajlar</dialogs-messages>
+                                <dialogs-messages-short>İletişim Kutuları</dialogs-messages-short>
+                                <navigation-modes>Gezinme ve Modlar</navigation-modes>
+                                <navigation-modes-short>Gezinme</navigation-modes-short>
+                                <sections-wizard>Bölümler ve Sihirbaz</sections-wizard>
+                                <sections-wizard-short>Bölümler</sections-wizard-short>
+                                <integrations>Entegrasyonlar ve Araçlar</integrations>
+                                <integrations-short>Entegrasyonlar</integrations-short>
+                                <flow-control>Akış Denetimi</flow-control>
+                                <flow-control-short>Akış</flow-control-short>
+                                <xforms>XForms Eylemleri</xforms>
+                                <xforms-short>XForms</xforms-short>
+                                <sub-process>Yerleşik Alt Süreçler</sub-process>
+                                <form-processes>Özel Süreçler</form-processes>
+                            </categories>
+                            <alerts>
+                                <required>Değer gerekli</required>
+                                <action-required>Bir eylem gerekli</action-required>
+                                <step-required>En az bir adım gerekli</step-required>
+                                <invalid-xpath>Hatalı XPath ifadesi</invalid-xpath>
+                                <invalid-avt>Hatalı XPath değer şablonu</invalid-avt>
+                                <invalid-boolean>"true", "false" veya bir AVT ifadesi olmalıdır</invalid-boolean>
+                                <invalid-choice>Geçersiz parametre değeri</invalid-choice>
+                                <invalid-token>Desteklenmeyen bir değer içeriyor</invalid-token>
+                                <invalid-duration>Birimiyle birlikte geçerli bir süre olmalıdır (ör. 1000ms veya 5s)</invalid-duration>
+                                <invalid-at>"start", "end", "all" veya pozitif bir tam sayı olmalıdır</invalid-at>
+                                <invalid-mode>Desteklenmeyen hedef modu</invalid-mode>
+                                <invalid-ncname>Geçerli bir XML tanımlayıcısı olmalıdır</invalid-ncname>
+                                <unknown-control>Bilinmeyen denetim adı</unknown-control>
+                                <unknown-section>Bilinmeyen bölüm adı</unknown-section>
+                                <unknown-process>Bilinmeyen alt süreç adı</unknown-process>
+                                <self-process>Bir süreç kendisini çağıramaz</self-process>
+                                <unknown-param>Bu eylem için desteklenmeyen parametre</unknown-param>
+                                <invalid-param-name>Benzersiz ve geçerli bir parametre adı gerekli</invalid-param-name>
+                                <invalid-header-name>Geçerli bir HTTP başlık adı gerekli</invalid-header-name>
+                                <invalid-secret-name>Geçersiz sır adı</invalid-secret-name>
+                            </alerts>
+                            <http-headers>
+                                <name-placeholder>Başlık adı</name-placeholder>
+                                <value-placeholder>Başlık değeri</value-placeholder>
+                                <formula-placeholder>Formül</formula-placeholder>
+                                <text>Metin</text>
+                                <formula>Formül</formula>
+                                <secret>Sır</secret>
+                                <raw>Ham değer</raw>
+                                <bearer>Bearer belirteci</bearer>
+                                <add-header>Başlık ekle</add-header>
+                                <remove-header>Başlığı kaldır</remove-header>
+                            </http-headers>
+                        </resource>
                     </_>
                 </xf:instance>
 

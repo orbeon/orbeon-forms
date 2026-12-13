@@ -2008,6 +2008,120 @@
                             <alert-version>Ange ett heltal ≥ 1</alert-version>
                             <alert-duplicate-lang>Språket finns redan</alert-duplicate-lang>
                         </resource>
+                        <resource xml:lang="tr">
+                            <readonly-hint>Kart eklemek, kaldırmak, yeniden sıralamak veya özelleştirmek için Geçersiz Kıl seçeneğini etkinleştirin.</readonly-hint>
+                            <add-published-forms>Yayınlanan Formlar</add-published-forms>
+                            <add-form-data>Form Verileri</add-form-data>
+                            <add-quick-links>Hızlı Bağlantılar</add-quick-links>
+                            <add-preset>Hazır ayar ekle…</add-preset>
+                            <preset-quick-links>Hızlı Bağlantılar (Form Tasarımı)</preset-quick-links>
+                            <preset-admin>Yönetim Bağlantıları</preset-admin>
+                            <preset-forms>Formlar (Yayınlanan ve Devam Eden)</preset-forms>
+                            <preset-published-forms>Yayınlanan Formlar</preset-published-forms>
+                            <preset-form-builder-forms>Form Oluşturucu Formları</preset-form-builder-forms>
+                            <preset-demo-forms>Demo Formları</preset-demo-forms>
+                            <preset-demo-features>Demo Özellikler</preset-demo-features>
+                            <preset-bookshelf>Kitaplık</preset-bookshelf>
+                            <expand-all>Tümünü genişlet</expand-all>
+                            <collapse-all>Tümünü daralt</collapse-all>
+                            <reset-defaults>Varsayılanlara sıfırla</reset-defaults>
+                            <empty-cards>Yapılandırılmış kart yok. Yukarıdan bir kart veya hazır ayar ekleyin.</empty-cards>
+                            <drag-to-reorder>Yeniden sıralamak için sürükleyin</drag-to-reorder>
+                            <move-up>Kartı yukarı taşı</move-up>
+                            <move-down>Kartı aşağı taşı</move-down>
+                            <remove-card>Kartı kaldır</remove-card>
+                            <moved-announcement>{0}, {2} konum içinde {1}. konuma taşındı</moved-announcement>
+                            <removed-announcement>{0} kaldırıldı</removed-announcement>
+                            <type-quick-links>Hızlı Bağlantılar</type-quick-links>
+                            <type-published-forms>Yayınlanan Formlar</type-published-forms>
+                            <type-form-data>Form Verileri</type-form-data>
+                            <untitled-card>Başlıksız kart</untitled-card>
+                            <links-label>Dahil Edilen Bağlantılar</links-label>
+                            <links-main>Form tasarım bağlantıları (Yeni Form, Form Oluşturucu Formları, Yayınlanan Formlar)</links-main>
+                            <links-admin>Yönetim bağlantıları (Form Yönetimi, Yapılandırma, Konsol, Analitik)</links-admin>
+                            <links-all>Tüm yerleşik bağlantılar</links-all>
+                            <links-custom>Özel bağlantı seçimi…</links-custom>
+                            <links-custom-label>Seçilen Bağlantılar</links-custom-label>
+                            <links-summary-main>Form tasarım bağlantıları</links-summary-main>
+                            <links-summary-admin>Yönetim bağlantıları</links-summary-admin>
+                            <links-summary-all>Tüm bağlantılar</links-summary-all>
+                            <links-summary-custom>{0} bağlantı</links-summary-custom>
+                            <layout-label>Kart Düzeni</layout-label>
+                            <layout-tiles>2×2 Döşeme</layout-tiles>
+                            <layout-list>Kompakt Liste</layout-list>
+                            <app-scope-label>Uygulama Kapsamı</app-scope-label>
+                            <app-all>Tüm uygulamalar</app-all>
+                            <app-all-excluding>Tüm uygulamalar ({0} hariç)</app-all-excluding>
+                            <app-specific>Belirli bir uygulama</app-specific>
+                            <app-label>Uygulama Adı</app-label>
+                            <exclude-apps-label>Hariç Tutulan Uygulamalar</exclude-apps-label>
+                            <exclude-apps-hint>Boşlukla ayrılmış adlar (örneğin: orbeon orbeon-demos orbeon-features test orbeon-screenshots)</exclude-apps-hint>
+                            <form-label>Form Adı</form-label>
+                            <version-mode-label>Form Sürümü</version-mode-label>
+                            <version-specific>Belirli bir sürüm</version-specific>
+                            <version-default>Varsayılan (v1)</version-default>
+                            <version-number-label>Sürüm</version-number-label>
+                            <published-versions-hint>Yayınlanan sürümler: {0}</published-versions-hint>
+                            <link-to-label>Satır Tıklama Hedefi</link-to-label>
+                            <link-to-default>Varsayılan</link-to-default>
+                            <link-to-summary>Özet sayfası</link-to-summary>
+                            <link-to-new>Yeni form sayfası</link-to-new>
+                            <link-to-summary-new>Özet sayfası + Yeni hızlı işlemi</link-to-summary-new>
+                            <link-to-new-summary>Yeni form sayfası + Özet hızlı işlemi</link-to-new-summary>
+                            <sort-by-label>İlk Sıralama Alanı</sort-by-label>
+                            <sort-by-default>Varsayılan (Son değişiklik)</sort-by-default>
+                            <sort-by-last-modified>Son değişiklik tarihi</sort-by-last-modified>
+                            <sort-by-title>Form başlığı</sort-by-title>
+                            <sort-by-created>Oluşturma tarihi</sort-by-created>
+                            <sort-by-app-name>Uygulama adı</sort-by-app-name>
+                            <sort-by-form-name>Form adı</sort-by-form-name>
+                            <sort-by-form-version>Form sürümü</sort-by-form-version>
+                            <sort-by-last-modified-by>Son değiştiren</sort-by-last-modified-by>
+                            <sort-dir-label>Sıralama Yönü</sort-dir-label>
+                            <sort-dir-default>Alan için varsayılan</sort-dir-default>
+                            <sort-dir-asc>Artan</sort-dir-asc>
+                            <sort-dir-desc>Azalan</sort-dir-desc>
+                            <include-in-progress-label>Devam Eden Formlar</include-in-progress-label>
+                            <include-in-progress-no>Yalnızca yayınlanan formlar</include-in-progress-no>
+                            <include-in-progress-yes>Devam eden Form Oluşturucu formlarını dahil et</include-in-progress-yes>
+                            <show-edit-link-label>Form Oluşturucu Düzenleme Bağlantısı</show-edit-link-label>
+                            <show-edit-link-default>Varsayılan (devam eden formlar dahil edildiğinde gösterilir)</show-edit-link-default>
+                            <show-edit-link-yes>İzin verildiğinde düzenleme simgesini göster</show-edit-link-yes>
+                            <show-edit-link-no>Düzenleme simgesini gizle</show-edit-link-no>
+                            <title-label>Kart Başlığı</title-label>
+                            <description-label>Kart Açıklaması</description-label>
+                            <text-mode-auto-card>Otomatik</text-mode-auto-card>
+                            <text-mode-auto-form>Form meta verilerinden</text-mode-auto-form>
+                            <text-mode-none>Yok</text-mode-none>
+                            <text-mode-resource>Yerleşik yerelleştirilmiş etiket</text-mode-resource>
+                            <text-mode-single>Özel metin</text-mode-single>
+                            <text-mode-localized>Dile göre çevrilmiş</text-mode-localized>
+                            <custom-text-placeholder>Metin girin…</custom-text-placeholder>
+                            <builtin-key-label>Yerleşik Kaynak Anahtarı</builtin-key-label>
+                            <language-label>Dil</language-label>
+                            <translation-label>Metin</translation-label>
+                            <add-translation>Dil ekle</add-translation>
+                            <remove-translation>Dili kaldır</remove-translation>
+                            <icon-label>Kart Simgesi</icon-label>
+                            <icon-mode-auto-form>Form meta verilerinden</icon-mode-auto-form>
+                            <icon-mode-none>Yok</icon-mode-none>
+                            <icon-mode-preset>Yerleşik simge</icon-mode-preset>
+                            <icon-mode-custom>Özel resim URL'si</icon-mode-custom>
+                            <icon-custom-label>Resim Yolu veya URL'si</icon-custom-label>
+                            <icon-book>Kontrol listesi</icon-book>
+                            <icon-sports-car>Öne çıkan / Yıldız</icon-sports-car>
+                            <icon-checkboxes>Özellik Izgarası</icon-checkboxes>
+                            <icon-library>Form Oluşturucu</icon-library>
+                            <icon-cogwheels>Yönetim</icon-cogwheels>
+                            <icon-configuration>Ayarlar</icon-configuration>
+                            <icon-console>Konsol</icon-console>
+                            <icon-analytics>Analitik</icon-analytics>
+                            <icon-crane>Devam eden çalışma</icon-crane>
+                            <alert-required>Gerekli</alert-required>
+                            <alert-slug>Harf, rakam, kısa çizgi veya alt çizgi kullanın</alert-slug>
+                            <alert-version>1 veya daha büyük bir tam sayı girin</alert-version>
+                            <alert-duplicate-lang>Yinelenen dil</alert-duplicate-lang>
+                        </resource>
                     </_>
                 </xf:instance>
 

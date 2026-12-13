@@ -172,6 +172,13 @@
                             <value-header>Érték</value-header>
                             <all-languages>Minden nyelv (*)</all-languages>
                         </resource>
+                        <resource xml:lang="tr">
+                            <language-header>Dil</language-header>
+                            <name-header>Ad</name-header>
+                            <use-html>HTML kullan</use-html>
+                            <value-header>Değer</value-header>
+                            <all-languages>Tüm diller (*)</all-languages>
+                        </resource>
                     </_>
                 </xf:instance>
 

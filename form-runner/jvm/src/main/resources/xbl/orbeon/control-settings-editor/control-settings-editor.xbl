@@ -258,6 +258,18 @@
                             <empty>Inga anpassade kontrollinställningar har konfigurerats. Välj en kontroll ovan för att åsidosätta dess standardinställningar.</empty>
                             <none-value>(ingen)</none-value>
                         </resource>
+                        <resource xml:lang="tr">
+                            <select-placeholder>Yapılandırılacak bir denetim seçin...</select-placeholder>
+                            <configure-button>Yapılandır</configure-button>
+                            <edit>Düzenle</edit>
+                            <view>Görüntüle</view>
+                            <revert>Geri Al</revert>
+                            <apply>Uygula</apply>
+                            <cancel>İptal</cancel>
+                            <back>Geri</back>
+                            <empty>Özel denetim ayarı yapılandırılmamış. Varsayılan ayarlarını geçersiz kılmak için yukarıdan bir denetim seçin.</empty>
+                            <none-value>(yok)</none-value>
+                        </resource>
                     </_>
                 </xf:instance>
             </xf:model>

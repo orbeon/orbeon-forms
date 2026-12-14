@@ -247,8 +247,12 @@
 
             .fr-lce-card-icon {
                 display: block;
+                box-sizing: border-box;
                 inline-size: 1.65em;
                 block-size: 1.65em;
+                padding: 0.25em;
+                border-radius: 4px;
+                background-color: color-mix(in oklab, var(--orbeon-accent-color) 8%, transparent);
                 object-fit: contain;
             }
 
@@ -504,8 +508,8 @@
 
                 img {
                     display: block;
-                    inline-size: 2.2em;
-                    block-size: 2.2em;
+                    inline-size: 1.6em;
+                    block-size: 1.6em;
                 }
 
                 .fr-lce-icon-tile-label {

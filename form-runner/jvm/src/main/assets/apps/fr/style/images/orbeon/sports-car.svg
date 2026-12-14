@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 13 38 38" width="38" height="38">
   <style>
-    .bg { fill: rgba(16, 67, 168, 0.08); }
     .glyph { stroke: #1043a8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: rgba(96, 152, 248, 0.12); }
       .glyph { stroke: #8bb2f5; }
     }
   </style>
-  <rect class="bg" x="2" y="2" width="60" height="60" rx="14"/>
   <g class="glyph" transform="translate(16, 16)">
     <polygon points="16 3, 20.1 11.3, 29.3 12.6, 22.6 19.1, 24.2 28.3, 16 23.9, 7.8 28.3, 9.4 19.1, 2.7 12.6, 11.9 11.3"/>
   </g>

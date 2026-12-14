@@ -796,8 +796,8 @@
         flex: 0 0 auto;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        column-gap: 0.75em;
+        justify-content: flex-start;
+        column-gap: 0.65em;
         padding: 0.55em 1em;
         border-bottom: 1px solid var(--orbeon-landing-card-border-color);
         text-align: start;
@@ -842,9 +842,10 @@
 
             img.img-thumbnail.img-invertible {
                 display: block;
-                inline-size: 2.25em;
-                block-size: 2.25em;
+                inline-size: 1.4em;
+                block-size: 1.4em;
                 aspect-ratio: 1;
+                filter: grayscale(0.75) opacity(0.65);
             }
 
             .fr-card-metadata-thumbnail img {
@@ -926,11 +927,13 @@
             }
 
             .img-thumbnail {
-                inline-size: 100%;
-                max-inline-size: 10.5em;
-                padding: 1.25em;
-                border-top-left-radius: var(--orbeon-landing-tile-border-radius);
-                border-top-right-radius: var(--orbeon-landing-tile-border-radius);
+                box-sizing: border-box;
+                inline-size: 5.5em;
+                block-size: 5.5em;
+                padding: 1.15em;
+                margin-block: 1.25em 0.85em;
+                border-radius: 1.15em;
+                background-color: color-mix(in oklab, var(--orbeon-accent-color) 8%, transparent);
             }
 
             figcaption {
@@ -990,10 +993,12 @@
 
             .img-thumbnail {
                 flex: 0 0 auto;
-                inline-size: 3.1em;
-                block-size: 3.1em;
-                padding: 0;
-                border-radius: 0;
+                box-sizing: border-box;
+                inline-size: 3em;
+                block-size: 3em;
+                padding: 0.65em;
+                border-radius: 0.65em;
+                background-color: color-mix(in oklab, var(--orbeon-accent-color) 8%, transparent);
             }
 
             .fr-quick-link-chevron {

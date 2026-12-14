@@ -69,14 +69,14 @@
                 </xh:div>
 
                 <xh:div class="card-body fr-card-intro">
-                    <xh:div class="fr-card-intro-text">
-                        <xbl:content includes=":root > fr|card-body > *"/>
-                    </xh:div>
                     <xsl:if test="exists(/*/fr:card-thumbnail)">
                         <xh:div class="fr-card-intro-media">
                             <xbl:content includes=":root > fr|card-thumbnail > *"/>
                         </xh:div>
                     </xsl:if>
+                    <xh:div class="fr-card-intro-text">
+                        <xbl:content includes=":root > fr|card-body > *"/>
+                    </xh:div>
                 </xh:div>
 
                 <xh:div class="fr-card-state fr-card-state-error" xxf:control="true" ref=".[$status = 'error']">

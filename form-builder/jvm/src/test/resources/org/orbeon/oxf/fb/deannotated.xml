@@ -258,8 +258,8 @@
             <fr:listener version="2018.2" events="form-load-after-controls" actions="fill-dropdown"/>
             <fr:action name="fill-dropdown" version="2018.2">
                 <fr:service-call service="echo"/>
-                <fr:control-setvalue control="dropdown" value="/*/value"/>
                 <fr:control-setitems control="dropdown" items="/*/item" label="label" value="value"/>
+                <fr:control-setvalue control="dropdown" value="/*/value"/>
                 <fr:dataset-write name="my-itemset"/>
             </fr:action>
 

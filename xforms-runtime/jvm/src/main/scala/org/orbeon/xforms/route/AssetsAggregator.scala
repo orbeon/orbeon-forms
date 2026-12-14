@@ -264,8 +264,12 @@ object AssetsAggregator extends Logging {
 
     (0 until attributes.getLength).forall(hasAllowedValue) &&
       css.nonAllBlank                                      &&
-      UrlOrImportRE.findFirstIn(css).isEmpty
+      ! hasUrlOrImport(css)
   }
+
+  // A stylesheet with `url(` or `@import`, even in a string, stays inline
+  def hasUrlOrImport(css: String): Boolean =
+    UrlOrImportRE.findFirstIn(css).isDefined
 
   private val AllowedStyleAttributes = Map("type" -> "text/css", "media" -> "all")
   private val UrlOrImportRE          = """(?i)url\(|@import""".r

@@ -26,7 +26,7 @@ import org.orbeon.oxf.xml.XMLConstants
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.SimplePath.*
 import org.orbeon.xforms.Constants
-import org.orbeon.xforms.route.XFormsAssetServerRoute
+import org.orbeon.xforms.route.{AssetsAggregator, XFormsAssetServerRoute}
 import org.scalatest.funspec.AnyFunSpecLike
 
 import scala.collection.mutable.ListBuffer
@@ -164,16 +164,9 @@ class StyleVariablesTest
       "'a; b } (c'",
       "\"\\f05a\"",
       "'\\f05a b'",
-      "url(image.png)",
       "'Yikes!', sans-serif",
-      "URL( image.png )",
-      "url('a b (1).png')",
-      "url( \"a'b.png\" )",
-      "url()",
       "1px\tsolid",
-      // In a string, `url(` is text
-      "'url(a'",
-      "\"see url(a'b) and (c\""
+      "image-set(\"https://example.org/logo.png\" 1x)"
     )
 
     val Invalid = List(
@@ -213,7 +206,19 @@ class StyleVariablesTest
       "url(\u000B'a); } * { color: red } .x { --y: (')",
       "\"\u000C; } * { color: red } .x { --y: \"",
       "red\u0000",
-      "red\u007F"
+      "red\u007F",
+      // `url(` and `@import` would keep the stylesheet inline, where a strict CSP blocks it, even in a string
+      "url(image.png)",
+      "URL( image.png )",
+      "url('a b (1).png')",
+      "url( \"a'b.png\" )",
+      "url()",
+      "#fff url(\"https://example.org/logo.png\") no-repeat",
+      "image-set(url(a.png) 1x)",
+      "'url(a'",
+      "\"see url(a'b) and (c\"",
+      "@import",
+      "'@IMPORT a.css'"
     )
 
     for (value <- Valid)
@@ -226,10 +231,13 @@ class StyleVariablesTest
         assert(! StyleVariables.isValidValue(value))
       }
 
-    // An administrator can already point the `css-uri` of a theme at any URL
-    it("must accept a remote URL") {
-      for (value <- List("url(https://example.org/logo.png)", "url(\"https://example.org/logo.png\")", "image-set(\"https://example.org/logo.png\" 1x)"))
-        assert(StyleVariables.isValidValue(value), value)
+    it("must accept only values which let the stylesheet of the theme be served by URL") {
+      for {
+        value         <- Valid ::: Invalid
+        if StyleVariables.isValidValue(value)
+        hasLightLayer <- List(true, false)
+        css           <- StyleVariables.toCss(List("accent-color" -> value), List("accent-color" -> value), List("accent-color" -> value), hasLightLayer)
+      } assert(! AssetsAggregator.hasUrlOrImport(css), css)
     }
   }
 
@@ -579,6 +587,28 @@ class StyleVariablesTest
       assert(theme.ignoredProperties.contains("oxf.fr.style.themes.acme-sales.default.base-color" -> StyleVariables.IgnoredProperty.InvalidValue))
     }
 
+    it("must ignore a value with `url(` or `@import`, with the warning of the invalid values") {
+      implicit val propertySet: PropertySet =
+        PropertySet.forTests(
+          List(
+            stringProperty(StyleVariables.cssUriPropertyName("2026"), "/apps/fr/themes/2026/theme.css"),
+            baseProperty("acme", "2026"),
+            variableProperty("acme", "accent-color",          "#111111"),
+            variableProperty("acme", "page-background-color", "#fff url(logo.png)"),
+            variableProperty("acme", "accent-color",          "URL('dark.png')", variant = "dark".some),
+            variableProperty("acme", "base-font-family",      "'@import'",       variant = "print".some)
+          )
+        )
+      val theme = StyleVariables.resolveTheme("acme", None)
+      assert(theme.light == List("accent-color" -> "#111111"))
+      assert(theme.dark.isEmpty && theme.print.isEmpty)
+      assert(StyleVariables.ignoredPropertyWarnings(theme).toSet == Set(
+        "Ignoring property `oxf.fr.style.themes.acme.default.page-background-color`, as its value is not an allowed CSS value",
+        "Ignoring property `oxf.fr.style.themes.acme.dark.accent-color`, as its value is not an allowed CSS value",
+        "Ignoring property `oxf.fr.style.themes.acme.print.base-font-family`, as its value is not an allowed CSS value"
+      ))
+    }
+
     it("must stop at a base which loops") {
       val theme = StyleVariables.resolveTheme("loop-a", None)
       assert(theme.names          == List("loop-a", "loop-b"))
@@ -908,6 +938,24 @@ class StyleVariablesTest
           variableProperty("t7640",     "link-color",     "#444444")
         ) ==
           List(layeredCss("--orbeon-accent-color: #333333; --orbeon-base-font-size: 15px;".some, darkCss("--orbeon-accent-color: #aaaaaa;"), printCss("--orbeon-base-font-size: 12px;")))
+      )
+    }
+
+    // A stylesheet with `url(` or `@import` would stay inline, where a strict CSP blocks it
+    it("must serve the stylesheet of a theme by URL, without its values with `url(` or `@import`") {
+      assert(
+        styleVariablesStylesheets(
+          "8053",
+          "new",
+          stringProperty("oxf.fr.style.theme.issue.8053", "t8053"),
+          baseProperty("t8053", "2026"),
+          variableProperty("t8053", "accent-color",          "#333333"),
+          variableProperty("t8053", "page-background-color", "#fff url(logo.png)"),
+          variableProperty("t8053", "base-font-family",      "'url(a'"),
+          variableProperty("t8053", "link-color",            "'@import'"),
+          variableProperty("t8053", "accent-color",          "URL(\"dark.png\")", variant = "dark".some)
+        ) ==
+          List(layeredCss("--orbeon-accent-color: #333333;".some))
       )
     }
 

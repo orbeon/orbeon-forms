@@ -366,6 +366,11 @@ trait FormRunnerConfiguration {
   def isValidStyleVariableValue(value: String): Boolean =
     value.trimAllToOpt.forall(StyleVariables.isValidValue)
 
+  // For the message of the theme editor
+  //@XPathFunction
+  def isStyleVariableValueWithUrlOrImport(value: String): Boolean =
+    StyleVariables.hasUrlOrImport(value)
+
   //@XPathFunction
   def isValidRemoteServersJson(value: String): Boolean =
     RemoteServersEditorUI.isValidRemoteServersJson(value)

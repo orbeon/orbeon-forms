@@ -408,6 +408,9 @@ class ConfigurationPropertiesTest
       assert(FormRunnerConfiguration.isValidStyleVariableValue("linear-gradient(to right, #1043a8, #3368d0)"))
       assert(! FormRunnerConfiguration.isValidStyleVariableValue("red; } body { color: red"))
       assert(! FormRunnerConfiguration.isValidStyleVariableValue("calc(1px + 2px"))
+      assert(! FormRunnerConfiguration.isValidStyleVariableValue("url(logo.png)"))
+      assert(FormRunnerConfiguration.isStyleVariableValueWithUrlOrImport("'@import'"))
+      assert(! FormRunnerConfiguration.isStyleVariableValueWithUrlOrImport("#b3003b"))
     }
 
     it("must give the preview of a theme the CSS which the pages get once its themes are saved, with a base which only the properties have") {
@@ -4333,12 +4336,21 @@ class ConfigurationPropertiesTest
             command("refuse", "base-font-size", "", "-5")
             assert(variables == beforeRefused)
             assert(refused == List(("warning-color", "", "red; } body { display:none"), ("base-font-size", "", "-5")))
+            def messages = controls("fr-theme-editor-setting-message").map(_.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw))
+            assert(messages == List("Invalid value, not applied: \u2066red; } body { display:none\u2069", "Invalid value, not applied: \u2066-5\u2069"))
             command("set", "warning-color", "", "#ff0000")
             assert(refused == List(("base-font-size", "", "-5")))
             command("remove", "warning-color", "", "")
             assert(variables == beforeRefused)
             command("remove", "base-font-size", "", "")
             assert(refused.isEmpty)
+            // A value with `url(` or `@import` is refused too, and its line says why
+            command("set", "page-background-color", "", "#fff url(logo.png)")
+            assert(variables == beforeRefused)
+            assert(refused == List(("page-background-color", "", "#fff url(logo.png)")))
+            assert(messages == List("Value not applied: url() and @import aren't allowed in a theme."))
+            command("remove", "page-background-color", "", "")
+            assert(refused.isEmpty && messages.isEmpty)
 
             // In All variables, a variable shows its value without this theme. A new value of this theme starts from
             // it. It is the value of the CSS file (its dark value in dark mode), or else the light value in effect.
@@ -4378,6 +4390,17 @@ class ConfigurationPropertiesTest
               )
             }
             assert(invalidWithoutField == 1)
+            def validatorAlerts = controls("fr-theme-editor-value-validator").collect {
+              case c: XFormsSingleNodeControl if ! c.isValid => c.getAlert(EventCollector.Throw).getOrElse("")
+            }
+            assert(validatorAlerts == List("Invalid CSS value"))
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue((configRoot / "themes" / "theme" / "variable").filter(_.attValue("name") == "link-color"), "url(logo.png)")
+            }
+            assert(validatorAlerts == List("Value not applied: url() and @import aren't allowed in a theme."))
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue((configRoot / "themes" / "theme" / "variable").filter(_.attValue("name") == "link-color"), "red; color: blue")
+            }
             val baseIndex = families.indexWhere(_.attValue("name") == "base")
             activate("fr-theme-editor-family-head", baseIndex)
             assert(shown.contains("link-color"))
@@ -4465,9 +4488,16 @@ class ConfigurationPropertiesTest
 
             // An invalid value typed in its field isn't kept, and the line says why
             setValue("fr-theme-editor-search", "button-padding")
+            def message = controls("fr-theme-editor-var-message").map(_.asInstanceOf[XFormsValueControl].getValue(EventCollector.Throw))
             setValue("fr-theme-editor-var-input", "x; } body { display: none")
             assert(variables == List(("button-padding", "", "0.4em")))
             assert(refused == List(("button-padding", "", "x; } body { display: none")))
+            assert(message == List("Invalid value, not applied: \u2066x; } body { display: none\u2069"))
+            // A value with `url(` or `@import` too
+            setValue("fr-theme-editor-var-input", "url(logo.png)")
+            assert(variables == List(("button-padding", "", "0.4em")))
+            assert(refused == List(("button-padding", "", "url(logo.png)")))
+            assert(message == List("Value not applied: url() and @import aren't allowed in a theme."))
             setValue("fr-theme-editor-var-input", "0.5em")
             assert(variables == List(("button-padding", "", "0.5em")))
 

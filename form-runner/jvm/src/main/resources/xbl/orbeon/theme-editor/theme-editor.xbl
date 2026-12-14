@@ -190,6 +190,7 @@
                             <value>Value</value>
                             <value-alert>Invalid CSS value</value-alert>
                             <value-refused>Invalid value, not applied: {0}</value-refused>
+                            <value-url>Value not applied: url() and @import aren't allowed in a theme.</value-url>
                             <preview-title>Theme preview</preview-title>
                             <preview-toolbar>Preview</preview-toolbar>
                             <responsive>Responsive</responsive>
@@ -330,6 +331,7 @@
                             <value>Valeur</value>
                             <value-alert>Valeur CSS non valide</value-alert>
                             <value-refused>Valeur non valide, non appliquée : {0}</value-refused>
+                            <value-url>Valeur non appliquée : url() et @import ne sont pas permis dans un thème.</value-url>
                             <preview-title>Aperçu du thème</preview-title>
                             <preview-toolbar>Aperçu</preview-toolbar>
                             <responsive>Adaptatif</responsive>
@@ -470,6 +472,7 @@
                             <value>القيمة</value>
                             <value-alert>قيمة CSS غير صالحة</value-alert>
                             <value-refused>قيمة غير صالحة، لم تُطبَّق: {0}</value-refused>
+                            <value-url>لم تُطبَّق القيمة: لا يُسمح باستخدام &#x2066;url()&#x2069; أو &#x2066;@import&#x2069; في السمة.</value-url>
                             <preview-title>معاينة السمة</preview-title>
                             <preview-toolbar>معاينة</preview-toolbar>
                             <responsive>متجاوب</responsive>
@@ -610,6 +613,7 @@
                             <value>Valor</value>
                             <value-alert>Valor CSS no vàlid</value-alert>
                             <value-refused>Valor no vàlid, no s'ha aplicat: {0}</value-refused>
+                            <value-url>Valor no aplicat: url() i @import no es permeten en un tema.</value-url>
                             <preview-title>Previsualització del tema</preview-title>
                             <preview-toolbar>Previsualització</preview-toolbar>
                             <responsive>Adaptatiu</responsive>
@@ -750,6 +754,7 @@
                             <value>Værdi</value>
                             <value-alert>Ugyldig CSS-værdi</value-alert>
                             <value-refused>Ugyldig værdi, ikke anvendt: {0}</value-refused>
+                            <value-url>Værdien er ikke anvendt: url() og @import er ikke tilladt i et tema.</value-url>
                             <preview-title>Forhåndsvisning af tema</preview-title>
                             <preview-toolbar>Forhåndsvisning</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -890,6 +895,7 @@
                             <value>Wert</value>
                             <value-alert>Ungültiger CSS-Wert</value-alert>
                             <value-refused>Ungültiger Wert, nicht übernommen: {0}</value-refused>
+                            <value-url>Wert nicht übernommen: url() und @import sind in einem Design nicht erlaubt.</value-url>
                             <preview-title>Designvorschau</preview-title>
                             <preview-toolbar>Vorschau</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -1030,6 +1036,7 @@
                             <value>Valor</value>
                             <value-alert>Valor CSS no válido</value-alert>
                             <value-refused>Valor no válido, no aplicado: {0}</value-refused>
+                            <value-url>Valor no aplicado: url() y @import no están permitidos en un tema.</value-url>
                             <preview-title>Vista previa del tema</preview-title>
                             <preview-toolbar>Vista previa</preview-toolbar>
                             <responsive>Adaptable</responsive>
@@ -1170,6 +1177,7 @@
                             <value>Arvo</value>
                             <value-alert>Virheellinen CSS-arvo</value-alert>
                             <value-refused>Virheellinen arvo, ei otettu käyttöön: {0}</value-refused>
+                            <value-url>Arvoa ei otettu käyttöön: url() ja @import eivät ole sallittuja teemassa.</value-url>
                             <preview-title>Teeman esikatselu</preview-title>
                             <preview-toolbar>Esikatselu</preview-toolbar>
                             <responsive>Responsiivinen</responsive>
@@ -1310,6 +1318,7 @@
                             <value>Érték</value>
                             <value-alert>Érvénytelen CSS-érték</value-alert>
                             <value-refused>Érvénytelen érték, nincs alkalmazva: {0}</value-refused>
+                            <value-url>Az érték nincs alkalmazva: az url() és az @import nem használható témában.</value-url>
                             <preview-title>Téma előnézete</preview-title>
                             <preview-toolbar>Előnézet</preview-toolbar>
                             <responsive>Reszponzív</responsive>
@@ -1450,6 +1459,7 @@
                             <value>Valore</value>
                             <value-alert>Valore CSS non valido</value-alert>
                             <value-refused>Valore non valido, non applicato: {0}</value-refused>
+                            <value-url>Valore non applicato: url() e @import non sono consentiti in un tema.</value-url>
                             <preview-title>Anteprima del tema</preview-title>
                             <preview-toolbar>Anteprima</preview-toolbar>
                             <responsive>Adattivo</responsive>
@@ -1590,6 +1600,7 @@
                             <value>値</value>
                             <value-alert>CSS 値が無効です</value-alert>
                             <value-refused>無効な値のため適用されませんでした: {0}</value-refused>
+                            <value-url>値は適用されませんでした: テーマでは url() と @import を使用できません。</value-url>
                             <preview-title>テーマプレビュー</preview-title>
                             <preview-toolbar>プレビュー</preview-toolbar>
                             <responsive>レスポンシブ</responsive>
@@ -1730,6 +1741,7 @@
                             <value>Waarde</value>
                             <value-alert>Ongeldige CSS-waarde</value-alert>
                             <value-refused>Ongeldige waarde, niet toegepast: {0}</value-refused>
+                            <value-url>Waarde niet toegepast: url() en @import zijn niet toegestaan in een thema.</value-url>
                             <preview-title>Themavoorvertoning</preview-title>
                             <preview-toolbar>Voorvertoning</preview-toolbar>
                             <responsive>Responsief</responsive>
@@ -1870,6 +1882,7 @@
                             <value>Verdi</value>
                             <value-alert>Ugyldig CSS-verdi</value-alert>
                             <value-refused>Ugyldig verdi, ikke brukt: {0}</value-refused>
+                            <value-url>Verdien er ikke brukt: url() og @import er ikke tillatt i et tema.</value-url>
                             <preview-title>Forhåndsvisning av tema</preview-title>
                             <preview-toolbar>Forhåndsvisning</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -2010,6 +2023,7 @@
                             <value>Wartość</value>
                             <value-alert>Nieprawidłowa wartość CSS</value-alert>
                             <value-refused>Nieprawidłowa wartość, nie zastosowano: {0}</value-refused>
+                            <value-url>Wartość nie została zastosowana: url() i @import nie są dozwolone w motywie.</value-url>
                             <preview-title>Podgląd motywu</preview-title>
                             <preview-toolbar>Podgląd</preview-toolbar>
                             <responsive>Responsywny</responsive>
@@ -2150,6 +2164,7 @@
                             <value>Valor</value>
                             <value-alert>Valor CSS inválido</value-alert>
                             <value-refused>Valor inválido, não aplicado: {0}</value-refused>
+                            <value-url>Valor não aplicado: url() e @import não são permitidos num tema.</value-url>
                             <preview-title>Pré-visualização do tema</preview-title>
                             <preview-toolbar>Pré-visualização</preview-toolbar>
                             <responsive>Adaptável</responsive>
@@ -2290,6 +2305,7 @@
                             <value>Значение</value>
                             <value-alert>Недопустимое значение CSS</value-alert>
                             <value-refused>Недопустимое значение не применено: {0}</value-refused>
+                            <value-url>Значение не применено: url() и @import не допускаются в теме.</value-url>
                             <preview-title>Предпросмотр темы</preview-title>
                             <preview-toolbar>Предпросмотр</preview-toolbar>
                             <responsive>Адаптивный</responsive>
@@ -2430,6 +2446,7 @@
                             <value>Värde</value>
                             <value-alert>Ogiltigt CSS-värde</value-alert>
                             <value-refused>Ogiltigt värde, används inte: {0}</value-refused>
+                            <value-url>Värdet används inte: url() och @import är inte tillåtna i ett tema.</value-url>
                             <preview-title>Förhandsvisning av tema</preview-title>
                             <preview-toolbar>Förhandsvisning</preview-toolbar>
                             <responsive>Responsiv</responsive>
@@ -2570,6 +2587,7 @@
                             <value>Değer</value>
                             <value-alert>Geçersiz CSS değeri</value-alert>
                             <value-refused>Geçersiz değer, uygulanmadı: {0}</value-refused>
+                            <value-url>Değer uygulanmadı: temalarda url() ve @import kullanılamaz.</value-url>
                             <preview-title>Tema önizlemesi</preview-title>
                             <preview-toolbar>Önizleme</preview-toolbar>
                             <responsive>Duyarlı</responsive>
@@ -2710,6 +2728,7 @@
                             <value>值</value>
                             <value-alert>无效的 CSS 值</value-alert>
                             <value-refused>值无效，未应用：{0}</value-refused>
+                            <value-url>值未应用：主题中不允许使用 url() 和 @import。</value-url>
                             <preview-title>主题预览</preview-title>
                             <preview-toolbar>预览</preview-toolbar>
                             <responsive>响应式</responsive>
@@ -2850,6 +2869,7 @@
                             <value>值</value>
                             <value-alert>無效的 CSS 值</value-alert>
                             <value-refused>值無效，未套用：{0}</value-refused>
+                            <value-url>值未套用：主題中不允許使用 url() 和 @import。</value-url>
                             <preview-title>主題預覽</preview-title>
                             <preview-toolbar>預覽</preview-toolbar>
                             <responsive>響應式</responsive>
@@ -3633,11 +3653,14 @@
                                                      a right-to-left language. -->
                                                 <xf:var name="refused" value="$ui/refused[@name = $name and @variant = $variant][1]"/>
                                                 <xf:output
+                                                    id="fr-theme-editor-setting-message"
                                                     class="fr-theme-editor-setting-message"
                                                     role="status"
                                                     ref="($refused, $own[not(frf:isValidStyleVariableValue(.))])[1]"
                                                     value="
-                                                        if (exists($refused) and $refused != '') then
+                                                        if (frf:isStyleVariableValueWithUrlOrImport(.)) then
+                                                            fr:r('value-url')
+                                                        else if (exists($refused) and $refused != '') then
                                                             for $t in fr:r('value-refused') return concat(substring-before($t, '{0}'), '&#x2066;', $refused, '&#x2069;', substring-after($t, '{0}'))
                                                         else
                                                             fr:r('value-alert')"/>
@@ -3768,7 +3791,7 @@
                                                         <xh:span class="fr-theme-editor-swatch fr-theme-editor-var-swatch" data-color="{normalize-space(.)}" data-variant="{@variant}" aria-hidden="true"/>
                                                         <xf:input ref="." id="fr-theme-editor-var-input" class="fr-theme-editor-var-input">
                                                             <xf:label value="concat($n, ', ', fr:r('value'))"/>
-                                                            <xf:alert value="fr:r('value-alert')"/>
+                                                            <xf:alert value="fr:r(if (frf:isStyleVariableValueWithUrlOrImport(.)) then 'value-url' else 'value-alert')"/>
                                                             <!-- Puts back the old value if the new one is refused -->
                                                             <xf:action event="xforms-value-changed">
                                                                 <xf:var name="refused" value="$ui/refused[@name = $value/@name and @variant = $value/@variant and exists(@back)][1]"/>
@@ -3805,10 +3828,15 @@
                                                             <xf:output value="fr:r('warning-pdf')"/>
                                                         </xh:span>
                                                         <xf:output
+                                                            id="fr-theme-editor-var-message"
                                                             class="fr-theme-editor-setting-message"
                                                             role="status"
                                                             ref="$ui/refused[@name = $value/@name and @variant = $value/@variant][. != ''][1]"
-                                                            value="for $t in fr:r('value-refused') return concat(substring-before($t, '{0}'), '&#x2066;', ., '&#x2069;', substring-after($t, '{0}'))"/>
+                                                            value="
+                                                                if (frf:isStyleVariableValueWithUrlOrImport(.)) then
+                                                                    fr:r('value-url')
+                                                                else
+                                                                    for $t in fr:r('value-refused') return concat(substring-before($t, '{0}'), '&#x2066;', ., '&#x2069;', substring-after($t, '{0}'))"/>
                                                     </xh:div>
                                                 </xf:repeat>
                                             </xh:div>
@@ -3866,7 +3894,7 @@
                                 <xf:repeat ref="$theme/variable except $with-field" id="fr-theme-editor-validation-repeat">
                                     <xf:output ref="." id="fr-theme-editor-value-validator">
                                         <xf:label value="concat(@name, ', ', fr:r('value'))"/>
-                                        <xf:alert value="fr:r('value-alert')"/>
+                                        <xf:alert value="fr:r(if (frf:isStyleVariableValueWithUrlOrImport(.)) then 'value-url' else 'value-alert')"/>
                                     </xf:output>
                                 </xf:repeat>
                             </xh:div>

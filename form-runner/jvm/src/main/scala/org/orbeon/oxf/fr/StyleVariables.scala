@@ -20,6 +20,7 @@ import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.resources.ResourceManagerWrapper
 import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.xforms.route.AssetsAggregator
 
 
 // Themes, as `oxf.fr.style.themes.<theme>.*` properties:
@@ -62,58 +63,44 @@ object StyleVariables {
   def isValidThemeName(name: String): Boolean =
     ThemeNameRE.matches(name)
 
+  // `url(` or `@import`, even in a string, would keep the stylesheet of the theme inline, where a strict CSP blocks it
+  def hasUrlOrImport(value: String): Boolean =
+    AssetsAggregator.hasUrlOrImport(value)
+
   // The value is written as is to a stylesheet, so it must not close its declaration, on its own or with what follows it.
-  // This reads the value as the CSS tokenizer does: a string ends at its quote, and `url(` without a quote starts a URL
-  // which ends at the next parenthesis, where a quote doesn't start a string.
+  // This reads the value as the CSS tokenizer does: a string ends at its quote. As `url(` is refused, the value has no
+  // URL, in which a quote wouldn't start a string.
   def isValidValue(value: String): Boolean = {
 
-    def isSpace(c: Char) = c == ' ' || c == '\t'
     def isQuote(c: Char) = c == '\'' || c == '"'
-
-    def skipSpaces(from: Int): Int =
-      value.indexWhere(! isSpace(_), from) match {
-        case -1 => value.length
-        case i  => i
-      }
 
     // End of the declaration, block, escape, priority or comment
     def isForbiddenOutsideStrings(i: Int): Boolean =
       ";{}[]\\!".contains(value.charAt(i)) || value.startsWith("/*", i)
 
     @annotation.tailrec
-    def scan(i: Int, depth: Int, inUnquotedUrl: Boolean): Boolean =
+    def scan(i: Int, depth: Int): Boolean =
       if (i == value.length)
         depth == 0
       else if (isQuote(value.charAt(i))) {
         val end = value.indexOf(value.charAt(i), i + 1)
-        if (inUnquotedUrl || end == -1 || InvalidEscapeRE.findFirstIn(value.substring(i + 1, end)).isDefined)
+        if (end == -1 || InvalidEscapeRE.findFirstIn(value.substring(i + 1, end)).isDefined)
           false
         else
-          scan(end + 1, depth, inUnquotedUrl = false)
+          scan(end + 1, depth)
       } else if (isForbiddenOutsideStrings(i))
         false
       else
         value.charAt(i) match {
-          case '(' if inUnquotedUrl =>
-            false
-          case '(' =>
-            val isUrl = value.regionMatches(true, i - 3, "url", 0, 3)
-            val next  = skipSpaces(i + 1)
-            if (isUrl)
-              scan(next, depth + 1, inUnquotedUrl = next < value.length && ! isQuote(value.charAt(next)))
-            else
-              scan(i + 1, depth + 1, inUnquotedUrl = false)
-          case ')' =>
-            if (depth == 0) false else scan(i + 1, depth - 1, inUnquotedUrl = false)
-          case c if inUnquotedUrl && isSpace(c) =>
-            // Spaces only end an unquoted URL
-            val next = skipSpaces(i)
-            if (next < value.length && value.charAt(next) == ')') scan(next, depth, inUnquotedUrl) else false
-          case _ =>
-            scan(i + 1, depth, inUnquotedUrl)
+          case '(' => scan(i + 1, depth + 1)
+          case ')' => if (depth == 0) false else scan(i + 1, depth - 1)
+          case _   => scan(i + 1, depth)
         }
 
-    value.nonEmpty && ForbiddenRE.findFirstIn(value).isEmpty && scan(0, 0, inUnquotedUrl = false)
+    value.nonEmpty                           &&
+      ForbiddenRE.findFirstIn(value).isEmpty &&
+      ! hasUrlOrImport(value)                &&
+      scan(0, 0)
   }
 
   // Names are without their `--orbeon-` prefix. `follows` gives, for each variable, the other variables which its value

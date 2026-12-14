@@ -113,7 +113,7 @@ val WebJarDependencies = Seq(
   "org.webjars.npm" % "dragula"          % "3.7.3",
   "org.webjars.npm" % "fflate"                % "0.8.3",
   "org.webjars.npm" % "google-libphonenumber" % "3.2.43",
-  "org.webjars.npm" % "jquery"           % "3.6.4",
+  "org.webjars.npm" % "jquery"           % "3.8.0",
   "org.webjars.npm" % "jquery.fancytree" % "2.38.5",
   "org.webjars.npm" % "mousetrap"        % "1.6.5",
   "org.webjars"     % "nprogress"        % "0.2.0-1",

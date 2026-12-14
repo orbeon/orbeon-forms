@@ -519,7 +519,7 @@
                                     xxf:r('landing.buttons.summary', '|fr-fr-resources|')"/>
                         <xf:var
                             name="show-authoring-action"
-                            value="$is-published and exists($authoring-href)"/>
+                            value="exists($authoring-href)"/>
                         <xf:var
                             name="authoring-action-label"
                             value="
@@ -561,22 +561,22 @@
                                     </xh:span>
                                 </xh:span>
                             </xh:a>
-                            <xh:span class="fr-card-row-actions {'xforms-hidden'[not($has-any-row-action)]}">
+                            <xh:div class="fr-card-row-actions {'fr-card-row-actions-absent'[not($has-any-row-action)]}">
                                 <xh:a
                                     href="{$secondary-href}"
                                     title="{concat($secondary-label, ': ', $form-title)}"
                                     aria-label="{concat($secondary-label, ': ', $form-title)}"
-                                    class="fr-card-row-secondary {'xforms-hidden'[empty($secondary-mode)]}">
+                                    class="fr-card-row-secondary fr-card-row-published {'fr-card-row-action-absent'[empty($secondary-mode)]}">
                                     <xh:i class="fa {if ($secondary-mode = 'new') then 'fa-plus' else 'fa-list'}" aria-hidden="true"/>
                                 </xh:a>
                                 <xh:a
                                     href="{($authoring-href, '#')[1]}"
                                     title="{concat($authoring-action-label, ': ', $form-title)}"
                                     aria-label="{concat($authoring-action-label, ': ', $form-title)}"
-                                    class="fr-card-row-secondary fr-card-row-edit {'xforms-hidden'[not($show-authoring-action)]}">
+                                    class="fr-card-row-secondary fr-card-row-edit {'fr-card-row-action-absent'[not($show-authoring-action)]}">
                                     <xh:i class="fa {if ($authoring-mode = 'view') then 'fa-eye' else 'fa-pen-to-square'}" aria-hidden="true"/>
                                 </xh:a>
-                            </xh:span>
+                            </xh:div>
                         </xh:li>
                     </xf:repeat>
                 </fr:rows>

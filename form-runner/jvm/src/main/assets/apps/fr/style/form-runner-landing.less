@@ -1387,7 +1387,7 @@
         // Hide delimiter and non-column spans inside rows
         & > .xforms-repeat-begin-end,
         & > .xforms-repeat-delimiter,
-        & > span:not(.fr-card-col) {
+        & > span:not(.fr-card-col):not(.fr-card-row-actions) {
             display: none !important;
         }
 
@@ -1416,10 +1416,6 @@
             align-items: safe center;
             gap: 0.35em;
             padding: 0.3em 0.65em 0.3em 1em;
-
-            &:not(:has(> .fr-card-row-secondary:not(.xforms-hidden))):not(:has(> .fr-card-row-actions:not(.xforms-hidden))) {
-                padding-inline-end: 1em;
-            }
 
             .fr-card-row-primary {
                 flex: 1 1 auto;
@@ -1511,7 +1507,7 @@
                 align-items: center;
                 gap: 0.15em;
 
-                &.xforms-hidden {
+                &.fr-card-row-actions-absent {
                     display: none;
                 }
             }
@@ -1533,7 +1529,8 @@
                             background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
                             border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
-                &.xforms-hidden {
+                &.xforms-hidden,
+                &.fr-card-row-action-absent {
                     display: none;
                 }
 
@@ -1614,6 +1611,43 @@
             & > .xforms-repeat-delimiter,
             & > span:not(.fr-card-col) {
                 display: none !important;
+            }
+        }
+    }
+
+    // Keep row action icon columns and trailing pills vertically aligned across mixed published / unpublished rows
+    .card .list-group {
+        &:not(:has(> .fr-card-published-row:not(.fr-card-extra-row-hidden) .fr-card-row-secondary:not(.xforms-hidden):not(.fr-card-row-action-absent))) {
+            > .fr-card-published-row {
+                padding-inline-end: 1em;
+            }
+        }
+
+        &:has(> .fr-card-published-row:not(.fr-card-extra-row-hidden) .fr-card-row-published:not(.fr-card-row-action-absent)) {
+            > .fr-card-published-row {
+                .fr-card-row-actions {
+                    display: inline-flex;
+                }
+
+                .fr-card-row-published.fr-card-row-action-absent {
+                    display: inline-flex;
+                    visibility: hidden;
+                    pointer-events: none;
+                }
+            }
+        }
+
+        &:has(> .fr-card-published-row:not(.fr-card-extra-row-hidden) .fr-card-row-edit:not(.fr-card-row-action-absent)) {
+            > .fr-card-published-row {
+                .fr-card-row-actions {
+                    display: inline-flex;
+                }
+
+                .fr-card-row-edit.fr-card-row-action-absent {
+                    display: inline-flex;
+                    visibility: hidden;
+                    pointer-events: none;
+                }
             }
         }
     }

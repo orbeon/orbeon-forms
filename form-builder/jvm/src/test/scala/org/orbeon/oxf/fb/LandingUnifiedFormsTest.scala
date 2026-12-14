@@ -323,6 +323,9 @@ class LandingUnifiedFormsTest
           assert(html.contains("Unpublished"))
           assert(html.contains("Modified"))
           assert(html.contains("/fr/sqlite/deployed-only/summary"))
+          assert(html.contains("""<div class="fr-card-row-actions """))
+          assert(html.contains("""class="fr-card-row-secondary fr-card-row-published """))
+          assert(html.contains("""class="fr-card-row-secondary fr-card-row-edit """))
         } finally {
           landingResp.disconnect()
         }

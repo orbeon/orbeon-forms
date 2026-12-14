@@ -437,7 +437,7 @@
             { "full": "/apps/fr/style/bootstrap-5.3.8-orbeon/js/bootstrap.bundle.js",        "min": true  },
             { "full": "/ops/javascript/orbeon/util/jquery-orbeon.js",                        "min": true  },
             { "full": "/webjars/nprogress/0.2.0/nprogress.js",                               "min": false },
-            { "full": "/webjars/bowser/1.9.4/bowser.js",                                     "min": false },
+            { "full": "/webjars/bowser/2.15.0/es5.js",                                      "min": false },
             { "full": "/webjars/mousetrap/1.6.5/mousetrap.js",                               "min": true  },
             { "full": "/webjars/whatwg-fetch/3.6.20/dist/fetch.umd.js",                      "min": false }, <!-- only for client tests -->
 

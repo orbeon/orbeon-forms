@@ -49,14 +49,60 @@ trait ClipboardJSConfig extends js.Object {
 
 @js.native
 @JSGlobal("bowser")
-object Bowser extends js.Object {
-  val msie    : js.UndefOr[Boolean] = js.native
-  val msedge  : js.UndefOr[Boolean] = js.native
-  val ios     : js.UndefOr[Boolean] = js.native
-  val mobile  : js.UndefOr[Boolean] = js.native
-  val version : String              = js.native
-  val name    : String              = js.native
-  val osname  : js.UndefOr[String]  = js.native // can be undefined if user agent OS is not recognized
+private object BowserJs extends js.Object {
+  def parse(ua: String): BowserParsedResult = js.native
+}
+
+@js.native
+private trait BowserBrowserDetails extends js.Object {
+  val name   : js.UndefOr[String] = js.native
+  val version: js.UndefOr[String] = js.native
+}
+
+@js.native
+private trait BowserOSDetails extends js.Object {
+  val name: js.UndefOr[String] = js.native
+}
+
+@js.native
+private trait BowserPlatformDetails extends js.Object {
+  val `type`: js.UndefOr[String] = js.native
+}
+
+@js.native
+private trait BowserParsedResult extends js.Object {
+  val browser : BowserBrowserDetails  = js.native
+  val os      : BowserOSDetails       = js.native
+  val platform: BowserPlatformDetails = js.native
+}
+
+object Bowser {
+  private var cached: Option[(js.Any, String, BowserParsedResult)] = None
+
+  private def parsed: Option[BowserParsedResult] =
+    if (js.typeOf(js.Dynamic.global.bowser) != "undefined" &&
+        js.typeOf(js.Dynamic.global.bowser.parse) == "function") {
+      val bowserRef = js.Dynamic.global.bowser.asInstanceOf[js.Any]
+      val ua        = dom.window.navigator.userAgent
+      cached match {
+        case Some((`bowserRef`, `ua`, result)) => Some(result)
+        case _ =>
+          val result = BowserJs.parse(ua)
+          cached = Some((bowserRef, ua, result))
+          Some(result)
+      }
+    } else {
+      None
+    }
+
+  def msie             : Option[Boolean] = parsed.map(_.browser.name.contains("Internet Explorer"))
+  def msedge           : Option[Boolean] = parsed.map(_.browser.name.contains("Microsoft Edge"))
+  def ios              : Option[Boolean] = parsed.map(_.os.name.contains("iOS"))
+  def mobile           : Option[Boolean] = parsed.map(_.platform.`type`.contains("mobile"))
+  def name             : String          = parsed.flatMap(_.browser.name.toOption).getOrElse("")
+  def version          : String          = parsed.flatMap(_.browser.version.toOption).getOrElse("")
+  def majorMinorVersion: Option[Double]  = version.split("\\.").take(2).mkString(".").toDoubleOption
+  def osname           : Option[String]  = parsed.flatMap(_.os.name.toOption)
 }
 
 object HTMLFacades {

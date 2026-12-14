@@ -92,7 +92,7 @@
                 <xh:script src="/apps/fr/style/bootstrap-5.3.8-orbeon/js/bootstrap.bundle.min.js" class="xforms-baseline"/>
                 <xh:script src="/ops/javascript/orbeon/util/jquery-orbeon.min.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/nprogress/0.2.0/nprogress.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/bowser/1.9.4/bowser.js" class="xforms-baseline"/>
+                <xh:script src="/webjars/bowser/2.15.0/es5.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/mousetrap/1.6.5/mousetrap.min.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/whatwg-fetch/3.6.20/dist/fetch.umd.js" class="xforms-baseline"/>
                 <xh:script src="/ops/web-streams-polyfill/ponyfill.es2018.js" class="xforms-baseline"/>

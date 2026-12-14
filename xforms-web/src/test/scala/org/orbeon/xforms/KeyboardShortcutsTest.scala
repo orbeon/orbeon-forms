@@ -31,7 +31,13 @@ import scala.scalajs.js
 object KeyboardShortcutsTest {
 
   if (js.isUndefined(js.Dynamic.global.window.bowser))
-    js.Dynamic.global.window.bowser = js.Dynamic.literal(ios = false, mobile = false, osname = "macOS")
+    js.Dynamic.global.window.bowser = js.Dynamic.literal(
+      parse = ((_: String) => js.Dynamic.literal(
+        browser  = js.Dynamic.literal(),
+        os       = js.Dynamic.literal(name = "macOS"),
+        platform = js.Dynamic.literal(`type` = "desktop")
+      )): js.Function1[String, js.Any]
+    )
 
   private var committedCount = 0
 

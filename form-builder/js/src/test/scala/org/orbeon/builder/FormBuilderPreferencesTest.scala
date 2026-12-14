@@ -175,7 +175,13 @@ class FormBuilderPreferencesTest extends AnyFunSpecLike {
       FormBuilderPreferencesClient.init()
 
       if (js.isUndefined(g.window.bowser))
-        g.window.bowser = js.Dynamic.literal(osname = "macOS")
+        g.window.bowser = js.Dynamic.literal(
+        parse = ((_: String) => js.Dynamic.literal(
+          browser  = js.Dynamic.literal(),
+          os       = js.Dynamic.literal(name = "macOS"),
+          platform = js.Dynamic.literal(`type` = "desktop")
+        )): js.Function1[String, js.Any]
+      )
       if (js.isUndefined(g.window.Mousetrap))
         g.window.Mousetrap = js.Dynamic.literal(prototype = js.Dynamic.literal())
       if (js.isUndefined(g.ORBEON))

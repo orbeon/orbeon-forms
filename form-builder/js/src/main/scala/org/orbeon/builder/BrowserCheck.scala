@@ -25,9 +25,10 @@ object BrowserCheck {
 
   def checkSupportedBrowser(): Unit = {
     // If we don't delay, `Globals.ns` doesn't appear to be initialized. This is not ideal and the initialization order should be fixed.
-    if (Bowser.msie.contains(true) || Bowser.msedge.contains(true) && Bowser.version.toDouble < BrowserVersion.MinimalEdgeVersion)
+    val versionOpt = Bowser.majorMinorVersion
+    if (Bowser.msie.contains(true) || (Bowser.msedge.contains(true) && versionOpt.exists(_ < BrowserVersion.MinimalEdgeVersion)))
       timers.setTimeout(100.millis) {
-        FormBuilderRpcClient.api.unsupportedBrowser(Bowser.name, Bowser.version.toDouble)
+        FormBuilderRpcClient.api.unsupportedBrowser(Bowser.name, versionOpt.getOrElse(0.0))
       }
   }
 }

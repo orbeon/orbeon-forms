@@ -275,7 +275,7 @@
                     (: mode                           :) $major-mode,
                     (: propertyProfileOrNull          :) $property-profile-opt
                 ),
-                '2025'
+                '2026'
             )[1]"/>
     <!-- The preview of the theme editor gets the CSS file and the values of the theme from the editor -->
     <xsl:variable

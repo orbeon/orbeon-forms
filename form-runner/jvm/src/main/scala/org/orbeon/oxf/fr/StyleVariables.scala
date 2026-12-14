@@ -46,7 +46,7 @@ object StyleVariables {
   val MaxThemeDepth        = 10
 
   // Theme whose CSS file is used when a theme has none, directly or through its bases
-  val FallbackTheme        = "2025"
+  val FallbackTheme        = "2026"
 
   val ThemeRule            = "a theme has either a `css-uri` property, or a `base` property and values"
 

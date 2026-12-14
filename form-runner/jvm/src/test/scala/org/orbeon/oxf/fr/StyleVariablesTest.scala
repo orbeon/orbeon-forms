@@ -355,23 +355,25 @@ class StyleVariablesTest
       implicit val propertySet: PropertySet =
         PropertySet.forTests(
           List(
-            stringProperty(StyleVariables.cssUriPropertyName("2025"), "/apps/fr/themes/2025/theme.css"),
-            baseProperty("2025", "2026"),
             stringProperty(StyleVariables.cssUriPropertyName("2026"), "/apps/fr/themes/2026/theme.css"),
+            baseProperty("2026", "2025"),
             variableProperty("2026", "accent-color", "#222222"),
-            baseProperty("acme", "2025"),
+            stringProperty(StyleVariables.cssUriPropertyName("2025"), "/apps/fr/themes/2025/theme.css"),
+            baseProperty("acme", "2026"),
             variableProperty("acme", "link-color", "#333333")
           )
         )
-      // A value given to the default theme doesn't change its CSS file
+      // A base or a value given to the fallback theme changes neither its CSS file nor its values
       assert(StyleVariables.themeCssUri("2026", None) == "/apps/fr/themes/2026/theme.css".some)
       assert(StyleVariables.resolveTheme("2026", None).isEmpty)
-      // Nor does a base given to the fallback theme
       val acme = StyleVariables.resolveTheme("acme", None)
-      assert(acme.names == List("acme", "2025") && acme.light == List("link-color" -> "#333333"))
-      assert(acme.ignoredProperties == List("oxf.fr.style.themes.2025.base" -> StyleVariables.IgnoredProperty.ThemeHasCssFile))
-      assert(StyleVariables.themeCssUri("acme",    None) == "/apps/fr/themes/2025/theme.css".some)
-      assert(StyleVariables.themeCssUri("missing", None) == "/apps/fr/themes/2025/theme.css".some)
+      assert(acme.names == List("acme", "2026") && acme.light == List("link-color" -> "#333333"))
+      assert(acme.ignoredProperties.toSet == Set(
+        "oxf.fr.style.themes.2026.base"                 -> StyleVariables.IgnoredProperty.ThemeHasCssFile,
+        "oxf.fr.style.themes.2026.default.accent-color" -> StyleVariables.IgnoredProperty.ThemeHasCssFile
+      ))
+      assert(StyleVariables.themeCssUri("acme",    None) == "/apps/fr/themes/2026/theme.css".some)
+      assert(StyleVariables.themeCssUri("missing", None) == "/apps/fr/themes/2026/theme.css".some)
     }
 
     it("must stop at the maximum depth") {
@@ -430,21 +432,21 @@ class StyleVariablesTest
       assert(warnings("acme-sales").isEmpty)
       assert(warnings("Bad_Name").isEmpty)
       assert(warnings("missing") == List(
-        s"Ignoring theme 'missing', as it has no `oxf.fr.style.themes.missing.css-uri` and no `oxf.fr.style.themes.missing.base` property $rule; using the CSS file of theme '2025' instead"
+        s"Ignoring theme 'missing', as it has no `oxf.fr.style.themes.missing.css-uri` and no `oxf.fr.style.themes.missing.base` property $rule; using the CSS file of theme '2026' instead"
       ))
       assert(warnings("other") == List(
-        s"Ignoring theme 'other', as it has values, such as `oxf.fr.style.themes.other.default.link-color`, but no `oxf.fr.style.themes.other.base` property $rule; using the CSS file of theme '2025' instead"
+        s"Ignoring theme 'other', as it has values, such as `oxf.fr.style.themes.other.default.link-color`, but no `oxf.fr.style.themes.other.base` property $rule; using the CSS file of theme '2026' instead"
       ))
       assert(warnings("file-and-base").isEmpty)
       assert(warnings("typo") == List(
-        s"Theme 'typo' starts from theme '2206', which is ignored, as it has no `oxf.fr.style.themes.2206.css-uri` and no `oxf.fr.style.themes.2206.base` property $rule; using the CSS file of theme '2025' instead"
+        s"Theme 'typo' starts from theme '2206', which is ignored, as it has no `oxf.fr.style.themes.2206.css-uri` and no `oxf.fr.style.themes.2206.base` property $rule; using the CSS file of theme '2026' instead"
       ))
       assert(warnings("from-ignored").isEmpty)
       assert(warnings("bad-base") == List(
-        "Theme 'bad-base': ignoring base 'Bad.Base' of theme 'bad-base', as it isn't a valid theme name (lowercase letters and digits, separated by hyphens); using the CSS file of theme '2025' instead"
+        "Theme 'bad-base': ignoring base 'Bad.Base' of theme 'bad-base', as it isn't a valid theme name (lowercase letters and digits, separated by hyphens); using the CSS file of theme '2026' instead"
       ))
       assert(warnings("loop-a") == List(
-        "Theme 'loop-a' has no CSS file: its bases loop or are more than 10 themes deep; using the CSS file of theme '2025' instead"
+        "Theme 'loop-a' has no CSS file: its bases loop or are more than 10 themes deep; using the CSS file of theme '2026' instead"
       ))
       assert(StyleVariables.themeCssUri("acme-sales", None) == "/forms/issue/7641/theme.css".some)
     }
@@ -552,12 +554,12 @@ class StyleVariablesTest
 
     it("must give the theme editor the families of the CSS file of a known theme only, else of the fallback theme") {
       def size(theme: String) = StyleVariables.themeVariablesForPath(s"/apps/fr/themes/$theme/theme.css").get.all.size
-      assert(FormRunnerConfiguration.styleThemeCssUri("2026") == "/apps/fr/themes/2026/theme.css")
-      assert(FormRunnerConfiguration.styleThemeCssUri("/config/properties-local.xml") == "/apps/fr/themes/2025/theme.css")
-      val families = FormRunnerConfiguration.styleThemeVariables("2026") / "families" / "family"
-      assert((families / "variable").size == size("2026"))
+      assert(FormRunnerConfiguration.styleThemeCssUri("2025") == "/apps/fr/themes/2025/theme.css")
+      assert(FormRunnerConfiguration.styleThemeCssUri("/config/properties-local.xml") == "/apps/fr/themes/2026/theme.css")
+      val families = FormRunnerConfiguration.styleThemeVariables("2025") / "families" / "family"
+      assert((families / "variable").size == size("2025"))
       assert(families.head.attValue("name") == "base" && families.head.attValue("label") == "")
-      assert((FormRunnerConfiguration.styleThemeVariables("/config/properties-local.xml") / "families" / "family" / "variable").size == size("2025"))
+      assert((FormRunnerConfiguration.styleThemeVariables("/config/properties-local.xml") / "families" / "family" / "variable").size == size("2026"))
     }
 
     it("must give a theme its own values and its CSS file from its base") {

@@ -3011,7 +3011,7 @@
                                 </xh:div>
 
                                 <xf:group ref=".[not($is-single-mode)]" class="fr-process-delete-container">
-                                    <xf:trigger appearance="xxf:mini xxf:danger">
+                                    <xf:trigger appearance="xxf:outline xxf:danger xxf:small">
                                         <xf:label value="$r/delete-process"/>
                                         <xf:delete event="DOMActivate" ref="."/>
                                     </xf:trigger>

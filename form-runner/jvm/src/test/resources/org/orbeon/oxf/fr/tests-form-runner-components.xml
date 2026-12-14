@@ -94,7 +94,7 @@
                 <xh:script src="/webjars/nprogress/0.2.0/nprogress.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/bowser/1.9.4/bowser.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/mousetrap/1.6.5/mousetrap.min.js" class="xforms-baseline"/>
-                <xh:script src="/webjars/whatwg-fetch/3.0.0/dist/fetch.umd.js" class="xforms-baseline"/>
+                <xh:script src="/webjars/whatwg-fetch/3.6.20/dist/fetch.umd.js" class="xforms-baseline"/>
                 <xh:script src="/ops/web-streams-polyfill/ponyfill.es2018.js" class="xforms-baseline"/>
                 <xh:script src="/ops/javascript/scalajs/orbeon-xforms-web.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/codemirror/5.65.20/lib/codemirror.js" class="xforms-baseline"/>

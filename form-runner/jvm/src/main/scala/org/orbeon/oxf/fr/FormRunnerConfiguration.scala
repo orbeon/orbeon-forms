@@ -2331,6 +2331,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       validationOpt = Some("non-negative-integer")
     ),
     CuratedPropertyDef(
+      key          = "console-roles",
+      category     = "admin",
+      baseName     = "oxf.fr.console.roles",
+      xsType       = XsString,
+      hasAppForm   = false,
+      defaultValue = ""
+    ),
+    CuratedPropertyDef(
       key          = "console-history-enable",
       category     = "admin",
       baseName     = "oxf.fr.console.history.enable",
@@ -4664,8 +4672,9 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
   def checkAllowedPlaintextCustomPropertyName(rawName: String): Boolean =
     Option(rawName).flatMap(_.trimAllToOpt).forall { trimmed =>
-      ! ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) &&
-      ! PropertySet.isSensitivePropertyName(trimmed)                   &&
+      ! ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed)    &&
+      ! FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(trimmed) &&
+      ! PropertySet.isSensitivePropertyName(trimmed)                      &&
       ! FormRunnerSecretAccess.isUserSecretPropertyName(trimmed)
     }
 

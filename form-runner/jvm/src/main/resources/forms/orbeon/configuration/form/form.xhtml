@@ -2409,6 +2409,13 @@
                 <xf:bind ref="s3-dialog/(accesskey | secretaccesskey)" readonly="not(frf:isConfigurationKekAvailable())"/>
             </xf:bind>
 
+            <!-- Check Configuration authorization before loading or on ready -->
+            <xf:action event="xforms-model-construct-done xforms-ready">
+                <xf:action if="not(frf:isConfigurationAuthorized())" type="xpath">
+                    frf:sendError(403)
+                </xf:action>
+            </xf:action>
+
             <!-- Populate UI configuration instance from <properties> on load (skip duplicate xforms-model-construct-done when fr-data-ready already populated it) -->
             <xf:action
                 event="xforms-model-construct-done fr-data-ready fr-data-reset"
@@ -2432,13 +2439,6 @@
                     if="instance('fr-configuration-ui-instance')/theme-editor = 'true'"
                     ref="instance('fr-configuration-ui-instance')/theme-page-style"
                     value="frf:configurationPageThemeStyle()"/>
-            </xf:action>
-
-            <!-- Check Form Builder authorization on ready -->
-            <xf:action event="xforms-ready">
-                <xf:action if="not(frf:isFormBuilderAuthorized())" type="xpath">
-                    frf:sendError(403)
-                </xf:action>
             </xf:action>
 
             <!-- Convert UI configuration instance back to <properties> before saving -->
@@ -6486,7 +6486,20 @@
                                             </xh:span>
                                         </xh:div>
                                         <fr:grid id="admin-console-grid" ref="$active-scope/curated/admin">
-                                            <fr:c x="1" y="1" w="6">
+                                            <fr:c x="1" y="1" w="12" class="fr-config-has-override">
+                                                <fr:checkbox-input id="console-roles-override-control" ref="console-roles/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <xf:input id="console-roles-value-control" ref="console-roles/@value" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/console-roles/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/console-roles/hint"/>
+                                                </xf:input>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="2" w="6">
                                                 <xf:select1 id="console-history-enable-value-control" appearance="minimal" ref="console-history-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/console-history-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/console-history-enable/hint"/>
@@ -6501,7 +6514,7 @@
                                                 </xf:select1>
                                             </fr:c>
 
-                                            <fr:c x="7" y="1" w="6" class="fr-config-has-override">
+                                            <fr:c x="7" y="2" w="6" class="fr-config-has-override">
                                                 <fr:checkbox-input id="console-history-sample-interval-override-control" ref="console-history-sample-interval/@override" class="fr-config-override-checkbox">
                                                     <xf:label ref="$form-resources/override/label"/>
                                                     <xf:action event="xforms-value-changed" if="string(context()) = 'false'">

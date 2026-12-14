@@ -218,7 +218,7 @@ final class InMemoryFormSessionAnalyticsStore extends FormSessionAnalyticsStore 
     var maxInactiveSec     : Int,
     var usernameOpt        : Option[String],
     val activeFormUuids    : mutable.LinkedHashSet[String] = mutable.LinkedHashSet.empty,
-    val touchedApps        : mutable.HashSet[String]       = mutable.HashSet.empty
+    val touchedAppForms    : mutable.HashSet[AppForm]      = mutable.HashSet.empty
   ) {
     def isExpiredAt(nowMs: Long): Boolean =
       maxInactiveSec > 0 && (nowMs - lastActivityAtMs) > (maxInactiveSec.toLong * 1000L + 60000L)
@@ -697,7 +697,7 @@ final class InMemoryFormSessionAnalyticsStore extends FormSessionAnalyticsStore 
         )
         hs.lastActivityAtMs = math.max(hs.lastActivityAtMs, event.openedAtMs)
         hs.activeFormUuids += event.uuid
-        hs.touchedApps     += event.appForm.app
+        hs.touchedAppForms += event.appForm
         event.usernameOpt.foreach(u => hs.usernameOpt = Some(u))
       }
 
@@ -1000,7 +1000,7 @@ final class InMemoryFormSessionAnalyticsStore extends FormSessionAnalyticsStore 
             true
           else
             matchingSessionIds.contains(hs.sessionId) ||
-              (query.formFilterOpt.isEmpty && hs.touchedApps.exists(app => query.scope.allowsApp(app) && query.appFilterOpt.forall(_ == app)))
+              hs.touchedAppForms.exists(query.matchesAppForm)
         }.toList
 
       val connectedHttpCount  = visibleHttpSessions.size

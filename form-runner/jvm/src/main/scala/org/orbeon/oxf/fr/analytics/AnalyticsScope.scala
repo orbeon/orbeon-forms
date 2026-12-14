@@ -62,10 +62,7 @@ object AnalyticsScope {
   val GlobalScope: AnalyticsScope = AnalyticsScope(Map("*" -> Set("*")))
 
   def currentRequestRolesSafe: Set[String] =
-    if (Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest)).isDefined)
-      FormRunner.orbeonRolesFromCurrentRequest
-    else
-      Set.empty
+    FormRunner.currentRequestRolesSafe
 
   def forCurrentRequest(): AnalyticsScope =
     fromPermissionsAndProperties(
@@ -78,49 +75,44 @@ object AnalyticsScope {
     fbConfigurationOpt: Option[NodeInfo],
     propertySet       : PropertySet,
     incomingRoleNames : Set[String]
-  ): AnalyticsScope = {
-    val fbScope   = AnalyticsScope(FormRunner.formBuilderPermissions(fbConfigurationOpt, incomingRoleNames))
-    val propScope = fromPropertySet(propertySet, incomingRoleNames)
-    fbScope.union(propScope)
-  }
+  ): AnalyticsScope =
+    if (FormRunner.isSystemAdminFor(fbConfigurationOpt, propertySet, incomingRoleNames)) {
+      GlobalScope
+    } else {
+      val fbScope   = AnalyticsScope(FormRunner.formBuilderPermissions(fbConfigurationOpt, incomingRoleNames))
+      val propScope = fromPropertySet(propertySet, incomingRoleNames)
+      fbScope.union(propScope)
+    }
 
   def fromPropertySet(
     propertySet      : PropertySet,
     incomingRoleNames: Set[String]
-  ): AnalyticsScope =
-    if (incomingRoleNames.isEmpty) {
-      EmptyScope
-    } else {
-      var acc = EmptyScope
-      val prefixWithDot = AnalyticsRolesPropertyPrefix + "."
-      propertySet.allProperties.foreach { prop =>
-        val name = prop.name
-        if (name == AnalyticsRolesPropertyPrefix || name.startsWith(prefixWithDot)) {
-          val configuredRoles = parseRoleTokens(prop.stringValue)
-          if (configuredRoles.nonEmpty && (configuredRoles.contains("*") || (configuredRoles & incomingRoleNames).nonEmpty)) {
-            val suffixSegments =
-              if (name == AnalyticsRolesPropertyPrefix) Nil
-              else name.stripPrefix(prefixWithDot).splitTo[List](".")
+  ): AnalyticsScope = {
+    var acc = EmptyScope
+    val prefixWithDot = AnalyticsRolesPropertyPrefix + "."
+    propertySet.allProperties.foreach { prop =>
+      val name = prop.name
+      if (name == AnalyticsRolesPropertyPrefix || name.startsWith(prefixWithDot)) {
+        val configuredRoles = FormRunner.parseRoleTokens(prop.stringValue)
+        if (FormRunner.matchesConfiguredRoles(configuredRoles, incomingRoleNames)) {
+          val suffixSegments =
+            if (name == AnalyticsRolesPropertyPrefix) Nil
+            else name.stripPrefix(prefixWithDot).splitTo[List](".")
 
-            val grant = suffixSegments match {
-              case Nil | "*" :: Nil | "*" :: "*" :: _ =>
-                GlobalScope
-              case app :: Nil if app.nonAllBlank =>
-                AnalyticsScope(Map(app -> Set("*")))
-              case app :: form :: _ if app.nonAllBlank && form.nonAllBlank =>
-                AnalyticsScope(Map(app -> Set(form)))
-              case _ =>
-                EmptyScope
-            }
-            acc = acc.union(grant)
+          val grant = suffixSegments match {
+            case Nil | "*" :: Nil | "*" :: "*" :: _ =>
+              GlobalScope
+            case app :: Nil if app.nonAllBlank =>
+              AnalyticsScope(Map(app -> Set("*")))
+            case app :: form :: _ if app.nonAllBlank && form.nonAllBlank =>
+              AnalyticsScope(Map(app -> Set(form)))
+            case _ =>
+              EmptyScope
           }
+          acc = acc.union(grant)
         }
       }
-      acc
     }
-
-  private def parseRoleTokens(raw: String): Set[String] =
-    raw
-      .replace(',', ' ')
-      .splitTo[Set]()
+    acc
+  }
 }

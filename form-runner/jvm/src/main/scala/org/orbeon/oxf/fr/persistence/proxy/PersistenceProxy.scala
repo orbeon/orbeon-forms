@@ -19,7 +19,7 @@ import org.log4s
 import org.orbeon.connection.{ConnectionResult, StreamedContent}
 import org.orbeon.io.IOUtils
 import org.orbeon.oxf.common.OXFException
-import org.orbeon.oxf.controller.NativeRoute
+import org.orbeon.oxf.controller.{Authorizer, NativeRoute}
 import org.orbeon.oxf.externalcontext.*
 import org.orbeon.oxf.externalcontext.ExternalContext.{Request, Response}
 import org.orbeon.oxf.fr.*
@@ -193,7 +193,14 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       case (_,      DataPath(path, app, form, dataOrDraft, documentId, filename)) => proxyRequest               (request, response, AppForm(app, form), FormOrData.Data, isDraft = dataOrDraft == "draft", Some(filename), path, Some(documentId))
       case (DELETE, DataCollectionPath(path, app, form))                          => BatchDelete.process        (request, response, AppForm(app, form))
       case (POST,   SearchPath(path, app, form))                                  => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
-      case (POST,   ReEncryptAppFormPath(path, app, form))                        => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
+      case (POST,   ReEncryptAppFormPath(path, app, form))                        =>
+        if (
+          Authorizer.authorizedWithToken(externalContext) &&
+          FormRunner.hasAnyConfiguredAdminOrFormBuilderRoles() &&
+          ! FormRunner.hasFormsAdminPermissionForAppForm(app, form)
+        )
+          throw HttpStatusCodeException(StatusCode.Forbidden)
+        proxySimpleRequest(request, response, AppForm(app, form), FormOrData.Data, path)
       case (GET,    HistoryPath(path, app, form, _, _))                           => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
       case (POST,   DistinctValuesPath(path, app, form))                          => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
       case (_,      DistinctAppsPath())                                           => proxyDistinctApps          (request, response)
@@ -279,6 +286,15 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     val isFormBuilder       = appForm == AppForm.FormBuilder
     val isFormConfiguration = appForm == AppForm.FormConfiguration
     val isAttachment        = ! isDataXmlRequest && filename.isDefined
+
+    if (
+      isFormConfiguration &&
+      Authorizer.authorizedWithToken(externalContext) &&
+      ! PersistenceMetadataSupport.isInternalAdminUser(request.getFirstParamAsString) &&
+      ! FormRunner.isConfigurationAuthorized
+    ) {
+      throw HttpStatusCodeException(StatusCode.Forbidden)
+    }
 
     // Throws if there is an incompatibility
     checkDataFormatVersionIfNeeded(indentedLogger, request, appForm, isDataXmlRequest)
@@ -1227,9 +1243,24 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     response      : Response,
     appFormOpt    : Option[AppForm],
   )(implicit
-    propertySet   : PropertySet,
-    indentedLogger: IndentedLogger
+    propertySet    : PropertySet,
+    externalContext: ExternalContext,
+    indentedLogger : IndentedLogger
   ): Unit = {
+
+    if (Authorizer.authorizedWithToken(externalContext)) {
+      appFormOpt match {
+        case None =>
+          if (! FormRunner.isGlobalReindexAuthorized)
+            throw HttpStatusCodeException(StatusCode.Forbidden)
+        case Some(appForm) =>
+          if (
+            FormRunner.hasAnyConfiguredAdminOrFormBuilderRoles() &&
+            ! FormRunner.hasFormsAdminPermissionForAppForm(appForm.app, appForm.form)
+          )
+            throw HttpStatusCodeException(StatusCode.Forbidden)
+      }
+    }
 
     val dataProvidersWithIndexSupport =
       getProviders(appOpt = appFormOpt.map(_.app), formOpt = appFormOpt.map(_.form), FormOrData.Data)
@@ -1293,12 +1324,16 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
   }
 
   private def proxyVerifyEncryption(
-    request       : Request,
-    response      : Response
+    request        : Request,
+    response       : Response
   )(implicit
-    propertySet   : PropertySet,
-    indentedLogger: IndentedLogger
+    propertySet    : PropertySet,
+    externalContext: ExternalContext,
+    indentedLogger : IndentedLogger
   ): Unit = {
+
+    if (Authorizer.authorizedWithToken(externalContext) && ! FormRunner.isConfigurationAuthorized)
+      throw HttpStatusCodeException(StatusCode.Forbidden)
 
     val dataProvidersWithReEncryptSupport =
       getProviders(appOpt = None, formOpt = None, FormOrData.Data)

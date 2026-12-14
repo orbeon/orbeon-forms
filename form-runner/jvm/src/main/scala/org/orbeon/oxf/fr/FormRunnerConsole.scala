@@ -43,10 +43,6 @@ trait FormRunnerConsole {
   ConsoleMetricsHistory.ensureConfigured()
 
   //@XPathFunction
-  def isConsoleAuthorized: Boolean =
-    isAdminAuthorized
-
-  //@XPathFunction
   def consoleSnapshotXml(): DocumentNodeInfoType =
     consoleSnapshotXmlForWindow("1h")
 

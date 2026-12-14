@@ -138,7 +138,7 @@ object FormRunnerAnalyticsPersistence {
     implicit val propertySet   : PropertySet    = CoreCrossPlatformSupport.properties
     implicit val indentedLogger: IndentedLogger = RelationalUtils.newIndentedLogger
 
-    val fbPermissions  = FormRunner.formBuilderPermissions(FormRunner.formBuilderPermissionsConfiguration, AnalyticsScope.currentRequestRolesSafe)
+    val fbPermissions  = FormRunner.formsAdminPermissions
     val credentialsOpt = Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest)).flatMap(_.credentials)
 
     val dataProviders = discoverRelationalProviders(query.appFilterOpt, query.formFilterOpt, Some(FormOrData.Data))

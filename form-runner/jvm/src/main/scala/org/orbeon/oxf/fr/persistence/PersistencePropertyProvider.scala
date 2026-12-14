@@ -145,7 +145,10 @@ object PersistencePropertyProvider {
       rawDefs.asScala.flatMap { defn =>
         val name = Option(defn.getName).map(_.trimAllToEmpty).getOrElse("")
 
-        if (ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name)) {
+        if (
+          ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name) ||
+          FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(name)
+        ) {
           PropertyLoader.logger.error(
             s"Ignoring forbidden boot-only property `$name` in database configuration"
           )

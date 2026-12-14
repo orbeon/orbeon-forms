@@ -198,10 +198,10 @@ object FormRunnerAnalytics {
     val summaryAllowedSet: Set[AppForm] =
       persistSnap.publishedForms.iterator.filter(_.isSummaryAllowed).map(_.appForm).toSet
 
-    val fbPerms = FormRunner.formBuilderPermissions(FormRunner.formBuilderPermissionsConfiguration, AnalyticsScope.currentRequestRolesSafe)
+    val adminPerms = FormRunner.formsAdminPermissions
 
     def canOpenSummary(af: AppForm): Boolean =
-      summaryAllowedSet.contains(af) || FormRunner.hasFormBuilderPermissionForAppForm(fbPerms, af)
+      summaryAllowedSet.contains(af) || FormRunner.hasFormBuilderPermissionForAppForm(adminPerms, af)
 
     // ==== 1. <form-sessions> ====
     val formSessionsElem = root.addElement("form-sessions")

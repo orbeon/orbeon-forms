@@ -39,6 +39,18 @@
                 value="xxf:get-request-path() = '/fr/admin'"/>
 
             <xf:var
+                name="is-forms-admin-authorized"
+                value="frf:isFormsAdminAuthorized()"/>
+
+            <xf:var
+                name="is-global-reindex-authorized"
+                value="frf:isGlobalReindexAuthorized()"/>
+
+            <xf:var
+                name="is-configuration-authorized"
+                value="frf:isConfigurationAuthorized()"/>
+
+            <xf:var
                 name="tz"
                 value="
                     for $offset in frf:defaultTimezoneToOffsetString()
@@ -50,18 +62,14 @@
 
             <xf:action event="xforms-model-construct-done">
 
-                <!-- Initialize remote servers information only if user is logged in and has at least one matching role -->
-                <xf:var
-                    name="has-any-matching-roles"
-                    value="not(xxf:instance('fb-permissions')/@has-roles = 'false')"/>
-
-                <xf:action if="$is-admin and not($has-any-matching-roles)" type="xpath">
+                <!-- Enforce Forms Admin authorization and initialize remote servers when authorized -->
+                <xf:action if="$is-admin and not($is-forms-admin-authorized)" type="xpath">
                     frf:sendError(403)
                 </xf:action>
 
                 <xf:var
                     name="initialize-remotes"
-                    value="fr:is-pe() and $is-admin and $has-any-matching-roles"/>
+                    value="fr:is-pe() and $is-admin and $is-forms-admin-authorized"/>
 
                 <xf:action if="$initialize-remotes">
                     <xf:var
@@ -1413,8 +1421,8 @@
                                 </div>
 
                                 <div class="fr-admin-actions-end">
-                                <!-- Buttons for reindexing -->
-                                <xf:group ref="instance('fr-reindex-instance')" xxf:internal="true" class="btn-group">
+                                <!-- Buttons for reindexing (System Admin only) -->
+                                <xf:group ref="instance('fr-reindex-instance')[$is-global-reindex-authorized]" xxf:internal="true" class="btn-group">
 
                                     <xf:var name="status-name" value="xxf:split(status)[2]"/>
 
@@ -1433,20 +1441,23 @@
                                     </xf:trigger>
 
                                 </xf:group>
-                                <span class="fr-toolbar-divider" aria-hidden="true"/>
 
-                                <xf:trigger class="btn-group">
-                                    <xf:label ref="$fr-resources/home/buttons/reload-properties"/>
-                                    <xf:action event="DOMActivate" type="xpath">
-                                        frf:invalidatePersistencePropertiesCache()
-                                    </xf:action>
-                                </xf:trigger>
+                                <xf:group ref=".[$is-configuration-authorized]" xxf:internal="true">
+                                    <span class="fr-toolbar-divider" aria-hidden="true"/>
+
+                                    <xf:trigger class="btn-group">
+                                        <xf:label ref="$fr-resources/home/buttons/reload-properties"/>
+                                        <xf:action event="DOMActivate" type="xpath">
+                                            frf:invalidatePersistencePropertiesCache()
+                                        </xf:action>
+                                    </xf:trigger>
+                                </xf:group>
                                 </div>
                             </xf:group>
 
                             <!-- Progress bars for reindexing -->
                             <xf:group
-                                ref="instance('fr-reindex-instance')[xxf:split(status)[2] = ('starting', 'indexing', 'stopping', 'done')]"
+                                ref="instance('fr-reindex-instance')[$is-global-reindex-authorized and xxf:split(status)[2] = ('starting', 'indexing', 'stopping', 'done')]"
                                 class="fr-reindex-status">
                                 <xf:var name="status-name" value="xxf:split(status)[2]"/>
 
@@ -2586,7 +2597,7 @@
             <fr:message value="$fr-resources/home/messages/reindexing-confirmation"/>
             <fr:negative-choice/>
             <fr:positive-choice>
-                <xf:action event="DOMActivate">
+                <xf:action event="DOMActivate" if="$is-global-reindex-authorized">
                     <xf:setvalue
                         ref="instance('fr-reindex-instance')/status"
                         value="concat(current-dateTime(), ' starting')"/>

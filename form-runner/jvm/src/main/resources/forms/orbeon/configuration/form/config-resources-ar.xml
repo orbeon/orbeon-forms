@@ -2226,6 +2226,10 @@
         <label>الحد الأقصى للجلسات الأخيرة المتتبعة</label>
         <hint>الحد الأقصى لجلسات النماذج المكتملة المحتفظ بها في الذاكرة &lt;code class="fr-config-prop-name"&gt;oxf.fr.analytics.max-recent-sessions&lt;/code&gt;</hint>
     </analytics-max-recent-sessions>
+    <console-roles>
+        <label>الأدوار المخوّلة لوحدة تحكم النظام</label>
+        <hint>أسماء الأدوار المفصولة بفواصل أو مسافات والمسموح لها بالوصول إلى وحدة تحكم النظام &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.roles&lt;/code&gt;</hint>
+    </console-roles>
     <console-history-enable>
         <label>تفعيل أخذ عينات سجل المقاييس</label>
         <hint>جمع سجل مقاييس JVM وذاكرة التخزين المؤقت في الخلفية لصفحة &lt;code&gt;/fr/console&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.history.enable&lt;/code&gt;</hint>

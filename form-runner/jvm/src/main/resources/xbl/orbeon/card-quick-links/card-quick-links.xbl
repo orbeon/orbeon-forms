@@ -44,13 +44,10 @@
                         exists($fb-permissions/app[1]/@name[xxf:non-blank()])
                     )"/>
 
-            <xf:var
-                name="is-allow-admin"
-                value="$fb-permissions/app/@name = '*' or exists($fb-permissions/app[1]/@name[xxf:non-blank()])"/>
-
-            <xf:var
-                name="is-allow-analytics"
-                value="frf:isAnalyticsAuthorized()"/>
+            <xf:var name="is-allow-forms-admin"   value="frf:isFormsAdminAuthorized()"/>
+            <xf:var name="is-allow-configuration" value="$is-configuration-available and frf:isConfigurationAuthorized()"/>
+            <xf:var name="is-allow-console"       value="$is-console-available and frf:isConsoleAuthorized()"/>
+            <xf:var name="is-allow-analytics"     value="$is-analytics-available and frf:isAnalyticsAuthorized()"/>
 
             <xf:var
                 name="raw-tokens"
@@ -87,14 +84,14 @@
                 value="
                     for $link in $expanded-tokens
                     return
-                        if      ($link = 'form-builder-new'     and $is-allow-form-builder)                          then $link
-                        else if ($link = 'form-builder-summary' and $is-allow-form-builder)                          then $link
-                        else if ($link = 'published-forms')                                                          then $link
-                        else if ($link = 'forms-admin'          and $is-allow-admin)                                 then $link
-                        else if ($link = 'configuration'        and $is-configuration-available and $is-allow-admin) then $link
-                        else if ($link = 'admin-console'        and $is-console-available and $is-allow-admin)       then $link
-                        else if ($link = 'forms-analytics'      and $is-analytics-available and $is-allow-analytics) then $link
-                        else                                                                                              ()"/>
+                        if      ($link = 'form-builder-new'     and $is-allow-form-builder)  then $link
+                        else if ($link = 'form-builder-summary' and $is-allow-form-builder)  then $link
+                        else if ($link = 'published-forms')                                  then $link
+                        else if ($link = 'forms-admin'          and $is-allow-forms-admin)   then $link
+                        else if ($link = 'configuration'        and $is-allow-configuration) then $link
+                        else if ($link = 'admin-console'        and $is-allow-console)       then $link
+                        else if ($link = 'forms-analytics'      and $is-allow-analytics)     then $link
+                        else                                                                      ()"/>
 
             <xf:var
                 name="card-title"

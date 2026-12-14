@@ -14,12 +14,15 @@
 package org.orbeon.oxf.fb
 
 import org.orbeon.oxf.fr.FormRunner.*
+import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.SimplePath.*
-import org.scalatest.funspec.AnyFunSpec
+import org.scalatest.funspec.AnyFunSpecLike
 
-class FormBuilderPermissionsTest extends AnyFunSpec {
+class FormBuilderPermissionsTest
+  extends ResourceManagerSupport
+     with AnyFunSpecLike {
 
   describe("The `formBuilderPermissions()` function") {
 

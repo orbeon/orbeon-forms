@@ -1177,6 +1177,11 @@ class ConfigurationPropertiesTest
     }
   }
 
+  override def withTempSQLite[T](thunk: java.sql.Connection => T): T =
+    DynamicTestPropertyProvider.withOverrides(FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "*")) {
+      super.withTempSQLite(thunk)
+    }
+
   private def mountCategoryTabs(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, tabIds: String*): Unit = {
     val tabsCtrl = resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("fr-configuration-categories-tabs").get
     doc.withOutermostActionHandler {
@@ -2633,6 +2638,7 @@ class ConfigurationPropertiesTest
           |    <property as="xs:boolean" name="oxf.fr.analytics.show-usernames"                            value="false"/>
           |    <property as="xs:integer" name="oxf.fr.analytics.max-active-sessions"                       value="2000"/>
           |    <property as="xs:integer" name="oxf.fr.analytics.max-recent-sessions"                       value="10000"/>
+          |    <property as="xs:string"  name="oxf.fr.console.roles"                                       value="sre-ops, monitor"/>
           |    <property as="xs:boolean" name="oxf.fr.console.history.enable"                              value="true"/>
           |    <property as="xs:string"  name="oxf.fr.console.history.sample-interval"                     value="10s"/>
           |    <property as="xs:integer" name="oxf.xforms.cache.shared-instances.size"                     value="400"/>
@@ -2682,7 +2688,9 @@ class ConfigurationPropertiesTest
       assert(curated.element("mcp").element("fr-mcp-enable").attributeValue("value") == "true")
       assert(curated.element("mcp").element("fr-mcp-token-validity").attributeValue("value") == "90")
 
-      // Check sample-interval quantity decomposition and wizard-steps multi-token selection normalization
+      // Check sample-interval quantity decomposition, console-roles, and wizard-steps multi-token selection normalization
+      assert(curated.element("admin").element("console-roles").attributeValue("override") == "true")
+      assert(curated.element("admin").element("console-roles").attributeValue("value") == "sre-ops, monitor")
       val sampleIntervalEl = curated.element("admin").element("console-history-sample-interval")
       assert(sampleIntervalEl.attributeValue("override") == "true")
       assert(sampleIntervalEl.element("quantity").getText == "10")
@@ -2710,10 +2718,11 @@ class ConfigurationPropertiesTest
       // Round-trip back to <properties>
       val roundTripDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
       val defs         = PropertyStore.parseToPropertyDefinitions(roundTripDoc).asScala
-      assert(defs.size == 46)
+      assert(defs.size == 47)
       val byName = defs.map(d => d.getName -> d.getValue.toString).toMap
       assert(byName("oxf.fr.mcp.enable") == "true")
       assert(byName("oxf.fb.mcp.token.validity") == "120")
+      assert(byName("oxf.fr.console.roles") == "sre-ops, monitor")
       assert(byName("oxf.fr.console.history.sample-interval") == "10s")
       assert(byName("oxf.fb.new-form.wizard-steps") == "templates general-settings")
       assert(byName("oxf.fr.analytics.roles.acme.order") == "order-manager")
@@ -4320,13 +4329,21 @@ class ConfigurationPropertiesTest
       }
     }
 
-    it("must serve the preview form of the theme editor only with the theme editor") {
-      for {
-        (attributes, previewStatus) <- List(Map.empty[String, AnyRef] -> 200, themeEditorDisabled -> 404)
-        (url, status)               <- List("/fr/orbeon/configuration/new" -> 200, "/fr/orbeon/theme-preview/new" -> previewStatus)
-      } {
-        val (_, response, _, _) = TestHttpClient.connect(url = url, method = GET, headers = Map.empty, content = None, attributes = attributes)
-        assert(response.statusCode == status, url)
+    it("must serve the preview form of the theme editor only with the theme editor and only when authorized") {
+      // Unconfigured / unauthorized requests must receive 403
+      for (url <- List("/fr/orbeon/configuration/new", "/fr/orbeon/theme-preview/new")) {
+        val (_, response, _, _) = TestHttpClient.connect(url = url, method = GET, headers = Map.empty, content = None)
+        assert(response.statusCode == 403, url)
+      }
+
+      DynamicTestPropertyProvider.withOverrides(FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "*")) {
+        for {
+          (attributes, previewStatus) <- List(Map.empty[String, AnyRef] -> 200, themeEditorDisabled -> 404)
+          (url, status)               <- List("/fr/orbeon/configuration/new" -> 200, "/fr/orbeon/theme-preview/new" -> previewStatus)
+        } {
+          val (_, response, _, _) = TestHttpClient.connect(url = url, method = GET, headers = Map.empty, content = None, attributes = attributes)
+          assert(response.statusCode == status, url)
+        }
       }
     }
 

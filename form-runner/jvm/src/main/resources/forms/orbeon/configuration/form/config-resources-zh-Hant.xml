@@ -2226,6 +2226,10 @@
         <label>最大追蹤近期會話數</label>
         <hint>保留在記憶體中的最大已完成表單會話數 &lt;code class="fr-config-prop-name"&gt;oxf.fr.analytics.max-recent-sessions&lt;/code&gt;</hint>
     </analytics-max-recent-sessions>
+    <console-roles>
+        <label>系統控制台授權角色</label>
+        <hint>允許存取系統控制台的以逗號或空格分隔的角色名稱 &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.roles&lt;/code&gt;</hint>
+    </console-roles>
     <console-history-enable>
         <label>啟用指標歷史取樣</label>
         <hint>在背景為 &lt;code&gt;/fr/console&lt;/code&gt; 收集 JVM 與快取指標歷史記錄 &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.history.enable&lt;/code&gt;</hint>

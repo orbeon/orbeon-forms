@@ -2226,6 +2226,10 @@
         <label>Max. gevolgde recente sessies</label>
         <hint>Maximumaantal voltooide formuliersessies dat in het geheugen wordt bewaard &lt;code class="fr-config-prop-name"&gt;oxf.fr.analytics.max-recent-sessions&lt;/code&gt;</hint>
     </analytics-max-recent-sessions>
+    <console-roles>
+        <label>Geautoriseerde rollen voor systeemconsole</label>
+        <hint>Door komma's of spaties gescheiden rolnamen met toegang tot de systeemconsole &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.roles&lt;/code&gt;</hint>
+    </console-roles>
     <console-history-enable>
         <label>Steekproeven voor metriekgeschiedenis inschakelen</label>
         <hint>Op de achtergrond geschiedenis van JVM- en cachemetrieken verzamelen voor &lt;code&gt;/fr/console&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.history.enable&lt;/code&gt;</hint>

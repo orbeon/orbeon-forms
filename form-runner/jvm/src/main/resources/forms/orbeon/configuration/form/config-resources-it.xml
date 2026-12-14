@@ -2226,6 +2226,10 @@
         <label>Sessioni recenti tracciate massime</label>
         <hint>Numero massimo di sessioni di modulo completate conservate in memoria &lt;code class="fr-config-prop-name"&gt;oxf.fr.analytics.max-recent-sessions&lt;/code&gt;</hint>
     </analytics-max-recent-sessions>
+    <console-roles>
+        <label>Ruoli autorizzati per la console di sistema</label>
+        <hint>Nomi di ruolo separati da virgole o spazi autorizzati ad accedere alla console di sistema &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.roles&lt;/code&gt;</hint>
+    </console-roles>
     <console-history-enable>
         <label>Abilita campionamento cronologia metriche</label>
         <hint>Raccogli in background la cronologia delle metriche JVM e cache per &lt;code&gt;/fr/console&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.history.enable&lt;/code&gt;</hint>

@@ -16,7 +16,9 @@ package org.orbeon.oxf.fr
 import org.orbeon.dom.saxon.DocumentWrapper
 import org.orbeon.oxf.fr.FormRunner.orbeonRolesFromCurrentRequest
 import org.orbeon.oxf.fr.permission.Operation
+import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.resources.ResourceManagerWrapper
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, XPath}
 import org.orbeon.saxon.om.{DocumentInfo, NodeInfo}
 import org.orbeon.scaxon.NodeConversions.*
@@ -25,10 +27,33 @@ import org.orbeon.scaxon.SimplePath.*
 
 trait FormBuilderPermissionsOps {
 
-  private val SupportedFormBuilderPermissionsPaths  = List(
+  val AdminRolesPropertyName   = "oxf.fr.admin.roles"
+  val ConsoleRolesPropertyName = "oxf.fr.console.roles"
+
+  private val SupportedFormBuilderPermissionsPaths = List(
     "/config/form-builder-permissions.xml",
     "/config/form-runner-roles.xml"
   )
+
+  def isForbiddenDatabaseAdminProperty(propertyName: String): Boolean = {
+    val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
+    trimmed == AdminRolesPropertyName || trimmed.startsWith(AdminRolesPropertyName + ".")
+  }
+
+  def parseRoleTokens(raw: String): Set[String] =
+    Option(raw)
+      .getOrElse("")
+      .replace(',', ' ')
+      .splitTo[Set]()
+
+  def matchesConfiguredRoles(configuredRoles: Set[String], incomingRoleNames: Set[String]): Boolean =
+    configuredRoles.nonEmpty && (configuredRoles.contains("*") || (configuredRoles & incomingRoleNames).nonEmpty)
+
+  def currentRequestRolesSafe: Set[String] =
+    if (Option(CoreCrossPlatformSupport.externalContext).flatMap(ec => Option(ec.getRequest)).isDefined)
+      orbeonRolesFromCurrentRequest
+    else
+      Set.empty
 
   // Load form-builder-permissions.xml. For code called from XForms, that instance is loaded in permissions-model.xml.
   //@XPathFunction
@@ -115,24 +140,102 @@ trait FormBuilderPermissionsOps {
   //@XPathFunction
   def isAnalyticsAvailable: Boolean = AnalyticsAvailable
 
-  //@XPathFunction
-  def isAdminAuthorized: Boolean = {
-    val configurationOpt = formBuilderPermissionsConfiguration
-    formBuilderPermissions(configurationOpt, orbeonRolesFromCurrentRequest).nonEmpty
+  def hasAnyConfiguredAdminOrFormBuilderRoles(
+    fbConfigurationOpt: Option[NodeInfo] = formBuilderPermissionsConfiguration,
+    propertySet       : PropertySet      = CoreCrossPlatformSupport.properties
+  ): Boolean =
+    parseRoleTokens(propertySet.getPropertyOpt(AdminRolesPropertyName).map(_.stringValue).getOrElse("")).nonEmpty ||
+      findConfiguredRoles(fbConfigurationOpt).nonEmpty
+
+  def isSystemAdminFor(
+    fbConfigurationOpt: Option[NodeInfo],
+    propertySet       : PropertySet,
+    incomingRoleNames : Set[String]
+  ): Boolean = {
+    val configuredAdminRoles =
+      parseRoleTokens(propertySet.getPropertyOpt(AdminRolesPropertyName).map(_.stringValue).getOrElse(""))
+    if (configuredAdminRoles.nonEmpty)
+      matchesConfiguredRoles(configuredAdminRoles, incomingRoleNames)
+    else
+      formBuilderPermissions(fbConfigurationOpt, incomingRoleNames).get("*").exists(_.contains("*"))
   }
+
+  def isConsoleAuthorizedFor(
+    fbConfigurationOpt: Option[NodeInfo],
+    propertySet       : PropertySet,
+    incomingRoleNames : Set[String]
+  ): Boolean =
+    isSystemAdminFor(fbConfigurationOpt, propertySet, incomingRoleNames) || {
+      val configuredConsoleRoles =
+        parseRoleTokens(propertySet.getPropertyOpt(ConsoleRolesPropertyName).map(_.stringValue).getOrElse(""))
+      matchesConfiguredRoles(configuredConsoleRoles, incomingRoleNames)
+    }
+
+  def formsAdminPermissionsFor(
+    fbConfigurationOpt: Option[NodeInfo],
+    propertySet       : PropertySet,
+    incomingRoleNames : Set[String]
+  ): Map[String, Set[String]] =
+    if (isSystemAdminFor(fbConfigurationOpt, propertySet, incomingRoleNames))
+      Map("*" -> Set("*"))
+    else
+      formBuilderPermissions(fbConfigurationOpt, incomingRoleNames)
+
+  def formsAdminPermissions: Map[String, Set[String]] =
+    formsAdminPermissionsFor(
+      fbConfigurationOpt = formBuilderPermissionsConfiguration,
+      propertySet        = CoreCrossPlatformSupport.properties,
+      incomingRoleNames  = currentRequestRolesSafe
+    )
+
+  //@XPathFunction
+  def isSystemAdmin: Boolean =
+    isSystemAdminFor(
+      fbConfigurationOpt = formBuilderPermissionsConfiguration,
+      propertySet        = CoreCrossPlatformSupport.properties,
+      incomingRoleNames  = currentRequestRolesSafe
+    )
+
+  //@XPathFunction
+  def isConfigurationAuthorized: Boolean =
+    isSystemAdmin
+
+  //@XPathFunction
+  def isGlobalReindexAuthorized: Boolean =
+    isSystemAdmin
+
+  //@XPathFunction
+  def isConsoleAuthorized: Boolean =
+    isConsoleAuthorizedFor(
+      fbConfigurationOpt = formBuilderPermissionsConfiguration,
+      propertySet        = CoreCrossPlatformSupport.properties,
+      incomingRoleNames  = currentRequestRolesSafe
+    )
+
+  //@XPathFunction
+  def isFormsAdminAuthorized: Boolean =
+    formsAdminPermissions.nonEmpty
+
+  //@XPathFunction
+  def hasFormsAdminPermissionForAppForm(app: String, form: String): Boolean =
+    hasFormBuilderPermissionForAppForm(formsAdminPermissions, AppForm(app, form))
+
+  //@XPathFunction
+  def isAdminAuthorized: Boolean =
+    isFormsAdminAuthorized || isConfigurationAuthorized || isConsoleAuthorized
 
   //@XPathFunction
   def isFormBuilderAuthorized: Boolean = {
     val configurationOpt = formBuilderPermissionsConfiguration
     findConfiguredRoles(configurationOpt).isEmpty ||
-      formBuilderPermissions(configurationOpt, orbeonRolesFromCurrentRequest).nonEmpty
+      formBuilderPermissions(configurationOpt, currentRequestRolesSafe).nonEmpty
   }
 
   //@XPathFunction
   def isFormBuilderPublishAuthorized(app: String, form: String): Boolean = {
     val configurationOpt = formBuilderPermissionsConfiguration
     findConfiguredRoles(configurationOpt).isEmpty ||
-      hasFormBuilderPermissionForAppForm(formBuilderPermissions(configurationOpt, orbeonRolesFromCurrentRequest), AppForm(app, form))
+      hasFormBuilderPermissionForAppForm(formBuilderPermissions(configurationOpt, currentRequestRolesSafe), AppForm(app, form))
   }
 
   //@XPathFunction

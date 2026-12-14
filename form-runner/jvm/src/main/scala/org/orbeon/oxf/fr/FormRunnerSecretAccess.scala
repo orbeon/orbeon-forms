@@ -113,8 +113,9 @@ object FormRunnerSecretAccess {
 
   def isHardLockedServerOnlyProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
-    ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) ||
-      isAllowedEncryptedSystemProperty(trimmed)                    ||
+    ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed)     ||
+      FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(trimmed) ||
+      isAllowedEncryptedSystemProperty(trimmed)                        ||
       trimmed.startsWith(FieldEncryptionPasswordProperty + ".")
   }
 
@@ -156,7 +157,10 @@ object FormRunnerSecretAccess {
 
   def isAllowedEncryptedDatabaseProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
-    if (ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed))
+    if (
+      ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed) ||
+      FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(trimmed)
+    )
       false
     else
       isAllowedEncryptedSystemProperty(trimmed) || isUserSecretPropertyName(trimmed)

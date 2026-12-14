@@ -2226,6 +2226,10 @@
         <label>Макс. число отслеживаемых недавних сеансов</label>
         <hint>Максимальное число завершённых сеансов форм, сохраняемых в памяти &lt;code class="fr-config-prop-name"&gt;oxf.fr.analytics.max-recent-sessions&lt;/code&gt;</hint>
     </analytics-max-recent-sessions>
+    <console-roles>
+        <label>Авторизованные роли для системной консоли</label>
+        <hint>Разделённые запятыми или пробелами имена ролей, которым разрешён доступ к системной консоли &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.roles&lt;/code&gt;</hint>
+    </console-roles>
     <console-history-enable>
         <label>Включить сбор истории метрик</label>
         <hint>Собирать в фоновом режиме историю метрик JVM и кэшей для &lt;code&gt;/fr/console&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.history.enable&lt;/code&gt;</hint>

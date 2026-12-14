@@ -846,11 +846,11 @@
             <xf:dispatch event="xforms-ready" name="fr-visit-all" targetid="fr-error-summary-model"/>
 
             <!-- Only for the theme editor of the Configuration page, with the same access as that page -->
-            <xf:action event="xforms-ready">
+            <xf:action event="xforms-model-construct-done xforms-ready">
                 <xf:action if="not(frf:isThemeEditorEnabled())" type="xpath">
                     frf:sendError(404)
                 </xf:action>
-                <xf:action if="not(frf:isFormBuilderAuthorized())" type="xpath">
+                <xf:action if="not(frf:isConfigurationAuthorized())" type="xpath">
                     frf:sendError(403)
                 </xf:action>
             </xf:action>

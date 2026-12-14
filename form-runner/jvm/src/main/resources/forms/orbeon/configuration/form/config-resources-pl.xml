@@ -2226,6 +2226,10 @@
         <label>Maks. liczba śledzonych ostatnich sesji</label>
         <hint>Maksymalna liczba zakończonych sesji formularzy przechowywanych w pamięci &lt;code class="fr-config-prop-name"&gt;oxf.fr.analytics.max-recent-sessions&lt;/code&gt;</hint>
     </analytics-max-recent-sessions>
+    <console-roles>
+        <label>Role uprawnione do konsoli systemowej</label>
+        <hint>Oddzielone przecinkami lub spacjami nazwy ról uprawnionych do dostępu do konsoli systemowej &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.roles&lt;/code&gt;</hint>
+    </console-roles>
     <console-history-enable>
         <label>Włącz próbkowanie historii metryk</label>
         <hint>Zbieraj w tle historię metryk JVM i pamięci podręcznej dla strony &lt;code&gt;/fr/console&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.console.history.enable&lt;/code&gt;</hint>

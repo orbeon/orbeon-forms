@@ -19,7 +19,6 @@ import org.orbeon.io.CharsetNames
 import org.orbeon.oxf.common.ValidationException
 import org.orbeon.oxf.externalcontext.ExternalContext.Request
 import org.orbeon.oxf.fr.*
-import org.orbeon.oxf.fr.FormRunner.{formBuilderPermissions, orbeonRolesFromCurrentRequest}
 import org.orbeon.oxf.fr.FormRunnerHome.RemoteServer
 import org.orbeon.oxf.fr.FormRunnerPersistence.{getPersistenceURLHeadersFromProvider, getProviders}
 import org.orbeon.oxf.fr.permission.PermissionsAuthorization
@@ -169,7 +168,7 @@ trait FormProxyLogic { this: PersistenceProxy.type =>
     // Add operations (computed from local permissions) to the forms and remove forms the user can't perform any operation on
     val formsWithLocalOperations = mergedForms.flatMap {
       _.withOperationsFromPermissions(
-        fbPermissions          = formBuilderPermissions(FormRunner.formBuilderPermissionsConfiguration, orbeonRolesFromCurrentRequest),
+        fbPermissions          = FormRunner.formsAdminPermissions,
         allForms               = formRequest.allForms,
         ignoreAdminPermissions = formRequest.ignoreAdminPermissions,
         credentialsOpt         = PermissionsAuthorization.findCurrentCredentialsFromSession

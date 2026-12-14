@@ -17,7 +17,7 @@
 @fbToolbarWidth: 224px;
 @fbOutlineWidth: @fbToolbarWidth;
 @fbWindowBarWidth: 32px;
-@fbNavbarHeight: 44px;
+@fbNavbarHeight: 54px;
 @fbBottomHeight: 54px;
 @fbControlToolbarHeight: 38px;
 @fbGridIconsGutter: 0px;
@@ -6881,38 +6881,44 @@ body.orbeon {
         box-shadow: none;
     }
 
-    // Top Form Builder navbar only. .fb-navbar.navbar so these win the specificity tie against the Bootstrap 5
-    // override's dark .orbeon .navbar rules.
+    // Top Form Builder navbar only. .fb-navbar.navbar so these win the specificity tie against .orbeon .navbar.
     .fb-navbar.navbar {
         position: absolute;
         top: 0;                                                              // pin full-width to the top (Bootstrap 5 has no .navbar-fixed-top)
         left: 0;
         right: 0;
+        height: @fbNavbarHeight;
+        box-sizing: border-box;
         margin-bottom: 0;                                                    // the content below (.fr-top) has its own padding
         padding: 0;                                                          // the inner carries our padding
         border-radius: 0;                                                    // override Bootstrap rounded corners
-        border-bottom: 1px solid var(--orbeon-base-border-color);
-        background-color: var(--orbeon-fb-navbar-background-color);
+        border-bottom: var(--orbeon-navbar-border-bottom);
+        background-color: var(--orbeon-navbar-background-color);
         .navbar-inner {
             display: flex;
             align-items: center;
             width: 100%;
-            min-height: 43px;
-            padding: 0 20px;
-            background-color: var(--orbeon-fb-navbar-background-color);
+            height: 100%;
+            padding: 0 15px;
+            background-color: transparent;
             .container {
                 display: flex;
                 flex-wrap: nowrap;
                 align-items: center;
                 width: 100%;
                 max-width: none; // override Bootstrap 5 .container responsive max-widths
+                padding-left: 0;
+                padding-right: 0;
                 column-gap: 0;
+                .navbar-brand {
+                    margin-right: 20px;
+                }
                 &> :not(h1) {
                     flex-shrink: 0;
                 }
                 h1 {
                     min-width: 0;
-                    color: var(--orbeon-fb-navbar-color);
+                    color: var(--orbeon-navbar-title-color);
                     margin: 0; // so align-items: center actually centers it
                 }
                 .nav {
@@ -6932,22 +6938,25 @@ body.orbeon {
                         &> a {
                             display: inline-block;
                             padding: 5px 15px;
+                            border-radius: var(--orbeon-button-border-radius);
                             line-height: 1.5;
+                            &:hover {
+                                background-color: var(--orbeon-navbar-hover-background-color);
+                            }
                         }
                     }
                 }
                 // Bootstrap 2's navbar-link look (Bootstrap 5 leaves default blue underlined anchors)
                 .nav > li > a,
                 .fr-navbar-home-link a {
-                    color: var(--orbeon-fb-navbar-color);
+                    color: var(--orbeon-navbar-color);
                     text-decoration: none;
                     &:hover,
                     &:focus {
-                        color: var(--orbeon-fb-navbar-hover-color);
+                        color: var(--orbeon-navbar-color);
                         text-decoration: none;
                     }
                 }
-                // --orbeon-navbar-color (white, for the dark navbar) is invisible on this light header
                 .fr-navbar-home-link a i {
                     color: inherit;
                 }
@@ -6958,10 +6967,10 @@ body.orbeon {
                     border       : 0;
                     border-radius: var(--orbeon-button-border-radius);
                     line-height  : 1.5;
-                    color        : var(--orbeon-fb-navbar-color);
+                    color        : var(--orbeon-navbar-color);
                     &:hover,
                     &:focus {
-                        color: var(--orbeon-fb-navbar-hover-color);
+                        color: var(--orbeon-navbar-color);
                     }
                     &:hover {
                         background-color: var(--orbeon-navbar-hover-background-color);
@@ -6977,10 +6986,10 @@ body.orbeon {
                         display: none; // Don't show "No errors on form" icon, as Form Builder forms are typically valid
                     }
                     i {
-                        color: var(--orbeon-fb-navbar-color);
+                        color: var(--orbeon-navbar-color);
                         &:hover,
                         &:focus {
-                            color: var(--orbeon-fb-navbar-hover-color);
+                            color: var(--orbeon-navbar-color);
                         }
                     }
                     .fr-data-icon {
@@ -6988,11 +6997,11 @@ body.orbeon {
                         &:focus-within,
                         &.show {
                             i {
-                                color: var(--orbeon-fb-navbar-hover-color);
+                                color: var(--orbeon-navbar-color);
                             }
                         }
                         &.show {
-                            background-color: var(--orbeon-fb-hover-background-color);
+                            background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
                         }
                     }
                 }
@@ -7064,8 +7073,7 @@ body.orbeon {
         }
     }
 
-    // Top navbar admin, language, and color scheme selectors: same clickable zone, but a light open-state highlight
-    // for the light header. Deep selector to win over the generic .nav > li > a and a.btn-secondary colors.
+    // Top navbar admin, language, and color scheme selectors: match the summary navbar clickable zone and highlight
     .fb-navbar.navbar .navbar-inner .container {
         .fr-admin-nav,
         .fr-language-choice,
@@ -7075,10 +7083,10 @@ body.orbeon {
                 padding: 5px 15px;
                 border-radius: var(--orbeon-button-border-radius);
                 line-height: 1.5;
-                color: var(--orbeon-fb-navbar-color);
+                color: var(--orbeon-navbar-color);
                 &:hover,
                 &:focus {
-                    color: var(--orbeon-fb-navbar-hover-color);
+                    color: var(--orbeon-navbar-color);
                 }
                 &:hover:not(.show) {
                     background-color: var(--orbeon-navbar-hover-background-color);
@@ -7093,8 +7101,8 @@ body.orbeon {
                 &.show,
                 &.show:hover,
                 &.show:focus {
-                    background-color: var(--orbeon-fb-hover-background-color);
-                    color: var(--orbeon-fb-navbar-hover-color);
+                    background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
+                    color: var(--orbeon-navbar-color);
                 }
             }
         }

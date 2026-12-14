@@ -235,4 +235,20 @@ class SimpleActionsTest
       }
     }
   }
+
+  describe("#8228: Legacy action response steps are reordered when migrated to action syntax") {
+
+    it("must preserve the order of response steps") {
+      val (processorService, docOpt, _) =
+        runFormRunner("issue", "8228", "new")
+
+      val doc = docOpt.get
+
+      withTestExternalContext { _ =>
+        withFormRunnerDocument(processorService, doc) {
+          assert(resolveObject[XFormsValueControl]("control-1-control").map(_.getValue(EventCollector.Throw)).contains("Hello from dataset"))
+        }
+      }
+    }
+  }
 }

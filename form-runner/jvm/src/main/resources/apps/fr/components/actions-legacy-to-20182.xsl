@@ -214,41 +214,38 @@
 
                 <xsl:for-each select="
                     $response-act//xf:action[
-                        tokenize(@class, '\s+') = 'fr-set-control-value-action'
+                        tokenize(@class, '\s+') = $response-action-classes
                     ]">
-                    <xsl:variable name="ctl"
-                        select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'control-name']))"/>
-                    <xsl:variable name="val" select="fr:var-value(xf:var[@name = 'control-value'])"/>
-                    <fr:control-setvalue control="{$ctl}" value="{$val}"/>
-                </xsl:for-each>
-
-                <xsl:for-each select="
-                    $response-act//xf:action[
-                        tokenize(@class, '\s+') = 'fr-itemset-action'
-                    ]">
-                    <xsl:variable name="ctl"
-                        select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'control-name']))"/>
-                    <xsl:variable name="items" select="fr:var-value(xf:var[@name = 'response-items'])"/>
-                    <!-- `test/resources/org/orbeon/oxf/fb/template.xml` has case where the `xf:var` for the item label
-                         and value are inside a nested `xf:action`. 2025.1 doesn't produce that additional nesting,
-                         but it's possible that an earlier version did. -->
-                    <xsl:variable name="label" select="fr:var-value(.//xf:var[@name = 'item-label'])"/>
-                    <xsl:variable name="value" select="fr:var-value(.//xf:var[@name = 'item-value'])"/>
-                    <xsl:variable name="hint" select="if (exists(.//xf:var[@name = 'item-hint'])) then fr:var-value(.//xf:var[@name = 'item-hint']) else ''"/>
-                    <fr:control-setitems control="{$ctl}" items="{$items}" label="{$label}" value="{$value}">
-                        <xsl:if test="string-length($hint) gt 0">
-                            <xsl:attribute name="hint" select="$hint"/>
-                        </xsl:if>
-                    </fr:control-setitems>
-                </xsl:for-each>
-
-                <xsl:for-each select="
-                    $response-act//xf:action[
-                        tokenize(@class, '\s+') = 'fr-save-to-dataset-action'
-                    ]">
-                    <xsl:variable name="ds"
-                        select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'dataset-name']))"/>
-                    <fr:dataset-write name="{$ds}"/>
+                    <xsl:variable name="classes" select="tokenize(@class, '\s+')"/>
+                    <xsl:choose>
+                        <xsl:when test="$classes = 'fr-set-control-value-action'">
+                            <xsl:variable name="ctl"
+                                select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'control-name']))"/>
+                            <xsl:variable name="val" select="fr:var-value(xf:var[@name = 'control-value'])"/>
+                            <fr:control-setvalue control="{$ctl}" value="{$val}"/>
+                        </xsl:when>
+                        <xsl:when test="$classes = 'fr-itemset-action'">
+                            <xsl:variable name="ctl"
+                                select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'control-name']))"/>
+                            <xsl:variable name="items" select="fr:var-value(xf:var[@name = 'response-items'])"/>
+                            <!-- `test/resources/org/orbeon/oxf/fb/template.xml` has case where the `xf:var` for the item label
+                                 and value are inside a nested `xf:action`. 2025.1 doesn't produce that additional nesting,
+                                 but it's possible that an earlier version did. -->
+                            <xsl:variable name="label" select="fr:var-value(.//xf:var[@name = 'item-label'])"/>
+                            <xsl:variable name="value" select="fr:var-value(.//xf:var[@name = 'item-value'])"/>
+                            <xsl:variable name="hint" select="if (exists(.//xf:var[@name = 'item-hint'])) then fr:var-value(.//xf:var[@name = 'item-hint']) else ''"/>
+                            <fr:control-setitems control="{$ctl}" items="{$items}" label="{$label}" value="{$value}">
+                                <xsl:if test="string-length($hint) gt 0">
+                                    <xsl:attribute name="hint" select="$hint"/>
+                                </xsl:if>
+                            </fr:control-setitems>
+                        </xsl:when>
+                        <xsl:when test="$classes = 'fr-save-to-dataset-action'">
+                            <xsl:variable name="ds"
+                                select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'dataset-name']))"/>
+                            <fr:dataset-write name="{$ds}"/>
+                        </xsl:when>
+                    </xsl:choose>
                 </xsl:for-each>
             </xsl:variable>
             <xsl:choose>

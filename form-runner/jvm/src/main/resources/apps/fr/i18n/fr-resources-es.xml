@@ -884,7 +884,7 @@
         <descriptions>
             <forms>Acceder a formularios publicados y en curso</forms>
             <published-forms>Acceder a tus formularios publicados</published-forms>
-            <form-builder-forms>Ver i editar tus formularios de Form-Builder</form-builder-forms>
+            <form-builder-forms>Ver y editar tus formularios de Form-Builder</form-builder-forms>
             <demo-forms>Pruebe la colección de formularios de demostración de Orbeon Forms</demo-forms>
             <demo-features>Pruebe demostraciones de funciones específicas de Orbeon Forms</demo-features>
         </descriptions>

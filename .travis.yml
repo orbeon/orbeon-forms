@@ -27,7 +27,6 @@ addons:
 cache:
   directories:
   - "$HOME/.cache/coursier"
-  - "$HOME/.cache/sbt"
   - "$HOME/.m2/repository"
   - "$HOME/.sbt/boot"
   - "$HOME/.sbt/launchers"

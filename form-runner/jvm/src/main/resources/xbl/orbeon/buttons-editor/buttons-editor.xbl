@@ -4061,7 +4061,7 @@
 
                                                 <xf:trigger
                                                     id="fr-be-revert-process-btn"
-                                                    appearance="xxf:mini xxf:danger"
+                                                    appearance="xxf:outline xxf:danger xxf:small"
                                                     ref="$dlg-scope-proc">
                                                     <xf:label>
                                                         <xh:i class="fa fa-fw {if ($dlg-is-builtin) then 'fa-rotate-left' else 'fa-trash'}" aria-hidden="true"/>

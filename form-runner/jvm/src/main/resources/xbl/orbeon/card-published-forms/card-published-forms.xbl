@@ -263,23 +263,6 @@
                     instance('fr-ui-instance')/@state      = 'done'   and
                     exists($unfiltered-total-opt)                     and
                     $unfiltered-total-opt                   = 0"/>
-            <xf:var name="show-more"        value="$search-total gt $page-size"/>
-            <xf:var
-                name="show-more-href"
-                value="
-                    if ($include-in-progress and exists($authoring-summary-href) and exists($forms) and empty($forms[not(@published = 'false')])) then
-                        $authoring-summary-href
-                    else
-                        string-join(
-                            (
-                                '/fr/forms',
-                                if (exists($app-filter)) then
-                                    ('?fr-search-app=exact:', $app-filter)
-                                else
-                                    ()
-                            ),
-                            ''
-                        )"/>
             <xf:var
                 name="published-forms-href"
                 value="
@@ -401,20 +384,6 @@
                             <xf:send submission="fr-read-demo-forms-submission"/>
                         </xf:action>
                     </xf:trigger>
-                    <xh:a
-                        href="{($authoring-summary-href, '#')[1]}"
-                        title="{$form-builder-forms-label}"
-                        aria-label="{$form-builder-forms-label}"
-                        class="fr-card-action-btn {'xforms-hidden'[empty($authoring-summary-href)]}">
-                        <xh:i class="fa fa-pen-to-square" aria-hidden="true"/>
-                    </xh:a>
-                    <xh:a
-                        href="{$published-forms-href}"
-                        title="{$published-forms-label}"
-                        aria-label="{$published-forms-label}"
-                        class="fr-card-action-btn">
-                        <xh:i class="fa fa-list" aria-hidden="true"/>
-                    </xh:a>
                 </fr:card-actions>
 
                 <fr:card-body>
@@ -601,10 +570,22 @@
                             <xf:label ref="xxf:r('home-summary.titles.last-modified', '|fr-fr-resources|')"/>
                         </xf:output>
                     </xh:span>
-                    <xh:a href="{$show-more-href}" class="fr-card-show-more {'xforms-hidden'[not($show-more)]}">
-                        <xh:span><xf:output value="xxf:r('landing.show-more', '|fr-fr-resources|')"/></xh:span>
-                        <xh:i class="fa fa-arrow-right" aria-hidden="true"/>
-                    </xh:a>
+                    <xh:div class="fr-card-footer-actions">
+                        <xh:a
+                            href="{$published-forms-href}"
+                            title="{$published-forms-label}"
+                            aria-label="{$published-forms-label}"
+                            class="fr-card-action-btn">
+                            <xh:i class="fa fa-list" aria-hidden="true"/>
+                        </xh:a>
+                        <xh:a
+                            href="{($authoring-summary-href, '#')[1]}"
+                            title="{$form-builder-forms-label}"
+                            aria-label="{$form-builder-forms-label}"
+                            class="fr-card-action-btn {'xforms-hidden'[empty($authoring-summary-href)]}">
+                            <xh:i class="fa fa-pen-to-square" aria-hidden="true"/>
+                        </xh:a>
+                    </xh:div>
                 </fr:card-footer>
             </fr:card>
         </xbl:template>

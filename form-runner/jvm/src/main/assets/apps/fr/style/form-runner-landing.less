@@ -660,13 +660,70 @@
             border-color: CanvasText;
         }
 
+        .fr-card-header-actions,
+        .fr-card-footer-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15em;
+            flex: 0 0 auto;
+
+            .fr-card-action-btn {
+                &.xforms-hidden,
+                &.xforms-disabled {
+                    display: none !important;
+                }
+            }
+
+            a.fr-card-action-btn,
+            .fr-card-action-btn button.btn-link {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-inline-size: 26px;
+                min-block-size: 26px;
+                padding: 0 0.35em;
+                margin: 0;
+                border: 1px solid transparent;
+                border-radius: var(--orbeon-landing-tile-border-radius);
+                background: transparent;
+                color: var(--orbeon-landing-card-footer-color);
+                font-size: 0.92em;
+                line-height: 1;
+                text-decoration: none;
+                box-shadow: none;
+                cursor: pointer;
+                transition: color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                            background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                            border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+
+                @media (prefers-reduced-motion: reduce) {
+                    transition: none;
+                }
+
+                @media (hover: hover) {
+                    &:hover {
+                        color: var(--orbeon-base-color);
+                        background-color: var(--orbeon-pill-muted-background-color);
+                        border-color: var(--orbeon-pill-muted-border-color);
+                        text-decoration: none;
+                    }
+                }
+
+                &:focus-visible {
+                    color: var(--orbeon-base-color);
+                    outline: 2px solid var(--orbeon-focus-border-color);
+                    outline-offset: -2px;
+                }
+            }
+        }
+
         .card-header.fr-card-header {
             display: flex;
             align-items: safe center;
             justify-content: space-between;
             gap: 0.5em;
             min-block-size: 2.85em;
-            padding: 0.55em 0.85em 0.55em 1em;
+            padding: 0.55em 0.65em 0.55em 1em;
             color: var(--orbeon-landing-card-header-color);
             background-color: var(--orbeon-landing-card-header-background-color);
             border-bottom: 1px solid var(--orbeon-landing-card-border-color);
@@ -707,62 +764,6 @@
 
                     &.xforms-hidden {
                         display: none;
-                    }
-                }
-            }
-
-            .fr-card-header-actions {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.15em;
-                flex: 0 0 auto;
-
-                .fr-card-action-btn {
-                    &.xforms-hidden,
-                    &.xforms-disabled {
-                        display: none !important;
-                    }
-                }
-
-                a.fr-card-action-btn,
-                .fr-card-action-btn button.btn-link {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    min-inline-size: 26px;
-                    min-block-size: 26px;
-                    padding: 0 0.35em;
-                    margin: 0;
-                    border: 1px solid transparent;
-                    border-radius: var(--orbeon-landing-tile-border-radius);
-                    background: transparent;
-                    color: var(--orbeon-landing-card-footer-color);
-                    font-size: 0.92em;
-                    line-height: 1;
-                    text-decoration: none;
-                    box-shadow: none;
-                    cursor: pointer;
-                    transition: color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
-                                background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
-                                border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
-
-                    @media (prefers-reduced-motion: reduce) {
-                        transition: none;
-                    }
-
-                    @media (hover: hover) {
-                        &:hover {
-                            color: var(--orbeon-base-color);
-                            background-color: var(--orbeon-pill-muted-background-color);
-                            border-color: var(--orbeon-pill-muted-border-color);
-                            text-decoration: none;
-                        }
-                    }
-
-                    &:focus-visible {
-                        color: var(--orbeon-base-color);
-                        outline: 2px solid var(--orbeon-focus-border-color);
-                        outline-offset: -2px;
                     }
                 }
             }
@@ -1730,6 +1731,10 @@
         background-color: var(--orbeon-landing-card-footer-background-color);
         border-top: 1px solid var(--orbeon-landing-card-border-color);
 
+        &:has(> .fr-card-footer-actions) {
+            padding-inline-end: ~"calc(0.65em / 0.86)";
+        }
+
         &:not(:has(> :not(.xforms-hidden):not(.xforms-disabled))) {
             display: none;
         }
@@ -1765,6 +1770,18 @@
             background-color: transparent;
             box-shadow: none;
             cursor: default;
+        }
+
+        .fr-card-footer-actions {
+            gap: ~"calc(0.15em / 0.86)";
+            margin-inline-start: auto;
+            margin-block: -0.28em;
+
+            a.fr-card-action-btn,
+            .fr-card-action-btn button.btn-link {
+                padding: 0;
+                font-size: ~"calc(0.92em / 0.86)";
+            }
         }
 
         .fr-card-show-more {

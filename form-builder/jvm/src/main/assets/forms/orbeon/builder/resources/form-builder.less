@@ -508,8 +508,12 @@ body.orbeon {
             right: @fbGutter + @fbWindowBarWidth + @fbGutter + @fbOutlineWidth + (@fbGutter / 2);
         }
 
-        &.fb-hide-cell-badges .fb-main-inner .fr-body .xbl-fr-grid .fr-grid.fr-editable .fr-grid-td > .xforms-group.fb-control-cell-badges {
-            display: none;
+        &.fb-hide-cell-badges .fb-main-inner .fr-body .xbl-fr-grid .fr-grid.fr-editable .fr-grid-td {
+            --fb-cell-badges-reserve: 0px;
+
+            & > .xforms-group.fb-control-cell-badges {
+                display: none;
+            }
         }
 
         .fb-main-inner {
@@ -6290,7 +6294,7 @@ body.orbeon {
     .fb-label-editor {
         position: absolute; // If not explicitly set, setOffset() uses position: relative, which creates scrollbars
         top: 0; left: 0;    // So the first call to setOffset() works when the page is scrolled, see issue #2093
-        z-index: 1;         // For the editor to be above control, allowing it to catch clicks, see issue #3410
+        z-index: 6;         // Above cell badges (3), top control name tab (4), and side editors (5), see #3410/#8217
         display: flex;
         input[type='text'] {
             flex-flow: column;
@@ -6582,6 +6586,7 @@ body.orbeon {
                 // In regular grid content
                 .fr-grid-td {
                     position: relative;
+                    --fb-cell-badges-reserve: 0px;
 
                     & > .xbl-component, & > .xforms-control, & > .xforms-group:not(.fb-control-cell-badges), & > .xforms-label {
                         margin: @densityMarginTopBottom @densityMarginLeftRight;
@@ -6589,6 +6594,11 @@ body.orbeon {
                         & > .xforms-label, & > .xforms-hint {
                             min-height: 20px; // Use min-height instead of height so text wraps if it doesn't fit on 1 line
                             display: block;
+                        }
+
+                        & > .xforms-label {
+                            box-sizing: border-box;
+                            padding-right: var(--fb-cell-badges-reserve);
                         }
                     }
 
@@ -6741,7 +6751,8 @@ body.orbeon {
                             display: none;
                         }
 
-                        .fb-control-cell-badge {
+                        .fb-control-cell-badge,
+                        .fb-control-cell-badges-summary {
                             display: inline-flex;
                             align-items: center;
                             gap: 2px;
@@ -6763,6 +6774,11 @@ body.orbeon {
                                 color: var(--orbeon-fb-canvas-overlay-hover-color);
                                 background-color: var(--orbeon-fb-canvas-overlay-hover-background-color);
                                 box-shadow: var(--orbeon-fb-canvas-cell-badge-hover-box-shadow);
+                            }
+
+                            &:focus-visible {
+                                outline: 2px solid var(--orbeon-focus-border-color);
+                                outline-offset: 2px;
                             }
 
                             &.xforms-hidden {
@@ -6803,15 +6819,61 @@ body.orbeon {
                                 }
                             }
                         }
+
+                        .fb-control-cell-badges-summary {
+                            display: none;
+                            gap: 3px;
+                        }
+
+                        // Compact summary pill in narrow cells; expands into a floating tray on hover/focus (#8217)
+                        &.fb-badges-compact {
+                            &:focus-visible {
+                                outline: 2px solid var(--orbeon-focus-border-color);
+                                outline-offset: 2px;
+                                border-radius: 4px;
+                            }
+
+                            &:not(:hover):not(:focus-within):not(.fb-badges-expanded) {
+                                .fb-control-cell-badge {
+                                    display: none;
+                                }
+
+                                .fb-control-cell-badges-summary {
+                                    display: inline-flex;
+                                }
+                            }
+
+                            &:hover,
+                            &:focus-within,
+                            &.fb-badges-expanded {
+                                z-index: 6;
+                                top: 1px;
+                                right: ~"calc(@{densityMarginLeftRight} - 3px)";
+                                padding: 2px 3px;
+                                border-radius: 6px;
+                                background-color: var(--orbeon-form-background-color);
+                                box-shadow: var(--orbeon-fb-canvas-overlay-box-shadow);
+
+                                &.fb-badges-align-left {
+                                    right: auto;
+                                    left: ~"calc(@{densityMarginLeftRight} - 3px)";
+                                }
+
+                                .fb-control-cell-badges-summary {
+                                    display: none;
+                                }
+                            }
+                        }
+                    }
+
+                    &.fb-editing-label > .fb-control-cell-badges {
+                        opacity: 0;
+                        pointer-events: none;
                     }
 
                     & > .gu-transit ~ .fb-control-cell-badges {
                         display: none;
                     }
-                }
-
-                &.fr-repeat.fr-repeat-single-row .fr-grid-body .fr-grid-td > .fb-control-cell-badges {
-                    top: -8px;
                 }
 
                 // In grid header, for the repeat single line
@@ -6845,6 +6907,21 @@ body.orbeon {
         .fr-density-compact     { .xbl-fr-grid(@fbGridDensityMarginCompactTopBottom    , @fbGridDensityMarginCompactLeftRight);     }
         .fr-density-comfortable { .xbl-fr-grid(@fbGridDensityMarginComfortableTopBottom, @fbGridDensityMarginComfortableLeftRight); }
         .fr-density-roomy       { .xbl-fr-grid(@fbGridDensityMarginRoomyTopBottom      , @fbGridDensityMarginRoomyLeftRight);       }
+    }
+
+    .fr-view .fb-main:not(.fb-hide-cell-badges) .xbl-fr-grid .fr-grid.fr-editable {
+        // Single-row repeated grids have no label in `.fr-grid-td`: reserve top space across the entire row
+        // when any cell has visible badges so badges sit above inputs (clear of `.fb-control-editor-top`)
+        // while keeping all columns aligned within the existing `min-height` (#8217).
+        &.fr-repeat.fr-repeat-single-row .fr-grid-body:has(> .fr-grid-td > .fb-control-cell-badges:not(.xforms-disabled)) > .fr-grid-td {
+            padding-top: 23px;
+        }
+
+        // Cells with visible badges and no visible label above the control (e.g. separate-label controls, buttons,
+        // single checkboxes) need top space so badges don't overlap the control widget (#8217).
+        &:not(.fr-repeat-single-row) .fr-grid-td:has(> .fb-control-cell-badges:not(.xforms-disabled)):not(:has(> .xbl-component > .xforms-label, > .xforms-control > .xforms-label, > .xforms-group:not(.fb-control-cell-badges) > .xforms-label)) {
+            padding-top: 23px;
+        }
     }
 
     .fb-use-toolbar-message, .fb-click-message {

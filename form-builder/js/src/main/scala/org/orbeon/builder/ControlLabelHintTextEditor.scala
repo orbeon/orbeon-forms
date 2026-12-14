@@ -330,6 +330,8 @@ object ControlLabelHintTextEditor {
           Private.textInputElem.placeholder = dom.document.querySelectorT(s".fb-message-type-$labelTextOrHint").innerText
           // Hide setting visibility instead of .hide(), as we still want the label to take space, on which we show the input
           currentLabelHint.style.visibility = "hidden"
+          if (Private.getEditorType == EditorType.Label)
+            currentLabelHint.closestOpt(".fr-grid-td").foreach(_.classList.add("fb-editing-label"))
           Private.startEdit(currentValue, clickOffsetOpt)
           if (isButton) {
             val buttonHeight = currentLabelHint.offsetHeight
@@ -366,10 +368,12 @@ object ControlLabelHintTextEditor {
           Private.annotateWithLhhaClass(false)
           resourceEditorCurrentLabelHintOpt.foreach { labelHint =>
             labelHint.style.visibility = ""
+            labelHint.closestOpt(".fr-grid-td").foreach(_.classList.remove("fb-editing-label"))
             Private.setLabelHintHtml(isHTML)
             // Update values in the DOM, without waiting for the server to send us the value
             Private.labelHintValue(labelHint, sanitized)
           }
+          CellBadges.update()
           ControlEditor.refreshEditors()
 
           // Clean state

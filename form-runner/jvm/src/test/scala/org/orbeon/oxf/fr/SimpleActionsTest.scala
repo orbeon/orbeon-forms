@@ -251,4 +251,21 @@ class SimpleActionsTest
       }
     }
   }
+
+  describe("#8230: Legacy action or service names containing -binding or -submission are truncated when migrated to action syntax") {
+
+    it("must preserve action and service names containing -binding and -submission") {
+      val (processorService, docOpt, _) =
+        runFormRunner("issue", "8230", "new")
+
+      val doc = docOpt.get
+
+      withTestExternalContext { _ =>
+        withFormRunnerDocument(processorService, doc) {
+          assert(resolveObject[XFormsValueControl]("result-1-control").map(_.getValue(EventCollector.Throw)).contains("Afghanistan"))
+          assert(resolveObject[XFormsValueControl]("result-2-control").map(_.getValue(EventCollector.Throw)).contains("Akrotiri"))
+        }
+      }
+    }
+  }
 }

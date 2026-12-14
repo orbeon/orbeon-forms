@@ -466,7 +466,7 @@
             </xsl:if>
             <!-- https://github.com/orbeon/orbeon-forms/issues/4606 -->
             <xsl:apply-templates select="xf:header"/>
-            <xsl:variable name="service-name" select="substring-before(@id, '-submission')"/>
+            <xsl:variable name="service-name" select="fr:strip-suffix(@id, '-submission')"/>
             <xsl:for-each
                 select="
                     ancestor::xf:model[1]/fr:action[@version = '2018.2']//fr:service-call[
@@ -515,7 +515,7 @@
         <xsl:variable
             name="overriding-call-ids"
             select="
-                let $service-name := substring-before(../@id, '-submission')
+                let $service-name := fr:strip-suffix(../@id, '-submission')
                 return
                     for $sc in ancestor::xf:model[1]/fr:action[@version = '2018.2']//fr:service-call[
                         @service = $service-name and

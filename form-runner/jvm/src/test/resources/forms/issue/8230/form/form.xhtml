@@ -1,0 +1,131 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns:ev="http://www.w3.org/2001/xml-events"
+         xmlns:xi="http://www.w3.org/2001/XInclude"
+         xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+         xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+         xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+         xmlns:exf="http://www.exforms.org/exf/1-0"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:saxon="http://saxon.sf.net/"
+         xmlns:sql="http://orbeon.org/oxf/xml/sql"
+         xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+         xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true"
+                  xxf:analysis.calculate="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <grid-1>
+                            <result-1/>
+                            <result-2/>
+                        </grid-1>
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1">
+                        <xf:bind id="result-1-bind" ref="result-1" name="result-1" xxf:whitespace="trim"/>
+                        <xf:bind id="result-2-bind" ref="result-2" name="result-2" xxf:whitespace="trim"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>issue</application-name>
+                    <form-name>8230</form-name>
+                    <title xml:lang="en">Issue #8230: Legacy action and service names containing -binding or -submission</title>
+                    <description xml:lang="en"/>
+                    <grid-tab-order>default</grid-tab-order>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <result-1><label>Result 1</label><hint/></result-1>
+                        <result-2><label>Result 2</label><hint/></result-2>
+                        <section-1><label/></section-1>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="my-submission-countries-instance" class="fr-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;params/&gt;</body>
+            </xf:instance>
+            <xf:submission id="my-submission-countries-submission" class="fr-service"
+                           resource="/fr/service/custom/orbeon/controls/countries?all=true"
+                           method="get"
+                           serialization="none"
+                           mediatype=""/>
+
+            <xf:action id="my-binding-a-binding">
+                <xf:action event="fr-run-form-load-action-after-controls"
+                           ev:observer="fr-form-model"
+                           if="true()">
+                    <xf:send submission="my-submission-countries-submission"/>
+                </xf:action>
+                <xf:action event="xforms-submit" ev:observer="my-submission-countries-submission">
+                    <xf:var name="request-instance-name" value="'my-submission-countries-instance'"/>
+                    <xf:action/>
+                </xf:action>
+                <xf:action event="xforms-submit-done" ev:observer="my-submission-countries-submission">
+                    <xf:action class="fr-set-control-value-action">
+                        <xf:var name="control-name" value="'result-1'"/>
+                        <xf:var name="control-value" value="/countries/country[1]/name"/>
+                    </xf:action>
+                </xf:action>
+            </xf:action>
+
+            <xf:action id="my-binding-b-binding">
+                <xf:action event="fr-run-form-load-action-after-controls"
+                           ev:observer="fr-form-model"
+                           if="true()">
+                    <xf:send submission="my-submission-countries-submission"/>
+                </xf:action>
+                <xf:action event="xforms-submit" ev:observer="my-submission-countries-submission">
+                    <xf:var name="request-instance-name" value="'my-submission-countries-instance'"/>
+                    <xf:action/>
+                </xf:action>
+                <xf:action event="xforms-submit-done" ev:observer="my-submission-countries-submission">
+                    <xf:action class="fr-set-control-value-action">
+                        <xf:var name="control-name" value="'result-2'"/>
+                        <xf:var name="control-value" value="/countries/country[2]/name"/>
+                    </xf:action>
+                </xf:action>
+            </xf:action>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c y="1" x="1" w="6">
+                            <xf:input id="result-1-control" bind="result-1-bind">
+                                <xf:label ref="$form-resources/result-1/label"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="1" x="7" w="6">
+                            <xf:input id="result-2-control" bind="result-2-bind">
+                                <xf:label ref="$form-resources/result-2/label"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

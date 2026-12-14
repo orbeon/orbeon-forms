@@ -82,7 +82,7 @@
     <!-- Return the trigger xf:action child: the one that fires on a known form-load, control, or section-template action-call event -->
     <xsl:function name="fr:legacy-trigger" as="element(xf:action)?">
         <xsl:param name="binding" as="element(xf:action)"/>
-        <xsl:variable name="action-call-event" select="concat('fr-call-user-', substring-before($binding/@id, '-binding'), '-action')"/>
+        <xsl:variable name="action-call-event" select="concat('fr-call-user-', fr:strip-suffix($binding/@id, '-binding'), '-action')"/>
         <xsl:sequence select="
             $binding/xf:action[
                 tokenize((@event, @ev:event)[1], '\s+') = (
@@ -99,14 +99,14 @@
         <xsl:param name="binding" as="element(xf:action)"/>
         <xsl:variable name="sub" select="fr:legacy-trigger($binding)/xf:send/@submission/string()"/>
         <xsl:if test="exists($sub) and ends-with($sub, '-submission')">
-            <xsl:sequence select="substring-before($sub, '-submission')"/>
+            <xsl:sequence select="fr:strip-suffix($sub, '-submission')"/>
         </xsl:if>
     </xsl:function>
 
     <!-- Convert legacy action bindings to fr:listener + fr:action[@version='2018.2'] -->
     <xsl:template match="xf:action[ends-with(@id, '-binding')]">
         <xsl:variable name="binding"      select="."/>
-        <xsl:variable name="action-name"  select="substring-before(@id, '-binding')"/>
+        <xsl:variable name="action-name"  select="fr:strip-suffix(@id, '-binding')"/>
         <xsl:variable name="trigger"      select="fr:legacy-trigger($binding)"/>
         <xsl:variable name="service-name" select="fr:legacy-service-name($binding)"/>
         <xsl:variable name="request-act"   select="xf:action[tokenize((@event, @ev:event)[1], '\s+') = 'xforms-submit'][1]"/>
@@ -131,10 +131,7 @@
                     <xsl:attribute name="controls" select="
                         string-join(
                             for $o in tokenize(normalize-space($observer), '\s+')[. != '']
-                            return
-                                if (ends-with($o, '-control'))
-                                then substring($o, 1, string-length($o) - string-length('-control'))
-                                else $o,
+                            return fr:strip-suffix($o, '-control'),
                             ' '
                         )"/>
                 </xsl:if>

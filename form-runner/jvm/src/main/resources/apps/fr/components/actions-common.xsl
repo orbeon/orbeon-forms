@@ -17,6 +17,16 @@
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
     xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
 
+    <xsl:function name="fr:strip-suffix" as="xs:string">
+        <xsl:param name="s"      as="xs:string"/>
+        <xsl:param name="suffix" as="xs:string"/>
+        <xsl:sequence select="
+            if (ends-with($s, $suffix)) then
+                substring($s, 1, string-length($s) - string-length($suffix))
+            else
+                $s"/>
+    </xsl:function>
+
     <xsl:function name="fr:check-ncname" as="xs:string">
         <xsl:param name="name" as="xs:string"/>
         <xsl:sequence

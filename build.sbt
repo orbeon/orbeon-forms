@@ -80,6 +80,7 @@ val AwsNettyVersion                  = "4.2.22.Final"
 val InfinispanVersion                = "16.2.3"
 val SqliteJdbcVersion                = "3.55.0.0"
 val PostgresqlVersion                = "42.7.15"
+val MysqlJdbcVersion                 = "8.4.0"
 val OracleJdbcVersion                = "23.26.4.0.0"
 val JsoupVersion                     = "1.23.2"
 val CommonMarkVersion                = "0.24.0"
@@ -173,7 +174,7 @@ val CoreLibraryDependencies = Seq(
   "org.apache.commons"          % "commons-dbcp2"                   % "2.9.0"           % Test,
   "com.google.guava"            % "guava"                           % "30.0-jre"        % Test,
   "org.mockito"                 % "mockito-core"                    % "5.23.0"          % Test,
-  "mysql"                       % "mysql-connector-java"            % "8.0.26"          % Test,
+  "com.mysql"                   % "mysql-connector-j"               % MysqlJdbcVersion  % Test,
   "org.postgresql"              % "postgresql"                      % PostgresqlVersion % Test,
   "org.xerial"                  % "sqlite-jdbc"                     % SqliteJdbcVersion,
   "io.github.openhtmltopdf"     % "openhtmltopdf-core"              % OpenHtmlToPdfVersion,
@@ -1594,7 +1595,7 @@ lazy val dbToS3AttachmentMigration = (project in file("tools/db-to-s3-attachment
     libraryDependencies                 += "org.typelevel"            %% "cats-core"           % CatsVersion,
     libraryDependencies                 += "org.postgresql"           % "postgresql"           % PostgresqlVersion,
     libraryDependencies                 += "org.xerial"               % "sqlite-jdbc"          % SqliteJdbcVersion,
-    libraryDependencies                 += "mysql"                    % "mysql-connector-java" % "8.0.33"          % DatabaseTest,
+    libraryDependencies                 += "com.mysql"                % "mysql-connector-j"  % MysqlJdbcVersion  % DatabaseTest,
     libraryDependencies                 += "com.oracle.database.jdbc" % "ojdbc11"              % OracleJdbcVersion % DatabaseTest,
     libraryDependencies                 += "com.ibm.db2"              % "jcc"                  % "12.1.5.0"        % DatabaseTest,
     libraryDependencies                 += "com.microsoft.sqlserver"  % "mssql-jdbc"           % "13.6.3.jre11"   % DatabaseTest,

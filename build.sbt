@@ -202,9 +202,9 @@ val CoreLibraryDependencies = Seq(
   .map(_.excludeAll(ExclusionRule("jakarta.servlet", "jakarta.servlet-api")))
 
 val RedisLibraryDependencies = Seq(
-  "org.redisson"                % "redisson-all"                    % "3.52.0",
-  "org.redisson"                % "redisson-tomcat-9"               % "3.52.0",
-  "org.apache.fury"             % "fury-core"                       % "0.10.3"
+  "org.redisson"                % "redisson-all"                    % "4.9.0",
+  "org.redisson"                % "redisson-tomcat-9"               % "4.9.0",
+  "org.apache.fory"             % "fory-core"                       % "1.7.8"
 )
 
 val ExplodedWarLibPath            = "build/orbeon-war/WEB-INF/lib"
@@ -1561,9 +1561,7 @@ lazy val orbeonRedisJars = (project in file("redis-jars-project"))
         val jarName = jar.getName.toLowerCase
         jarName.startsWith("redisson-all-") ||
         jarName.startsWith("redisson-tomcat-") ||
-        jarName.startsWith("guava-") ||
-        jarName.startsWith("failureaccess-") ||
-        jarName.startsWith("fury-core-")
+        jarName.startsWith("fory-core-")
       }
 
       val targetDir = redisJarsZipFile.getParentFile

@@ -694,6 +694,15 @@
                 </xh:html>
             </xf:instance>
 
+            <!-- The Configuration form has no Summary page: its single document is read and changed on the Configuration
+                 page only -->
+            <xf:action
+                event="xforms-model-construct-done"
+                if="$app = 'orbeon' and $form = 'configuration'"
+                type="xpath">
+                frf:sendError(404)
+            </xf:action>
+
             <!-- 1. Load form metadata -->
             <xf:action event="xforms-model-construct-done">
                 <xf:dispatch name="fr-read-versions" targetid="fr-versioning-model">

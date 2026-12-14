@@ -3383,6 +3383,13 @@ class ConfigurationPropertiesTest
         }
       }
     }
+
+    it("must have no Summary page, and keep the Summary page of other forms") {
+      for ((url, status) <- List("/fr/orbeon/configuration/summary" -> 404, "/fr/tests/wizard/summary" -> 200)) {
+        val (_, response, _, _) = TestHttpClient.connect(url = url, method = GET, headers = Map.empty, content = None)
+        assert(response.statusCode == status, url)
+      }
+    }
   }
 
   describe("Theme editor of the Configuration page") {

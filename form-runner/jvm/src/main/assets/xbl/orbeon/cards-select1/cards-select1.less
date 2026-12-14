@@ -131,6 +131,11 @@
                     }
                 }
 
+                .xforms-selected > label.radio,
+                label.radio:has(> input:checked) {
+                    cursor: default;
+                }
+
                 label.radio:has(> input:focus-visible),
                 label.checkbox:has(> input:focus-visible) {
                     .focusDecorations();

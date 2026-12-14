@@ -24,8 +24,8 @@
                     flex-direction  : row;
                     flex-wrap       : wrap;
                     align-items     : stretch;
-                    gap             : 0.2em;
-                    padding         : 0.2em;
+                    gap             : 0;
+                    padding         : 0;
                     width           : auto;
                     min-height      : var(--orbeon-control-height);
                     max-width       : 100%;
@@ -58,11 +58,11 @@
                         justify-content : center;
                         column-gap      : 0.35em;
                         width           : auto;
-                        min-block-size  : ~"calc(var(--orbeon-control-height) - 6px)";
+                        min-block-size  : ~"calc(var(--orbeon-control-height) - 2px)";
                         margin          : 0;
                         padding         : 0.25em 0.75em;
-                        border          : 1px solid transparent;
-                        border-radius   : ~"calc(var(--orbeon-control-border-radius) - 2px)";
+                        border          : 0;
+                        border-radius   : 0;
                         background-color: transparent;
                         color           : var(--orbeon-tab-inactive-color);
                         font-weight     : 500;
@@ -97,6 +97,32 @@
                     > span.radio {
                         cursor: default;
                     }
+
+                    &:first-child {
+                        > label.radio,
+                        > span.radio {
+                            border-start-start-radius: ~"calc(var(--orbeon-control-border-radius) - 1px)";
+                            border-end-start-radius  : ~"calc(var(--orbeon-control-border-radius) - 1px)";
+                        }
+                    }
+
+                    &:last-child {
+                        > label.radio,
+                        > span.radio {
+                            border-start-end-radius: ~"calc(var(--orbeon-control-border-radius) - 1px)";
+                            border-end-end-radius  : ~"calc(var(--orbeon-control-border-radius) - 1px)";
+                        }
+                    }
+                }
+
+                .xforms-selected + .xforms-selected,
+                .xforms-selected + .xforms-deselected,
+                .xforms-deselected + .xforms-selected,
+                .xforms-deselected + .xforms-deselected {
+                    > label.radio,
+                    > span.radio {
+                        border-inline-start: 1px solid var(--orbeon-base-border-color);
+                    }
                 }
 
                 .xforms-deselected > label.radio:not(:has(> input[type="radio"]:disabled)):hover {
@@ -109,9 +135,9 @@
                 .xforms-selected > span.radio,
                 .xforms-deselected > label.radio:has(> input[type="radio"]:checked) {
                     background-color: var(--orbeon-choice-selected-background-color);
-                    border-color    : var(--orbeon-choice-selected-border-color);
                     color           : var(--orbeon-choice-selected-color);
                     box-shadow      : var(--orbeon-choice-selected-box-shadow);
+                    cursor          : default;
 
                     @media (forced-colors: active) {
                         background-color   : Highlight;

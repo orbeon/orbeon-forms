@@ -88,7 +88,7 @@
                 <xh:link href="/xbl/orbeon/date/date.css" class="xforms-baseline"/>
                 <xh:link href="/xbl/orbeon/date/bootstrap-datepicker-1.8.0-dist/css/bootstrap-datepicker.css" class="xforms-baseline"/>
                 <xh:link href="/xbl/orbeon/number/number.css" class="xforms-baseline"/>
-                <xh:script src="/webjars/jquery/3.6.1/dist/jquery.min.js" class="xforms-baseline"/>
+                <xh:script src="/webjars/jquery/3.6.4/dist/jquery.min.js" class="xforms-baseline"/>
                 <xh:script src="/apps/fr/style/bootstrap-5.3.8-orbeon/js/bootstrap.bundle.min.js" class="xforms-baseline"/>
                 <xh:script src="/ops/javascript/orbeon/util/jquery-orbeon.min.js" class="xforms-baseline"/>
                 <xh:script src="/webjars/nprogress/0.2.0/nprogress.js" class="xforms-baseline"/>

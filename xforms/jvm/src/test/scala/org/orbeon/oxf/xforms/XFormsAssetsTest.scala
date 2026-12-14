@@ -41,7 +41,7 @@ class XFormsAssetsTest extends AnyFunSpec{
           ],
 
           "js": [
-            { "full": "/webjars/jquery/3.6.1/dist/jquery.js",                                "min": true  },
+            { "full": "/webjars/jquery/3.6.4/dist/jquery.js",                                "min": true  },
             { "full": "/apps/fr/style/bootstrap-5.3.8-orbeon/js/bootstrap.bundle.js",        "min": true  },
             { "full": "/ops/javascript/orbeon/util/jquery-orbeon.js",                        "min": true  },
             { "full": "/webjars/nprogress/0.2.0/nprogress.js",                               "min": false },
@@ -86,7 +86,7 @@ class XFormsAssetsTest extends AnyFunSpec{
           ],
 
           "js": [
-            { "full": "/webjars/jquery/3.6.1/dist/jquery.js",                                "min": true  },
+            { "full": "/webjars/jquery/3.6.4/dist/jquery.js",                                "min": true  },
             { "full": "/apps/fr/style/bootstrap-5.3.8-orbeon/js/bootstrap.bundle.js",        "min": true  },
             { "full": "/ops/javascript/orbeon/util/jquery-orbeon.js",                        "min": true  },
             { "full": "/webjars/nprogress/0.2.0/nprogress.js",                               "min": false },

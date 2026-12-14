@@ -17,7 +17,7 @@ import org.orbeon.builder.HtmlElementCell.*
 import org.orbeon.builder.rpc.FormBuilderRpcClient
 import org.orbeon.datatypes.{Direction, Orientation}
 import org.orbeon.facades.{Dragula, DragulaOptions}
-import org.orbeon.oxf.fr.{Cell, GridModel, WallPosition}
+import org.orbeon.oxf.fr.{Cell, WallPosition}
 import org.scalajs.dom.html
 import org.scalajs.dom
 import org.scalajs.macrotaskexecutor.MacrotaskExecutor.Implicits.*
@@ -65,18 +65,17 @@ object GridWallDnD {
 
     // Keep track of the current cell and show draggable walls
     locally {
-      Position.currentContainerChanged(
+      Position.currentContainerTransition(
         containerCache = BlockCache.cellCache,
-        wasCurrent     = (_   : Block) => {
-          currentCellOpt = None
-          if (! DndShadow.isDragging)
-            DndWall.hideAll()
-        },
-        becomesCurrent = (cell: Block) => {
-          currentCellOpt = Some(cell)
-          val isViewMode = FormRunnerUtils.isViewMode(cell.el)
-          if (! DndShadow.isDragging && ! isViewMode)
-            DndSides.show(cell)
+        onTransition   = { (oldCellOpt, newCellOpt) =>
+          if (oldCellOpt.isDefined && ! DndShadow.isDragging)
+            DndWall.hideAll(unmaskControlEditor = false)
+          currentCellOpt = newCellOpt
+          newCellOpt.foreach { cell =>
+            val isViewMode = FormRunnerUtils.isViewMode(cell.el)
+            if (! DndShadow.isDragging && ! isViewMode)
+              DndSides.show(cell)
+          }
         }
       )
     }
@@ -85,135 +84,155 @@ object GridWallDnD {
 
       def show(cell: Block): Unit = {
         val gridBody  = HtmlElementCellOps.gridForCell(cell.underlying)
-        val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBody, simplify = false, transpose = false)
+        val gridModel = BlockCache.gridModel(gridBody)
         val walls     = Cell.movableWalls(gridModel, cell.underlying)
-        walls.foreach { case (direction, wallPosition) =>
-          val wallOrientation = DndWall.wallOrientation(direction)
-          val index = direction match {
-            case Direction.Left  => cell.x          - 1
-            case Direction.Right => cell.x + cell.w - 1
-            case Direction.Up    => cell.y          - 1
-            case Direction.Down  => cell.y + cell.h - 1
+        val specs =
+          walls.map { case (direction, wallPosition) =>
+            val wallOrientation = DndWall.wallOrientation(direction)
+            val index = direction match {
+              case Direction.Left  => cell.x          - 1
+              case Direction.Right => cell.x + cell.w - 1
+              case Direction.Up    => cell.y          - 1
+              case Direction.Down  => cell.y + cell.h - 1
+            }
+            val side = wallPosition match {
+              case WallPosition.Side   => Some(direction)
+              case WallPosition.Middle => None
+            }
+            DndWall.WallSpec(index, wallOrientation, side)
           }
-          val side = wallPosition match {
-            case WallPosition.Side   => Some(direction)
-            case WallPosition.Middle => None
-          }
-          DndWall.show(gridModel, index, wallOrientation, side)
-        }
+        DndWall.showMany(specs)
       }
     }
 
     // Blocks signaling where cell borders can be dragged from and to
     object DndWall {
 
+      case class WallSpec(index: Int, orientation: Orientation, side: Option[Direction])
+
       private val walls                            = new mutable.ListBuffer[html.Element]
       private var dropTarget: Option[html.Element] = None
 
-      def show[Underlying](
-        gridModel   : GridModel[Underlying],
-        index       : Int,
-        orientation : Orientation,
-        side        : Option[Direction]
-      ): Unit = {
-        currentCellOpt.foreach { currentCell =>
+      def showMany(specs: List[WallSpec]): Unit =
+        if (specs.nonEmpty)
+          currentCellOpt.foreach { currentCell =>
+            val frGridBody = currentCell.el.ancestorOrSelfElem(BlockCache.GridBodySelector, includeSelf = false).nextOption().get
+            val frGrid     = frGridBody.parentElement
 
-          val orientationClass =
-            orientation match {
-              case Orientation.Vertical   => WallVerticalClass
-              case Orientation.Horizontal => WallHorizontalClass
-            }
+            // Phase 1: Create and append all wall elements in a single DOM mutation
+            val fragment = dom.document.createDocumentFragment()
+            val created =
+              specs.map { spec =>
+                val orientationClass =
+                  spec.orientation match {
+                    case Orientation.Vertical   => WallVerticalClass
+                    case Orientation.Horizontal => WallHorizontalClass
+                  }
 
-          val frGridBody = currentCell.el.ancestorOrSelfElem(BlockCache.GridBodySelector, includeSelf = false).nextOption().get
-          val frGrid     = frGridBody.parentElement
+                val dndHandleElem =
+                  dom.document.createElementT("div")
+                    .tap(_.classList.add(WallHandleClass))
 
-          val dndHandleElem =
-            dom.document.createElementT("div")
-              .tap(_.classList.add(WallHandleClass))
+                val dndContainerElem =
+                  dom.document.createElementT("div")
+                    .tap(_.classList.add(WallContainerClass))
+                    .tap(_.classList.add(orientationClass))
+                    .tap { el =>
+                      if (DndShadow.isDragging)
+                        el.classList.add(WallTargetClass)
+                      spec.side.foreach {
+                        case Direction.Left  => el.classList.add(WallSideLeftClass)
+                        case Direction.Right => el.classList.add(WallSideRightClass)
+                        case Direction.Up    => el.classList.add(WallSideUpClass)
+                        case Direction.Down  => el.classList.add(WallSideDownClass)
+                      }
+                    }
+                    .tap(_.dataset += DatasetIndexKey -> spec.index.toString)
+                    .tap(_.appendChild(dndHandleElem))
 
-          val dndContainerElem =
-            dom.document.createElementT("div")
-              .tap(_.classList.add(WallContainerClass))
-              .tap(_.classList.add(orientationClass))
-              .tap { el =>
-                if (DndShadow.isDragging)
-                  el.classList.add(WallTargetClass)
-                side.foreach {
-                  case Direction.Left  => el.classList.add(WallSideLeftClass)
-                  case Direction.Right => el.classList.add(WallSideRightClass)
-                  case Direction.Up    => el.classList.add(WallSideUpClass)
-                  case Direction.Down  => el.classList.add(WallSideDownClass)
+                fragment.appendChild(dndContainerElem)
+                walls.append(dndContainerElem)
+                (spec, dndContainerElem)
+              }
+            frGrid.appendChild(fragment)
+
+            // Phases 2 & 3: Single batched layout measurement pass (shared across frame), then pure style writes
+            Position.batchMeasureWrite { () =>
+              val pageXOffset    = dom.window.pageXOffset
+              val pageYOffset    = dom.window.pageYOffset
+              val scrollTop      = Position.scrollTop
+              val frGridBodyRect = frGridBody.getBoundingClientRect()
+              val gridBodyLeft   = frGridBodyRect.left + pageXOffset
+              val gridBodyTop    = frGridBodyRect.top  + pageYOffset
+
+              lazy val verticalTracksAndGap   = BlockCache.tracksAndGap(frGridBody, Orientation.Vertical)
+              lazy val horizontalTracksAndGap = BlockCache.tracksAndGap(frGridBody, Orientation.Horizontal)
+
+              val measured =
+                created.map { case (spec, elem) =>
+                  val measure = Position.measureOffset(elem, pageXOffset, pageYOffset, includeBoxMetrics = true)
+                  val (tracks, gapSize) = spec.orientation match {
+                    case Orientation.Vertical   => verticalTracksAndGap
+                    case Orientation.Horizontal => horizontalTracksAndGap
+                  }
+                  (spec, measure, tracks, gapSize)
+                }
+
+              () => {
+                measured.foreach { case (spec, measure, tracks, gapSize) =>
+                  val wallThickness =
+                    spec.orientation match {
+                      case Orientation.Vertical   => measure.contentWidth
+                      case Orientation.Horizontal => measure.contentHeight
+                    }
+                  val sideSlide =
+                    spec.side match {
+                      case Some(Direction.Left  | Direction.Up  ) => 0d
+                      case Some(Direction.Right | Direction.Down) => wallThickness
+                      case None                                   => wallThickness / 2
+                    }
+                  val gridSlide =
+                    spec.orientation match {
+                      case Orientation.Horizontal => gridBodyTop
+                      case Orientation.Vertical   => gridBodyLeft
+                    }
+                  val tracksSlide = tracks.take(spec.index).sum
+                  val gapSlide =
+                    if (spec.index > 0) {
+                      val gapCount = spec.side match {
+                        case Some(Direction.Left  | Direction.Up  ) => spec.index.toDouble
+                        case Some(Direction.Right | Direction.Down) => (spec.index - 1).toDouble
+                        case None                                   => spec.index - 0.5
+                      }
+                      gapCount * gapSize
+                    } else
+                      0d
+                  val trackOffset = gridSlide + tracksSlide - sideSlide + gapSlide
+
+                  measure.applyOffset(DomSupport.Offset(
+                    left = spec.orientation match {
+                      case Orientation.Vertical   => trackOffset
+                      case Orientation.Horizontal => currentCell.left
+                    },
+                    top  = spec.orientation match {
+                      case Orientation.Vertical   => currentCell.top - scrollTop
+                      case Orientation.Horizontal => trackOffset
+                    }
+                  ))
+                  spec.orientation match {
+                    case Orientation.Vertical   => measure.applyContentHeight(currentCell.height)
+                    case Orientation.Horizontal => measure.applyContentWidth (currentCell.width)
+                  }
                 }
               }
-              .tap(_.dataset += DatasetIndexKey -> index.toString)
-              .tap(_.appendChild(dndHandleElem))
-
-          frGrid.append(dndContainerElem)
-          walls.append(dndContainerElem)
-
-          val sideSlide = {
-            val wallThickness =
-              orientation match {
-                case Orientation.Vertical   => dndContainerElem.contentWidthOrZero
-                case Orientation.Horizontal => dndContainerElem.contentHeightOrZero
-              }
-            side match {
-              case Some(Direction.Left  | Direction.Up  ) => 0
-              case Some(Direction.Right | Direction.Down) => wallThickness
-              case None                                   => wallThickness / 2
             }
           }
 
-          def trackOffset(orientation: Orientation): Double = {
-            val gridSlide = orientation match {
-              case Orientation.Horizontal => frGridBody.getOffset.top
-              case Orientation.Vertical   => frGridBody.getOffset.left
-            }
-            val tracksSlide = Position.tracksWidth(frGridBody, orientation).take(index).sum
-            val gapSlide =
-              if (index > 0) {
-                val gapProperty = orientation match {
-                  case Orientation.Horizontal => "row-gap"
-                  case Orientation.Vertical   => "column-gap"
-                }
-                val gapSize = DomSupport.parseDoubleIgnoreTail(dom.window.getComputedStyle(frGridBody).getPropertyValue(gapProperty)).getOrElse(0d)
-                val gapCount = side match {
-                  case Some(Direction.Left  | Direction.Up  ) => index.toDouble
-                  case Some(Direction.Right | Direction.Down) => (index - 1).toDouble
-                  case None                                   => index - 0.5
-                }
-                gapCount * gapSize
-              } else
-                0d
-            gridSlide + tracksSlide - sideSlide + gapSlide
-          }
-
-          dndContainerElem.setOffset(DomSupport.Offset(
-            left = orientation match {
-              case Orientation.Vertical =>
-                trackOffset(orientation)
-              case Orientation.Horizontal =>
-                currentCell.left
-            },
-            top  = orientation match {
-              case Orientation.Vertical =>
-                currentCell.top - Position.scrollTop
-              case Orientation.Horizontal =>
-                trackOffset(orientation)
-            }
-          ))
-          orientation match {
-            case Orientation.Vertical   => dndContainerElem.setHeight(currentCell.height)
-            case Orientation.Horizontal => dndContainerElem.setWidth (currentCell.width)
-          }
-        }
-      }
-
-      def hideAll(): Unit = {
+      def hideAll(unmaskControlEditor: Boolean = true): Unit = {
         walls.foreach(_.remove())
         walls.clear()
         dropTarget = None
-        if (! DndShadow.isDragging)
+        if (unmaskControlEditor && ! DndShadow.isDragging)
           ControlEditor.unmask()
       }
 
@@ -340,10 +359,8 @@ object GridWallDnD {
             DndShadow.show(source)
             DndWall.hideAll()
             ControlEditor.mask()
-            val gridBody  = HtmlElementCellOps.gridForCell(currentCell.underlying)
-            val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBody, simplify = false, transpose = false)
             val wallOrientation = DndWall.wallOrientation(startSide)
-            possibleTargets.all.foreach(DndWall.show(gridModel, _, wallOrientation, None))
+            DndWall.showMany(possibleTargets.all.map(DndWall.WallSpec(_, wallOrientation, None)))
             DndShadow.updateShadowPositionAndDropTarget()
           }
         }

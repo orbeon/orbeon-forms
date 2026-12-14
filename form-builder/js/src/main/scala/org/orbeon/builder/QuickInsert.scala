@@ -332,14 +332,10 @@ object QuickInsert {
     initialized = true
 
     // Track hovered cell via Form Builder's BlockCache
-    Position.currentContainerChanged(
+    Position.currentContainerTransition(
       containerCache = BlockCache.cellCache,
-      wasCurrent     = _ => {
-        hoveredCellOpt = None
-        updateCellButton()
-      },
-      becomesCurrent = (cell: Block) => {
-        hoveredCellOpt = Some(cell.el)
+      onTransition   = { (_, newCellOpt) =>
+        hoveredCellOpt = newCellOpt.map(_.el)
         updateCellButton()
       }
     )
@@ -415,11 +411,30 @@ object QuickInsert {
         updateCellButton()
     }
 
-    // Reposition or hide "+" button when .fb-main scrolls or window resizes
-    Position.onUnderPointerChange(() => {
+    // Reposition or hide "+" button when layout changes, .fb-main scrolls, or window resizes
+    Position.onOffsetMayHaveChanged(() => {
       if (! isOpen)
         updateCellButton()
     })
+
+    var scrollRafPending = false
+    dom.document.addEventListener(
+      "scroll",
+      (e: dom.Event) => {
+        if (! isOpen && ! scrollRafPending && (activeCellElOpt.isDefined || hoveredCellOpt.isDefined)) {
+          val isFbMain = Option(e.target).collect { case el: html.Element => el }.exists(_.hasClass("fb-main"))
+          if (isFbMain) {
+            scrollRafPending = true
+            dom.window.requestAnimationFrame { _ =>
+              scrollRafPending = false
+              if (! isOpen)
+                updateCellButton()
+            }
+          }
+        }
+      },
+      useCapture = true
+    )
 
     dom.window.addEventListener("resize", (_: dom.Event) => {
       if (isOpen) {
@@ -526,7 +541,10 @@ object QuickInsert {
 
     def hideCellButton(): Unit = {
       activeCellElOpt = None
-      cellButtonElOpt.foreach(_.classList.add("xforms-hidden"))
+      cellButtonElOpt.foreach { btn =>
+        if (! btn.hasClass("xforms-hidden"))
+          btn.classList.add("xforms-hidden")
+      }
     }
 
     def updateCellButton(): Unit = {

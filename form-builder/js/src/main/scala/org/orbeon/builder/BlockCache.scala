@@ -13,11 +13,17 @@
  */
 package org.orbeon.builder
 
+import org.orbeon.builder.HtmlElementCell.*
+import org.orbeon.datatypes.Orientation
+import org.orbeon.oxf.fr.{Cell, ControlOps, GridModel}
 import org.orbeon.oxf.util.CollectionUtils.*
+import org.orbeon.web.DomSupport
 import org.orbeon.web.DomSupport.*
 import org.orbeon.xforms.XFormsUI
 import org.scalajs.dom
 import org.scalajs.dom.html
+
+import scala.collection.mutable
 
 
 case class Block(
@@ -29,14 +35,29 @@ case class Block(
 )
 
 object Block {
-  def apply(elem: html.Element): Block = {
-    val elemOffset = Position.adjustedOffset(elem)
+  def apply(elem: html.Element): Block =
+    fromElement(
+      elem        = elem,
+      scrollLeft  = Position.scrollLeft,
+      scrollTop   = Position.scrollTop,
+      pageXOffset = dom.window.pageXOffset,
+      pageYOffset = dom.window.pageYOffset
+    )
+
+  def fromElement(
+    elem        : html.Element,
+    scrollLeft  : Double,
+    scrollTop   : Double,
+    pageXOffset : Double,
+    pageYOffset : Double
+  ): Block = {
+    val rect = elem.getBoundingClientRect()
     Block(
       el     = elem,
-      left   = elemOffset.left,
-      top    = elemOffset.top,
-      width  = elem.outerWidth,
-      height = elem.outerHeight
+      left   = rect.left + pageXOffset + scrollLeft,
+      top    = rect.top  + pageYOffset + scrollTop,
+      width  = rect.width,
+      height = rect.height
     )
   }
 }
@@ -59,6 +80,54 @@ object BlockCache {
 
   private val fbMainCache = new BlockCache
   private var afterCacheUpdatedListeners: List[() => Unit] = Nil
+
+  // Per-layout caches invalidated on every `onOffsetMayHaveChanged`
+  private val gridModelCache             = new mutable.HashMap[html.Element, GridModel[html.Element]]
+  private val rowBandsCache              = new mutable.HashMap[html.Element, IndexedSeq[Cell.RowBand]]
+  private val tracksAndGapCache          = new mutable.HashMap[(html.Element, Orientation), (List[Double], Double)]
+  private val separateLabelNamesCache    = new mutable.HashMap[html.Element, Set[String]]
+
+  def gridModel(gridBodyEl: html.Element): GridModel[html.Element] =
+    gridModelCache.getOrElseUpdate(
+      gridBodyEl,
+      Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
+    )
+
+  def rowBands(gridBodyEl: html.Element): IndexedSeq[Cell.RowBand] =
+    rowBandsCache.getOrElseUpdate(
+      gridBodyEl,
+      Cell.rowBands(gridModel(gridBodyEl).cells)
+    )
+
+  def tracksAndGap(gridBodyEl: html.Element, orientation: Orientation): (List[Double], Double) =
+    tracksAndGapCache.getOrElseUpdate(
+      (gridBodyEl, orientation), {
+        val style = dom.window.getComputedStyle(gridBodyEl)
+        val tracks = Position.tracksWidthFromStyle(style, orientation)
+        val gapProperty = orientation match {
+          case Orientation.Horizontal => "row-gap"
+          case Orientation.Vertical   => "column-gap"
+        }
+        val gap = DomSupport.parseDoubleIgnoreTail(style.getPropertyValue(gapProperty)).getOrElse(0d)
+        (tracks, gap)
+      }
+    )
+
+  def separateLabelControlNames(gridEl: html.Element): Set[String] =
+    separateLabelNamesCache.getOrElseUpdate(
+      gridEl,
+      gridEl
+        .querySelectorAllT(".fr-grid-td > .xforms-label")
+        .iterator
+        .filter { elem =>
+          elem.hasClass("xforms-label")     &&
+          ! elem.hasClass("xforms-control") &&
+          ! elem.hasClass("xbl-component")  &&
+          elem.hasAttribute("id")
+        }
+        .flatMap(elem => ControlOps.controlNameFromSeparateLabelIdOpt(elem.id))
+        .toSet
+    )
 
   def onAfterCacheUpdated(fn: () => Unit): Unit =
     afterCacheUpdatedListeners :+= fn
@@ -86,7 +155,20 @@ object BlockCache {
     // Keep caches current
     Position.onOffsetMayHaveChanged(() => {
 
+      gridModelCache.clear()
+      rowBandsCache.clear()
+      tracksAndGapCache.clear()
+      separateLabelNamesCache.clear()
+
       SectionFocus.syncDom()
+
+      val scrollLeft  = Position.scrollLeft
+      val scrollTop   = Position.scrollTop
+      val pageXOffset = dom.window.pageXOffset
+      val pageYOffset = dom.window.pageYOffset
+
+      def blockOf(elem: html.Element): Block =
+        Block.fromElement(elem, scrollLeft, scrollTop, pageXOffset, pageYOffset)
 
       locally {
 
@@ -104,8 +186,8 @@ object BlockCache {
           } yield
             Block(
               el     = section,
-              left   = Position.adjustedOffset(outermostSection).left,
-              top    = Position.adjustedOffset(section).top,
+              left   = outermostSection.getBoundingClientRect().left + pageXOffset + scrollLeft,
+              top    = section.getBoundingClientRect().top           + pageYOffset + scrollTop,
               width  = outermostSection.contentWidthOrZero,
               height = titleAnchor.contentHeightOrZero
             )
@@ -115,7 +197,7 @@ object BlockCache {
             grid <- collectElems(GridSelector).iterator
             if grid.isVisible && ! isElemInSectionTemplate(grid) && ! isElemInCollapsingCase(grid)
           } yield {
-            val block = Block(grid)
+            val block = blockOf(grid)
             block.copy(width = block.width + GridRightGutterWidth)
           }
 
@@ -128,7 +210,7 @@ object BlockCache {
           for {
             gridBody <- collectElems(s".fr-grid.fr-editable $GridBodySelector")
             if gridBody.isVisible && ! isElemInCollapsingCase(gridBody)
-          } yield Block(gridBody)
+          } yield blockOf(gridBody)
 
         gridBodyCache._elems = gridBodiesIt.toList
       }
@@ -139,12 +221,12 @@ object BlockCache {
           for {
             cell <- collectElems(".fr-grid.fr-editable .fr-grid-td")
             if cell.isVisible && ! isElemInCollapsingCase(cell)
-          } yield Block(cell)
+          } yield blockOf(cell)
 
         cellCache._elems = cellsIt.toList
       }
 
-      fbMainCache._elems = Block(collectElems(".fb-main-inner").head) :: Nil
+      fbMainCache._elems = blockOf(collectElems(".fb-main-inner").head) :: Nil
       afterCacheUpdatedListeners.foreach(_())
     })
 

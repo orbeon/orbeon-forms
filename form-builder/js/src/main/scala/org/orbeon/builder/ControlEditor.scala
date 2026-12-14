@@ -68,9 +68,7 @@ object ControlEditor {
     )
 
   def gridHasSeparateLabelFor(gridEl: html.Element, controlName: String): Boolean =
-    gridEl
-      .querySelectorAllT(".fr-grid-td > .xforms-label")
-      .exists(el => isSeparateLabelElem(el) && ControlOps.controlNameFromSeparateLabelIdOpt(el.id).contains(controlName))
+    BlockCache.separateLabelControlNames(gridEl).contains(controlName)
 
   def canCellMoveLabelLeft(cellEl: html.Element): Boolean = {
     val controlElemOpt =
@@ -99,7 +97,7 @@ object ControlEditor {
       (
         HtmlElementCellOps.w(cellEl).getOrElse(1) >= 2 || {
           cellEl.closestOpt(".fr-grid-body").exists { gridBodyEl =>
-            val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
+            val gridModel = BlockCache.gridModel(gridBodyEl)
             Cell.findOriginCell(gridModel, cellEl).exists { originCell =>
               val neighbors = Cell.nonOverflowingNeighbors(gridModel, originCell, Direction.Left)
               neighbors.size == 1 && {
@@ -117,17 +115,18 @@ object ControlEditor {
   private var masked                         : Boolean                       = false
   private var pendingRestoreAfterFullUpdateOpt: Option[(String, html.Element)] = None
 
-  // Show/hide editor
-  Position.currentContainerChanged(
+  // Show/hide editor (avoid hiding & repositioning grid editors on direct cell-to-cell transitions)
+  Position.currentContainerTransition(
     containerCache = BlockCache.cellCache,
-    wasCurrent     = _ => {
-      currentCellOpt = None
-      hideEditors()
-    },
-    becomesCurrent = (cell: Block) => {
-      currentCellOpt = Some(cell)
-      if (! masked)
-        showEditors(cell)
+    onTransition   = {
+      case (_, Some(cell)) =>
+        currentCellOpt = Some(cell)
+        if (! masked)
+          showEditors(cell)
+      case (Some(_), None) =>
+        currentCellOpt = None
+        hideEditors()
+      case (None, None) =>
     }
   )
 
@@ -167,15 +166,17 @@ object ControlEditor {
         }
       }
 
-  def mask(): Unit = {
-    masked = true
-    hideEditors()
-  }
+  def mask(): Unit =
+    if (! masked) {
+      masked = true
+      hideEditors()
+    }
 
-  def unmask(): Unit = {
-    masked = false
-    currentCellOpt.foreach(showEditors)
-  }
+  def unmask(): Unit =
+    if (masked) {
+      masked = false
+      currentCellOpt.foreach(showEditors)
+    }
 
   def refreshEditors(): Unit =
     if (! masked)
@@ -187,28 +188,9 @@ object ControlEditor {
       if (child.parentElement ne parent)
         parent.append(child)
 
-    def showAndPositionLeftOrRightEditor(
-      editor    : html.Element,
-      offsetLeft: => Double, // by name so that this can be computed after `show()` (#7669)
-      top       : Double = cell.top
-    ): Unit = {
-      editor.show()
-      editor.setOffset(DomSupport.Offset(
-        left = cell.left - Position.scrollLeft + offsetLeft,
-        top  = top       - Position.scrollTop
-      ))
-    }
-
-    def showAndPositionTopEditor(
-      editor    : html.Element,
-      offsetLeft: => Double // by name so that this can be computed after `show()` (#7669)
-    ): Unit = {
-      editor.show()
-      editor.setOffset(DomSupport.Offset(
-        left = cell.left - Position.scrollLeft + offsetLeft,
-        top  = cell.top  - Position.scrollTop - editor.contentHeightOrZero
-      ))
-    }
+    def hideIfVisible(el: html.Element): Unit =
+      if (el.style.display != "none")
+        el.hide()
 
     val controlElemWithNames: collection.Seq[(html.Element, String, Boolean)] =
       for {
@@ -229,10 +211,16 @@ object ControlEditor {
     val firstControlElemWithNameOpt = controlElemWithNames.headOption
     val isViewMode                  = FormRunnerUtils.isViewMode(cell.el)
 
-    // Control/right editor is only shown when the cell isn't empty
+    // Phase 1: Pure DOM writes (re-parent, update icons/classes/text, show/hide) with zero layout reads
+    var shownRightOpt         : Option[html.Element]                   = None
+    var shownTopOpt           : Option[html.Element]                   = None
+    var shownLeftWithTopOpt   : Option[(html.Element, Double)]         = None
+    var shownStandaloneRowOpt : Option[(html.Element, Double, Double)] = None
+
+    // Control/right and top editors are only shown when the cell isn't empty
     if (firstControlElemWithNameOpt.isEmpty) {
-      controlEditorRight().foreach(_.hide())
-      controlEditorTop().foreach(_.hide())
+      controlEditorRight().foreach(hideIfVisible)
+      controlEditorTop().foreach(hideIfVisible)
     }
 
     firstControlElemWithNameOpt.foreach { case (controlEl, controlName, isSepLabel) =>
@@ -269,7 +257,8 @@ object ControlEditor {
           .querySelectorOpt(".fb-control-handle")
           .foreach(el => if (isViewMode) el.hide() else el.show())
 
-        showAndPositionLeftOrRightEditor(rightEditor, cell.width)
+        rightEditor.show()
+        shownRightOpt = Some(rightEditor)
       }
 
       controlEditorTop().foreach { topEditor =>
@@ -289,13 +278,19 @@ object ControlEditor {
           } else
             controlName
 
-        topEditor.childrenT.headOption.foreach(_.textContent = badgeText)
-        showAndPositionTopEditor(topEditor, 0)
+        topEditor.childrenT.headOption.foreach { labelEl =>
+          if (labelEl.textContent != badgeText)
+            labelEl.textContent = badgeText
+        }
+        topEditor.show()
+        shownTopOpt = Some(topEditor)
       }
     }
 
     // Cell/left editor
-    if (! isViewMode) {
+    if (isViewMode) {
+      controlEditorLeft().foreach(hideIfVisible)
+    } else {
       controlEditorLeft().foreach { leftEditor =>
         val leftHost =
           firstControlElemWithNameOpt match {
@@ -304,8 +299,9 @@ object ControlEditor {
           }
         ensureParent(leftHost, leftEditor)
 
-        // Show only applicable split/merge icons
-        val allowedDirections = Cell.canChangeSize(cell.el)
+        // Show only applicable split/merge icons (using cached grid model)
+        val gridBodyEl        = HtmlElementCellOps.gridForCell(cell.el)
+        val allowedDirections = Cell.canChangeSize(BlockCache.gridModel(gridBodyEl), cell.el)
         for (((cssClass, direction), _) <- SplitMergeCssClassDirectionOps) {
           val enabled = allowedDirections.contains(direction)
           leftEditor.querySelectorOpt(s".$cssClass").foreach { icon =>
@@ -324,18 +320,82 @@ object ControlEditor {
             RowEditor.prepareCombinedRowIconsForCell(cell, leftEditor).getOrElse(cell.top)
           else {
             RowEditor.clearCombinedRowIcons(leftEditor)
+            shownStandaloneRowOpt = RowEditor.prepareStandaloneRowEditorForCell()
             cell.top
           }
 
-        showAndPositionLeftOrRightEditor(leftEditor, -leftEditor.outerWidth, top = leftTop)
-
-        if (! isLeftmostCell)
-          RowEditor.refreshStandaloneRowEditor()
+        leftEditor.show()
+        shownLeftWithTopOpt = Some((leftEditor, leftTop))
       }
     }
 
-    SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = true)
-    SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = true)
+    // Phases 2 & 3: Single batched layout measurement pass, then pure style writes
+    Position.batchMeasureWrite { () =>
+      val scrollLeft  = Position.scrollLeft
+      val scrollTop   = Position.scrollTop
+      val pageXOffset = dom.window.pageXOffset
+      val pageYOffset = dom.window.pageYOffset
+
+      val rightMeasureOpt = shownRightOpt.map(Position.measureOffset(_, pageXOffset, pageYOffset))
+      val topMeasureOpt   = shownTopOpt.map(Position.measureOffset(_, pageXOffset, pageYOffset))
+      val leftMeasureOpt  = shownLeftWithTopOpt.map { case (el, leftTop) =>
+        (Position.measureOffset(el, pageXOffset, pageYOffset), leftTop)
+      }
+      val rowMeasureOpt   = shownStandaloneRowOpt.map { case (el, gridBodyLeft, rowTop) =>
+        (Position.measureOffset(el, pageXOffset, pageYOffset), gridBodyLeft, rowTop)
+      }
+
+      val rightBlockOpt = rightMeasureOpt.map { m =>
+        Block(m.elem, left = cell.left + cell.width, top = cell.top, width = m.width, height = m.height)
+      }
+      val leftBlockOpt = leftMeasureOpt.map { case (m, leftTop) =>
+        Block(m.elem, left = cell.left - m.width, top = leftTop, width = m.width, height = m.height)
+      }
+      val rowBlockOpt = rowMeasureOpt.map { case (m, gridBodyLeft, rowTop) =>
+        Block(m.elem, left = gridBodyLeft - m.width, top = rowTop, width = m.width, height = m.height)
+      }
+
+      val applyGridMoveHandleOpt =
+        SectionGridEditor.prepareGridMoveHandlePosition(
+          allowUnshiftInRightGutter = true,
+          rightEditorBlockOverride  = Some(rightBlockOpt)
+        )
+      val applySectionGridEditorOpt =
+        SectionGridEditor.prepareSectionGridEditorPosition(
+          allowUnshiftInLeftGutter   = true,
+          leftEditorBlockOverride    = Some(leftBlockOpt),
+          standaloneRowBlockOverride = Some(rowBlockOpt)
+        )
+
+      () => {
+        rightMeasureOpt.foreach { m =>
+          m.applyOffset(DomSupport.Offset(
+            left = cell.left - scrollLeft + cell.width,
+            top  = cell.top  - scrollTop
+          ))
+        }
+        topMeasureOpt.foreach { m =>
+          m.applyOffset(DomSupport.Offset(
+            left = cell.left - scrollLeft,
+            top  = cell.top  - scrollTop - m.contentHeight
+          ))
+        }
+        leftMeasureOpt.foreach { case (m, leftTop) =>
+          m.applyOffset(DomSupport.Offset(
+            left = cell.left - scrollLeft - m.width,
+            top  = leftTop   - scrollTop
+          ))
+        }
+        rowMeasureOpt.foreach { case (m, gridBodyLeft, rowTop) =>
+          m.applyOffset(DomSupport.Offset(
+            left = gridBodyLeft - scrollLeft - m.width,
+            top  = rowTop       - scrollTop
+          ))
+        }
+        applyGridMoveHandleOpt.foreach(_())
+        applySectionGridEditorOpt.foreach(_())
+      }
+    }
   }
 
   private def canCellHorizontalAlign(cellEl: html.Element): Boolean =
@@ -421,11 +481,13 @@ object ControlEditor {
     val pointerLeft = Position.pointerPos.left + Position.scrollLeft
     if (RowEditor.activeStandaloneRowEditorGridBodyOpt(pointerTop, pointerLeft).isEmpty)
       RowEditor.clearRowDndHover()
-    controlEditorLeft().foreach(_.hide())
-    controlEditorRight().foreach(_.hide())
-    controlEditorTop().foreach(_.hide())
-    SectionGridEditor.updateGridMoveHandlePosition(allowUnshiftInRightGutter = false)
-    SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
+    controlEditorLeft().foreach(el => if (el.style.display != "none") el.hide())
+    controlEditorRight().foreach(el => if (el.style.display != "none") el.hide())
+    controlEditorTop().foreach(el => if (el.style.display != "none") el.hide())
+    val applyGridMoveHandleOpt    = SectionGridEditor.prepareGridMoveHandlePosition(allowUnshiftInRightGutter = false)
+    val applySectionGridEditorOpt = SectionGridEditor.prepareSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
+    applyGridMoveHandleOpt.foreach(_())
+    applySectionGridEditorOpt.foreach(_())
   }
 
   private[builder] def isLeftmostCurrentCell: Boolean =
@@ -436,12 +498,12 @@ object ControlEditor {
 
   private[builder] def isPointerInsideLeftEditor(top: Double, left: Double): Boolean =
     controlEditorLeft().exists { editor =>
-      editor.isConnected && editor.isVisible && Position.isPosInsideBlock(Block(editor), top, left)
+      editor.isConnected && editor.style.display != "none" && editor.isVisible && Position.isPosInsideBlock(Block(editor), top, left)
     }
 
   private[builder] def leftEditorBlockInGridOpt(sectionGridEl: html.Element): Option[Block] =
     controlEditorLeft()
-      .filter(editor => editor.isConnected && editor.isVisible && sectionGridEl.contains(editor))
+      .filter(editor => editor.isConnected && editor.style.display != "none" && editor.isVisible && sectionGridEl.contains(editor))
       .map(Block(_))
 
   private[builder] def rightEditorRightEdgeAtGridTopOpt(
@@ -449,7 +511,7 @@ object ControlEditor {
     handleHeight    : Double
   ): Option[Double] =
     controlEditorRight()
-      .filter(editor => editor.isConnected && editor.isVisible && gridContainerEl.contains(editor))
+      .filter(editor => editor.isConnected && editor.style.display != "none" && editor.isVisible && gridContainerEl.contains(editor))
       .flatMap { editor =>
         val editorBlock = Block(editor)
         val gridOffset  = Position.adjustedOffset(gridContainerEl)

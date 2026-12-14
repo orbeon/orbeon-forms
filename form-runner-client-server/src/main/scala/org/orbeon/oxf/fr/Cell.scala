@@ -339,7 +339,13 @@ object Cell {
     val ops  = implicitly[CellOps[Underlying]]
     val grid = ops.gridForCell(cellElem)
 
-    val cells = analyze12ColumnGridAndFillHoles(grid, simplify = false, transpose = false)
+    canChangeSize(analyze12ColumnGridAndFillHoles(grid, simplify = false, transpose = false), cellElem)
+  }
+
+  def canChangeSize[Underlying: CellOps](cells: GridModel[Underlying], cellElem: Underlying): List[Direction] = {
+
+    val ops = implicitly[CellOps[Underlying]]
+
     findOriginCell(cells, cellElem).toList.flatMap { originCell =>
       val merge =
         List(Direction.Right, Direction.Down) flatMap { direction =>

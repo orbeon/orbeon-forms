@@ -250,5 +250,33 @@ class PositionTest extends AnyFunSpecLike {
         }
       }
     }
+
+    it("delivers direct cell-to-cell transitions without an intermediate exit via currentContainerTransition") {
+      withGridDom { (cell11, cell12, _, _, _, _, _, _) =>
+        val transitions = scala.collection.mutable.ListBuffer.empty[(Option[String], Option[String])]
+        Position.currentContainerTransition(
+          containerCache = BlockCache.cellCache,
+          onTransition   = { (oldOpt, newOpt) =>
+            transitions += ((oldOpt.map(_.el.id), newOpt.map(_.el.id)))
+          }
+        )
+        try {
+          Position.pointerPos = Offset(left = 200.0, top = 130.0)
+          Position.notifyOffsetMayHaveChanged()
+          Position.pointerPos = Offset(left = 500.0, top = 130.0)
+          Position.notifyOffsetMayHaveChanged()
+          Position.pointerPos = Offset(left = 10.0, top = 10.0)
+          Position.notifyOffsetMayHaveChanged()
+
+          assert(transitions.toList == List(
+            (None,            Some(cell11.id)),
+            (Some(cell11.id), Some(cell12.id)),
+            (Some(cell12.id), None)
+          ))
+        } finally {
+          Position.pointerPos = Offset(left = 0.0, top = 0.0)
+        }
+      }
+    }
   }
 }

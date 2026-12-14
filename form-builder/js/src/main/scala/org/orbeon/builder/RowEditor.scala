@@ -47,15 +47,37 @@ object RowEditor {
     canMove    : Boolean
   )
 
-  private var currentGridBodyOpt    : Option[Block]        = None
-  private var activeRowStateOpt     : Option[RowState]     = None
-  private var masked                : Boolean              = false
-  private var rowDndHoverFrameOpt   : Option[html.Element] = None
-  private var rowInsertIndicatorOpt : Option[html.Element] = None
+  private var currentGridBodyOpt       : Option[Block]                                            = None
+  private var activeRowStateOpt        : Option[RowState]                                         = None
+  private var masked                   : Boolean                                                  = false
+  private var hasRowDndHover           : Boolean                                                  = false
+  private var rowDndHoverFrameOpt      : Option[html.Element]                                     = None
+  private var rowInsertIndicatorOpt    : Option[html.Element]                                     = None
+  private var cachedRowEditorOpt           : Option[html.Element]                                         = None
+  private var standaloneRowShownKeyOpt     : Option[(html.Element, Int, Double, Double, Boolean, Boolean)] = None
+  private var standalonePreparedInFrame    : Boolean                                                      = false
 
-  private def rowEditorContainerOpt : Option[html.Element] = dom.document.querySelectorOpt(".fb-row-editor")
+  private def rowEditorContainerOpt : Option[html.Element] =
+    cachedRowEditorOpt match {
+      case some @ Some(el) if el.isConnected => some
+      case _ =>
+        val found = dom.document.querySelectorOpt(".fb-row-editor")
+        cachedRowEditorOpt = found
+        found
+    }
+
+  private def hideStandaloneRowEditor(): Unit = {
+    standaloneRowShownKeyOpt = None
+    rowEditorContainerOpt.foreach { editor =>
+      if (editor.style.display != "none")
+        editor.hide()
+    }
+  }
 
   def isDragging: Boolean = RowDnD.controller.isDragging
+
+  private[builder] def isStandaloneRowEditorForGrid(sectionGridEl: html.Element): Boolean =
+    currentGridBodyOpt.exists(b => b.el.isConnected && sectionGridEl.contains(b.el))
 
   private[builder] def activeStandaloneRowEditorGridBodyOpt(top: Double, left: Double): Option[html.Element] =
     if ((dom.document.body ne null) && dom.document.body.hasClass("gu-unselectable"))
@@ -63,7 +85,7 @@ object RowEditor {
     else
       for {
         editor     <- rowEditorContainerOpt
-        if editor.isConnected && editor.isVisible && editor.childrenT.headOption.exists(_.isVisible)
+        if editor.isConnected && editor.style.display != "none" && editor.isVisible && editor.childrenT.headOption.exists(_.isVisible)
         if Position.isPosInsideBlock(Block(editor), top, left)
         gridBody   <- currentGridBodyOpt.map(_.el).filter(_.isConnected)
       } yield gridBody
@@ -71,7 +93,7 @@ object RowEditor {
   private[builder] def standaloneRowEditorBlockForGridOpt(sectionGridEl: html.Element): Option[Block] =
     for {
       editor   <- rowEditorContainerOpt
-      if editor.isConnected && editor.isVisible
+      if editor.isConnected && editor.style.display != "none" && editor.isVisible
       gridBody <- currentGridBodyOpt.map(_.el).filter(_.isConnected)
       if sectionGridEl.contains(gridBody)
     } yield Block(editor)
@@ -98,7 +120,7 @@ object RowEditor {
   def mask(): Unit = {
     masked = true
     clearRowDndHover()
-    rowEditorContainerOpt.foreach(_.hide())
+    hideStandaloneRowEditor()
   }
 
   def unmask(): Unit = {
@@ -106,13 +128,9 @@ object RowEditor {
     refreshStandaloneRowEditor()
   }
 
-  private def rowGapPx(gridBodyEl: html.Element): Double =
-    DomSupport.parseDoubleIgnoreTail(dom.window.getComputedStyle(gridBodyEl).getPropertyValue("row-gap")).getOrElse(0d)
-
   private def computeRowTracks(gridBodyEl: html.Element, gridBodyTop: Double): List[RowTrack] = {
-    val heights = Position.tracksWidth(gridBodyEl, Orientation.Horizontal)
-    val gap     = rowGapPx(gridBodyEl)
-    var cursor  = gridBodyTop
+    val (heights, gap) = BlockCache.tracksAndGap(gridBodyEl, Orientation.Horizontal)
+    var cursor         = gridBodyTop
     heights.zipWithIndex.map { case (h, idx) =>
       val top    = cursor
       val bottom = top + h
@@ -136,11 +154,7 @@ object RowEditor {
     gridBodyEl.closestOpt(BlockCache.GridSelector).flatMap { gridEl =>
       gridBodyEl.closestOpt(".fr-grid").map { frGridEl =>
         val canDelete = totalRows > 1 && frGridEl.hasClass("fb-can-delete-row")
-        val canMove   =
-          totalRows > 1 && {
-            val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
-            Cell.rowBands(gridModel.cells).size > 1
-          }
+        val canMove   = totalRows > 1 && BlockCache.rowBands(gridBodyEl).size > 1
         RowState(
           gridEl     = gridEl,
           frGridEl   = frGridEl,
@@ -189,7 +203,11 @@ object RowEditor {
     leftCellEditorEl  : html.Element
   ): Option[Double] =
     cell.el.closestOpt(BlockCache.GridBodySelector).flatMap { gridBodyEl =>
-      val gridBodyTop = Position.adjustedOffset(gridBodyEl).top
+      val gridBodyTop =
+        BlockCache.gridBodyCache.elems
+          .find(_.el eq gridBodyEl)
+          .map(_.top)
+          .getOrElse(Position.adjustedOffset(gridBodyEl).top)
       val tracks      = computeRowTracks(gridBodyEl, gridBodyTop)
       val cellY0      = HtmlElementCellOps.y(cell.el).getOrElse(1) - 1
       val cellH       = HtmlElementCellOps.h(cell.el).getOrElse(1)
@@ -205,7 +223,7 @@ object RowEditor {
       val stateOpt = targetTrackOpt.flatMap(buildRowState(gridBodyEl, _, tracks.size))
       activeRowStateOpt = stateOpt
       syncRowIconsInContainer(leftCellEditorEl, stateOpt)
-      rowEditorContainerOpt.foreach(_.hide())
+      hideStandaloneRowEditor()
       stateOpt.map(_.rowTop)
     }
 
@@ -220,6 +238,9 @@ object RowEditor {
   }
 
   def clearRowDndHover(): Unit = {
+    if (! hasRowDndHover)
+      return
+    hasRowDndHover = false
     dom.document.querySelectorAllT(".fr-grid-td.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
     dom.document.querySelectorAllT(".fr-grid-td.fb-row-delete-cell-hover").foreach(_.classList.remove("fb-row-delete-cell-hover"))
     dom.document.querySelectorAllT(".fr-grid.fb-row-dnd-hover").foreach(_.classList.remove("fb-row-dnd-hover"))
@@ -237,10 +258,8 @@ object RowEditor {
       h > 1 && y0 <= rowIndex0 && rowIndex0 < y0 + h
     }
 
-  private def bandForRowOpt(gridBodyEl: html.Element, rowIndex0: Int): Option[Cell.RowBand] = {
-    val gridModel = Cell.analyze12ColumnGridAndFillHoles(gridBodyEl, simplify = false, transpose = false)
-    Cell.rowBands(gridModel.cells).find(_.contains(rowIndex0))
-  }
+  private def bandForRowOpt(gridBodyEl: html.Element, rowIndex0: Int): Option[Cell.RowBand] =
+    BlockCache.rowBands(gridBodyEl).find(_.contains(rowIndex0))
 
   private def bandBoundsOpt(
     state: RowState,
@@ -307,6 +326,7 @@ object RowEditor {
     clearRowDndHover()
     modeOpt.foreach { mode =>
       activeRowStateOpt.foreach { state =>
+        hasRowDndHover = true
         mode match {
           case RowHoverMode.HighlightMove =>
             val band  = bandForRowOpt(state.gridBodyEl, state.rowIndex0).getOrElse(Cell.RowBand(state.rowIndex0, state.rowIndex0))
@@ -373,16 +393,73 @@ object RowEditor {
     containerCache = BlockCache.gridBodyCache,
     wasCurrent     = (_: Block) => {
       clearRowDndHover()
-      rowEditorContainerOpt.foreach(_.hide())
+      hideStandaloneRowEditor()
       currentGridBodyOpt = None
       SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
     },
     becomesCurrent = (sectionGridBody: Block) => currentGridBodyOpt = Some(sectionGridBody)
   )
 
-  def refreshStandaloneRowEditor(): Unit = {
+  Position.onOffsetMayHaveChanged(() => standaloneRowShownKeyOpt = None)
+
+  // Prepares the standalone row editor DOM during `ControlEditor.showEditors` (non-leftmost cells)
+  // without forcing layout; returns `(editor, gridBodyLeft, rowTop)` if the caller should position it.
+  private[builder] def prepareStandaloneRowEditorForCell(): Option[(html.Element, Double, Double)] = {
     if (masked || isDragging || ContainerDnD.isDragging) {
-      rowEditorContainerOpt.foreach(_.hide())
+      hideStandaloneRowEditor()
+      return None
+    }
+
+    val pointerTop  = Position.pointerPos.top  + Position.scrollTop
+    val pointerLeft = Position.pointerPos.left + Position.scrollLeft
+
+    withCurrentGridBody { currentGridBody =>
+      if (FormRunnerUtils.isViewMode(currentGridBody.el)) {
+        hideStandaloneRowEditor()
+        None
+      } else {
+        val effectiveTop =
+          Position.activeCellEditorCellBlockOpt(pointerTop, pointerLeft)
+            .filter(cellBlock => currentGridBody.el.contains(cellBlock.el))
+            .map { cellBlock =>
+              val maxTop = Math.max(cellBlock.top, cellBlock.top + cellBlock.height - 1)
+              Math.min(Math.max(pointerTop, cellBlock.top), maxTop)
+            }
+            .getOrElse(pointerTop)
+
+        val tracks   = computeRowTracks(currentGridBody.el, currentGridBody.top)
+        val stateOpt = findTrackForTop(tracks, effectiveTop).flatMap(buildRowState(currentGridBody.el, _, tracks.size))
+
+        activeRowStateOpt = stateOpt
+
+        stateOpt match {
+          case Some(state) =>
+            rowEditorContainerOpt.map { editor =>
+              val key = (state.gridBodyEl, state.rowIndex0, state.rowTop, currentGridBody.left, state.canDelete, state.canMove)
+              if (! standaloneRowShownKeyOpt.contains(key) || editor.style.display == "none") {
+                syncRowIconsInContainer(editor, Some(state))
+                editor.show()
+                standaloneRowShownKeyOpt = Some(key)
+              }
+              if (Position.isInPointerFrame)
+                standalonePreparedInFrame = true
+              (editor, currentGridBody.left, state.rowTop)
+            }
+          case None =>
+            hideStandaloneRowEditor()
+            None
+        }
+      }
+    }.flatten
+  }
+
+  def refreshStandaloneRowEditor(): Unit = {
+    if (standalonePreparedInFrame) {
+      standalonePreparedInFrame = false
+      return
+    }
+    if (masked || isDragging || ContainerDnD.isDragging) {
+      hideStandaloneRowEditor()
       return
     }
 
@@ -390,14 +467,15 @@ object RowEditor {
     val pointerLeft = Position.pointerPos.left + Position.scrollLeft
 
     if (ControlEditor.isLeftmostCurrentCell) {
-      rowEditorContainerOpt.foreach(_.hide())
+      hideStandaloneRowEditor()
       // For multi-row (`h > 1`) leftmost cells, keep the combined pill aligned with the hovered row track
       if (! ControlEditor.isPointerInsideLeftEditor(pointerTop, pointerLeft)) {
         for {
           cell       <- ControlEditor.currentCellBlockOpt
           if HtmlElementCellOps.h(cell.el).getOrElse(1) > 1
           gridBodyEl <- cell.el.closestOpt(BlockCache.GridBodySelector)
-          tracks     =  computeRowTracks(gridBodyEl, Position.adjustedOffset(gridBodyEl).top)
+          gridBodyTop = BlockCache.gridBodyCache.elems.find(_.el eq gridBodyEl).map(_.top).getOrElse(Position.adjustedOffset(gridBodyEl).top)
+          tracks     =  computeRowTracks(gridBodyEl, gridBodyTop)
           track      <- findTrackForTop(tracks, pointerTop)
           if ! activeRowStateOpt.exists(_.rowIndex0 == track.rowIndex0)
         } locally {
@@ -409,21 +487,20 @@ object RowEditor {
 
     withCurrentGridBody { currentGridBody =>
       if (FormRunnerUtils.isViewMode(currentGridBody.el)) {
-        rowEditorContainerOpt.foreach(_.hide())
+        hideStandaloneRowEditor()
       } else {
         // Keep the active row locked while the pointer is inside the standalone row pill itself
         val onStandaloneRowPill =
-          rowEditorContainerOpt.exists(el => el.isVisible && Position.isPosInsideBlock(Block(el), pointerTop, pointerLeft))
+          rowEditorContainerOpt.exists(el => el.style.display != "none" && el.isVisible && Position.isPosInsideBlock(Block(el), pointerTop, pointerLeft))
 
         if (! onStandaloneRowPill) {
-          val liveGridBodyBlock = Block(currentGridBody.el)
           val insideGridBody =
-            Position.isPosInsideBlock(liveGridBodyBlock, pointerTop, pointerLeft) ||
+            Position.isPosInsideBlock(currentGridBody, pointerTop, pointerLeft) ||
             Position.activeCellEditorCellBlockOpt(pointerTop, pointerLeft).exists(c => currentGridBody.el.contains(c.el))
 
           if (! insideGridBody) {
             clearRowDndHover()
-            rowEditorContainerOpt.foreach(_.hide())
+            hideStandaloneRowEditor()
             SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
           } else {
             val effectiveTop =
@@ -435,27 +512,45 @@ object RowEditor {
                 }
                 .getOrElse(pointerTop)
 
-            val tracks   = computeRowTracks(liveGridBodyBlock.el, liveGridBodyBlock.top)
-            val stateOpt = findTrackForTop(tracks, effectiveTop).flatMap(buildRowState(liveGridBodyBlock.el, _, tracks.size))
+            val tracks   = computeRowTracks(currentGridBody.el, currentGridBody.top)
+            val stateOpt = findTrackForTop(tracks, effectiveTop).flatMap(buildRowState(currentGridBody.el, _, tracks.size))
 
             activeRowStateOpt = stateOpt
 
             stateOpt match {
               case Some(state) =>
                 rowEditorContainerOpt.foreach { editor =>
-                  syncRowIconsInContainer(editor, Some(state))
-                  editor.show()
-                  editor.setOffset(
-                    DomSupport.Offset(
-                      left = liveGridBodyBlock.left - Position.scrollLeft - editor.outerWidth,
-                      top  = state.rowTop           - Position.scrollTop
+                  val key = (state.gridBodyEl, state.rowIndex0, state.rowTop, currentGridBody.left, state.canDelete, state.canMove)
+                  if (! standaloneRowShownKeyOpt.contains(key) || editor.style.display == "none") {
+                    syncRowIconsInContainer(editor, Some(state))
+                    editor.show()
+                    standaloneRowShownKeyOpt = Some(key)
+
+                    // Batch reads for both standalone row editor and section/grid editor before writes
+                    val scrollLeft    = Position.scrollLeft
+                    val scrollTop     = Position.scrollTop
+                    val pageXOffset   = dom.window.pageXOffset
+                    val pageYOffset   = dom.window.pageYOffset
+                    val rowMeasure    = Position.measureOffset(editor, pageXOffset, pageYOffset)
+                    val rowLeft       = currentGridBody.left - rowMeasure.width
+                    val rowBlock      = Block(editor, left = rowLeft, top = state.rowTop, width = rowMeasure.width, height = rowMeasure.height)
+                    val applySecOpt   =
+                      SectionGridEditor.prepareSectionGridEditorPosition(
+                        allowUnshiftInLeftGutter   = true,
+                        standaloneRowBlockOverride = Some(Some(rowBlock))
+                      )
+                    rowMeasure.applyOffset(
+                      DomSupport.Offset(
+                        left = rowLeft      - scrollLeft,
+                        top  = state.rowTop - scrollTop
+                      )
                     )
-                  )
-                  SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = true)
+                    applySecOpt.foreach(_())
+                  }
                 }
 
               case None =>
-                rowEditorContainerOpt.foreach(_.hide())
+                hideStandaloneRowEditor()
                 SectionGridEditor.updateSectionGridEditorPosition(allowUnshiftInLeftGutter = false)
             }
           }
@@ -464,8 +559,8 @@ object RowEditor {
     }
   }
 
-  // Position row editor on pointer/layout changes
-  Position.onUnderPointerChange(() => refreshStandaloneRowEditor())
+  // Position row editor after container/cell listeners have updated `currentCellOpt`
+  Position.onAfterUnderPointerChange(() => refreshStandaloneRowEditor())
 
   private[builder] def rowActionForEventTargetOpt(target: dom.EventTarget): Option[RowAction] =
     Option(target)

@@ -20,14 +20,14 @@
     xmlns:xbl="http://www.w3.org/ns/xbl"
     xmlns:xxbl="http://orbeon.org/oxf/xml/xbl">
 
-    <xbl:script src="/webjars/codemirror/5.65.20/lib/codemirror.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/mode/xml/xml.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/mode/javascript/javascript.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/foldcode.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/foldgutter.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/xml-fold.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/fold/brace-fold.js"/>
-    <xbl:script src="/webjars/codemirror/5.65.20/addon/scroll/annotatescrollbar.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/lib/codemirror.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/mode/xml/xml.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/mode/javascript/javascript.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/addon/fold/foldcode.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/addon/fold/foldgutter.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/addon/fold/xml-fold.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/addon/fold/brace-fold.js"/>
+    <xbl:script src="/webjars/codemirror/5.65.21/addon/scroll/annotatescrollbar.js"/>
 
     <xbl:binding
         id="fr-code-mirror"
@@ -36,10 +36,10 @@
         xxf:external-events="DOMActivate">
 
         <xbl:resources>
-            <xbl:style src="/webjars/codemirror/5.65.20/lib/codemirror.css"/>
-            <xbl:style src="/webjars/codemirror/5.65.20/theme/solarized.css"/>
+            <xbl:style src="/webjars/codemirror/5.65.21/lib/codemirror.css"/>
+            <xbl:style src="/webjars/codemirror/5.65.21/theme/solarized.css"/>
             <xbl:style src="/xbl/orbeon/code-mirror/code-mirror.css"/>
-            <xbl:style src="/webjars/codemirror/5.65.20/addon/fold/foldgutter.css"/>
+            <xbl:style src="/webjars/codemirror/5.65.21/addon/fold/foldgutter.css"/>
         </xbl:resources>
         <xbl:template>
             <xh:div

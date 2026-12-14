@@ -236,7 +236,7 @@
 <!--        +fr:california-plate-->
 
         <!-- Extra support needed when offline -->
-        +/webjars/fflate/0.6.10/umd/index.js
+        +/webjars/fflate/0.8.3/umd/index.js
         +/webjars/google-libphonenumber/3.2.43/dist/libphonenumber.js
 
         <!-- Main offline JavaScript -->

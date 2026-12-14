@@ -111,7 +111,7 @@ val WebJarDependencies = Seq(
   "org.webjars"     % "clipboard.js"     % "2.0.11",
   "org.webjars.npm" % "codemirror"       % "5.65.21",
   "org.webjars.npm" % "dragula"          % "3.7.3",
-  "org.webjars.npm" % "fflate"                % "0.6.10",
+  "org.webjars.npm" % "fflate"                % "0.8.3",
   "org.webjars.npm" % "google-libphonenumber" % "3.2.43",
   "org.webjars.npm" % "jquery"           % "3.6.4",
   "org.webjars.npm" % "jquery.fancytree" % "2.38.5",

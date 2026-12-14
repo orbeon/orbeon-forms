@@ -867,6 +867,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Formularios</forms>
             <published-forms>Formularios publicados</published-forms>
             <form-builder-forms>Formularios del Form-Builder</form-builder-forms>
             <form-builder-new>Nuevo formulario Form-Builder</form-builder-new>
@@ -881,6 +882,7 @@
             <configuration>Configuración</configuration>
         </titles>
         <descriptions>
+            <forms>Accede a formularios publicados y en curso</forms>
             <published-forms>Acceder a tus formularios publicados</published-forms>
             <form-builder-forms>Ver i editar tus formularios de Form-Builder</form-builder-forms>
             <demo-forms>Pruebe la colección de formularios de demostración de Orbeon Forms</demo-forms>
@@ -896,6 +898,8 @@
             <auto-refresh>Actualización automática</auto-refresh>
             <auto-off>Desactivada</auto-off>
             <sections>Secciones de inicio</sections>
+            <unpublished>No publicado</unpublished>
+            <modified>Modificado</modified>
         </labels>
         <buttons>
             <refresh>Actualizar</refresh>
@@ -905,8 +909,13 @@
             <sort-by-last-modified>Ordenar por fecha de modificación</sort-by-last-modified>
             <new-form>Nuevo formulario</new-form>
             <clear-filter>Borrar filtro</clear-filter>
+            <edit-in-form-builder>Editar en Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Editar en Form Builder (tiene cambios sin publicar)</edit-in-form-builder-modified>
+            <view-in-form-builder>Ver en Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>No hay formularios</no-forms-union>
+            <no-forms-union-onboarding>Todavía no hay formularios. Crea un formulario en Form Builder para verlo aquí.</no-forms-union-onboarding>
             <no-forms>No hay formularios publicados</no-forms>
             <no-forms-onboarding>Aún no hay formularios publicados. Cree y publique un formulario en Form Builder para verlo aquí.</no-forms-onboarding>
             <no-data>No hay datos de formulario</no-data>

@@ -126,4 +126,10 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
     } locally {
       domElem.setText(FormDefinitionHash.canonicalFormContentHash(doc))
     }
+
+  //@XPathFunction
+  def authoringSummaryHrefOpt(app: String): Option[String] =
+    InProgressFormsProvider.providerOpt
+      .filter(_.isAuthorized)
+      .map(_.summaryHref(Option(app).flatMap(_.trimAllToOpt)))
 }

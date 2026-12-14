@@ -34,7 +34,7 @@ object LandingCardsConfigXml {
         cards.forall {
           case QuickLinks(_, _, _, _) =>
             true
-          case PublishedForms(title, _, _, appOpt, excludeApps, _, _) =>
+          case PublishedForms(title, _, _, appOpt, excludeApps, _, _, _, _) =>
             isNonBlankLocalizedString(title) &&
               appOpt.forall(a => AppFormSlugRegex.matches(a.trim)) &&
               excludeApps.forall(a => AppFormSlugRegex.matches(a.trim)) &&
@@ -140,6 +140,7 @@ object LandingCardsConfigXml {
     val PresetDefinitions: List[(String, LandingCard)] = List(
       "preset-quick-links"        -> LandingCardsJSON.QuickLinksCard,
       "preset-admin"              -> LandingCardsJSON.AdminCard,
+      "preset-forms"              -> LandingCardsJSON.FormsCard,
       "preset-published-forms"    -> LandingCardsJSON.PublishedFormsCard,
       "preset-form-builder-forms" -> LandingCardsJSON.FormBuilderFormsCard,
       "preset-demo-forms"         -> LandingCardsJSON.DemoFormsCard,
@@ -321,53 +322,59 @@ object LandingCardsConfigXml {
           c.addAttribute("version",            "1")
           c.addAttribute("title-field",        "")
           c.addAttribute("pill-field",         "")
-          c.addAttribute("link-to",            "")
-          c.addAttribute("sort-by",            "")
-          c.addAttribute("sort-direction",     "")
+          c.addAttribute("link-to",             "")
+          c.addAttribute("sort-by",             "")
+          c.addAttribute("sort-direction",      "")
+          c.addAttribute("include-in-progress", "false")
+          c.addAttribute("show-edit-link",      "")
           appendThumbnailAttributes(c, None)
           appendLocalizedStringElement(c, "title",       titleOpt,       allowAutoMode = true)
           appendLocalizedStringElement(c, "description", descriptionOpt, allowAutoMode = true)
 
-        case PublishedForms(title, descriptionOpt, thumbnailOpt, appOpt, excludeApps, linkTo, sortOpt) =>
-          c.addAttribute("type",               "published-forms")
-          c.addAttribute("links-mode",         "main")
-          c.addAttribute("links-explicit-all", "false")
-          c.addAttribute("links-custom",       MainQuickLinksTokens)
-          c.addAttribute("layout",             "tiles")
-          c.addAttribute("layout-explicit",    "false")
-          c.addAttribute("app-mode",           if (appOpt.isDefined) "specific" else "all")
-          c.addAttribute("app",                appOpt.getOrElse(""))
-          c.addAttribute("exclude-apps",       if (appOpt.isEmpty) excludeApps.mkString(" ") else "")
-          c.addAttribute("form",               "")
-          c.addAttribute("version-mode",       "specific")
-          c.addAttribute("version",            "1")
-          c.addAttribute("title-field",        "")
-          c.addAttribute("pill-field",         "")
-          c.addAttribute("link-to",            linkTo.map { case LinkTo.New => "new"; case LinkTo.Summary => "summary" }.mkString(" "))
-          c.addAttribute("sort-by",            sortOpt.map(s => sortByToString(s._1)).getOrElse(""))
-          c.addAttribute("sort-direction",     sortOpt.flatMap(_._2).map(sortDirectionToString).getOrElse(""))
+        case PublishedForms(title, descriptionOpt, thumbnailOpt, appOpt, excludeApps, linkTo, sortOpt, includeInProgress, showEditLinkOpt) =>
+          c.addAttribute("type",                "published-forms")
+          c.addAttribute("links-mode",          "main")
+          c.addAttribute("links-explicit-all",  "false")
+          c.addAttribute("links-custom",        MainQuickLinksTokens)
+          c.addAttribute("layout",              "tiles")
+          c.addAttribute("layout-explicit",     "false")
+          c.addAttribute("app-mode",            if (appOpt.isDefined) "specific" else "all")
+          c.addAttribute("app",                 appOpt.getOrElse(""))
+          c.addAttribute("exclude-apps",        if (appOpt.isEmpty) excludeApps.mkString(" ") else "")
+          c.addAttribute("form",                "")
+          c.addAttribute("version-mode",        "specific")
+          c.addAttribute("version",             "1")
+          c.addAttribute("title-field",         "")
+          c.addAttribute("pill-field",          "")
+          c.addAttribute("link-to",             linkTo.map { case LinkTo.New => "new"; case LinkTo.Summary => "summary" }.mkString(" "))
+          c.addAttribute("sort-by",             sortOpt.map(s => sortByToString(s._1)).getOrElse(""))
+          c.addAttribute("sort-direction",      sortOpt.flatMap(_._2).map(sortDirectionToString).getOrElse(""))
+          c.addAttribute("include-in-progress", includeInProgress.toString)
+          c.addAttribute("show-edit-link",      showEditLinkOpt.map(_.toString).getOrElse(""))
           appendThumbnailAttributes(c, thumbnailOpt)
           appendLocalizedStringElement(c, "title",       Some(title),    allowAutoMode = false)
           appendLocalizedStringElement(c, "description", descriptionOpt, allowAutoMode = true)
 
         case FormData(titleOpt, descriptionOpt, thumbnailOpt, app, form, versionOpt, titleFields, pillFieldOpt) =>
-          c.addAttribute("type",               "form-data")
-          c.addAttribute("links-mode",         "main")
-          c.addAttribute("links-explicit-all", "false")
-          c.addAttribute("links-custom",       MainQuickLinksTokens)
-          c.addAttribute("layout",             "tiles")
-          c.addAttribute("layout-explicit",    "false")
-          c.addAttribute("app-mode",           "specific")
-          c.addAttribute("app",                app)
-          c.addAttribute("exclude-apps",       "")
-          c.addAttribute("form",               form)
-          c.addAttribute("version-mode",       if (versionOpt.isDefined) "specific" else "default")
-          c.addAttribute("version",            versionOpt.map(_.toString).getOrElse("1"))
-          c.addAttribute("title-field",        titleFields.mkString(" "))
-          c.addAttribute("pill-field",         if (titleFields.nonEmpty) pillFieldOpt.getOrElse("") else "")
-          c.addAttribute("link-to",            "")
-          c.addAttribute("sort-by",            "")
-          c.addAttribute("sort-direction",     "")
+          c.addAttribute("type",                "form-data")
+          c.addAttribute("links-mode",          "main")
+          c.addAttribute("links-explicit-all",  "false")
+          c.addAttribute("links-custom",        MainQuickLinksTokens)
+          c.addAttribute("layout",              "tiles")
+          c.addAttribute("layout-explicit",     "false")
+          c.addAttribute("app-mode",            "specific")
+          c.addAttribute("app",                 app)
+          c.addAttribute("exclude-apps",        "")
+          c.addAttribute("form",                form)
+          c.addAttribute("version-mode",        if (versionOpt.isDefined) "specific" else "default")
+          c.addAttribute("version",             versionOpt.map(_.toString).getOrElse("1"))
+          c.addAttribute("title-field",         titleFields.mkString(" "))
+          c.addAttribute("pill-field",          if (titleFields.nonEmpty) pillFieldOpt.getOrElse("") else "")
+          c.addAttribute("link-to",             "")
+          c.addAttribute("sort-by",             "")
+          c.addAttribute("sort-direction",      "")
+          c.addAttribute("include-in-progress", "false")
+          c.addAttribute("show-edit-link",      "")
           appendThumbnailAttributes(c, thumbnailOpt)
           appendLocalizedStringElement(c, "title",       titleOpt,       allowAutoMode = true)
           appendLocalizedStringElement(c, "description", descriptionOpt, allowAutoMode = true)
@@ -473,14 +480,25 @@ object LandingCardsConfigXml {
               (sb, sdOpt)
             }
 
+          val includeInProgress =
+            elem.attributeValueOpt("include-in-progress").contains("true")
+
+          val showEditLinkOpt =
+            elem.attributeValueOpt("show-edit-link").flatMap(_.trimAllToOpt).collect {
+              case "true"  => true
+              case "false" => false
+            }
+
           PublishedForms(
-            title       = title,
-            description = parseLocalizedStringElement(Option(elem.element("description")), required = false),
-            thumbnail   = parseThumbnailFromAttributes(elem),
-            app         = appOpt,
-            excludeApps = excludeApps,
-            linkTo      = linkTo,
-            sort        = sortOpt
+            title             = title,
+            description       = parseLocalizedStringElement(Option(elem.element("description")), required = false),
+            thumbnail         = parseThumbnailFromAttributes(elem),
+            app               = appOpt,
+            excludeApps       = excludeApps,
+            linkTo            = linkTo,
+            sort              = sortOpt,
+            includeInProgress = includeInProgress,
+            showEditLink      = showEditLinkOpt
           )
 
         case "form-data" =>

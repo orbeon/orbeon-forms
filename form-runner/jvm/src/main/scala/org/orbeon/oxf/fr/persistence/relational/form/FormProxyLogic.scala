@@ -78,6 +78,16 @@ trait FormProxyLogic { this: PersistenceProxy.type =>
       )
     )
 
+    localAndRemoteFormsResponseForRequest(request, formRequest)
+  }
+
+  def localAndRemoteFormsResponseForRequest(
+    request       : Request,
+    formRequest   : FormRequest
+  )(implicit
+    propertySet   : PropertySet,
+    indentedLogger: IndentedLogger
+  ): FormResponse = {
     val providers =
       if (formRequest.appForms.nonEmpty && formRequest.exactAppOpt.isEmpty && formRequest.exactFormOpt.isEmpty)
         formRequest.appForms.distinct.flatMap(af => getProviders(Some(af.app), Some(af.form), FormOrData.Form)).distinct.toList

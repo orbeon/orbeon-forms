@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Formulieren</forms>
             <published-forms>Gepubliceerde forms</published-forms>
             <form-builder-forms>Form Builder-forms</form-builder-forms>
             <form-builder-new>Nieuw Form Builder-form</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Configuratie</configuration>
         </titles>
         <descriptions>
+            <forms>Toegang tot gepubliceerde formulieren en formulieren in bewerking</forms>
             <published-forms>Toegang tot uw gepubliceerde forms</published-forms>
             <form-builder-forms>Bekijk en bewerk uw lopende forms die met Form Builder zijn gemaakt</form-builder-forms>
             <demo-forms>Probeer de verzameling Orbeon Forms-demoforms uit</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Automatisch vernieuwen</auto-refresh>
             <auto-off>Uit</auto-off>
             <sections>Secties op de startpagina</sections>
+            <unpublished>Niet gepubliceerd</unpublished>
+            <modified>Gewijzigd</modified>
         </labels>
         <buttons>
             <refresh>Vernieuwen</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Sorteren op wijzigingsdatum</sort-by-last-modified>
             <new-form>Nieuw formulier</new-form>
             <clear-filter>Filter wissen</clear-filter>
+            <edit-in-form-builder>Bewerken in Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Bewerken in Form Builder (heeft niet-gepubliceerde wijzigingen)</edit-in-form-builder-modified>
+            <view-in-form-builder>Bekijken in Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Geen formulieren</no-forms-union>
+            <no-forms-union-onboarding>Nog geen formulieren. Maak een formulier in Form Builder om het hier te zien.</no-forms-union-onboarding>
             <no-forms>Geen gepubliceerde formulieren</no-forms>
             <no-forms-onboarding>Nog geen gepubliceerde formulieren. Maak en publiceer een formulier in Form Builder om het hier te zien.</no-forms-onboarding>
             <no-data>Geen formuliergegevens</no-data>

@@ -835,6 +835,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Формы</forms>
             <published-forms>Опубликованные формы</published-forms>
             <form-builder-forms>Формы Form Builder</form-builder-forms>
             <form-builder-new>Новая форма Form Builder</form-builder-new>
@@ -849,6 +850,7 @@
             <configuration>Конфигурация</configuration>
         </titles>
         <descriptions>
+            <forms>Доступ к опубликованным формам и формам в работе</forms>
             <published-forms>Доступ к вашим опубликованным формам</published-forms>
             <form-builder-forms>Просмотр и редактирование ваших форм, создаваемых в Form Builder</form-builder-forms>
             <demo-forms>Ознакомьтесь с коллекцией демонстрационных форм Orbeon Forms</demo-forms>
@@ -864,6 +866,8 @@
             <auto-refresh>Автообновление</auto-refresh>
             <auto-off>Выкл.</auto-off>
             <sections>Разделы начальной страницы</sections>
+            <unpublished>Не опубликована</unpublished>
+            <modified>Изменена</modified>
         </labels>
         <buttons>
             <refresh>Обновить</refresh>
@@ -873,8 +877,13 @@
             <sort-by-last-modified>Сортировать по дате изменения</sort-by-last-modified>
             <new-form>Новая форма</new-form>
             <clear-filter>Очистить фильтр</clear-filter>
+            <edit-in-form-builder>Редактировать в Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Редактировать в Form Builder (есть неопубликованные изменения)</edit-in-form-builder-modified>
+            <view-in-form-builder>Открыть в Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Нет форм</no-forms-union>
+            <no-forms-union-onboarding>Форм пока нет. Создайте форму в Form Builder, чтобы увидеть её здесь.</no-forms-union-onboarding>
             <no-forms>Нет опубликованных форм</no-forms>
             <no-forms-onboarding>Опубликованных форм пока нет. Создайте и опубликуйте форму в Form Builder, чтобы увидеть её здесь.</no-forms-onboarding>
             <no-data>Нет данных формы</no-data>

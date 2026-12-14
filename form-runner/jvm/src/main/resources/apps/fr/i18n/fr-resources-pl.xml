@@ -843,6 +843,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Formularze</forms>
             <published-forms>Opublikowane formularze</published-forms>
             <form-builder-forms>Formularze Form Buildera</form-builder-forms>
             <form-builder-new>Nowy formularz Form Buildera</form-builder-new>
@@ -857,6 +858,7 @@
             <configuration>Konfiguracja</configuration>
         </titles>
         <descriptions>
+            <forms>Dostęp do opublikowanych formularzy i formularzy w toku</forms>
             <published-forms>Uzyskaj dostęp do opublikowanych formularzy</published-forms>
             <form-builder-forms>Przeglądaj i edytuj tworzone formularze utworzone w Form Builderze</form-builder-forms>
             <demo-forms>Wypróbuj kolekcję przykładowych formularzy Orbeon Forms</demo-forms>
@@ -872,6 +874,8 @@
             <auto-refresh>Automatyczne odświeżanie</auto-refresh>
             <auto-off>Wył.</auto-off>
             <sections>Sekcje strony startowej</sections>
+            <unpublished>Nieopublikowany</unpublished>
+            <modified>Zmodyfikowany</modified>
         </labels>
         <buttons>
             <refresh>Odśwież</refresh>
@@ -881,8 +885,13 @@
             <sort-by-last-modified>Sortuj według daty modyfikacji</sort-by-last-modified>
             <new-form>Nowy formularz</new-form>
             <clear-filter>Wyczyść filtr</clear-filter>
+            <edit-in-form-builder>Edytuj w Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Edytuj w Form Builder (ma nieopublikowane zmiany)</edit-in-form-builder-modified>
+            <view-in-form-builder>Wyświetl w Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Brak formularzy</no-forms-union>
+            <no-forms-union-onboarding>Nie ma jeszcze żadnych formularzy. Utwórz formularz w Form Builder, aby zobaczyć go tutaj.</no-forms-union-onboarding>
             <no-forms>Brak opublikowanych formularzy</no-forms>
             <no-forms-onboarding>Brak opublikowanych formularzy. Utwórz i opublikuj formularz w Form Builderze, aby zobaczyć go tutaj.</no-forms-onboarding>
             <no-data>Brak danych formularza</no-data>

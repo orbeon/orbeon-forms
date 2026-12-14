@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Forms</forms>
             <published-forms>Published Forms</published-forms>
             <form-builder-forms>Form Builder Forms</form-builder-forms>
             <form-builder-new>New Form Builder Form</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Configuration</configuration>
         </titles>
         <descriptions>
+            <forms>Access published forms and forms in progress</forms>
             <published-forms>Access your published forms</published-forms>
             <form-builder-forms>View and edit your in-progress forms created with Form Builder</form-builder-forms>
             <demo-forms>Try out the collection of Orbeon Forms demo forms</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Auto-refresh</auto-refresh>
             <auto-off>Off</auto-off>
             <sections>Landing sections</sections>
+            <unpublished>Unpublished</unpublished>
+            <modified>Modified</modified>
         </labels>
         <buttons>
             <refresh>Refresh</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Sort by modification date</sort-by-last-modified>
             <new-form>New Form</new-form>
             <clear-filter>Clear filter</clear-filter>
+            <edit-in-form-builder>Edit in Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Edit in Form Builder (has unpublished changes)</edit-in-form-builder-modified>
+            <view-in-form-builder>View in Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>No forms</no-forms-union>
+            <no-forms-union-onboarding>No forms yet. Create a form in Form Builder to see it here.</no-forms-union-onboarding>
             <no-forms>No published forms</no-forms>
             <no-forms-onboarding>No published forms yet. Create and publish a form in Form Builder to see it here.</no-forms-onboarding>
             <no-data>No form data</no-data>

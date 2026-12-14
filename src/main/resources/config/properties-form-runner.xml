@@ -859,7 +859,8 @@
           "description": "landing.descriptions.demo-forms",
           "thumbnail": "/apps/fr/style/images/orbeon/sports-car.svg",
           "app": "orbeon-demos",
-          "sort-by": "title"
+          "sort-by": "title",
+          "include-in-progress": true
         },
         {
           "card-type": "published-forms",
@@ -868,27 +869,18 @@
           "thumbnail": "/apps/fr/style/images/orbeon/checkboxes.svg",
           "app": "orbeon-features",
           "sort-by": "title",
-          "link-to": "new"
+          "link-to": "new",
+          "include-in-progress": true
         },
         {
           "card-type": "published-forms",
-          "title": "landing.titles.published-forms",
-          "description": "landing.descriptions.published-forms",
+          "title": "landing.titles.forms",
+          "description": "landing.descriptions.forms",
           "thumbnail": "/apps/fr/style/images/orbeon/book.svg",
           "exclude-apps": "orbeon orbeon-demos orbeon-features orbeon-screenshots",
           "sort-by": "last-modified",
-          "link-to": "summary new"
-        },
-        {
-          "card-type": "form-data",
-          "title": "landing.titles.form-builder-forms",
-          "description": "landing.descriptions.form-builder-forms",
-          "thumbnail": "/apps/fr/style/images/orbeon/library.svg",
-          "app": "orbeon",
-          "form": "builder",
-          "version": 1,
-          "title-field": "title form-name",
-          "pill-field": "application-name"
+          "link-to": "summary new",
+          "include-in-progress": true
         }
       ]
     </property>

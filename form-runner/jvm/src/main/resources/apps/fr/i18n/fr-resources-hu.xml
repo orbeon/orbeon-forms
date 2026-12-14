@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Űrlapok</forms>
             <published-forms>Közzétett űrlapok</published-forms>
             <form-builder-forms>Form Builder űrlapok</form-builder-forms>
             <form-builder-new>Új Form Builder űrlap</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Konfiguráció</configuration>
         </titles>
         <descriptions>
+            <forms>Közzétett és folyamatban lévő űrlapok elérése</forms>
             <published-forms>Hozzáférés a közzétett űrlapjaihoz</published-forms>
             <form-builder-forms>A Form Builder segítségével létrehozott, folyamatban lévő űrlapok megtekintése és szerkesztése</form-builder-forms>
             <demo-forms>Próbálja ki az Orbeon Forms-szal szállított demó űrlapokat</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Automatikus frissítés</auto-refresh>
             <auto-off>Ki</auto-off>
             <sections>Kezdőlap szakaszai</sections>
+            <unpublished>Nem közzétett</unpublished>
+            <modified>Módosított</modified>
         </labels>
         <buttons>
             <refresh>Frissítés</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Rendezés módosítás dátuma szerint</sort-by-last-modified>
             <new-form>Új űrlap</new-form>
             <clear-filter>Szűrő törlése</clear-filter>
+            <edit-in-form-builder>Szerkesztés a Form Builderben</edit-in-form-builder>
+            <edit-in-form-builder-modified>Szerkesztés a Form Builderben (közzé nem tett módosítások)</edit-in-form-builder-modified>
+            <view-in-form-builder>Megtekintés a Form Builderben</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Nincsenek űrlapok</no-forms-union>
+            <no-forms-union-onboarding>Még nincsenek űrlapok. Hozzon létre egy űrlapot a Form Builderben, hogy itt megjelenjen.</no-forms-union-onboarding>
             <no-forms>Nincsenek közzétett űrlapok</no-forms>
             <no-forms-onboarding>Még nincsenek közzétett űrlapok. Hozzon létre és tegyen közzé egy űrlapot a Form Builderben, hogy itt megjelenjen.</no-forms-onboarding>
             <no-data>Nincs űrlapadat</no-data>

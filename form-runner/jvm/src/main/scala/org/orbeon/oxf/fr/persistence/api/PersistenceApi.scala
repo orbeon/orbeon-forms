@@ -1,8 +1,10 @@
 package org.orbeon.oxf.fr.persistence.api
 
+import org.orbeon.oxf.externalcontext.ExternalContext.Request
 import org.orbeon.oxf.fr.AppFormOpt
 import org.orbeon.oxf.fr.persistence.proxy.PersistenceProxy
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
+import org.orbeon.oxf.fr.persistence.relational.form.adt.{FormRequest, FormResponse}
 import org.orbeon.oxf.http.HttpMethod
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.*
@@ -55,4 +57,13 @@ object PersistenceApi extends PersistenceApiTrait {
       )
     }
   }
+
+  def localAndRemoteFormsResponse(
+    request    : Request,
+    formRequest: FormRequest
+  )(implicit
+    propertySet: PropertySet,
+    logger     : IndentedLogger
+  ): FormResponse =
+    PersistenceProxy.localAndRemoteFormsResponseForRequest(request, formRequest)
 }

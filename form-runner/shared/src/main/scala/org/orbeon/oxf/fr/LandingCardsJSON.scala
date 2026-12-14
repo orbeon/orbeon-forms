@@ -18,13 +18,15 @@ object LandingCard {
   ) extends LandingCard
 
   case class PublishedForms(
-    title      : LocalizedString,
-    description: Option[LocalizedString]                 = None,
-    thumbnail  : Option[String]                          = None,
-    app        : Option[String]                          = None,
-    excludeApps: List[String]                            = Nil,
-    linkTo     : List[LinkTo]                            = Nil,
-    sort       : Option[(SortBy, Option[SortDirection])] = None
+    title            : LocalizedString,
+    description      : Option[LocalizedString]                 = None,
+    thumbnail        : Option[String]                          = None,
+    app              : Option[String]                          = None,
+    excludeApps      : List[String]                            = Nil,
+    linkTo           : List[LinkTo]                            = Nil,
+    sort             : Option[(SortBy, Option[SortDirection])] = None,
+    includeInProgress: Boolean                                 = false,
+    showEditLink     : Option[Boolean]                         = None
   ) extends LandingCard
 
   case class FormData(
@@ -118,21 +120,34 @@ object LandingCardsJSON {
 
   val DemoFormsCard: LandingCard.PublishedForms =
     PublishedForms(
-      title       = LocalizedString.ByResource("landing.titles.demo-forms"),
-      description = Some(LocalizedString.ByResource("landing.descriptions.demo-forms")),
-      thumbnail   = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
-      app         = Some("orbeon-demos"),
-      sort        = Some((SortBy.Title, None))
+      title             = LocalizedString.ByResource("landing.titles.demo-forms"),
+      description       = Some(LocalizedString.ByResource("landing.descriptions.demo-forms")),
+      thumbnail         = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
+      app               = Some("orbeon-demos"),
+      sort              = Some((SortBy.Title, None)),
+      includeInProgress = true
     )
 
   val DemoFeaturesCard: LandingCard.PublishedForms =
     PublishedForms(
-      title       = LocalizedString.ByResource("landing.titles.demo-features"),
-      description = Some(LocalizedString.ByResource("landing.descriptions.demo-features")),
-      thumbnail   = Some("/apps/fr/style/images/orbeon/checkboxes.svg"),
-      app         = Some("orbeon-features"),
-      linkTo      = List(LinkTo.New),
-      sort        = Some((SortBy.Title, None))
+      title             = LocalizedString.ByResource("landing.titles.demo-features"),
+      description       = Some(LocalizedString.ByResource("landing.descriptions.demo-features")),
+      thumbnail         = Some("/apps/fr/style/images/orbeon/checkboxes.svg"),
+      app               = Some("orbeon-features"),
+      linkTo            = List(LinkTo.New),
+      sort              = Some((SortBy.Title, None)),
+      includeInProgress = true
+    )
+
+  val FormsCard: LandingCard.PublishedForms =
+    PublishedForms(
+      title             = LocalizedString.ByResource("landing.titles.forms"),
+      description       = Some(LocalizedString.ByResource("landing.descriptions.forms")),
+      thumbnail         = Some("/apps/fr/style/images/orbeon/book.svg"),
+      excludeApps       = List("orbeon", "orbeon-demos", "orbeon-features", "orbeon-screenshots"),
+      linkTo            = List(LinkTo.Summary, LinkTo.New),
+      sort              = Some((SortBy.LastModified, None)),
+      includeInProgress = true
     )
 
   val PublishedFormsCard: LandingCard.PublishedForms =
@@ -170,8 +185,7 @@ object LandingCardsJSON {
   val DefaultCards: List[LandingCard] = List(
     DemoFormsCard,
     DemoFeaturesCard,
-    PublishedFormsCard,
-    FormBuilderFormsCard
+    FormsCard
   )
 
   def parseValue(rawValue: String): Try[Option[Seq[LandingCard]]] =
@@ -207,7 +221,7 @@ object LandingCardsJSON {
             .deepMerge(description.map(d => Json.obj("description" -> serializeLocalizedString(d))) .getOrElse(Json.obj()))
             .deepMerge(if (links.nonEmpty) Json.obj("links" -> serializeQuickLinks(links))          else Json.obj())
             .deepMerge(layout     .map(l => Json.obj("layout"      -> serializeQuickLinksLayout(l))).getOrElse(Json.obj()))
-        case PublishedForms(title, description, thumbnail, app, excludeApps, linkTo, sort) =>
+        case PublishedForms(title, description, thumbnail, app, excludeApps, linkTo, sort, includeInProgress, showEditLink) =>
           Json.obj(
             "card-type" -> Json.fromString("published-forms"),
             "title"     -> serializeLocalizedString(title)
@@ -224,6 +238,8 @@ object LandingCardsJSON {
               }
               .getOrElse(Json.obj())
             )
+            .deepMerge(if (includeInProgress) Json.obj("include-in-progress" -> Json.fromBoolean(true)) else Json.obj())
+            .deepMerge(showEditLink.map(b => Json.obj("show-edit-link" -> Json.fromBoolean(b))).getOrElse(Json.obj()))
         case FormData(title, description, thumbnail, app, form, version, titleFields, pillField) =>
           Json.obj(
             "card-type"  -> Json.fromString("form-data"),
@@ -442,14 +458,26 @@ object LandingCardsJSON {
       if (appOpt.isDefined && excludeApps.nonEmpty)
         error("Cannot specify both `app` and `exclude-apps` for `published-forms`")
 
+      val includeInProgress =
+        o("include-in-progress").filterNot(_.isNull).map { j =>
+          j.asBoolean.getOrElse(error("Expected boolean for `include-in-progress`"))
+        }.getOrElse(false)
+
+      val showEditLinkOpt =
+        o("show-edit-link").filterNot(_.isNull).map { j =>
+          j.asBoolean.getOrElse(error("Expected boolean for `show-edit-link`"))
+        }
+
       PublishedForms(
-        title       = o("title")      .filterNot(_.isNull).map(parseLocalizedString).getOrElse(error("Missing `title` for `published-forms`")),
-        description = o("description").filterNot(_.isNull).map(parseLocalizedString),
-        thumbnail   = o("thumbnail")  .filterNot(_.isNull).flatMap(j => j.asString.getOrElse(error("Expected string for `thumbnail`")).trimAllToOpt),
-        app         = appOpt,
-        excludeApps = excludeApps,
-        linkTo      = o("link-to")    .filterNot(_.isNull).map(parseLinkTo).getOrElse(Nil),
-        sort        = sortByOpt.map(sortBy => (sortBy, sortDirectionOpt))
+        title             = o("title")      .filterNot(_.isNull).map(parseLocalizedString).getOrElse(error("Missing `title` for `published-forms`")),
+        description       = o("description").filterNot(_.isNull).map(parseLocalizedString),
+        thumbnail         = o("thumbnail")  .filterNot(_.isNull).flatMap(j => j.asString.getOrElse(error("Expected string for `thumbnail`")).trimAllToOpt),
+        app               = appOpt,
+        excludeApps       = excludeApps,
+        linkTo            = o("link-to")    .filterNot(_.isNull).map(parseLinkTo).getOrElse(Nil),
+        sort              = sortByOpt.map(sortBy => (sortBy, sortDirectionOpt)),
+        includeInProgress = includeInProgress,
+        showEditLink      = showEditLinkOpt
       )
     }
 

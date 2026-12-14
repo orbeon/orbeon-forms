@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Formulär</forms>
             <published-forms>Publicerade formulär</published-forms>
             <form-builder-forms>Form Builder-formulär</form-builder-forms>
             <form-builder-new>Nytt Form Builder-formulär</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Konfiguration</configuration>
         </titles>
         <descriptions>
+            <forms>Kom åt publicerade formulär och pågående formulär</forms>
             <published-forms>Öppna dina publicerade formulär</published-forms>
             <form-builder-forms>Visa och redigera pågående formulär skapade med Form Builder</form-builder-forms>
             <demo-forms>Prova samlingen av Orbeon Forms-demonstrationsformulär</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Automatisk uppdatering</auto-refresh>
             <auto-off>Av</auto-off>
             <sections>Sektioner på startsidan</sections>
+            <unpublished>Opublicerad</unpublished>
+            <modified>Ändrad</modified>
         </labels>
         <buttons>
             <refresh>Uppdatera</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Sortera efter ändringsdatum</sort-by-last-modified>
             <new-form>Nytt formulär</new-form>
             <clear-filter>Rensa filter</clear-filter>
+            <edit-in-form-builder>Redigera i Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Redigera i Form Builder (har opublicerade ändringar)</edit-in-form-builder-modified>
+            <view-in-form-builder>Visa i Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Inga formulär</no-forms-union>
+            <no-forms-union-onboarding>Inga formulär ännu. Skapa ett formulär i Form Builder för att se det här.</no-forms-union-onboarding>
             <no-forms>Inga publicerade formulär</no-forms>
             <no-forms-onboarding>Inga publicerade formulär ännu. Skapa och publicera ett formulär i Form Builder för att se det här.</no-forms-onboarding>
             <no-data>Inga formulärdata</no-data>

@@ -341,13 +341,21 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
       assert(roundTrip == cards)
     }
 
-    it("must omit the Quick Links, Admin, and Bookshelf cards from DefaultCards and exclude demo apps on PublishedFormsCard") {
-      assert(LandingCardsJSON.DefaultCards.size == 4)
+    it("must omit the Quick Links, Admin, and Bookshelf cards from DefaultCards and use unified FormsCard + demo cards with includeInProgress") {
+      assert(LandingCardsJSON.DefaultCards == List(
+        LandingCardsJSON.DemoFormsCard,
+        LandingCardsJSON.DemoFeaturesCard,
+        LandingCardsJSON.FormsCard
+      ))
       assert(! LandingCardsJSON.DefaultCards.contains(LandingCardsJSON.QuickLinksCard))
       assert(! LandingCardsJSON.DefaultCards.contains(LandingCardsJSON.AdminCard))
       assert(! LandingCardsJSON.DefaultCards.contains(LandingCardsJSON.BookshelfCard))
-      assert(LandingCardsJSON.DefaultCards.head == LandingCardsJSON.DemoFormsCard)
+      assert(LandingCardsJSON.DemoFormsCard.includeInProgress)
+      assert(LandingCardsJSON.DemoFeaturesCard.includeInProgress)
+      assert(LandingCardsJSON.FormsCard.includeInProgress)
+      assert(LandingCardsJSON.FormsCard.excludeApps == List("orbeon", "orbeon-demos", "orbeon-features", "orbeon-screenshots"))
       assert(LandingCardsJSON.PublishedFormsCard.excludeApps == List("orbeon", "orbeon-demos", "orbeon-features", "orbeon-screenshots"))
+      assert(! LandingCardsJSON.PublishedFormsCard.includeInProgress)
       assert(LandingCardsJSON.FormBuilderFormsCard.titleFields == List("title", "form-name"))
       assert(LandingCardsJSON.FormBuilderFormsCard.pillField.contains("application-name"))
     }
@@ -414,6 +422,35 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
       }
       assertThrows[IllegalArgumentException] {
         LandingCardsJSON.parseString("""[{"card-type": "published-forms", "title": "t", "exclude-apps": 123}]""").get
+      }
+    }
+
+    it("must parse, validate, and serialize include-in-progress and show-edit-link on published-forms") {
+      val unionJson =
+        """[
+          |  {"card-type": "published-forms", "title": "t"},
+          |  {"card-type": "published-forms", "title": "t", "include-in-progress": true},
+          |  {"card-type": "published-forms", "title": "t", "include-in-progress": false, "show-edit-link": true},
+          |  {"card-type": "published-forms", "title": "t", "include-in-progress": true,  "show-edit-link": false}
+          |]""".stripMargin
+
+      val cards = LandingCardsJSON.parseString(unionJson).get.get._1.collect { case p: PublishedForms => p }
+      assert(cards.map(p => (p.includeInProgress, p.showEditLink)) == List(
+        (false, None),
+        (true,  None),
+        (false, Some(true)),
+        (true,  Some(false))
+      ))
+
+      val serialized = LandingCardsJSON.serializeToJson(cards)
+      val reparsed   = LandingCardsJSON.parseString(serialized.noSpaces).get.get._1.collect { case p: PublishedForms => p }
+      assert(reparsed == cards)
+
+      assertThrows[IllegalArgumentException] {
+        LandingCardsJSON.parseString("""[{"card-type": "published-forms", "title": "t", "include-in-progress": "yes"}]""").get
+      }
+      assertThrows[IllegalArgumentException] {
+        LandingCardsJSON.parseString("""[{"card-type": "published-forms", "title": "t", "show-edit-link": 1}]""").get
       }
     }
   }

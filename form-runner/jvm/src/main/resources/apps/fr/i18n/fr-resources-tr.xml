@@ -840,6 +840,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Formlar</forms>
             <published-forms>Yayınlanan Formlar</published-forms>
             <form-builder-forms>Form Oluşturucu Formları</form-builder-forms>
             <form-builder-new>Yeni Form Oluşturucu Formu</form-builder-new>
@@ -854,6 +855,7 @@
             <configuration>Yapılandırma</configuration>
         </titles>
         <descriptions>
+            <forms>Yayımlanmış ve devam eden formlara erişin</forms>
             <published-forms>Yayınlanan formlarınıza erişin</published-forms>
             <form-builder-forms>Form Oluşturucu ile oluşturulan devam eden formlarınızı görüntüleyin ve düzenleyin</form-builder-forms>
             <demo-forms>Orbeon Forms ile birlikte gelen demo formlarını deneyin</demo-forms>
@@ -869,6 +871,8 @@
             <auto-refresh>Otomatik yenileme</auto-refresh>
             <auto-off>Kapalı</auto-off>
             <sections>Açılış sayfası bölümleri</sections>
+            <unpublished>Yayımlanmamış</unpublished>
+            <modified>Değiştirilmiş</modified>
         </labels>
         <buttons>
             <refresh>Yenile</refresh>
@@ -878,8 +882,13 @@
             <sort-by-last-modified>Değiştirilme tarihine göre sırala</sort-by-last-modified>
             <new-form>Yeni Form</new-form>
             <clear-filter>Filtreyi temizle</clear-filter>
+            <edit-in-form-builder>Form Builder'da düzenle</edit-in-form-builder>
+            <edit-in-form-builder-modified>Form Builder'da düzenle (yayımlanmamış değişiklikler var)</edit-in-form-builder-modified>
+            <view-in-form-builder>Form Builder'da görüntüle</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Form yok</no-forms-union>
+            <no-forms-union-onboarding>Henüz form yok. Burada görmek için Form Builder'da bir form oluşturun.</no-forms-union-onboarding>
             <no-forms>Yayınlanmış form yok</no-forms>
             <no-forms-onboarding>Henüz yayınlanmış form yok. Burada görmek için Form Builder'da bir form oluşturup yayınlayın.</no-forms-onboarding>
             <no-data>Form verisi yok</no-data>

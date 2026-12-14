@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Lomakkeet</forms>
             <published-forms>Julkaistut lomakkeet</published-forms>
             <form-builder-forms>Form Builder -lomakkeet</form-builder-forms>
             <form-builder-new>Uusi Form Builder -lomake</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Asetukset</configuration>
         </titles>
         <descriptions>
+            <forms>Avaa julkaistut ja keskeneräiset lomakkeet</forms>
             <published-forms>Siirry julkaistuihin lomakkeisiisi</published-forms>
             <form-builder-forms>Näytä ja muokkaa Form Builderilla luotuja keskeneräisiä lomakkeita</form-builder-forms>
             <demo-forms>Tutustu Orbeon Forms -esimerkkilomakkeisiin</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Automaattinen päivitys</auto-refresh>
             <auto-off>Pois</auto-off>
             <sections>Aloitussivun osiot</sections>
+            <unpublished>Julkaisematon</unpublished>
+            <modified>Muokattu</modified>
         </labels>
         <buttons>
             <refresh>Päivitä</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Järjestä muokkauspäivän mukaan</sort-by-last-modified>
             <new-form>Uusi lomake</new-form>
             <clear-filter>Tyhjennä suodatin</clear-filter>
+            <edit-in-form-builder>Muokkaa Form Builderissa</edit-in-form-builder>
+            <edit-in-form-builder-modified>Muokkaa Form Builderissa (julkaisemattomia muutoksia)</edit-in-form-builder-modified>
+            <view-in-form-builder>Näytä Form Builderissa</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Ei lomakkeita</no-forms-union>
+            <no-forms-union-onboarding>Ei vielä lomakkeita. Luo lomake Form Builderissa nähdäksesi sen täällä.</no-forms-union-onboarding>
             <no-forms>Ei julkaistuja lomakkeita</no-forms>
             <no-forms-onboarding>Ei vielä julkaistuja lomakkeita. Luo ja julkaise lomake Form Builderissa nähdäksesi sen täällä.</no-forms-onboarding>
             <no-data>Ei lomaketietoja</no-data>

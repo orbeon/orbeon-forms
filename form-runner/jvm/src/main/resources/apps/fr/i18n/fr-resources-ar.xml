@@ -842,6 +842,7 @@
     <landing>
         <title>الصفحة الرئيسية</title>
         <titles>
+            <forms>النماذج</forms>
             <published-forms>النماذج المنشورة</published-forms>
             <form-builder-forms>نماذج منشئ النماذج</form-builder-forms>
             <form-builder-new>نموذج منشئ نماذج جديد</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>الإعدادات</configuration>
         </titles>
         <descriptions>
+            <forms>الوصول إلى النماذج المنشورة والنماذج قيد التقدم</forms>
             <published-forms>الوصول إلى نماذجك المنشورة</published-forms>
             <form-builder-forms>عرض وتحرير النماذج قيد التطوير التي تم إنشاؤها باستخدام منشئ النماذج</form-builder-forms>
             <demo-forms>جرب مجموعة نماذج Orbeon Forms التجريبية</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>تحديث تلقائي</auto-refresh>
             <auto-off>إيقاف</auto-off>
             <sections>أقسام الصفحة الرئيسية</sections>
+            <unpublished>غير منشور</unpublished>
+            <modified>معدّل</modified>
         </labels>
         <buttons>
             <refresh>تحديث</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>ترتيب حسب تاريخ التعديل</sort-by-last-modified>
             <new-form>نموذج جديد</new-form>
             <clear-filter>مسح عامل التصفية</clear-filter>
+            <edit-in-form-builder>تعديل في Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>تعديل في Form Builder (تغييرات غير منشورة)</edit-in-form-builder-modified>
+            <view-in-form-builder>عرض في Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>لا توجد نماذج</no-forms-union>
+            <no-forms-union-onboarding>لا توجد نماذج بعد. أنشئ نموذجًا في Form Builder ليظهر هنا.</no-forms-union-onboarding>
             <no-forms>لا توجد نماذج منشورة</no-forms>
             <no-forms-onboarding>لا توجد نماذج منشورة بعد. أنشئ نموذجًا وانشره في Form Builder ليظهر هنا.</no-forms-onboarding>
             <no-data>لا توجد بيانات</no-data>

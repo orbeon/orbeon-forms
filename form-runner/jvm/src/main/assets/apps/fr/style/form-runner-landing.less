@@ -1410,14 +1410,14 @@
             }
         }
 
-        // Published Forms row: primary link + optional app pill + optional secondary action
+        // Published Forms row: primary link + optional status/app pills + optional secondary actions
         &.fr-card-published-row {
             display: flex;
             align-items: safe center;
             gap: 0.35em;
             padding: 0.3em 0.65em 0.3em 1em;
 
-            &:not(:has(> .fr-card-row-secondary:not(.xforms-hidden))) {
+            &:not(:has(> .fr-card-row-secondary:not(.xforms-hidden))):not(:has(> .fr-card-row-actions:not(.xforms-hidden))) {
                 padding-inline-end: 1em;
             }
 
@@ -1448,6 +1448,41 @@
                 }
             }
 
+            .fr-card-row-pills {
+                flex: 0 0 auto;
+                margin-inline-start: auto;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35em;
+
+                &.xforms-hidden {
+                    display: none;
+                }
+            }
+
+            .fr-card-status-pill {
+                flex: 0 0 auto;
+                padding: 0.08em 0.55em;
+                border-radius: 9999px;
+                border: 1px solid var(--orbeon-pill-muted-border-color);
+                background-color: var(--orbeon-pill-muted-background-color);
+                color: var(--orbeon-pill-muted-color);
+                font-size: 0.78em;
+                font-weight: 500;
+                line-height: 1.35;
+                white-space: nowrap;
+
+                &.fr-card-status-modified {
+                    border-color: var(--orbeon-pill-warning-border-color);
+                    background-color: var(--orbeon-pill-warning-background-color);
+                    color: var(--orbeon-pill-warning-color);
+                }
+
+                &.xforms-hidden {
+                    display: none;
+                }
+            }
+
             .fr-card-app-pill {
                 flex: 0 0 auto;
                 margin-inline-start: auto;
@@ -1460,6 +1495,21 @@
                 font-size: 0.8em;
                 font-weight: 500;
                 line-height: 1.35;
+
+                .fr-card-row-pills > & {
+                    margin-inline-start: 0;
+                }
+
+                &.xforms-hidden {
+                    display: none;
+                }
+            }
+
+            .fr-card-row-actions {
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.15em;
 
                 &.xforms-hidden {
                     display: none;

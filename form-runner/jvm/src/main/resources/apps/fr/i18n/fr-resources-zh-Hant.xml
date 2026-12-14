@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>表單</forms>
             <published-forms>已發布的表單</published-forms>
             <form-builder-forms>Form Builder 表單</form-builder-forms>
             <form-builder-new>新建 Form Builder 表單</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>設定</configuration>
         </titles>
         <descriptions>
+            <forms>存取已發佈的表單和進行中的表單</forms>
             <published-forms>訪問您已發布的表單</published-forms>
             <form-builder-forms>查看和編輯您使用 Form Builder 創建的進行中表單</form-builder-forms>
             <demo-forms>試用隨 Orbeon Forms 一起提供的演示表單</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>自動重新整理</auto-refresh>
             <auto-off>關閉</auto-off>
             <sections>首頁分區</sections>
+            <unpublished>未發佈</unpublished>
+            <modified>已修改</modified>
         </labels>
         <buttons>
             <refresh>重新整理</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>依修改日期排序</sort-by-last-modified>
             <new-form>新增表單</new-form>
             <clear-filter>清除篩選</clear-filter>
+            <edit-in-form-builder>在 Form Builder 中編輯</edit-in-form-builder>
+            <edit-in-form-builder-modified>在 Form Builder 中編輯（有未發佈的變更）</edit-in-form-builder-modified>
+            <view-in-form-builder>在 Form Builder 中檢視</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>沒有表單</no-forms-union>
+            <no-forms-union-onboarding>尚無表單。在 Form Builder 中建立表單即可在此處檢視。</no-forms-union-onboarding>
             <no-forms>尚無已發佈的表單</no-forms>
             <no-forms-onboarding>尚無已發佈的表單。請在 Form Builder 中建立並發佈表單以在此處查看。</no-forms-onboarding>
             <no-data>尚無表單資料</no-data>

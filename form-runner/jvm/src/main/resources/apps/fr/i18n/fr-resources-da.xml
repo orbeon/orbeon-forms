@@ -836,6 +836,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Formularer</forms>
             <published-forms>Offentliggjorte blanketter</published-forms>
             <form-builder-forms>Form Builder-blanketter</form-builder-forms>
             <form-builder-new>Ny Form Builder-blanket</form-builder-new>
@@ -850,6 +851,7 @@
             <configuration>Konfiguration</configuration>
         </titles>
         <descriptions>
+            <forms>Få adgang til offentliggjorte formularer og formularer under udarbejdelse</forms>
             <published-forms>Gå til dine offentliggjorte blanketter</published-forms>
             <form-builder-forms>Vis og rediger dine igangværende blanketter oprettet med Form Builder</form-builder-forms>
             <demo-forms>Prøv samlingen af Orbeon Forms-demoblanketter</demo-forms>
@@ -865,6 +867,8 @@
             <auto-refresh>Automatisk opdatering</auto-refresh>
             <auto-off>Fra</auto-off>
             <sections>Sektioner på startsiden</sections>
+            <unpublished>Ikke offentliggjort</unpublished>
+            <modified>Ændret</modified>
         </labels>
         <buttons>
             <refresh>Opdater</refresh>
@@ -874,8 +878,13 @@
             <sort-by-last-modified>Sortér efter ændringsdato</sort-by-last-modified>
             <new-form>Ny formular</new-form>
             <clear-filter>Ryd filter</clear-filter>
+            <edit-in-form-builder>Rediger i Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Rediger i Form Builder (har ikke-offentliggjorte ændringer)</edit-in-form-builder-modified>
+            <view-in-form-builder>Vis i Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Ingen formularer</no-forms-union>
+            <no-forms-union-onboarding>Ingen formularer endnu. Opret en formular i Form Builder for at se den her.</no-forms-union-onboarding>
             <no-forms>Ingen publicerede formularer</no-forms>
             <no-forms-onboarding>Ingen publicerede formularer endnu. Opret og publicer en formular i Form Builder for at se den her.</no-forms-onboarding>
             <no-data>Ingen formulardata</no-data>

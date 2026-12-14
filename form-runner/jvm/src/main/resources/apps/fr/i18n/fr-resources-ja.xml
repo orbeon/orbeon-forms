@@ -829,6 +829,7 @@
     <landing>
         <title>ランディング</title>
         <titles>
+            <forms>フォーム</forms>
             <published-forms>公開済みフォーム</published-forms>
             <form-builder-forms>Form Builderフォーム</form-builder-forms>
             <form-builder-new>新規Form Builderフォーム</form-builder-new>
@@ -843,6 +844,7 @@
             <configuration>設定</configuration>
         </titles>
         <descriptions>
+            <forms>公開済みフォームと作成中のフォームにアクセス</forms>
             <published-forms>公開済みフォームにアクセス</published-forms>
             <form-builder-forms>Form Builderで作成した作業中のフォームを表示・編集</form-builder-forms>
             <demo-forms>Orbeon Formsのデモフォームコレクションを試す</demo-forms>
@@ -858,6 +860,8 @@
             <auto-refresh>自動更新</auto-refresh>
             <auto-off>オフ</auto-off>
             <sections>ランディングページのセクション</sections>
+            <unpublished>未公開</unpublished>
+            <modified>変更済み</modified>
         </labels>
         <buttons>
             <refresh>更新</refresh>
@@ -867,8 +871,13 @@
             <sort-by-last-modified>更新日時順に並べ替え</sort-by-last-modified>
             <new-form>新規フォーム</new-form>
             <clear-filter>フィルターをクリア</clear-filter>
+            <edit-in-form-builder>Form Builderで編集</edit-in-form-builder>
+            <edit-in-form-builder-modified>Form Builderで編集（未公開の変更あり）</edit-in-form-builder-modified>
+            <view-in-form-builder>Form Builderで表示</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>フォームがありません</no-forms-union>
+            <no-forms-union-onboarding>まだフォームがありません。Form Builderでフォームを作成するとここに表示されます。</no-forms-union-onboarding>
             <no-forms>公開済みのフォームはありません</no-forms>
             <no-forms-onboarding>公開済みのフォームはまだありません。Form Builder でフォームを作成して公開すると、ここに表示されます。</no-forms-onboarding>
             <no-data>フォームデータはありません</no-data>

@@ -1703,13 +1703,14 @@ class ConfigurationPropertiesTest
 
             // The preset menu lists the built-in presets in order, and choosing one appends its card
             val expectedPresets = List(
-              "Quick Links (Authoring)" -> LandingCardsJSON.QuickLinksCard,
-              "Admin Links"             -> LandingCardsJSON.AdminCard,
-              "Published Forms"         -> LandingCardsJSON.PublishedFormsCard,
-              "Form Builder Forms"      -> LandingCardsJSON.FormBuilderFormsCard,
-              "Demo Forms"              -> LandingCardsJSON.DemoFormsCard,
-              "Demo Features"           -> LandingCardsJSON.DemoFeaturesCard,
-              "Bookshelf"               -> LandingCardsJSON.BookshelfCard
+              "Quick Links (Authoring)"         -> LandingCardsJSON.QuickLinksCard,
+              "Admin Links"                     -> LandingCardsJSON.AdminCard,
+              "Forms (Published & In Progress)" -> LandingCardsJSON.FormsCard,
+              "Published Forms"                 -> LandingCardsJSON.PublishedFormsCard,
+              "Form Builder Forms"              -> LandingCardsJSON.FormBuilderFormsCard,
+              "Demo Forms"                      -> LandingCardsJSON.DemoFormsCard,
+              "Demo Features"                   -> LandingCardsJSON.DemoFeaturesCard,
+              "Bookshelf"                       -> LandingCardsJSON.BookshelfCard
             )
             val presetTriggers =
               ControlsIterator(landingCardsEditor, includeSelf = false)

@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Skjemaer</forms>
             <published-forms>Publiserte skjema</published-forms>
             <form-builder-forms>Skjema bygget med Form Builder</form-builder-forms>
             <form-builder-new>Nytt Form Builder-skjema</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Konfigurasjon</configuration>
         </titles>
         <descriptions>
+            <forms>Få tilgang til publiserte skjemaer og skjemaer under arbeid</forms>
             <published-forms>Få tilgang til dine publiserte skjema</published-forms>
             <form-builder-forms>Vis og rediger skjema under arbeid opprettet med Form Builder</form-builder-forms>
             <demo-forms>Prøv samlingen av Orbeon Forms-demoskjema</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Automatisk oppdatering</auto-refresh>
             <auto-off>Av</auto-off>
             <sections>Seksjoner på startsiden</sections>
+            <unpublished>Upublisert</unpublished>
+            <modified>Endret</modified>
         </labels>
         <buttons>
             <refresh>Oppdater</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Sorter etter endringsdato</sort-by-last-modified>
             <new-form>Nytt skjema</new-form>
             <clear-filter>Tøm filter</clear-filter>
+            <edit-in-form-builder>Rediger i Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Rediger i Form Builder (har upubliserte endringer)</edit-in-form-builder-modified>
+            <view-in-form-builder>Vis i Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Ingen skjemaer</no-forms-union>
+            <no-forms-union-onboarding>Ingen skjemaer ennå. Opprett et skjema i Form Builder for å se det her.</no-forms-union-onboarding>
             <no-forms>Ingen publiserte skjemaer</no-forms>
             <no-forms-onboarding>Ingen publiserte skjemaer ennå. Opprett og publiser et skjema i Form Builder for å se det her.</no-forms-onboarding>
             <no-data>Ingen skjemadata</no-data>

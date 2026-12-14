@@ -78,6 +78,7 @@
                             <add-preset>Add preset…</add-preset>
                             <preset-quick-links>Quick Links (Authoring)</preset-quick-links>
                             <preset-admin>Admin Links</preset-admin>
+                            <preset-forms>Forms (Published &amp; In Progress)</preset-forms>
                             <preset-published-forms>Published Forms</preset-published-forms>
                             <preset-form-builder-forms>Form Builder Forms</preset-form-builder-forms>
                             <preset-demo-forms>Demo Forms</preset-demo-forms>
@@ -142,6 +143,13 @@
                             <sort-dir-default>Default for field</sort-dir-default>
                             <sort-dir-asc>Ascending</sort-dir-asc>
                             <sort-dir-desc>Descending</sort-dir-desc>
+                            <include-in-progress-label>In-Progress Forms</include-in-progress-label>
+                            <include-in-progress-no>Published forms only</include-in-progress-no>
+                            <include-in-progress-yes>Include in-progress Form Builder forms</include-in-progress-yes>
+                            <show-edit-link-label>Form Builder Edit Link</show-edit-link-label>
+                            <show-edit-link-default>Default (shown when in-progress included)</show-edit-link-default>
+                            <show-edit-link-yes>Show edit icon when allowed</show-edit-link-yes>
+                            <show-edit-link-no>Hide edit icon</show-edit-link-no>
                             <title-label>Card Title</title-label>
                             <description-label>Card Description</description-label>
                             <text-mode-auto-card>Automatic</text-mode-auto-card>
@@ -184,6 +192,7 @@
                             <add-preset>Ajouter un modèle…</add-preset>
                             <preset-quick-links>Raccourcis (Création)</preset-quick-links>
                             <preset-admin>Liens d'administration</preset-admin>
+                            <preset-forms>Formulaires (publiés et en cours)</preset-forms>
                             <preset-published-forms>Formulaires publiés</preset-published-forms>
                             <preset-form-builder-forms>Formulaires Form Builder</preset-form-builder-forms>
                             <preset-demo-forms>Formulaires de démonstration</preset-demo-forms>
@@ -248,6 +257,13 @@
                             <sort-dir-default>Par défaut</sort-dir-default>
                             <sort-dir-asc>Croissant</sort-dir-asc>
                             <sort-dir-desc>Décroissant</sort-dir-desc>
+                            <include-in-progress-label>Formulaires en cours</include-in-progress-label>
+                            <include-in-progress-no>Formulaires publiés uniquement</include-in-progress-no>
+                            <include-in-progress-yes>Inclure les formulaires Form Builder en cours</include-in-progress-yes>
+                            <show-edit-link-label>Lien d'édition Form Builder</show-edit-link-label>
+                            <show-edit-link-default>Par défaut (affiché si en cours inclus)</show-edit-link-default>
+                            <show-edit-link-yes>Afficher l'icône d'édition si autorisé</show-edit-link-yes>
+                            <show-edit-link-no>Masquer l'icône d'édition</show-edit-link-no>
                             <title-label>Titre de la carte</title-label>
                             <description-label>Description de la carte</description-label>
                             <text-mode-auto-card>Automatique</text-mode-auto-card>
@@ -980,6 +996,40 @@
                                             </xf:select1>
                                         </xh:div>
                                     </xh:div>
+
+                                    <xh:div class="fr-lce-fields-grid fr-lce-cols-2">
+                                        <xh:div class="fr-lce-field">
+                                            <xf:select1 id="fr-lce-pf-include-in-progress" ref="@include-in-progress" appearance="minimal">
+                                                <xf:label value="fr:r('include-in-progress-label')"/>
+                                                <xf:item>
+                                                    <xf:label value="fr:r('include-in-progress-no')"/>
+                                                    <xf:value>false</xf:value>
+                                                </xf:item>
+                                                <xf:item>
+                                                    <xf:label value="fr:r('include-in-progress-yes')"/>
+                                                    <xf:value>true</xf:value>
+                                                </xf:item>
+                                            </xf:select1>
+                                        </xh:div>
+
+                                        <xh:div class="fr-lce-field">
+                                            <xf:select1 id="fr-lce-pf-show-edit-link" ref="@show-edit-link" appearance="minimal">
+                                                <xf:label value="fr:r('show-edit-link-label')"/>
+                                                <xf:item>
+                                                    <xf:label value="fr:r('show-edit-link-default')"/>
+                                                    <xf:value/>
+                                                </xf:item>
+                                                <xf:item>
+                                                    <xf:label value="fr:r('show-edit-link-yes')"/>
+                                                    <xf:value>true</xf:value>
+                                                </xf:item>
+                                                <xf:item>
+                                                    <xf:label value="fr:r('show-edit-link-no')"/>
+                                                    <xf:value>false</xf:value>
+                                                </xf:item>
+                                            </xf:select1>
+                                        </xh:div>
+                                    </xh:div>
                                 </xf:group>
 
                                 <!-- 3. FORM DATA SETTINGS -->
@@ -1129,6 +1179,10 @@
                                             <fr:open-select1 id="fr-lce-title-resource" ref="@resource-key" appearance="minimal">
                                                 <xf:label class="xforms-hidden" value="fr:r('builtin-key-label')"/>
                                                 <xf:item>
+                                                    <xf:label value="concat(xxf:r('landing.titles.forms', '|fr-fr-resources|'), ' (landing.titles.forms)')"/>
+                                                    <xf:value>landing.titles.forms</xf:value>
+                                                </xf:item>
+                                                <xf:item>
                                                     <xf:label value="concat(xxf:r('landing.titles.published-forms', '|fr-fr-resources|'), ' (landing.titles.published-forms)')"/>
                                                     <xf:value>landing.titles.published-forms</xf:value>
                                                 </xf:item>
@@ -1234,6 +1288,10 @@
                                         <xf:group ref="description[@mode = 'resource']" class="fr-lce-subfield">
                                             <fr:open-select1 id="fr-lce-desc-resource" ref="@resource-key" appearance="minimal">
                                                 <xf:label class="xforms-hidden" value="fr:r('builtin-key-label')"/>
+                                                <xf:item>
+                                                    <xf:label value="concat(xxf:r('landing.descriptions.forms', '|fr-fr-resources|'), ' (landing.descriptions.forms)')"/>
+                                                    <xf:value>landing.descriptions.forms</xf:value>
+                                                </xf:item>
                                                 <xf:item>
                                                     <xf:label value="concat(xxf:r('landing.descriptions.published-forms', '|fr-fr-resources|'), ' (landing.descriptions.published-forms)')"/>
                                                     <xf:value>landing.descriptions.published-forms</xf:value>

@@ -855,6 +855,7 @@
     <landing>
         <title>Pàgina de benvinguda</title>
         <titles>
+            <forms>Formularis</forms>
             <published-forms>Formularis publicats</published-forms>
             <form-builder-forms>Formularis en construcció</form-builder-forms>
             <form-builder-new>Fer nou formulari</form-builder-new>
@@ -869,6 +870,7 @@
             <configuration>Configuració</configuration>
         </titles>
         <descriptions>
+            <forms>Accediu als formularis publicats i en curs</forms>
             <published-forms>Accedir als teus formularis publicats</published-forms>
             <form-builder-forms>Veure i editar els teus formularis en creació</form-builder-forms>
             <demo-forms>Proveu la col·lecció de formularis de demostració d'Orbeon Forms</demo-forms>
@@ -884,6 +886,8 @@
             <auto-refresh>Actualització automàtica</auto-refresh>
             <auto-off>Desactivada</auto-off>
             <sections>Seccions de la pàgina d'inici</sections>
+            <unpublished>No publicat</unpublished>
+            <modified>Modificat</modified>
         </labels>
         <buttons>
             <refresh>Actualitzar</refresh>
@@ -893,8 +897,13 @@
             <sort-by-last-modified>Ordenar per data de modificació</sort-by-last-modified>
             <new-form>Formulari nou</new-form>
             <clear-filter>Esborra el filtre</clear-filter>
+            <edit-in-form-builder>Edita a Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Edita a Form Builder (canvis sense publicar)</edit-in-form-builder-modified>
+            <view-in-form-builder>Visualitza a Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>No hi ha formularis</no-forms-union>
+            <no-forms-union-onboarding>Encara no hi ha formularis. Creeu un formulari a Form Builder per veure'l aquí.</no-forms-union-onboarding>
             <no-forms>No hi ha formularis publicats</no-forms>
             <no-forms-onboarding>Encara no hi ha formularis publicats. Creeu i publiqueu un formulari a Form Builder per veure'l aquí.</no-forms-onboarding>
             <no-data>No hi ha dades</no-data>

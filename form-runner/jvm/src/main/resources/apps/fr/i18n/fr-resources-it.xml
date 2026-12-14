@@ -842,6 +842,7 @@
     <landing>
         <title>Landing</title>
         <titles>
+            <forms>Moduli</forms>
             <published-forms>Moduli pubblicati</published-forms>
             <form-builder-forms>Moduli di Form Builder</form-builder-forms>
             <form-builder-new>Nuovo modulo Form Builder</form-builder-new>
@@ -856,6 +857,7 @@
             <configuration>Configurazione</configuration>
         </titles>
         <descriptions>
+            <forms>Accedi ai moduli pubblicati e ai moduli in corso</forms>
             <published-forms>Accedi ai tuoi moduli pubblicati</published-forms>
             <form-builder-forms>Visualizza e modifica i moduli in corso creati con Form Builder</form-builder-forms>
             <demo-forms>Prova la raccolta di moduli demo di Orbeon Forms</demo-forms>
@@ -871,6 +873,8 @@
             <auto-refresh>Aggiornamento automatico</auto-refresh>
             <auto-off>Disattivato</auto-off>
             <sections>Sezioni della pagina iniziale</sections>
+            <unpublished>Non pubblicato</unpublished>
+            <modified>Modificato</modified>
         </labels>
         <buttons>
             <refresh>Aggiorna</refresh>
@@ -880,8 +884,13 @@
             <sort-by-last-modified>Ordina per data di modifica</sort-by-last-modified>
             <new-form>Nuovo modulo</new-form>
             <clear-filter>Cancella filtro</clear-filter>
+            <edit-in-form-builder>Modifica in Form Builder</edit-in-form-builder>
+            <edit-in-form-builder-modified>Modifica in Form Builder (modifiche non pubblicate)</edit-in-form-builder-modified>
+            <view-in-form-builder>Visualizza in Form Builder</view-in-form-builder>
         </buttons>
         <messages>
+            <no-forms-union>Nessun modulo</no-forms-union>
+            <no-forms-union-onboarding>Nessun modulo ancora. Crea un modulo in Form Builder per vederlo qui.</no-forms-union-onboarding>
             <no-forms>Nessun modulo pubblicato</no-forms>
             <no-forms-onboarding>Nessun modulo pubblicato al momento. Crea e pubblica un modulo in Form Builder per vederlo qui.</no-forms-onboarding>
             <no-data>Nessun dato disponibile</no-data>

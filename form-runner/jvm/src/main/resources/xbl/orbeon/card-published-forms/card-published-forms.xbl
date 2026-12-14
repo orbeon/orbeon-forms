@@ -41,6 +41,25 @@
                                 $tokens
                     "/>
 
+                <xf:var
+                    name="include-in-progress"
+                    value="fr:component-param-value('include-in-progress') = 'true'"/>
+
+                <xf:var
+                    name="show-edit-link"
+                    value="
+                        if (fr:component-param-value('show-edit-link') = 'true') then
+                            true()
+                        else if (fr:component-param-value('show-edit-link') = 'false') then
+                            false()
+                        else
+                            $include-in-progress
+                    "/>
+
+                <xf:var
+                    name="use-landing-union"
+                    value="$include-in-progress or $show-edit-link"/>
+
                 <xf:instance id="fr-ui-instance" xxf:exclude-result-prefixes="#all">
                     <ui
                         state="initial"
@@ -55,7 +74,7 @@
                 </xf:instance>
 
                 <xf:instance id="fr-search-request-instance" xxf:exclude-result-prefixes="#all">
-                    <search ignore-admin-permissions="true" xml:lang=""/>
+                    <search ignore-admin-permissions="true" xml:lang="" include-in-progress="false" include-authoring-links="false"/>
                 </xf:instance>
 
                 <xf:instance id="fr-forms-instance" xxf:exclude-result-prefixes="#all">
@@ -68,7 +87,7 @@
                     ref="instance('fr-search-request-instance')"
                     serialization="application/xml"
                     mediatype="application/xml"
-                    resource="/fr/service/persistence/form"
+                    resource="{if ($use-landing-union) then '/fr/service/landing/forms' else '/fr/service/persistence/form'}"
                     replace="instance"
                     targetref="instance('fr-forms-instance')"
                     mode="asynchronous"
@@ -123,6 +142,14 @@
                             ref="instance('fr-search-request-instance')/@xml:lang"
                             value="(xxf:instance('fr-fr-language-instance')[xxf:non-blank()], 'en')[1]"/>
 
+                        <xf:setvalue
+                            ref="instance('fr-search-request-instance')/@include-in-progress"
+                            value="string($include-in-progress)"/>
+
+                        <xf:setvalue
+                            ref="instance('fr-search-request-instance')/@include-authoring-links"
+                            value="string($show-edit-link)"/>
+
                         <xf:delete
                             ref="instance('fr-search-request-instance')/*"/>
 
@@ -159,6 +186,8 @@
                                 value="
                                     if ($search-total le 0 or empty($returned-forms)) then
                                         ''
+                                    else if (instance('fr-forms-instance')/@latest-modified[. castable as xs:dateTime]) then
+                                        string(instance('fr-forms-instance')/@latest-modified)
                                     else if (instance('fr-ui-instance')/@sort-by = 'last-modified' and instance('fr-ui-instance')/@sort-direction = 'desc') then
                                         string($returned-forms[1]/last-modified-time)
                                     else
@@ -193,6 +222,7 @@
             <xf:var name="app-filter"       value="fr:component-param-value('app')[xxf:non-blank()]"/>
             <xf:var name="exclude-apps"     value="if (empty($app-filter)) then xxf:split(fr:component-param-value('exclude-apps')) else ()"/>
             <xf:var name="hide-when-empty"  value="fr:component-param-value('hide-when-empty') = 'true'"/>
+            <xf:var name="authoring-summary-href" value="if ($include-in-progress) then frf:authoringSummaryHrefOpt(string($app-filter)) else ()"/>
             <xf:var name="forms"            value="instance('fr-forms-instance')/*"/>
             <xf:var name="search-total"     value="xs:integer((instance('fr-forms-instance')/@search-total[. castable as xs:integer], count($forms))[1])"/>
             <xf:var
@@ -237,6 +267,22 @@
             <xf:var
                 name="show-more-href"
                 value="
+                    if ($include-in-progress and exists($authoring-summary-href) and exists($forms) and empty($forms[not(@published = 'false')])) then
+                        $authoring-summary-href
+                    else
+                        string-join(
+                            (
+                                '/fr/forms',
+                                if (exists($app-filter)) then
+                                    ('?fr-search-app=exact:', $app-filter)
+                                else
+                                    ()
+                            ),
+                            ''
+                        )"/>
+            <xf:var
+                name="published-forms-href"
+                value="
                     string-join(
                         (
                             '/fr/forms',
@@ -251,10 +297,14 @@
                 name="latest-modified-dt"
                 value="
                     if (xxf:non-blank($effective-query)) then
-                        max($forms/last-modified-time[. castable as xs:dateTime]/xs:dateTime(.))
+                        (
+                            instance('fr-forms-instance')/@latest-modified[. castable as xs:dateTime]/xs:dateTime(.),
+                            max($forms/last-modified-time[. castable as xs:dateTime]/xs:dateTime(.))
+                        )[1]
                     else
                         (
                             instance('fr-ui-instance')/@latest-modified[. castable as xs:dateTime]/xs:dateTime(.),
+                            instance('fr-forms-instance')/@latest-modified[. castable as xs:dateTime]/xs:dateTime(.),
                             max($forms/last-modified-time[. castable as xs:dateTime]/xs:dateTime(.))
                         )[1]"/>
             <xf:var name="is-sorted-by-title" value="instance('fr-ui-instance')/@sort-by = 'title'"/>
@@ -268,6 +318,9 @@
             <xf:var
                 name="published-forms-label"
                 value="xxf:r('landing.titles.published-forms', '|fr-fr-resources|')"/>
+            <xf:var
+                name="form-builder-forms-label"
+                value="xxf:r('landing.titles.form-builder-forms', '|fr-fr-resources|')"/>
 
             <xf:var
                 name="show-empty-cta"
@@ -280,7 +333,12 @@
                 name="empty-message"
                 value="
                     if ($show-empty-cta) then
-                        xxf:r('landing.messages.no-forms-onboarding', '|fr-fr-resources|')
+                        if ($include-in-progress) then
+                            xxf:r('landing.messages.no-forms-union-onboarding', '|fr-fr-resources|')
+                        else
+                            xxf:r('landing.messages.no-forms-onboarding', '|fr-fr-resources|')
+                    else if ($include-in-progress) then
+                        xxf:r('landing.messages.no-forms-union', '|fr-fr-resources|')
                     else
                         xxf:r('landing.messages.no-forms', '|fr-fr-resources|')"/>
 
@@ -344,7 +402,14 @@
                         </xf:action>
                     </xf:trigger>
                     <xh:a
-                        href="{$show-more-href}"
+                        href="{($authoring-summary-href, '#')[1]}"
+                        title="{$form-builder-forms-label}"
+                        aria-label="{$form-builder-forms-label}"
+                        class="fr-card-action-btn {'xforms-hidden'[empty($authoring-summary-href)]}">
+                        <xh:i class="fa fa-pen-to-square" aria-hidden="true"/>
+                    </xh:a>
+                    <xh:a
+                        href="{$published-forms-href}"
                         title="{$published-forms-label}"
                         aria-label="{$published-forms-label}"
                         class="fr-card-action-btn">
@@ -371,6 +436,7 @@
                 <fr:rows>
                     <xf:repeat ref="$forms[position() le $max-rows]">
                         <xf:var name="is-extra-row" value="position() gt $page-size"/>
+                        <xf:var name="is-published" value="not(@published = 'false')"/>
                         <xf:var name="form-app"       value="string(application-name)"/>
                         <xf:var name="form-name"      value="string(form-name)"/>
                         <xf:var name="form-version"   value="string(form-version)"/>
@@ -384,9 +450,12 @@
                                     return if (normalize-space($stripped) != '') then $stripped else $raw-form-title
                                 else
                                     $raw-form-title"/>
-                        <xf:var name="ops"          value="xxf:split(@operations)"/>
-                        <xf:var name="can-summary"  value="$ops = ('*', 'list')"/>
-                        <xf:var name="can-new"      value="$ops = ('*', 'create')"/>
+                        <xf:var name="ops"                     value="xxf:split(@operations)"/>
+                        <xf:var name="can-summary"             value="$is-published and $ops = ('*', 'list')"/>
+                        <xf:var name="can-new"                 value="$is-published and $ops = ('*', 'create')"/>
+                        <xf:var name="authoring-href"          value="string(authoring-href)[xxf:non-blank()]"/>
+                        <xf:var name="authoring-mode"          value="string(authoring-mode)[xxf:non-blank()]"/>
+                        <xf:var name="has-unpublished-changes" value="$is-published and has-unpublished-changes = 'true'"/>
                         <xf:var
                             name="summary-href"
                             value="
@@ -419,6 +488,8 @@
                                     $new-href
                                 else if ($primary-mode = 'summary') then
                                     $summary-href
+                                else if (exists($authoring-href)) then
+                                    $authoring-href
                                 else
                                     concat('#', string-join(($form-app, $form-name, $form-version), '/'))"/>
                         <xf:var
@@ -446,28 +517,66 @@
                                     xxf:r('landing.buttons.new', '|fr-fr-resources|')
                                 else
                                     xxf:r('landing.buttons.summary', '|fr-fr-resources|')"/>
+                        <xf:var
+                            name="show-authoring-action"
+                            value="$is-published and exists($authoring-href)"/>
+                        <xf:var
+                            name="authoring-action-label"
+                            value="
+                                if ($authoring-mode = 'view') then
+                                    xxf:r('landing.buttons.view-in-form-builder', '|fr-fr-resources|')
+                                else if ($has-unpublished-changes) then
+                                    xxf:r('landing.buttons.edit-in-form-builder-modified', '|fr-fr-resources|')
+                                else
+                                    xxf:r('landing.buttons.edit-in-form-builder', '|fr-fr-resources|')"/>
+                        <xf:var
+                            name="show-app-pill"
+                            value="empty($app-filter) and xxf:non-blank($form-app)"/>
+                        <xf:var
+                            name="has-any-pill"
+                            value="not($is-published) or $has-unpublished-changes or $show-app-pill"/>
+                        <xf:var
+                            name="has-any-row-action"
+                            value="exists($secondary-mode) or $show-authoring-action"/>
 
                         <xh:li class="list-group-item fr-card-published-row {'fr-card-extra-row fr-card-extra-row-hidden'[$is-extra-row]}">
                             <xh:a
                                 href="{$primary-href}"
-                                title="{if (empty($app-filter)) then concat($form-title, ' (', $form-app, '/', $form-name, ')') else $form-title}"
+                                title="{if (empty($app-filter) and xxf:non-blank($form-app)) then concat($form-title, ' (', $form-app, '/', $form-name, ')') else $form-title}"
                                 class="fr-card-row-primary">
                                 <xh:span class="fr-card-col fr-card-col-single">
                                     <xh:span class="fr-card-col-text text-truncate">
                                         <xf:output value="$form-title"/>
                                     </xh:span>
-                                    <xh:span class="fr-card-app-pill {'xforms-hidden'[exists($app-filter)]}">
-                                        <xf:output value="$form-app"/>
+                                    <xh:span class="fr-card-row-pills {'xforms-hidden'[not($has-any-pill)]}">
+                                        <xh:span class="fr-card-status-pill fr-card-status-unpublished {'xforms-hidden'[$is-published]}">
+                                            <xf:output value="xxf:r('landing.labels.unpublished', '|fr-fr-resources|')"/>
+                                        </xh:span>
+                                        <xh:span class="fr-card-status-pill fr-card-status-modified {'xforms-hidden'[not($has-unpublished-changes)]}">
+                                            <xf:output value="xxf:r('landing.labels.modified', '|fr-fr-resources|')"/>
+                                        </xh:span>
+                                        <xh:span class="fr-card-app-pill {'xforms-hidden'[not($show-app-pill)]}">
+                                            <xf:output value="$form-app"/>
+                                        </xh:span>
                                     </xh:span>
                                 </xh:span>
                             </xh:a>
-                            <xh:a
-                                href="{$secondary-href}"
-                                title="{concat($secondary-label, ': ', $form-title)}"
-                                aria-label="{concat($secondary-label, ': ', $form-title)}"
-                                class="fr-card-row-secondary {'xforms-hidden'[empty($secondary-mode)]}">
-                                <xh:i class="fa {if ($secondary-mode = 'new') then 'fa-plus' else 'fa-list'}" aria-hidden="true"/>
-                            </xh:a>
+                            <xh:span class="fr-card-row-actions {'xforms-hidden'[not($has-any-row-action)]}">
+                                <xh:a
+                                    href="{$secondary-href}"
+                                    title="{concat($secondary-label, ': ', $form-title)}"
+                                    aria-label="{concat($secondary-label, ': ', $form-title)}"
+                                    class="fr-card-row-secondary {'xforms-hidden'[empty($secondary-mode)]}">
+                                    <xh:i class="fa {if ($secondary-mode = 'new') then 'fa-plus' else 'fa-list'}" aria-hidden="true"/>
+                                </xh:a>
+                                <xh:a
+                                    href="{($authoring-href, '#')[1]}"
+                                    title="{concat($authoring-action-label, ': ', $form-title)}"
+                                    aria-label="{concat($authoring-action-label, ': ', $form-title)}"
+                                    class="fr-card-row-secondary fr-card-row-edit {'xforms-hidden'[not($show-authoring-action)]}">
+                                    <xh:i class="fa {if ($authoring-mode = 'view') then 'fa-eye' else 'fa-pen-to-square'}" aria-hidden="true"/>
+                                </xh:a>
+                            </xh:span>
                         </xh:li>
                     </xf:repeat>
                 </fr:rows>

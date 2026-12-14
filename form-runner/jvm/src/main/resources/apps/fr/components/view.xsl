@@ -1898,6 +1898,8 @@
                         sort-by="{{sort-by}}"
                         sort-direction="{{sort-direction}}"
                         link-to="{{link-to}}"
+                        include-in-progress="{{include-in-progress}}"
+                        show-edit-link="{{show-edit-link}}"
                         filter="{{instance('fr-landing-ui-instance')/@filter}}"
                         refresh-token="{{instance('fr-landing-ui-instance')/@refresh-token}}"
                     >

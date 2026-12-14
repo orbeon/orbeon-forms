@@ -26,6 +26,13 @@
         path="/fr/service/persistence/.*"
         class="org.orbeon.oxf.fr.persistence.proxy.PersistenceProxyRoute"/>
 
+    <!-- ==== Landing page unified forms service =================================================================== -->
+
+    <service
+        path="/fr/service/landing/forms"
+        methods="POST"
+        class="org.orbeon.oxf.fr.LandingFormsRoute"/>
+
     <!-- ==== Built-in relational persistence services =========================================================== -->
 
     <!-- Create, Read, Update and Delete operations (id provided) -->

@@ -611,6 +611,8 @@ body.orbeon {
 
             .fa,
             .fb-row-action,
+            .fb-x-split,
+            .fb-y-split,
             .fb-cell-halign,
             .fb-cell-valign {
                 display: inline-flex;
@@ -623,17 +625,6 @@ body.orbeon {
                 font-size: 12px;
                 color: var(--orbeon-fb-canvas-overlay-color);
                 border-radius: calc(var(--orbeon-body-decorations-border-radius) - 3px);
-
-                &.fb-x-split,
-                &.fb-y-split {
-                    font-size: 10.5px;
-                }
-                &.fb-x-split::before {
-                    transform: rotate(-45deg); // Rotate only the glyph so the hover highlight box stays upright
-                }
-                &.fb-y-split::before {
-                    transform: rotate(45deg);
-                }
 
                 &.disabled {
                     opacity: 0.35;
@@ -679,8 +670,14 @@ body.orbeon {
                 &[data-valign = 'bottom'] .fb-valign-icon-bottom { display: block; }
             }
 
-            .fb-row-action {
+            .fb-row-action,
+            .fb-x-split,
+            .fb-y-split {
                 cursor: pointer;
+
+                &.disabled {
+                    cursor: default;
+                }
 
                 svg {
                     display: block;

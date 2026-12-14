@@ -165,4 +165,21 @@ class SimpleActionsTest
       }
     }
   }
+
+  describe("#8225: Legacy action setting a URL or SQL parameter from a formula fails to migrate to action syntax") {
+
+    it("must preserve URL and SQL parameters set from formulas") {
+      val (processorService, docOpt, _) =
+        runFormRunner("issue", "8225", "new")
+
+      val doc = docOpt.get
+
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorService, doc) {
+          setControlValueWithEventSearchNested(resolveObject[XFormsControl]("control-1-control").get.effectiveId, "  Switz  ")
+          assert(resolveObject[XFormsValueControl]("control-2-control").map(_.getValue(EventCollector.Throw)).contains("Switzerland"))
+        }
+      }
+    }
+  }
 }

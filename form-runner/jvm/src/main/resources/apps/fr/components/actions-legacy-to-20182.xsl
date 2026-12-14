@@ -167,10 +167,23 @@
                                         </xsl:when>
                                     </xsl:choose>
                                 </xsl:when>
-                                <xsl:when test="exists(xf:var[@name = 'source-path']) and exists(xf:var[@name = 'path'])">
-                                    <fr:value
-                                        value="{fr:var-value(xf:var[@name = 'source-path'])}"
-                                        ref="{fr:var-value(xf:var[@name = 'path'])}"/>
+                                <xsl:when test="exists(xf:var[@name = 'source-path'])">
+                                    <xsl:variable name="src" select="fr:var-value(xf:var[@name = 'source-path'])"/>
+                                    <xsl:choose>
+                                        <xsl:when test="exists(xf:var[@name = 'path'])">
+                                            <fr:value value="{$src}" ref="{fr:var-value(xf:var[@name = 'path'])}"/>
+                                        </xsl:when>
+                                        <xsl:when test="exists(xf:var[@name = 'parameter-name'])">
+                                            <fr:url-param
+                                                name="{fr:xpath-string-value(fr:var-value(xf:var[@name = 'parameter-name']))}"
+                                                value="{$src}"/>
+                                        </xsl:when>
+                                        <xsl:when test="exists(xf:var[@name = 'header-name'])">
+                                            <fr:header
+                                                name="{fr:xpath-string-value(fr:var-value(xf:var[@name = 'header-name']))}"
+                                                value="{$src}"/>
+                                        </xsl:when>
+                                    </xsl:choose>
                                 </xsl:when>
                             </xsl:choose>
                         </xsl:for-each>
@@ -178,11 +191,18 @@
                             $request-act//xf:action[
                                 tokenize(@class, '\s+') = 'fr-set-database-service-value-action'
                             ]">
-                            <xsl:variable name="ctl"
-                                select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'control-name']))"/>
                             <xsl:variable name="idx"
                                 select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'parameter']))"/>
-                            <fr:sql-param index="{$idx}" control="{$ctl}"/>
+                            <xsl:choose>
+                                <xsl:when test="exists(xf:var[@name = 'control-name'])">
+                                    <xsl:variable name="ctl"
+                                        select="fr:xpath-string-value(fr:var-value(xf:var[@name = 'control-name']))"/>
+                                    <fr:sql-param index="{$idx}" control="{$ctl}"/>
+                                </xsl:when>
+                                <xsl:when test="exists(xf:var[@name = 'source-path'])">
+                                    <fr:sql-param index="{$idx}" value="{fr:var-value(xf:var[@name = 'source-path'])}"/>
+                                </xsl:when>
+                            </xsl:choose>
                         </xsl:for-each>
                     </fr:service-call>
                 </xsl:if>

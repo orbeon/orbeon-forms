@@ -1,0 +1,166 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns:ev="http://www.w3.org/2001/xml-events"
+         xmlns:xi="http://www.w3.org/2001/XInclude"
+         xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+         xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+         xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+         xmlns:exf="http://www.exforms.org/exf/1-0"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:saxon="http://saxon.sf.net/"
+         xmlns:sql="http://orbeon.org/oxf/xml/sql"
+         xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+         xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true"
+                  xxf:analysis.calculate="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <grid-1>
+                            <control-1/>
+                            <control-2/>
+                            <db-trigger/>
+                        </grid-1>
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1">
+                        <xf:bind id="control-1-bind" ref="control-1" name="control-1" xxf:whitespace="trim"/>
+                        <xf:bind id="control-2-bind" ref="control-2" name="control-2" xxf:whitespace="trim"/>
+                        <xf:bind id="db-trigger-bind" ref="db-trigger" name="db-trigger"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>issue</application-name>
+                    <form-name>8225</form-name>
+                    <title xml:lang="en">Issue #8225: Legacy action with formula for URL and SQL parameters</title>
+                    <description xml:lang="en"/>
+                    <grid-tab-order>default</grid-tab-order>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <control-1>
+                            <label>Prefix</label>
+                            <hint/>
+                        </control-1>
+                        <control-2>
+                            <label>Country</label>
+                            <hint/>
+                        </control-2>
+                        <db-trigger>
+                            <label>DB</label>
+                            <hint/>
+                        </db-trigger>
+                        <section-1>
+                            <label/>
+                        </section-1>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="get-country-instance" class="fr-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;params&gt;&lt;param name="country-name"&gt;France&lt;/param&gt;&lt;/params&gt;</body>
+            </xf:instance>
+            <xf:submission id="get-country-submission" class="fr-service"
+                           resource="/fr/service/custom/orbeon/controls/countries"
+                           method="get"
+                           serialization="application/x-www-form-urlencoded"
+                           mediatype="application/x-www-form-urlencoded"/>
+            <xf:action id="find-country-binding">
+                <xf:action event="xforms-value-changed"
+                           ev:observer="control-1-control"
+                           if="true()">
+                    <xf:send submission="get-country-submission"/>
+                </xf:action>
+                <xf:action event="xforms-submit" ev:observer="get-country-submission">
+                    <xf:var name="request-instance-name" value="'get-country-instance'"/>
+                    <xf:action>
+                        <xf:action class="fr-set-service-value-action">
+                            <xf:var name="source-path" value="normalize-space($control-1)"/>
+                            <xf:var name="parameter-name" value="'country-name'"/>
+                        </xf:action>
+                    </xf:action>
+                </xf:action>
+                <xf:action event="xforms-submit-done" ev:observer="get-country-submission">
+                    <xf:action class="fr-set-control-value-action">
+                        <xf:var name="control-name" value="'control-2'"/>
+                        <xf:var name="control-value" value="/countries/country[1]/name"/>
+                    </xf:action>
+                </xf:action>
+            </xf:action>
+
+            <xf:instance id="db-lookup-instance" class="fr-database-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;sql:config xmlns:sql="http://orbeon.org/oxf/xml/sql"&gt;&lt;sql:datasource&gt;mysql&lt;/sql:datasource&gt;&lt;sql:query&gt;select 1 where ? = 1&lt;sql:param type="xs:string" select="''"/&gt;&lt;/sql:query&gt;&lt;/sql:config&gt;</body>
+            </xf:instance>
+            <xf:submission id="db-lookup-submission" class="fr-database-service"
+                           resource="/fr/service/database"
+                           method="post"
+                           serialization="application/xml"
+                           mediatype="application/xml"/>
+            <xf:action id="db-lookup-binding">
+                <xf:action event="DOMActivate"
+                           ev:observer="db-trigger-control"
+                           if="true()">
+                    <xf:send submission="db-lookup-submission"/>
+                </xf:action>
+                <xf:action event="xforms-submit" ev:observer="db-lookup-submission">
+                    <xf:var name="request-instance-name" value="'db-lookup-instance'"/>
+                    <xf:action>
+                        <xf:action class="fr-set-database-service-value-action">
+                            <xf:var name="source-path" value="normalize-space($control-1)"/>
+                            <xf:var name="parameter" value="1"/>
+                        </xf:action>
+                    </xf:action>
+                </xf:action>
+                <xf:action event="xforms-submit-done" ev:observer="db-lookup-submission"/>
+            </xf:action>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c y="1" x="1" w="4">
+                            <xf:input id="control-1-control" bind="control-1-bind">
+                                <xf:label ref="$form-resources/control-1/label"/>
+                                <xf:hint ref="$form-resources/control-1/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="1" x="5" w="4">
+                            <xf:input id="control-2-control" bind="control-2-bind">
+                                <xf:label ref="$form-resources/control-2/label"/>
+                                <xf:hint ref="$form-resources/control-2/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="1" x="9" w="4">
+                            <xf:trigger id="db-trigger-control" bind="db-trigger-bind">
+                                <xf:label ref="$form-resources/db-trigger/label"/>
+                            </xf:trigger>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

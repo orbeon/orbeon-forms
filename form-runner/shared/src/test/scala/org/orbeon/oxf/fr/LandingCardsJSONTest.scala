@@ -37,7 +37,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
           "card-type": "published-forms",
           "title": "landing.titles.demo-forms",
           "description": "landing.descriptions.demo-forms",
-          "thumbnail": "/apps/fr/style/images/orbeon/sports-car.svg",
+          "thumbnail": "/apps/fr/style/images/orbeon/showcase.svg",
           "app": "orbeon-demos",
           "link-to": "new",
           "sort-by": "title"
@@ -93,7 +93,7 @@ class LandingCardsJSONTest extends AnyFunSpecLike {
         PublishedForms(
           title       = ByResource("landing.titles.demo-forms"),
           description = Some(ByResource("landing.descriptions.demo-forms")),
-          thumbnail   = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
+          thumbnail   = Some("/apps/fr/style/images/orbeon/showcase.svg"),
           app         = Some("orbeon-demos"),
           linkTo      = List(LinkTo.New),
           sort        = Some((SortBy.Title, None))

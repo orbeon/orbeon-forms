@@ -97,7 +97,7 @@ object LandingCardsJSON {
 
   val BuiltInThumbnails: List[String] = List(
     "/apps/fr/style/images/orbeon/book.svg",
-    "/apps/fr/style/images/orbeon/sports-car.svg",
+    "/apps/fr/style/images/orbeon/showcase.svg",
     "/apps/fr/style/images/orbeon/checkboxes.svg",
     "/apps/fr/style/images/orbeon/library.svg",
     "/apps/fr/style/images/orbeon/cogwheels.svg",
@@ -122,7 +122,7 @@ object LandingCardsJSON {
     PublishedForms(
       title             = LocalizedString.ByResource("landing.titles.demo-forms"),
       description       = Some(LocalizedString.ByResource("landing.descriptions.demo-forms")),
-      thumbnail         = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
+      thumbnail         = Some("/apps/fr/style/images/orbeon/showcase.svg"),
       app               = Some("orbeon-demos"),
       sort              = Some((SortBy.Title, None)),
       includeInProgress = true
@@ -271,7 +271,7 @@ object LandingCardsJSON {
           LandingCard.PublishedForms(
             title       = LocalizedString.ByResource("landing.titles.demo-forms"),
             description = Some(LocalizedString.ByResource("landing.descriptions.demo-forms")),
-            thumbnail   = Some("/apps/fr/style/images/orbeon/sports-car.svg"),
+            thumbnail   = Some("/apps/fr/style/images/orbeon/showcase.svg"),
             app         = Some("orbeon-demos"),
             linkTo      = List(LinkTo.Summary),
             sort        = Some((SortBy.Title, Some(SortDirection.Ascending)))

@@ -857,7 +857,7 @@
           "card-type": "published-forms",
           "title": "landing.titles.demo-forms",
           "description": "landing.descriptions.demo-forms",
-          "thumbnail": "/apps/fr/style/images/orbeon/sports-car.svg",
+          "thumbnail": "/apps/fr/style/images/orbeon/showcase.svg",
           "app": "orbeon-demos",
           "sort-by": "title",
           "include-in-progress": true

@@ -16,8 +16,10 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
     xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
     xmlns:ev="http://www.w3.org/2001/xml-events"
     xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:xbl="http://www.w3.org/ns/xbl"
     xmlns:p="http://www.orbeon.com/oxf/pipeline">
 
     <xsl:import href="oxf:/apps/fr/components/actions-common.xsl"/>
@@ -74,15 +76,17 @@
         </xsl:choose>
     </xsl:function>
 
-    <!-- Return the trigger xf:action child: the one that fires on a known form-load or control event -->
+    <!-- Return the trigger xf:action child: the one that fires on a known form-load, control, or section-template action-call event -->
     <xsl:function name="fr:legacy-trigger" as="element(xf:action)?">
         <xsl:param name="binding" as="element(xf:action)"/>
+        <xsl:variable name="action-call-event" select="concat('fr-call-user-', substring-before($binding/@id, '-binding'), '-action')"/>
         <xsl:sequence select="
             $binding/xf:action[
                 tokenize((@event, @ev:event)[1], '\s+') = (
                     $form-load-fr-action-names,
                     $form-load-xforms-action-names,
-                    $controls-xforms-action-names
+                    $controls-xforms-action-names,
+                    $action-call-event
                 )
             ][1]"/>
     </xsl:function>
@@ -102,41 +106,39 @@
         <xsl:variable name="action-name"  select="substring-before(@id, '-binding')"/>
         <xsl:variable name="trigger"      select="fr:legacy-trigger($binding)"/>
         <xsl:variable name="service-name" select="fr:legacy-service-name($binding)"/>
-        <xsl:variable name="request-act"  select="xf:action[tokenize((@event, @ev:event)[1], '\s+') = 'xforms-submit'][1]"/>
-        <xsl:variable name="response-act" select="xf:action[tokenize((@event, @ev:event)[1], '\s+') = 'xforms-submit-done'][1]"/>
+        <xsl:variable name="request-act"   select="xf:action[tokenize((@event, @ev:event)[1], '\s+') = 'xforms-submit'][1]"/>
+        <xsl:variable name="response-act"  select="xf:action[tokenize((@event, @ev:event)[1], '\s+') = 'xforms-submit-done'][1]"/>
+        <xsl:variable name="raw-events"    select="if (exists($trigger)) then tokenize(normalize-space(($trigger/@event, $trigger/@ev:event)[1]), '\s+')[. != ''] else ()"/>
+        <xsl:variable name="mapped-events" select="distinct-values(for $e in $raw-events return fr:map-event-to-20182($e))"/>
         <xsl:variable name="data-condition" as="xs:string?" select="
             if (exists($trigger) and
                 string($trigger/@if) != '' and
                 normalize-space($trigger/@if) != 'true()' and
-                empty(fr:legacy-if-to-modes($trigger/@if)))
+                (empty($mapped-events) or empty(fr:legacy-if-to-modes($trigger/@if))))
             then string($trigger/@if)
             else ()"/>
 
-        <xsl:if test="exists($trigger)">
-            <xsl:variable name="raw-events"    select="tokenize(normalize-space(($trigger/@event, $trigger/@ev:event)[1]), '\s+')[. != '']"/>
-            <xsl:variable name="mapped-events" select="distinct-values(for $e in $raw-events return fr:map-event-to-20182($e))"/>
-            <xsl:variable name="observer"      select="($trigger/@ev:observer, $trigger/@observer)[1]"/>
-            <xsl:variable name="modes"         select="fr:legacy-if-to-modes($trigger/@if)"/>
-            <xsl:variable name="is-ctrl-evt"   select="exists($mapped-events[. = $controls-2018.2-action-names])"/>
+        <xsl:if test="exists($mapped-events)">
+            <xsl:variable name="observer"    select="($trigger/@ev:observer, $trigger/@observer)[1]"/>
+            <xsl:variable name="modes"       select="fr:legacy-if-to-modes($trigger/@if)"/>
+            <xsl:variable name="is-ctrl-evt" select="exists($mapped-events[. = $controls-2018.2-action-names])"/>
 
-            <xsl:if test="exists($mapped-events)">
-                <fr:listener version="2018.2" events="{string-join($mapped-events, ' ')}" actions="{$action-name}">
-                    <xsl:if test="$is-ctrl-evt">
-                        <xsl:attribute name="controls" select="
-                            string-join(
-                                for $o in tokenize(normalize-space($observer), '\s+')[. != '']
-                                return
-                                    if (ends-with($o, '-control'))
-                                    then substring($o, 1, string-length($o) - string-length('-control'))
-                                    else $o,
-                                ' '
-                            )"/>
-                    </xsl:if>
-                    <xsl:if test="exists($modes)">
-                        <xsl:attribute name="modes" select="string-join($modes, ' ')"/>
-                    </xsl:if>
-                </fr:listener>
-            </xsl:if>
+            <fr:listener version="2018.2" events="{string-join($mapped-events, ' ')}" actions="{$action-name}">
+                <xsl:if test="$is-ctrl-evt">
+                    <xsl:attribute name="controls" select="
+                        string-join(
+                            for $o in tokenize(normalize-space($observer), '\s+')[. != '']
+                            return
+                                if (ends-with($o, '-control'))
+                                then substring($o, 1, string-length($o) - string-length('-control'))
+                                else $o,
+                            ' '
+                        )"/>
+                </xsl:if>
+                <xsl:if test="exists($modes)">
+                    <xsl:attribute name="modes" select="string-join($modes, ' ')"/>
+                </xsl:if>
+            </fr:listener>
         </xsl:if>
 
         <fr:action name="{$action-name}" version="2018.2">
@@ -257,6 +259,19 @@
                 </xsl:otherwise>
             </xsl:choose>
         </fr:action>
+    </xsl:template>
+
+    <!-- Add `fr-action-id` to legacy section-template `<xbl:handler>` dispatches so migrated `fr:action`s work -->
+    <xsl:template match="xbl:handler//xf:dispatch[starts-with(@name, 'fr-call-user-') and ends-with(@name, '-action') and empty(xf:property[@name = 'fr-action-id'])]">
+        <xsl:copy>
+            <xsl:apply-templates select="@*"/>
+            <xf:property
+                name="fr-action-id"
+                value="concat('fr-action-', secure:randomHexId())"
+                xxf:tunnel="true"
+                xmlns:secure="java:org.orbeon.oxf.util.SecureUtils"/>
+            <xsl:apply-templates select="node()"/>
+        </xsl:copy>
     </xsl:template>
 
     <xsl:template match="@* | node()">

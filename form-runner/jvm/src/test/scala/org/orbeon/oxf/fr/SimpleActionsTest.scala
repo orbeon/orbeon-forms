@@ -182,4 +182,33 @@ class SimpleActionsTest
       }
     }
   }
+
+  describe("#8226: In Form Runner, control-triggered legacy action in a published section template fails with an error") {
+
+    it("must execute a control-triggered legacy action inside a published section template") {
+      val (processorService, docOpt, _) =
+        runFormRunner("issue", "8226", "new")
+
+      val doc = docOpt.get
+
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorService, doc) {
+          def resolveInSection(staticId: String): XFormsValueControl =
+            resolveObjectInsideComponent[XFormsValueControl](
+              componentStaticOrAbsoluteId = "section-2-content-control",
+              targetStaticOrAbsoluteId    = staticId
+            ).get
+
+          val sourceControl = resolveInSection("control-1-control")
+          val resultControl = resolveInSection("control-2-control")
+
+          setControlValueWithEventSearchNested(sourceControl.effectiveId, "skip")
+          assert(resultControl.getValue(EventCollector.Throw) == "")
+
+          setControlValueWithEventSearchNested(sourceControl.effectiveId, "Hello")
+          assert(resultControl.getValue(EventCollector.Throw) == "Echo: Hello")
+        }
+      }
+    }
+  }
 }

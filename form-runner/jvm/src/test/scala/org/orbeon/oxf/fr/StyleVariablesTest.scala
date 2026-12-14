@@ -703,7 +703,7 @@ class StyleVariablesTest
     }
 
     // The theme editor shows the main variables first, with a control for their kind
-    it("must list 26 main variables, in known domains, which both built-in themes declare with a value of their kind, and a dark value for colors except the links of 2025") {
+    it("must list 26 main variables, in known domains, which both built-in themes declare with a value of their kind, and a dark value for colors") {
 
       val Kinds = Map(
         StyleVariables.ColorKind  -> """#[0-9a-fA-F]{3,8}|[a-z]+|(rgb|rgba|hsl|hsla|oklch|oklab|color-mix)\(.*\)""".r,
@@ -724,8 +724,7 @@ class StyleVariablesTest
           assert(variables.all(v.name), s"$theme: ${v.name}")
           val value = variables.light.getOrElse(v.name, "")
           assert(Kinds(v.kind).matches(value), s"$theme: ${v.name}: `$value` isn't a value of kind ${v.kind}")
-          // The links of 2025 have the same color in both schemes
-          if (v.kind == StyleVariables.ColorKind && ! (theme == "2025" && v.name == "link-color"))
+          if (v.kind == StyleVariables.ColorKind)
             assert(variables.dark.get(v.name).exists(Kinds(v.kind).matches), s"$theme: ${v.name} has no dark value")
         }
       }

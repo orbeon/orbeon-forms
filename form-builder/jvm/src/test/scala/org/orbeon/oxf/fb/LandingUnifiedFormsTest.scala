@@ -305,7 +305,7 @@ class LandingUnifiedFormsTest
         assert((surveyQueryRoot / "form" / "form-name").map(_.stringValue).toList == List("new-survey"))
 
         // Render actual Landing page `/fr/` and verify cards, edit links, and badges appear
-        val (_, landingResp, _, _) =
+        val (_, landingResp, landingSessionOpt, _) =
           TestHttpClient.connect(
             url        = "/fr/",
             method     = HttpMethod.GET,
@@ -313,23 +313,55 @@ class LandingUnifiedFormsTest
             content    = None,
             attributes = sqliteOverrides
           )
+        val landingHtml =
+          try {
+            assert(landingResp.statusCode == StatusCode.Ok)
+            useAndClose(landingResp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          } finally {
+            landingResp.disconnect()
+          }
+
+        assert(landingHtml.contains(s"/fr/orbeon/builder/edit/$orderDocId"))
+        assert(landingHtml.contains(s"/fr/orbeon/builder/edit/$invoiceDocId"))
+        assert(landingHtml.contains(s"/fr/orbeon/builder/edit/$draftDocId"))
+        // Demos tab is detected as non-empty (panel not hidden) but lazy-loaded until activated
+        assert(landingHtml.contains("""id="fr-landing-panel-demos" class="fr-landing-panel """"))
+        assert(! landingHtml.contains(s"/fr/orbeon/builder/edit/$demoDocId"))
+        assert(landingHtml.contains("Unpublished"))
+        assert(landingHtml.contains("Modified"))
+        assert(landingHtml.contains("/fr/sqlite/deployed-only/summary"))
+        assert(landingHtml.contains("""<div class="fr-card-row-actions """))
+        assert(landingHtml.contains("""class="fr-card-row-secondary fr-card-row-published """))
+        assert(landingHtml.contains("""class="fr-card-row-secondary fr-card-row-edit """))
+
+        // Dispatch `fr-landing-activate-demos` via `/xforms-server` and verify Demo Forms loads
+        val uuidRe   = """<script src="/orbeon/xforms-server/form/dynamic/([^.]+)\.js"""".r
+        val pageUuid = uuidRe.findFirstMatchIn(landingHtml).map(_.group(1)).getOrElse(fail("Missing XForms UUID in /fr/ HTML"))
+        val activateReqBody =
+          s"""<xxf:event-request xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+             |    <xxf:uuid>$pageUuid</xxf:uuid>
+             |    <xxf:sequence>1</xxf:sequence>
+             |    <xxf:action>
+             |        <xxf:event name="fr-landing-activate-demos" source-control-id="fr-form-model"/>
+             |    </xxf:action>
+             |</xxf:event-request>""".stripMargin.getBytes(StandardCharsets.UTF_8)
+
+        val (_, activateResp, _, _) =
+          TestHttpClient.connect(
+            url             = "/xforms-server",
+            method          = HttpMethod.POST,
+            headers         = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+            content         = Some(StreamedContent.fromBytes(activateReqBody, Some(ContentTypes.XmlContentType))),
+            providedSession = landingSessionOpt,
+            attributes      = sqliteOverrides
+          )
         try {
-          assert(landingResp.statusCode == StatusCode.Ok)
-          val html = useAndClose(landingResp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
-          assert(html.contains(s"/fr/orbeon/builder/edit/$orderDocId"))
-          assert(html.contains(s"/fr/orbeon/builder/edit/$invoiceDocId"))
-          assert(html.contains(s"/fr/orbeon/builder/edit/$draftDocId"))
-          // Demos tab is detected as non-empty but lazy-loaded until selected/filtered
-          assert(html.contains("""id="fr-landing-panel-demos""""))
-          assert(! html.contains(s"/fr/orbeon/builder/edit/$demoDocId"))
-          assert(html.contains("Unpublished"))
-          assert(html.contains("Modified"))
-          assert(html.contains("/fr/sqlite/deployed-only/summary"))
-          assert(html.contains("""<div class="fr-card-row-actions """))
-          assert(html.contains("""class="fr-card-row-secondary fr-card-row-published """))
-          assert(html.contains("""class="fr-card-row-secondary fr-card-row-edit """))
+          assert(activateResp.statusCode == StatusCode.Ok)
+          val ajaxXml = useAndClose(activateResp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          assert(ajaxXml.contains("Sample Demo"), s"Expected Sample Demo in activate response, got: $ajaxXml")
+          assert(ajaxXml.contains(s"/fr/orbeon/builder/edit/$demoDocId"), s"Expected demo edit href in activate response, got: $ajaxXml")
         } finally {
-          landingResp.disconnect()
+          activateResp.disconnect()
         }
       }
     }

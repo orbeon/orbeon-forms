@@ -577,8 +577,15 @@ object FormRunnerApp extends App {
         panelElem.removeAttribute("aria-labelledby")
       }
 
+    def isXFormsFormLoaded: Boolean =
+      formElemOpt.exists(f => Page.findXFormsFormFromNamespacedId(f.id).isDefined)
+
     def maybeActivateDemos(): Unit =
-      if (!demosActivated && demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)) {
+      if (
+        !demosActivated &&
+        isXFormsFormLoaded &&
+        demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
+      ) {
         demosActivated = true
         AjaxClient.fireEvent(
           AjaxEvent(
@@ -753,6 +760,12 @@ object FormRunnerApp extends App {
     // Sync tab state automatically when browser find-in-page reveals a `hidden="until-found"` panel
     workspacePanelOpt.foreach(_.addEventListener("beforematch", (_: dom.Event) => selectTab("workspace", focusTab = false)))
     demosPanelOpt    .foreach(_.addEventListener("beforematch", (_: dom.Event) => selectTab("demos",     focusTab = false)))
+
+    formElemOpt.foreach(_.addEventListener("orbeon:form-loaded", (_: dom.Event) => {
+      updateMatchSummary()
+      if (selectedTabKey == "demos")
+        maybeActivateDemos()
+    }))
 
     AjaxClient.ajaxResponseProcessed.add(_ => updateMatchSummary())
     updateMatchSummary()

@@ -2560,6 +2560,34 @@ object FormBuilderXPathApi {
   }
 
   //@XPathFunction
+  def deletedServicesInUseXml(inDoc: NodeInfo, serviceClass: String, submissionsRootElem: NodeInfo): NodeInfo =
+    ServiceEditorUI.deletedServicesInUseXml(inDoc, serviceClass, submissionsRootElem)
+
+  //@XPathFunction
+  def newHttpServiceTemplateXml(): NodeInfo =
+    ServiceEditorUI.newHttpServiceTemplateXml()
+
+  //@XPathFunction
+  def loadHttpServicesXml(inDoc: NodeInfo, isReadonlyMode: Boolean): NodeInfo =
+    ServiceEditorUI.loadHttpServicesXml(inDoc, isReadonlyMode)
+
+  //@XPathFunction
+  def saveHttpServices(inDoc: NodeInfo, submissionsRootElem: NodeInfo): Unit =
+    ServiceEditorUI.saveHttpServices(inDoc, submissionsRootElem)
+
+  //@XPathFunction
+  def newDatabaseServiceTemplateXml(): NodeInfo =
+    ServiceEditorUI.newDatabaseServiceTemplateXml()
+
+  //@XPathFunction
+  def loadDatabaseServicesXml(inDoc: NodeInfo, isReadonlyMode: Boolean): NodeInfo =
+    ServiceEditorUI.loadDatabaseServicesXml(inDoc, isReadonlyMode)
+
+  //@XPathFunction
+  def saveDatabaseServices(inDoc: NodeInfo, submissionsRootElem: NodeInfo): Unit =
+    ServiceEditorUI.saveDatabaseServices(inDoc, submissionsRootElem)
+
+  //@XPathFunction
   def testHttpService(submissionId: String, formOrModelElem: NodeInfo): Unit = {
     val xfc = XFormsFunction.context
     val submissionOpt =

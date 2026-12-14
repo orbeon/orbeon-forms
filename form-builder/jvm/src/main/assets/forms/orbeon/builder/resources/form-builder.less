@@ -1696,52 +1696,6 @@ body.orbeon {
                             box-shadow: none;
                         }
                     }
-
-                    .fb-add-action-button, .fb-add-http-service-button, .fb-add-service-database-button {
-                        display: block;
-                    }
-
-                    &.xforms-dnd-item {
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        padding-left: 6px;
-
-                        i.fa {
-                            margin-left: 0;
-                        }
-
-                        &> .xforms-trigger {
-                            flex-grow: 1;
-                            min-inline-size: 0;
-                            display: inline-block;
-
-                            button {
-                                display: block;
-                                overflow: hidden;
-                                text-overflow: ellipsis;
-                            }
-                        }
-
-                        .fb-action-service-grab {
-                            display: inline-block;
-                            width: 14px;
-                            font-size: 14px;
-                            opacity: 0.1;
-                            flex: 0 0 auto;
-                            margin: 0;
-                        }
-
-                        &.xforms-dnd-moves .fb-action-service-grab {
-                            cursor: move;
-                            opacity: 0.5;
-                        }
-
-                        &:hover {
-                            border-radius: calc(var(--orbeon-body-decorations-border-radius) - 2px);
-                            background-color: var(--orbeon-fb-hover-background-color); // effect on hover
-                        }
-                    }
                 }
 
                 // Services and actions
@@ -3047,10 +3001,77 @@ body.orbeon {
         }
     }
 
+    .fb-action-dialog,
+    .fb-dialog-http-services,
+    .fb-database-service-dialog {
+        max-width: ~"calc(100vw - 20px)";
+
+        &[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        > .xxforms-dialog-head {
+            flex-shrink: 0;
+        }
+
+        > .xxforms-dialog-body {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+
+        .fb-actions-editor-body,
+        .fb-http-services-editor-body,
+        .fb-database-services-editor-body {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+
+            > .xbl-fr-tabbable {
+                min-height: 0;
+                flex: 1 1 auto;
+                display: flex;
+
+                > .tabs-left {
+                    min-height: 0;
+                    min-width: 0;
+                    flex-grow: 1;
+                    grid-template-rows: minmax(0, 1fr);
+
+                    > .nav-tabs {
+                        min-width: 140px;
+                        max-height: 100%;
+                        box-sizing: border-box;
+                        overflow-y: auto;
+                    }
+
+                    > .tab-content {
+                        min-height: 0;
+                        overflow-y: auto;
+                    }
+                }
+            }
+        }
+
+        .xbl-fr-error-summary,
+        .fr-dialog-buttons {
+            flex-shrink: 0;
+        }
+
+        .fb-dialog-item-delete-container:not(.xforms-disabled) {
+            display: block;
+            margin-top: 15px;
+        }
+    }
+
     .fb-dialog-http-services {
 
-        width: 900px;
-        max-width: none;
+        width: 1050px;
 
         .xbl-fr-grid .fr-grid .xforms-textarea textarea {
             height: ~"calc(@{fluidLineHeight} * 10 + 8px)";
@@ -3069,10 +3090,12 @@ body.orbeon {
             border-color: green;
         }
 
-        .tab-content, .tab-pane.active, .tab-pane.active > div:not(.xbl-fr-grid) {
+        .fb-http-service-actions-bar:not(.xforms-disabled) {
             display: flex;
-            flex-direction: column;
-            min-height: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
         }
 
         .fb-submission-response-body {
@@ -3146,13 +3169,7 @@ body.orbeon {
 
     // Action Editor dialog
     .fb-action-dialog {
-        width: 980px;
-        max-width: ~"calc(100vw - 20px)";
-
-        .fb-dialog-body {
-            min-height: 0;
-            .dialog-scrollable();
-        }
+        width: 1130px;
 
         .xbl-fr-grid .fr-grid .fr-grid-td .fb-action-mode-tabs,
         .fb-action-mode-tabs {
@@ -3847,9 +3864,9 @@ body.orbeon {
         }
     }
 
-    #fb-database-service-dialog {
-        width: 550px;
-        max-width: none;
+    #fb-database-service-dialog,
+    .fb-database-service-dialog {
+        width: 760px;
         textarea {
             height: 10em;
             font-family: @monoFontFamily;
@@ -3922,7 +3939,6 @@ body.orbeon {
     .fb-dialog-control-settings,
     .fb-dialog-form-settings,
     .fb-dialog-container-settings,
-    .fb-dialog-http-services,
     .fb-dialog-keyboard-shortcuts {
         .xbl-fr-tabbable {
             min-height: 0;
@@ -3954,6 +3970,7 @@ body.orbeon {
     .fb-dialog-control-settings,
     .fb-dialog-email-settings,
     .fb-dialog-http-services,
+    .fb-database-service-dialog,
     .fb-dialog-container-settings,
     .fb-action-dialog {
         .xbl-fr-grid .fr-grid:not(.fr-grid-css) .fr-grid-body .fr-grid-td {

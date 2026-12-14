@@ -164,6 +164,7 @@
         <form>Formulär</form>
         <access-workflow>Åtkomst &amp; arbetsflöde</access-workflow>
         <output-messages>Mallar &amp; meddelanden</output-messages>
+        <actions-services>Kommandon &amp; funktioner</actions-services>
         <developer-tools>Utveckling &amp; verktyg</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1622,7 +1623,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>HTTP-tjänster</label>
+        <label>HTTP-funktioner</label>
+        <new-service>Ny tjänst</new-service>
+        <delete-service>Ta bort tjänst</delete-service>
+        <delete-services-in-use>Ett eller flera kommandon refererar till tjänster som tas bort ({0}). Vill du fortsätta och spara ändringarna ändå?</delete-services-in-use>
         <tab-definition><label>Definition</label></tab-definition>
         <tab-advanced><label>Avancerat</label></tab-advanced>
         <tab-test><label>Testresultat</label></tab-test>
@@ -1757,7 +1761,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Databastjänster</label>
+        <label>Databasfunktioner</label>
+        <new-service>Ny tjänst</new-service>
+        <delete-service>Ta bort tjänst</delete-service>
+        <alerts>
+            <invalid-service-name>Ett giltigt och unikt tjänstenamn krävs</invalid-service-name>
+            <invalid-query>SQL-frågans XML är ogiltig</invalid-query>
+        </alerts>
         <service-name>
             <label>Namn</label>
             <hint>Definiera ett unikt namn för denna databastjänst</hint>
@@ -1779,6 +1789,8 @@
     </dialog-database-services>
     <dialog-actions>
         <label>Kommandon</label>
+        <new-action>Nytt kommando</new-action>
+        <delete-action>Ta bort kommando</delete-action>
         <service-name>
             <label>Namn</label>
             <hint>Definiera ett unikt namn för detta kommando</hint>
@@ -2326,6 +2338,8 @@
         <reload-toolbox>Ladda om verktygslådan</reload-toolbox>
         <open-buttons>Öppna knappar</open-buttons>
         <open-processes>Öppna processer</open-processes>
+        <open-actions>Öppna kommandon</open-actions>
+        <open-http-services>Öppna HTTP-funktioner</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Meddelanden</label>

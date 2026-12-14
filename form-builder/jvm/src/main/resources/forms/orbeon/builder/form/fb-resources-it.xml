@@ -152,6 +152,7 @@
         <form>Modulo</form>
         <access-workflow>Accesso e workflow</access-workflow>
         <output-messages>Modelli e messaggi</output-messages>
+        <actions-services>Azioni e servizi</actions-services>
         <developer-tools>Sviluppo e strumenti</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1575,7 +1576,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>Editore servizi HTTP</label>
+        <label>Servizi HTTP</label>
+        <new-service>Nuovo servizio</new-service>
+        <delete-service>Elimina servizio</delete-service>
+        <delete-services-in-use>Una o più azioni fanno riferimento a servizi che vengono eliminati ({0}). Vuoi procedere e salvare comunque le modifiche?</delete-services-in-use>
         <tab-definition><label>Definizione</label></tab-definition>
         <tab-advanced><label>Avanzate</label></tab-advanced>
         <tab-test><label>Risultati test</label></tab-test>
@@ -1710,7 +1714,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Editore del servizio database</label>
+        <label>Servizi database</label>
+        <new-service>Nuovo servizio</new-service>
+        <delete-service>Elimina servizio</delete-service>
+        <alerts>
+            <invalid-service-name>È richiesto un nome di servizio valido e univoco</invalid-service-name>
+            <invalid-query>L'XML della query SQL non è valido</invalid-query>
+        </alerts>
         <service-name>
             <label>Nome del servizio</label>
             <hint>Scegli un nome univoco per questo servizio</hint>
@@ -1731,7 +1741,9 @@
         </test>
     </dialog-database-services>
         <dialog-actions>
-        <label>Editore dell'azione</label>
+        <label>Azioni</label>
+        <new-action>Nuova azione</new-action>
+        <delete-action>Elimina azione</delete-action>
         <service-name>
             <label>Nome dell'azione</label>
             <hint>Scegli un nome univoco per questa azione</hint>
@@ -2251,6 +2263,8 @@
         <reload-toolbox>Ricarica la casella degli strumenti</reload-toolbox>
         <open-buttons>Apri pulsanti</open-buttons>
         <open-processes>Apri processi</open-processes>
+        <open-actions>Apri azioni</open-actions>
+        <open-http-services>Apri servizi HTTP</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Messaggi</label>

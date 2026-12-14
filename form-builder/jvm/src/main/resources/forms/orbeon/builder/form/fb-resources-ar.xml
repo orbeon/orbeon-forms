@@ -164,6 +164,7 @@
         <form>النموذج</form>
         <access-workflow>الوصول وسير العمل</access-workflow>
         <output-messages>القوالب والرسائل</output-messages>
+        <actions-services>الإجراءات والخدمات</actions-services>
         <developer-tools>أدوات التطوير</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1622,7 +1623,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>محرر خدمة HTTP</label>
+        <label>خدمات HTTP</label>
+        <new-service>خدمة جديدة</new-service>
+        <delete-service>حذف الخدمة</delete-service>
+        <delete-services-in-use>يشير إجراء واحد أو أكثر إلى خدمات يتم حذفها ({0}). هل تريد المتابعة وحفظ التغييرات على أي حال؟</delete-services-in-use>
         <tab-definition><label>التعريف</label></tab-definition>
         <tab-advanced><label>متقدم</label></tab-advanced>
         <tab-test><label>نتائج الاختبار</label></tab-test>
@@ -1757,7 +1761,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>محرر خدمة قاعدة البيانات</label>
+        <label>خدمات قاعدة البيانات</label>
+        <new-service>خدمة جديدة</new-service>
+        <delete-service>حذف الخدمة</delete-service>
+        <alerts>
+            <invalid-service-name>مطلوب اسم خدمة صالح وفريد</invalid-service-name>
+            <invalid-query>صيغة XML لاستعلام SQL غير صالحة</invalid-query>
+        </alerts>
         <service-name>
             <label>اسم الخدمة</label>
             <hint>اختر اسماً فريداً لهذه الخدمة</hint>
@@ -1778,7 +1788,9 @@
         </test>
     </dialog-database-services>
     <dialog-actions>
-        <label>محرر الإجراء</label>
+        <label>الإجراءات</label>
+        <new-action>إجراء جديد</new-action>
+        <delete-action>حذف الإجراء</delete-action>
         <service-name>
             <label>اسم الإجراء</label>
             <hint>اختر اسماً فريداً لهذا الإجراء</hint>
@@ -2298,6 +2310,8 @@
         <reload-toolbox>إعادة تحميل صندوق الأدوات</reload-toolbox>
         <open-buttons>فتح إعدادات الأزرار</open-buttons>
         <open-processes>فتح العمليات</open-processes>
+        <open-actions>فتح الإجراءات</open-actions>
+        <open-http-services>فتح خدمات HTTP</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>الرسائل</label>

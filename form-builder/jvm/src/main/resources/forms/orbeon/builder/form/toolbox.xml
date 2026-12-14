@@ -577,6 +577,9 @@
                 <xf:var name="confirmation-templates-count" value="count(bind('confirmation-bind')/templates/template)"/>
                 <xf:var name="pdf-templates-count"          value="count(bind('pdf-attachments-bind')[xxf:non-blank()])"/>
                 <xf:var name="messages-count"               value="count(bind('metadata-bind')/resources/resource/messages/message)"/>
+                <xf:var name="actions-count"                value="count($model/fb:action[@version = '2018.2'])"/>
+                <xf:var name="http-services-count"          value="count($model/fb:submission[ends-with(@id, '-submission') and xxf:has-class('fr-service')])"/>
+                <xf:var name="database-services-count"      value="count($model/fb:submission[ends-with(@id, '-submission') and xxf:has-class('fr-database-service')])"/>
                 <xf:var name="schemas-count"                value="count($model/xs:schema)"/>
 
                 <!-- Form -->
@@ -808,111 +811,67 @@
                     </xf:group>
                 </xf:group>
 
-                <!-- Actions -->
-                <xf:group xxf:element="div" class="fb-tools" bind="fb-toolbox-actions-bind">
-                    <xf:group class="fb-hide-alert">
-                        <xf:label ref="$form-resources/actions/label"/>
-                        <!-- Repeat over existing 2018.2 actions -->
-                        <xf:var name="actions" value="$model/fb:action[@version = '2018.2']"/>
-                        <xf:var name="moves"   value="count($actions) gt 1"/>
-                        <fr:dnd-repeat ref="$actions">
-                            <xh:div class="{'fb-tool', 'xforms-dnd-item', 'xforms-dnd-moves'[$moves]}">
-                                <xh:i class="fa fa-fw fa-bars fb-action-service-grab"/>
-                                <xf:var name="current-action" value="."/>
-                                <xf:var name="action-name" value="@name/string()"/>
-                                <xf:trigger>
-                                    <xf:label value="$action-name"/>
-                                    <xf:hint value="$action-name"/>
-                                    <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-action-dialog">
-                                        <xf:property name="action-name" value="$action-name"/>
-                                    </xxf:show>
-                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                                </xf:trigger>
-                            </xh:div>
-                        </fr:dnd-repeat>
-                        <xh:div class="fb-tool">
-                            <xf:trigger class="fb-add-action-button" bind="fb-toolbox-actions-add-bind">
+                <!-- Actions & Services -->
+                <xf:group
+                    xxf:element="div"
+                    class="fb-tools"
+                    ref=".[exists((bind('fb-toolbox-actions-bind'), bind('fb-toolbox-services-http-bind'), bind('fb-toolbox-services-database-bind'))[xxf:relevant()])]">
+                    <xf:group>
+                        <xf:label value="$form-resources/toolbox-sections/actions-services"/>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-actions-bind">
+                            <fr:trigger
+                                    id="open-actions-trigger"
+                                    bind="fb-toolbox-actions-bind"
+                                    name="toolbox.open-actions">
                                 <xf:label>
-                                    <xh:i class="fa fa-fw fa-plus-circle"/>
-                                    <xf:output value="$form-resources/add/label"/>
+                                    <xh:i class="fa fa-play-circle fa-fw"/>
+                                    <xf:output value="$form-resources/actions/label"/>
                                 </xf:label>
-                                <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-action-dialog"/>
-                                <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                            </xf:trigger>
-                        </xh:div>
-                    </xf:group>
-                </xf:group>
-
-                <!-- Services -->
-                <xf:group xxf:element="div" class="fb-tools" bind="fb-toolbox-services-http-bind">
-                    <xf:group class="fb-hide-alert">
-                        <xf:label ref="$form-resources/http-services/label"/>
-                        <!-- Repeat over existing services -->
-                        <xf:var name="services" value="$model/fb:submission[ends-with(@id, '-submission') and xxf:has-class('fr-service')]"/>
-                        <xf:var name="moves"    value="count($services) gt 1"/>
-                        <fr:dnd-repeat ref="$services">
-                            <xh:div class="{'fb-tool', 'xforms-dnd-item', 'xforms-dnd-moves'[$moves]}">
-                                <xh:i class="fa fa-fw fa-bars fb-action-service-grab"/>
-                                <xf:var name="current-submission" value="."/>
-                                <xf:var name="submission-name" value="substring-before(@id, '-submission')"/>
-                                <xf:trigger>
-                                    <xf:label value="$submission-name"/>
-                                    <xf:hint value="$submission-name"/>
-
-                                    <xf:dispatch event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
-                                        <xf:property name="submission-name" value="$submission-name"/>
-                                    </xf:dispatch>
-                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                                </xf:trigger>
-                            </xh:div>
-                        </fr:dnd-repeat>
-                        <xh:div class="fb-tool">
-                            <xf:trigger class="fb-add-http-service-button" bind="fb-toolbox-services-http-add-bind">
+                                <xf:action event="DOMActivate">
+                                    <xxf:show if="$is-pe" dialog="fb-action-dialog"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show" targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($actions-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$actions-count"/>
+                            </xh:span>
+                        </xf:group>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-services-http-bind">
+                            <fr:trigger
+                                    id="open-http-services-trigger"
+                                    bind="fb-toolbox-services-http-bind"
+                                    name="toolbox.open-http-services">
                                 <xf:label>
-                                    <xh:i class="fa fa-fw fa-plus-circle"/>
-                                    <xf:output value="$form-resources/add/label"/>
+                                    <xh:i class="fa fa-globe fa-fw"/>
+                                    <xf:output value="$form-resources/http-services/label"/>
                                 </xf:label>
-                                <xf:dispatch event="DOMActivate" if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services">
-                                    <xf:property name="submission-name" value="()"/>
-                                </xf:dispatch>
-                                <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                            </xf:trigger>
-                        </xh:div>
-                    </xf:group>
-                </xf:group>
-
-                <!-- Database services -->
-                <xf:group xxf:element="div" class="fb-tools" bind="fb-toolbox-services-database-bind">
-                    <xf:group class="fb-hide-alert">
-                        <xf:label ref="$form-resources/database-services/label"/>
-                        <!-- Repeat over existing services -->
-                        <xf:var name="services" value="$model/fb:submission[ends-with(@id, '-submission') and xxf:has-class('fr-database-service')]"/>
-                        <xf:var name="moves"    value="count($services) gt 1"/>
-                        <fr:dnd-repeat ref="$services">
-                            <xh:div class="{'fb-tool', 'xforms-dnd-item', 'xforms-dnd-moves'[$moves]}">
-                                <xh:i class="fa fa-fw fa-bars fb-action-service-grab"/>
-                                <xf:var name="current-submission" value="."/>
-                                <xf:var name="submission-name" value="substring-before(@id, '-submission')"/>
-                                <xf:trigger>
-                                    <xf:label value="$submission-name"/>
-                                    <xf:hint value="$submission-name"/>
-                                    <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog">
-                                        <xf:property name="submission-name" value="$submission-name"/>
-                                    </xxf:show>
-                                    <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                                </xf:trigger>
-                            </xh:div>
-                        </fr:dnd-repeat>
-                        <xh:div class="fb-tool">
-                            <xf:trigger class="fb-add-service-database-button" bind="fb-toolbox-services-database-add-bind">
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch if="$is-pe" name="fb-show-dialog" targetid="dialog-http-services"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show" targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($http-services-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$http-services-count"/>
+                            </xh:span>
+                        </xf:group>
+                        <xf:group xxf:element="div" class="fb-tool" bind="fb-toolbox-services-database-bind">
+                            <fr:trigger
+                                    id="open-database-services-trigger"
+                                    bind="fb-toolbox-services-database-bind"
+                                    name="toolbox.open-database-services">
                                 <xf:label>
-                                    <xh:i class="fa fa-fw fa-plus-circle"/>
-                                    <xf:output value="$form-resources/add/label"/>
+                                    <xh:i class="fa fa-database fa-fw"/>
+                                    <xf:output value="$form-resources/database-services/label"/>
                                 </xf:label>
-                                <xxf:show event="DOMActivate" if="$is-pe" dialog="fb-database-service-dialog"/>
-                                <xf:dispatch event="DOMActivate" if="not($is-pe)" targetid="fb-pe-dialog" name="fr-show"/>
-                            </xf:trigger>
-                        </xh:div>
+                                <xf:action event="DOMActivate">
+                                    <xxf:show if="$is-pe" dialog="fb-database-service-dialog"/>
+                                    <xf:dispatch if="not($is-pe)" name="fr-show" targetid="fb-pe-dialog"/>
+                                </xf:action>
+                            </fr:trigger>
+                            <xh:span class="{if ($database-services-count gt 0) then 'fb-tool-badge' else 'fb-tool-badge xforms-hidden'}">
+                                <xf:output value="$database-services-count"/>
+                            </xh:span>
+                        </xf:group>
                     </xf:group>
                 </xf:group>
 

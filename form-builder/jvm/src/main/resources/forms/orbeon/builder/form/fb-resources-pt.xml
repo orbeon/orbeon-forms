@@ -145,6 +145,7 @@
         <form>Formulário</form>
         <access-workflow>Acesso e Fluxo</access-workflow>
         <output-messages>Modelos e Mensagens</output-messages>
+        <actions-services>Acções e Serviços</actions-services>
         <developer-tools>Código e Ferramentas</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1602,7 +1603,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>Editor do serviço HTTP</label>
+        <label>Serviços HTTP</label>
+        <new-service>Novo serviço</new-service>
+        <delete-service>Apagar serviço</delete-service>
+        <delete-services-in-use>Uma ou mais acções referem-se a serviços que estão a ser removidos ({0}). Deseja prosseguir e guardar as alterações mesmo assim?</delete-services-in-use>
         <tab-definition><label>Definição</label></tab-definition>
         <tab-advanced><label>Avançado</label></tab-advanced>
         <tab-test><label>Resultados do Teste</label></tab-test>
@@ -1737,7 +1741,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Editor de Serviço de Base de Dados</label>
+        <label>Serviços de Base de Dados</label>
+        <new-service>Novo serviço</new-service>
+        <delete-service>Apagar serviço</delete-service>
+        <alerts>
+            <invalid-service-name>É necessário um nome de serviço válido e único</invalid-service-name>
+            <invalid-query>O XML da consulta SQL é inválido</invalid-query>
+        </alerts>
         <service-name>
             <label>Nome do Serviço</label>
             <hint>Escolha um nome único para este serviço</hint>
@@ -1758,7 +1768,9 @@
         </test>
     </dialog-database-services>
     <dialog-actions>
-        <label>Editor de Acção</label>
+        <label>Acções</label>
+        <new-action>Nova acção</new-action>
+        <delete-action>Apagar acção</delete-action>
         <service-name>
             <label>Nome da Acção</label>
             <hint>Escolha um nome único para esta acção</hint>
@@ -2278,6 +2290,8 @@
         <reload-toolbox>Recarregar a caixa de ferramentas</reload-toolbox>
         <open-buttons>Abrir botões</open-buttons>
         <open-processes>Abrir processos</open-processes>
+        <open-actions>Abrir acções</open-actions>
+        <open-http-services>Abrir serviços HTTP</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Mensagens</label>

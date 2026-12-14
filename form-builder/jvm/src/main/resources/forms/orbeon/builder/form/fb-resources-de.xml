@@ -156,6 +156,7 @@
         <form>Formular</form>
         <access-workflow>Zugriff &amp; Workflow</access-workflow>
         <output-messages>Vorlagen &amp; Nachrichten</output-messages>
+        <actions-services>Aktionen &amp; Dienste</actions-services>
         <developer-tools>Entwicklung &amp; Tools</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1572,7 +1573,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>HTTP-Dienst Editor</label>
+        <label>HTTP-Dienste</label>
+        <new-service>Neuer Dienst</new-service>
+        <delete-service>Dienst löschen</delete-service>
+        <delete-services-in-use>Eine oder mehrere Aktionen verweisen auf Dienste, die gelöscht werden ({0}). Möchten Sie fortfahren und die Änderungen trotzdem speichern?</delete-services-in-use>
         <tab-definition><label>Definition</label></tab-definition>
         <tab-advanced><label>Erweitert</label></tab-advanced>
         <tab-test><label>Testergebnisse</label></tab-test>
@@ -1707,7 +1711,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Datenbank-Dienst Editor</label>
+        <label>Datenbankdienste</label>
+        <new-service>Neuer Dienst</new-service>
+        <delete-service>Dienst löschen</delete-service>
+        <alerts>
+            <invalid-service-name>Ein gültiger und eindeutiger Dienstname ist erforderlich</invalid-service-name>
+            <invalid-query>SQL-Abfrage-XML ist ungültig</invalid-query>
+        </alerts>
         <service-name>
             <label>Name des Dienstes</label>
             <hint>Wähle einen einzigartigen Namen für diesen Dienst</hint>
@@ -1728,7 +1738,9 @@
         </test>
     </dialog-database-services>
     <dialog-actions>
-        <label>Aktions-Editor</label>
+        <label>Aktionen</label>
+        <new-action>Neue Aktion</new-action>
+        <delete-action>Aktion löschen</delete-action>
         <service-name>
             <label>Name der Aktion</label>
             <hint>Wähle einen einzigartigen Namen für diese Aktion</hint>
@@ -2248,6 +2260,8 @@
         <reload-toolbox>Werkzeugkasten neu laden</reload-toolbox>
         <open-buttons>Schaltflächen öffnen</open-buttons>
         <open-processes>Prozesse öffnen</open-processes>
+        <open-actions>Aktionen öffnen</open-actions>
+        <open-http-services>HTTP-Dienste öffnen</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Nachrichten</label>

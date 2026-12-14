@@ -143,7 +143,7 @@
                                             <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.redo', '|fr-form-resources|')"/></xh:td>
                                         </xh:tr>
                                         <xh:tr>
-                                            <xh:td rowspan="16"><xf:output ref="xxf:r('dialog-keyboard-shortcuts.all-dialogs', '|fr-form-resources|')"/></xh:td>
+                                            <xh:td rowspan="18"><xf:output ref="xxf:r('dialog-keyboard-shortcuts.all-dialogs', '|fr-form-resources|')"/></xh:td>
                                             <xh:td><xh:kbd>⇧↵</xh:kbd></xh:td>
                                             <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.open-control-settings', '|fr-form-resources|')"/></xh:td>
                                         </xh:tr>
@@ -195,6 +195,14 @@
                                         <xh:tr>
                                             <xh:td><xh:kbd>O R</xh:kbd></xh:td>
                                             <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.open-processes', '|fr-form-resources|')"/></xh:td>
+                                        </xh:tr>
+                                        <xh:tr>
+                                            <xh:td><xh:kbd>O A</xh:kbd></xh:td>
+                                            <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.open-actions', '|fr-form-resources|')"/></xh:td>
+                                        </xh:tr>
+                                        <xh:tr>
+                                            <xh:td><xh:kbd>O H</xh:kbd></xh:td>
+                                            <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.open-http-services', '|fr-form-resources|')"/></xh:td>
                                         </xh:tr>
                                         <xh:tr>
                                             <xh:td><xh:kbd>O S</xh:kbd></xh:td>

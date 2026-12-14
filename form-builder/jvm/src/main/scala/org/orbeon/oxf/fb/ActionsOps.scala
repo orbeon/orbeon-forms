@@ -14,43 +14,55 @@ trait ActionsOps {
     oldName          : String,
     newName          : String
   )(implicit
-    ctx             : FormBuilderDocContext
+    ctx              : FormBuilderDocContext
+  ): Unit =
+    renameServicesReferences(Map(oldName -> newName))
+
+  def renameServicesReferences(
+    renames          : Map[String, String]
+  )(implicit
+    ctx              : FormBuilderDocContext
   ): Unit = {
 
-    val existingSubmissionId = s"$oldName-submission"
-    val existingInstanceId   = s"$oldName-instance"
+    val effectiveRenames =
+      renames.collect {
+        case (oldName, newName)
+          if oldName != null && newName != null && oldName.trim.nonEmpty && newName.trim.nonEmpty && oldName.trim != newName.trim =>
+          oldName.trim -> newName.trim
+      }
 
-    val newSubmissionId = s"$newName-submission"
-    val newInstanceId   = s"$newName-instance"
+    if (effectiveRenames.nonEmpty) {
+      val submissionIdRenames       = effectiveRenames.map { case (k, v) => s"$k-submission" -> s"$v-submission" }
+      val instanceIdRenames         = effectiveRenames.map { case (k, v) => s"$k-instance"   -> s"$v-instance"   }
+      val quotedInstanceIdRenames   = instanceIdRenames.map { case (k, v) => s"'$k'"         -> s"'$v'"          }
 
-    val existingSubmissions = ctx.modelElem / FBSubmissionTest filter (_.id == existingSubmissionId)
-    val existingInstances   = ctx.modelElem / FBInstanceTest   filter (_.id == existingInstanceId)
+      // Rename submission and instance ids in a single pass so swaps do not collide
+      (ctx.modelElem / FBSubmissionTest).foreach { e =>
+        submissionIdRenames.get(e.id).foreach(newId => XFormsAPI.setvalue(e.idAtt, newId))
+      }
+      (ctx.modelElem / FBInstanceTest).foreach { e =>
+        instanceIdRenames.get(e.id).foreach(newId => XFormsAPI.setvalue(e.idAtt, newId))
+      }
 
-    // Rename submission and instance ids
-    existingSubmissions.foreach(e => XFormsAPI.setvalue(e.idAtt, newSubmissionId))
-    existingInstances  .foreach(e => XFormsAPI.setvalue(e.idAtt, newInstanceId))
+      val legacyActions = FormBuilder.findLegacyActions(Some(ctx.modelElem))
 
-    val legacyActions = FormBuilder.findLegacyActions(Some(ctx.modelElem))
+      // Rename legacy service calls
+      (legacyActions descendant * att ("submission" || "observer")).foreach { att =>
+        submissionIdRenames.get(att.stringValue).foreach(newId => XFormsAPI.setvalue(List(att), newId))
+      }
 
-    // Rename legacy service calls
-    legacyActions                             descendant
-      *                                       att
-      ("submission" || "observer")            filter // covers both `observer` and `ev:observer`
-      (_.stringValue == existingSubmissionId) foreach
-      (att => XFormsAPI.setvalue(List(att), newSubmissionId))
+      legacyActions
+        .descendant(XFORMS_VAR_QNAME)
+        .filter(_.attValueOpt("name").contains("request-instance-name"))
+        .flatMap(_.attOpt("value"))
+        .foreach { valueAtt =>
+          quotedInstanceIdRenames.get(valueAtt.stringValue).foreach(newVal => XFormsAPI.setvalue(List(valueAtt), newVal))
+        }
 
-    legacyActions descendant
-      XFORMS_VAR_QNAME                                         filter
-      (_.attValueOpt("name") contains "request-instance-name") flatMap
-      (_.attOpt("value"))                                      filter
-      (_.stringValue == s"'$existingInstanceId'")              foreach
-      (valueAtt => XFormsAPI.setvalue(List(valueAtt), s"'$newInstanceId'"))
-
-    // Rename action syntax service calls
-    findNewActions(Some(ctx.modelElem)) descendant
-      FRServiceCallTest          att
-      "service"                  filter
-      (_.stringValue == oldName) foreach
-      (serviceAtt => XFormsAPI.setvalue(List(serviceAtt), newName))
+      // Rename action syntax service calls
+      (findNewActions(Some(ctx.modelElem)) descendant FRServiceCallTest att "service").foreach { serviceAtt =>
+        effectiveRenames.get(serviceAtt.stringValue).foreach(newName => XFormsAPI.setvalue(List(serviceAtt), newName))
+      }
+    }
   }
 }

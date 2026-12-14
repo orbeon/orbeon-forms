@@ -61,7 +61,7 @@ class ActionAndHttpServiceSecretsTest
           withTestExternalContext { _ =>
             val doc = setupDocument(buildFormBuilderHostDoc())
             withActionAndDoc(doc) {
-              // 1. Open HTTP Service Editor for a new service
+              // 1. Open HTTP Services Editor (loads existing `sample-get` service) and add a new `crm-api` service tab
               doc.withOutermostActionHandler {
                 dispatch(name = "fb-show-dialog", effectiveId = "dialog-http-services")
               }
@@ -73,8 +73,15 @@ class ActionAndHttpServiceSecretsTest
               // Only `service`/`xpath` secrets in scope for `(acme, claim)` are listed; `server-only` and `hr.*` are excluded
               assert(availableSecrets == List("basic-pwd", "crm-token", "global-key"))
 
-              val reqElem = (serviceModel.getDefaultInstance.rootElement / "request").head
-              setvalue(serviceModel.getDefaultInstance.rootElement / "name", "crm-api")
+              val httpListCtrl = findControlsByStaticId(doc, "fb-http-services-list").head
+              doc.withOutermostActionHandler {
+                dispatch(name = "fr-tabbable-add", effectiveId = httpListCtrl.effectiveId)
+              }
+              doc.synchronizeAndRefresh()
+
+              val subElem = (serviceModel.getDefaultInstance.rootElement / "submission").last
+              val reqElem = (subElem / "request").head
+              setvalue(subElem / "name", "crm-api")
               setvalue(reqElem / "method", "get")
               setvalue(reqElem / "resource", s"$baseUrl/allowed/customers")
               setvalue(reqElem / "is-auth", "true")
@@ -98,9 +105,10 @@ class ActionAndHttpServiceSecretsTest
               doc.synchronizeAndRefresh()
 
               // 2. Click Test inside HTTP Service Editor (running under `orbeon/builder`, scoped to authorized `(acme, claim)`)
+              val testTriggerEffId = findControlsByStaticId(doc, "fb-service-test-trigger").last.effectiveId
               recordedRequests.clear()
               doc.withOutermostActionHandler {
-                dispatch(name = "DOMActivate", effectiveId = findControlByStaticId(doc, "fb-service-test-trigger").get.effectiveId)
+                dispatch(name = "DOMActivate", effectiveId = testTriggerEffId)
               }
 
               val allowedTestReq = recordedRequests.poll()
@@ -116,7 +124,7 @@ class ActionAndHttpServiceSecretsTest
               doc.synchronizeAndRefresh()
               recordedRequests.clear()
               doc.withOutermostActionHandler {
-                dispatch(name = "DOMActivate", effectiveId = findControlByStaticId(doc, "fb-service-test-trigger").get.effectiveId)
+                dispatch(name = "DOMActivate", effectiveId = testTriggerEffId)
               }
               val forbiddenTestReq = recordedRequests.poll()
               assert(forbiddenTestReq ne null)
@@ -155,7 +163,11 @@ class ActionAndHttpServiceSecretsTest
                   properties  = Map("submission-name" -> Some("crm-api"))
                 )
               }
-              val reloadedReq     = (serviceModel.getDefaultInstance.rootElement / "request").head
+              val reloadedSub =
+                (serviceModel.getDefaultInstance.rootElement / "submission")
+                  .find(s => (s / "name").stringValue == "crm-api")
+                  .get
+              val reloadedReq     = (reloadedSub / "request").head
               val reloadedHeaders = (reloadedReq / "headers" / "header").toList
               assert((reloadedReq / "password-type").stringValue == "secret")
               assert((reloadedReq / "password-secret").stringValue == "basic-pwd")
@@ -189,9 +201,10 @@ class ActionAndHttpServiceSecretsTest
             val availableSecrets  = (actionEditorModel.findInstance("available-secrets-instance").get.rootElement / "secret").map(_.attValue("name")).toList
             assert(availableSecrets == List("crm-token"))
 
-            val editorInst  = actionEditorModel.findInstance("fb-action-editor-instance").get.rootElement
-            val serviceCall = (editorInst / "action" / "service-call").head
-            val headerRow   = (serviceCall / "header").head
+            val editorInst       = actionEditorModel.findInstance("fb-action-editor-instance").get.rootElement
+            val actionEditorElem = (editorInst / "action-editor").head
+            val serviceCall      = (actionEditorElem / "action" / "service-call").head
+            val headerRow        = (serviceCall / "header").head
 
             // Recognized as Secret (`bearer`, `crm-token`)
             assert(headerRow.attValue("_source-type") == "secret")
@@ -238,7 +251,7 @@ class ActionAndHttpServiceSecretsTest
             doc.withOutermostActionHandler {
               dispatch(name = "DOMActivate", effectiveId = codeTrigger.effectiveId)
             }
-            val xmlSource = (editorInst / "xml-source").stringValue
+            val xmlSource = (actionEditorElem / "xml-source").stringValue
             assert(xmlSource.contains("""<fr:header name="X-Api-Key" value="fr:secret('future-prod-secret')"/>"""))
             assert(! xmlSource.contains("_source-type"))
             assert(! xmlSource.contains("_secret-name"))
@@ -246,7 +259,7 @@ class ActionAndHttpServiceSecretsTest
             doc.withOutermostActionHandler {
               dispatch(name = "DOMActivate", effectiveId = visualTrigger.effectiveId)
             }
-            val roundTrippedHeader = (editorInst / "action" / "service-call" / "header").head
+            val roundTrippedHeader = (actionEditorElem / "action" / "service-call" / "header").head
             assert(roundTrippedHeader.attValue("_source-type") == "secret")
             assert(roundTrippedHeader.attValue("_secret-name") == "future-prod-secret")
             assert(roundTrippedHeader.attValue("_secret-format") == "raw")
@@ -286,9 +299,13 @@ class ActionAndHttpServiceSecretsTest
         headers.collectFirst { case (k, v) if k.equalsIgnoreCase(name) => v }
     }
 
-    def findControlByStaticId(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, staticId: String): Option[XFormsControl] =
+    def findControlsByStaticId(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, staticId: String): List[XFormsControl] =
       ControlsIterator(doc.controls.getCurrentControlTree)
-        .find(_.staticControl.staticId == staticId)
+        .filter(_.staticControl.staticId == staticId)
+        .toList
+
+    def findControlByStaticId(doc: org.orbeon.oxf.xforms.XFormsContainingDocument, staticId: String): Option[XFormsControl] =
+      findControlsByStaticId(doc, staticId).headOption
 
     def secretDef(
       name       : String,

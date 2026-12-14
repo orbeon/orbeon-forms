@@ -438,6 +438,14 @@
         value="OR"/>
     <property
         as="xs:string"
+        name="oxf.fr.detail.button.keyboard-shortcut.toolbox.open-actions"
+        value="OA"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.button.keyboard-shortcut.toolbox.open-http-services"
+        value="OH"/>
+    <property
+        as="xs:string"
         name="oxf.fr.detail.button.keyboard-shortcut.toolbox.open-keyboard-shortcuts"
         value="?"/>
     <property

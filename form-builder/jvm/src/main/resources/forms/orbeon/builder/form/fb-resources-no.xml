@@ -144,6 +144,7 @@
         <form>Skjema</form>
         <access-workflow>Tilgang &amp; arbeidsflyt</access-workflow>
         <output-messages>Maler &amp; meldinger</output-messages>
+        <actions-services>Handlinger &amp; tjenester</actions-services>
         <developer-tools>Utvikling &amp; verktøy</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1603,7 +1604,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>HTTP-tjenesteredigering</label>
+        <label>HTTP-tjenester</label>
+        <new-service>Ny tjeneste</new-service>
+        <delete-service>Slett tjeneste</delete-service>
+        <delete-services-in-use>En eller flere handlinger refererer til tjenester som slettes ({0}). Vil du fortsette og lagre endringene uansett?</delete-services-in-use>
         <tab-definition><label>Definisjon</label></tab-definition>
         <tab-advanced><label>Avansert</label></tab-advanced>
         <tab-test><label>Testresultater</label></tab-test>
@@ -1738,7 +1742,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Databasetjenesteredigering</label>
+        <label>Databasetjenester</label>
+        <new-service>Ny tjeneste</new-service>
+        <delete-service>Slett tjeneste</delete-service>
+        <alerts>
+            <invalid-service-name>Et gyldig og unikt tjenestenavn er påkrevd</invalid-service-name>
+            <invalid-query>SQL-spørrings-XML er ugyldig</invalid-query>
+        </alerts>
         <service-name>
             <label>Tjenestenavn</label>
             <hint>Velg et entydig navn for denne tjenesten</hint>
@@ -1759,7 +1769,9 @@
         </test>
     </dialog-database-services>
     <dialog-actions>
-        <label>Actionredigering</label>
+        <label>Handlinger</label>
+        <new-action>Ny handling</new-action>
+        <delete-action>Slett handling</delete-action>
         <service-name>
             <label>Action-navn</label>
             <hint>Velg et entydig navn for denne actionen</hint>
@@ -2279,6 +2291,8 @@
         <reload-toolbox>Last inn verktøykassen på nytt</reload-toolbox>
         <open-buttons>Åpne knapper</open-buttons>
         <open-processes>Åpne prosesser</open-processes>
+        <open-actions>Åpne handlinger</open-actions>
+        <open-http-services>Åpne HTTP-tjenester</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Meldinger</label>

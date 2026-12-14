@@ -144,6 +144,7 @@
         <form>Форма</form>
         <access-workflow>Доступ и процессы</access-workflow>
         <output-messages>Шаблоны и сообщения</output-messages>
+        <actions-services>Действия и сервисы</actions-services>
         <developer-tools>Код и инструменты</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1602,7 +1603,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>Редактор HTTP-сервисов</label>
+        <label>HTTP-сервисы</label>
+        <new-service>Новый сервис</new-service>
+        <delete-service>Удалить сервис</delete-service>
+        <delete-services-in-use>Одно или несколько действий ссылаются на удаляемые сервисы ({0}). Вы хотите продолжить и сохранить изменения в любом случае?</delete-services-in-use>
         <tab-definition><label>Определение</label></tab-definition>
         <tab-advanced><label>Расширенные</label></tab-advanced>
         <tab-test><label>Результаты тестирования</label></tab-test>
@@ -1737,7 +1741,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Редактор сервисов СУБД</label>
+        <label>Сервисы СУБД</label>
+        <new-service>Новый сервис</new-service>
+        <delete-service>Удалить сервис</delete-service>
+        <alerts>
+            <invalid-service-name>Требуется корректное и уникальное имя сервиса</invalid-service-name>
+            <invalid-query>Некорректный XML SQL-запроса</invalid-query>
+        </alerts>
         <service-name>
             <label>Название сервиса</label>
             <hint>Выберите уникальное название для этого сервиса</hint>
@@ -1758,7 +1768,9 @@
         </test>
     </dialog-database-services>
     <dialog-actions>
-        <label>Редактор действия</label>
+        <label>Действия</label>
+        <new-action>Новое действие</new-action>
+        <delete-action>Удалить действие</delete-action>
         <service-name>
             <label>Название действия</label>
             <hint>Выберите уникальное название для этого действия</hint>
@@ -2278,6 +2290,8 @@
         <reload-toolbox>Перезагрузить панель инструментов</reload-toolbox>
         <open-buttons>Открыть кнопки</open-buttons>
         <open-processes>Открыть процессы</open-processes>
+        <open-actions>Открыть действия</open-actions>
+        <open-http-services>Открыть HTTP-сервисы</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Сообщения</label>

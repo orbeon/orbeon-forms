@@ -164,6 +164,7 @@
         <form>Formularz</form>
         <access-workflow>Dostęp i przepływ</access-workflow>
         <output-messages>Szablony i komunikaty</output-messages>
+        <actions-services>Działania i usługi</actions-services>
         <developer-tools>Narzędzia i źródło</developer-tools>
     </toolbox-sections>
     <attachments>
@@ -1619,7 +1620,10 @@
         </advanced-options>
     </dialog-itemsets>
     <dialog-http-services>
-        <label>Edytor usług HTTP</label>
+        <label>Usługi HTTP</label>
+        <new-service>Nowa usługa</new-service>
+        <delete-service>Usuń usługę</delete-service>
+        <delete-services-in-use>Jedno lub więcej działań odwołuje się do usuwanych usług ({0}). Czy chcesz kontynuować i mimo to zapisać zmiany?</delete-services-in-use>
         <tab-definition><label>Definicja</label></tab-definition>
         <tab-advanced><label>Zaawansowane</label></tab-advanced>
         <tab-test><label>Wyniki testu</label></tab-test>
@@ -1754,7 +1758,13 @@
         </test>
     </dialog-http-services>
     <dialog-database-services>
-        <label>Edytor usług bazy danych</label>
+        <label>Usługi bazy danych</label>
+        <new-service>Nowa usługa</new-service>
+        <delete-service>Usuń usługę</delete-service>
+        <alerts>
+            <invalid-service-name>Wymagana jest prawidłowa i unikalna nazwa usługi</invalid-service-name>
+            <invalid-query>Kod XML zapytania SQL jest nieprawidłowy</invalid-query>
+        </alerts>
         <service-name>
             <label>Nazwa usługi</label>
             <hint>Wybierz unikalną nazwę usługi</hint>
@@ -1775,7 +1785,9 @@
         </test>
     </dialog-database-services>
     <dialog-actions>
-        <label>Edytor akcji</label>
+        <label>Działania</label>
+        <new-action>Nowe działanie</new-action>
+        <delete-action>Usuń działanie</delete-action>
         <service-name>
             <label>Nazwa akcji</label>
             <hint>Wybierz unikalną nazwę akcji</hint>
@@ -2295,6 +2307,8 @@
         <reload-toolbox>Przeładuj przybornik</reload-toolbox>
         <open-buttons>Otwórz przyciski</open-buttons>
         <open-processes>Otwórz procesy</open-processes>
+        <open-actions>Otwórz działania</open-actions>
+        <open-http-services>Otwórz usługi HTTP</open-http-services>
     </dialog-keyboard-shortcuts>
     <dialog-messages>
         <label>Komunikaty</label>

@@ -1811,7 +1811,7 @@
                                         </xh:tr>
                                         <xh:tr>
                                             <xh:td>
-                                                <xh:div class="fb-base-tab-segmented-controls">
+                                                <xh:div class="fb-stacked-segmented-controls">
                                                     <fr:boolean-or-formula
                                                         id="fb-required-control"
                                                         ref="$i/validations/validation[@type = 'required']/required"

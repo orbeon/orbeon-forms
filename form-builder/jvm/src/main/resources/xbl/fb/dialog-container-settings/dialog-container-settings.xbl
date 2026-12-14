@@ -706,42 +706,6 @@
                                                 ref="$i/control-name"
                                                 value="$suggestion"/>
                                         </xf:trigger>
-                                    </xh:td>
-                                    <xh:td colspan="2">
-                                        <xf:select1 appearance="segmented" ref="grid-tab-order">
-                                            <xf:label ref="$resources/dialog-container-settings/grid-tab-order/label"/>
-                                            <xf:hint  ref="$resources/dialog-container-settings/grid-tab-order/hint"/>
-                                            <xf:itemset ref="$resources/dialog-container-settings/grid-tab-order/item">
-                                                <xf:label ref="."/>
-                                                <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'rows' else 'columns'"/>
-                                            </xf:itemset>
-                                        </xf:select1>
-                                        <xf:select1
-                                            appearance="segmented"
-                                            ref="
-                                                grid-labels-action[
-                                                    $i/container-type = 'grid' and
-                                                    not($i/is-repeat = true() and xs:integer(($i/grid-height[. castable as xs:integer], 1)[1]) le 1) and
-                                                    ($i/can-grid-labels-left = 'true' or $i/can-grid-labels-top = 'true')
-                                                ]">
-                                            <xf:label ref="$resources/dialog-container-settings/grid-labels-position/label"/>
-                                            <xf:item>
-                                                <xf:label ref="$resources/dialog-container-settings/grid-labels-position/unchanged"/>
-                                                <xf:value/>
-                                            </xf:item>
-                                            <xf:itemset ref="$resources/dialog-container-settings/grid-labels-position/left[$i/can-grid-labels-left = 'true']">
-                                                <xf:label ref="."/>
-                                                <xf:value>left</xf:value>
-                                            </xf:itemset>
-                                            <xf:itemset ref="$resources/dialog-container-settings/grid-labels-position/top[$i/can-grid-labels-top = 'true']">
-                                                <xf:label ref="."/>
-                                                <xf:value>top</xf:value>
-                                            </xf:itemset>
-                                        </xf:select1>
-                                    </xh:td>
-                                </xh:tr>
-                                <xh:tr>
-                                    <xh:td colspan="2">
                                         <fr:checkbox-input ref="initially-open">
                                             <xf:label ref="$resources/dialog-container-settings/options/item[value = 'fr-initially-open']/label"/>
                                         </fr:checkbox-input>
@@ -754,13 +718,45 @@
                                         </xf:select>
                                     </xh:td>
                                     <xh:td colspan="2">
-                                        <xf:select1 ref="collapsible" appearance="segmented">
-                                            <xf:label ref="$resources/dialog-container-settings/collapsible/label"/>
-                                            <xf:itemset ref="$resources/property-yes-no/item">
-                                                <xf:label ref="."/>
-                                                <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'true' else 'false'"/>
-                                            </xf:itemset>
-                                        </xf:select1>
+                                        <xh:div class="fb-stacked-segmented-controls">
+                                            <xf:select1 appearance="segmented" ref="grid-tab-order">
+                                                <xf:label ref="$resources/dialog-container-settings/grid-tab-order/label"/>
+                                                <xf:hint  ref="$resources/dialog-container-settings/grid-tab-order/hint"/>
+                                                <xf:itemset ref="$resources/dialog-container-settings/grid-tab-order/item">
+                                                    <xf:label ref="."/>
+                                                    <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'rows' else 'columns'"/>
+                                                </xf:itemset>
+                                            </xf:select1>
+                                            <xf:select1
+                                                appearance="segmented"
+                                                ref="
+                                                    grid-labels-action[
+                                                        $i/container-type = 'grid' and
+                                                        not($i/is-repeat = true() and xs:integer(($i/grid-height[. castable as xs:integer], 1)[1]) le 1) and
+                                                        ($i/can-grid-labels-left = 'true' or $i/can-grid-labels-top = 'true')
+                                                    ]">
+                                                <xf:label ref="$resources/dialog-container-settings/grid-labels-position/label"/>
+                                                <xf:item>
+                                                    <xf:label ref="$resources/dialog-container-settings/grid-labels-position/unchanged"/>
+                                                    <xf:value/>
+                                                </xf:item>
+                                                <xf:itemset ref="$resources/dialog-container-settings/grid-labels-position/left[$i/can-grid-labels-left = 'true']">
+                                                    <xf:label ref="."/>
+                                                    <xf:value>left</xf:value>
+                                                </xf:itemset>
+                                                <xf:itemset ref="$resources/dialog-container-settings/grid-labels-position/top[$i/can-grid-labels-top = 'true']">
+                                                    <xf:label ref="."/>
+                                                    <xf:value>top</xf:value>
+                                                </xf:itemset>
+                                            </xf:select1>
+                                            <xf:select1 ref="collapsible" appearance="segmented">
+                                                <xf:label ref="$resources/dialog-container-settings/collapsible/label"/>
+                                                <xf:itemset ref="$resources/property-yes-no/item">
+                                                    <xf:label ref="."/>
+                                                    <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'true' else 'false'"/>
+                                                </xf:itemset>
+                                            </xf:select1>
+                                        </xh:div>
                                     </xh:td>
                                 </xh:tr>
                                 <xh:tr>
@@ -772,10 +768,20 @@
                                 </xh:tr>
                                 <xh:tr>
                                     <xh:td colspan="2">
-                                        <fr:boolean-or-formula ref="relevant" xpath-completion-updates="{$xpath-completion-updates}">
-                                            <xf:label ref="$resources/dialog-container-settings/visibility/label"/>
-                                            <xf:hint  ref="$resources/dialog-container-settings/visibility/hint"/>
-                                        </fr:boolean-or-formula>
+                                        <xh:div class="fb-stacked-segmented-controls">
+                                            <fr:boolean-or-formula ref="relevant" xpath-completion-updates="{$xpath-completion-updates}">
+                                                <xf:label ref="$resources/dialog-container-settings/visibility/label"/>
+                                                <xf:hint  ref="$resources/dialog-container-settings/visibility/hint"/>
+                                            </fr:boolean-or-formula>
+                                            <xf:select1 ref="nonrelevant" appearance="segmented">
+                                                <xf:label ref="$resources/dialog-container-settings/nonrelevant/label"/>
+                                                <xf:hint  ref="$resources/dialog-container-settings/nonrelevant/hint"/>
+                                                <xf:itemset ref="$resources/dialog-control-settings/default-yes-no/item">
+                                                    <xf:label ref="."/>
+                                                    <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'empty' else 'keep'"/>
+                                                </xf:itemset>
+                                            </xf:select1>
+                                        </xh:div>
                                     </xh:td>
                                     <xh:td colspan="2">
                                         <fr:boolean-or-formula ref="readonly" xpath-completion-updates="{$xpath-completion-updates}">
@@ -783,19 +789,6 @@
                                             <xf:hint  ref="$resources/dialog-container-settings/readonly/hint"/>
                                         </fr:boolean-or-formula>
                                     </xh:td>
-                                </xh:tr>
-                                <xh:tr>
-                                    <xh:td colspan="2">
-                                        <xf:select1 ref="nonrelevant" appearance="segmented">
-                                            <xf:label ref="$resources/dialog-container-settings/nonrelevant/label"/>
-                                            <xf:hint  ref="$resources/dialog-container-settings/nonrelevant/hint"/>
-                                            <xf:itemset ref="$resources/dialog-control-settings/default-yes-no/item">
-                                                <xf:label ref="."/>
-                                                <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'empty' else 'keep'"/>
-                                            </xf:itemset>
-                                        </xf:select1>
-                                    </xh:td>
-                                    <xh:td colspan="2"/>
                                 </xh:tr>
                             </fr:grid>
                         </fr:tab>
@@ -844,89 +837,93 @@
                                     </xh:tr>
                                     <xh:tr>
                                         <xh:td>
-                                            <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
-                                            <xf:select1 ref="$i/min-repeat" appearance="segmented" id="min-repeat">
-                                                <xf:label value="$resources/dialog-container-settings/min/label"/>
-                                                <xf:item>
-                                                    <xf:label value="$resources/dialog-container-settings/no-minimum"/>
-                                                    <xf:value>0</xf:value>
-                                                </xf:item>
-                                                <xf:item>
-                                                    <xf:label value="$resources/dialog-container-settings/one"/>
-                                                    <xf:value>1</xf:value>
-                                                </xf:item>
-                                                <xf:itemset ref=".">
-                                                    <xf:label value="$resources/dialog-container-settings/other"/>
-                                                    <xf:value value="if (string() = ('0', '1')) then '' else ."/>
-                                                </xf:itemset>
-                                            </xf:select1>
-                                            <xf:input ref="$i/min-repeat[not(string() = ('0', '1'))]" id="min-input" appearance="xpath-completion" xpath-completion-updates="{$xpath-completion-updates}">
-                                                <xf:alert ref="$resources/dialog-container-settings/min/alert"/>
-                                                <xf:hint ref="$resources/dialog-container-settings/min/hint"/>
+                                            <xh:div class="fb-stacked-segmented-controls">
+                                                <xh:div class="fb-stacked-segmented-control-group">
+                                                    <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
+                                                    <xf:select1 ref="$i/min-repeat" appearance="segmented" id="min-repeat">
+                                                        <xf:label value="$resources/dialog-container-settings/min/label"/>
+                                                        <xf:item>
+                                                            <xf:label value="$resources/dialog-container-settings/no-minimum"/>
+                                                            <xf:value>0</xf:value>
+                                                        </xf:item>
+                                                        <xf:item>
+                                                            <xf:label value="$resources/dialog-container-settings/one"/>
+                                                            <xf:value>1</xf:value>
+                                                        </xf:item>
+                                                        <xf:itemset ref=".">
+                                                            <xf:label value="$resources/dialog-container-settings/other"/>
+                                                            <xf:value value="if (string() = ('0', '1')) then '' else ."/>
+                                                        </xf:itemset>
+                                                    </xf:select1>
+                                                    <xf:input ref="$i/min-repeat[not(string() = ('0', '1'))]" id="min-input" appearance="xpath-completion" xpath-completion-updates="{$xpath-completion-updates}">
+                                                        <xf:alert ref="$resources/dialog-container-settings/min/alert"/>
+                                                        <xf:hint ref="$resources/dialog-container-settings/min/hint"/>
 
-                                                <!-- Focus when enabled. Upon initial enabled, xxforms-dialog-open will override this -->
-                                                <xf:setfocus ev:event="xforms-enabled" control="min-input"/>
-                                            </xf:input>
+                                                        <!-- Focus when enabled. Upon initial enabled, xxforms-dialog-open will override this -->
+                                                        <xf:setfocus ev:event="xforms-enabled" control="min-input"/>
+                                                    </xf:input>
+                                                </xh:div>
+                                                <xh:div class="fb-stacked-segmented-control-group">
+                                                    <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
+                                                    <xf:select1 ref="$i/freeze" appearance="segmented" id="freeze">
+                                                        <xf:label value="$resources/dialog-container-settings/freeze/label"/>
+                                                        <xf:item>
+                                                            <xf:label value="$resources/dialog-container-settings/no-freeze"/>
+                                                            <xf:value>0</xf:value>
+                                                        </xf:item>
+                                                        <xf:item>
+                                                            <xf:label value="$resources/dialog-container-settings/one"/>
+                                                            <xf:value>1</xf:value>
+                                                        </xf:item>
+                                                        <xf:itemset ref=".">
+                                                            <xf:label value="$resources/dialog-container-settings/other"/>
+                                                            <xf:value value="if (string() = ('0', '1')) then '' else ."/>
+                                                        </xf:itemset>
+                                                    </xf:select1>
+                                                    <xf:input ref="$i/freeze[not(string() = ('0', '1'))]" id="freeze-input" appearance="xpath-completion" xpath-completion-updates="{$xpath-completion-updates}">
+                                                        <xf:alert ref="$resources/dialog-container-settings/freeze/alert"/>
+                                                        <xf:hint ref="$resources/dialog-container-settings/freeze/hint"/>
+
+                                                        <!-- Focus when enabled. Upon initial enabled, xxforms-dialog-open will override this -->
+                                                        <xf:setfocus ev:event="xforms-enabled" control="freeze-input"/>
+                                                    </xf:input>
+                                                </xh:div>
+                                            </xh:div>
                                         </xh:td>
                                         <xh:td>
-                                            <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
-                                            <xf:select1 ref="$i/max-repeat" appearance="segmented" id="max-repeat">
-                                                <xf:label value="$resources/dialog-container-settings/max/label"/>
-                                                <xf:item>
-                                                    <xf:label value="$resources/dialog-container-settings/unlimited"/>
-                                                    <xf:value/>
-                                                </xf:item>
-                                                <xf:itemset ref=".">
-                                                    <xf:label value="$resources/dialog-container-settings/other"/>
-                                                    <xf:value value="if (string() = '') then '1' else ."/>
-                                                </xf:itemset>
-                                                <!-- Focus on max-input when Other is selected -->
-                                                <xf:setfocus ev:event="xforms-select" if="event('xxf:item-value') = '1'" control="max-input"/>
-                                            </xf:select1>
-                                            <xf:input ref="$i/max-repeat[not(string() = '')]" id="max-input" appearance="xpath-completion" xpath-completion-updates="{$xpath-completion-updates}">
-                                                <xf:alert ref="$resources/dialog-container-settings/max/alert"/>
-                                                <xf:hint ref="$resources/dialog-container-settings/max/hint"/>
+                                            <xh:div class="fb-stacked-segmented-controls">
+                                                <xh:div class="fb-stacked-segmented-control-group">
+                                                    <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
+                                                    <xf:select1 ref="$i/max-repeat" appearance="segmented" id="max-repeat">
+                                                        <xf:label value="$resources/dialog-container-settings/max/label"/>
+                                                        <xf:item>
+                                                            <xf:label value="$resources/dialog-container-settings/unlimited"/>
+                                                            <xf:value/>
+                                                        </xf:item>
+                                                        <xf:itemset ref=".">
+                                                            <xf:label value="$resources/dialog-container-settings/other"/>
+                                                            <xf:value value="if (string() = '') then '1' else ."/>
+                                                        </xf:itemset>
+                                                        <!-- Focus on max-input when Other is selected -->
+                                                        <xf:setfocus ev:event="xforms-select" if="event('xxf:item-value') = '1'" control="max-input"/>
+                                                    </xf:select1>
+                                                    <xf:input ref="$i/max-repeat[not(string() = '')]" id="max-input" appearance="xpath-completion" xpath-completion-updates="{$xpath-completion-updates}">
+                                                        <xf:alert ref="$resources/dialog-container-settings/max/alert"/>
+                                                        <xf:hint ref="$resources/dialog-container-settings/max/hint"/>
 
-                                                <!-- Focus when enabled. Upon initial enabled, xxforms-dialog-open will override this -->
-                                                <xf:setfocus ev:event="xforms-enabled" control="max-input"/>
-                                            </xf:input>
-                                        </xh:td>
-                                    </xh:tr>
-                                    <xh:tr>
-                                        <xh:td>
-                                            <!-- TODO: Could this be `fr|open-select1[appearance ~= full]`? -->
-                                            <xf:select1 ref="$i/freeze" appearance="segmented" id="freeze">
-                                                <xf:label value="$resources/dialog-container-settings/freeze/label"/>
-                                                <xf:item>
-                                                    <xf:label value="$resources/dialog-container-settings/no-freeze"/>
-                                                    <xf:value>0</xf:value>
-                                                </xf:item>
-                                                <xf:item>
-                                                    <xf:label value="$resources/dialog-container-settings/one"/>
-                                                    <xf:value>1</xf:value>
-                                                </xf:item>
-                                                <xf:itemset ref=".">
-                                                    <xf:label value="$resources/dialog-container-settings/other"/>
-                                                    <xf:value value="if (string() = ('0', '1')) then '' else ."/>
-                                                </xf:itemset>
-                                            </xf:select1>
-                                            <xf:input ref="$i/freeze[not(string() = ('0', '1'))]" id="freeze-input" appearance="xpath-completion" xpath-completion-updates="{$xpath-completion-updates}">
-                                                <xf:alert ref="$resources/dialog-container-settings/freeze/alert"/>
-                                                <xf:hint ref="$resources/dialog-container-settings/freeze/hint"/>
-
-                                                <!-- Focus when enabled. Upon initial enabled, xxforms-dialog-open will override this -->
-                                                <xf:setfocus ev:event="xforms-enabled" control="freeze-input"/>
-                                            </xf:input>
-                                        </xh:td>
-                                        <xh:td>
-                                            <xf:select1 ref="appearance" appearance="segmented">
-                                                <xf:label ref="$resources/dialog-container-settings/appearance-minimal/label"/>
-                                                <xf:hint  ref="$resources/dialog-container-settings/appearance-minimal/hint"/>
-                                                <xf:itemset ref="$resources/property-yes-no/item">
-                                                    <xf:label ref="."/>
-                                                    <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'minimal' else 'full'"/>
-                                                </xf:itemset>
-                                            </xf:select1>
+                                                        <!-- Focus when enabled. Upon initial enabled, xxforms-dialog-open will override this -->
+                                                        <xf:setfocus ev:event="xforms-enabled" control="max-input"/>
+                                                    </xf:input>
+                                                </xh:div>
+                                                <xf:select1 ref="appearance" appearance="segmented">
+                                                    <xf:label ref="$resources/dialog-container-settings/appearance-minimal/label"/>
+                                                    <xf:hint  ref="$resources/dialog-container-settings/appearance-minimal/hint"/>
+                                                    <xf:itemset ref="$resources/property-yes-no/item">
+                                                        <xf:label ref="."/>
+                                                        <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'minimal' else 'full'"/>
+                                                    </xf:itemset>
+                                                </xf:select1>
+                                            </xh:div>
                                         </xh:td>
                                     </xh:tr>
                                     <xh:tr>

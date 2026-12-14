@@ -139,4 +139,152 @@ class ControlLabelHintTextEditorTest extends AnyFunSpecLike {
       }
     }
   }
+
+  describe("ControlLabelHintTextEditor.syncTriggerPlaceholders") {
+
+    it("sets localized placeholder on editable grid cell buttons only and strips it in view mode") {
+      val host = dom.document.createElementT("div")
+      host.innerHTML =
+        """
+          |<div class="fb-messages">
+          |  <span class="fb-message-enter-label">Click to enter a label</span>
+          |</div>
+          |<div class="fb-toolbox">
+          |  <span class="xforms-trigger"><button id="toolbox-btn" class="btn"></button></span>
+          |</div>
+          |<div class="fb-main">
+          |  <div class="fr-grid fr-editable">
+          |    <div class="fr-grid-td">
+          |      <span class="xforms-control xforms-trigger xforms-trigger-appearance-full">
+          |        <button id="full-btn" class="btn"></button>
+          |      </span>
+          |    </div>
+          |    <div class="fr-grid-td">
+          |      <span class="xforms-control xforms-trigger xforms-trigger-appearance-minimal">
+          |        <button id="link-btn" class="btn-link"></button>
+          |      </span>
+          |    </div>
+          |    <div class="fr-grid-td">
+          |      <div class="xbl-component xbl-fr-yesno-input">
+          |        <span class="xforms-trigger"><button id="nested-btn" class="btn"></button></span>
+          |      </div>
+          |    </div>
+          |  </div>
+          |  <div class="fr-grid">
+          |    <div class="fr-grid-td">
+          |      <span class="xforms-control xforms-trigger">
+          |        <button id="readonly-grid-btn" class="btn"></button>
+          |      </span>
+          |    </div>
+          |  </div>
+          |</div>
+          |""".stripMargin
+      dom.document.body.appendChild(host)
+      try {
+        ControlLabelHintTextEditor.syncTriggerPlaceholders(host)
+
+        val fullBtn         = host.querySelectorT("#full-btn")
+        val linkBtn         = host.querySelectorT("#link-btn")
+        val nestedBtn       = host.querySelectorT("#nested-btn")
+        val readonlyGridBtn = host.querySelectorT("#readonly-grid-btn")
+        val toolboxBtn      = host.querySelectorT("#toolbox-btn")
+
+        assert(fullBtn.getAttribute("data-fb-label-placeholder") == "Click to enter a label")
+        assert(linkBtn.getAttribute("data-fb-label-placeholder") == "Click to enter a label")
+        assert(nestedBtn.getAttribute("data-fb-label-placeholder") == null)
+        assert(readonlyGridBtn.getAttribute("data-fb-label-placeholder") == null)
+        assert(toolboxBtn.getAttribute("data-fb-label-placeholder") == null)
+
+        assert(ControlLabelHintTextEditor.isTriggerButton(fullBtn))
+        assert(ControlLabelHintTextEditor.isTriggerButton(linkBtn))
+        assert(! ControlLabelHintTextEditor.isTriggerButton(nestedBtn))
+        assert(! ControlLabelHintTextEditor.isTriggerButton(readonlyGridBtn))
+        assert(! ControlLabelHintTextEditor.isTriggerButton(toolboxBtn))
+
+        // Language change updates placeholder
+        host.querySelectorT(".fb-message-enter-label").textContent = "Cliquez pour saisir un libellé"
+        ControlLabelHintTextEditor.syncTriggerPlaceholders(host)
+        assert(fullBtn.getAttribute("data-fb-label-placeholder") == "Cliquez pour saisir un libellé")
+
+        // View mode removes placeholder
+        host.classList.add("fr-mode-view")
+        ControlLabelHintTextEditor.syncTriggerPlaceholders(host)
+        assert(fullBtn.getAttribute("data-fb-label-placeholder") == null)
+        assert(linkBtn.getAttribute("data-fb-label-placeholder") == null)
+      } finally {
+        dom.document.body.removeChild(host)
+      }
+    }
+  }
+
+  describe("ControlLabelHintTextEditor.computeTriggerEditorBounds") {
+
+    it("sizes and anchors the inline editor cleanly across all horizontal alignments") {
+      // Left-aligned narrow button expands to minimum width starting at button left
+      assert(
+        ControlLabelHintTextEditor.computeTriggerEditorBounds(
+          buttonLeft     = 10.0,
+          buttonWidth    = 45.0,
+          cellInnerLeft  = 10.0,
+          cellInnerWidth = 400.0,
+          align          = "left"
+        ) == (10.0, 220.0)
+      )
+
+      // Center-aligned narrow button stays centered over the button
+      assert(
+        ControlLabelHintTextEditor.computeTriggerEditorBounds(
+          buttonLeft     = 187.5,
+          buttonWidth    = 45.0,
+          cellInnerLeft  = 10.0,
+          cellInnerWidth = 400.0,
+          align          = "center"
+        ) == (100.0, 220.0)
+      )
+
+      // Right-aligned narrow button aligns right edge with button without overflowing cell
+      assert(
+        ControlLabelHintTextEditor.computeTriggerEditorBounds(
+          buttonLeft     = 365.0,
+          buttonWidth    = 45.0,
+          cellInnerLeft  = 10.0,
+          cellInnerWidth = 400.0,
+          align          = "right"
+        ) == (190.0, 220.0)
+      )
+
+      // Full-width button clamps to cell inner width
+      assert(
+        ControlLabelHintTextEditor.computeTriggerEditorBounds(
+          buttonLeft     = 10.0,
+          buttonWidth    = 400.0,
+          cellInnerLeft  = 10.0,
+          cellInnerWidth = 400.0,
+          align          = "full"
+        ) == (10.0, 400.0)
+      )
+
+      // Narrow cell clamps width to cell inner width and left to cell inner left
+      assert(
+        ControlLabelHintTextEditor.computeTriggerEditorBounds(
+          buttonLeft     = 30.0,
+          buttonWidth    = 60.0,
+          cellInnerLeft  = 10.0,
+          cellInnerWidth = 120.0,
+          align          = "center"
+        ) == (10.0, 120.0)
+      )
+
+      // Wider button reserves extra room for the HTML checkbox
+      assert(
+        ControlLabelHintTextEditor.computeTriggerEditorBounds(
+          buttonLeft     = 10.0,
+          buttonWidth    = 250.0,
+          cellInnerLeft  = 10.0,
+          cellInnerWidth = 400.0,
+          align          = "left"
+        ) == (10.0, 278.0)
+      )
+    }
+  }
 }

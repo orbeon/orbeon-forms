@@ -6595,6 +6595,41 @@ body.orbeon {
                         }
                     }
 
+                    // Design-time empty button placeholder and inline-edit affordance
+                    & > .xforms-trigger > button {
+                        cursor: pointer;
+
+                        &.btn-link:hover {
+                            background-color: var(--orbeon-fb-editable-hover-background-color);
+                        }
+
+                        &:empty[data-fb-label-placeholder] {
+                            min-height: var(--orbeon-control-height);
+
+                            &::before {
+                                content   : attr(data-fb-label-placeholder);
+                                font-style: italic;
+                                color     : var(--orbeon-fb-placeholder-color);
+                            }
+
+                            &.btn-link {
+                                text-decoration: none;
+                            }
+
+                            &.btn-primary,
+                            &.btn-info,
+                            &.btn-success,
+                            &.btn-warning,
+                            &.btn-danger,
+                            &.btn-inverse {
+                                &::before {
+                                    color  : currentColor;
+                                    opacity: 0.75;
+                                }
+                            }
+                        }
+                    }
+
                     // Keep empty inline choice groups at standard control height and show muted source indicator
                     // when choices come from Dataset, Repeat, or XPath
                     .xforms-items {

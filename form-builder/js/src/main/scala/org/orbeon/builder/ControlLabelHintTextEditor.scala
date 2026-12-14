@@ -26,7 +26,7 @@ import org.orbeon.oxf.util.HtmlParsing
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.web.DomSupport.*
 import org.orbeon.web.{DomEventNames, DomSupport}
-import org.orbeon.xforms.{AjaxClient, CallbackList, GlobalEventListenerSupport, Language, Page}
+import org.orbeon.xforms.{AjaxClient, AjaxEvent, CallbackList, EventNames, GlobalEventListenerSupport, Language, Page}
 import org.orbeon.xforms.facade.Bootstrap
 import org.scalajs.dom
 import org.scalajs.dom.{document, html}
@@ -74,6 +74,57 @@ object ControlLabelHintTextEditor {
       }
     }
 
+  private[builder] val TriggerButtonSelector =
+    ".fb-main .fr-grid.fr-editable .fr-grid-td > .xforms-trigger > button"
+
+  private[builder] val TriggerLabelPlaceholderAttr = "data-fb-label-placeholder"
+
+  private val TriggerEditorMinWidthPx     = 220.0
+  private val TriggerEditorCheckboxPadPx  = 28.0
+
+  private[builder] def isTriggerButton(elem: html.Element): Boolean =
+    elem.matches(TriggerButtonSelector)
+
+  private[builder] def syncTriggerPlaceholders(root: html.Element): Unit = {
+    val placeholderText =
+      root
+        .querySelectorOpt(".fb-messages .fb-message-enter-label")
+        .flatMap(el => Option(el.textContent))
+        .flatMap(_.trimAllToOpt)
+        .getOrElse("Click to enter a label")
+
+    for (button <- root.querySelectorAllT(TriggerButtonSelector)) {
+      if (FormRunnerUtils.isViewMode(button))
+        button.removeAttribute(TriggerLabelPlaceholderAttr)
+      else
+        button.setAttribute(TriggerLabelPlaceholderAttr, placeholderText)
+    }
+  }
+
+  private[builder] def computeTriggerEditorBounds(
+    buttonLeft    : Double,
+    buttonWidth   : Double,
+    cellInnerLeft : Double,
+    cellInnerWidth: Double,
+    align         : String
+  ): (Double, Double) = {
+    val desiredWidth = math.max(buttonWidth + TriggerEditorCheckboxPadPx, TriggerEditorMinWidthPx)
+    val width        = if (cellInnerWidth > 0.0) math.min(desiredWidth, cellInnerWidth) else desiredWidth
+    val rawLeft      = align match {
+      case "right"  => buttonLeft + buttonWidth - width
+      case "center" => buttonLeft + (buttonWidth - width) / 2.0
+      case _        => buttonLeft
+    }
+    val clampedLeft  =
+      if (cellInnerWidth > 0.0) {
+        val maxLeft = cellInnerLeft + math.max(0.0, cellInnerWidth - width)
+        math.max(cellInnerLeft, math.min(rawLeft, maxLeft))
+      } else {
+        rawLeft
+      }
+    (clampedLeft, width)
+  }
+
   private sealed trait EditorType extends EnumEntry with Lowercase
   private object EditorType extends Enum[EditorType] {
     val values: IndexedSeq[EditorType] = findValues
@@ -85,7 +136,9 @@ object ControlLabelHintTextEditor {
   val controlAdded: CallbackList[String] = new CallbackList
 
   locally {
-    val LabelHintSelectorList  = List(".xforms-label", ".xforms-hint", ".xforms-text .xforms-output-output", ".fr-hyperlink-label .xforms-output-output") map (".fb-main .fr-editable " + _)
+    val LabelHintSelectorList  =
+      (List(".xforms-label", ".xforms-hint", ".xforms-text .xforms-output-output", ".fr-hyperlink-label .xforms-output-output") map (".fb-main .fr-editable " + _)) :+
+        TriggerButtonSelector
     val LabelHintSelector      = LabelHintSelectorList mkString ","
     val ControlSelector        = ".xforms-control, .xbl-component"
     val OuterComponentSelector = ".xbl-component.xbl-fr-explanation, .xbl-component.xbl-fr-hyperlink"
@@ -115,41 +168,75 @@ object ControlLabelHintTextEditor {
       document.addEventListener("mousedown", mousedownOrFocus _, useCapture = true)
       document.addEventListener("focusin"  , mousedownOrFocus _, useCapture = true)
 
+      def beginEditOnClick(labelHint: html.Element, event: dom.Event): Unit = {
+        val isViewMode = FormRunnerUtils.isViewMode(labelHint)
+        if (! isViewMode) {
+          val clickOffsetOpt = event match {
+            case me: dom.MouseEvent if me.detail > 0 =>
+              val rect = labelHint.getBoundingClientRect()
+              Some(ClickOffset(me.clientX - rect.left, me.clientY - rect.top))
+            case _ =>
+              None
+          }
+          // Close current editor, if there is one open
+          resourceEditorEndEdit()
+          resourceEditorCurrentLabelHintOpt = labelHint.some
+          // Find control for this label
+          resourceEditorCurrentControlOpt =
+            labelHint.ancestorOrSelfElem(".fr-grid-th", includeSelf = true).nextOption() match {
+              case Some(_) =>
+                // Case of a repeat: we might not have a control, so instead keep track of the LHH editor
+                resourceEditorCurrentLabelHintOpt
+              case None =>
+                if (ControlEditor.isSeparateLabelElem(labelHint))
+                  labelHint.some
+                else
+                  labelHint.closestOpt(OuterComponentSelector)
+                    .orElse(labelHint.closestOpt(ControlSelector))
+            }
+          resourceEditorCurrentLabelHintOpt
+            .foreach(resourceEditorStartEdit(_, clickOffsetOpt))
+        }
+      }
+
+      // Sync design-time placeholder attribute on empty editable grid buttons
+      Option(document.body).foreach(syncTriggerPlaceholders)
+      AjaxClient.ajaxResponseProcessed.add(_ => Option(document.body).foreach(syncTriggerPlaceholders))
+
+      // Intercept clicks on editable grid button controls in capture phase so XForms does not
+      // fire `DOMActivate` on the trigger itself, while still selecting the cell and opening the label editor
+      document.addEventListener(DomEventNames.Click, (event: dom.Event) => {
+        val inFloatingEditor =
+          event.targetT.closestOpt(".fb-control-editor-right, .fb-control-editor-left, .fb-control-editor-top").isDefined
+        if (! inFloatingEditor)
+          event.targetT.closestOpt(TriggerButtonSelector).foreach { button =>
+            if (! FormRunnerUtils.isViewMode(button)) {
+              event.preventDefault()
+              event.stopPropagation()
+
+              button.closestOpt(".fr-grid-td.xforms-activable").filterNot(_.hasClass("fb-selected")).foreach { cell =>
+                AjaxClient.fireEvent(
+                  AjaxEvent(
+                    eventName = EventNames.DOMActivate,
+                    targetId  = cell.id,
+                    form      = Page.findAncestorOrSelfHtmlFormFromHtmlElemOrDefault(cell)
+                  )
+                )
+              }
+
+              beginEditOnClick(button, event)
+            }
+          }
+      }, useCapture = true)
+
       // Click on label/hint
       document.addEventListener(DomEventNames.Click, (event: dom.Event) => {
         val inFloatingEditor =
           event.targetT.closestOpt(".fb-control-editor-right, .fb-control-editor-left, .fb-control-editor-top").isDefined
         if (! inFloatingEditor)
           event.targetT.closestOpt(LabelHintSelector).foreach { labelHint =>
-          val isViewMode = FormRunnerUtils.isViewMode(labelHint)
-          if (! isViewMode) {
-            val clickOffsetOpt = event match {
-              case me: dom.MouseEvent if me.detail > 0 =>
-                val rect = labelHint.getBoundingClientRect()
-                Some(ClickOffset(me.clientX - rect.left, me.clientY - rect.top))
-              case _ =>
-                None
-            }
-            // Close current editor, if there is one open
-            resourceEditorEndEdit()
-            resourceEditorCurrentLabelHintOpt = labelHint.some
-            // Find control for this label
-            resourceEditorCurrentControlOpt =
-              labelHint.ancestorOrSelfElem(".fr-grid-th", includeSelf = true).nextOption() match {
-                case Some(_) =>
-                  // Case of a repeat: we might not have a control, so instead keep track of the LHH editor
-                  resourceEditorCurrentLabelHintOpt
-                case None =>
-                  if (ControlEditor.isSeparateLabelElem(labelHint))
-                    labelHint.some
-                  else
-                    labelHint.closestOpt(OuterComponentSelector)
-                      .orElse(labelHint.closestOpt(ControlSelector))
-              }
-            resourceEditorCurrentLabelHintOpt
-              .foreach(resourceEditorStartEdit(_, clickOffsetOpt))
+            beginEditOnClick(labelHint, event)
           }
-        }
       })
 
       // New control added
@@ -157,7 +244,7 @@ object ControlLabelHintTextEditor {
         val container = dom.document.getElementByIdT(containerId)
         resourceEditorCurrentControlOpt = container.querySelectorOpt(ControlSelector)
         val repeatOpt = container.parentElementOpt.filter(_.matches(".fr-repeat-single-row"))
-        val cellEditableSelector = ".xforms-label, .xforms-text .xforms-output-output, .fr-hyperlink-label .xforms-output-output"
+        val cellEditableSelector = ".xforms-label, .xforms-text .xforms-output-output, .fr-hyperlink-label .xforms-output-output, .fr-grid-td > .xforms-trigger > button"
         resourceEditorCurrentLabelHintOpt =
             repeatOpt match {
               case Some(repeat) =>
@@ -175,7 +262,7 @@ object ControlLabelHintTextEditor {
     // Show editor on click on label
     def resourceEditorStartEdit(currentLabelHint: html.Element, clickOffsetOpt: Option[ClickOffset]): Unit =
       AjaxClient.allEventsProcessedF("resourceEditorStartEdit") foreach { _ =>
-        if (resourceEditorCurrentLabelHintOpt.contains(currentLabelHint)) {
+        if (resourceEditorCurrentLabelHintOpt.contains(currentLabelHint) && currentLabelHint.isConnected) {
           // Ensure `.fb-control-editor-right` is not inside `<label>` when reading `innerHTML`/`innerText`
           ControlEditor.detachRightEditorIfInside(currentLabelHint)
           // Remove `for` so browser doesn't set the focus to the control on click
@@ -186,11 +273,53 @@ object ControlLabelHintTextEditor {
           val currentValue    = Private.labelHintValue(currentLabelHint)
           val labelHintOffset = currentLabelHint.getOffset
           val labelHintWidth  = currentLabelHint.offsetWidth
+          val isButton        = isTriggerButton(currentLabelHint)
+          val (editorLeft, editorWidth) =
+            if (isButton) {
+              val (cellInnerLeft, cellInnerWidth, align) =
+                currentLabelHint.closestOpt(".fr-grid-td") match {
+                  case Some(cell) =>
+                    val cs       = dom.window.getComputedStyle(cell)
+                    val padLeft  = cs.paddingLeft.stripSuffix("px").toDoubleOption.getOrElse(0.0)
+                    val padRight = cs.paddingRight.stripSuffix("px").toDoubleOption.getOrElse(0.0)
+                    val (mLeft, mRight) =
+                      currentLabelHint.closestOpt(".xforms-trigger") match {
+                        case Some(ctrl) =>
+                          val ccs = dom.window.getComputedStyle(ctrl)
+                          (
+                            ccs.marginLeft.stripSuffix("px").toDoubleOption.getOrElse(0.0),
+                            ccs.marginRight.stripSuffix("px").toDoubleOption.getOrElse(0.0)
+                          )
+                        case None =>
+                          (0.0, 0.0)
+                      }
+                    val cellOffset = cell.getOffset
+                    val innerLeft  = cellOffset.left + padLeft + mLeft
+                    val innerWidth = math.max(0.0, cell.clientWidth - padLeft - padRight - mLeft - mRight)
+                    val cellAlign  =
+                      if      (cell.hasClass("fr-horizontal-align-right"))  "right"
+                      else if (cell.hasClass("fr-horizontal-align-center")) "center"
+                      else if (cell.hasClass("fr-horizontal-align-full"))   "full"
+                      else                                                  "left"
+                    (innerLeft, innerWidth, cellAlign)
+                  case None =>
+                    (labelHintOffset.left, 0.0, "left")
+                }
+              computeTriggerEditorBounds(
+                buttonLeft     = labelHintOffset.left,
+                buttonWidth    = labelHintWidth.toDouble,
+                cellInnerLeft  = cellInnerLeft,
+                cellInnerWidth = cellInnerWidth,
+                align          = align
+              )
+            } else {
+              (labelHintOffset.left, labelHintWidth.toDouble)
+            }
           // Cannot just use `show()` because we have `display: none` originally, which would default to `display: block`.
           // This is because we can't use an inline `style` attribute anymore, see https://github.com/orbeon/orbeon-forms/issues/3565
-          Private.containerDivElem.style.width   = s"${labelHintWidth}px"
+          Private.containerDivElem.style.width   = s"${editorWidth}px"
           Private.containerDivElem.style.display = "flex"
-          Private.containerDivElem.setOffset(labelHintOffset)
+          Private.containerDivElem.setOffset(DomSupport.Offset(left = editorLeft, top = labelHintOffset.top))
           Private.checkboxInputElem.checked = Private.isLabelHintHtml
           // Set tooltip for checkbox and HTML5 placeholders (don't do this once for all, as the language can change)
           Bootstrap.newTooltip(
@@ -202,6 +331,13 @@ object ControlLabelHintTextEditor {
           // Hide setting visibility instead of .hide(), as we still want the label to take space, on which we show the input
           currentLabelHint.style.visibility = "hidden"
           Private.startEdit(currentValue, clickOffsetOpt)
+          if (isButton) {
+            val buttonHeight = currentLabelHint.offsetHeight
+            val editorHeight = Private.containerDivElem.offsetHeight
+            val verticalDelta = (buttonHeight - editorHeight) / 2.0
+            if (verticalDelta > 0.0)
+              Private.containerDivElem.setOffset(DomSupport.Offset(left = editorLeft, top = labelHintOffset.top + verticalDelta))
+          }
         }
       }
 
@@ -315,9 +451,9 @@ object ControlLabelHintTextEditor {
 
       // Read/write class telling us if the label/hint/text is in HTML, set in grid.xml
       def getEditorType: EditorType =
-        if      (resourceEditorCurrentLabelHintOpt.exists(_.matches(".xforms-label, .fr-hyperlink-label .xforms-output-output"))) EditorType.Label
-        else if (resourceEditorCurrentLabelHintOpt.exists(_.parentElement.matches(".xforms-text")))                               EditorType.Text
-        else                                                                                                                      EditorType.Hint
+        if      (resourceEditorCurrentLabelHintOpt.exists(el => el.matches(".xforms-label, .fr-hyperlink-label .xforms-output-output") || isTriggerButton(el))) EditorType.Label
+        else if (resourceEditorCurrentLabelHintOpt.exists(_.parentElement.matches(".xforms-text")))                                                            EditorType.Text
+        else                                                                                                                                                   EditorType.Hint
 
       def htmlClass: String = s"fb-${getEditorType.entryName}-is-html"
       def isLabelHintHtml: Boolean =

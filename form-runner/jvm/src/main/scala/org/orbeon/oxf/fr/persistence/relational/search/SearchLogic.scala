@@ -317,55 +317,95 @@ object SearchLogic {
         val prepared     = prepareSearchQuery(request, connection, commonAndPermissionsParts)
         val searchCounts = executeSearchCounts(connection, prepared.innerSQL, prepared.statementParts)
 
-        val startOffsetZeroBased = (request.pageNumber - 1) * request.pageSize
+        val startOffsetZeroBased  = (request.pageNumber - 1) * request.pageSize
+        val requestedControlPaths = request.queries.collect { case cq: ControlQuery => cq.path }.distinct
 
-        // Use `LEFT JOIN` instead of regular join, in case the form doesn't have any control marked
-        // to be indexed, in which case there won't be anything for it in `orbeon_i_control_text`.
-        val sql =
-          s"""SELECT
-             |    c.*,
-             |    t.control,
-             |    t.pos,
-             |    t.lang,
-             |    t.val
-             |FROM
-             |    (
-             |        ${prepared.orderedSubquerySQL}
-             |    ) c
-             | LEFT JOIN
-             |    orbeon_i_control_text t
-             |    ON t.data_id = c.data_id
-             | WHERE
-             |    row_num
-             |        BETWEEN ${startOffsetZeroBased + 1}
-             |        AND     ${startOffsetZeroBased + request.pageSize}
-             | ORDER BY row_num
-             |""".stripMargin
-        debug(s"search items query\n$sql")
+        val documentMetadataAndValues: List[(DocumentMetadata, List[DocumentValue])] =
+          if (requestedControlPaths.isEmpty) {
+            val sql =
+              s"""SELECT
+                 |    c.*
+                 |FROM
+                 |    (
+                 |        ${prepared.orderedSubquerySQL}
+                 |    ) c
+                 |WHERE
+                 |    row_num
+                 |        BETWEEN ${startOffsetZeroBased + 1}
+                 |        AND     ${startOffsetZeroBased + request.pageSize}
+                 |ORDER BY row_num
+                 |""".stripMargin
+            debug(s"search items query (no control details)\n$sql")
 
-        val rawDocumentMetadataAndValues = executeQuery(connection, sql, prepared.allStatementParts) { documentsResultSet =>
+            executeQuery(connection, sql, prepared.allStatementParts) { documentsResultSet =>
+              Iterator.iterateWhile(
+                cond = documentsResultSet.next(),
+                elem = (readDocumentMetadata(documentsResultSet), Nil)
+              ).toList
+            }
+          } else {
+            val useControlFilter = requestedControlPaths.size <= 500
+            val (controlJoinFilterSql, extraParts) =
+              if (useControlFilter) {
+                val placeholders = requestedControlPaths.map(_ => "?").mkString(", ")
+                val part = StatementPart(
+                  "",
+                  requestedControlPaths.map(path => ((ps, i) => ps.setString(i, path)): Setter)
+                )
+                (s"\n   AND t.control IN ($placeholders)", List(part))
+              } else {
+                ("", Nil)
+              }
 
-          Iterator.iterateWhile(
-            cond = documentsResultSet.next(),
-            elem = (
-              readDocumentMetadata(documentsResultSet),
-              DocumentValue(
-                control = documentsResultSet.getString("control"),
-                pos     = documentsResultSet.getInt("pos"),
-                lang    = Option(documentsResultSet.getString("lang")).flatMap(_.trimAllToOpt),
-                value   = documentsResultSet.getString("val")
-              )
-            )
-          ).toList
-        }
+            // Use `LEFT JOIN` instead of regular join, in case the form doesn't have any control marked
+            // to be indexed, in which case there won't be anything for it in `orbeon_i_control_text`.
+            // Filter `t.control IN (...)` to only transfer the controls actually requested by the query.
+            val sql =
+              s"""SELECT
+                 |    c.*,
+                 |    t.control,
+                 |    t.pos,
+                 |    t.lang,
+                 |    t.val
+                 |FROM
+                 |    (
+                 |        ${prepared.orderedSubquerySQL}
+                 |    ) c
+                 | LEFT JOIN
+                 |    orbeon_i_control_text t
+                 |    ON t.data_id = c.data_id$controlJoinFilterSql
+                 | WHERE
+                 |    row_num
+                 |        BETWEEN ${startOffsetZeroBased + 1}
+                 |        AND     ${startOffsetZeroBased + request.pageSize}
+                 | ORDER BY row_num
+                 |""".stripMargin
+            debug(s"search items query\n$sql")
 
-        // The order of the document metadata in the SQL results is already correct, take it as a reference for the final order
-        val orderedDocumentMetadata          = rawDocumentMetadataAndValues.map(_._1).distinct
-        val documentValuesByDocumentMetadata = rawDocumentMetadataAndValues.groupBy(_._1).view.mapValues(_.map(_._2))
-        val documentMetadataAndValues        = orderedDocumentMetadata.map { documentMetadata =>
-          // Keep document metadata order and group all values together
-          documentMetadata -> documentValuesByDocumentMetadata(documentMetadata)
-        }
+            val rawDocumentMetadataAndValues = executeQuery(connection, sql, prepared.allStatementParts ::: extraParts) { documentsResultSet =>
+
+              Iterator.iterateWhile(
+                cond = documentsResultSet.next(),
+                elem = (
+                  readDocumentMetadata(documentsResultSet),
+                  DocumentValue(
+                    control = documentsResultSet.getString("control"),
+                    pos     = documentsResultSet.getInt("pos"),
+                    lang    = Option(documentsResultSet.getString("lang")).flatMap(_.trimAllToOpt),
+                    value   = documentsResultSet.getString("val")
+                  )
+                )
+              ).toList
+            }
+
+            // The order of the document metadata in the SQL results is already correct, take it as a reference for the final order
+            val orderedDocumentMetadata          = rawDocumentMetadataAndValues.map(_._1).distinct
+            val documentValuesByDocumentMetadata = rawDocumentMetadataAndValues.groupBy(_._1).view.mapValues(_.map(_._2))
+            orderedDocumentMetadata.map { documentMetadata =>
+              // Keep document metadata order and group all values together
+              documentMetadata -> documentValuesByDocumentMetadata(documentMetadata)
+            }
+          }
 
         // Compute possible operations for each document
         val organizationsCache = mutable.Map[Int, Organization]()

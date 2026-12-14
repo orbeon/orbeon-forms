@@ -1893,7 +1893,7 @@
                         id="{$id-prefix}-published-form-card-{$pos}"
                         context="{$cards-var}[{$pos}]"
                         ref="."
-                        active="true"
+                        active="{if ($is-demos) then '{$has-demo-cards and (not($has-workspace-cards) or instance(''fr-landing-ui-instance'')/@demos-active = ''true'')}' else 'true'}"
                         app="{{app}}"
                         thumbnail="{{thumbnail}}"
                         sort-by="{{sort-by}}"
@@ -1902,7 +1902,7 @@
                         include-in-progress="{{include-in-progress}}"
                         show-edit-link="{{show-edit-link}}"
                         filter="{{instance('fr-landing-ui-instance')/@filter}}"
-                        refresh-token="{{instance('fr-landing-ui-instance')/@refresh-token}}"
+                        refresh-token="{{instance('fr-landing-ui-instance')/@{if ($is-demos) then 'demos-refresh-token' else 'workspace-refresh-token'}}}"
                     >
                         <xsl:choose>
                             <xsl:when test="$is-demos">
@@ -1938,7 +1938,7 @@
                         id="{$id-prefix}-form-data-card-{$pos}"
                         context="{$cards-var}[{$pos}]"
                         ref="{if ($is-demos) then '.' else '.[$is-allow-form-builder or not(app = ''orbeon'' and form = ''builder'')]'}"
-                        active="{if ($is-demos) then 'true' else '{$is-allow-form-builder or not(app = ''orbeon'' and form = ''builder'')}'}"
+                        active="{if ($is-demos) then '{$has-demo-cards and (not($has-workspace-cards) or instance(''fr-landing-ui-instance'')/@demos-active = ''true'')}' else '{$is-allow-form-builder or not(app = ''orbeon'' and form = ''builder'')}'}"
                         app="{{app}}"
                         form="{{form}}"
                         version="{{version}}"
@@ -1946,7 +1946,7 @@
                         pill-field="{{pill-field}}"
                         thumbnail="{{thumbnail}}"
                         filter="{{instance('fr-landing-ui-instance')/@filter}}"
-                        refresh-token="{{instance('fr-landing-ui-instance')/@refresh-token}}"
+                        refresh-token="{{instance('fr-landing-ui-instance')/@{if ($is-demos) then 'demos-refresh-token' else 'workspace-refresh-token'}}}"
                     >
                         <xsl:if test="$is-demos">
                             <xsl:attribute name="hide-when-empty" select="'true'"/>

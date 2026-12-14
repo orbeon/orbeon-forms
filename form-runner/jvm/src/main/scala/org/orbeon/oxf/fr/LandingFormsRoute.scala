@@ -25,9 +25,10 @@ import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger}
 import org.orbeon.scaxon.NodeConversions
-import org.orbeon.scaxon.NodeConversions.nodeInfoToElem
 import org.orbeon.scaxon.SimplePath.*
 
+import scala.concurrent.{Await, ExecutionContext, Future}
+import scala.concurrent.duration.Duration
 import scala.util.control.NonFatal
 
 
@@ -74,34 +75,45 @@ object LandingFormsRoute extends XmlNativeRoute {
           queryOpt      = None
         )
 
-      val publishedResponse =
-        PersistenceApi.localAndRemoteFormsResponse(httpRequest, unpaginatedPublishedRequest)
-
       val lang =
         formRequest.languageOpt.flatMap(_.trimAllToOpt).getOrElse("en")
 
-      val inProgressForms: List[InProgressFormSummary] =
+      // Run in-progress forms lookup concurrently with published forms lookup when authorized
+      val inProgressFutureOpt: Option[Future[List[InProgressFormSummary]]] =
         if (includeInProgress || includeAuthoringLinks) {
           InProgressFormsProvider.providerOpt match {
             case Some(provider) if provider.isAuthorized =>
-              try {
-                provider.listInProgressForms(
-                  appOpt           = formRequest.exactAppOpt,
-                  excludeApps      = formRequest.excludedExactApps.toSet,
-                  includeLibraries = includeLibraries,
-                  lang             = lang
-                )
-              } catch {
-                case NonFatal(t) =>
-                  warn(s"error reading in-progress forms for landing page: ${t.getMessage}")
-                  Nil
-              }
+              implicit val execCtx: ExecutionContext = CoreCrossPlatformSupport.executionContext
+              Some(
+                Future {
+                  CoreCrossPlatformSupport.withExternalContext(ec) {
+                    try {
+                      provider.listInProgressForms(
+                        appOpt           = formRequest.exactAppOpt,
+                        excludeApps      = formRequest.excludedExactApps.toSet,
+                        includeLibraries = includeLibraries,
+                        lang             = lang
+                      )
+                    } catch {
+                      case NonFatal(t) =>
+                        warn(s"error reading in-progress forms for landing page: ${t.getMessage}")
+                        Nil
+                    }
+                  }
+                }
+              )
             case _ =>
-              Nil
+              None
           }
         } else {
-          Nil
+          None
         }
+
+      val publishedResponse =
+        PersistenceApi.localAndRemoteFormsResponse(httpRequest, unpaginatedPublishedRequest)
+
+      val inProgressForms: List[InProgressFormSummary] =
+        inProgressFutureOpt.map(Await.result(_, Duration.Inf)).getOrElse(Nil)
 
       val unifiedResponse =
         LandingFormsUnion.mergeAndPaginate(
@@ -116,7 +128,7 @@ object LandingFormsRoute extends XmlNativeRoute {
         )
 
       NodeConversions.elemToSAX(
-        nodeInfoToElem(unifiedResponse.toXML(lang, includeAuthoringLinks)),
+        unifiedResponse.toElem(lang, includeAuthoringLinks),
         getResponseXmlReceiverSetContentType
       )
     } catch {

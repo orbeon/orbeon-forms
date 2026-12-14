@@ -11,7 +11,7 @@
          class="orbeon"
          lang="{xxf:instance('fr-fr-language-instance')}"
          xml:lang="{xxf:instance('fr-fr-language-instance')}"
-         xxf:external-events="fr-landing-refresh fr-landing-filter">
+         xxf:external-events="fr-landing-refresh fr-landing-filter fr-landing-activate-demos">
 
     <xh:head>
         <xh:title><xf:output ref="$fr-resources/landing/title"/></xh:title>
@@ -24,6 +24,7 @@
             id="fr-form-model"
             xxf:xpath-analysis="true"
             xxf:expose-xpath-types="true"
+            xxf:submission-poll-delay="250"
             xxf:readonly-appearance.static.select="minimal"
             xxf:readonly-appearance.static.select1="minimal">
 
@@ -91,7 +92,7 @@
             </xf:instance>
 
             <xf:instance id="fr-landing-ui-instance" xxf:exclude-result-prefixes="#all">
-                <ui refresh-token="0" filter="" refresh-announcement=""/>
+                <ui workspace-refresh-token="0" demos-refresh-token="0" demos-active="false" filter="" refresh-announcement=""/>
             </xf:instance>
 
             <xf:action event="xforms-model-construct-done">
@@ -140,10 +141,22 @@
                 </xf:action>
             </xf:action>
 
+            <xf:action event="fr-landing-activate-demos">
+                <xf:setvalue
+                    ref="instance('fr-landing-ui-instance')/@demos-active"
+                    value="'true'"/>
+            </xf:action>
+
             <xf:action event="fr-landing-refresh">
                 <xf:var name="now" value="current-dateTime()"/>
+                <xf:var name="target-tab" value="string(event('tab'))"/>
                 <xf:setvalue
-                    ref="instance('fr-landing-ui-instance')/@refresh-token"
+                    if="$target-tab != 'demos'"
+                    ref="instance('fr-landing-ui-instance')/@workspace-refresh-token"
+                    value="xs:integer(.) + 1"/>
+                <xf:setvalue
+                    if="$target-tab = 'demos' or ($target-tab != 'workspace' and instance('fr-landing-ui-instance')/@demos-active = 'true')"
+                    ref="instance('fr-landing-ui-instance')/@demos-refresh-token"
                     value="xs:integer(.) + 1"/>
                 <xf:action if="event('announce') = 'true'">
                     <xf:var
@@ -162,9 +175,14 @@
             </xf:action>
 
             <xf:action event="fr-landing-filter">
+                <xf:var name="trimmed-query" value="xxf:trim(string(event('query')))"/>
                 <xf:setvalue
                     ref="instance('fr-landing-ui-instance')/@filter"
-                    value="xxf:trim(string(event('query')))"/>
+                    value="$trimmed-query"/>
+                <xf:setvalue
+                    if="xxf:non-blank($trimmed-query)"
+                    ref="instance('fr-landing-ui-instance')/@demos-active"
+                    value="'true'"/>
             </xf:action>
 
         </xf:model>
@@ -196,8 +214,11 @@
                         ]
                     )"/>
             <xf:var
+                name="demo-apps"
+                value="distinct-values($demo-cards/app[xxf:non-blank()])"/>
+            <xf:var
                 name="has-demo-cards"
-                value="exists($demo-cards)"/>
+                value="exists($demo-cards) and (empty($demo-apps) or frf:hasAnyPublishedFormsForApps(string-join($demo-apps, ' ')))"/>
             <xf:var
                 name="has-data-cards"
                 value="

@@ -91,17 +91,17 @@ object LandingFormsUnion {
     searchTotal      : Int,
     latestModifiedOpt: Option[Instant]
   ) {
-    def toXML(lang: String, includeAuthoringLinks: Boolean): NodeInfo = {
+    def toElem(lang: String, includeAuthoringLinks: Boolean): xml.Elem = {
       val baseElem =
         <forms search-total={searchTotal.toString}>{
           rows.map(rowToXml(_, lang, includeAuthoringLinks))
         }</forms>
 
-      val withLatest =
-        latestModifiedOpt.fold(baseElem)(dt => baseElem % Form.attribute("latest-modified", dt.toString))
-
-      elemToNodeInfo(withLatest)
+      latestModifiedOpt.fold(baseElem)(dt => baseElem % Form.attribute("latest-modified", dt.toString))
     }
+
+    def toXML(lang: String, includeAuthoringLinks: Boolean): NodeInfo =
+      elemToNodeInfo(toElem(lang, includeAuthoringLinks))
   }
 
   def mergeAndPaginate(

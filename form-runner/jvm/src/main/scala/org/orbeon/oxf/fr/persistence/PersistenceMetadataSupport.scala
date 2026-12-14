@@ -5,7 +5,7 @@ import org.orbeon.oxf.cache.{CacheApi, CacheSupport}
 import org.orbeon.oxf.fr.*
 import org.orbeon.oxf.fr.FormRunnerParams.AppFormVersion
 import org.orbeon.oxf.fr.FormRunnerPersistence.PersistenceProxyPropertyPrefix
-import org.orbeon.oxf.fr.permission.{Operation, Permission, Permissions, SpecificOperations}
+import org.orbeon.oxf.fr.permission.{Operation, Permission, Permissions, PermissionsXML, SpecificOperations}
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.proxy.FieldEncryption
 import org.orbeon.oxf.fr.persistence.relational.FormStorageDetails
@@ -45,7 +45,8 @@ object PersistenceMetadataSupport {
   private lazy val formDefinitionCache =
     cacheEnabled option CacheSupport.getOrElseThrow("fr.cache.form-metadata", store = false)
 
-  private type CacheKey = (String, String, Int) // app/form/version
+  private type CacheKey            = (String, String, Int)         // app/form/version
+  private type PermissionsCacheKey = (String, String, Int, String) // app/form/version/"permissions"
 
   import Private.*
 
@@ -53,13 +54,17 @@ object PersistenceMetadataSupport {
   // updated directly in the database, but it's the most frequent case.
   def maybeInvalidateCachesFor(appFormVersion: AppFormVersion)(implicit indentedLogger: IndentedLogger): Unit = {
 
-    val cacheKey: CacheKey = (appFormVersion._1.app, appFormVersion._1.form, appFormVersion._2)
+    val cacheKey      : CacheKey            = (appFormVersion._1.app, appFormVersion._1.form, appFormVersion._2)
+    val permissionsKey: PermissionsCacheKey = (appFormVersion._1.app, appFormVersion._1.form, appFormVersion._2, "permissions")
 
-    def log(cache: CacheApi)(removed: Boolean): Unit =
+    def log(cache: CacheApi, key: Any)(removed: Boolean): Unit =
       if (removed)
-        debug(s"removed form definition from cache `${cache.getName}` for `$cacheKey`")
+        debug(s"removed entry from cache `${cache.getName}` for `$key`")
 
-    formDefinitionCache.foreach(cache => cache.remove(cacheKey).kestrel(log(cache)))
+    formDefinitionCache.foreach { cache =>
+      cache.remove(cacheKey).kestrel(log(cache, cacheKey))
+      cache.remove(permissionsKey).kestrel(log(cache, permissionsKey))
+    }
   }
 
   def readPublishedFormStorageDetails(
@@ -93,12 +98,19 @@ object PersistenceMetadataSupport {
     formStorageDetails: FormStorageDetails
   )(implicit
     indentedLogger   : IndentedLogger
-  ): Try[FormStorageDetails] =
+  ): Try[FormStorageDetails] = {
+    version match {
+      case FormDefinitionVersion.Specific(versionNumber) =>
+        val permissionsKey: PermissionsCacheKey = (appForm.app, appForm.form, versionNumber, "permissions")
+        formDefinitionCache.foreach(_.remove(permissionsKey))
+      case FormDefinitionVersion.Latest =>
+    }
     readMaybeFromCache(appForm, version, formDefinitionCache, forceStore = true) { // never get from cache but always read and store if possible
       withDebug("update published form storage details") {
         Try(formStorageDetails)
       }
     }
+  }
 
   def buildPublishedFormStorageDetails(
     formDefinitionDoc: DocumentNodeInfoType,
@@ -160,19 +172,47 @@ object PersistenceMetadataSupport {
   )(implicit
     indentedLogger     : IndentedLogger
   ): Permissions =
-    // TODO: Check possible optimization above to avoid retrieving form permissions twice.
-    // TODO: Check if/why we are not using the caching mechanism.
     (
       if (isInternalAdminUser)
         Permissions.Defined(List(Permission(Nil, SpecificOperations(Set(Operation.Read, Operation.Delete)))))
       else
-        FormRunner.permissionsFromElemOrProperties(
-          readFormPermissions(appForm, version),
-          appForm,
-          propertyProfileOpt = None /* TODO: from cached form definition metadata */
-        )
+        readFormPermissionsCached(appForm, version) match {
+          case Some(perms) =>
+            perms
+          case None =>
+            FormRunner.permissionsFromElemOrProperties(
+              None,
+              appForm,
+              propertyProfileOpt = None /* TODO: from cached form definition metadata */
+            )
+        }
     ) |!>
       (formPermissions => debug("CRUD: form permissions", List("permissions" -> formPermissions.toString)))
+
+  private def readFormPermissionsCached(appForm: AppForm, version: FormDefinitionVersion)(implicit indentedLogger: IndentedLogger): Option[Permissions] =
+    if (appForm == AppForm.FormConfiguration) {
+      None
+    } else {
+      def readFromPersistence: Option[Permissions] =
+        readFormPermissions(appForm, version).map(elem => PermissionsXML.parse(Some(elem)))
+
+      (version, formDefinitionCache) match {
+        case (FormDefinitionVersion.Specific(versionNumber), Some(cache)) =>
+          val key: PermissionsCacheKey = (appForm.app, appForm.form, versionNumber, "permissions")
+          cache.get(key) match {
+            case Some(cached) =>
+              debug(s"found form permissions in cache `${cache.getName}` for `$key`")
+              cached.asInstanceOf[Option[Permissions]]
+            case None =>
+              debug(s"did not find form permissions in cache `${cache.getName}` for `$key`")
+              val permsOpt = readFromPersistence
+              cache.put(key, permsOpt)
+              permsOpt
+          }
+        case _ =>
+          readFromPersistence
+      }
+    }
 
   private def readFormPermissions(appForm: AppForm, version: FormDefinitionVersion)(implicit indentedLogger: IndentedLogger): Option[NodeInfo] =
     if (appForm == AppForm.FormConfiguration) {

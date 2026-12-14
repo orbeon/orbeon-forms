@@ -319,7 +319,9 @@ class LandingUnifiedFormsTest
           assert(html.contains(s"/fr/orbeon/builder/edit/$orderDocId"))
           assert(html.contains(s"/fr/orbeon/builder/edit/$invoiceDocId"))
           assert(html.contains(s"/fr/orbeon/builder/edit/$draftDocId"))
-          assert(html.contains(s"/fr/orbeon/builder/edit/$demoDocId"))
+          // Demos tab is detected as non-empty but lazy-loaded until selected/filtered
+          assert(html.contains("""id="fr-landing-panel-demos""""))
+          assert(! html.contains(s"/fr/orbeon/builder/edit/$demoDocId"))
           assert(html.contains("Unpublished"))
           assert(html.contains("Modified"))
           assert(html.contains("/fr/sqlite/deployed-only/summary"))

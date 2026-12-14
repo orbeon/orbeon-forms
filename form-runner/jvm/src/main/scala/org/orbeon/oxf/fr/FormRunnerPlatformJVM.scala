@@ -4,12 +4,15 @@ import org.log4s
 import org.orbeon.dom.{Element, QName}
 import org.orbeon.dom.saxon.NodeWrapper
 import org.orbeon.oxf.controller.Authorizer
+import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.permission.Operations
-import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
+import org.orbeon.oxf.fr.persistence.relational.{Provider, RelationalUtils}
+import org.orbeon.oxf.fr.persistence.relational.form.FormLogic
 import org.orbeon.oxf.fr.process.{FormRunnerActionsCommon, FormRunnerExternalMode, FormRunnerRenderedFormat}
 import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.oxf.util.PathUtils.PathOps
 import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, DateUtils, IndentedLogger, SecureUtils}
@@ -18,6 +21,8 @@ import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.saxon.om
 import org.orbeon.scaxon.SimplePath.*
+
+import scala.util.control.NonFatal
 
 
 trait FormRunnerPlatformJVM extends FormRunnerPlatform {
@@ -140,4 +145,47 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
   //@XPathFunction
   def formatFormDefinitionXml(doc: om.NodeInfo, omitXmlDeclaration: Boolean): String =
     FormDefinitionWhitespace.formatXml(doc, omitXmlDeclaration)
+
+  //@XPathFunction
+  def hasAnyPublishedFormsForApps(appsSpaceSeparated: String): Boolean = {
+    val apps = Option(appsSpaceSeparated).toList.flatMap(_.splitTo[List]()).distinct
+    if (apps.isEmpty) {
+      false
+    } else {
+      try {
+        implicit val propertySet    : PropertySet     = CoreCrossPlatformSupport.properties
+        implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
+        implicit val indentedLogger : IndentedLogger  = RelationalUtils.newIndentedLogger
+
+        if (FormRunnerHome.remoteServers.nonEmpty) {
+          true
+        } else {
+          val appsByProvider =
+            apps
+              .flatMap { app =>
+                FormRunnerPersistence
+                  .getProviders(Some(app), None, FormOrData.Form)
+                  .filterNot(_ == RelationalUtils.ResourceProvider)
+                  .map(_ -> app)
+              }
+              .groupMap(_._1)(_._2)
+
+          appsByProvider.exists { case (providerName, providerApps) =>
+            val (providerURI, providerHeaders) = FormRunnerPersistence.getPersistenceURLHeadersFromProvider(providerName)
+            val normalizedProviderURI          = providerURI.dropTrailingSlash
+            val datasourceNameOpt              = providerHeaders.collectFirst { case (k, v) if k.equalsIgnoreCase("orbeon-datasource") => v }
+            (Provider.withNameOption(providerName), datasourceNameOpt) match {
+              case (Some(relationalProvider), Some(datasourceName)) if normalizedProviderURI == s"/fr/service/${relationalProvider.entryName}" =>
+                FormLogic.hasAnyFormsForApps(relationalProvider, providerApps, Some(datasourceName))
+              case _ =>
+                true // External or custom provider: keep tab available rather than hiding prematurely
+            }
+          }
+        }
+      } catch {
+        case NonFatal(_) =>
+          true
+      }
+    }
+  }
 }

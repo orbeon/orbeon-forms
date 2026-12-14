@@ -326,12 +326,16 @@
                         xxf:r('landing.messages.no-forms', '|fr-fr-resources|')"/>
 
             <xf:var
+                name="is-active"
+                value="not(fr:component-param-value('active') = 'false')"/>
+
+            <xf:var
                 name="refresh-watch"
-                value="concat(fr:component-param-value('refresh-token'), '|', xxf:instance('fr-fr-language-instance'), '|', $effective-query, '|', string-join($exclude-apps, ' '))">
+                value="concat($is-active, '|', fr:component-param-value('refresh-token'), '|', xxf:instance('fr-fr-language-instance'), '|', $effective-query, '|', string-join($exclude-apps, ' '))">
                 <xf:action event="xforms-value-changed">
                     <xf:setvalue ref="instance('fr-ui-instance')/@pending-query" value="$effective-query"/>
                     <xf:send
-                        if="instance('fr-ui-instance')/@has-loaded = 'true' or instance('fr-ui-instance')/@state = 'error'"
+                        if="$is-active and (instance('fr-ui-instance')/@has-loaded = 'true' or instance('fr-ui-instance')/@state = ('initial', 'error'))"
                         submission="fr-read-demo-forms-submission"/>
                 </xf:action>
             </xf:var>

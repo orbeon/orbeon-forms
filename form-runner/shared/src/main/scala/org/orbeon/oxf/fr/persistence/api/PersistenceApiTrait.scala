@@ -160,7 +160,8 @@ trait PersistenceApiTrait {
     isInternalAdminUser     : Boolean,
     searchQueryOpt          : Option[DocumentNodeInfoType],
     returnDetails           : Boolean,
-    firstPageOnly           : Boolean
+    firstPageOnly           : Boolean,
+    pageSize                : Int = SearchPageSize
   )(implicit
     logger                  : IndentedLogger,
     coreCrossPlatformSupport: CoreCrossPlatformSupportTrait
@@ -184,7 +185,7 @@ trait PersistenceApiTrait {
 
           val searchElem = NodeInfoConversions.extractAsMutableDocument(searchQuery).rootElement
 
-          XFormsAPI.setvalue(searchElem / "page-size", SearchPageSize.toString)
+          XFormsAPI.setvalue(searchElem / "page-size", pageSize.toString)
           XFormsAPI.setvalue(searchElem / "page-number", pageNumber.toString)
 
           StaticXPath.tinyTreeToString(searchElem).getBytes(CharsetNames.Utf8)
@@ -193,7 +194,7 @@ trait PersistenceApiTrait {
       def fromBasicSearchQuery: Array[Byte] =
         <search>
             <query/>
-            <page-size>{SearchPageSize}</page-size>
+            <page-size>{pageSize}</page-size>
             <page-number>{pageNumber}</page-number>
         </search>.toString.getBytes(CharsetNames.Utf8)
 

@@ -17,6 +17,7 @@ import cats.implicits.catsSyntaxOptionId
 import org.orbeon.connection.{ConnectionResult, StreamedContent}
 import org.orbeon.io.CharsetNames
 import org.orbeon.oxf.common.ValidationException
+import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.externalcontext.ExternalContext.Request
 import org.orbeon.oxf.fr.*
 import org.orbeon.oxf.fr.FormRunnerHome.RemoteServer
@@ -24,14 +25,14 @@ import org.orbeon.oxf.fr.FormRunnerPersistence.{getPersistenceURLHeadersFromProv
 import org.orbeon.oxf.fr.permission.PermissionsAuthorization
 import org.orbeon.oxf.fr.persistence.proxy.PersistenceProxy
 import org.orbeon.oxf.fr.persistence.proxy.PersistenceProxy.OutgoingRequest.headersFromRequest
-import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
+import org.orbeon.oxf.fr.persistence.relational.{Provider, RelationalUtils}
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils.PersistenceBase
 import org.orbeon.oxf.fr.persistence.relational.form.adt.*
 import org.orbeon.oxf.http.{BasicCredentials, HttpStatusCodeException, StatusCode}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.PathUtils.PathOps
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{ContentTypes, IndentedLogger, StaticXPath}
+import org.orbeon.oxf.util.{ContentTypes, CoreCrossPlatformSupport, IndentedLogger, StaticXPath}
 import org.orbeon.oxf.xml.dom.IOSupport.readOrbeonDom
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.SimplePath.NodeInfoOps
@@ -165,13 +166,17 @@ trait FormProxyLogic { this: PersistenceProxy.type =>
       )
     }
 
+    // Compute once per request rather than once per form (`formsAdminPermissions` reads `form-builder-permissions.xml`)
+    val fbPermissions  = FormRunner.formsAdminPermissions
+    val credentialsOpt = PermissionsAuthorization.findCurrentCredentialsFromSession
+
     // Add operations (computed from local permissions) to the forms and remove forms the user can't perform any operation on
     val formsWithLocalOperations = mergedForms.flatMap {
       _.withOperationsFromPermissions(
-        fbPermissions          = FormRunner.formsAdminPermissions,
+        fbPermissions          = fbPermissions,
         allForms               = formRequest.allForms,
         ignoreAdminPermissions = formRequest.ignoreAdminPermissions,
-        credentialsOpt         = PermissionsAuthorization.findCurrentCredentialsFromSession
+        credentialsOpt         = credentialsOpt
       )
     }
 
@@ -224,14 +229,30 @@ trait FormProxyLogic { this: PersistenceProxy.type =>
   ): FormResponse = {
 
     val (providerURI, providerHeaders) = getPersistenceURLHeadersFromProvider(localMetadataProvider.provider)
+    val normalizedProviderURI          = providerURI.dropTrailingSlash
 
-    localOrRemoteForms(
-      request        = request,
-      uriPrefix      = providerURI,
-      headers        = providerHeaders,
-      formRequest    = formRequest,
-      credentialsOpt = None
-    )
+    if (localMetadataProvider.provider == RelationalUtils.ResourceProvider && normalizedProviderURI == s"/fr/service/${RelationalUtils.ResourceProvider}") {
+      // Built-in resource provider always returns empty `<forms/>`; skip internal HTTP + XPL loopback
+      FormResponse(Nil, searchTotal = 0)
+    } else {
+      val datasourceNameOpt =
+        providerHeaders.collectFirst { case (k, v) if k.equalsIgnoreCase("orbeon-datasource") => v }
+
+      (Provider.withNameOption(localMetadataProvider.provider), datasourceNameOpt) match {
+        case (Some(relationalProvider), Some(datasourceName)) if normalizedProviderURI == s"/fr/service/${relationalProvider.entryName}" =>
+          // Call built-in local relational provider directly in-JVM, avoiding HTTP loopback and XML serialize/re-parse
+          implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
+          FormLogic.forms(relationalProvider, formRequest, Some(datasourceName))
+        case _ =>
+          localOrRemoteForms(
+            request        = request,
+            uriPrefix      = providerURI,
+            headers        = providerHeaders,
+            formRequest    = formRequest,
+            credentialsOpt = None
+          )
+      }
+    }
   }
 
   private def remoteForms(

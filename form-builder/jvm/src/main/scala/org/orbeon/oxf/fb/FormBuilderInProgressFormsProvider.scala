@@ -55,7 +55,7 @@ class FormBuilderInProgressFormsProvider extends InProgressFormsProvider {
             <query name="title"            path={TitlePath}/>
             <query name="content-hash"     path={ContentHashPath}/>
             <drafts>exclude</drafts>
-            <page-size>100</page-size>
+            <page-size>{SearchPageSize}</page-size>
             <page-number>1</page-number>
             <lang>{lang}</lang>
           </search>
@@ -70,7 +70,8 @@ class FormBuilderInProgressFormsProvider extends InProgressFormsProvider {
           isInternalAdminUser = false,
           searchQueryOpt      = Some(searchQueryDoc),
           returnDetails       = true,
-          firstPageOnly       = false
+          firstPageOnly       = false,
+          pageSize            = SearchPageSize
         )
 
       filterAndMapDocuments(
@@ -95,6 +96,7 @@ class FormBuilderInProgressFormsProvider extends InProgressFormsProvider {
 
 object FormBuilderInProgressFormsProvider {
 
+  private val SearchPageSize     = 1000
   private val MetadataPathPrefix = "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*"
   private val AppNamePath        = s"$MetadataPathPrefix/application-name"
   private val FormNamePath       = s"$MetadataPathPrefix/form-name"

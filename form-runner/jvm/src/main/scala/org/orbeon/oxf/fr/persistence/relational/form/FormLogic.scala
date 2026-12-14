@@ -19,7 +19,6 @@ import org.orbeon.oxf.fr.persistence.relational.Statement.{Setter, StatementPart
 import org.orbeon.oxf.fr.persistence.relational.form.adt.*
 import org.orbeon.oxf.fr.persistence.relational.{Provider, RelationalUtils}
 import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion}
-import org.orbeon.oxf.util.CollectionUtils.fromIteratorExt
 import org.orbeon.oxf.util.{IndentedLogger, XPath}
 import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.orbeon.xforms.XFormsCrossPlatformSupport
@@ -31,11 +30,12 @@ object FormLogic {
   private val MaxAppFormsPerQuery = 400
 
   def forms(
-    provider       : Provider,
-    formRequest    : FormRequest
+    provider         : Provider,
+    formRequest      : FormRequest,
+    datasourceNameOpt: Option[String] = None
   )(implicit
-    externalContext: ExternalContext,
-    indentedLogger : IndentedLogger
+    externalContext  : ExternalContext,
+    indentedLogger   : IndentedLogger
   ): FormResponse = {
 
     val appFormChunks: List[Option[Seq[AppForm]]] =
@@ -44,7 +44,13 @@ object FormLogic {
         case nonEmpty => nonEmpty.grouped(MaxAppFormsPerQuery).map(Some.apply).toList
       }
 
-    RelationalUtils.withConnection(provider) { connection =>
+    def withConn[T](thunk: java.sql.Connection => T): T =
+      datasourceNameOpt match {
+        case Some(ds) => RelationalUtils.withConnectionForDatasource(provider, ds)(thunk)
+        case None     => RelationalUtils.withConnection(provider)(thunk)
+      }
+
+    withConn { connection =>
       val allForms = appFormChunks.flatMap { appFormsChunkOpt =>
 
         // At the moment, the only things we filter at the SQL level are exact app/form names, excluded exact app names, and batched (app, form) pairs
@@ -75,6 +81,13 @@ object FormLogic {
              |""".stripMargin
         }.mkString
 
+        val latestOnly = formRequest.latestFormVersionQueryOpt.isDefined
+        val orderByClause =
+          if (latestOnly)
+            "ORDER BY d.app, d.form, d.form_version DESC"
+          else
+            ""
+
         val query =
           s"""SELECT
              |    d.app                application_name,
@@ -104,14 +117,25 @@ object FormLogic {
              |    d.form_version       = app_form_version_last_time.form_version       AND
              |    d.last_modified_time = app_form_version_last_time.last_modified_time AND
              |    d.deleted = 'N'
+             |$orderByClause
              |""".stripMargin
 
         val statementPart = StatementPart(query, setters)
 
         executeQuery(connection, statementPart.sql, List(statementPart)) { resultSet =>
-          Iterator.iterateWhile(
-            cond = resultSet.next(),
-            elem = {
+          var lastSeenAppForm: AppForm = null
+          val buf = List.newBuilder[Form]
+
+          while (resultSet.next()) {
+            val appForm = AppForm(
+              app  = resultSet.getString("application_name"),
+              form = resultSet.getString("form_name")
+            )
+
+            // When only the latest published version is requested, skip older versions before reading/parsing `form_metadata`
+            if (! latestOnly || appForm != lastSeenAppForm) {
+              lastSeenAppForm = appForm
+
               val (title, available, permissions, sourceDocumentIdOpt, contentHashOpt, libraryVersions) =
                 Option(resultSet.getString("form_metadata")).map(_.trim).filter(_.nonEmpty).map { formMetadata =>
                   val xml = XFormsCrossPlatformSupport.stringToTinyTree(
@@ -136,11 +160,6 @@ object FormLogic {
                   (ListMap.empty[String, String], true, None, None, None, ListMap.empty[String, LibraryVersionMetadata])
                 }
 
-              val appForm = AppForm(
-                app  = resultSet.getString("application_name"),
-                form = resultSet.getString("form_name")
-              )
-
               val localMetadataOpt = FormMetadata(
                 title               = title,
                 lastModifiedTime    = resultSet.getTimestamp("last_modified_time").toInstant,
@@ -154,19 +173,74 @@ object FormLogic {
                 libraryVersions     = libraryVersions
               ).some
 
-              Form(
+              buf += Form(
                 appForm          = appForm,
                 version          = FormDefinitionVersion.Specific(resultSet.getInt("form_version")),
                 localMetadataOpt = localMetadataOpt,
                 remoteMetadata   = Map.empty
               )
             }
-          ).toList
+          }
+
+          buf.result()
         }
       }
 
       // No paging for now, return all results
       FormResponse(allForms, searchTotal = allForms.size)
+    }
+  }
+
+  def hasAnyFormsForApps(
+    provider         : Provider,
+    apps             : Seq[String],
+    datasourceNameOpt: Option[String] = None
+  )(implicit
+    externalContext  : ExternalContext,
+    indentedLogger   : IndentedLogger
+  ): Boolean = {
+    val distinctApps = apps.distinct
+    if (distinctApps.isEmpty) {
+      false
+    } else {
+      def withConn[T](thunk: java.sql.Connection => T): T =
+        datasourceNameOpt match {
+          case Some(ds) => RelationalUtils.withConnectionForDatasource(provider, ds)(thunk)
+          case None     => RelationalUtils.withConnection(provider)(thunk)
+        }
+
+      withConn { connection =>
+        val placeholders = distinctApps.map(_ => "?").mkString(", ")
+        val setters      = distinctApps.toList.map(app => ((ps, idx) => ps.setString(idx, app)): Setter)
+        val sql =
+          s"""SELECT 1
+             |FROM
+             |    orbeon_form_definition d,
+             |    (
+             |        SELECT
+             |            app,
+             |            form,
+             |            form_version,
+             |            MAX(last_modified_time) last_modified_time
+             |        FROM
+             |            orbeon_form_definition
+             |        WHERE
+             |            app IN ($placeholders)
+             |        GROUP BY
+             |            app, form, form_version
+             |    ) app_form_version_last_time
+             |WHERE
+             |    d.app                = app_form_version_last_time.app                AND
+             |    d.form               = app_form_version_last_time.form               AND
+             |    d.form_version       = app_form_version_last_time.form_version       AND
+             |    d.last_modified_time = app_form_version_last_time.last_modified_time AND
+             |    d.deleted = 'N'
+             |""".stripMargin
+
+        executeQuery(connection, sql, List(StatementPart(sql, setters))) { resultSet =>
+          resultSet.next()
+        }
+      }
     }
   }
 }

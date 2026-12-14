@@ -676,16 +676,20 @@
             <xf:var name="summary-label" value="xxf:r('landing.buttons.summary', '|fr-fr-resources|')"/>
 
             <xf:var
+                name="is-active"
+                value="not(fr:component-param-value('active') = 'false')"/>
+
+            <xf:var
                 name="refresh-watch"
-                value="concat(fr:component-param-value('refresh-token'), '|', xxf:instance('fr-fr-language-instance'), '|', $effective-data-query)">
+                value="concat($is-active, '|', fr:component-param-value('refresh-token'), '|', xxf:instance('fr-fr-language-instance'), '|', $effective-data-query)">
                 <xf:action event="xforms-value-changed">
                     <xf:setvalue ref="instance('fr-search-instance')/query[1]" value="$effective-data-query"/>
                     <xf:setvalue ref="instance('fr-search-instance')/page-number" value="1"/>
                     <xf:send
-                        if="instance('fr-state-instance')/@source-form-loaded = 'true'"
+                        if="$is-active and instance('fr-state-instance')/@source-form-loaded = 'true'"
                         submission="fr-search-submission"/>
                     <xf:send
-                        if="(instance('fr-state-instance')/@state = 'error' or instance('fr-state-instance')/@form-not-found = 'true') and not(instance('fr-state-instance')/@source-form-loaded = 'true')"
+                        if="$is-active and (instance('fr-state-instance')/@state = ('initial', 'error') or instance('fr-state-instance')/@form-not-found = 'true') and not(instance('fr-state-instance')/@source-form-loaded = 'true')"
                         submission="fr-get-source-form-submission"/>
                 </xf:action>
             </xf:var>

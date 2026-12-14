@@ -550,8 +550,9 @@ object FormRunnerApp extends App {
     val srStatusOpt  = toolbarElem.querySelectorOpt(".fr-landing-filter-sr-status")
     val formElemOpt  = toolbarElem.closestOpt("form").map(_.asInstanceOf[html.Form])
 
-    var lastSentQuery : String = ""
-    var selectedTabKey: String =
+    var lastSentQuery : String  = ""
+    var demosActivated: Boolean = false
+    var selectedTabKey: String  =
       scala.util.Try(Option(window.sessionStorage.getItem(TabStorageKey))).toOption.flatten
         .filter(k => k == "workspace" || k == "demos")
         .getOrElse("workspace")
@@ -567,14 +568,6 @@ object FormRunnerApp extends App {
         }
         .toList
 
-    def confirmedNonEmptyDemoCards(panelElem: html.Element): List[html.Element] =
-      availableCardsInPanel(panelElem).filter { card =>
-        val hasLoaded =
-          card.attValueOpt("data-has-loaded").contains("true") ||
-            card.querySelectorOpt(".fr-card-skeleton:not(.xforms-disabled)").isEmpty
-        hasLoaded && card.querySelectorOpt(".fr-card-state-error:not(.xforms-disabled)").isEmpty
-      }
-
     def setPanelTabSemantics(panelElem: html.Element, enabled: Boolean): Unit =
       if (enabled) {
         panelElem.setAttribute("role", "tabpanel")
@@ -584,9 +577,22 @@ object FormRunnerApp extends App {
         panelElem.removeAttribute("aria-labelledby")
       }
 
+    def maybeActivateDemos(): Unit =
+      if (!demosActivated && demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)) {
+        demosActivated = true
+        AjaxClient.fireEvent(
+          AjaxEvent(
+            eventName    = "fr-landing-activate-demos",
+            targetId     = "fr-form-model",
+            form         = formElemOpt,
+            showProgress = false
+          )
+        )
+      }
+
     def syncTabsAndPanels(): (Boolean, Option[html.Element]) = {
       val hasWorkspace = workspacePanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
-      val hasDemos     = demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && confirmedNonEmptyDemoCards(p).nonEmpty)
+      val hasDemos     = demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
       val tabbedMode   = hasWorkspace && hasDemos
 
       tablistOpt.foreach(_.toggleClass(HiddenClass, !tabbedMode))
@@ -702,6 +708,8 @@ object FormRunnerApp extends App {
     def selectTab(key: String, focusTab: Boolean): Unit = {
       selectedTabKey = key
       scala.util.Try(window.sessionStorage.setItem(TabStorageKey, key))
+      if (key == "demos")
+        maybeActivateDemos()
       updateMatchSummary()
       if (focusTab) {
         tabButtons.find(_.attValueOpt("data-tab-key").contains(key)).foreach { btn =>
@@ -748,6 +756,8 @@ object FormRunnerApp extends App {
 
     AjaxClient.ajaxResponseProcessed.add(_ => updateMatchSummary())
     updateMatchSummary()
+    if (selectedTabKey == "demos")
+      maybeActivateDemos()
 
     inputOpt.foreach { inputElem =>
 

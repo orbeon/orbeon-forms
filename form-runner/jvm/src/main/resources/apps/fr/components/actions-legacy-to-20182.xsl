@@ -113,18 +113,18 @@
             else ()"/>
 
         <xsl:if test="exists($trigger)">
-            <xsl:variable name="raw-event"    select="($trigger/@event, $trigger/@ev:event)[1]"/>
-            <xsl:variable name="mapped-event" select="fr:map-event-to-20182($raw-event)"/>
-            <xsl:variable name="observer"     select="($trigger/@ev:observer, $trigger/@observer)[1]"/>
-            <xsl:variable name="modes"        select="fr:legacy-if-to-modes($trigger/@if)"/>
-            <xsl:variable name="is-ctrl-evt"  select="$mapped-event = $controls-2018.2-action-names"/>
+            <xsl:variable name="raw-events"    select="tokenize(normalize-space(($trigger/@event, $trigger/@ev:event)[1]), '\s+')[. != '']"/>
+            <xsl:variable name="mapped-events" select="distinct-values(for $e in $raw-events return fr:map-event-to-20182($e))"/>
+            <xsl:variable name="observer"      select="($trigger/@ev:observer, $trigger/@observer)[1]"/>
+            <xsl:variable name="modes"         select="fr:legacy-if-to-modes($trigger/@if)"/>
+            <xsl:variable name="is-ctrl-evt"   select="exists($mapped-events[. = $controls-2018.2-action-names])"/>
 
-            <xsl:if test="exists($mapped-event)">
-                <fr:listener version="2018.2" events="{$mapped-event}" actions="{$action-name}">
+            <xsl:if test="exists($mapped-events)">
+                <fr:listener version="2018.2" events="{string-join($mapped-events, ' ')}" actions="{$action-name}">
                     <xsl:if test="$is-ctrl-evt">
                         <xsl:attribute name="controls" select="
                             string-join(
-                                for $o in tokenize($observer, '\s+')
+                                for $o in tokenize(normalize-space($observer), '\s+')[. != '']
                                 return
                                     if (ends-with($o, '-control'))
                                     then substring($o, 1, string-length($o) - string-length('-control'))

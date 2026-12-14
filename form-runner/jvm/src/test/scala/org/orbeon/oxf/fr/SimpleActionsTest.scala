@@ -147,4 +147,22 @@ class SimpleActionsTest
       }
     }
   }
+
+  describe("#8224: Legacy action with multiple trigger events loses its listener when migrated to action syntax") {
+
+    it("must trigger the action on both `xforms-enabled` and `xforms-value-changed`") {
+      val (processorService, docOpt, _) =
+        runFormRunner("issue", "8224", "new")
+
+      val doc = docOpt.get
+
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorService, doc) {
+          assert(resolveObject[XFormsValueControl]("control-2-control").map(_.getValue(EventCollector.Throw)).contains("Echo: Hello"))
+          setControlValueWithEventSearchNested(resolveObject[XFormsControl]("control-1-control").get.effectiveId, "World")
+          assert(resolveObject[XFormsValueControl]("control-2-control").map(_.getValue(EventCollector.Throw)).contains("Echo: World"))
+        }
+      }
+    }
+  }
 }

@@ -211,4 +211,28 @@ class SimpleActionsTest
       }
     }
   }
+
+  describe("#8227: Legacy action with custom condition combining mode checks is corrupted when migrated to action syntax") {
+
+    it("must preserve compound and negated mode conditions") {
+      val (processorService, docOpt, _) =
+        runFormRunner("issue", "8227", "new")
+
+      val doc = docOpt.get
+
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorService, doc) {
+          setControlValueWithEventSearchNested(resolveObject[XFormsControl]("control-1-control").get.effectiveId, "no")
+          assert(resolveObject[XFormsValueControl]("result-1-control").map(_.getValue(EventCollector.Throw)).contains(""))
+          assert(resolveObject[XFormsValueControl]("result-2-control").map(_.getValue(EventCollector.Throw)).contains(""))
+          assert(resolveObject[XFormsValueControl]("result-3-control").map(_.getValue(EventCollector.Throw)).contains("Echo: no"))
+
+          setControlValueWithEventSearchNested(resolveObject[XFormsControl]("control-1-control").get.effectiveId, "yes")
+          assert(resolveObject[XFormsValueControl]("result-1-control").map(_.getValue(EventCollector.Throw)).contains("Echo: yes"))
+          assert(resolveObject[XFormsValueControl]("result-2-control").map(_.getValue(EventCollector.Throw)).contains("Echo: yes"))
+          assert(resolveObject[XFormsValueControl]("result-3-control").map(_.getValue(EventCollector.Throw)).contains("Echo: yes"))
+        }
+      }
+    }
+  }
 }

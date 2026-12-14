@@ -56,24 +56,27 @@
             else $t"/>
     </xsl:function>
 
-    <!-- Extract mode names from a legacy @if condition; returns empty sequence for no restriction -->
+    <!-- Extract mode names from a pure mode-only legacy @if condition; returns empty sequence otherwise -->
     <xsl:function name="fr:legacy-if-to-modes" as="xs:string*">
         <xsl:param name="if-attr" as="xs:string?"/>
-        <xsl:choose>
-            <xsl:when test="empty($if-attr) or normalize-space($if-attr) = 'true()'"/>
-            <xsl:when test="matches($if-attr, &quot;\$fr-mode\s*=\s*'(\w+)'&quot;)">
-                <xsl:analyze-string select="$if-attr" regex="\$fr-mode\s*=\s*'(\w+)'">
+        <xsl:variable name="t"  select="normalize-space($if-attr)"/>
+        <xsl:variable name="sq" as="xs:string">'</xsl:variable>
+        <xsl:variable name="dq" as="xs:string">"</xsl:variable>
+        <xsl:variable
+            name="mode-lit"
+            select="concat('(', $sq, '[A-Za-z0-9_-]+', $sq, '|', $dq, '[A-Za-z0-9_-]+', $dq, ')')"/>
+        <xsl:variable
+            name="mode-term"
+            select="concat('(\$fr-mode|fr:mode\(\))\s*=\s*(', $mode-lit, '|\(\s*', $mode-lit, '(\s*,\s*', $mode-lit, ')*\s*\))')"/>
+        <xsl:if test="$t != '' and $t != 'true()' and matches($t, concat('^', $mode-term, '(\s+or\s+', $mode-term, ')*$'))">
+            <xsl:variable name="modes" as="xs:string*">
+                <xsl:analyze-string select="$t" regex="[{$sq}{$dq}]([A-Za-z0-9_-]+)[{$sq}{$dq}]">
                     <xsl:matching-substring><xsl:sequence select="regex-group(1)"/></xsl:matching-substring>
                     <xsl:non-matching-substring/>
                 </xsl:analyze-string>
-            </xsl:when>
-            <xsl:when test="matches($if-attr, 'fr:mode\(\)\s*=')">
-                <xsl:analyze-string select="$if-attr" regex="'(\w+)'">
-                    <xsl:matching-substring><xsl:sequence select="regex-group(1)"/></xsl:matching-substring>
-                    <xsl:non-matching-substring/>
-                </xsl:analyze-string>
-            </xsl:when>
-        </xsl:choose>
+            </xsl:variable>
+            <xsl:sequence select="distinct-values($modes)"/>
+        </xsl:if>
     </xsl:function>
 
     <!-- Return the trigger xf:action child: the one that fires on a known form-load, control, or section-template action-call event -->

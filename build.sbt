@@ -172,7 +172,6 @@ val CoreLibraryDependencies = Seq(
   "com.icegreen"                % "greenmail"                       % "2.1.3"           % Test,
   "org.apache.commons"          % "commons-exec"                    % "1.3"             % Test,
   "org.apache.commons"          % "commons-dbcp2"                   % "2.9.0"           % Test,
-  "com.google.guava"            % "guava"                           % "30.1.1-jre"      % Test,
   "org.mockito"                 % "mockito-core"                    % "5.23.0"          % Test,
   "com.mysql"                   % "mysql-connector-j"               % MysqlJdbcVersion  % Test,
   "org.postgresql"              % "postgresql"                      % PostgresqlVersion % Test,

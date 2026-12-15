@@ -520,9 +520,11 @@
                     </xh:button>
                     <xh:div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <xh:ul class="navbar-nav ms-auto">
-                            <xh:li class="nav-item px-0 py-1 py-lg-1 d-flex align-items-center">
-                                <fr:admin-nav/>
-                            </xh:li>
+                            <xsl:if test="not($is-theme-preview)">
+                                <xh:li class="nav-item px-0 py-1 py-lg-1 d-flex align-items-center">
+                                    <fr:admin-nav/>
+                                </xh:li>
+                            </xsl:if>
                             <xh:li class="nav-item px-0 py-1 py-lg-1 d-flex align-items-center">
                                 <fr:language-selector appearance="bootstrap5" fr:dropdown-align="right"/>
                             </xh:li>
@@ -1202,84 +1204,86 @@
     </xsl:template>
 
     <xsl:template match="fr:admin-nav">
-        <xf:group
-            class="fr-admin-nav"
-            ref=".[
-                not(fr:mode() = 'test')                         and
-                not(fr:is-embedded())                           and
-                xxf:property('oxf.fr.navbar.admin-menu.enable') and
-                (
-                    frf:isFormsAdminAuthorized() or
-                    ({if (frf:isConfigurationAvailable()) then 'frf:isConfigurationAuthorized()' else 'false()'}) or
-                    ({if (frf:isAdminConsoleAvailable())  then 'frf:isConsoleAuthorized()'       else 'false()'}) or
-                    frf:isAnalyticsAuthorized()
-                )
-            ]">
-            <xf:var name="show-forms-admin"   value="frf:isFormsAdminAuthorized()"/>
-            <xf:var name="show-configuration" value="{if (frf:isConfigurationAvailable()) then 'frf:isConfigurationAuthorized()' else 'false()'}"/>
-            <xf:var name="show-console"       value="{if (frf:isAdminConsoleAvailable())  then 'frf:isConsoleAuthorized()'       else 'false()'}"/>
-            <xf:var name="show-analytics"     value="frf:isAnalyticsAuthorized()"/>
+        <xsl:if test="not($is-theme-preview)">
+            <xf:group
+                class="fr-admin-nav"
+                ref=".[
+                    not(fr:mode() = 'test')                         and
+                    not(fr:is-embedded())                           and
+                    xxf:property('oxf.fr.navbar.admin-menu.enable') and
+                    (
+                        frf:isFormsAdminAuthorized() or
+                        ({if (frf:isConfigurationAvailable()) then 'frf:isConfigurationAuthorized()' else 'false()'}) or
+                        ({if (frf:isAdminConsoleAvailable())  then 'frf:isConsoleAuthorized()'       else 'false()'}) or
+                        frf:isAnalyticsAuthorized()
+                    )
+                ]">
+                <xf:var name="show-forms-admin"   value="frf:isFormsAdminAuthorized()"/>
+                <xf:var name="show-configuration" value="{if (frf:isConfigurationAvailable()) then 'frf:isConfigurationAuthorized()' else 'false()'}"/>
+                <xf:var name="show-console"       value="{if (frf:isAdminConsoleAvailable())  then 'frf:isConsoleAuthorized()'       else 'false()'}"/>
+                <xf:var name="show-analytics"     value="frf:isAnalyticsAuthorized()"/>
 
-            <xh:div class="dropdown">
-                <xh:button
-                    id="fr-admin-menu-button"
-                    type="button"
-                    class="btn btn-secondary dropdown-toggle"
-                    data-orbeon-bs-toggle="dropdown"
-                    aria-expanded="false">
-                    <xh:i class="fa fa-fw fa-sliders me-1" aria-hidden="true"/>
-                    <xf:output value="xxf:r('landing.titles.admin', '|fr-fr-resources|')"/>
-                </xh:button>
-                <xh:ul class="dropdown-menu dropdown-menu-end" aria-labelledby="fr-admin-menu-button">
-                    <xh:li class="dropdown-item {{'xforms-hidden'[not($show-forms-admin)]}}">
-                        <xh:a href="/fr/admin" class="btn-link">
-                            <xsl:if test="$is-home">
-                                <xsl:attribute name="aria-current">{if (xxf:get-request-path() = '/fr/admin') then 'page' else 'false'}</xsl:attribute>
-                            </xsl:if>
-                            <xh:i class="fa fa-fw fa-sliders me-2" aria-hidden="true"/>
-                            <xf:output value="xxf:r('landing.titles.form-runner-admin', '|fr-fr-resources|')"/>
-                            <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
-                        </xh:a>
-                    </xh:li>
-                    <xh:li class="dropdown-item {{'xforms-hidden'[not($show-configuration)]}}">
-                        <xh:a href="/fr/orbeon/configuration/new" class="btn-link">
-                            <xsl:if test="$is-form-configuration">
-                                <xsl:attribute name="aria-current">page</xsl:attribute>
-                            </xsl:if>
-                            <xh:i class="fa fa-fw fa-gear me-2" aria-hidden="true"/>
-                            <xf:output value="xxf:r('landing.titles.configuration', '|fr-fr-resources|')"/>
-                            <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
-                        </xh:a>
-                    </xh:li>
-                    <xh:li class="dropdown-item {{'xforms-hidden'[not($show-console)]}}">
-                        <xh:a href="/fr/console" class="btn-link">
-                            <xsl:if test="$is-console">
-                                <xsl:attribute name="aria-current">page</xsl:attribute>
-                            </xsl:if>
-                            <xh:i class="fa fa-fw fa-gauge-high me-2" aria-hidden="true"/>
-                            <xf:output value="xxf:r('landing.titles.admin-console', '|fr-fr-resources|')"/>
-                            <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
-                        </xh:a>
-                    </xh:li>
-                    <xh:li class="dropdown-item {{'xforms-hidden'[not($show-analytics)]}}">
-                        <xh:a class="btn-link">
-                            <xsl:attribute name="href">
-                                <xsl:choose>
-                                    <xsl:when test="$is-form-analytics">/fr/analytics?app={{encode-for-uri(fr:app-name())}}&amp;form={{encode-for-uri(fr:form-name())}}</xsl:when>
-                                    <xsl:otherwise>/fr/analytics</xsl:otherwise>
-                                </xsl:choose>
-                            </xsl:attribute>
-                            <xsl:if test="$is-analytics">
-                                <xsl:attribute name="aria-current">page</xsl:attribute>
-                            </xsl:if>
-                            <xh:i class="fa fa-fw fa-chart-column me-2" aria-hidden="true"/>
-                            <xf:output value="xxf:r('landing.titles.forms-analytics', '|fr-fr-resources|')"/>
-                            <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
-                        </xh:a>
-                    </xh:li>
-                </xh:ul>
-            </xh:div>
-        </xf:group>
+                <xh:div class="dropdown">
+                    <xh:button
+                        id="fr-admin-menu-button"
+                        type="button"
+                        class="btn btn-secondary dropdown-toggle"
+                        data-orbeon-bs-toggle="dropdown"
+                        aria-expanded="false">
+                        <xh:i class="fa fa-fw fa-sliders me-1" aria-hidden="true"/>
+                        <xf:output value="xxf:r('landing.titles.admin', '|fr-fr-resources|')"/>
+                    </xh:button>
+                    <xh:ul class="dropdown-menu dropdown-menu-end" aria-labelledby="fr-admin-menu-button">
+                        <xh:li class="dropdown-item {{'xforms-hidden'[not($show-forms-admin)]}}">
+                            <xh:a href="/fr/admin" class="btn-link">
+                                <xsl:if test="$is-home">
+                                    <xsl:attribute name="aria-current">{if (xxf:get-request-path() = '/fr/admin') then 'page' else 'false'}</xsl:attribute>
+                                </xsl:if>
+                                <xh:i class="fa fa-fw fa-sliders me-2" aria-hidden="true"/>
+                                <xf:output value="xxf:r('landing.titles.form-runner-admin', '|fr-fr-resources|')"/>
+                                <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
+                            </xh:a>
+                        </xh:li>
+                        <xh:li class="dropdown-item {{'xforms-hidden'[not($show-configuration)]}}">
+                            <xh:a href="/fr/orbeon/configuration/new" class="btn-link">
+                                <xsl:if test="$is-form-configuration">
+                                    <xsl:attribute name="aria-current">page</xsl:attribute>
+                                </xsl:if>
+                                <xh:i class="fa fa-fw fa-gear me-2" aria-hidden="true"/>
+                                <xf:output value="xxf:r('landing.titles.configuration', '|fr-fr-resources|')"/>
+                                <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
+                            </xh:a>
+                        </xh:li>
+                        <xh:li class="dropdown-item {{'xforms-hidden'[not($show-console)]}}">
+                            <xh:a href="/fr/console" class="btn-link">
+                                <xsl:if test="$is-console">
+                                    <xsl:attribute name="aria-current">page</xsl:attribute>
+                                </xsl:if>
+                                <xh:i class="fa fa-fw fa-gauge-high me-2" aria-hidden="true"/>
+                                <xf:output value="xxf:r('landing.titles.admin-console', '|fr-fr-resources|')"/>
+                                <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
+                            </xh:a>
+                        </xh:li>
+                        <xh:li class="dropdown-item {{'xforms-hidden'[not($show-analytics)]}}">
+                            <xh:a class="btn-link">
+                                <xsl:attribute name="href">
+                                    <xsl:choose>
+                                        <xsl:when test="$is-form-analytics">/fr/analytics?app={{encode-for-uri(fr:app-name())}}&amp;form={{encode-for-uri(fr:form-name())}}</xsl:when>
+                                        <xsl:otherwise>/fr/analytics</xsl:otherwise>
+                                    </xsl:choose>
+                                </xsl:attribute>
+                                <xsl:if test="$is-analytics">
+                                    <xsl:attribute name="aria-current">page</xsl:attribute>
+                                </xsl:if>
+                                <xh:i class="fa fa-fw fa-chart-column me-2" aria-hidden="true"/>
+                                <xf:output value="xxf:r('landing.titles.forms-analytics', '|fr-fr-resources|')"/>
+                                <xh:i class="fa fa-fw fa-check fr-admin-nav-check" aria-hidden="true"/>
+                            </xh:a>
+                        </xh:li>
+                    </xh:ul>
+                </xh:div>
+            </xf:group>
+        </xsl:if>
     </xsl:template>
 
     <xsl:template match="fr:user-nav">

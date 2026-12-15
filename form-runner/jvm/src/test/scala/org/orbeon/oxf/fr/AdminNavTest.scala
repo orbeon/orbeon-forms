@@ -19,7 +19,7 @@ import org.orbeon.io.IOUtils
 import org.orbeon.oxf.externalcontext.{Credentials, SimpleRole, UserAndGroup}
 import org.orbeon.oxf.http.HttpMethod.GET
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
 import org.orbeon.oxf.xml.XMLConstants.{XS_BOOLEAN_QNAME, XS_STRING_QNAME}
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -39,11 +39,11 @@ class AdminNavTest
   private val AnalyticsRoleProperty =
     PropertyParams(Map.empty, "oxf.fr.analytics.roles.acme.*", XS_STRING_QNAME, "acme-analyst")
 
-  private def fetchAdminNav(
+  private def fetchAdminNavOpt(
     url        : String,
     credentials: Option[Credentials],
     properties : PropertyParams*
-  ): Element = {
+  ): Option[Element] = {
     val (_, resp, _, _) =
       TestHttpClient.connect(
         url         = url,
@@ -53,13 +53,26 @@ class AdminNavTest
         credentials = credentials,
         attributes  = if (properties.nonEmpty) propertiesOverride(properties*) else Map.empty
       )
-    assert(resp.statusCode == 200)
-    val html = IOUtils.useAndClose(resp.content.stream) { is =>
-      IOUtils.readStreamAsStringAndClose(new InputStreamReader(is, StandardCharsets.UTF_8))
-    }
-    val adminNav = Jsoup.parse(html).selectFirst(".fr-admin-nav")
-    assert(adminNav != null)
-    adminNav
+    val html =
+      try {
+        assert(resp.statusCode == 200)
+        IOUtils.useAndClose(resp.content.stream) { is =>
+          IOUtils.readStreamAsStringAndClose(new InputStreamReader(is, StandardCharsets.UTF_8))
+        }
+      } finally {
+        resp.disconnect()
+      }
+    Option(Jsoup.parse(html).selectFirst(".fr-admin-nav"))
+  }
+
+  private def fetchAdminNav(
+    url        : String,
+    credentials: Option[Credentials],
+    properties : PropertyParams*
+  ): Element = {
+    val adminNavOpt = fetchAdminNavOpt(url, credentials, properties*)
+    assert(adminNavOpt.isDefined)
+    adminNavOpt.get
   }
 
   describe("Navbar Admin menu across Form Runner pages") {
@@ -103,6 +116,20 @@ class AdminNavTest
           PropertyParams(Map.empty, "oxf.fr.navbar.admin-menu.enable", XS_BOOLEAN_QNAME, "false")
         )
         assert(disabledNav.hasClass("xforms-disabled"), s"Expected .fr-admin-nav to be disabled when property is false on $url")
+      }
+    }
+
+    it("must always omit Admin menu on Theme Preview even when authorized") {
+      val configCreds =
+        Credentials(UserAndGroup("alice", None), List(SimpleRole("config-admin")), Nil)
+
+      DynamicTestPropertyProvider.withOverrides(
+        FormBuilderPermissionsOps.ConfigurationRolesPropertyName -> ("string", "config-admin")
+      ) {
+        val configNav = fetchAdminNav("/fr/orbeon/configuration/new", credentials = Some(configCreds))
+        assert(! configNav.hasClass("xforms-disabled"))
+
+        assert(fetchAdminNavOpt("/fr/orbeon/theme-preview/new", credentials = Some(configCreds)).isEmpty)
       }
     }
   }

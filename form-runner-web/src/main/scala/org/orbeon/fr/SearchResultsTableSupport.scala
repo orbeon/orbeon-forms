@@ -133,6 +133,13 @@ object SearchResultsTableSupport {
       )
       dom.document.addEventListener("orbeon:form-loaded", (_: dom.Event) => syncAll())
       AjaxClient.ajaxResponseProcessed.add(_ => syncAll())
+      val fonts = dom.document.asInstanceOf[js.Dynamic].fonts
+      if (! js.isUndefined(fonts) && fonts != null) {
+        if (! js.isUndefined(fonts.ready))
+          fonts.ready.`then`((() => syncAll()): js.Function0[Unit])
+        if (js.typeOf(fonts.addEventListener) == "function")
+          fonts.addEventListener("loadingdone", ((_: js.Any) => syncAll()): js.Function1[js.Any, Unit])
+      }
     }
 
   def markUnlockForNextSync(): Unit = {
@@ -198,6 +205,8 @@ object SearchResultsTableSupport {
 
                 if (! restoredFromSession)
                   measureInitialWidths(tableElem, cols, state)
+                else
+                  ensureActionsColumnFits(tableElem, cols, state)
 
                 state.isLocked = true
                 persistToSession(sig, state)
@@ -802,10 +811,11 @@ object SearchResultsTableSupport {
         val rows       = findVisibleBodyRows(tableElem)
         var changed    = false
         actionCols.foreach { col =>
-          val neededPx  = math.ceil(measureMaxActionsWidth(rows, col.index, padPx) + 2.0)
+          val actionsW  = measureMaxActionsWidth(rows, col.index, padPx)
+          val neededPx  = math.ceil(actionsW + 2.0)
           val currentPx = state.lockedWidths.getOrElse(col.key, 0.0)
           // Only widen when a genuinely wider button combination appears (ignoring minor subpixel rounding)
-          if (neededPx > currentPx + 8.0) {
+          if (math.ceil(actionsW) > currentPx) {
             state.lockedWidths.put(col.key, neededPx)
             changed = true
           }

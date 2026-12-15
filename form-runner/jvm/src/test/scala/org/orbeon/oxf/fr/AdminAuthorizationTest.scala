@@ -21,12 +21,13 @@ import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.externalcontext.{Credentials, SimpleRole, UserAndGroup}
 import org.orbeon.oxf.fr.analytics.{AnalyticsQuery, AnalyticsScope, AnalyticsWindow, FormSessionOpenEvent, InMemoryFormSessionAnalyticsStore}
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
+import org.orbeon.oxf.fr.persistence.relational.form.adt.{FilterQuery, Form, FormMetadata, FormRequest, OperationsList}
 import org.orbeon.oxf.http.HttpMethod
 import org.orbeon.oxf.http.HttpMethod.{GET, POST}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
-import org.orbeon.oxf.util.XPath
+import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.xforms.XFormsCrossPlatformSupport
@@ -34,6 +35,8 @@ import org.scalatest.funspec.AnyFunSpecLike
 
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
+import java.time.Instant
+import scala.collection.immutable.ListMap
 import scala.jdk.CollectionConverters.*
 
 
@@ -213,6 +216,84 @@ class AdminAuthorizationTest
       val snap = store.snapshot(formAOnlyQuery, nowMs)
       assert(snap.connectedHttpSessionsCount == 1)
       assert(snap.activeUserSessions.map(_.userDisplay) == List("alice"))
+    }
+
+    it("must filter forms by operations=admin according to scoped form-builder-permissions.xml") {
+      implicit val logger: IndentedLogger = new IndentedLogger(LoggerFactory.createLogger(classOf[AdminAuthorizationTest]), false)
+
+      val now = Instant.parse("2026-04-01T12:00:00Z")
+
+      def mkForm(app: String, form: String, available: Boolean = true): Form =
+        Form(
+          appForm          = AppForm(app, form),
+          version          = FormDefinitionVersion.Specific(1),
+          localMetadataOpt = Some(
+            FormMetadata(
+              lastModifiedTime    = now,
+              lastModifiedByOpt   = None,
+              created             = Some(now),
+              title               = ListMap("en" -> s"$app/$form"),
+              available           = available,
+              permissionsOpt      = None, // public form: grants `*` to anyone
+              operations          = OperationsList(Nil),
+              sourceDocumentIdOpt = None,
+              contentHashOpt      = None,
+              libraryVersions     = ListMap.empty
+            )
+          ),
+          remoteMetadata   = Map.empty
+        )
+
+      val allForms = List(
+        mkForm("orbeon-demos", "w9"),
+        mkForm("orbeon-demos", "w4", available = false),
+        mkForm("orbeon-demos", "library"),
+        mkForm("acme",         "order"),
+        mkForm("alessa",       "survey")
+      )
+
+      val adminOpsQuery = FilterQuery.operationsQuery(OperationsList(List("admin")))
+      val adminReq = FormRequest(
+        compatibilityMode       = true,
+        allForms                = false,
+        ignoreAdminPermissions  = false,
+        languageOpt             = None,
+        remoteServerCredentials = Map.empty,
+        filterQueries           = Seq(adminOpsQuery),
+        sortQuery               = org.orbeon.oxf.fr.persistence.relational.form.adt.SortQuery.defaultSortQuery,
+        paginationOpt           = None,
+        appForms                = Nil
+      )
+
+      def filterWithPermissions(fbPerms: Map[String, Set[String]]): List[AppForm] =
+        allForms
+          .flatMap(_.withOperationsFromPermissions(fbPerms, allForms = false, ignoreAdminPermissions = false, credentialsOpt = None))
+          .filter(adminOpsQuery.satisfies(_, adminReq))
+          .map(_.appForm)
+
+      // Scoped to single app `orbeon-demos`: excludes public forms in `acme` and `alessa`, keeps unavailable & library forms in `orbeon-demos`
+      assert(
+        filterWithPermissions(Map("orbeon-demos" -> Set("*"))) == List(
+          AppForm("orbeon-demos", "w9"),
+          AppForm("orbeon-demos", "w4"),
+          AppForm("orbeon-demos", "library")
+        )
+      )
+
+      // Scoped to single form `orbeon-demos/w9`
+      assert(
+        filterWithPermissions(Map("orbeon-demos" -> Set("w9"))) == List(
+          AppForm("orbeon-demos", "w9")
+        )
+      )
+
+      // System Admin (`*/*`) sees all apps and forms
+      assert(
+        filterWithPermissions(Map("*" -> Set("*"))) == allForms.map(_.appForm)
+      )
+
+      // No admin permissions sees nothing
+      assert(filterWithPermissions(Map.empty).isEmpty)
     }
   }
 

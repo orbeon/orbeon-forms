@@ -189,13 +189,16 @@ object FormRequest {
     val modifiedSinceOpt   = request.getFirstParamAsString("modified-since").map(instantFromString)
     val modifiedSinceQuery = modifiedSinceOpt.toSeq.map(FilterQuery.modifiedSinceQuery)
 
+    val operationsOpt   = request.getFirstParamAsString("operations").flatMap(_.trimAllToOpt)
+    val operationsQuery = operationsOpt.toSeq.map(ops => FilterQuery.operationsQuery(OperationsList(ops.splitTo[List]())))
+
     FormRequest(
       compatibilityMode       = true,
       allForms                = request.getFirstParamAsString("all-forms")               .getOrElse("false").toBoolean,
       ignoreAdminPermissions  = request.getFirstParamAsString("ignore-admin-permissions").getOrElse("false").toBoolean,
       languageOpt             = None,
       remoteServerCredentials = Map.empty,
-      filterQueries           = appQuery ++ formQuery ++ allVersionsQuery ++ modifiedSinceQuery,
+      filterQueries           = appQuery ++ formQuery ++ allVersionsQuery ++ modifiedSinceQuery ++ operationsQuery,
       sortQuery               = SortQuery.defaultSortQuery,
       paginationOpt           = None,
       appForms                = Nil

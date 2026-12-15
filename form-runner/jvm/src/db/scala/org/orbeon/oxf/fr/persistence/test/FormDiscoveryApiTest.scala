@@ -16,17 +16,23 @@ package org.orbeon.oxf.fr.persistence.test
 import cats.implicits.catsSyntaxOptionId
 import io.circe.Json
 import io.circe.syntax.*
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document as JsoupDocument
 import org.orbeon.dom.Document
-import org.orbeon.oxf.externalcontext.SafeRequestContext
+import org.orbeon.io.IOUtils
+import org.orbeon.oxf.externalcontext.{Credentials, SafeRequestContext, SimpleRole, UserAndGroup}
 import org.orbeon.oxf.fr.persistence.http.HttpCall
 import org.orbeon.oxf.fr.persistence.http.HttpCall.Check
-import org.orbeon.oxf.fr.{AppForm, Version}
+import org.orbeon.oxf.fr.{AppForm, FormBuilderPermissionsOps, Version}
 import org.orbeon.oxf.http.HttpMethod.*
 import org.orbeon.oxf.http.{Headers, StatusCode}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, XFormsSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient, XFormsSupport}
 import org.orbeon.oxf.util.{ContentTypes, IndentedLogger, LoggerFactory}
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.scalatest.funspec.AnyFunSpecLike
+
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
 
 class FormDiscoveryApiTest
@@ -73,15 +79,17 @@ class FormDiscoveryApiTest
     path          : String,
     expectedJson  : Json,
     headers       : Map[String, List[String]] = Map(Headers.Accept -> List(ContentTypes.JsonContentType)),
-    expectedCode  : Int = StatusCode.Ok
+    expectedCode  : Int = StatusCode.Ok,
+    credentials   : Option[Credentials] = None
   )(implicit
     safeRequestCtx: SafeRequestContext
   ): Unit =
     HttpCall.assertCall(
       actualRequest = HttpCall.SolicitedRequest(
-        path    = path,
-        method  = GET,
-        headers = headers
+        path        = path,
+        method      = GET,
+        headers     = headers,
+        credentials = credentials
       ),
       expectedResponse = HttpCall.ExpectedResponse(
         code        = expectedCode,
@@ -89,6 +97,26 @@ class FormDiscoveryApiTest
         body        = HttpCall.JSON(expectedJson).some
       )
     )
+
+  private def connectHtml(url: String, credentials: Option[Credentials]): (Int, JsoupDocument) = {
+    val (_, resp, _, _) =
+      TestHttpClient.connect(
+        url         = url,
+        method      = GET,
+        headers     = Map.empty,
+        content     = None,
+        credentials = credentials
+      )
+    val html =
+      try {
+        IOUtils.useAndClose(resp.content.stream) { is =>
+          IOUtils.readStreamAsStringAndClose(new InputStreamReader(is, StandardCharsets.UTF_8))
+        }
+      } finally {
+        resp.disconnect()
+      }
+    (resp.statusCode, Jsoup.parse(html))
+  }
 
   private def assertMethodNotAllowed(
     path          : String,
@@ -299,6 +327,89 @@ class FormDiscoveryApiTest
           assertMethodNotAllowed("distinct-forms", method)
           assertMethodNotAllowed(s"distinct-forms/$app", method)
           assertMethodNotAllowed(s"distinct-versions/$app/$form", method)
+        }
+      }
+    }
+
+    it("filters distinct endpoints by operations=admin and ignore-admin-permissions=true") {
+      FormMetadataApiTest.withProvider(applicationCounts) { provider => externalContext =>
+        implicit val safeRequestCtx: SafeRequestContext = SafeRequestContext(externalContext)
+
+        val app1 = s"${provider.entryName}-1"
+        val app2 = s"${provider.entryName}-2"
+
+        TestForm(AppForm(app1, "form-a"),  Map("en" -> "Form A"),  Seq.empty, "read list".some).putFormDefinition(version = Version.Specific(1))
+        TestForm(AppForm(app2, "library"), Map("en" -> "Library"), Seq.empty, "read list".some).putFormDefinition(version = Version.Specific(1))
+
+        val sysAdminCreds = Some(Credentials(UserAndGroup("alice", None), List(SimpleRole("sys-admin")), Nil))
+        val guestCreds    = Some(Credentials(UserAndGroup("bob",   None), List(SimpleRole("guest")),     Nil))
+
+        DynamicTestPropertyProvider.withOverrides(
+          FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "sys-admin")
+        ) {
+          // Guest has end-user `read list` access to app1/form-a, NOT admin access
+          assertGetJson("distinct-apps", Json.arr(app1.asJson), credentials = guestCreds)
+          assertGetJson("distinct-apps?operations=admin", Json.arr(), credentials = guestCreds)
+          assertGetJson("distinct-forms?operations=admin", Json.arr(), credentials = guestCreds)
+          assertGetJson(s"distinct-forms/$app1?operations=admin", Json.arr(), credentials = guestCreds)
+          assertGetJson(s"distinct-versions/$app1/form-a?operations=admin", Json.arr(), credentials = guestCreds)
+
+          // System Admin sees both apps (including library-only app2) with `operations=admin`,
+          // while `ignore-admin-permissions=true` excludes library-only app2 and `library` form
+          assertGetJson("distinct-apps?operations=admin", Json.arr(app1.asJson, app2.asJson), credentials = sysAdminCreds)
+          assertGetJson("distinct-forms?operations=admin", Json.arr("form-a".asJson, "library".asJson), credentials = sysAdminCreds)
+          assertGetJson(s"distinct-forms/$app2?operations=admin", Json.arr("library".asJson), credentials = sysAdminCreds)
+          assertGetJson(s"distinct-versions/$app1/form-a?operations=admin", Json.arr(1.asJson), credentials = sysAdminCreds)
+
+          assertGetJson("distinct-apps?ignore-admin-permissions=true", Json.arr(app1.asJson), credentials = sysAdminCreds)
+          assertGetJson("distinct-forms?ignore-admin-permissions=true", Json.arr("form-a".asJson), credentials = sysAdminCreds)
+          assertGetJson(s"distinct-forms/$app2?ignore-admin-permissions=true", Json.arr(), credentials = sysAdminCreds)
+        }
+      }
+    }
+
+    it("hides the Forms Admin application and form filters when only one distinct value is accessible") {
+      FormMetadataApiTest.withProvider(applicationCounts) { provider => externalContext =>
+        implicit val safeRequestCtx: SafeRequestContext = SafeRequestContext(externalContext)
+
+        val app1 = s"${provider.entryName}-1"
+        val app2 = s"${provider.entryName}-2"
+        val sysAdminCreds = Some(Credentials(UserAndGroup("alice", None), List(SimpleRole("sys-admin")), Nil))
+
+        DynamicTestPropertyProvider.withOverrides(
+          FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "sys-admin")
+        ) {
+          // 1 app, 1 form: both app filter and form filter hidden; app badge is non-interactive output
+          TestForm(AppForm(app1, "form-a"), Map("en" -> "Form A"), Seq.empty, "read list".some).putFormDefinition(version = Version.Specific(1))
+
+          val (status1, doc1) = connectHtml("/fr/admin", sysAdminCreds)
+          assert(status1 == StatusCode.Ok)
+          assert(doc1.selectFirst(".fr-home-app-filter").hasClass("xforms-disabled"))
+          assert(doc1.selectFirst(".fr-home-form-filter").hasClass("xforms-disabled"))
+          val appCell1 = doc1.selectFirst("td.fr-application-name")
+          assert(appCell1 != null, s"Expected td.fr-application-name in /fr/admin HTML, got table: ${Option(doc1.selectFirst("table.fr-forms-table")).map(_.outerHtml())}")
+          assert(appCell1.selectFirst(".xforms-trigger").hasClass("xforms-disabled"), s"Expected disabled trigger in: ${appCell1.outerHtml()}")
+          assert(! appCell1.selectFirst(".fr-table-pill.xforms-output").hasClass("xforms-disabled"), s"Expected enabled output pill in: ${appCell1.outerHtml()}")
+
+          // 1 app, 2 forms: app filter still hidden, form filter visible
+          TestForm(AppForm(app1, "form-b"), Map("en" -> "Form B"), Seq.empty, "read list".some).putFormDefinition(version = Version.Specific(1))
+
+          val (status2, doc2) = connectHtml("/fr/admin", sysAdminCreds)
+          assert(status2 == StatusCode.Ok)
+          assert(doc2.selectFirst(".fr-home-app-filter").hasClass("xforms-disabled"))
+          assert(! doc2.selectFirst(".fr-home-form-filter").hasClass("xforms-disabled"))
+
+          // 2 apps, 3 forms: both app filter and form filter visible; app pill trigger is enabled
+          TestForm(AppForm(app2, "form-c"), Map("en" -> "Form C"), Seq.empty, "read list".some).putFormDefinition(version = Version.Specific(1))
+
+          val (status3, doc3) = connectHtml("/fr/admin", sysAdminCreds)
+          assert(status3 == StatusCode.Ok)
+          assert(! doc3.selectFirst(".fr-home-app-filter").hasClass("xforms-disabled"))
+          assert(! doc3.selectFirst(".fr-home-form-filter").hasClass("xforms-disabled"))
+          val appCell3 = doc3.selectFirst("td.fr-application-name")
+          assert(appCell3 != null)
+          assert(! appCell3.selectFirst(".fr-table-pill.xforms-trigger").hasClass("xforms-disabled"), s"Expected enabled trigger pill in: ${appCell3.outerHtml()}")
+          assert(appCell3.selectFirst(".xforms-output").hasClass("xforms-disabled"), s"Expected disabled output in: ${appCell3.outerHtml()}")
         }
       }
     }

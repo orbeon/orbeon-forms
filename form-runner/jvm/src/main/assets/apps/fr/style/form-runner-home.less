@@ -229,8 +229,8 @@
             }
         }
 
-        .fr-home-app-filter,
-        .fr-home-form-filter {
+        .fr-home-app-filter:not(.xforms-disabled),
+        .fr-home-form-filter:not(.xforms-disabled) {
             display: inline-flex;
             align-items: center;
             max-width: 250px;
@@ -648,14 +648,28 @@
             }
         }
 
-        &.fr-table-fixed td.fr-application-name .fr-table-pill.xforms-trigger:not(.xforms-disabled) {
-            max-inline-size: 100%;
+        &.fr-table-fixed td.fr-application-name {
+            .fr-table-pill.xforms-trigger:not(.xforms-disabled) {
+                max-inline-size: 100%;
 
-            > button.btn-link {
+                > button.btn-link {
+                    max-inline-size: 100%;
+                    overflow: hidden;
+
+                    > .xforms-output {
+                        display: block;
+                        min-inline-size: 0;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+                }
+            }
+
+            .fr-table-pill.xforms-output:not(.xforms-disabled) {
                 max-inline-size: 100%;
                 overflow: hidden;
 
-                > .xforms-output {
+                > .xforms-output-output {
                     display: block;
                     min-inline-size: 0;
                     overflow: hidden;

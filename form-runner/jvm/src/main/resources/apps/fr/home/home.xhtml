@@ -713,7 +713,7 @@
 
             <xf:submission
                 id="distinct-apps-submission"
-                resource="/fr/service/persistence/distinct-apps"
+                resource="/fr/service/persistence/distinct-apps{if ($is-admin) then '?operations=admin' else '?ignore-admin-permissions=true'}"
                 method="get"
                 serialization="none"
                 mediatype="application/xml"
@@ -722,7 +722,7 @@
 
             <xf:submission
                 id="distinct-forms-submission"
-                resource="/fr/service/persistence/distinct-forms/{encode-for-uri(event('app'))}"
+                resource="/fr/service/persistence/distinct-forms/{encode-for-uri(event('app'))}{if ($is-admin) then '?operations=admin' else '?ignore-admin-permissions=true'}"
                 method="get"
                 serialization="none"
                 mediatype="application/xml"
@@ -738,7 +738,7 @@
 
             <xf:submission
                 id="distinct-forms-all-submission"
-                resource="/fr/service/persistence/distinct-forms"
+                resource="/fr/service/persistence/distinct-forms{if ($is-admin) then '?operations=admin' else '?ignore-admin-permissions=true'}"
                 method="get"
                 serialization="none"
                 mediatype="application/xml"
@@ -747,7 +747,7 @@
 
             <xf:submission
                 id="distinct-versions-submission"
-                resource="/fr/service/persistence/distinct-versions/{encode-for-uri(event('app'))}/{encode-for-uri(event('form'))}"
+                resource="/fr/service/persistence/distinct-versions/{encode-for-uri(event('app'))}/{encode-for-uri(event('form'))}{if ($is-admin) then '?operations=admin' else '?ignore-admin-permissions=true'}"
                 method="get"
                 serialization="none"
                 mediatype="application/xml"
@@ -1107,6 +1107,36 @@
             <fr:row>
                 <xf:group class="{'fr-forms-admin'[$is-admin], 'fr-published-forms'[not($is-admin)]}">
                     <xf:var name="home-page-size" value="xs:integer(xxf:property('oxf.fr.home.page-size'))"/>
+
+                    <xf:var
+                        name="all-available-applications"
+                        value="
+                            xxf:sort(distinct-values((
+                                instance('fr-distinct-apps')/*,
+                                instance('fr-metadata')/form/application-name
+                            )), ., 'text')"/>
+
+                    <xf:var
+                        name="show-app-filter"
+                        value="
+                            count($all-available-applications) gt 1 or
+                            xxf:non-blank(instance()/search-options/local/application-name) or
+                            instance()/search-options/local/application-name/@match != 'exact'"/>
+
+                    <xf:var
+                        name="all-available-forms"
+                        value="
+                            xxf:sort(distinct-values((
+                                instance('fr-distinct-forms-all')/*,
+                                instance('fr-metadata')/form/form-name
+                            )), ., 'text')"/>
+
+                    <xf:var
+                        name="show-form-filter"
+                        value="
+                            count($all-available-forms) gt 1 or
+                            xxf:non-blank(instance()/search-options/local/form-name) or
+                            instance()/search-options/local/form-name/@match != 'exact'"/>
 
                     <xf:group class="fr-top-fields">
 
@@ -1529,10 +1559,7 @@
                                                 instance('fr-distinct-forms-cache')/app[* = $current-form-name]/@name
                                             )), ., 'text')
                                         else
-                                            xxf:sort(distinct-values((
-                                                instance('fr-distinct-apps')/*,
-                                                instance('fr-metadata')/form/application-name
-                                            )), ., 'text')"/>
+                                            $all-available-applications"/>
 
                                 <xf:var
                                     name="available-forms"
@@ -1543,10 +1570,7 @@
                                                 instance('fr-metadata')/form[application-name = $current-app-name]/form-name
                                             )), ., 'text')
                                         else
-                                            xxf:sort(distinct-values((
-                                                instance('fr-distinct-forms-all')/*,
-                                                instance('fr-metadata')/form/form-name
-                                            )), ., 'text')"/>
+                                            $all-available-forms"/>
 
                                 <xf:var
                                     name="available-versions"
@@ -1667,7 +1691,9 @@
                                     </xh:span>
                                 </xh:div>
 
-                                <xh:div
+                                <xf:group
+                                    ref=".[$show-app-filter]"
+                                    xxf:element="div"
                                     class="fr-home-app-filter"
                                     role="group"
                                     aria-label="{frf:removeHtmlTags($fr-resources/home-summary/titles/application-name)}">
@@ -1762,9 +1788,11 @@
                                             <xf:setvalue ref="instance('fr-paging-instance')/page-number" value="1"/>
                                         </xf:action>
                                     </xf:input>
-                                </xh:div>
+                                </xf:group>
 
-                                <xh:div
+                                <xf:group
+                                    ref=".[$show-form-filter]"
+                                    xxf:element="div"
                                     class="fr-home-form-filter"
                                     role="group"
                                     aria-label="{frf:removeHtmlTags($fr-resources/home-summary/titles/form-name)}">
@@ -1852,7 +1880,7 @@
                                             <xf:setvalue ref="instance('fr-paging-instance')/page-number" value="1"/>
                                         </xf:action>
                                     </xf:input>
-                                </xh:div>
+                                </xf:group>
 
                                 <xf:group ref=".[$is-admin and $show-permissions]" class="fr-home-status-filter">
                                     <xf:select1 id="fr-forms-status-select" ref="$local-search/available">
@@ -2410,8 +2438,9 @@
                                         <xh:td class="fr-application-name">
                                             <xf:trigger
                                                 id="fr-app-pill"
+                                                ref=".[$show-app-filter]"
                                                 appearance="minimal"
-                                                class="{'fr-table-pill', 'fr-app-pill', 'fr-pill-neutral', 'fr-pill-active'[$app-pill-active]}">
+                                                class="fr-table-pill fr-app-pill fr-pill-neutral {'fr-pill-active'[$app-pill-active]}">
                                                 <xf:label>
                                                     <xh:span class="visually-hidden">
                                                         <xf:output value="concat(frf:removeHtmlTags($fr-resources/home-summary/titles/application-name), ': ')"/>
@@ -2437,6 +2466,10 @@
                                                     </xf:action>
                                                 </xf:action>
                                             </xf:trigger>
+                                            <xf:output
+                                                ref=".[not($show-app-filter)]"
+                                                class="fr-table-pill fr-app-pill fr-pill-neutral"
+                                                value="$app-name"/>
                                         </xh:td>
                                         <xh:td class="fr-form-name" title="{form-name}">
                                             <xh:a href="{$link}" class="{if (exists($link)) then '' else 'xforms-hidden'}">

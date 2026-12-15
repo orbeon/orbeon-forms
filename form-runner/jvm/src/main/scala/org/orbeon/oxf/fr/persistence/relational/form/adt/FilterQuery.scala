@@ -121,4 +121,13 @@ object FilterQuery {
       matchType               = MatchType.GreaterThan,
       value                   = modifiedSince
     )
+
+  def operationsQuery(operations: OperationsList): FilterQuery[OperationsList] =
+    FilterQuery(
+      metadata                = Metadata.Operations,
+      languageOpt             = None,
+      localRemoteOrCombinator = Local,
+      matchType               = MatchType.Token,
+      value                   = operations
+    )
 }

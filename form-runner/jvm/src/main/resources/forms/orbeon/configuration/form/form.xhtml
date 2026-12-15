@@ -829,6 +829,9 @@
             .orbeon .fr-grid-td.fr-config-has-override .fr-config-size-editor &gt; .xforms-hint {
                 margin-top: 0.55em;
             }
+            .orbeon .fr-grid-td .fr-config-select1 {
+                display: block;
+            }
             .orbeon .fr-grid-td .fr-config-select1 select {
                 width: 100%;
             }
@@ -991,7 +994,8 @@
             .orbeon .fr-config-processes-override-select &gt; .xforms-label {
                 display: none;
             }
-            .orbeon .fr-config-processes-override-select select {
+            .orbeon .fr-config-processes-override-select select,
+            .orbeon .fr-config-processes-override-select .fr-select1-picker {
                 width: auto;
                 min-width: 220px;
                 margin-bottom: 0;
@@ -3221,7 +3225,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="session-heartbeat-value-control" appearance="minimal" ref="session-heartbeat/@selection" class="fr-config-select1">
+                                                <xf:select1 id="session-heartbeat-value-control" appearance="segmented" ref="session-heartbeat/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/session-heartbeat/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/session-heartbeat/hint else replace($form-resources/session-heartbeat/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/session-heartbeat/item">
@@ -3283,7 +3287,7 @@
                                             value="instance('fr-configuration-instance')/themes/theme/@name[frf:isValidStyleThemeName(.)]/string()"/>
                                         <fr:grid id="appearance-theme-grid" ref="$active-scope/curated/appearance">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="style-theme-value-control" appearance="minimal" ref="style-theme/@selection" class="fr-config-select1">
+                                                <xf:select1 id="style-theme-value-control" appearance="search" disable-placeholder="true" ref="style-theme/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/style-theme/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/style-theme/hint else replace($form-resources/style-theme/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/style-theme/item">
@@ -3302,7 +3306,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="global-style-theme-value-control" appearance="minimal" ref="global-style-theme/@selection" class="fr-config-select1">
+                                                <xf:select1 id="global-style-theme-value-control" appearance="search" disable-placeholder="true" ref="global-style-theme/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/global-style-theme/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/global-style-theme/hint else replace($form-resources/global-style-theme/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/global-style-theme/item">
@@ -3321,7 +3325,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="color-scheme-value-control" appearance="minimal" ref="color-scheme/@selection" class="fr-config-select1">
+                                                <xf:select1 id="color-scheme-value-control" appearance="segmented" ref="color-scheme/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/color-scheme/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/color-scheme/hint else replace($form-resources/color-scheme/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/color-scheme/item">
@@ -3336,7 +3340,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="4" w="12">
-                                                <xf:select1 id="html-page-layout-value-control" appearance="minimal" ref="html-page-layout/@selection" class="fr-config-select1">
+                                                <xf:select1 id="html-page-layout-value-control" appearance="segmented" ref="html-page-layout/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/html-page-layout/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/html-page-layout/hint else replace($form-resources/html-page-layout/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/html-page-layout/item">
@@ -3351,7 +3355,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="5" w="12">
-                                                <xf:select1 id="detail-density-value-control" appearance="minimal" ref="detail-density/@selection" class="fr-config-select1">
+                                                <xf:select1 id="detail-density-value-control" appearance="segmented" ref="detail-density/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/detail-density/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/detail-density/hint else replace($form-resources/detail-density/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/detail-density/item">
@@ -3366,7 +3370,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="6" w="12">
-                                                <xf:select1 id="grid-markup-value-control" appearance="minimal" ref="grid-markup/@selection" class="fr-config-select1">
+                                                <xf:select1 id="grid-markup-value-control" appearance="segmented" ref="grid-markup/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/grid-markup/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/grid-markup/hint else replace($form-resources/grid-markup/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/grid-markup/item">
@@ -3442,7 +3446,7 @@
                                         </xh:div>
                                         <fr:grid id="appearance-labels-grid" ref="$active-scope/curated/appearance">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="label-appearance-value-control" appearance="minimal" ref="label-appearance/@selection" class="fr-config-select1">
+                                                <xf:select1 id="label-appearance-value-control" appearance="segmented" ref="label-appearance/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/label-appearance/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/label-appearance/hint else replace($form-resources/label-appearance/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/label-appearance/item">
@@ -3472,7 +3476,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="keyboard-shortcuts-show-hints-value-control" appearance="minimal" ref="keyboard-shortcuts-show-hints/@selection" class="fr-config-select1">
+                                                <xf:select1 id="keyboard-shortcuts-show-hints-value-control" appearance="segmented" ref="keyboard-shortcuts-show-hints/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/keyboard-shortcuts-show-hints/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/keyboard-shortcuts-show-hints/hint else replace($form-resources/keyboard-shortcuts-show-hints/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/keyboard-shortcuts-show-hints/item">
@@ -3496,7 +3500,7 @@
                                         </xh:div>
                                         <fr:grid id="appearance-components-grid" ref="$active-scope/curated/appearance">
                                             <fr:c x="1" y="1" w="4">
-                                                <xf:select1 id="section-appearance-value-control" appearance="minimal" ref="section-appearance/@selection" class="fr-config-select1">
+                                                <xf:select1 id="section-appearance-value-control" appearance="segmented" ref="section-appearance/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/section-appearance/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/section-appearance/hint else replace($form-resources/section-appearance/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/section-appearance/item">
@@ -3511,7 +3515,7 @@
                                             </fr:c>
 
                                             <fr:c x="5" y="1" w="4">
-                                                <xf:select1 id="grid-appearance-value-control" appearance="minimal" ref="grid-appearance/@selection" class="fr-config-select1">
+                                                <xf:select1 id="grid-appearance-value-control" appearance="segmented" ref="grid-appearance/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/grid-appearance/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/grid-appearance/hint else replace($form-resources/grid-appearance/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/grid-appearance/item">
@@ -3526,7 +3530,7 @@
                                             </fr:c>
 
                                             <fr:c x="9" y="1" w="4">
-                                                <xf:select1 id="calculated-value-appearance-value-control" appearance="minimal" ref="calculated-value-appearance/@selection" class="fr-config-select1">
+                                                <xf:select1 id="calculated-value-appearance-value-control" appearance="segmented" ref="calculated-value-appearance/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/calculated-value-appearance/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/calculated-value-appearance/hint else replace($form-resources/calculated-value-appearance/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/calculated-value-appearance/item">
@@ -4147,7 +4151,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="summary-search-options-opened-on-load-value-control" appearance="minimal" ref="summary-search-options-opened-on-load/@selection" class="fr-config-select1">
+                                                <xf:select1 id="summary-search-options-opened-on-load-value-control" appearance="segmented" ref="summary-search-options-opened-on-load/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/summary-search-options-opened-on-load/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/summary-search-options-opened-on-load/hint else replace($form-resources/summary-search-options-opened-on-load/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/summary-search-options-opened-on-load/item">
@@ -4184,7 +4188,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="summary-show-version-selector-value-control" appearance="minimal" ref="summary-show-version-selector/@selection" class="fr-config-select1">
+                                                <xf:select1 id="summary-show-version-selector-value-control" appearance="segmented" ref="summary-show-version-selector/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/summary-show-version-selector/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/summary-show-version-selector/hint else replace($form-resources/summary-show-version-selector/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/summary-show-version-selector/item">
@@ -4265,7 +4269,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="autosave-delay" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="autosave-delay-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="autosave-delay-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/autosave-delay/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/autosave-modes/disabled"/>
@@ -4309,7 +4313,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="session-expiration-dialog-enabled-value-control" appearance="minimal" ref="session-expiration-dialog-enabled/@selection" class="fr-config-select1">
+                                                <xf:select1 id="session-expiration-dialog-enabled-value-control" appearance="segmented" ref="session-expiration-dialog-enabled/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/session-expiration-dialog-enabled/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/session-expiration-dialog-enabled/hint else replace($form-resources/session-expiration-dialog-enabled/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/session-expiration-dialog-enabled/item">
@@ -4398,7 +4402,7 @@
                                         </xh:div>
                                         <fr:grid id="detail-validation-grid" ref="$active-scope/curated/detail">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="validate-selection-controls-choices-value-control" appearance="minimal" ref="validate-selection-controls-choices/@selection" class="fr-config-select1">
+                                                <xf:select1 id="validate-selection-controls-choices-value-control" appearance="segmented" ref="validate-selection-controls-choices/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/validate-selection-controls-choices/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/validate-selection-controls-choices/hint else replace($form-resources/validate-selection-controls-choices/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/validate-selection-controls-choices/item">
@@ -4466,7 +4470,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="6">
-                                                <xf:select1 id="error-summary-visit-value-changed-value-control" appearance="minimal" ref="error-summary-visit-value-changed/@selection" class="fr-config-select1">
+                                                <xf:select1 id="error-summary-visit-value-changed-value-control" appearance="segmented" ref="error-summary-visit-value-changed/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/error-summary-visit-value-changed/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/error-summary-visit-value-changed/hint"/>
                                                     <xf:itemset ref="$form-resources/error-summary-visit-value-changed/item">
@@ -4481,7 +4485,7 @@
                                             </fr:c>
 
                                             <fr:c x="7" y="2" w="6">
-                                                <xf:select1 id="error-summary-visit-invalid-value-control" appearance="minimal" ref="error-summary-visit-invalid/@selection" class="fr-config-select1">
+                                                <xf:select1 id="error-summary-visit-invalid-value-control" appearance="segmented" ref="error-summary-visit-invalid/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/error-summary-visit-invalid/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/error-summary-visit-invalid/hint"/>
                                                     <xf:itemset ref="$form-resources/error-summary-visit-invalid/item">
@@ -4505,7 +4509,7 @@
                                         </xh:div>
                                         <fr:grid id="detail-focus-grid" ref="$active-scope/curated/detail">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="initial-focus-value-control" appearance="minimal" ref="initial-focus/@selection" class="fr-config-select1">
+                                                <xf:select1 id="initial-focus-value-control" appearance="segmented" ref="initial-focus/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/initial-focus/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/initial-focus/hint else replace($form-resources/initial-focus/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/initial-focus/item">
@@ -4520,7 +4524,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="automatic-hints-value-control" appearance="minimal" ref="automatic-hints/@selection" class="fr-config-select1">
+                                                <xf:select1 id="automatic-hints-value-control" appearance="segmented" ref="automatic-hints/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/automatic-hints/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/automatic-hints/hint else replace($form-resources/automatic-hints/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/automatic-hints/item">
@@ -4535,7 +4539,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="grid-tab-order-value-control" appearance="minimal" ref="grid-tab-order/@selection" class="fr-config-select1">
+                                                <xf:select1 id="grid-tab-order-value-control" appearance="segmented" ref="grid-tab-order/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/grid-tab-order/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/grid-tab-order/hint else replace($form-resources/grid-tab-order/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/grid-tab-order/item">
@@ -4559,7 +4563,7 @@
                                         </xh:div>
                                         <fr:grid id="detail-sections-grid" ref="$active-scope/curated/detail">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="section-collapsible-value-control" appearance="minimal" ref="section-collapsible/@selection" class="fr-config-select1">
+                                                <xf:select1 id="section-collapsible-value-control" appearance="segmented" ref="section-collapsible/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/section-collapsible/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/section-collapsible/hint else replace($form-resources/section-collapsible/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/section-collapsible/item">
@@ -4574,7 +4578,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="section-animate-value-control" appearance="minimal" ref="section-animate/@selection" class="fr-config-select1">
+                                                <xf:select1 id="section-animate-value-control" appearance="segmented" ref="section-animate/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/section-animate/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/section-animate/hint else replace($form-resources/section-animate/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/section-animate/item">
@@ -4628,7 +4632,7 @@
                                         </xh:div>
                                         <fr:grid id="detail-singleton-grid" ref="$active-scope/curated/detail">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="singleton-enabled-value-control" appearance="minimal" ref="singleton-enabled/@selection" class="fr-config-select1">
+                                                <xf:select1 id="singleton-enabled-value-control" appearance="segmented" ref="singleton-enabled/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/singleton-enabled/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/singleton-enabled/hint else replace($form-resources/singleton-enabled/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/singleton-enabled/item">
@@ -4681,7 +4685,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="toc-min-sections" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="toc-min-sections-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="toc-min-sections-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/toc-min-sections/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/toc-min-sections-modes/unset"/>
@@ -4709,7 +4713,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="toc-position-value-control" appearance="minimal" ref="toc-position/@selection" class="fr-config-select1">
+                                                <xf:select1 id="toc-position-value-control" appearance="segmented" ref="toc-position/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/toc-position/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/toc-position/hint else replace($form-resources/toc-position/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/toc-position/item">
@@ -4750,7 +4754,7 @@
                                         </xh:div>
                                         <fr:grid id="detail-messages-grid" ref="$active-scope/curated/detail">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="messages-appearance-value-control" appearance="minimal" ref="messages-appearance/@selection" class="fr-config-select1">
+                                                <xf:select1 id="messages-appearance-value-control" appearance="segmented" ref="messages-appearance/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/messages-appearance/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/messages-appearance/hint else replace($form-resources/messages-appearance/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/messages-appearance/item">
@@ -4803,7 +4807,7 @@
                                         </xh:div>
                                         <fr:grid id="detail-ai-grid" ref="$active-scope/curated/detail">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="detail-ai-enable-value-control" appearance="minimal" ref="detail-ai-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="detail-ai-enable-value-control" appearance="segmented" ref="detail-ai-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/detail-ai-enable/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/detail-ai-enable/hint else replace($form-resources/detail-ai-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/detail-ai-enable/item">
@@ -4978,7 +4982,7 @@
                                         </xh:div>
                                         <fr:grid id="wizard-nav-grid" ref="$active-scope/curated/wizard">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="wizard-view-value-control" appearance="minimal" ref="wizard-view/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-view-value-control" appearance="segmented" ref="wizard-view/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-view/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-view/hint else replace($form-resources/wizard-view/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-view/item">
@@ -4993,7 +4997,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="wizard-mode-value-control" appearance="minimal" ref="wizard-mode/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-mode-value-control" appearance="segmented" ref="wizard-mode/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-mode/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-mode/hint else replace($form-resources/wizard-mode/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-mode/item">
@@ -5008,7 +5012,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="wizard-subsections-nav-value-control" appearance="minimal" ref="wizard-subsections-nav/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-subsections-nav-value-control" appearance="segmented" ref="wizard-subsections-nav/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-subsections-nav/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-subsections-nav/hint else replace($form-resources/wizard-subsections-nav/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-subsections-nav/item">
@@ -5047,7 +5051,7 @@
                                         </xh:div>
                                         <fr:grid id="wizard-toc-grid" ref="$active-scope/curated/wizard">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="wizard-toc-position-value-control" appearance="minimal" ref="wizard-toc-position/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-toc-position-value-control" appearance="segmented" ref="wizard-toc-position/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-toc-position/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-toc-position/hint else replace($form-resources/wizard-toc-position/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-toc-position/item">
@@ -5077,7 +5081,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="wizard-section-status-value-control" appearance="minimal" ref="wizard-section-status/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-section-status-value-control" appearance="segmented" ref="wizard-section-status/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-section-status/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-section-status/hint else replace($form-resources/wizard-section-status/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-section-status/item">
@@ -5101,7 +5105,7 @@
                                         </xh:div>
                                         <fr:grid id="wizard-url-grid" ref="$active-scope/curated/wizard">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="wizard-allow-url-param-value-control" appearance="minimal" ref="wizard-allow-url-param/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-allow-url-param-value-control" appearance="segmented" ref="wizard-allow-url-param/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-allow-url-param/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-allow-url-param/hint else replace($form-resources/wizard-allow-url-param/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-allow-url-param/item">
@@ -5116,7 +5120,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="wizard-update-url-param-value-control" appearance="minimal" ref="wizard-update-url-param/@selection" class="fr-config-select1">
+                                                <xf:select1 id="wizard-update-url-param-value-control" appearance="segmented" ref="wizard-update-url-param/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-update-url-param/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-update-url-param/hint else replace($form-resources/wizard-update-url-param/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/wizard-update-url-param/item">
@@ -5153,7 +5157,7 @@
                                 </xh:div>
                                 <fr:grid id="formulas-grid" ref="$active-scope/curated/formulas">
                                     <fr:c x="1" y="1" w="12">
-                                        <xf:select1 id="readonly-disable-calculate-value-control" appearance="minimal" ref="readonly-disable-calculate/@selection" class="fr-config-select1">
+                                        <xf:select1 id="readonly-disable-calculate-value-control" appearance="segmented" ref="readonly-disable-calculate/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/readonly-disable-calculate/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/readonly-disable-calculate/hint else replace($form-resources/readonly-disable-calculate/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:itemset ref="$form-resources/readonly-disable-calculate/item">
@@ -5168,7 +5172,7 @@
                                     </fr:c>
 
                                     <fr:c x="1" y="2" w="12">
-                                        <xf:select1 id="nonrelevant-value-control" appearance="minimal" ref="nonrelevant/@selection" class="fr-config-select1">
+                                        <xf:select1 id="nonrelevant-value-control" appearance="segmented" ref="nonrelevant/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/nonrelevant/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/nonrelevant/hint else replace($form-resources/nonrelevant/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:itemset ref="$form-resources/nonrelevant/item">
@@ -5183,7 +5187,7 @@
                                     </fr:c>
 
                                     <fr:c x="1" y="3" w="12">
-                                        <xf:select1 id="analysis-calculate-value-control" appearance="minimal" ref="analysis-calculate/@selection" class="fr-config-select1">
+                                        <xf:select1 id="analysis-calculate-value-control" appearance="segmented" ref="analysis-calculate/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/analysis-calculate/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/analysis-calculate/hint else replace($form-resources/analysis-calculate/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:itemset ref="$form-resources/analysis-calculate/item">
@@ -5245,20 +5249,17 @@
                                 <!-- Toolbar: Override Built-in Process + Add Custom Process -->
                                 <xh:div class="fr-config-processes-toolbar">
                                     <xh:div class="fr-config-processes-override-group">
-                                        <xf:select1
+                                        <fr:dropdown-select1-search
                                             id="override-builtin-process-select"
                                             ref="instance('fr-configuration-ui-instance')/process-editor/override-selection"
+                                            placeholder="{$form-resources/processes-section/override-placeholder}"
                                             class="fr-config-processes-override-select">
                                             <xf:label ref="$form-resources/processes-section/override-placeholder"/>
-                                            <xf:item>
-                                                <xf:label ref="$form-resources/processes-section/override-placeholder"/>
-                                                <xf:value/>
-                                            </xf:item>
                                             <xf:itemset ref="$available-builtin-processes">
                                                 <xf:label value="."/>
                                                 <xf:value value="."/>
                                             </xf:itemset>
-                                        </xf:select1>
+                                        </fr:dropdown-select1-search>
                                         <xf:trigger
                                             id="override-builtin-process-button"
                                             ref="instance('fr-configuration-ui-instance')/process-editor/override-selection[xxf:non-blank()]">
@@ -5507,7 +5508,7 @@
                                 </xh:div>
                                 <fr:grid id="lease-grid" ref="$active-scope/curated/lease">
                                     <fr:c x="1" y="1" w="12">
-                                        <xf:select1 id="lease-enabled-value-control" appearance="minimal" ref="lease-enabled/@selection" class="fr-config-select1">
+                                        <xf:select1 id="lease-enabled-value-control" appearance="segmented" ref="lease-enabled/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/lease-enabled/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/lease-enabled/hint else replace($form-resources/lease-enabled/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:itemset ref="$form-resources/lease-enabled/item">
@@ -5598,7 +5599,7 @@
                                             </xf:action>
                                         </fr:checkbox-input>
                                         <xf:group ref="attachment-max-size-per-file" class="fr-config-value-control fr-config-size-editor">
-                                            <xf:select1 id="attachment-max-size-per-file-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                            <xf:select1 id="attachment-max-size-per-file-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                 <xf:label ref="$form-resources/attachment-max-size-per-file/label"/>
                                                 <xf:item>
                                                     <xf:label ref="$form-resources/size-modes/unlimited"/>
@@ -5633,7 +5634,7 @@
                                             </xf:action>
                                         </fr:checkbox-input>
                                         <xf:group ref="attachment-max-size-aggregate-per-control" class="fr-config-value-control fr-config-size-editor">
-                                            <xf:select1 id="attachment-max-size-aggregate-per-control-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                            <xf:select1 id="attachment-max-size-aggregate-per-control-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                 <xf:label ref="$form-resources/attachment-max-size-aggregate-per-control/label"/>
                                                 <xf:item>
                                                     <xf:label ref="$form-resources/size-modes/unlimited"/>
@@ -5668,7 +5669,7 @@
                                             </xf:action>
                                         </fr:checkbox-input>
                                         <xf:group ref="attachment-max-size-aggregate-per-form" class="fr-config-value-control fr-config-size-editor">
-                                            <xf:select1 id="attachment-max-size-aggregate-per-form-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                            <xf:select1 id="attachment-max-size-aggregate-per-form-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                 <xf:label ref="$form-resources/attachment-max-size-aggregate-per-form/label"/>
                                                 <xf:item>
                                                     <xf:label ref="$form-resources/size-modes/unlimited"/>
@@ -5702,7 +5703,7 @@
                                             </xf:action>
                                         </fr:checkbox-input>
                                         <xf:group ref="attachment-max-files-per-control" class="fr-config-value-control fr-config-size-editor">
-                                            <xf:select1 id="attachment-max-files-per-control-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                            <xf:select1 id="attachment-max-files-per-control-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                 <xf:label ref="$form-resources/attachment-max-files-per-control/label"/>
                                                 <xf:item>
                                                     <xf:label ref="$form-resources/max-files-modes/unlimited"/>
@@ -5736,7 +5737,7 @@
                                     </fr:c>
 
                                     <fr:c x="1" y="6" w="12">
-                                        <xf:select1 id="upload-reject-empty-files-value-control" appearance="minimal" ref="upload-reject-empty-files/@selection" class="fr-config-select1">
+                                        <xf:select1 id="upload-reject-empty-files-value-control" appearance="segmented" ref="upload-reject-empty-files/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/upload-reject-empty-files/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/upload-reject-empty-files/hint else replace($form-resources/upload-reject-empty-files/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                             <xf:itemset ref="$form-resources/upload-reject-empty-files/item">
@@ -5846,7 +5847,7 @@
                                             </fr:c>
 
                                             <fr:c x="7" y="1" w="6">
-                                                <xf:select1 id="recaptcha-theme-value-control" appearance="minimal" ref="recaptcha-theme/@selection" class="fr-config-select1">
+                                                <xf:select1 id="recaptcha-theme-value-control" appearance="segmented" ref="recaptcha-theme/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/recaptcha-theme/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/recaptcha-theme/hint else replace($form-resources/recaptcha-theme/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/recaptcha-theme/item">
@@ -6056,7 +6057,7 @@
                                             </fr:c>
 
                                             <fr:c x="7" y="1" w="6">
-                                                <xf:select1 id="friendly-captcha-start-mode-value-control" appearance="minimal" ref="friendly-captcha-start-mode/@selection" class="fr-config-select1">
+                                                <xf:select1 id="friendly-captcha-start-mode-value-control" appearance="segmented" ref="friendly-captcha-start-mode/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/friendly-captcha-start-mode/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/friendly-captcha-start-mode/hint else replace($form-resources/friendly-captcha-start-mode/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/friendly-captcha-start-mode/item">
@@ -6369,7 +6370,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="home-search-options-opened-on-load-value-control" appearance="minimal" ref="home-search-options-opened-on-load/@selection" class="fr-config-select1">
+                                                <xf:select1 id="home-search-options-opened-on-load-value-control" appearance="segmented" ref="home-search-options-opened-on-load/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/home-search-options-opened-on-load/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/home-search-options-opened-on-load/hint else replace($form-resources/home-search-options-opened-on-load/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/home-search-options-opened-on-load/item">
@@ -6407,7 +6408,7 @@
                                         </xh:div>
                                         <fr:grid id="admin-analytics-grid" ref="$active-scope/curated/admin">
                                             <fr:c x="1" y="1" w="6">
-                                                <xf:select1 id="analytics-enable-value-control" appearance="minimal" ref="analytics-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="analytics-enable-value-control" appearance="segmented" ref="analytics-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/analytics-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/analytics-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/analytics-enable/item">
@@ -6422,7 +6423,7 @@
                                             </fr:c>
 
                                             <fr:c x="7" y="1" w="6">
-                                                <xf:select1 id="analytics-show-usernames-value-control" appearance="minimal" ref="analytics-show-usernames/@selection" class="fr-config-select1">
+                                                <xf:select1 id="analytics-show-usernames-value-control" appearance="segmented" ref="analytics-show-usernames/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/analytics-show-usernames/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/analytics-show-usernames/hint"/>
                                                     <xf:itemset ref="$form-resources/analytics-show-usernames/item">
@@ -6500,7 +6501,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="6">
-                                                <xf:select1 id="console-history-enable-value-control" appearance="minimal" ref="console-history-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="console-history-enable-value-control" appearance="segmented" ref="console-history-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/console-history-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/console-history-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/console-history-enable/item">
@@ -6566,7 +6567,7 @@
                                         </xh:div>
                                         <fr:grid id="pdf-page-grid" ref="$active-scope/curated/pdf">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="rendered-page-orientation-value-control" appearance="minimal" ref="rendered-page-orientation/@selection" class="fr-config-select1">
+                                                <xf:select1 id="rendered-page-orientation-value-control" appearance="segmented" ref="rendered-page-orientation/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/rendered-page-orientation/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/rendered-page-orientation/hint else replace($form-resources/rendered-page-orientation/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/rendered-page-orientation/item">
@@ -6581,7 +6582,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="rendered-page-size-value-control" appearance="minimal" ref="rendered-page-size/@selection" class="fr-config-select1">
+                                                <xf:select1 id="rendered-page-size-value-control" appearance="segmented" ref="rendered-page-size/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/rendered-page-size/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/rendered-page-size/hint else replace($form-resources/rendered-page-size/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/rendered-page-size/item">
@@ -6687,7 +6688,7 @@
                                         </xh:div>
                                         <fr:grid id="pdf-standards-grid" ref="$active-scope/curated/pdf">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="pdf-accessibility-value-control" appearance="minimal" ref="pdf-accessibility/@selection" class="fr-config-select1">
+                                                <xf:select1 id="pdf-accessibility-value-control" appearance="segmented" ref="pdf-accessibility/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-accessibility/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-accessibility/hint else replace($form-resources/pdf-accessibility/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/pdf-accessibility/item">
@@ -6702,7 +6703,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="pdf-a-value-control" appearance="minimal" ref="pdf-a/@selection" class="fr-config-select1">
+                                                <xf:select1 id="pdf-a-value-control" appearance="search" disable-placeholder="true" ref="pdf-a/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-a/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-a/hint else replace($form-resources/pdf-a/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/pdf-a/item">
@@ -6717,7 +6718,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="pdf-color-mode-value-control" appearance="minimal" ref="pdf-color-mode/@selection" class="fr-config-select1">
+                                                <xf:select1 id="pdf-color-mode-value-control" appearance="segmented" ref="pdf-color-mode/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-color-mode/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-color-mode/hint else replace($form-resources/pdf-color-mode/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/pdf-color-mode/item">
@@ -6746,7 +6747,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="5" w="12">
-                                                <xf:select1 id="pdf-hyperlinks-value-control" appearance="minimal" ref="pdf-hyperlinks/@selection" class="fr-config-select1">
+                                                <xf:select1 id="pdf-hyperlinks-value-control" appearance="segmented" ref="pdf-hyperlinks/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-hyperlinks/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-hyperlinks/hint else replace($form-resources/pdf-hyperlinks/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/pdf-hyperlinks/item">
@@ -6761,7 +6762,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="6" w="12">
-                                                <xf:select1 id="pdf-barcode-value-control" appearance="minimal" ref="pdf-barcode/@selection" class="fr-config-select1">
+                                                <xf:select1 id="pdf-barcode-value-control" appearance="segmented" ref="pdf-barcode/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-barcode/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-barcode/hint else replace($form-resources/pdf-barcode/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/pdf-barcode/item">
@@ -6776,7 +6777,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="7" w="12">
-                                                <xf:select1 id="pdf-disable-if-invalid-value-control" appearance="minimal" ref="pdf-disable-if-invalid/@selection" class="fr-config-select1">
+                                                <xf:select1 id="pdf-disable-if-invalid-value-control" appearance="segmented" ref="pdf-disable-if-invalid/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-disable-if-invalid/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-disable-if-invalid/hint else replace($form-resources/pdf-disable-if-invalid/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/pdf-disable-if-invalid/item">
@@ -6903,7 +6904,7 @@
                                         </xh:div>
                                         <fr:grid id="email-transport-grid" ref="$active-scope/curated/email">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="email-transport-value-control" appearance="minimal" ref="email-transport/@selection" class="fr-config-select1">
+                                                <xf:select1 id="email-transport-value-control" appearance="segmented" ref="email-transport/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/email-transport/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/email-transport/hint else replace($form-resources/email-transport/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/email-transport/item">
@@ -6948,7 +6949,7 @@
                                                 </fr:c>
 
                                                 <fr:c x="1" y="3" w="12">
-                                                    <xf:select1 id="email-smtp-encryption-value-control" appearance="minimal" ref="email-smtp-encryption/@selection" class="fr-config-select1">
+                                                    <xf:select1 id="email-smtp-encryption-value-control" appearance="segmented" ref="email-smtp-encryption/@selection" class="fr-config-select1">
                                                         <xf:label ref="$form-resources/email-smtp-encryption/label"/>
                                                         <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/email-smtp-encryption/hint else replace($form-resources/email-smtp-encryption/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                         <xf:itemset ref="$form-resources/email-smtp-encryption/item">
@@ -7624,7 +7625,7 @@
                                         </xh:div>
                                         <fr:grid id="export-grid" ref="$active-scope/curated/import">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="export-page-enable-value-control" appearance="minimal" ref="export-page-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="export-page-enable-value-control" appearance="segmented" ref="export-page-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/export-page-enable/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/export-page-enable/hint else replace($form-resources/export-page-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/export-page-enable/item">
@@ -7665,7 +7666,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="import-allow-invalid-documents-value-control" appearance="minimal" ref="import-allow-invalid-documents/@selection" class="fr-config-select1">
+                                                <xf:select1 id="import-allow-invalid-documents-value-control" appearance="segmented" ref="import-allow-invalid-documents/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-allow-invalid-documents/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-allow-invalid-documents/hint else replace($form-resources/import-allow-invalid-documents/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/import-allow-invalid-documents/item">
@@ -7680,7 +7681,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="import-allow-delete-existing-records-value-control" appearance="minimal" ref="import-allow-delete-existing-records/@selection" class="fr-config-select1">
+                                                <xf:select1 id="import-allow-delete-existing-records-value-control" appearance="segmented" ref="import-allow-delete-existing-records/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-allow-delete-existing-records/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-allow-delete-existing-records/hint else replace($form-resources/import-allow-delete-existing-records/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/import-allow-delete-existing-records/item">
@@ -7695,7 +7696,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="4" w="12">
-                                                <xf:select1 id="import-restrict-to-latest-version-value-control" appearance="minimal" ref="import-restrict-to-latest-version/@selection" class="fr-config-select1">
+                                                <xf:select1 id="import-restrict-to-latest-version-value-control" appearance="segmented" ref="import-restrict-to-latest-version/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-restrict-to-latest-version/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-restrict-to-latest-version/hint else replace($form-resources/import-restrict-to-latest-version/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/import-restrict-to-latest-version/item">
@@ -7710,7 +7711,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="5" w="12">
-                                                <xf:select1 id="import-show-app-form-names-value-control" appearance="minimal" ref="import-show-app-form-names/@selection" class="fr-config-select1">
+                                                <xf:select1 id="import-show-app-form-names-value-control" appearance="segmented" ref="import-show-app-form-names/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-show-app-form-names/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-show-app-form-names/hint else replace($form-resources/import-show-app-form-names/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/import-show-app-form-names/item">
@@ -7981,7 +7982,7 @@
                                         </xh:div>
                                         <fr:grid id="fb-publishing-grid" ref="$active-scope/curated/form-builder">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="fb-form-title-required-value-control" appearance="minimal" ref="fb-form-title-required/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fb-form-title-required-value-control" appearance="segmented" ref="fb-form-title-required/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-form-title-required/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/fb-form-title-required/hint else replace($form-resources/fb-form-title-required/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/fb-form-title-required/item">
@@ -7996,7 +7997,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="2" w="12">
-                                                <xf:select1 id="fb-form-description-required-value-control" appearance="minimal" ref="fb-form-description-required/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fb-form-description-required-value-control" appearance="segmented" ref="fb-form-description-required/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-form-description-required/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/fb-form-description-required/hint else replace($form-resources/fb-form-description-required/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/fb-form-description-required/item">
@@ -8011,7 +8012,7 @@
                                             </fr:c>
 
                                             <fr:c x="1" y="3" w="12">
-                                                <xf:select1 id="fb-metadata-logo-value-control" appearance="minimal" ref="fb-metadata-logo/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fb-metadata-logo-value-control" appearance="segmented" ref="fb-metadata-logo/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-metadata-logo/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/fb-metadata-logo/hint else replace($form-resources/fb-metadata-logo/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/fb-metadata-logo/item">
@@ -8215,7 +8216,7 @@
                                         </xh:div>
                                         <fr:grid id="fb-ai-grid" ref="$active-scope/curated/ai">
                                             <fr:c x="1" y="1" w="6">
-                                                <xf:select1 id="fb-ai-proxy-enable-value-control" appearance="minimal" ref="fb-ai-proxy-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fb-ai-proxy-enable-value-control" appearance="segmented" ref="fb-ai-proxy-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-ai-proxy-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-proxy-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/fb-ai-proxy-enable/item">
@@ -8547,7 +8548,7 @@
                                         </xh:div>
                                         <fr:grid id="fr-ai-grid" ref="$active-scope/curated/ai">
                                             <fr:c x="1" y="1" w="6">
-                                                <xf:select1 id="fr-ai-proxy-enable-value-control" appearance="minimal" ref="fr-ai-proxy-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fr-ai-proxy-enable-value-control" appearance="segmented" ref="fr-ai-proxy-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fr-ai-proxy-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-ai-proxy-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/fr-ai-proxy-enable/item">
@@ -8900,7 +8901,7 @@
                                         </xh:div>
                                         <fr:grid id="fb-mcp-grid" ref="$active-scope/curated/mcp">
                                             <fr:c x="1" y="1" w="6">
-                                                <xf:select1 id="fb-mcp-enable-value-control" appearance="minimal" ref="fb-mcp-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fb-mcp-enable-value-control" appearance="segmented" ref="fb-mcp-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-mcp-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-mcp-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/fb-mcp-enable/item">
@@ -8915,7 +8916,7 @@
                                             </fr:c>
 
                                             <fr:c x="7" y="1" w="6">
-                                                <xf:select1 id="fb-mcp-token-enable-value-control" appearance="minimal" ref="fb-mcp-token-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fb-mcp-token-enable-value-control" appearance="segmented" ref="fb-mcp-token-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-mcp-token-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-mcp-token-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/fb-mcp-token-enable/item">
@@ -9091,7 +9092,7 @@
                                         </xh:div>
                                         <fr:grid id="fr-mcp-grid" ref="$active-scope/curated/mcp">
                                             <fr:c x="1" y="1" w="6">
-                                                <xf:select1 id="fr-mcp-enable-value-control" appearance="minimal" ref="fr-mcp-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fr-mcp-enable-value-control" appearance="segmented" ref="fr-mcp-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fr-mcp-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-mcp-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/fr-mcp-enable/item">
@@ -9106,7 +9107,7 @@
                                             </fr:c>
 
                                             <fr:c x="7" y="1" w="6">
-                                                <xf:select1 id="fr-mcp-token-enable-value-control" appearance="minimal" ref="fr-mcp-token-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="fr-mcp-token-enable-value-control" appearance="segmented" ref="fr-mcp-token-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fr-mcp-token-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-mcp-token-enable/hint"/>
                                                     <xf:itemset ref="$form-resources/fr-mcp-token-enable/item">
@@ -9354,7 +9355,7 @@
                                         </xh:div>
                                         <fr:grid id="security-user-menu-grid" ref="$active-scope/curated/security">
                                             <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="auth-user-menu-enable-value-control" appearance="minimal" ref="auth-user-menu-enable/@selection" class="fr-config-select1">
+                                                <xf:select1 id="auth-user-menu-enable-value-control" appearance="segmented" ref="auth-user-menu-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/auth-user-menu-enable/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/auth-user-menu-enable/hint else replace($form-resources/auth-user-menu-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:itemset ref="$form-resources/auth-user-menu-enable/item">
@@ -10650,7 +10651,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-documents-max-size-bytes" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-documents-max-size-bytes-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-documents-max-size-bytes-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-documents-max-size-bytes/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/size-modes/heap-percent"/>
@@ -10692,7 +10693,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-documents-max-idle" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-documents-max-idle-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-documents-max-idle-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-documents-max-idle/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/idle-timeout-modes/unlimited"/>
@@ -10758,7 +10759,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-static-state-max-size-bytes" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-static-state-max-size-bytes-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-static-state-max-size-bytes-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-static-state-max-size-bytes/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/size-modes/heap-percent"/>
@@ -10800,7 +10801,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-static-state-max-idle" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-static-state-max-idle-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-static-state-max-idle-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-static-state-max-idle/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/idle-timeout-modes/unlimited"/>
@@ -10866,7 +10867,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-pipelines-max-size-bytes" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-pipelines-max-size-bytes-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-pipelines-max-size-bytes-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-pipelines-max-size-bytes/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/size-modes/heap-percent"/>
@@ -10908,7 +10909,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-pipelines-max-idle" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-pipelines-max-idle-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-pipelines-max-idle-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-pipelines-max-idle/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/idle-timeout-modes/unlimited"/>
@@ -10974,7 +10975,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-xpath-max-size-bytes" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-xpath-max-size-bytes-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-xpath-max-size-bytes-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-xpath-max-size-bytes/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/size-modes/heap-percent"/>
@@ -11016,7 +11017,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-xpath-max-idle" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-xpath-max-idle-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-xpath-max-idle-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-xpath-max-idle/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/idle-timeout-modes/unlimited"/>
@@ -11082,7 +11083,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-shared-instances-max-size-bytes" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-shared-instances-max-size-bytes-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-shared-instances-max-size-bytes-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-shared-instances-max-size-bytes/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/size-modes/heap-percent"/>
@@ -11124,7 +11125,7 @@
                                                     </xf:action>
                                                 </fr:checkbox-input>
                                                 <xf:group ref="cache-shared-instances-max-idle" class="fr-config-value-control fr-config-size-editor">
-                                                    <xf:select1 id="cache-shared-instances-max-idle-mode-control" ref="mode" appearance="full xxf:horizontal" class="fr-config-mode-radio">
+                                                    <xf:select1 id="cache-shared-instances-max-idle-mode-control" ref="mode" appearance="segmented" class="fr-config-mode-radio">
                                                         <xf:label ref="$form-resources/cache-shared-instances-max-idle/label"/>
                                                         <xf:item>
                                                             <xf:label ref="$form-resources/idle-timeout-modes/unlimited"/>
@@ -11482,7 +11483,7 @@
 
                         <!-- Override Level -->
                         <xf:group ref=".[$dlg-level != 'global-profile']" class="fr-config-scope-dialog-field">
-                            <xf:select1 id="scope-dialog-level-control" ref="level" appearance="full xxf:horizontal">
+                            <xf:select1 id="scope-dialog-level-control" ref="level" appearance="segmented">
                                 <xf:label ref="$form-resources/scopes/level-label"/>
                                 <xf:item>
                                     <xf:label ref="$form-resources/scopes/level-app"/>
@@ -11498,7 +11499,7 @@
                         <!-- Application -->
                         <xf:group ref=".[$dlg-level != 'global-profile']" class="fr-config-scope-dialog-field">
                             <xf:group ref=".[exists($published-apps)]">
-                                <fr:open-select1 id="scope-dialog-app-select" ref="app" appearance="minimal">
+                                <fr:open-select1 id="scope-dialog-app-select" ref="app" appearance="search">
                                     <xf:label ref="$form-resources/scopes/app-label"/>
                                     <xf:hint ref="$form-resources/scopes/app-hint"/>
                                     <xf:itemset ref="$published-apps">
@@ -11521,7 +11522,7 @@
                         <!-- Form (when level = app-form) -->
                         <xf:group ref=".[$dlg-level = 'app-form']" class="fr-config-scope-dialog-field">
                             <xf:group ref=".[exists($published-forms-for-app)]">
-                                <fr:open-select1 id="scope-dialog-form-select" ref="form" appearance="minimal">
+                                <fr:open-select1 id="scope-dialog-form-select" ref="form" appearance="search">
                                     <xf:label ref="$form-resources/scopes/form-label"/>
                                     <xf:hint ref="$form-resources/scopes/form-hint"/>
                                     <xf:itemset ref="$published-forms-for-app">
@@ -12790,7 +12791,7 @@
 
                         <!-- Force Path-Style Access -->
                         <xh:div class="fr-config-scope-dialog-field">
-                            <xf:select1 id="s3-dialog-force-path-style-control" appearance="minimal" ref="force-path-style">
+                            <xf:select1 id="s3-dialog-force-path-style-control" appearance="segmented" ref="force-path-style">
                                 <xf:label ref="$form-resources/s3-section/force-path-style-label"/>
                                 <xf:hint
                                     mediatype="text/html"

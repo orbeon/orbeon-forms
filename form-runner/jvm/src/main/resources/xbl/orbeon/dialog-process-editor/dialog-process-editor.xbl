@@ -2290,12 +2290,10 @@
                                                                             <!-- + Parameter menu -->
                                                                             <xf:select1
                                                                                 ref="@_add-param[exists($addable-params) or $allows-custom-params]"
+                                                                                appearance="search"
+                                                                                placeholder="{$r/add-parameter}"
                                                                                 class="fr-process-add-param">
                                                                                 <xf:label value="$r/add-parameter"/>
-                                                                                <xf:item>
-                                                                                    <xf:label ref="$r/add-parameter"/>
-                                                                                    <xf:value/>
-                                                                                </xf:item>
                                                                                 <xf:itemset ref="$addable-params">
                                                                                     <xf:label ref="@name"/>
                                                                                     <xf:value ref="@name"/>
@@ -2493,13 +2491,9 @@
 
                                                                                             <xf:case value="'control-name'">
                                                                                                 <xf:var name="ctrl-items" value="instance('form-context-instance')/controls/item"/>
-                                                                                                <xf:select1 ref=".[$effective-widget = 'control-name']" class="fr-process-param-select1">
+                                                                                                <xf:select1 ref=".[$effective-widget = 'control-name']" appearance="search" placeholder="—" class="fr-process-param-select1">
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:alert value="$alert-text"/>
-                                                                                                    <xf:itemset ref=".[. = '']">
-                                                                                                        <xf:label value="'—'"/>
-                                                                                                        <xf:value/>
-                                                                                                    </xf:itemset>
                                                                                                     <xf:itemset ref="$ctrl-items">
                                                                                                         <xf:label ref="@label"/>
                                                                                                         <xf:value ref="@value"/>
@@ -2513,13 +2507,9 @@
 
                                                                                             <xf:case value="'section-name'">
                                                                                                 <xf:var name="sec-items" value="instance('form-context-instance')/sections/item"/>
-                                                                                                <xf:select1 ref=".[$effective-widget = 'section-name']" class="fr-process-param-select1">
+                                                                                                <xf:select1 ref=".[$effective-widget = 'section-name']" appearance="search" placeholder="—" class="fr-process-param-select1">
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:alert value="$alert-text"/>
-                                                                                                    <xf:itemset ref=".[. = '']">
-                                                                                                        <xf:label value="'—'"/>
-                                                                                                        <xf:value/>
-                                                                                                    </xf:itemset>
                                                                                                     <xf:itemset ref="$sec-items">
                                                                                                         <xf:label ref="@label"/>
                                                                                                         <xf:value ref="@value"/>
@@ -2578,13 +2568,9 @@
                                                                                                 <xf:var
                                                                                                     name="builtin-procs"
                                                                                                     value="instance('actions-instance')/sub-process[@deprecated = 'false' and not(@name = $form-procs)]"/>
-                                                                                                <xf:select1 ref=".[$effective-widget = 'process-name']" class="fr-process-param-select1">
+                                                                                                <xf:select1 ref=".[$effective-widget = 'process-name']" appearance="search" placeholder="—" class="fr-process-param-select1">
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:alert value="$alert-text"/>
-                                                                                                    <xf:itemset ref=".[. = '']">
-                                                                                                        <xf:label value="'—'"/>
-                                                                                                        <xf:value/>
-                                                                                                    </xf:itemset>
                                                                                                     <xf:choices>
                                                                                                         <xf:label ref="$r/categories/form-processes[exists($form-procs)]"/>
                                                                                                         <xf:itemset ref="$form-procs">

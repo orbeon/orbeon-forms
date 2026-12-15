@@ -186,7 +186,7 @@
                 <xsl:choose>
                     <xsl:when test="/*/@allow-wildcard = 'true'">
                         <xh:div class="fr-language-choice-wildcard-group fr-component-group">
-                            <xf:select1 id="wildcard-mode" ref="$binding" appearance="full xxf:horizontal">
+                            <xf:select1 id="wildcard-mode" ref="$binding" appearance="segmented">
                                 <xf:item>
                                     <xf:label value="$wildcard-label"/>
                                     <xf:value>*</xf:value>

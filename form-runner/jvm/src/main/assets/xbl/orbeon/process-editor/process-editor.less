@@ -424,7 +424,8 @@
 
             .xforms-visited.xforms-invalid {
                 input.xforms-input-input,
-                > select {
+                > select,
+                .fr-select1-picker-trigger {
                     border-color: var(--orbeon-error-color);
                 }
             }
@@ -560,14 +561,52 @@
                 }
             }
 
-            .fr-process-add-param {
-                select {
+            .fr-process-add-param:not(.xforms-disabled) {
+                display: inline-flex;
+                width: auto;
+                max-width: 100%;
+
+                select,
+                .fr-select1-picker .fr-select1-picker-trigger {
                     width: auto;
+                    min-height: 0;
                     font-size: 12px;
-                    padding-top: 3px;
-                    padding-bottom: 3px;
+                    padding: 3px 8px;
                     color: var(--orbeon-link-color);
                     border-style: dashed;
+                }
+
+                .fr-select1-picker {
+                    width: auto;
+
+                    .fr-select1-picker-trigger {
+                        &.is-placeholder .fr-select1-picker-trigger-label {
+                            color: inherit;
+                        }
+
+                        .fr-select1-picker-trigger-label {
+                            contain-intrinsic-size: auto 0;
+                        }
+
+                        &:not(.is-placeholder) .fr-select1-picker-trigger-label {
+                            content-visibility: hidden;
+                        }
+
+                        .fr-select1-picker-caret {
+                            position: static;
+                            margin-left: 2px;
+                            transform: none;
+                        }
+                    }
+
+                    &.has-clear .fr-select1-picker-trigger {
+                        padding-right: 8px;
+                    }
+
+                    .fr-select1-picker-trigger-badge,
+                    .fr-select1-picker-clear {
+                        display: none;
+                    }
                 }
             }
 
@@ -632,6 +671,17 @@
                     .fr-process-param-select1 {
                         display: inline-block;
                         max-width: 100%;
+
+                        &.xbl-fr-dropdown-select1-search:not(.xforms-disabled) {
+                            display: inline-block;
+                            min-width: 180px;
+                            max-width: 100%;
+
+                            > .xforms-select1:not(.xforms-disabled) {
+                                display: block;
+                                width: 100%;
+                            }
+                        }
 
                         select {
                             width: auto;

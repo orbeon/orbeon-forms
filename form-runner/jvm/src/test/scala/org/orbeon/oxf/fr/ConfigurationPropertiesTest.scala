@@ -49,6 +49,29 @@ class ConfigurationPropertiesTest
      with AnyFunSpecLike
      with FormRunnerSupport {
 
+  private def unwrapSelect1(ctrl: XFormsControl): XFormsSelect1Control =
+    ControlsIterator(ctrl, includeSelf = true)
+      .collectFirst { case s: XFormsSelect1Control if s.getId != "internal-select1" => s }
+      .get
+
+  private def resolveSelect1(staticId: String): XFormsSelect1Control =
+    unwrapSelect1(resolveObject[XFormsControl](staticId).get)
+
+  private def setOpenSelectOrInputValue(selectId: String, inputId: String, value: String): Unit =
+    resolveObject[XFormsControl](selectId).filter(_.isRelevant) match {
+      case Some(comp: XFormsComponentControl) =>
+        val doc = comp.containingDocument
+        doc.withOutermostActionHandler {
+          withActionAndDoc(doc) {
+            dispatch(name = "fr-change", effectiveId = comp.effectiveId, properties = Map("fr-value" -> Some(value)))
+          }
+        }
+      case Some(ctrl) =>
+        setControlValueWithEventSearchNested(ctrl.effectiveId, value)
+      case None =>
+        setControlValueWithEventSearchNested(resolveObject[XFormsValueControl](inputId).get.effectiveId, value)
+    }
+
   describe("FormRunnerConfiguration XML transformations") {
 
     it("must round-trip empty <properties> to <configuration> with defaults and back to empty <properties>") {
@@ -1346,7 +1369,7 @@ class ConfigurationPropertiesTest
 
             // 2. Add `acme / order` scope via Add Override dialog and select it
             activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-override-button").get.effectiveId)
-            val lvlSel   = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+            val lvlSel   = resolveSelect1("scope-dialog-level-control")
             val formItem = lvlSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
             setControlValueWithEventSearchNested(lvlSel.effectiveId, formItem.externalValue(lvlSel.mustEncodeValues))
 
@@ -1536,7 +1559,7 @@ class ConfigurationPropertiesTest
             // Test curated cache byte-budget (<fr:percentage> + <fr:quantity>), max-idle, and entry-count validation & overrides
             val staticBytesOverride       = resolveObject[XFormsSingleNodeControl]("cache-static-state-max-size-bytes-override-control").get
             val staticBytesOverrideSelect = ControlsIterator(staticBytesOverride, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
-            val staticBytesModeSelect     = resolveObject[XFormsSelect1Control]("cache-static-state-max-size-bytes-mode-control").get
+            val staticBytesModeSelect     = resolveSelect1("cache-static-state-max-size-bytes-mode-control")
             val staticBytesPercent        = resolveObject[XFormsSingleNodeControl]("cache-static-state-max-size-bytes-percent-control").get
             val staticBytesQuantity       = resolveObject[XFormsSingleNodeControl]("cache-static-state-max-size-bytes-value-control").get
 
@@ -1686,9 +1709,11 @@ class ConfigurationPropertiesTest
             assert(! landingCardsEditor.asInstanceOf[XFormsSingleNodeControl].isValid)
 
             val pfAppModeSelect =
-              ControlsIterator(landingCardsEditor, includeSelf = false)
-                .collectFirst { case s: XFormsSelect1Control if isAtCardIteration(s, "fr-lce-pf-app-mode", countAfterAdd) => s }
-                .get
+              unwrapSelect1(
+                ControlsIterator(landingCardsEditor, includeSelf = false)
+                  .find(isAtCardIteration(_, "fr-lce-pf-app-mode", countAfterAdd))
+                  .get
+              )
             val pfSpecificItem = pfAppModeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("specific")).get._1
             setControlValueWithEventSearchNested(pfAppModeSelect.effectiveId, pfSpecificItem.externalValue(pfAppModeSelect.mustEncodeValues))
 
@@ -1784,21 +1809,12 @@ class ConfigurationPropertiesTest
 
             // Add a new Application / Form override (acme / order) via the Add Override modal dialog
             activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-override-button").get.effectiveId)(ec)
-            val levelSelect  = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+            val levelSelect  = resolveSelect1("scope-dialog-level-control")
             val appFormItem  = levelSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
             setControlValueWithEventSearchNested(levelSelect.effectiveId, appFormItem.externalValue(levelSelect.mustEncodeValues))
 
-            val dlgAppControl =
-              resolveObject[XFormsValueControl]("scope-dialog-app-select").filter(_.isRelevant)
-                .orElse(resolveObject[XFormsValueControl]("scope-dialog-app-input").filter(_.isRelevant))
-                .get
-            setControlValueWithEventSearchNested(dlgAppControl.effectiveId, "acme")
-
-            val dlgFormControl =
-              resolveObject[XFormsValueControl]("scope-dialog-form-select").filter(_.isRelevant)
-                .orElse(resolveObject[XFormsValueControl]("scope-dialog-form-input").filter(_.isRelevant))
-                .get
-            setControlValueWithEventSearchNested(dlgFormControl.effectiveId, "order")
+            setOpenSelectOrInputValue("scope-dialog-app-select",  "scope-dialog-app-input",  "acme")
+            setOpenSelectOrInputValue("scope-dialog-form-select", "scope-dialog-form-input", "order")
 
             activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-scope-dialog-button").get.effectiveId)(ec)
 
@@ -1815,26 +1831,11 @@ class ConfigurationPropertiesTest
 
             // Verify duplicate detection when editing a profiled app scope onto an existing (app, profiles) combination
             def setDialogAppValue(appName: String): Unit =
-              resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("scope-dialog-app-select").filter(_.isRelevant) match {
-                case Some(openSelect) =>
-                  val sel1 = ControlsIterator(openSelect, includeSelf = false).collectFirst { case s: XFormsSelect1Control if s.getId == "select1" && s.isRelevant => s }.get
-                  sel1.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left(appName)) match {
-                    case Some((item, _)) =>
-                      setControlValueWithEventSearchNested(sel1.effectiveId, item.externalValue(sel1.mustEncodeValues))
-                    case None =>
-                      val otherItem = sel1.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).toList.last._1
-                      setControlValueWithEventSearchNested(sel1.effectiveId, otherItem.externalValue(sel1.mustEncodeValues))
-                      val otherInput = ControlsIterator(openSelect, includeSelf = false).collectFirst { case vc: XFormsValueControl if vc.getId == "input" && vc.isRelevant => vc }.get
-                      setControlValueWithEventSearchNested(otherInput.effectiveId, appName)
-                  }
-                case None =>
-                  val plainInput = resolveObject[XFormsValueControl]("scope-dialog-app-input").get
-                  setControlValueWithEventSearchNested(plainInput.effectiveId, appName)
-              }
+              setOpenSelectOrInputValue("scope-dialog-app-select", "scope-dialog-app-input", appName)
 
             def openAddAndCreateAppProfile(appName: String, profilesValue: String): Unit = {
               activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("add-override-button").get.effectiveId)(ec)
-              val lvlSel  = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+              val lvlSel  = resolveSelect1("scope-dialog-level-control")
               val appItem = lvlSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app")).get._1
               setControlValueWithEventSearchNested(lvlSel.effectiveId, appItem.externalValue(lvlSel.mustEncodeValues))
               setDialogAppValue(appName)
@@ -1922,7 +1923,7 @@ class ConfigurationPropertiesTest
             activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("select-global-scope-button").get.effectiveId)(ec)
             assert((uiInstance.rootElement / "selected-scope").stringValue == "__global__")
             assert(resolveObject[XFormsSingleNodeControl]("global-available-languages-value-control").get.isRelevant)
-            val globalStyleThemeSelect = resolveObject[XFormsSelect1Control]("global-style-theme-value-control").get
+            val globalStyleThemeSelect = resolveSelect1("global-style-theme-value-control")
             assert(globalStyleThemeSelect.isRelevant)
             val theme2025Item = globalStyleThemeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("2025")).get._1
             setControlValueWithEventSearchNested(globalStyleThemeSelect.effectiveId, theme2025Item.externalValue(globalStyleThemeSelect.mustEncodeValues))
@@ -2304,11 +2305,11 @@ class ConfigurationPropertiesTest
         withTestExternalContext { _ =>
           withFormRunnerDocument(processorService, docOpt.get) {
             mountCategoryTabs(docOpt.get, "appearance-tab")
-            val globalStyleThemeSelect = resolveObject[XFormsSelect1Control]("global-style-theme-value-control").get
+            val globalStyleThemeSelect = resolveSelect1("global-style-theme-value-control")
             val globalTheme2025Item    = globalStyleThemeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("2025")).get._1
             setControlValueWithEventSearchNested(globalStyleThemeSelect.effectiveId, globalTheme2025Item.externalValue(globalStyleThemeSelect.mustEncodeValues))
 
-            val formStyleThemeSelect = resolveObject[XFormsSelect1Control]("style-theme-value-control").get
+            val formStyleThemeSelect = resolveSelect1("style-theme-value-control")
             val formTheme2025Item    = formStyleThemeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("2025")).get._1
             setControlValueWithEventSearchNested(formStyleThemeSelect.effectiveId, formTheme2025Item.externalValue(formStyleThemeSelect.mustEncodeValues))
 
@@ -2474,14 +2475,14 @@ class ConfigurationPropertiesTest
             }
 
             // 2. Configure icon + single label, enabled XPath formula, and modal loading indicator
-            val labelModeCtrl = findInButtonsEditor[XFormsSelect1Control]("fr-be-label-mode-select")
+            val labelModeCtrl = unwrapSelect1(findInButtonsEditor[XFormsControl]("fr-be-label-mode-select"))
             val singleItem    = labelModeCtrl.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("single")).get._1
             setControlValueWithEventSearchNested(labelModeCtrl.effectiveId, singleItem.externalValue(labelModeCtrl.mustEncodeValues))
 
             val singleTextCtrl = findInButtonsEditor[XFormsValueControl]("fr-be-single-label-input")
             setControlValueWithEventSearchNested(singleTextCtrl.effectiveId, "Approve Order")
 
-            val enabledModeCtrl = findInButtonsEditor[XFormsSelect1Control]("fr-be-enabled-mode-select")
+            val enabledModeCtrl = unwrapSelect1(findInButtonsEditor[XFormsControl]("fr-be-enabled-mode-select"))
             val xpathModeItem   = enabledModeCtrl.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("xpath")).get._1
             setControlValueWithEventSearchNested(enabledModeCtrl.effectiveId, xpathModeItem.externalValue(enabledModeCtrl.mustEncodeValues))
 
@@ -2494,7 +2495,7 @@ class ConfigurationPropertiesTest
 
             // Fix XPath formula & select modal loading indicator, then apply
             setControlValueWithEventSearchNested(enabledXpathCtrl.effectiveId, "fr:mode() = 'edit'")
-            val loadingCtrl = findInButtonsEditor[XFormsSelect1Control]("fr-be-loading-select")
+            val loadingCtrl = unwrapSelect1(findInButtonsEditor[XFormsControl]("fr-be-loading-select"))
             val modalItem   = loadingCtrl.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("modal")).get._1
             setControlValueWithEventSearchNested(loadingCtrl.effectiveId, modalItem.externalValue(loadingCtrl.mustEncodeValues))
 
@@ -3324,7 +3325,7 @@ class ConfigurationPropertiesTest
                 // 4. Add `acme / order` override scope, switch Email Transport to `sendgrid` (revealing `SendGrid API Key` and hiding SMTP fields),
                 //    and configure scoped SendGrid API Key + reCAPTCHA v2 Private Key
                 activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
-                val levelSel  = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+                val levelSel  = resolveSelect1("scope-dialog-level-control")
                 val appFormIt = levelSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
                 setControlValueWithEventSearchNested(levelSel.effectiveId, appFormIt.externalValue(levelSel.mustEncodeValues))
                 doc.withOutermostActionHandler {
@@ -3335,7 +3336,7 @@ class ConfigurationPropertiesTest
                 activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "selected-scope").stringValue != "__global__")
 
-                val transportSel = resolveObject[XFormsSelect1Control]("email-transport-value-control").get
+                val transportSel = resolveSelect1("email-transport-value-control")
                 val sendgridItem = transportSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("sendgrid")).get._1
                 setControlValueWithEventSearchNested(transportSel.effectiveId, sendgridItem.externalValue(transportSel.mustEncodeValues))
                 assert(resolveObject[XFormsValueControl]("email-smtp-host-value-control").forall(! _.isRelevant))
@@ -3448,7 +3449,7 @@ class ConfigurationPropertiesTest
             mountCategoryTabs(docOpt.get, "appearance-tab")
 
             def themes(staticId: String): List[String] =
-              resolveObject[XFormsSelect1Control](staticId).get
+              resolveSelect1(staticId)
                 .getItemset(EventCollector.Throw)
                 .allItemsWithValueIterator(reverse = false)
                 .collect { case (_, Left(value)) => value }
@@ -3668,14 +3669,11 @@ class ConfigurationPropertiesTest
 
             // In an app/form scope, the editor follows the theme in effect for that scope
             activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
-            val levelSelect = resolveObject[XFormsSelect1Control]("scope-dialog-level-control").get
+            val levelSelect = resolveSelect1("scope-dialog-level-control")
             val appFormItem = levelSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("app-form")).get._1
             setControlValueWithEventSearchNested(levelSelect.effectiveId, appFormItem.externalValue(levelSelect.mustEncodeValues))
             for ((id, value) <- List("scope-dialog-app" -> "acme", "scope-dialog-form" -> "order"))
-              setControlValueWithEventSearchNested(
-                resolveObject[XFormsValueControl](s"$id-select").filter(_.isRelevant).orElse(resolveObject[XFormsValueControl](s"$id-input").filter(_.isRelevant)).get.effectiveId,
-                value
-              )
+              setOpenSelectOrInputValue(s"$id-select", s"$id-input", value)
             activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
 
             val acmeOrder = (configRoot / "app-form-overrides" / "override").find(o => o.attValue("app") == "acme" && o.attValue("form") == "order").get
@@ -4546,7 +4544,7 @@ class ConfigurationPropertiesTest
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-name-control").get.effectiveId, "archive-v1")
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-bucket-control").get.effectiveId, "corp-submissions")
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-region-control").get.effectiveId, "eu-west-1")
-                val pathStyleSel = resolveObject[XFormsSelect1Control]("s3-dialog-force-path-style-control").get
+                val pathStyleSel = resolveSelect1("s3-dialog-force-path-style-control")
                 val yesItem      = pathStyleSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("true")).get._1
                 setControlValueWithEventSearchNested(pathStyleSel.effectiveId, yesItem.externalValue(pathStyleSel.mustEncodeValues))
                 setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("s3-dialog-accesskey-secret-control").get.effectiveId, s3AccessKey)

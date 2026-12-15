@@ -25,10 +25,23 @@
         }
 
         .fr-resources-editor-language-column {
-            width: 150px;
+            width: 165px;
 
             select {
                 width: 100%;
+            }
+        }
+
+        .fr-resources-editor-language-column,
+        .fr-resources-editor-name-column {
+            .xbl-fr-dropdown-select1-search:not(.xforms-disabled) {
+                display: block;
+                width: 100%;
+
+                .xforms-select1:not(.xforms-disabled) {
+                    display: block;
+                    width: 100%;
+                }
             }
         }
 

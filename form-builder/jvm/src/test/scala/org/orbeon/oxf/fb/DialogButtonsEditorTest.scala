@@ -253,14 +253,14 @@ class DialogButtonsEditorTest
             )
           }
 
-          val labelModeSelect = findByStaticId("fr-be-label-mode-select").get.asInstanceOf[XFormsSelect1Control]
+          val labelModeSelect = ControlsIterator(findByStaticId("fr-be-label-mode-select").get, includeSelf = true).collectFirst { case s: XFormsSelect1Control => s }.get
           val singleItem      = labelModeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("single")).get._1
           setControlValueWithEventSearchNested(labelModeSelect.effectiveId, singleItem.externalValue(labelModeSelect.mustEncodeValues))
 
           val singleLabelInput = findByStaticId("fr-be-single-label-input").get.asInstanceOf[XFormsValueControl]
           setControlValueWithEventSearchNested(singleLabelInput.effectiveId, "Approve Claim")
 
-          val visModeSelect = findByStaticId("fr-be-visible-mode-select").get.asInstanceOf[XFormsSelect1Control]
+          val visModeSelect = ControlsIterator(findByStaticId("fr-be-visible-mode-select").get, includeSelf = true).collectFirst { case s: XFormsSelect1Control => s }.get
           val xpathItem     = visModeSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("xpath")).get._1
           setControlValueWithEventSearchNested(visModeSelect.effectiveId, xpathItem.externalValue(visModeSelect.mustEncodeValues))
 

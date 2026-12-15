@@ -2877,7 +2877,7 @@
                                         </xh:div>
 
                                         <xh:div class="fr-lce-field">
-                                            <xf:select1 id="fr-lce-ql-layout" ref="@layout" appearance="full xxf:horizontal">
+                                            <xf:select1 id="fr-lce-ql-layout" ref="@layout" appearance="segmented">
                                                 <xf:label value="fr:r('layout-label')"/>
                                                 <xf:item>
                                                     <xf:label value="fr:r('layout-tiles')"/>
@@ -2931,7 +2931,7 @@
                                 <xf:group ref=".[$card-type = 'published-forms']" class="fr-lce-section">
                                     <xh:div class="fr-lce-fields-grid fr-lce-cols-2">
                                         <xh:div class="fr-lce-field">
-                                            <xf:select1 id="fr-lce-pf-app-mode" ref="@app-mode" appearance="full xxf:horizontal">
+                                            <xf:select1 id="fr-lce-pf-app-mode" ref="@app-mode" appearance="segmented">
                                                 <xf:label value="fr:r('app-scope-label')"/>
                                                 <xf:item>
                                                     <xf:label value="fr:r('app-all')"/>
@@ -3031,7 +3031,7 @@
                                         </xh:div>
 
                                         <xh:div class="fr-lce-field">
-                                            <xf:select1 id="fr-lce-pf-sort-dir" ref="@sort-direction[xxf:non-blank(../@sort-by)]" appearance="minimal">
+                                            <xf:select1 id="fr-lce-pf-sort-dir" ref="@sort-direction[xxf:non-blank(../@sort-by)]" appearance="segmented">
                                                 <xf:label value="fr:r('sort-dir-label')"/>
                                                 <xf:item>
                                                     <xf:label value="fr:r('sort-dir-default')"/>
@@ -3051,7 +3051,7 @@
 
                                     <xh:div class="fr-lce-fields-grid fr-lce-cols-2">
                                         <xh:div class="fr-lce-field">
-                                            <xf:select1 id="fr-lce-pf-include-in-progress" ref="@include-in-progress" appearance="minimal">
+                                            <xf:select1 id="fr-lce-pf-include-in-progress" ref="@include-in-progress" appearance="segmented">
                                                 <xf:label value="fr:r('include-in-progress-label')"/>
                                                 <xf:item>
                                                     <xf:label value="fr:r('include-in-progress-no')"/>
@@ -3065,7 +3065,7 @@
                                         </xh:div>
 
                                         <xh:div class="fr-lce-field">
-                                            <xf:select1 id="fr-lce-pf-show-edit-link" ref="@show-edit-link" appearance="minimal">
+                                            <xf:select1 id="fr-lce-pf-show-edit-link" ref="@show-edit-link" appearance="segmented">
                                                 <xf:label value="fr:r('show-edit-link-label')"/>
                                                 <xf:item>
                                                     <xf:label value="fr:r('show-edit-link-default')"/>
@@ -3162,7 +3162,7 @@
 
                                         <xh:div class="fr-lce-field">
                                             <xh:div class="fr-lce-version-row">
-                                                <xf:select1 id="fr-lce-fd-version-mode" ref="@version-mode" appearance="minimal">
+                                                <xf:select1 id="fr-lce-fd-version-mode" ref="@version-mode" appearance="segmented">
                                                     <xf:label value="fr:r('version-mode-label')"/>
                                                     <xf:hint value="if (../@version-mode = 'specific' and exists($versions-for-form)) then xxf:format-message(fr:r('published-versions-hint'), string-join(for $v in $versions-for-form return string($v), ', ')) else ''"/>
                                                     <xf:item>
@@ -3228,7 +3228,7 @@
                                         </xf:group>
 
                                         <xf:group ref="title[@mode = 'resource']" class="fr-lce-subfield">
-                                            <fr:open-select1 id="fr-lce-title-resource" ref="@resource-key" appearance="minimal">
+                                            <fr:open-select1 id="fr-lce-title-resource" ref="@resource-key" appearance="search">
                                                 <xf:label class="xforms-hidden" value="fr:r('builtin-key-label')"/>
                                                 <xf:item>
                                                     <xf:label value="concat(xxf:r('landing.titles.forms', '|fr-fr-resources|'), ' (landing.titles.forms)')"/>
@@ -3338,7 +3338,7 @@
                                         </xf:group>
 
                                         <xf:group ref="description[@mode = 'resource']" class="fr-lce-subfield">
-                                            <fr:open-select1 id="fr-lce-desc-resource" ref="@resource-key" appearance="minimal">
+                                            <fr:open-select1 id="fr-lce-desc-resource" ref="@resource-key" appearance="search">
                                                 <xf:label class="xforms-hidden" value="fr:r('builtin-key-label')"/>
                                                 <xf:item>
                                                     <xf:label value="concat(xxf:r('landing.descriptions.forms', '|fr-fr-resources|'), ' (landing.descriptions.forms)')"/>
@@ -3400,7 +3400,7 @@
 
                                 <!-- ICON PICKER (Published Forms & Form Data) -->
                                 <xf:group ref=".[$card-type = ('published-forms', 'form-data')]" class="fr-lce-field fr-lce-icon-section">
-                                    <xf:select1 id="fr-lce-thumbnail-mode" ref="@thumbnail-mode" appearance="full xxf:horizontal">
+                                    <xf:select1 id="fr-lce-thumbnail-mode" ref="@thumbnail-mode" appearance="segmented">
                                         <xf:label value="fr:r('icon-label')"/>
                                         <xf:item>
                                             <xf:label value="if ($card-type = 'form-data') then fr:r('icon-mode-auto-form') else fr:r('icon-mode-none')"/>

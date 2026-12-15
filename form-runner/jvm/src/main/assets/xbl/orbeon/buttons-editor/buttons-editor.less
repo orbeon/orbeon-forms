@@ -754,6 +754,10 @@
         .fr-be-mode-radios {
             margin: 0;
 
+            &:not(.xforms-disabled) {
+                display: block;
+            }
+
             > .xforms-label:not(.xforms-hidden) {
                 display: block;
                 margin: 0 0 0.25em;
@@ -1046,23 +1050,20 @@
         }
 
         .fr-be-loading-select {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.65em;
             margin: 0;
 
-            .xforms-label {
+            &:not(.xforms-disabled) {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25em;
+            }
+
+            > .xforms-label {
                 margin: 0;
                 font-size: 0.9em;
                 font-weight: 500;
                 color: var(--orbeon-label-color);
-            }
-
-            select {
-                inline-size: auto;
-                min-inline-size: 13em;
-                margin: 0;
             }
         }
 

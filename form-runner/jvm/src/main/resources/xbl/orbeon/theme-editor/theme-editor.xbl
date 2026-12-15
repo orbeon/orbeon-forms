@@ -3168,7 +3168,7 @@
 
                     <xh:div class="fr-theme-editor-bar">
                         <xh:div class="fr-theme-editor-bar-group fr-theme-editor-picker-row">
-                            <xf:select1 ref="$edited" appearance="minimal" id="fr-theme-editor-picker" class="fr-theme-editor-picker">
+                            <xf:select1 ref="$edited" appearance="search" disable-placeholder="true" id="fr-theme-editor-picker" class="fr-theme-editor-picker">
                                 <xf:label value="fr:r('theme')"/>
                                 <xf:itemset ref="$names">
                                     <xf:label value="if (. = $builtins) then concat(., ' (', fr:r('built-in'), ')') else ."/>
@@ -3321,7 +3321,7 @@
                             <!-- The base of the theme, chosen among the themes which don't start from it. A theme
                                  without its own CSS file must have a base. The empty choice is only there while it has
                                  none, for example when properties give it values without a base. -->
-                            <xf:select1 ref="$theme[not($is-builtin)]/@base" appearance="minimal" class="fr-theme-editor-base">
+                            <xf:select1 ref="$theme[not($is-builtin)]/@base" appearance="search" disable-placeholder="true" class="fr-theme-editor-base">
                                 <xf:label value="fr:r('base')"/>
                                 <xf:itemset ref="(''[xxf:is-blank($theme/@base)], $names[not(. = $descendants)])">
                                     <xf:label value="if (. = '') then '' else if (. = $builtins) then concat(., ' (', fr:r('built-in'), ')') else ."/>

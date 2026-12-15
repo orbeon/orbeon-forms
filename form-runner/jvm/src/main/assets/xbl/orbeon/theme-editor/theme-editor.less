@@ -116,7 +116,8 @@ html:has(.fr-theme-editor-window[open]) {
         margin: 0;
 
         .btn,
-        select {
+        select,
+        .fr-select1-picker-trigger {
             box-sizing: border-box;
             height: @fr-theme-editor-bar-height;
             min-height: 0;
@@ -139,13 +140,19 @@ html:has(.fr-theme-editor-window[open]) {
         gap: 0.3em 0.5em;
         margin: 0;
 
+        &.xforms-disabled {
+            display: none;
+        }
+
         .xforms-label {
             margin: 0;
             font-weight: 600;
         }
 
-        select {
+        select,
+        > .xforms-select1:not(.xforms-disabled) {
             width: auto;
+            min-width: 11em;
             max-width: 18em;
             margin: 0;
         }
@@ -305,13 +312,15 @@ html:has(.fr-theme-editor-window[open]) {
     .fr-theme-editor-settings {
         min-width: 0;
 
-        > .fr-theme-editor-base {
+        > .fr-theme-editor-base:not(.xforms-disabled) {
             .fr-theme-editor-columns();
             margin-bottom: 0.6em;
 
-            > select {
+            > select,
+            > .xforms-select1:not(.xforms-disabled) {
                 grid-column: 2 / span 2;
                 width: 100%;
+                min-width: 0;
                 max-width: none;
             }
         }

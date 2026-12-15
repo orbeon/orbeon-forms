@@ -265,7 +265,7 @@
                     template="$ti/message">
                     <xh:tr>
                         <xh:td class="fr-resources-editor-language-column">
-                            <xf:select1 id="fr-resources-editor-language-select" ref="@xml:lang">
+                            <xf:select1 id="fr-resources-editor-language-select" ref="@xml:lang" appearance="search" disable-placeholder="true">
                                 <xf:label ref="fr:r('language-header')"/>
 
                                 <xf:itemset ref="$languages">
@@ -283,7 +283,7 @@
                             </xf:select1>
                         </xh:td>
                         <xh:td class="fr-resources-editor-name-column">
-                            <fr:open-select1 id="fr-resources-editor-name-select" class="fr-resources-editor-name-select" ref="@name" appearance="minimal">
+                            <fr:open-select1 id="fr-resources-editor-name-select" class="fr-resources-editor-name-select" ref="@name" appearance="search">
                                 <xf:label ref="fr:r('name-header')"/>
                                 <xf:alert ref="xxf:r('detail.labels.alert', '|fr-fr-resources|')"/>
 

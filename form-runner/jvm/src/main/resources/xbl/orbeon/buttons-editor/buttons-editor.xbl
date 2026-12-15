@@ -3770,7 +3770,7 @@
                                     </xf:group>
 
                                     <xf:group ref=".[$has-resources-edit]" class="fr-be-label-controls">
-                                        <xf:select1 id="fr-be-label-mode-select" ref="@label-mode" appearance="full xxf:horizontal" class="fr-be-mode-radios">
+                                        <xf:select1 id="fr-be-label-mode-select" ref="@label-mode" appearance="segmented" class="fr-be-mode-radios">
                                             <xf:label class="xforms-hidden" value="fr:r('section-label-icon')"/>
                                             <xf:item>
                                                 <xf:label value="fr:r('label-mode-default')"/>
@@ -3855,7 +3855,7 @@
 
                                     <!-- Visibility -->
                                     <xh:div class="fr-be-condition-block">
-                                        <xf:select1 id="fr-be-visible-mode-select" ref="@visible-mode" appearance="full xxf:horizontal" class="fr-be-mode-radios">
+                                        <xf:select1 id="fr-be-visible-mode-select" ref="@visible-mode" appearance="segmented" class="fr-be-mode-radios">
                                             <xf:label value="fr:r('visible-label')"/>
                                             <xf:item>
                                                 <xf:label value="fr:r('visible-default')"/>
@@ -3923,7 +3923,7 @@
 
                                     <!-- Enabled -->
                                     <xh:div class="fr-be-condition-block">
-                                        <xf:select1 id="fr-be-enabled-mode-select" ref="@enabled-mode" appearance="full xxf:horizontal" class="fr-be-mode-radios">
+                                        <xf:select1 id="fr-be-enabled-mode-select" ref="@enabled-mode" appearance="segmented" class="fr-be-mode-radios">
                                             <xf:label value="fr:r('enabled-label')"/>
                                             <xf:item>
                                                 <xf:label value="fr:r('enabled-default')"/>
@@ -4079,7 +4079,7 @@
                                     </xh:div>
 
                                     <!-- Loading Indicator -->
-                                    <xf:select1 id="fr-be-loading-select" ref="@loading-mode" appearance="minimal" class="fr-be-loading-select">
+                                    <xf:select1 id="fr-be-loading-select" ref="@loading-mode" appearance="segmented" class="fr-be-loading-select">
                                         <xf:label value="fr:r('loading-label')"/>
                                         <xf:item>
                                             <xf:label value="xxf:format-message(fr:r('loading-default'), $default-loading-label)"/>

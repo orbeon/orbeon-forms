@@ -3066,7 +3066,7 @@
                                         <!-- Cell Mode Selector (Inherit | Blank | Custom Template) -->
                                         <xf:select1
                                             id="fr-phf-cell-mode-select"
-                                            appearance="full xxf:horizontal"
+                                            appearance="segmented"
                                             ref="@mode"
                                             class="fr-phf-inline-radios">
                                             <xf:label value="fr:r('mode-label')"/>
@@ -3136,7 +3136,7 @@
 
                                             <xf:select1
                                                 id="fr-phf-lang-mode-select"
-                                                appearance="full xxf:horizontal"
+                                                appearance="segmented"
                                                 ref="@lang-mode"
                                                 class="fr-phf-inline-radios">
                                                 <xf:label value="fr:r('lang-mode-label')"/>
@@ -3182,7 +3182,8 @@
                                                     <xh:div class="fr-phf-translation-row">
                                                         <xf:select1
                                                             id="fr-phf-tr-lang-select"
-                                                            appearance="minimal"
+                                                            appearance="search"
+                                                            disable-placeholder="true"
                                                             ref="@lang"
                                                             class="fr-phf-field">
                                                             <xf:label value="fr:r('language-label')"/>
@@ -3298,7 +3299,7 @@
                                                 <xh:div class="fr-phf-template-editor">
                                                     <xf:select1
                                                         id="fr-phf-visible-mode-select"
-                                                        appearance="full xxf:horizontal"
+                                                        appearance="segmented"
                                                         ref="@visible-mode"
                                                         class="fr-phf-inline-radios">
                                                         <xf:label value="fr:r('visible-label')"/>
@@ -3642,7 +3643,7 @@
                                                     <xf:group ref=".[$ptype = 'control-value']" class="fr-phf-template-editor">
                                                         <xf:select1
                                                             id="fr-phf-control-mode-select"
-                                                            appearance="full xxf:horizontal"
+                                                            appearance="segmented"
                                                             ref="@control-mode"
                                                             class="fr-phf-inline-radios">
                                                             <xf:label value="fr:r('control-source-label')"/>

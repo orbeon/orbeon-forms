@@ -423,23 +423,16 @@
         .fr-phf-inline-radios {
             margin: 0;
 
-            .xforms-label {
+            &:not(.xforms-disabled) {
+                display: block;
+            }
+
+            > .xforms-label {
+                display: block;
                 margin-block-end: 0.25em;
                 font-size: 0.88em;
                 font-weight: 500;
                 color: var(--orbeon-label-color);
-            }
-
-            .xforms-items {
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 0.35em 1.1em;
-            }
-
-            .radio {
-                margin: 0;
-                padding-block: 0.1em;
             }
         }
 
@@ -486,6 +479,12 @@
             input.xforms-input-input {
                 inline-size: 100%;
                 box-sizing: border-box;
+                margin: 0;
+            }
+
+            > .xforms-select1:not(.xforms-disabled) {
+                display: block;
+                inline-size: 100%;
                 margin: 0;
             }
 

@@ -7164,6 +7164,65 @@ body.orbeon {
             }
         }
 
+        h1.fr-navbar-title {
+            input.fb-edit-form-title {
+                display: none;
+            }
+
+            &.fb-editable-form-title {
+                flex: 0 1 auto;
+                min-width: 0;
+                padding: 3px 9px;
+                margin: -3px 8px -3px -9px;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+                cursor: pointer;
+                .focusHighlightGroup();
+
+                &:hover:not(.fb-editing-form-title) {
+                    background-color: var(--orbeon-fb-form-title-hover-background-color);
+                }
+
+                &.fb-form-title-empty:not(.fb-editing-form-title) {
+                    & > .xforms-output {
+                        display: none;
+                    }
+
+                    &::before {
+                        content: attr(data-fb-title-placeholder);
+                        font-style: italic;
+                        font-weight: normal;
+                        color: var(--orbeon-fb-form-title-placeholder-color);
+                    }
+                }
+
+                &.fb-editing-form-title {
+                    flex: 1 1 auto;
+                    overflow: visible;
+                    padding: 0;
+                    cursor: text;
+
+                    & > .xforms-output {
+                        display: none;
+                    }
+
+                    & > input.fb-edit-form-title {
+                        display: block;
+                        width: 100%;
+                        height: auto;
+                        padding: 2px 8px;
+                        font-family: inherit;
+                        font-size: inherit;
+                        font-weight: inherit;
+                        line-height: inherit;
+
+                        &::placeholder {
+                            font-weight: normal;
+                        }
+                    }
+                }
+            }
+        }
+
         .fb-language-triggers {
             margin-left: 10px; // breathing room after the language selector
             i {

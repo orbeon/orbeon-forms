@@ -121,6 +121,7 @@
         <move-separate-lhha>move label</move-separate-lhha>
         <cell-vertical-align>align cell</cell-vertical-align>
         <cell-horizontal-align>align cell</cell-horizontal-align>
+        <form-title>form title</form-title>
     </undo-redo>
     <merge-section>
         <label>Merge Section Template</label>
@@ -253,6 +254,12 @@
             <label>Open summary</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Click to enter a form title</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Type your form title</label>
+    </type-form-title>
     <enter-section-title>
         <label>Click to enter a section title</label>
     </enter-section-title>

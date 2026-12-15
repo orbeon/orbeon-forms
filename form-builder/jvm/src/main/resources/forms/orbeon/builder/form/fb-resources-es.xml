@@ -101,6 +101,7 @@
         <move-separate-lhha>mover etiqueta</move-separate-lhha>
         <cell-vertical-align>alinear celda</cell-vertical-align>
         <cell-horizontal-align>alinear celda</cell-horizontal-align>
+        <form-title>título del formulario</form-title>
     </undo-redo>
     <merge-section>
         <label>Combinar plantilla de sección</label>
@@ -233,6 +234,12 @@
             <label>Abrir resumen</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Hacer clic para ingresar el título del formulario</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Escribir el título del formulario</label>
+    </type-form-title>
     <enter-section-title>
         <label>Hacer Click para ingresar el nombre de la Sección</label>
     </enter-section-title>

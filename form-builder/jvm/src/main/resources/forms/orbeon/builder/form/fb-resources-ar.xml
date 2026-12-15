@@ -121,6 +121,7 @@
         <move-separate-lhha>نقل التسمية</move-separate-lhha>
         <cell-vertical-align>محاذاة الخلية</cell-vertical-align>
         <cell-horizontal-align>محاذاة الخلية</cell-horizontal-align>
+        <form-title>عنوان النموذج</form-title>
     </undo-redo>
     <merge-section>
         <label>دمج قالب القسم</label>
@@ -253,6 +254,12 @@
             <label>فتح الملخص</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>انقر لإدخال عنوان النموذج</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>اكتب عنوان النموذج</label>
+    </type-form-title>
     <enter-section-title>
         <label>انقر لإدخال عنوان القسم</label>
     </enter-section-title>

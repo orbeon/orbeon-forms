@@ -113,6 +113,7 @@
         <move-separate-lhha>перемещение подписи</move-separate-lhha>
         <cell-vertical-align>выровнять ячейку</cell-vertical-align>
         <cell-horizontal-align>выровнять ячейку</cell-horizontal-align>
+        <form-title>заголовок формы</form-title>
     </undo-redo>
     <merge-section>
         <label>Объединить шаблон раздела</label>
@@ -245,6 +246,12 @@
             <label>Открыть сводку</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Нажмите, чтобы ввести заголовок формы</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Введите заголовок формы</label>
+    </type-form-title>
     <enter-section-title>
         <label>Нажмите чтобы ввести название раздела</label>
     </enter-section-title>

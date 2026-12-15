@@ -44,6 +44,11 @@ object FormBuilderRpcApiImpl extends FormBuilderRpcApi {
     XFormsAPI.setvalue(rootElem child "is-supported-browser", false.toString)
   }
 
+  def formUpdateTitle(title: String): Future[Unit] = Future.successful {
+    implicit val ctx = FormBuilderDocContext()
+    FormBuilder.setFormTitle(title).foreach(Undo.pushUserUndoAction)
+  }
+
   def controlUpdateLabelOrHintOrText(controlId: String, lhha: String, value: String, isHTML: Boolean): Future[Unit] = Future.successful {
 
     implicit val ctx = FormBuilderDocContext()

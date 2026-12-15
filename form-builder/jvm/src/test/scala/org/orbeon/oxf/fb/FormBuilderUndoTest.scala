@@ -14,7 +14,7 @@
 package org.orbeon.oxf.fb
 
 import cats.syntax.option.*
-import org.orbeon.builder.rpc.FormBuilderRpcApiImpl
+import org.orbeon.builder.rpc.{FormBuilderRpcApiImpl, SlothRouter}
 import org.orbeon.builder.rpc.FormBuilderRpcApiImpl.resolveId
 import org.orbeon.datatypes.Direction
 import org.orbeon.oxf.fb.FormBuilder.*
@@ -414,6 +414,53 @@ class FormBuilderUndoTest
 
         FormBuilderXPathApi.undoActionImpl()
         assert(FormBuilder.cellHorizontalAlign(cellElem).contains("right"))
+      }
+    }
+  }
+
+  describe("Undo/redo for in-place form title editing") {
+    it("must update, clear, insert missing language title, and undo/redo form title changes") {
+      withActionAndFBDoc(SectionsGridsRepeatsDoc) { implicit ctx =>
+        implicit val formRunnerParams = FormRunnerParams()
+
+        assert(FormBuilder.findFormTitleElemForLang("en").map(_.stringValue).contains("Untitled Form"))
+
+        // 1. Update title for current language via SlothRouter RPC routing
+        SlothRouter.processRequest("1", "FormBuilderRpcApi/formUpdateTitle", "\"Auto Insurance Claim\"")
+        assert(FormBuilder.findFormTitleElemForLang("en").map(_.stringValue).contains("Auto Insurance Claim"))
+        assert((ctx.undoRootElem / "undos" / "undo").map(_.attValue("name")) == List("form-title"))
+
+        // No-op commit with same title must not push a duplicate undo action
+        FormBuilderRpcApiImpl.formUpdateTitle("Auto Insurance Claim")
+        assert((ctx.undoRootElem / "undos" / "undo").size == 1)
+
+        // Undo and redo
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.findFormTitleElemForLang("en").map(_.stringValue).contains("Untitled Form"))
+
+        FormBuilderXPathApi.redoActionImpl()
+        assert(FormBuilder.findFormTitleElemForLang("en").map(_.stringValue).contains("Auto Insurance Claim"))
+
+        // 2. Clear title to empty string and undo
+        FormBuilderRpcApiImpl.formUpdateTitle("")
+        assert(FormBuilder.findFormTitleElemForLang("en").map(_.stringValue).contains(""))
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.findFormTitleElemForLang("en").map(_.stringValue).contains("Auto Insurance Claim"))
+
+        // 3. Set title for a language without an existing `<title xml:lang="...">` element
+        assert(FormBuilder.findFormTitleElemForLang("fr").isEmpty)
+        FormBuilder.setFormTitle("Déclaration de sinistre", langOpt = Some("fr")).foreach(Undo.pushUserUndoAction)
+        assert(FormBuilder.findFormTitleElemForLang("fr").map(_.stringValue).contains("Déclaration de sinistre"))
+
+        val metadataChildNames = (ctx.metadataRootElem / *).map(_.localname)
+        assert(metadataChildNames.take(4) == List("application-name", "form-name", "title", "title"))
+
+        FormBuilderXPathApi.undoActionImpl()
+        assert(FormBuilder.findFormTitleElemForLang("fr").isEmpty)
+
+        FormBuilderXPathApi.redoActionImpl()
+        assert(FormBuilder.findFormTitleElemForLang("fr").map(_.stringValue).contains("Déclaration de sinistre"))
       }
     }
   }

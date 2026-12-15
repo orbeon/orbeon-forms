@@ -102,6 +102,7 @@
         <move-separate-lhha>mover rótulo</move-separate-lhha>
         <cell-vertical-align>alinhar célula</cell-vertical-align>
         <cell-horizontal-align>alinhar célula</cell-horizontal-align>
+        <form-title>título do formulário</form-title>
     </undo-redo>
     <merge-section>
         <label>Fundir Modelo de Secção</label>
@@ -234,6 +235,12 @@
             <label>Abrir resumo</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Clique aqui para adicionar um título ao formulário</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Escreva aqui o título do formulário</label>
+    </type-form-title>
     <enter-section-title>
         <label>Clique aqui para adicionar um título à secção</label>
     </enter-section-title>

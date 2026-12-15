@@ -121,6 +121,7 @@
         <move-separate-lhha>przenieś etykietę</move-separate-lhha>
         <cell-vertical-align>wyrównaj komórkę</cell-vertical-align>
         <cell-horizontal-align>wyrównaj komórkę</cell-horizontal-align>
+        <form-title>tytuł formularza</form-title>
     </undo-redo>
     <merge-section>
         <label>Scal szablon sekcji</label>
@@ -253,6 +254,12 @@
             <label>Otwórz podsumowanie</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Kliknij, aby wprowadzić tytuł formularza</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Wpisz tytuł formularza</label>
+    </type-form-title>
     <enter-section-title>
         <label>Kliknij, aby wprowadzić tytuł sekcji</label>
     </enter-section-title>

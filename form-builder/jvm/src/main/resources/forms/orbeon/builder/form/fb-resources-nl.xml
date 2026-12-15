@@ -102,6 +102,7 @@
         <move-separate-lhha>label verplaatsen</move-separate-lhha>
         <cell-vertical-align>cel uitlijnen</cell-vertical-align>
         <cell-horizontal-align>cel uitlijnen</cell-horizontal-align>
+        <form-title>formuliertitel</form-title>
     </undo-redo>
     <merge-section>
         <label>Voeg sectietemplate samen</label>
@@ -234,6 +235,12 @@
             <label>Overzicht openen</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Klik om een formuliertitel toe te voegen</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Typ uw formuliertitel</label>
+    </type-form-title>
     <enter-section-title>
         <label>Klik om een sectietitel toe te voegen</label>
     </enter-section-title>

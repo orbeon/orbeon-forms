@@ -119,6 +119,7 @@
         <move-separate-lhha>déplacer le libellé</move-separate-lhha>
         <cell-vertical-align>aligner la cellule</cell-vertical-align>
         <cell-horizontal-align>aligner la cellule</cell-horizontal-align>
+        <form-title>titre du formulaire</form-title>
     </undo-redo>
     <merge-section>
         <label>Intégrer modèle de section</label>
@@ -251,6 +252,12 @@
             <label>Ouvrir le sommaire</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Cliquez pour entrer un titre de formulaire</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Saisissez le titre du formulaire</label>
+    </type-form-title>
     <enter-section-title>
         <label>Cliquez pour entrer un titre de section</label>
     </enter-section-title>

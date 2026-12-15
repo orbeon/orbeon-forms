@@ -121,6 +121,7 @@
         <move-separate-lhha>siirrä nimike</move-separate-lhha>
         <cell-vertical-align>tasaa solu</cell-vertical-align>
         <cell-horizontal-align>tasaa solu</cell-horizontal-align>
+        <form-title>lomakkeen otsikon muokkaus</form-title>
     </undo-redo>
     <merge-section>
         <label>Yhdistä lohkomalli</label>
@@ -254,6 +255,12 @@
             <label>Avaa yhteenveto</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Klikkaa syöttääksesi lomakkeen otsikko</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Kirjoita lomakkeen otsikko</label>
+    </type-form-title>
     <enter-section-title>
         <label>Klikkaa syöttääksesi lohkon otsikko</label>
     </enter-section-title>

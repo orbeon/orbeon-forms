@@ -28,6 +28,8 @@ trait FormBuilderRpcApi {
 
   def unsupportedBrowser(browserName: String, browserVersion: Double): Future[Unit]
 
+  def formUpdateTitle(title: String): Future[Unit]
+
   def controlUpdateLabelOrHintOrText (controlId: String, lhha: String, value: String, isHTML: Boolean): Future[Unit]
 
   def controlDelete       (controlId: String): Future[Unit]

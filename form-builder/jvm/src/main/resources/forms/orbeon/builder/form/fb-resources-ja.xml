@@ -121,6 +121,7 @@
         <move-separate-lhha>ラベルの移動</move-separate-lhha>
         <cell-vertical-align>セルの配置</cell-vertical-align>
         <cell-horizontal-align>セルの配置</cell-horizontal-align>
+        <form-title>フォームタイトルを編集</form-title>
     </undo-redo>
     <merge-section>
         <label>セクションテンプレートを統合</label>
@@ -253,6 +254,12 @@
             <label>一覧を開く</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>クリックしてフォームタイトルを入力</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>フォームタイトルを入力</label>
+    </type-form-title>
     <enter-section-title>
         <label>クリックしてセクションタイトルを入力</label>
     </enter-section-title>

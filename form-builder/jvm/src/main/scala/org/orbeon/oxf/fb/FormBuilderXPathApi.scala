@@ -2281,6 +2281,8 @@ object FormBuilderXPathApi {
         FormBuilderRpcApiImpl.resolveId(cellId).flatMap(FormBuilder.setCellVerticalAlign(_, verticalAlignOpt))
       case CellHorizontalAlign(cellId, horizontalAlignOpt) =>
         FormBuilderRpcApiImpl.resolveId(cellId).flatMap(FormBuilder.setCellHorizontalAlign(_, horizontalAlignOpt))
+      case FormTitle(lang, titleOpt) =>
+        FormBuilder.restoreFormTitle(lang, titleOpt)
       case ControlSettingsBatch(actions) =>
         val redoActions = actions.reverse.flatMap(processUndoRedoAction)
         if (redoActions.nonEmpty) Some(ControlSettingsBatch(redoActions)) else None

@@ -121,6 +121,7 @@
         <move-separate-lhha>flytta etikett</move-separate-lhha>
         <cell-vertical-align>justera cell</cell-vertical-align>
         <cell-horizontal-align>justera cell</cell-horizontal-align>
+        <form-title>formulärtitel</form-title>
     </undo-redo>
     <merge-section>
         <label>Sammanfoga sektionsmall</label>
@@ -253,6 +254,12 @@
             <label>Öppna sammanfattning</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Klicka för att ange formulärets titel</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Ange formulärets titel</label>
+    </type-form-title>
     <enter-section-title>
         <label>Klicka för att ange sektionens titel</label>
     </enter-section-title>

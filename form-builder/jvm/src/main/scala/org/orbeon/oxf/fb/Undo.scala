@@ -112,6 +112,9 @@ object UndoAction {
   case class CellHorizontalAlign   (cellId          : String,
                                     horizontalAlign : Option[String])                     extends UndoAction
 
+  case class FormTitle             (lang            : String,
+                                    titleOpt        : Option[String])                     extends UndoAction
+
   // From https://github.com/lloydmeta/enumeratum/blob/92b28ca1ceb72cebd58c1b3b1b763a6add875be3/enumeratum-core/src/main/scala/enumeratum/EnumEntry.scala#L34
   import java.util.regex.Pattern
 

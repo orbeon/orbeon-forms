@@ -109,6 +109,7 @@
         <move-separate-lhha>sposta etichetta</move-separate-lhha>
         <cell-vertical-align>allinea cella</cell-vertical-align>
         <cell-horizontal-align>allinea cella</cell-horizontal-align>
+        <form-title>titolo del modulo</form-title>
     </undo-redo>
     <merge-section>
         <label>Unisci modello di sezione</label>
@@ -241,6 +242,12 @@
             <label>Apri riepilogo</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Clicca per inserire il titolo del modulo</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Scrivi il titolo del modulo qui</label>
+    </type-form-title>
     <enter-section-title>
         <label>Clicca per inserire un titolo</label>
     </enter-section-title>

@@ -101,6 +101,7 @@
         <move-separate-lhha>flytt etikett</move-separate-lhha>
         <cell-vertical-align>juster celle</cell-vertical-align>
         <cell-horizontal-align>juster celle</cell-horizontal-align>
+        <form-title>skjematittel</form-title>
     </undo-redo>
     <merge-section>
         <label>Slå sammen seksjonsmal</label>
@@ -233,6 +234,12 @@
             <label>Åpne oversikt</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Klikk for å skrive inn skjematittel</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Skriv skjematittelen din her</label>
+    </type-form-title>
     <enter-section-title>
         <label>Klikk for å skrive inn seksjonstittel</label>
     </enter-section-title>

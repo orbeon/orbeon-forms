@@ -19,11 +19,11 @@ import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.XMLNames.*
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.xforms.NodeInfoFactory.elementInfo
+import org.orbeon.oxf.xforms.NodeInfoFactory.{attributeInfo, elementInfo}
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.oxf.xforms.xbl.{BindingDescriptor, BindingIndex}
-import org.orbeon.saxon.om.NodeInfo
+import org.orbeon.saxon.om.{Item, NodeInfo}
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.SimplePath.*
@@ -33,9 +33,60 @@ trait ResourcesOps extends BaseOps {
 
   val HelpRefMatcher = """\$form-resources/([^/]+)/help""".r
 
+  private val MetadataHeaderOrder = List("application-name", "form-name", "title")
+
   def currentResources(implicit ctx: FormBuilderDocContext): NodeInfo = ctx.formBuilderModel.get.unsafeGetVariableAsNodeInfo("current-resources")
   def currentLang     (implicit ctx: FormBuilderDocContext): String   = currentResources attValue XMLLangQName
   def resourcesRoot   (implicit ctx: FormBuilderDocContext): NodeInfo = currentResources.parentUnsafe
+
+  def findFormTitleElemForLang(lang: String)(implicit ctx: FormBuilderDocContext): Option[NodeInfo] =
+    (ctx.metadataRootElem / "title").find { e =>
+      e.attValueOpt(XMLLangQName).contains(lang) || (lang.isEmpty && (e /@ XMLLangQName).isEmpty)
+    }
+
+  def setFormTitle(value: String, langOpt: Option[String] = None)(implicit ctx: FormBuilderDocContext): Option[UndoAction] = {
+    val lang = langOpt.getOrElse(currentLang)
+    findFormTitleElemForLang(lang) match {
+      case Some(elem) =>
+        val oldValue = elem.stringValue
+        Option.when(oldValue != value) {
+          setvalue(elem, value)
+          UndoAction.FormTitle(lang, Some(oldValue))
+        }
+      case None =>
+        Option.when(value.nonEmpty) {
+          val content: List[Item] = (if (lang.nonEmpty) List(attributeInfo(XMLLangQName, lang)) else Nil) :+ (value: Item)
+          insertElementsImposeOrder(
+            into   = List(ctx.metadataRootElem),
+            origin = List(elementInfo("title", content)),
+            order  = MetadataHeaderOrder
+          )
+          UndoAction.FormTitle(lang, None)
+        }
+    }
+  }
+
+  def restoreFormTitle(lang: String, titleOpt: Option[String])(implicit ctx: FormBuilderDocContext): Option[UndoAction] =
+    (findFormTitleElemForLang(lang), titleOpt) match {
+      case (Some(elem), Some(newValue)) =>
+        val oldValue = elem.stringValue
+        setvalue(elem, newValue)
+        Some(UndoAction.FormTitle(lang, Some(oldValue)))
+      case (Some(elem), None) =>
+        val oldValue = elem.stringValue
+        delete(elem)
+        Some(UndoAction.FormTitle(lang, Some(oldValue)))
+      case (None, Some(newValue)) =>
+        val content: List[Item] = (if (lang.nonEmpty) List(attributeInfo(XMLLangQName, lang)) else Nil) :+ (newValue: Item)
+        insertElementsImposeOrder(
+          into   = List(ctx.metadataRootElem),
+          origin = List(elementInfo("title", content)),
+          order  = MetadataHeaderOrder
+        )
+        Some(UndoAction.FormTitle(lang, None))
+      case (None, None) =>
+        None
+    }
 
   def resourcesElemForLangOrDefault(lang: String)(implicit ctx: FormBuilderDocContext): NodeInfo =
     allResources(resourcesRoot) find (_.attValue(XMLLangQName) == lang) getOrElse currentResources

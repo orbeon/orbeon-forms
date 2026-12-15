@@ -113,6 +113,7 @@
         <move-separate-lhha>Beschriftung verschieben</move-separate-lhha>
         <cell-vertical-align>Zelle ausrichten</cell-vertical-align>
         <cell-horizontal-align>Zelle ausrichten</cell-horizontal-align>
+        <form-title>Formulartitel</form-title>
     </undo-redo>
     <merge-section>
         <label>Abschnittsvorlage zusammenführen</label>
@@ -245,6 +246,12 @@
             <label>Übersicht öffnen</label>
         </open-summary>
     </library-dialog>
+    <enter-form-title>
+        <label>Klicken, um einen Formulartitel einzugeben</label>
+    </enter-form-title>
+    <type-form-title>
+        <label>Geben Sie den Formulartitel hier ein</label>
+    </type-form-title>
     <enter-section-title>
         <label>Klicken, um einen Abschnittstitel einzugeben</label>
     </enter-section-title>

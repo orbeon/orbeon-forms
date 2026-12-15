@@ -2317,7 +2317,8 @@
         <open-control-settings>Ouvrir la fenêtre des propriétés du contrôle</open-control-settings>
         <open-edit-choices>Ouvrir la fenêtre d'édition des choix</open-edit-choices>
         <apply-ok-dialog>Appliquer/OK (cliquer sur le bouton principal)</apply-ok-dialog>
-        <open-quick-search>Ouvrir la recherche rapide de contrôle</open-quick-search>
+        <go-to-control-or-insert>Aller à un contrôle ou insérer</go-to-control-or-insert>
+        <go-to-control-in-form>Aller à un contrôle du formulaire</go-to-control-in-form>
         <open-form-settings>Ouvrir les paramètres du formulaire</open-form-settings>
         <open-controls>Ouvrir l'aperçu des contrôles</open-controls>
         <open-permissions>Ouvrir les permissions</open-permissions>

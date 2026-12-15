@@ -2251,7 +2251,8 @@
         <open-control-settings>Apri la finestra impostazioni controllo</open-control-settings>
         <open-edit-choices>Apri la finestra modifica scelte</open-edit-choices>
         <apply-ok-dialog>Applica/OK (clicca il pulsante principale)</apply-ok-dialog>
-        <open-quick-search>Apri la ricerca rapida controlli</open-quick-search>
+        <go-to-control-or-insert>Vai al controllo o inserisci</go-to-control-or-insert>
+        <go-to-control-in-form>Vai al controllo nel modulo</go-to-control-in-form>
         <open-form-settings>Apri impostazioni modulo</open-form-settings>
         <open-controls>Apri panoramica dei controlli</open-controls>
         <open-permissions>Apri permessi</open-permissions>

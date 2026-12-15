@@ -2279,7 +2279,8 @@
         <open-control-settings>Besturingselement instellingen openen</open-control-settings>
         <open-edit-choices>Dialoogvenster keuzes bewerken openen</open-edit-choices>
         <apply-ok-dialog>Toepassen/OK (klikt op de hoofdknop)</apply-ok-dialog>
-        <open-quick-search>Snelzoeken voor besturingselementen openen</open-quick-search>
+        <go-to-control-or-insert>Ga naar besturingselement of voeg in</go-to-control-or-insert>
+        <go-to-control-in-form>Ga naar besturingselement in formulier</go-to-control-in-form>
         <open-form-settings>Formulierinstellingen openen</open-form-settings>
         <open-controls>Overzicht van controls openen</open-controls>
         <open-permissions>Machtigingen openen</open-permissions>

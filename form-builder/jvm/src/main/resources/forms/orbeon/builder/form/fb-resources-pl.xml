@@ -2295,7 +2295,8 @@
         <open-control-settings>Otwórz okno ustawień kontrolki</open-control-settings>
         <open-edit-choices>Otwórz okno edycji wyborów</open-edit-choices>
         <apply-ok-dialog>Zastosuj/OK (kliknij główny przycisk)</apply-ok-dialog>
-        <open-quick-search>Otwórz szybkie wyszukiwanie kontrolek</open-quick-search>
+        <go-to-control-or-insert>Przejdź do kontrolki lub wstaw</go-to-control-or-insert>
+        <go-to-control-in-form>Przejdź do kontrolki w formularzu</go-to-control-in-form>
         <open-form-settings>Otwórz ustawienia formularza</open-form-settings>
         <open-controls>Otwórz przegląd kontrolek</open-controls>
         <open-permissions>Otwórz uprawnienia</open-permissions>

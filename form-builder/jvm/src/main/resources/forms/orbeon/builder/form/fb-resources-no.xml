@@ -2279,7 +2279,8 @@
         <open-control-settings>Åpne dialogboks for kontrollinnstillinger</open-control-settings>
         <open-edit-choices>Åpne dialogboks for redigering av valg</open-edit-choices>
         <apply-ok-dialog>Bruk/OK (klikker på hovedknappen)</apply-ok-dialog>
-        <open-quick-search>Åpne hurtigsøk for kontroller</open-quick-search>
+        <go-to-control-or-insert>Gå til kontroll eller sett inn</go-to-control-or-insert>
+        <go-to-control-in-form>Gå til kontroll i skjema</go-to-control-in-form>
         <open-form-settings>Åpne skjemainnstillinger</open-form-settings>
         <open-controls>Åpne oversikt over kontroller</open-controls>
         <open-permissions>Åpne tillatelser</open-permissions>

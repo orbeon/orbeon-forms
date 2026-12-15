@@ -2248,7 +2248,8 @@
         <open-control-settings>Steuerelement-Einstellungsdialog öffnen</open-control-settings>
         <open-edit-choices>Auswahlmöglichkeiten-Dialog öffnen</open-edit-choices>
         <apply-ok-dialog>Anwenden/OK (klickt auf die Hauptschaltfläche)</apply-ok-dialog>
-        <open-quick-search>Schnellsuche für Steuerelemente öffnen</open-quick-search>
+        <go-to-control-or-insert>Zu Steuerelement gehen oder einfügen</go-to-control-or-insert>
+        <go-to-control-in-form>Zu Steuerelement im Formular gehen</go-to-control-in-form>
         <open-form-settings>Formulareinstellungen öffnen</open-form-settings>
         <open-controls>Steuerelemente-Übersicht öffnen</open-controls>
         <open-permissions>Berechtigungen öffnen</open-permissions>

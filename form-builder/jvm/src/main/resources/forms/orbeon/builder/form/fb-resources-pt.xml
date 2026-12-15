@@ -2278,7 +2278,8 @@
         <open-control-settings>Abrir a caixa de diálogo de configurações do controle</open-control-settings>
         <open-edit-choices>Abrir a caixa de diálogo de alteração de escolhas</open-edit-choices>
         <apply-ok-dialog>Aplicar/OK (clica no botão principal)</apply-ok-dialog>
-        <open-quick-search>Abrir a pesquisa rápida de controles</open-quick-search>
+        <go-to-control-or-insert>Ir para controle ou inserir</go-to-control-or-insert>
+        <go-to-control-in-form>Ir para controle no formulário</go-to-control-in-form>
         <open-form-settings>Abrir configurações do formulário</open-form-settings>
         <open-controls>Abrir visão geral dos controlos</open-controls>
         <open-permissions>Abrir permissões</open-permissions>

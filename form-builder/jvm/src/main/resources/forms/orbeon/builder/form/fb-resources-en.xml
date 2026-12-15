@@ -2316,7 +2316,8 @@
         <open-control-settings>Open the Control Settings dialog</open-control-settings>
         <open-edit-choices>Open the Edit Choices dialog</open-edit-choices>
         <apply-ok-dialog>Apply/OK dialog (clicks primary button)</apply-ok-dialog>
-        <open-quick-search>Open the Quick control search</open-quick-search>
+        <go-to-control-or-insert>Go to control or insert</go-to-control-or-insert>
+        <go-to-control-in-form>Go to control in form</go-to-control-in-form>
         <open-form-settings>Open Form Settings</open-form-settings>
         <open-controls>Open Controls Overview</open-controls>
         <open-permissions>Open Permissions</open-permissions>

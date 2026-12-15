@@ -2290,7 +2290,8 @@
         <open-control-settings>Открыть диалог настроек элемента управления</open-control-settings>
         <open-edit-choices>Открыть диалог редактирования элементов</open-edit-choices>
         <apply-ok-dialog>Применить/OK (нажимает главную кнопку)</apply-ok-dialog>
-        <open-quick-search>Открыть быстрый поиск элементов управления</open-quick-search>
+        <go-to-control-or-insert>Перейти к элементу или вставить</go-to-control-or-insert>
+        <go-to-control-in-form>Перейти к элементу в форме</go-to-control-in-form>
         <open-form-settings>Открыть настройки формы</open-form-settings>
         <open-controls>Открыть обзор элементов управления</open-controls>
         <open-permissions>Открыть разрешения</open-permissions>

@@ -2326,7 +2326,8 @@
         <open-control-settings>Öppna kontrollinställningsdialogrutan</open-control-settings>
         <open-edit-choices>Öppna dialogrutan för att ändra alternativ</open-edit-choices>
         <apply-ok-dialog>Tillämpa/OK (klickar på huvudknappen)</apply-ok-dialog>
-        <open-quick-search>Öppna snabbsökning för kontroller</open-quick-search>
+        <go-to-control-or-insert>Gå till kontroll eller infoga</go-to-control-or-insert>
+        <go-to-control-in-form>Gå till kontroll i formulär</go-to-control-in-form>
         <open-form-settings>Öppna formulärinställningar</open-form-settings>
         <open-controls>Öppna översikt över kontroller</open-controls>
         <open-permissions>Öppna behörigheter</open-permissions>

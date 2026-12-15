@@ -2292,7 +2292,8 @@
         <open-control-settings>Avaa ohjauselementin asetukset -valintaikkuna</open-control-settings>
         <open-edit-choices>Avaa vaihtoehtojen muokkaus -valintaikkuna</open-edit-choices>
         <apply-ok-dialog>Käytä/OK (napsauttaa pääpainiketta)</apply-ok-dialog>
-        <open-quick-search>Avaa ohjauselementtien pikahaku</open-quick-search>
+        <go-to-control-or-insert>Siirry kenttään tai lisää</go-to-control-or-insert>
+        <go-to-control-in-form>Siirry lomakkeen kenttään</go-to-control-in-form>
         <open-form-settings>Avaa lomakeasetukset</open-form-settings>
         <open-controls>Avaa kontrollien yleiskatsaus</open-controls>
         <open-permissions>Avaa käyttöoikeudet</open-permissions>

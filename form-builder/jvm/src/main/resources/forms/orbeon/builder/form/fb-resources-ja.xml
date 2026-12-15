@@ -2290,7 +2290,8 @@
         <open-control-settings>コントロール設定ダイアログを開く</open-control-settings>
         <open-edit-choices>選択肢編集ダイアログを開く</open-edit-choices>
         <apply-ok-dialog>適用/OK（メインボタンをクリック）</apply-ok-dialog>
-        <open-quick-search>クイックコントロール検索を開く</open-quick-search>
+        <go-to-control-or-insert>コントロールへ移動または挿入</go-to-control-or-insert>
+        <go-to-control-in-form>フォーム内のコントロールへ移動</go-to-control-in-form>
         <open-form-settings>フォーム設定を開く</open-form-settings>
         <open-controls>コントロール一覧を開く</open-controls>
         <open-permissions>権限を開く</open-permissions>

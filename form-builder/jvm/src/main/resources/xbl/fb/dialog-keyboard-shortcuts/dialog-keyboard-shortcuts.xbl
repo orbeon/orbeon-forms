@@ -143,7 +143,7 @@
                                             <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.redo', '|fr-form-resources|')"/></xh:td>
                                         </xh:tr>
                                         <xh:tr>
-                                            <xh:td rowspan="18"><xf:output ref="xxf:r('dialog-keyboard-shortcuts.all-dialogs', '|fr-form-resources|')"/></xh:td>
+                                            <xh:td rowspan="19"><xf:output ref="xxf:r('dialog-keyboard-shortcuts.all-dialogs', '|fr-form-resources|')"/></xh:td>
                                             <xh:td><xh:kbd>⇧↵</xh:kbd></xh:td>
                                             <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.open-control-settings', '|fr-form-resources|')"/></xh:td>
                                         </xh:tr>
@@ -163,10 +163,17 @@
                                         </xh:tr>
                                         <xh:tr>
                                             <xh:td>
+                                                <xh:kbd class="fb-for-platform-apple">⌘K</xh:kbd>
+                                                <xh:kbd class="fb-for-platform-other">⌃K</xh:kbd>
+                                            </xh:td>
+                                            <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.go-to-control-or-insert', '|fr-form-resources|')"/></xh:td>
+                                        </xh:tr>
+                                        <xh:tr>
+                                            <xh:td>
                                                 <xh:kbd class="fb-for-platform-apple">⌘J</xh:kbd>
                                                 <xh:kbd class="fb-for-platform-other">⌃J</xh:kbd>
                                             </xh:td>
-                                            <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.open-quick-search', '|fr-form-resources|')"/></xh:td>
+                                            <xh:td><xf:output ref="xxf:r('dialog-keyboard-shortcuts.go-to-control-in-form', '|fr-form-resources|')"/></xh:td>
                                         </xh:tr>
                                         <xh:tr>
                                             <xh:td><xh:kbd>O F</xh:kbd></xh:td>

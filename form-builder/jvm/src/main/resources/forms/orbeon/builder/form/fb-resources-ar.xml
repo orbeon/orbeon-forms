@@ -2298,7 +2298,8 @@
         <open-control-settings>فتح مربع حوار إعدادات عنصر التحكم</open-control-settings>
         <open-edit-choices>فتح مربع حوار تحرير الخيارات</open-edit-choices>
         <apply-ok-dialog>تطبيق/موافق (النقر على الزر الرئيسي)</apply-ok-dialog>
-        <open-quick-search>فتح البحث السريع عن عناصر التحكم</open-quick-search>
+        <go-to-control-or-insert>الانتقال إلى عنصر تحكم أو إدراج</go-to-control-or-insert>
+        <go-to-control-in-form>الانتقال إلى عنصر تحكم في النموذج</go-to-control-in-form>
         <open-form-settings>فتح إعدادات النموذج</open-form-settings>
         <open-controls>فتح نظرة عامة على عناصر التحكم</open-controls>
         <open-permissions>فتح الأذونات</open-permissions>

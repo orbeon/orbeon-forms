@@ -4,9 +4,10 @@
         .add-on {
             // Make things look good with icon
             i { margin-top: 0 }
-            .focusHighlightGroup();
+            .focusAddOn();
             &:focus {
-                z-index: 3; // so the left box-shadow appears over the rest
+                position: relative;
+                z-index: 3; // so the focus border/ring appears over the rest
             }
         }
     }

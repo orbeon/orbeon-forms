@@ -118,6 +118,8 @@
     /* Specific controls */
     --orbeon-add-on-color                                    : var(--orbeon-base-color);
     --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
+    --orbeon-add-on-focus-color                              : var(--orbeon-add-on-color);
+    --orbeon-add-on-focus-background-color                   : var(--orbeon-add-on-background-color);
     --orbeon-add-on-text-shadow-color                        : white;
     --orbeon-add-on-border-radius                            : var(--orbeon-control-border-radius);
     --orbeon-add-on-gap                                      : -1px;  /* -1px = fused */
@@ -154,14 +156,20 @@
     }
 
     /* Focus */
-    --orbeon-focus-border-color        : #3396ff; /* Blueish */
-    --orbeon-focus-field-border-color  : var(--orbeon-focus-border-color);
-    --orbeon-focus-highlight-color     : rgba(0,123,255,.25);
-    --orbeon-focus-outline             : 0;
-    --orbeon-focus-outline-offset      : 0;
-    --orbeon-focus-field-outline-offset: 0;
-    --orbeon-focus-ring                : 0 0 0 3px var(--orbeon-focus-highlight-color); /* was 0.2rem (16px root), rounded */
-    --orbeon-link-focus-outline        : auto;
+    --orbeon-focus-border-color            : #3396ff; /* Blueish */
+    --orbeon-focus-field-border-color      : var(--orbeon-focus-border-color);
+    --orbeon-focus-highlight-color         : rgba(0,123,255,.25);
+    --orbeon-focus-outline                 : 0;
+    --orbeon-focus-outline-offset          : 0;
+    --orbeon-focus-checkable-outline-offset: 0;
+    --orbeon-focus-field-outline           : var(--orbeon-focus-outline);
+    --orbeon-focus-field-outline-offset    : 0;
+    --orbeon-focus-ring                    : 0 0 0 3px var(--orbeon-focus-highlight-color); /* was 0.2rem (16px root), rounded */
+    --orbeon-focus-field-ring              : var(--orbeon-focus-ring);
+    --orbeon-focus-segmented-outline       : var(--orbeon-focus-outline);
+    --orbeon-focus-segmented-outline-offset: var(--orbeon-focus-outline-offset);
+    --orbeon-focus-segmented-ring          : var(--orbeon-focus-ring);
+    --orbeon-link-focus-outline            : auto;
 
     /* Motion */
     --orbeon-transition-duration       : 0.15s;
@@ -802,6 +810,8 @@
       --orbeon-control-border-color                            : @gray-27;
       --orbeon-add-on-color                                    : var(--orbeon-base-color);
       --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
+      --orbeon-add-on-focus-color                              : var(--orbeon-add-on-color);
+      --orbeon-add-on-focus-background-color                   : var(--orbeon-add-on-background-color);
       --orbeon-add-on-text-shadow-color                        : transparent;
       --orbeon-dropdown-caret-color                            : @text-light;
       --orbeon-dropdown-search-caret-color                     : @text-light;

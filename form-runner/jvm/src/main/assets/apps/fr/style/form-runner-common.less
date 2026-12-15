@@ -261,8 +261,10 @@
 }
 
 .focusFieldDecorations() {
-    border-color: var(--orbeon-focus-field-border-color);
-    .focusDecorations(var(--orbeon-focus-field-outline-offset));
+    border-color  : var(--orbeon-focus-field-border-color);
+    outline       : var(--orbeon-focus-field-outline);
+    outline-offset: var(--orbeon-focus-field-outline-offset);
+    box-shadow    : var(--orbeon-focus-field-ring);
 }
 
 .checkableBox() {
@@ -333,6 +335,25 @@
 
     &:focus-visible {
         .focusDecorations();
+    }
+}
+
+.focusAddOn() {
+    box-shadow: none;
+    transition: border-color     var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                color            var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                box-shadow       var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+
+    &:focus {
+        outline   : 0;
+        box-shadow: var(--orbeon-focus-ring);
+    }
+
+    &:focus-visible {
+        .focusFieldDecorations();
+        background-color: var(--orbeon-add-on-focus-background-color);
+        color           : var(--orbeon-add-on-focus-color);
     }
 }
 

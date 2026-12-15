@@ -153,6 +153,8 @@
     /* Specific controls */
     --orbeon-add-on-color                                    : var(--orbeon-base-color);
     --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
+    --orbeon-add-on-focus-color                              : var(--orbeon-focus-border-color);
+    --orbeon-add-on-focus-background-color                   : color-mix(in oklab, var(--orbeon-focus-border-color) 12%, var(--orbeon-add-on-background-color));
     --orbeon-add-on-text-shadow-color                        : transparent;
     --orbeon-add-on-border-radius                            : var(--orbeon-control-border-radius);
     --orbeon-add-on-gap                                      : -1px; /* fused with the field */
@@ -189,14 +191,20 @@
     }
 
     /* Focus */
-    --orbeon-focus-border-color        : var(--orbeon-accent-color);
-    --orbeon-focus-field-border-color  : var(--orbeon-control-border-color);
-    --orbeon-focus-highlight-color     : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
-    --orbeon-focus-outline             : 2px solid var(--orbeon-focus-border-color);
-    --orbeon-focus-outline-offset      : 2px;
-    --orbeon-focus-field-outline-offset: var(--orbeon-focus-outline-offset);
-    --orbeon-focus-ring                : 0 0 0 0 transparent;
-    --orbeon-link-focus-outline        : var(--orbeon-focus-outline);
+    --orbeon-focus-border-color            : var(--orbeon-accent-color);
+    --orbeon-focus-field-border-color      : var(--orbeon-focus-border-color);
+    --orbeon-focus-highlight-color         : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
+    --orbeon-focus-outline                 : 2px solid var(--orbeon-focus-border-color);
+    --orbeon-focus-outline-offset          : 2px;
+    --orbeon-focus-checkable-outline-offset: 1.5px;
+    --orbeon-focus-field-outline           : 2px solid transparent;
+    --orbeon-focus-field-outline-offset    : 0;
+    --orbeon-focus-ring                    : 0 0 0 0 transparent;
+    --orbeon-focus-field-ring              : inset 0 0 0 1px var(--orbeon-focus-border-color);
+    --orbeon-focus-segmented-outline       : 2px solid transparent;
+    --orbeon-focus-segmented-outline-offset: 0;
+    --orbeon-focus-segmented-ring          : inset 0 0 0 2px var(--orbeon-focus-border-color);
+    --orbeon-link-focus-outline            : var(--orbeon-focus-outline);
 
     /* Motion */
     --orbeon-transition-duration       : 0.15s;
@@ -822,6 +830,8 @@
       --orbeon-control-border-color                            : @dark-38;
       --orbeon-add-on-color                                    : var(--orbeon-base-color);
       --orbeon-add-on-background-color                         : var(--orbeon-base-strong-background-color);
+      --orbeon-add-on-focus-color                              : var(--orbeon-focus-border-color);
+      --orbeon-add-on-focus-background-color                   : color-mix(in oklab, var(--orbeon-focus-border-color) 12%, var(--orbeon-add-on-background-color));
       --orbeon-attachment-drop-color                           : var(--orbeon-base-muted-color);
       --orbeon-attachment-drop-hover-background-color          : color-mix(in oklab, var(--orbeon-accent-color) 5%, var(--orbeon-base-muted-background-color));
       --orbeon-attachment-dragover-color                       : var(--orbeon-accent-contrast-color);
@@ -840,9 +850,11 @@
       --orbeon-wpaint-tool-active-background-color             : var(--orbeon-button-primary-background-color);
       --orbeon-wpaint-tool-active-color                        : var(--orbeon-button-primary-color);
       --orbeon-focus-border-color                              : color-mix(in oklab, var(--orbeon-accent-color) 70%, white);
-      --orbeon-focus-field-border-color                        : var(--orbeon-control-border-color);
+      --orbeon-focus-field-border-color                        : var(--orbeon-focus-border-color);
       --orbeon-focus-highlight-color                           : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
       --orbeon-focus-outline                                   : 2px solid var(--orbeon-focus-border-color);
+      --orbeon-focus-field-ring                                : inset 0 0 0 1px var(--orbeon-focus-border-color);
+      --orbeon-focus-segmented-ring                            : inset 0 0 0 2px var(--orbeon-focus-border-color);
       --orbeon-link-focus-outline                              : var(--orbeon-focus-outline);
       --orbeon-checkable-background-color                      : var(--orbeon-control-background-color);
       --orbeon-checkable-border-color                          : var(--orbeon-control-border-color);

@@ -48,8 +48,9 @@
 
                 &:focus-visible {
                     position: relative;
-                    z-index: 2;
-                    .focusDecorations(1px);
+                    z-index: 3;
+                    .focusFieldDecorations();
+                    background-color: var(--orbeon-add-on-focus-background-color);
                 }
 
                 &.fr-url-open-disabled {

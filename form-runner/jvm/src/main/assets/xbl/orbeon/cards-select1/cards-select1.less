@@ -138,7 +138,19 @@
 
                 label.radio:has(> input:focus-visible),
                 label.checkbox:has(> input:focus-visible) {
-                    .focusDecorations();
+                    .focusFieldDecorations();
+                }
+
+                label.radio,
+                label.checkbox {
+                    > input[type="radio"],
+                    > input[type="checkbox"] {
+                        &:focus,
+                        &:focus-visible {
+                            outline   : none;
+                            box-shadow: none;
+                        }
+                    }
                 }
 
                 label.radio:has(> input:disabled),

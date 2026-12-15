@@ -151,8 +151,10 @@
 
                 .xforms-selected > label.radio:has(> input[type="radio"]:focus-visible),
                 .xforms-deselected > label.radio:has(> input[type="radio"]:focus-visible) {
-                    .focusDecorations();
-                    z-index       : 1;
+                    outline       : var(--orbeon-focus-segmented-outline);
+                    outline-offset: var(--orbeon-focus-segmented-outline-offset);
+                    box-shadow    : var(--orbeon-focus-segmented-ring);
+                    z-index       : 2;
                 }
 
                 .xforms-selected > label.radio:has(> input[type="radio"]:disabled),

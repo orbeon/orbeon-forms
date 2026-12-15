@@ -363,7 +363,7 @@
                         appearance="minimal"
                         class="fr-card-action-btn fr-card-sort-mode-btn {'xforms-hidden'[$search-total le 1]}">
                         <xf:label>
-                            <xh:i class="fa {if ($is-sorted-by-title) then 'fa-arrow-down-a-z' else 'fa-clock'}" aria-hidden="true"/>
+                            <xh:i class="{if ($is-sorted-by-title) then 'fa fa-arrow-down-a-z' else 'fa-regular fa-clock'}" aria-hidden="true"/>
                             <xh:span class="xforms-hidden"><xf:output value="$sort-toggle-label"/></xh:span>
                         </xf:label>
                         <xf:hint value="$sort-toggle-label"/>

@@ -1285,5 +1285,86 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       resizer.dispatchEvent(new dom.MouseEvent("dblclick", new dom.MouseEventInit { bubbles = true }))
       assert(colWidthsByKey(table)("dyn:1") == "284px")
     }
+
+    it("must preserve clickable link pills and non-clickable pills inside the `+N` overflow popover") {
+      SearchResultsTableSupport.resetAllStates()
+      dom.window.sessionStorage.clear()
+      dom.document.body.innerHTML =
+        """<form class="xforms-form">
+          |  <div class="fr-search-results-wrap">
+          |    <div class="fr-search-results">
+          |      <table class="table table-condensed">
+          |        <thead>
+          |          <tr>
+          |            <th id="th-app" scope="col"><span class="fr-sortable-th"><button class="btn-link" type="button">App</button></span></th>
+          |            <th id="th-published" scope="col"><span class="fr-th-has-hint"><button class="btn-link" type="button">Published</button></span></th>
+          |          </tr>
+          |        </thead>
+          |        <tbody>
+          |          <tr>
+          |            <td class="fr-td"><div class="fr-summary-cell-value"><span>acme</span></div></td>
+          |            <td class="fr-td">
+          |              <div id="pub-cell" class="fr-summary-cell-value">
+          |                <span class="xforms-output xforms-mediatype-text-html xforms-static">
+          |                  <span class="xforms-output-output">
+          |                    <span class="fr-status-pills">
+          |                      <span class="visually-hidden fr-pills-popover-title">Published versions</span>
+          |                      <a class="fr-table-pill fr-version-badge fr-pill-success" href="/fr/acme/order/summary?form-version=1" title="Published version 1 — Available — Open Summary">v1<span class="visually-hidden"> (Available, Open Summary)</span></a>
+          |                      <span class="fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable" title="Published version 2 — Unavailable">v2<span class="visually-hidden"> (Unavailable)</span></span>
+          |                      <a class="fr-table-pill fr-version-badge fr-pill-success" href="/fr/acme/order/new?form-version=3" title="Published version 3 — Available — Open New">v3<span class="visually-hidden"> (Available, Open New)</span></a>
+          |                    </span>
+          |                  </span>
+          |                </span>
+          |              </div>
+          |            </td>
+          |          </tr>
+          |        </tbody>
+          |      </table>
+          |    </div>
+          |  </div>
+          |</form>""".stripMargin
+      dom.document.body.className = "orbeon"
+
+      val wrapper   = dom.document.querySelectorT(".fr-search-results")
+      val table     = dom.document.querySelectorT(".fr-search-results table")
+      val pubCell   = dom.document.getElementById("pub-cell").asInstanceOf[html.Element]
+      val pillsElem = pubCell.querySelectorT(".fr-status-pills")
+
+      defineNumericProp(wrapper, "clientWidth", 600)
+      mockRect(table.querySelectorT("#th-app"),       120.0)
+      mockRect(table.querySelectorT("#th-published"), 90.0)
+      pillsElem.querySelectorAllT(".fr-version-badge").foreach(p => mockRect(p, 34.0))
+
+      defineNumericProp(pubCell, "clientWidth", 70)
+      SearchResultsTableSupport.syncTable(table)
+
+      val triggerBtn = pillsElem.querySelectorT(s".${SearchResultsTableSupport.PillsOverflowTriggerClass}")
+      triggerBtn.click()
+
+      val popover = wrapper.querySelectorT(s".${SearchResultsTableSupport.PillsOverflowPopoverClass}")
+      assert(popover.hasClass(SearchResultsTableSupport.PopoverOpenClass))
+      assert(popover.attValueOpt("role").contains("group"))
+      assert(popover.attValueOpt("aria-label").contains("Published versions"))
+
+      val popPills = popover.querySelectorAllT(".fr-table-pill")
+      assert(popPills.length == 3)
+
+      assert(popPills(0).localName == "a")
+      assert(popPills(0).attValueOpt("href").contains("/fr/acme/order/summary?form-version=1"))
+      assert(popPills(0).attValueOpt("title").contains("Published version 1 — Available — Open Summary"))
+      assert(popPills(0).hasClass("fr-pill-success"))
+
+      assert(popPills(1).localName == "span")
+      assert(popPills(1).attValueOpt("href").isEmpty)
+      assert(popPills(1).hasClass("fr-pill-unavailable"))
+
+      assert(popPills(2).localName == "a")
+      assert(popPills(2).attValueOpt("href").contains("/fr/acme/order/new?form-version=3"))
+
+      // Prevent jsdom navigation on click while still exercising the close handler
+      popPills(0).addEventListener("click", (e: dom.MouseEvent) => e.preventDefault())
+      popPills(0).click()
+      assert(! popover.hasClass(SearchResultsTableSupport.PopoverOpenClass))
+    }
   }
 }

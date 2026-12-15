@@ -51,6 +51,8 @@
         <popover-title>Publicerade versioner</popover-title>
         <not-published>Inte publicerad</not-published>
         <pill-tooltip-prefix>Publicerad version</pill-tooltip-prefix>
+        <open-summary>Öppna sammanfattning</open-summary>
+        <open-new>Öppna ny</open-new>
         <modified>Ändrad</modified>
         <modified-tooltip>Sparad i Form Builder ({0}) efter senaste publicering av v{1} ({2})</modified-tooltip>
         <modified-multiple-note>Flera Form Builder-formulär delar detta applikations- och formulärnamn.</modified-multiple-note>

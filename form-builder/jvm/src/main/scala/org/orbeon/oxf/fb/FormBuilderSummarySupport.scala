@@ -13,14 +13,14 @@
  */
 package org.orbeon.oxf.fb
 
-import org.orbeon.oxf.fr.{AppForm, FormDefinitionHash, Names}
+import org.orbeon.oxf.fr.{AppForm, FormDefinitionHash, FormRunner, Names}
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger, LoggerFactory}
+import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger, LoggerFactory, PathUtils}
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.SimplePath.*
@@ -49,8 +49,11 @@ object FormBuilderSummarySupport {
     lastModifiedTimeOpt: Option[Instant]      = None,
     sourceDocumentIdOpt: Option[String]       = None,
     contentHashOpt     : Option[String]       = None,
-    usedLibraries      : List[UsedLibraryRef] = Nil
+    usedLibraries      : List[UsedLibraryRef] = Nil,
+    operations         : Set[String]          = Set.empty
   )
+
+  val DefaultLinkToTokens: List[String] = List("summary", "new")
 
   def publishedVersionsSummaryHtml(
     documents                  : Array[NodeInfo],
@@ -60,6 +63,8 @@ object FormBuilderSummarySupport {
     popoverTitle               : String,
     notPublishedLabel          : String,
     pillTooltipPrefix          : String,
+    openSummaryLabel           : String,
+    openNewLabel               : String,
     modifiedLabel              : String,
     modifiedTooltipTemplate    : String,
     modifiedMultipleNote       : String,
@@ -75,7 +80,7 @@ object FormBuilderSummarySupport {
   ): String = {
     val docSeq = Option(documents).map(_.toList).getOrElse(Nil)
 
-    val (versions, versionsByAppForm, targetAppOpt, hasDuplicateAppFormOnPage) =
+    val (versions, versionsByAppForm, targetAppFormOpt, hasDuplicateAppFormOnPage) =
       (Option(app).flatMap(_.trimAllToOpt), Option(form).flatMap(_.trimAllToOpt)) match {
         case (Some(trimmedApp), Some(trimmedForm)) =>
           val targetAppForm = AppForm(trimmedApp, trimmedForm)
@@ -101,7 +106,7 @@ object FormBuilderSummarySupport {
             )
 
           val duplicateOnPage = countDistinctDocumentsForAppForm(docSeq, targetAppForm) > 1
-          (resolvedVersionsByAppForm.getOrElse(targetAppForm, Nil), resolvedVersionsByAppForm, Some(trimmedApp), duplicateOnPage)
+          (resolvedVersionsByAppForm.getOrElse(targetAppForm, Nil), resolvedVersionsByAppForm, Some(targetAppForm), duplicateOnPage)
 
         case _ =>
           (Nil, Map.empty[AppForm, List[PublishedVersionSummary]], None, false)
@@ -135,12 +140,20 @@ object FormBuilderSummarySupport {
         .getOrElse(ZoneId.systemDefault())
 
     val staleLibraries: List[String] =
-      targetAppOpt
-        .map(targetApp => findStaleLibraries(targetApp, versions, versionsByAppForm))
+      targetAppFormOpt
+        .map(targetAppForm => findStaleLibraries(targetAppForm.app, versions, versionsByAppForm))
         .getOrElse(Nil)
+
+    val linkToTokens: List[String] =
+      CoreCrossPlatformSupport.properties
+        .getPropertyOpt("oxf.fr.home.table.link-to")
+        .map(_.stringValue.splitTo[List]())
+        .getOrElse(DefaultLinkToTokens)
 
     formatPublishedVersionsHtml(
       versions                    = versions,
+      appFormOpt                  = targetAppFormOpt,
+      linkToTokens                = linkToTokens,
       fbDocIdOpt                  = fbDocIdOpt,
       fbLastModifiedOpt           = fbLastModifiedOpt,
       fbContentHashOpt            = fbContentHashOpt,
@@ -149,6 +162,8 @@ object FormBuilderSummarySupport {
       popoverTitle                = Option(popoverTitle)               .flatMap(_.trimAllToOpt).getOrElse("Published versions"),
       notPublishedLabel           = Option(notPublishedLabel)          .flatMap(_.trimAllToOpt).getOrElse("Not published"),
       pillTooltipPrefix           = Option(pillTooltipPrefix)          .flatMap(_.trimAllToOpt).getOrElse("Published version"),
+      openSummaryLabel            = Option(openSummaryLabel)           .flatMap(_.trimAllToOpt).getOrElse("Open Summary"),
+      openNewLabel                = Option(openNewLabel)               .flatMap(_.trimAllToOpt).getOrElse("Open New"),
       modifiedLabel               = Option(modifiedLabel)              .flatMap(_.trimAllToOpt).getOrElse("Modified"),
       modifiedTooltipTemplate     = Option(modifiedTooltipTemplate)    .flatMap(_.trimAllToOpt).getOrElse("Saved in Form Builder ({0}) after latest publish of v{1} ({2})"),
       modifiedMultipleNote        = Option(modifiedMultipleNote)       .flatMap(_.trimAllToOpt).getOrElse(""),
@@ -247,13 +262,17 @@ object FormBuilderSummarySupport {
           } yield
             UsedLibraryRef(scope = child.localname, version = libVer, contentHash = libHash)
 
+        val operations =
+          formElem.attValueOpt("operations").map(_.splitTo[Set]()).getOrElse(Set.empty)
+
         AppForm(app, form) -> PublishedVersionSummary(
           version             = version,
           available           = available,
           lastModifiedTimeOpt = lastModifiedTimeOpt,
           sourceDocumentIdOpt = sourceDocumentIdOpt,
           contentHashOpt      = contentHashOpt,
-          usedLibraries       = usedLibraries
+          usedLibraries       = usedLibraries,
+          operations          = operations
         )
       }
 
@@ -312,6 +331,8 @@ object FormBuilderSummarySupport {
 
   def formatPublishedVersionsHtml(
     versions                   : Seq[PublishedVersionSummary],
+    appFormOpt                 : Option[AppForm]   = None,
+    linkToTokens               : Seq[String]       = DefaultLinkToTokens,
     fbDocIdOpt                 : Option[String]    = None,
     fbLastModifiedOpt          : Option[Instant]   = None,
     fbContentHashOpt           : Option[String]    = None,
@@ -320,6 +341,8 @@ object FormBuilderSummarySupport {
     popoverTitle               : String,
     notPublishedLabel          : String,
     pillTooltipPrefix          : String,
+    openSummaryLabel           : String            = "Open Summary",
+    openNewLabel               : String            = "Open New",
     modifiedLabel              : String            = "Modified",
     modifiedTooltipTemplate    : String            = "Saved in Form Builder ({0}) after latest publish of v{1} ({2})",
     modifiedMultipleNote       : String            = "",
@@ -348,9 +371,22 @@ object FormBuilderSummarySupport {
             else
               "fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable"
           val timestampSuffix = item.lastModifiedTimeOpt.map(ts => s" (${formatInstant(ts)})").getOrElse("")
-          val tooltipAttr     = s"$pillTooltipPrefix ${item.version} — $statusLabel$timestampSuffix".escapeXmlForAttribute
-          val srSuffix        = s" ($statusLabel)".escapeXmlMinimal
-          s"""<span class="$pillClasses" title="$tooltipAttr">v${item.version}<span class="visually-hidden">$srSuffix</span></span>"""
+          val baseTooltip     = s"$pillTooltipPrefix ${item.version} — $statusLabel$timestampSuffix"
+
+          resolveVersionLinkMode(item, appFormOpt, linkToTokens) match {
+            case Some((appForm, mode)) =>
+              val encodedApp  = PathUtils.encodePathSegment(appForm.app)
+              val encodedForm = PathUtils.encodePathSegment(appForm.form)
+              val href        = s"/fr/$encodedApp/$encodedForm/$mode?${FormRunner.FormVersionParam}=${item.version}".escapeXmlForAttribute
+              val actionLabel = if (mode == "summary") openSummaryLabel else openNewLabel
+              val tooltipAttr = s"$baseTooltip — $actionLabel".escapeXmlForAttribute
+              val srSuffix    = s" ($statusLabel, $actionLabel)".escapeXmlMinimal
+              s"""<a class="$pillClasses" href="$href" title="$tooltipAttr">v${item.version}<span class="visually-hidden">$srSuffix</span></a>"""
+            case None =>
+              val tooltipAttr = baseTooltip.escapeXmlForAttribute
+              val srSuffix    = s" ($statusLabel)".escapeXmlMinimal
+              s"""<span class="$pillClasses" title="$tooltipAttr">v${item.version}<span class="visually-hidden">$srSuffix</span></span>"""
+          }
         }.mkString
 
       val popoverTitleSpan =
@@ -439,6 +475,25 @@ object FormBuilderSummarySupport {
 
     val RequestCacheAttributeKey = "org.orbeon.oxf.fb.SummaryPublishedVersionsCache"
     val FallbackLogger           = LoggerFactory.createLogger("org.orbeon.oxf.fb.FormBuilderSummarySupport")
+    val SummaryOperations        = Set("*", "update", "read", "delete", "list")
+    val NewOperations            = Set("*", "create")
+
+    def resolveVersionLinkMode(
+      item        : PublishedVersionSummary,
+      appFormOpt  : Option[AppForm],
+      linkToTokens: Seq[String]
+    ): Option[(AppForm, String)] =
+      if (! item.available)
+        None
+      else
+        for {
+          appForm <- appFormOpt
+          if appForm.form != Names.LibraryFormName
+          mode    <- linkToTokens.collectFirst {
+                       case "summary" if item.operations.exists(SummaryOperations) => "summary"
+                       case "new"     if item.operations.exists(NewOperations)     => "new"
+                     }
+        } yield appForm -> mode
 
     def latestPublishedVersion(sorted: Seq[PublishedVersionSummary]): Option[PublishedVersionSummary] =
       sorted

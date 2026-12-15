@@ -2000,15 +2000,20 @@ object SearchResultsTableSupport {
         e.stopPropagation()
         cancelPopoverOpenTimer()
         cancelPopoverCloseTimer()
+        val openedByKeyboard = e.detail == 0
         if (activePopoverTriggerOpt.contains(triggerBtn)) {
           if (activePopoverPinned) {
             closeActivePillsPopover()
           } else {
             // Opened on hover/focus right before click: pin it open rather than immediately closing it
             activePopoverPinned = true
+            if (openedByKeyboard)
+              activePopoverElemOpt.flatMap(_.querySelectorOpt("a[href], button")).foreach(_.focus())
           }
         } else {
           openPillsPopover(triggerBtn, pillsElem, pinned = true)
+          if (openedByKeyboard)
+            activePopoverElemOpt.flatMap(_.querySelectorOpt("a[href], button")).foreach(_.focus())
         }
       })
     }
@@ -2049,7 +2054,12 @@ object SearchResultsTableSupport {
           (e: dom.KeyboardEvent) =>
             if (e.key == "Escape" && activePopoverTriggerOpt.isDefined) {
               e.stopPropagation()
+              val triggerToRestore =
+                activePopoverTriggerOpt.filter(_ =>
+                  Option(dom.document.activeElement).exists(ae => activePopoverElemOpt.exists(_.contains(ae)))
+                )
               closeActivePillsPopover()
+              triggerToRestore.foreach(_.focus())
             },
           useCapture = true
         )
@@ -2111,6 +2121,15 @@ object SearchResultsTableSupport {
           if (e.pointerType != "touch" && ! activePopoverPinned)
             schedulePopoverClose()
         )
+        pop.addEventListener("focusout", (e: dom.FocusEvent) =>
+          if (activePopoverElemOpt.contains(pop) && ! activePopoverPinned) {
+            val nextTargetOpt = Option(e.relatedTarget).collect { case n: dom.Node => n }
+            val staysInside   =
+              nextTargetOpt.exists(n => pop.contains(n) || activePopoverTriggerOpt.exists(_.contains(n)))
+            if (! staysInside)
+              closeActivePillsPopover()
+          }
+        )
         pop.addEventListener("toggle", (e: dom.Event) =>
           if (Option(e.asInstanceOf[js.Dynamic].newState).contains("closed") && activePopoverElemOpt.contains(pop))
             closeActivePillsPopover()
@@ -2124,7 +2143,9 @@ object SearchResultsTableSupport {
       source.childNodes.foreach {
         case childElem: html.Element =>
           if (! childElem.hasAnyClass(HiddenOrDelimiterClasses*)) {
-            val tagName = if (childElem.localName == "button") "span" else childElem.localName
+            val tagName =
+              if (childElem.localName == "button" || childElem.localName == "a") "span"
+              else childElem.localName
             val copy    = dom.document.createElement(tagName).asInstanceOf[html.Element]
             if (childElem.hasClass("visually-hidden"))
               copy.className = "visually-hidden"
@@ -2151,8 +2172,8 @@ object SearchResultsTableSupport {
         popoverElem.appendChild(header)
       }
 
-      val pills = originalPillsOf(pillsElem)
-      val body  = dom.document.createElement("div").asInstanceOf[html.Element]
+      val pills          = originalPillsOf(pillsElem)
+      val body           = dom.document.createElement("div").asInstanceOf[html.Element]
       val useUniformGrid = pills.nonEmpty && pills.forall(_.hasClass("fr-version-badge"))
       body.className =
         if (useUniformGrid) s"$PillsPopoverBodyClass $PillsGridClass"
@@ -2160,29 +2181,47 @@ object SearchResultsTableSupport {
       if (useUniformGrid)
         body.style.setProperty(PillsGridColsCssVar, math.max(1, math.min(MaxVersionGridCols, pills.length)).toString)
 
+      var hasInteractive = false
+
       pills.foreach { pill =>
         val origBtnOpt =
           if (pill.localName == "button") Some(pill)
           else pill.querySelectorOpt("button")
+        val origLinkOpt =
+          if (origBtnOpt.isDefined) None
+          else if (pill.localName == "a" && pill.hasAttribute("href")) Some(pill)
+          else pill.querySelectorOpt("a[href]")
 
         val matchedClasses = PreservedPillClasses.filter(pill.hasClass)
         val badgeClasses   =
           if (matchedClasses.contains("fr-table-pill")) matchedClasses
           else "fr-table-pill" :: matchedClasses
 
-        val badgeTag = if (origBtnOpt.isDefined) "button" else "span"
-        val badge    = dom.document.createElement(badgeTag).asInstanceOf[html.Element]
+        val badgeTag =
+          if (origBtnOpt.isDefined) "button"
+          else if (origLinkOpt.isDefined) "a"
+          else "span"
+        val badge = dom.document.createElement(badgeTag).asInstanceOf[html.Element]
         if (origBtnOpt.isDefined) {
+          hasInteractive = true
           badge.setAttribute("type", "button")
           origBtnOpt.flatMap(_.attValueOpt("aria-pressed")).foreach(badge.setAttribute("aria-pressed", _))
+        } else {
+          origLinkOpt.foreach { origLink =>
+            hasInteractive = true
+            origLink.attValueOpt("href").foreach(badge.setAttribute("href", _))
+            origLink.attValueOpt("target").foreach(badge.setAttribute("target", _))
+            origLink.attValueOpt("rel").foreach(badge.setAttribute("rel", _))
+          }
         }
         badge.className = badgeClasses.mkString(" ")
 
         pill.attValueOpt("title")
           .orElse(origBtnOpt.flatMap(_.attValueOpt("title")))
+          .orElse(origLinkOpt.flatMap(_.attValueOpt("title")))
           .foreach(badge.setAttribute("title", _))
 
-        val contentRoot = origBtnOpt.getOrElse(pill)
+        val contentRoot = origBtnOpt.orElse(origLinkOpt).getOrElse(pill)
         cloneCleanPillNodes(contentRoot, badge)
 
         origBtnOpt.foreach { origBtn =>
@@ -2193,8 +2232,24 @@ object SearchResultsTableSupport {
             origBtn.click()
           })
         }
+        origLinkOpt.foreach { _ =>
+          badge.addEventListener("click", (_: dom.MouseEvent) => {
+            closeActivePillsPopover()
+          })
+        }
 
         body.appendChild(badge)
+      }
+
+      if (hasInteractive) {
+        popoverElem.setAttribute("role", "group")
+        popoverTitleOpt match {
+          case Some(titleText) => popoverElem.setAttribute("aria-label", titleText)
+          case None            => popoverElem.removeAttribute("aria-label")
+        }
+      } else {
+        popoverElem.setAttribute("role", "tooltip")
+        popoverElem.removeAttribute("aria-label")
       }
 
       popoverElem.appendChild(body)

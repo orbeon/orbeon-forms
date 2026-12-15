@@ -148,6 +148,131 @@ class PublishedVersionsSummaryTest
       assert(! multiHtml.contains("fr-pills-trailing-badge"))
     }
 
+    it("must render clickable version pill links according to oxf.fr.home.table.link-to, operations, availability, and library exclusion") {
+      val metadataXml =
+        <forms>
+          <form operations="admin *">
+            <application-name>acme corp</application-name>
+            <form-name>order form</form-name>
+            <form-version>1</form-version>
+            <available>true</available>
+          </form>
+          <form operations="admin create">
+            <application-name>acme corp</application-name>
+            <form-name>order form</form-name>
+            <form-version>2</form-version>
+            <available>true</available>
+          </form>
+          <form operations="admin">
+            <application-name>acme corp</application-name>
+            <form-name>order form</form-name>
+            <form-version>3</form-version>
+            <available>true</available>
+          </form>
+          <form operations="admin *">
+            <application-name>acme corp</application-name>
+            <form-name>order form</form-name>
+            <form-version>4</form-version>
+            <available>false</available>
+          </form>
+          <form operations="admin *">
+            <application-name>acme corp</application-name>
+            <form-name>library</form-name>
+            <form-version>1</form-version>
+            <available>true</available>
+          </form>
+        </forms>
+
+      val parsed = FormBuilderSummarySupport.parseFormsMetadataXml(elemToDocumentInfo(metadataXml))
+      val orderAppForm = AppForm("acme corp", "order form")
+      val orderVersions = parsed(orderAppForm)
+      assert(orderVersions.map(v => v.version -> v.operations) == List(
+        1 -> Set("admin", "*"),
+        2 -> Set("admin", "create"),
+        3 -> Set("admin"),
+        4 -> Set("admin", "*")
+      ))
+
+      // Default `summary new`: v1 -> summary, v2 -> new, v3 (admin only) -> span, v4 (unavailable) -> span
+      val defaultHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = orderVersions,
+          appFormOpt        = Some(orderAppForm),
+          linkToTokens      = List("summary", "new"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          openSummaryLabel  = "Open Summary",
+          openNewLabel      = "Open New",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable"
+        )
+      assert(defaultHtml.contains("""<a class="fr-table-pill fr-version-badge fr-pill-success" href="/fr/acme%20corp/order%20form/summary?form-version=1" title="Published version 1 — Available — Open Summary">v1<span class="visually-hidden"> (Available, Open Summary)</span></a>"""))
+      assert(defaultHtml.contains("""<a class="fr-table-pill fr-version-badge fr-pill-success" href="/fr/acme%20corp/order%20form/new?form-version=2" title="Published version 2 — Available — Open New">v2<span class="visually-hidden"> (Available, Open New)</span></a>"""))
+      assert(defaultHtml.contains("""<span class="fr-table-pill fr-version-badge fr-pill-success" title="Published version 3 — Available">v3<span class="visually-hidden"> (Available)</span></span>"""))
+      assert(defaultHtml.contains("""<span class="fr-table-pill fr-version-badge fr-pill-muted fr-pill-unavailable" title="Published version 4 — Unavailable">v4<span class="visually-hidden"> (Unavailable)</span></span>"""))
+
+      // Reversed `new summary`: v1 -> new (has `*`), v2 -> new, v3 -> span
+      val newFirstHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = orderVersions,
+          appFormOpt        = Some(orderAppForm),
+          linkToTokens      = List("new", "summary"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable"
+        )
+      assert(newFirstHtml.contains("""href="/fr/acme%20corp/order%20form/new?form-version=1""""))
+      assert(newFirstHtml.contains("""href="/fr/acme%20corp/order%20form/new?form-version=2""""))
+
+      // `summary` only: v2 (create only) is not linked
+      val summaryOnlyHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = orderVersions,
+          appFormOpt        = Some(orderAppForm),
+          linkToTokens      = List("summary"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable"
+        )
+      assert(summaryOnlyHtml.contains("""href="/fr/acme%20corp/order%20form/summary?form-version=1""""))
+      assert(! summaryOnlyHtml.contains("form-version=2"))
+
+      // Empty `linkToTokens`: no links rendered
+      val noLinksHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = orderVersions,
+          appFormOpt        = Some(orderAppForm),
+          linkToTokens      = Nil,
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable"
+        )
+      assert(! noLinksHtml.contains("<a "))
+
+      // Library form: never linked even when available and operations include `*`
+      val libAppForm = AppForm("acme corp", "library")
+      val libHtml =
+        FormBuilderSummarySupport.formatPublishedVersionsHtml(
+          versions          = parsed(libAppForm),
+          appFormOpt        = Some(libAppForm),
+          linkToTokens      = List("summary", "new"),
+          popoverTitle      = "Published versions",
+          notPublishedLabel = "Not published",
+          pillTooltipPrefix = "Published version",
+          availableLabel    = "Available",
+          unavailableLabel  = "Unavailable"
+        )
+      assert(! libHtml.contains("<a "))
+      assert(libHtml.contains("""<span class="fr-table-pill fr-version-badge fr-pill-success" title="Published version 1 — Available">v1<span class="visually-hidden"> (Available)</span></span>"""))
+    }
+
     it("must render the Modified trailing badge only when Form Builder last-modified is newer than max(published last-modified)") {
       val mon = Instant.parse("2026-11-23T10:00:00Z")
       val tue = Instant.parse("2026-11-24T10:00:00Z")
@@ -475,8 +600,8 @@ class PublishedVersionsSummaryTest
       assert(fetchCount == 1)
       assert(r1 == r2)
       assert(r1.get(AppForm("acme", "order")).contains(List(
-        PublishedVersionSummary(1, available = true,  lastModifiedTimeOpt = Some(v1LastModified), sourceDocumentIdOpt = Some("doc-1"), contentHashOpt = Some("hash-v1")),
-        PublishedVersionSummary(2, available = false, lastModifiedTimeOpt = Some(v2LastModified), sourceDocumentIdOpt = Some("doc-1"), contentHashOpt = Some("hash-v2"))
+        PublishedVersionSummary(1, available = true,  lastModifiedTimeOpt = Some(v1LastModified), sourceDocumentIdOpt = Some("doc-1"), contentHashOpt = Some("hash-v1"), operations = Set("*")),
+        PublishedVersionSummary(2, available = false, lastModifiedTimeOpt = Some(v2LastModified), sourceDocumentIdOpt = Some("doc-1"), contentHashOpt = Some("hash-v2"), operations = Set("*"))
       )))
       assert(! r1.contains(AppForm("acme", "remote-only")))
       assert(! r1.contains(AppForm("acme", "library")))
@@ -598,6 +723,12 @@ class PublishedVersionsSummaryTest
           assert(html.contains("""<span class="visually-hidden fr-pills-popover-title">Published versions</span>"""))
           assert(html.contains("Published version 1 — Available"))
           assert(html.contains("Published version 2 — Unavailable"))
+          assert(html.contains("""href="/orbeon/fr/sqlite/form-multi/summary?form-version=1""""))
+          assert(html.contains("Open Summary"))
+          assert(! html.contains("form-multi/summary?form-version=2"))
+          assert(! html.contains("form-multi/new?form-version=2"))
+          assert(! html.contains("/fr/sqlite/library/summary"))
+          assert(! html.contains("/fr/sqlite/library/new"))
           assert(html.contains("fr-th-hint-icon"))
           assert(html.contains("Locally published versions for this application and form name."))
           assert(html.contains("fr-pill-success"))

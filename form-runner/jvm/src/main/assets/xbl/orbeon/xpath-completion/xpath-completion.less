@@ -132,7 +132,6 @@
         height: 100%;
         overflow: hidden;
         pointer-events: none;
-        z-index: 1;
         box-sizing: border-box;
 
         .fr-xpath-completion-highlights {
@@ -151,9 +150,10 @@
         }
       }
 
+      // No z-index: the completion list in it must go over the fields and buttons that follow. The backdrop comes
+      // before it in the document, so it stays under the field.
       text-expander {
         position: relative;
-        z-index: 2;
         display: block;
 
         .xforms-input, .xforms-textarea {

@@ -320,7 +320,7 @@ object ThemeEditor {
         }
 
         // Sync the segmented color-scheme control and the server's `$ui/scheme` value
-        r.querySelectorOpt(".fr-theme-editor-scheme").foreach { control =>
+        r.querySelectorOpt(".fr-theme-editor-scheme .xforms-select1-appearance-full").foreach { control =>
           if (! DocumentAPI.getValue(control.id).toOption.contains(options.scheme))
             DocumentAPI.setValue(control.id, options.scheme)
         }

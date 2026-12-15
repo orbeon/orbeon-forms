@@ -19,7 +19,11 @@ import org.orbeon.io.CharsetNames
 import org.orbeon.oxf.externalcontext.ExternalContext.Session
 import org.orbeon.oxf.externalcontext.SimpleSession
 import org.orbeon.oxf.http.{HttpMethod, StatusCode}
+import org.orbeon.oxf.pipeline.Transform
+import org.orbeon.oxf.processor.XPLConstants
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory}
+import org.orbeon.oxf.xml.dom.IOSupport
 import org.scalatest.funspec.AnyFunSpecLike
 
 
@@ -50,11 +54,12 @@ class StatusPageTest
   describe("HTTP status pages (#2270)") {
 
     val standaloneCases = List(
-      ("/not-found",                  StatusCode.NotFound,  "404", "Page Not Found"),
-      ("/does-not-exist",             StatusCode.NotFound,  "404", "Page Not Found"),
-      ("/fr/does-not-exist",          StatusCode.NotFound,  "404", "Page Not Found"),
-      ("/fr/service/does-not-exist",  StatusCode.NotFound,  "404", "Page Not Found"),
-      ("/unauthorized",               StatusCode.Forbidden, "403", "Unauthorized")
+      ("/not-found",                  StatusCode.NotFound,            "404", "Page Not Found"),
+      ("/does-not-exist",             StatusCode.NotFound,            "404", "Page Not Found"),
+      ("/fr/does-not-exist",          StatusCode.NotFound,            "404", "Page Not Found"),
+      ("/fr/service/does-not-exist",  StatusCode.NotFound,            "404", "Page Not Found"),
+      ("/unauthorized",               StatusCode.Forbidden,           "403", "Unauthorized"),
+      ("/error",                      StatusCode.InternalServerError, "500", "An Error Has Occurred")
     )
 
     for ((path, expectedStatus, expectedCode, expectedTitle) <- standaloneCases) {
@@ -73,10 +78,23 @@ class StatusPageTest
       }
     }
 
+    it("must include Try Again and Go to Home actions without legacy error markup on `/error`") {
+      val (status, body, _) = get("/error")
+
+      assert(status == StatusCode.InternalServerError)
+      assert(body.contains("""href="">Try Again</a>"""))
+      assert(body.contains("""Go to Home</a>"""))
+      assert(! body.contains("orbeon-error-panel"))
+      assert(! body.contains("Internet Explorer"))
+      assert(! body.contains("/config/theme/error.css"))
+      assert(! body.contains("<script"))
+    }
+
     val embeddableCases = List(
-      ("/not-found?orbeon-embeddable=true",          StatusCode.NotFound,  "404", "Page Not Found"),
-      ("/fr/does-not-exist?orbeon-embeddable=true",  StatusCode.NotFound,  "404", "Page Not Found"),
-      ("/unauthorized?orbeon-embeddable=true",       StatusCode.Forbidden, "403", "Unauthorized")
+      ("/not-found?orbeon-embeddable=true",          StatusCode.NotFound,            "404", "Page Not Found"),
+      ("/fr/does-not-exist?orbeon-embeddable=true",  StatusCode.NotFound,            "404", "Page Not Found"),
+      ("/unauthorized?orbeon-embeddable=true",       StatusCode.Forbidden,           "403", "Unauthorized"),
+      ("/error?orbeon-embeddable=true",              StatusCode.InternalServerError, "500", "An Error Has Occurred")
     )
 
     for ((path, expectedStatus, expectedCode, expectedTitle) <- embeddableCases) {
@@ -140,6 +158,69 @@ class StatusPageTest
         val (status, body, _) = get("/not-found?orbeon-embeddable=true&fr-color-scheme=dark")
         assert(status == StatusCode.NotFound)
         assert(body.contains("""data-orbeon-color-scheme="dark""""))
+      }
+
+      it("must pick up color scheme on `/error` in standalone and embeddable modes") {
+        val (status1, body1, _) = get("/error?fr-color-scheme=dark")
+        assert(status1 == StatusCode.InternalServerError)
+        assert(body1.contains("""data-orbeon-color-scheme="dark""""))
+
+        val (status2, body2, _) = get("/error?orbeon-embeddable=true&fr-color-scheme=system")
+        assert(status2 == StatusCode.InternalServerError)
+        assert(body2.contains("""data-orbeon-color-scheme="system""""))
+      }
+    }
+
+    describe("error page technical details (`error.xsl`)") {
+
+      it("must render error message, call stack, and collapsible stack trace frames without inline script") {
+        implicit val logger: IndentedLogger = new IndentedLogger(LoggerFactory.createLogger(classOf[StatusPageTest]))
+
+        val framesXml = (1 to 12).map { i =>
+          val cls = if (i == 1) "org.orbeon.oxf.fr.FormRunner" else s"java.lang.Frame$i"
+          s"""<element>
+             |  <class-name>$cls</class-name>
+             |  <method-name>method$i</method-name>
+             |  <file-name>File$i.scala</file-name>
+             |  <line-number>${100 + i}</line-number>
+             |</element>""".stripMargin
+        }.mkString("\n")
+
+        val exceptionsXml =
+          s"""<exceptions>
+             |  <exception>
+             |    <type>org.orbeon.oxf.common.ValidationException</type>
+             |    <message>Sample boom message</message>
+             |    <location>
+             |      <system-id>oxf:/apps/fr/example.xpl</system-id>
+             |      <line>42</line>
+             |      <column>10</column>
+             |      <description>executing pipeline</description>
+             |      <element>&lt;p:processor name="oxf:xslt"/&gt;</element>
+             |    </location>
+             |    <stack-trace-elements>
+             |      $framesXml
+             |    </stack-trace-elements>
+             |  </exception>
+             |</exceptions>""".stripMargin
+
+        val resultDoc = Transform.transformDocument(
+          transform      = Transform.FileReadDocument("/config/error.xsl"),
+          inputs         = List("data" -> Some(Transform.InlineReadDocument("input.xml", IOSupport.readOrbeonDom(exceptionsXml), 0L))),
+          transformQName = XPLConstants.UNSAFE_XSLT_PROCESSOR_QNAME
+        )
+
+        val html = resultDoc.getRootElement.serializeToString()
+        assert(html.contains("orbeon-status-page-with-details"))
+        assert(html.contains("orbeon-status-error-message"))
+        assert(html.contains("Sample boom message"))
+        assert(html.contains("orbeon-status-details"))
+        assert(html.contains("Orbeon Forms Call Stack"))
+        assert(html.contains("oxf:/apps/fr/example.xpl"))
+        assert(html.contains("orbeon-status-frame-orbeon"))
+        assert(html.contains("Show 2 more frames"))
+        assert(! html.contains("<script"))
+        assert(! html.contains("style="))
       }
     }
   }

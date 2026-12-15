@@ -13,7 +13,7 @@
   -->
 <!--
 
-  This stylesheet is called from error.xpl and is used to format Orbeon and Java stack traces.
+  This stylesheet is called from error-document.xpl / error.xpl and is used to format Orbeon and Java stack traces.
   Developers can customize this at will.
 
 -->
@@ -22,12 +22,13 @@
                 xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:xh="http://www.w3.org/1999/xhtml"
+                xmlns:f="http://orbeon.org/oxf/xml/formatting"
                 xmlns:saxon="http://saxon.sf.net/"
                 xmlns="http://www.w3.org/1999/xhtml">
 
     <xsl:variable name="servlet-classes" as="xs:string+" select="('org.orbeon.oxf.servlet.OPSServlet', 'org.orbeon.oxf.servlet.OXFServlet')"/>
     <xsl:variable name="portlet-classes" as="xs:string+" select="('org.orbeon.oxf.portlet.OPSPortlet', 'org.orbeon.oxf.portlet.OPSPortlet')"/>
-    <xsl:variable name="title" as="xs:string" select="'Orbeon Forms - An Error has Occurred'"/>
+    <xsl:variable name="title" as="xs:string" select="'An Error Has Occurred'"/>
 
     <xsl:variable
         name="version"
@@ -54,195 +55,136 @@
 
     <!-- Format the regular HTML error page. -->
     <xsl:template match="/">
-        <html>
+        <xsl:variable name="has-exceptions" as="xs:boolean" select="exists(/exceptions/exception)"/>
+        <xsl:processing-instruction name="orbeon-serializer">status-code="500"</xsl:processing-instruction>
+        <html lang="en" data-orbeon-theme="plain">
             <head>
-                <title><xsl:value-of select="$title"/></title>
-                <link rel="stylesheet" href="/config/theme/error.css" type="text/css"/>
-                <!-- Only output the script if exceptions are present -->
-                <xsl:if test="/exceptions/exception">
-                    <script type="text/javascript">
-                        <![CDATA[
-                        function hideShowTBody(id) {
-                            var tbody = document.getElementById(id);
-                            for (var i = 0; tbody.rows.length > i; i++) {
-                                var row = tbody.rows[i];
-                                if (row.style.display == 'none') row.style.display = '';
-                                else row.style.display = 'none';
-                            }
-                        }
-
-                        function hideShowSection (handlerElement) {
-                            var detailsHidden = getElementById("orbeon-error-panel-details-hidden");
-                            var detailsShown = getElementById("orbeon-error-panel-details-shown");
-
-                            if (handlerElement.className == "orbeon-error-panel-show-details") {
-                                detailsHidden.style.display = "none";
-                                detailsShown.style.display = "block";
-                            } else {
-                                detailsHidden.style.display = "block";
-                                detailsShown.style.display = "none";
-                            }
-                        }
-
-                        function getElementById(controlId) {
-                            var result = document.getElementById(controlId);
-                            if (result && (result.id != controlId) && document.all) {
-                                result = null;
-                                documentAll = document.all[controlId];
-                                if (documentAll) {
-                                    if (documentAll.length) {
-                                        for (var i = 0; i < documentAll.length; i++) {
-                                            if (documentAll[i].id == controlId) {
-                                                result = documentAll[i];
-                                                break;
-                                            }
-                                        }
-                                    } else {
-                                        result = documentAll;
-                                    }
-                                }
-                            }
-                            return result;
-                        }
-                        ]]>
-                    </script>
-                </xsl:if>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title><xsl:value-of select="concat($title, ' &#8212; Orbeon Forms')"/></title>
+                <link rel="icon" href="/ops/images/orbeon-icon.svg" type="image/svg+xml"/>
+                <link rel="icon" href="/ops/images/orbeon-icon-16.png" type="image/png"/>
+                <link rel="stylesheet" href="/config/theme/status-page.css" type="text/css" media="all"/>
             </head>
-            <body>
-                <div class="orbeon-error-panel">
-                    <!-- Page title -->
-                    <h1><xsl:value-of select="$title"/></h1>
-                    <!-- User-friendly message -->
-                    <p>
-                        An error has occurred in Orbeon Forms. You may want to try one of the following:
-                    </p>
-                    <ul>
-                        <li>If this error occurred when you followed a link, press your browser's Back button.</li>
-                        <li>
-                            If the above does not work, try reloading the page:
-                            <ul>
-                                <li>
-                                    With Firefox: hold down the <code>shift</code> key and click the Reload button in your browser toolbar.
-                                </li>
-                                <li>
-                                    With Safari and Chrome: click the Reload button in your browser toolbar.
-                                </li>
-                                <li>
-                                    With Internet Explorer: hold down the <code>control</code> key and click the Reload button in your browser toolbar.
-                                </li>
-                            </ul>
-                        </li>
-                        <li>Return <a href="/">home</a>.</li>
-                    </ul>
-                    <!-- Only output the exceptions if they are present -->
-                    <xsl:if test="/exceptions/exception">
-                        <!-- Error message -->
-                        <h2>Error Message</h2>
-                        <p class="orbeon-error-panel-message">
-                            <xsl:call-template name="format-message">
-                                <xsl:with-param name="exceptions" select="/exceptions/exception"/>
-                            </xsl:call-template>
+            <body class="orbeon-status-page-body">
+                <main class="{string-join(('orbeon-status-page', if ($has-exceptions) then 'orbeon-status-page-with-details' else ()), ' ')}">
+                    <div class="orbeon-status-card">
+                        <img class="orbeon-status-logo" src="/ops/images/orbeon-icon.svg" alt="Orbeon Forms"/>
+                        <p class="orbeon-status-code">500</p>
+                        <h1 class="orbeon-status-title"><xsl:value-of select="$title"/></h1>
+                        <p class="orbeon-status-message">
+                            We are sorry, an unexpected error occurred while processing your request.
+                            You can try reloading the page or returning home.
                         </p>
-                        <!-- Details -->
-                        <div id="orbeon-error-panel-details-hidden">
-                            <p>
-                                <a class="orbeon-error-panel-show-details" onclick="hideShowSection(this)">
-                                    <img src="/ops/images/xforms/section-closed.png" alt="Show Details"/>
-                                    <span>Show details</span>
-                                </a>
-                            </p>
+                        <xsl:if test="$has-exceptions">
+                            <div class="orbeon-status-error-message">
+                                <xsl:call-template name="format-message">
+                                    <xsl:with-param name="exceptions" select="/exceptions/exception"/>
+                                </xsl:call-template>
+                            </div>
+                        </xsl:if>
+                        <div class="orbeon-status-actions">
+                            <a class="orbeon-status-button orbeon-status-button-secondary" href="" f:url-norewrite="true">Try Again</a>
+                            <a class="orbeon-status-button" href="/">Go to Home</a>
                         </div>
-                        <div id="orbeon-error-panel-details-shown" class="orbeon-error-disabled">
-                            <p>
-                                <a class="orbeon-error-panel-hide-details" onclick="hideShowSection(this)">
-                                    <img src="/ops/images/xforms/section-opened.png" alt="Hide Details"/>
-                                    <span>Hide details</span>
-                                </a>
-                            </p>
-                            <div class="orbeon-error-panel-details">
+                    </div>
+
+                    <!-- Only output the technical details if exceptions are present -->
+                    <xsl:if test="$has-exceptions">
+                        <details class="orbeon-status-details">
+                            <summary class="orbeon-status-details-summary">Technical details</summary>
+                            <div class="orbeon-status-details-body">
                                 <!-- Call stack -->
-                                <h2>Orbeon Forms call stack</h2>
-                                <div class="orbeon-error-panel-call-stack">
+                                <h2>Orbeon Forms Call Stack</h2>
+                                <div class="orbeon-status-table-wrap">
                                     <xsl:call-template name="format-orbeon-call-stack">
                                         <xsl:with-param name="exceptions" select="/exceptions/exception"/>
                                     </xsl:call-template>
                                 </div>
+
                                 <!-- Java exception -->
-                                <h2>Java exception</h2>
+                                <h2>Java Exception</h2>
                                 <p>
-                                    Java exceptions are the native mechanism by which Orbeon Forms reports errors. More
-                                    than one exception may be provided below but usually the first exception along with the
-                                    Orbeon Forms Stack Trace above provide enough information to track down an issue.
+                                    Java exceptions are the native mechanism by which Orbeon Forms reports errors.
+                                    Usually the innermost exception below along with the Orbeon Forms Call Stack
+                                    above provide enough information to track down an issue.
                                 </p>
-                                <table class="orbeon-error-table orbeon-error-java-table">
-                                    <xsl:for-each select="/exceptions/exception[last()]">
-                                        <xsl:sort select="position()" order="descending"/>
-                                        <xsl:variable name="exception-position" select="position()"/>
-                                        <tr>
-                                            <th colspan="2" style="text-align: left">
-                                                <span onclick="hideShowTBody('exception-{$exception-position}')">
-                                                    <img src="/ops/images/xforms/section-closed.png" border="0" alt="Toggle"/>
-                                                </span>
-                                                <xsl:text> </xsl:text>
-                                                <xsl:value-of select="type"/>
-                                            </th>
-                                        </tr>
-                                        <xsl:variable name="exception-style" select="concat('display: ', if ($exception-position = 1) then '' else 'none')"/>
-                                        <tbody id="exception-{$exception-position}">
-                                            <tr style="{$exception-style}">
-                                                <th>Exception Class</th>
-                                                <td>
-                                                    <xsl:value-of select="type"/>
-                                                </td>
-                                            </tr>
-                                            <tr style="{$exception-style}">
-                                                <th>Message</th>
-                                                <td style="color: red">
-                                                    <xsl:call-template name="htmlize-line-breaks">
-                                                        <xsl:with-param name="message" select="replace(string(message), ' ', '&#160;')"/>
-                                                    </xsl:call-template>
-                                                </td>
-                                            </tr>
-                                            <xsl:for-each select="location[1]">
-                                                <tr style="{$exception-style}">
-                                                    <th>Resource URL</th>
-                                                    <td>
-                                                        <xsl:value-of select="system-id"/>
+                                <xsl:for-each select="/exceptions/exception[last()]">
+                                    <div class="orbeon-status-table-wrap">
+                                        <table class="orbeon-error-table">
+                                            <tbody>
+                                                <tr>
+                                                    <th>Exception Class</th>
+                                                    <td class="orbeon-status-code-cell">
+                                                        <xsl:value-of select="type"/>
                                                     </td>
                                                 </tr>
-                                                <tr style="{$exception-style}">
-                                                    <th>Line</th>
-                                                    <td>
-                                                        <xsl:value-of select="if (line castable as xs:positiveInteger) then line else 'N/A'"/>
+                                                <tr>
+                                                    <th>Message</th>
+                                                    <td class="orbeon-status-exception-message">
+                                                        <xsl:call-template name="htmlize-line-breaks">
+                                                            <xsl:with-param name="message" select="string(message)"/>
+                                                        </xsl:call-template>
                                                     </td>
                                                 </tr>
-                                                <tr style="{$exception-style}">
-                                                    <th>Column</th>
-                                                    <td>
-                                                        <xsl:value-of select="if (column castable as xs:positiveInteger) then column else 'N/A'"/>
-                                                    </td>
-                                                </tr>
-                                            </xsl:for-each>
+                                                <xsl:for-each select="location[1]">
+                                                    <tr>
+                                                        <th>Resource URL</th>
+                                                        <td class="orbeon-status-code-cell">
+                                                            <xsl:value-of select="system-id"/>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Line</th>
+                                                        <td class="orbeon-status-code-cell">
+                                                            <xsl:value-of select="if (line castable as xs:positiveInteger) then line else 'N/A'"/>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Column</th>
+                                                        <td class="orbeon-status-code-cell">
+                                                            <xsl:value-of select="if (column castable as xs:positiveInteger) then column else 'N/A'"/>
+                                                        </td>
+                                                    </tr>
+                                                </xsl:for-each>
 
-                                            <xsl:variable name="has-portlet-servlet" as="xs:boolean"
-                                                    select="stack-trace-elements/element/class-name = $servlet-classes and stack-trace-elements/element/class-name = $portlet-classes"/>
+                                                <xsl:variable name="has-portlet-servlet" as="xs:boolean"
+                                                        select="stack-trace-elements/element/class-name = $servlet-classes and stack-trace-elements/element/class-name = $portlet-classes"/>
 
-                                            <xsl:variable name="portlet-stack-trace" as="element()*"
-                                                          select="if ($has-portlet-servlet) then stack-trace-elements/element[class-name = $portlet-classes]/(., preceding-sibling::element) else ()"/>
+                                                <xsl:variable name="portlet-stack-trace" as="element()*"
+                                                              select="if ($has-portlet-servlet) then stack-trace-elements/element[class-name = $portlet-classes]/(., preceding-sibling::element) else ()"/>
 
-                                            <xsl:variable name="servlet-stack-trace" as="element()*"
-                                                          select="if ($has-portlet-servlet) then stack-trace-elements/element[class-name = $portlet-classes]/following-sibling::element else stack-trace-elements/element"/>
+                                                <xsl:variable name="servlet-stack-trace" as="element()*"
+                                                              select="if ($has-portlet-servlet) then stack-trace-elements/element[class-name = $portlet-classes]/following-sibling::element else stack-trace-elements/element"/>
 
-                                            <xsl:if test="$has-portlet-servlet">
-                                                <xsl:for-each-group select="$portlet-stack-trace" group-ending-with="element[class-name = $portlet-classes]">
-                                                    <tr style="{$exception-style}">
-                                                        <th valign="top">Portlet Stack Trace<br/>(<xsl:value-of select="count(current-group())"/> method calls)</th>
+                                                <xsl:if test="$has-portlet-servlet">
+                                                    <xsl:for-each-group select="$portlet-stack-trace" group-ending-with="element[class-name = $portlet-classes]">
+                                                        <tr>
+                                                            <th>Portlet Stack Trace<br/>(<xsl:value-of select="count(current-group())"/> method calls)</th>
+                                                            <td>
+                                                                <xsl:choose>
+                                                                    <xsl:when test="current-group()">
+                                                                        <xsl:call-template name="format-java-stack-trace">
+                                                                            <xsl:with-param name="elements" select="current-group()"/>
+                                                                        </xsl:call-template>
+                                                                    </xsl:when>
+                                                                    <xsl:otherwise>
+                                                                        <code>
+                                                                            <xsl:value-of select="stack-trace"/>
+                                                                        </code>
+                                                                    </xsl:otherwise>
+                                                                </xsl:choose>
+                                                            </td>
+                                                        </tr>
+                                                    </xsl:for-each-group>
+                                                </xsl:if>
+                                                <xsl:for-each-group select="$servlet-stack-trace" group-ending-with="element[class-name = $servlet-classes]">
+                                                    <tr>
+                                                        <th>Servlet Stack Trace<br/>(<xsl:value-of select="count(current-group())"/> method calls)</th>
                                                         <td>
                                                             <xsl:choose>
                                                                 <xsl:when test="current-group()">
                                                                     <xsl:call-template name="format-java-stack-trace">
                                                                         <xsl:with-param name="elements" select="current-group()"/>
-                                                                        <xsl:with-param name="trace-id" select="concat($exception-position, '-portlet-', position())"/>
                                                                     </xsl:call-template>
                                                                 </xsl:when>
                                                                 <xsl:otherwise>
@@ -254,103 +196,84 @@
                                                         </td>
                                                     </tr>
                                                 </xsl:for-each-group>
-                                            </xsl:if>
-                                            <xsl:for-each-group select="$servlet-stack-trace" group-ending-with="element[class-name = $servlet-classes]">
-                                                <tr style="{$exception-style}">
-                                                    <th valign="top">Servlet Stack Trace<br/>(<xsl:value-of select="count(current-group())"/> method calls)</th>
-                                                    <td>
-                                                        <xsl:choose>
-                                                            <xsl:when test="current-group()">
-                                                                <xsl:call-template name="format-java-stack-trace">
-                                                                    <xsl:with-param name="elements" select="current-group()"/>
-                                                                    <xsl:with-param name="trace-id" select="concat($exception-position, '-servlet-', position())"/>
-                                                                </xsl:call-template>
-                                                            </xsl:when>
-                                                            <xsl:otherwise>
-                                                                <code>
-                                                                    <xsl:value-of select="stack-trace"/>
-                                                                </code>
-                                                            </xsl:otherwise>
-                                                        </xsl:choose>
-                                                    </td>
-                                                </tr>
-                                            </xsl:for-each-group>
-                                        </tbody>
-                                    </xsl:for-each>
-                                </table>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </xsl:for-each>
                             </div>
-                        </div>
+                        </details>
                     </xsl:if>
+
                     <xsl:if test="$version">
-                        <p class="orbeon-version"><xsl:value-of select="$version"/></p>
+                        <p class="orbeon-status-version"><xsl:value-of select="$version"/></p>
                     </xsl:if>
-                </div>
+                </main>
             </body>
         </html>
     </xsl:template>
 
     <xsl:template name="format-java-stack-trace">
         <xsl:param name="elements" as="element()*"/>
-        <xsl:param name="trace-id" as="xs:string"/>
-        <table class="orbeon-error-table orbeon-error-java-table">
-            <thead>
-                <tr>
-                    <th>Class Name</th>
-                    <th>Method Name</th>
-                    <th>File Name</th>
-                    <th>Line Number</th>
-                </tr>
-            </thead>
-            <tbody>
-                <xsl:for-each select="$elements[position() le 10]">
+        <div class="orbeon-status-table-wrap">
+            <table class="orbeon-error-table">
+                <thead>
                     <tr>
-                        <td style="color: {if (contains(class-name, 'org.orbeon') and not(contains(class-name, 'org.orbeon.saxon'))) then 'green' else 'black'}">
-                            <xsl:value-of select="class-name"/>
-                        </td>
-                        <td><xsl:value-of select="method-name"/></td>
-                        <td><xsl:value-of select="file-name"/></td>
-                        <td>
-                            <xsl:choose>
-                                <xsl:when test="line-number castable as xs:positiveInteger">
-                                    <xsl:value-of select="line-number"/>
-                                </xsl:when>
-                                <xsl:otherwise>
-                                    N/A
-                                </xsl:otherwise>
-                            </xsl:choose>
-                        </td>
+                        <th>Class Name</th>
+                        <th>Method Name</th>
+                        <th>File Name</th>
+                        <th class="orbeon-status-num-cell">Line</th>
                     </tr>
-                </xsl:for-each>
-                <tr>
-                    <td colspan="4">
-                        <span onclick="hideShowTBody('trace-{$trace-id}')">
-                            <img src="/ops/images/xforms/section-closed.png" border="0" alt="Toggle"/> More...
-                        </span>
-                    </td>
-                </tr>
-            </tbody>
-            <tbody id="trace-{$trace-id}">
-                <xsl:for-each select="$elements[position() gt 10]">
-                    <tr style="display: none">
-                        <td style="color: {if (contains(class-name, 'org.orbeon') and not(contains(class-name, 'org.orbeon.saxon'))) then 'green' else 'black'}">
-                            <xsl:value-of select="class-name"/>
-                        </td>
-                        <td><xsl:value-of select="method-name"/></td>
-                        <td><xsl:value-of select="file-name"/></td>
-                        <td>
-                            <xsl:choose>
-                                <xsl:when test="line-number castable as xs:positiveInteger">
-                                    <xsl:value-of select="line-number"/>
-                                </xsl:when>
-                                <xsl:otherwise>
-                                    N/A
-                                </xsl:otherwise>
-                            </xsl:choose>
-                        </td>
-                    </tr>
-                </xsl:for-each>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <xsl:for-each select="$elements[position() le 10]">
+                        <xsl:call-template name="format-java-stack-trace-row"/>
+                    </xsl:for-each>
+                </tbody>
+            </table>
+        </div>
+        <xsl:variable name="remaining" select="$elements[position() gt 10]"/>
+        <xsl:if test="exists($remaining)">
+            <details class="orbeon-status-more-frames">
+                <summary>Show <xsl:value-of select="count($remaining)"/> more frames</summary>
+                <div class="orbeon-status-table-wrap">
+                    <table class="orbeon-error-table">
+                        <thead>
+                            <tr>
+                                <th>Class Name</th>
+                                <th>Method Name</th>
+                                <th>File Name</th>
+                                <th class="orbeon-status-num-cell">Line</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <xsl:for-each select="$remaining">
+                                <xsl:call-template name="format-java-stack-trace-row"/>
+                            </xsl:for-each>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </xsl:if>
+    </xsl:template>
+
+    <xsl:template name="format-java-stack-trace-row">
+        <tr>
+            <td class="{string-join(('orbeon-status-code-cell', if (contains(class-name, 'org.orbeon') and not(contains(class-name, 'org.orbeon.saxon'))) then 'orbeon-status-frame-orbeon' else ()), ' ')}">
+                <xsl:value-of select="class-name"/>
+            </td>
+            <td class="orbeon-status-code-cell"><xsl:value-of select="method-name"/></td>
+            <td class="orbeon-status-code-cell"><xsl:value-of select="file-name"/></td>
+            <td class="orbeon-status-num-cell">
+                <xsl:choose>
+                    <xsl:when test="line-number castable as xs:positiveInteger">
+                        <xsl:value-of select="line-number"/>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        N/A
+                    </xsl:otherwise>
+                </xsl:choose>
+            </td>
+        </tr>
     </xsl:template>
 
     <xsl:template name="htmlize-line-breaks">
@@ -366,66 +289,70 @@
     <xsl:template name="format-orbeon-call-stack">
         <xsl:param name="exceptions" as="element(exception)*"/>
         <table class="orbeon-error-table">
-            <tr>
-                <th>Resource URL</th>
-                <th>Line</th>
-                <th>Column</th>
-                <th>Description</th>
-                <th>XML Element</th>
-            </tr>
-            <!-- Group so that if by any chance multiple location data for the same point occur, we show only one -->
-            <xsl:variable name="location-exceptions"
-                          select="$exceptions[location][1]/location[normalize-space(system-id) != '' and line castable as xs:integer]"/>
-            <xsl:choose>
-                <xsl:when test="$location-exceptions">
-                    <xsl:for-each-group
-                            select="$location-exceptions"
-                            group-by="concat(system-id, '-', line, '-', column)">
+            <thead>
+                <tr>
+                    <th>Resource URL</th>
+                    <th class="orbeon-status-num-cell">Line</th>
+                    <th class="orbeon-status-num-cell">Column</th>
+                    <th>Description</th>
+                    <th>XML Element</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Group so that if by any chance multiple location data for the same point occur, we show only one -->
+                <xsl:variable name="location-exceptions"
+                              select="$exceptions[location][1]/location[normalize-space(system-id) != '' and line castable as xs:integer]"/>
+                <xsl:choose>
+                    <xsl:when test="$location-exceptions">
+                        <xsl:for-each-group
+                                select="$location-exceptions"
+                                group-by="concat(system-id, '-', line, '-', column)">
+                            <tr>
+                                <td class="orbeon-error-panel-url-cell"><xsl:value-of select="system-id"/></td>
+                                <td class="orbeon-error-panel-line-cell"><xsl:value-of select="if (line castable as xs:positiveInteger) then line else 'N/A'"/></td>
+                                <td class="orbeon-error-panel-column-cell"><xsl:value-of select="if (column castable as xs:positiveInteger) then column else 'N/A'"/></td>
+                                <td class="orbeon-error-panel-description-cell">
+                                    <xsl:for-each select="current-group()[description != '']">
+                                        <div>
+                                            <xsl:value-of select="description"/>
+                                            <xsl:if test="parameters/parameter[value != '']">
+                                                <div class="orbeon-error-panel-param-block">
+                                                    <xsl:for-each select="parameters/parameter[value != '']">
+                                                        <xsl:if test="position() > 1">
+                                                            <br/>
+                                                        </xsl:if>
+                                                        <xsl:value-of select="concat(name, ' &#8594; ', value, '')"/>
+                                                    </xsl:for-each>
+                                                </div>
+                                            </xsl:if>
+                                        </div>
+                                    </xsl:for-each>
+                                </td>
+                                <td class="orbeon-error-panel-xml-cell">
+                                    <!-- Display unique XML element -->
+                                    <xsl:for-each-group select="current-group()[element != '']" group-by="string(element)">
+                                        <xsl:value-of select="current-group()[1]/element"/>
+                                    </xsl:for-each-group>
+                                </td>
+                            </tr>
+                        </xsl:for-each-group>
+                    </xsl:when>
+                    <xsl:otherwise>
                         <tr>
-                            <td class="orbeon-error-panel-url-cell"><xsl:value-of select="system-id"/></td>
-                            <td class="orbeon-error-panel-line-cell"><xsl:value-of select="if (line castable as xs:positiveInteger) then line else 'N/A'"/></td>
-                            <td class="orbeon-error-panel-column-cell"><xsl:value-of select="if (column castable as xs:positiveInteger) then column else 'N/A'"/></td>
-                            <td class="orbeon-error-panel-description-cell">
-                                <xsl:for-each select="current-group()[description != '']">
-                                    <div>
-                                        <xsl:value-of select="description"/>
-                                        <xsl:if test="parameters/parameter[value != '']">
-                                            <div class="orbeon-error-panel-param-block">
-                                                <xsl:for-each select="parameters/parameter[value != '']">
-                                                <xsl:if test="position() > 1">
-                                                    <br/>
-                                                </xsl:if>
-                                                <xsl:value-of select="concat(name, ' &#8594; ', value, '')"/>
-                                            </xsl:for-each>
-                                            </div>
-                                        </xsl:if>
-                                    </div>
-                                </xsl:for-each>
-                            </td>
-                            <td class="orbeon-error-panel-xml-cell">
-                                <!-- Display unique XML element -->
-                                <xsl:for-each-group select="current-group()[element != '']" group-by="string(element)">
-                                    <xsl:value-of select="current-group()[1]/element"/>
-                                </xsl:for-each-group>
+                            <td colspan="5">
+                                <i>There is no Orbeon Forms call stack available for this error.</i>
                             </td>
                         </tr>
-                    </xsl:for-each-group>
-                </xsl:when>
-                <xsl:otherwise>
-                    <tr>
-                        <td colspan="5">
-                            <i>There is no Orbeon Forms call stack available for this error.</i>
-                        </td>
-                    </tr>
-                </xsl:otherwise>
-            </xsl:choose>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </tbody>
         </table>
     </xsl:template>
 
     <xsl:template name="format-message">
         <xsl:param name="exceptions" as="element(exception)*"/>
 
-        <xsl:variable name="message" as="xs:string" select="/exceptions/exception[last()]/message"/>
+        <xsl:variable name="message" as="xs:string" select="string(($exceptions[last()]/message, '')[1])"/>
         <xsl:choose>
             <xsl:when test="normalize-space($message) != ''">
                 <xsl:choose>

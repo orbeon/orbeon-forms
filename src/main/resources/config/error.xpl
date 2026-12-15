@@ -16,15 +16,9 @@
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
     xmlns:oxf="http://www.orbeon.com/oxf/processors">
 
-    <!-- Generate exception document -->
-    <p:processor name="oxf:exception">
-        <p:output name="data" id="exception"/>
-    </p:processor>
-
-    <!-- Format exception page -->
-    <p:processor name="oxf:unsafe-xslt">
-        <p:input name="data" href="#exception"/>
-        <p:input name="config" href="oxf:/config/error.xsl"/>
+    <!-- Generate formatted exception document -->
+    <p:processor name="oxf:pipeline">
+        <p:input name="config" href="oxf:/config/error-document.xpl"/>
         <p:output name="data" id="document"/>
     </p:processor>
 

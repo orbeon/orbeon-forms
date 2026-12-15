@@ -323,7 +323,7 @@
 
     <page id="not-found"    path="/not-found"    model="/config/not-found.xhtml"    view="status-page.xpl"/>
     <page id="unauthorized" path="/unauthorized" model="/config/unauthorized.xhtml" view="status-page.xpl"/>
-    <page id="error"        path="/error"        model="/config/error.xpl"/>
+    <page id="error"        path="/error"        model="/config/error-document.xpl" view="status-page.xpl"/>
 
     <not-found-handler      page="not-found"/>
     <unauthorized-handler   page="unauthorized"/>

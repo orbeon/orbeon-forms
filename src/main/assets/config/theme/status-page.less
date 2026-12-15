@@ -10,39 +10,57 @@
 //
 // The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 
-// Self-contained styling for core HTTP status pages (e.g., 404 Not Found, 403 Unauthorized).
-// These pages are static XHTML in the core layer and do not load Form Runner themes, so they
-// define their own local custom properties aligned with the 2026 visual palette.
+// Self-contained styling for core HTTP status and error pages (e.g., 404 Not Found, 403 Unauthorized, 500 Error).
+// These pages live in the core layer and do not load Form Runner themes, so they define their own local custom
+// properties aligned with the 2026 logo-indigo (hue 273) visual palette.
 
 .status-page-dark-vars() {
-    --status-page-bg            : oklch(21% 0.009 260);
-    --status-page-surface       : oklch(28% 0.009 260);
-    --status-page-border        : oklch(38% 0.009 260);
-    --status-page-title         : oklch(96% 0.0046 260);
-    --status-page-text          : oklch(76% 0.007 260);
-    --status-page-badge-bg      : oklch(34% 0.04 262);
-    --status-page-badge-text    : oklch(84% 0.09 262);
-    --status-page-accent        : oklch(50% 0.17 262);
-    --status-page-accent-hover  : oklch(56% 0.17 262);
-    --status-page-button-text   : #ffffff;
-    --status-page-focus-ring    : oklch(68% 0.15 262 / 45%);
-    --status-page-shadow        : 0 10px 28px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --status-page-bg              : oklch(21% 0.0120 273);
+    --status-page-surface         : oklch(28% 0.0120 273);
+    --status-page-muted-bg        : oklch(32% 0.0120 273);
+    --status-page-border          : oklch(38% 0.0120 273);
+    --status-page-title           : oklch(96% 0.0055 273);
+    --status-page-text            : oklch(76% 0.0090 273);
+    --status-page-muted-text      : oklch(62% 0.0120 273);
+    --status-page-accent          : oklch(54% 0.16 273);
+    --status-page-accent-hover    : oklch(60% 0.16 273);
+    --status-page-badge-bg        : oklch(34% 0.05 273);
+    --status-page-badge-text      : oklch(84% 0.09 273);
+    --status-page-button-text     : #ffffff;
+    --status-page-secondary-bg    : oklch(32% 0.0120 273);
+    --status-page-secondary-hover : oklch(38% 0.0120 273);
+    --status-page-secondary-text  : oklch(96% 0.0055 273);
+    --status-page-focus-ring      : oklch(68% 0.15 273 / 45%);
+    --status-page-shadow          : 0 10px 28px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --status-page-error           : hsl(358, 45%, 62%);
+    --status-page-error-bg        : color-mix(in oklab, var(--status-page-error) 14%, transparent);
+    --status-page-error-border    : color-mix(in oklab, var(--status-page-error) 35%, transparent);
+    --status-page-orbeon-frame    : oklch(78% 0.11 273);
 }
 
 .orbeon-status-page-body,
 .orbeon-status-page {
-    --status-page-bg            : #fafcff;
-    --status-page-surface       : #ffffff;
-    --status-page-border        : #dcdee2;
-    --status-page-title         : #090b0f;
-    --status-page-text          : #585b60;
-    --status-page-badge-bg      : #e7ecf5;
-    --status-page-badge-text    : #0a3282;
-    --status-page-accent        : #1043a8;
-    --status-page-accent-hover  : #0c378d;
-    --status-page-button-text   : #ffffff;
-    --status-page-focus-ring    : rgba(16, 67, 168, 0.35);
-    --status-page-shadow        : 0 1px 3px rgba(9, 11, 15, 0.04), 0 10px 28px rgba(9, 11, 15, 0.06);
+    --status-page-bg              : #fbfcff;
+    --status-page-surface         : #ffffff;
+    --status-page-muted-bg        : #f4f5f9;
+    --status-page-border          : #dcdee3;
+    --status-page-title           : #090b10;
+    --status-page-text            : #585a62;
+    --status-page-muted-text      : #666970;
+    --status-page-accent          : #3944a9;
+    --status-page-accent-hover    : color-mix(in oklab, var(--status-page-accent) 88%, black);
+    --status-page-badge-bg        : color-mix(in oklab, var(--status-page-accent) 12%, transparent);
+    --status-page-badge-text      : color-mix(in oklab, var(--status-page-accent) 83%, black);
+    --status-page-button-text     : #ffffff;
+    --status-page-secondary-bg    : #ffffff;
+    --status-page-secondary-hover : #f0f2f6;
+    --status-page-secondary-text  : #2c2e34;
+    --status-page-focus-ring      : color-mix(in oklab, var(--status-page-accent) 35%, transparent);
+    --status-page-shadow          : 0 1px 3px rgba(9, 11, 16, 0.04), 0 10px 28px rgba(9, 11, 16, 0.06);
+    --status-page-error           : #b94a48;
+    --status-page-error-bg        : color-mix(in oklab, var(--status-page-error) 8%, transparent);
+    --status-page-error-border    : color-mix(in oklab, var(--status-page-error) 30%, transparent);
+    --status-page-orbeon-frame    : color-mix(in oklab, var(--status-page-accent) 83%, black);
 
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -66,8 +84,7 @@ body.orbeon-status-page-body {
     min-height: 100vh;
     min-height: 100svh;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
     background-color: var(--status-page-bg);
     color: var(--status-page-text);
     font-size: 14px;
@@ -86,7 +103,7 @@ body.orbeon-status-page-body {
     box-sizing: border-box;
     width: 100%;
     max-width: 480px;
-    margin: 0 auto;
+    margin: auto;
     padding: 24px;
     font-size: 14px;
     line-height: 1.5;
@@ -95,6 +112,15 @@ body.orbeon-status-page-body {
     *::before,
     *::after {
         box-sizing: border-box;
+    }
+
+    &.orbeon-status-page-with-details {
+        max-width: 1140px;
+
+        .orbeon-status-card {
+            max-width: 600px;
+            margin: 0 auto;
+        }
     }
 
     .orbeon-status-card {
@@ -144,8 +170,31 @@ body.orbeon-status-page-body {
         line-height: 1.6;
     }
 
+    .orbeon-status-error-message {
+        margin: -10px 0 24px;
+        padding: 12px 14px;
+        border: 1px solid var(--status-page-error-border);
+        border-radius: 8px;
+        background-color: var(--status-page-error-bg);
+        color: var(--status-page-title);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 0.93em;
+        line-height: 1.5;
+        text-align: left;
+        overflow-wrap: anywhere;
+        max-height: 16em;
+        overflow-y: auto;
+
+        ul {
+            margin: 6px 0 0;
+            padding-left: 1.4em;
+        }
+    }
+
     .orbeon-status-actions {
         display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
         justify-content: center;
     }
 
@@ -154,6 +203,7 @@ body.orbeon-status-page-body {
         align-items: center;
         justify-content: center;
         padding: 9px 22px;
+        border: 1px solid transparent;
         border-radius: 9999px;
         background-color: var(--status-page-accent);
         color: var(--status-page-button-text);
@@ -161,7 +211,8 @@ body.orbeon-status-page-body {
         font-weight: 500;
         line-height: 1.4;
         text-decoration: none;
-        transition: background-color 0.15s ease;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
 
         &:hover {
             background-color: var(--status-page-accent-hover);
@@ -179,6 +230,209 @@ body.orbeon-status-page-body {
             transition: none;
         }
     }
+
+    .orbeon-status-button-secondary {
+        background-color: var(--status-page-secondary-bg);
+        border-color: var(--status-page-border);
+        color: var(--status-page-secondary-text);
+
+        &:hover {
+            background-color: var(--status-page-secondary-hover);
+            color: var(--status-page-secondary-text);
+        }
+    }
+
+    .orbeon-status-details {
+        margin-top: 20px;
+        background-color: var(--status-page-surface);
+        border: 1px solid var(--status-page-border);
+        border-radius: 12px;
+        box-shadow: var(--status-page-shadow);
+        text-align: left;
+    }
+
+    .orbeon-status-details-summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 20px;
+        color: var(--status-page-title);
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+        border-radius: 12px;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::before {
+            content: "";
+            display: inline-block;
+            width: 0.45em;
+            height: 0.45em;
+            border-right: 2px solid var(--status-page-muted-text);
+            border-bottom: 2px solid var(--status-page-muted-text);
+            transform: rotate(-45deg);
+            transition: transform 0.15s ease;
+            flex-shrink: 0;
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+
+        &:hover {
+            background-color: var(--status-page-muted-bg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--status-page-accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--status-page-focus-ring);
+        }
+    }
+
+    .orbeon-status-details[open] > .orbeon-status-details-summary {
+        border-bottom: 1px solid var(--status-page-border);
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+
+        &::before {
+            transform: translateY(-2px) rotate(45deg);
+        }
+    }
+
+    .orbeon-status-details-body {
+        padding: 20px;
+
+        h2 {
+            margin: 24px 0 10px;
+            color: var(--status-page-title);
+            font-size: 1.14em;
+            font-weight: 600;
+            line-height: 1.3;
+
+            &:first-child {
+                margin-top: 0;
+            }
+        }
+
+        p {
+            margin: 0 0 12px;
+            color: var(--status-page-text);
+        }
+    }
+
+    .orbeon-status-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--status-page-border);
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+
+    .orbeon-error-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.93em;
+        line-height: 1.45;
+
+        th,
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--status-page-border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--status-page-muted-bg);
+            color: var(--status-page-title);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            color: var(--status-page-text);
+            overflow-wrap: anywhere;
+        }
+
+        tr:last-child > th,
+        tr:last-child > td {
+            border-bottom: 0;
+        }
+
+        .orbeon-error-panel-url-cell,
+        .orbeon-error-panel-xml-cell,
+        .orbeon-status-code-cell {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.93em;
+        }
+
+        .orbeon-error-panel-line-cell,
+        .orbeon-error-panel-column-cell,
+        .orbeon-status-num-cell {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .orbeon-error-panel-param-block {
+            margin-top: 4px;
+            padding-left: 10px;
+            border-left: 2px solid var(--status-page-border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.9em;
+            color: var(--status-page-muted-text);
+        }
+
+        .orbeon-status-exception-message {
+            color: var(--status-page-error);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            white-space: pre-wrap;
+        }
+
+        .orbeon-status-frame-orbeon {
+            color: var(--status-page-orbeon-frame);
+            font-weight: 500;
+        }
+    }
+
+    .orbeon-status-more-frames {
+        margin-top: 10px;
+
+        > summary {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--status-page-badge-text);
+            background-color: var(--status-page-badge-bg);
+            font-size: 0.86em;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+
+            &:focus-visible {
+                outline: 2px solid var(--status-page-accent);
+                outline-offset: 2px;
+                box-shadow: 0 0 0 4px var(--status-page-focus-ring);
+            }
+        }
+
+        > .orbeon-status-table-wrap {
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+    }
+
+    .orbeon-status-version {
+        margin: 16px 0 0;
+        color: var(--status-page-muted-text);
+        font-size: 0.86em;
+        text-align: center;
+    }
 }
 
 @media (max-width: 480px) {
@@ -187,6 +441,10 @@ body.orbeon-status-page-body {
 
         .orbeon-status-card {
             padding: 32px 24px;
+        }
+
+        .orbeon-status-details-body {
+            padding: 16px;
         }
     }
 }

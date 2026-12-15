@@ -1183,7 +1183,8 @@ html:has(.fr-theme-editor-window[open]) {
         }
     }
 
-    // A modal dialog which looks like a part of the page: below the navigation bar, without a border or a backdrop
+    // A modal dialog which looks like a part of the page: below the navigation bar, without a border. Its backdrop, the
+    // same as for the other dialogs, dims the navigation bar, as the bar can't be used while the dialog is open.
     .fr-theme-editor-window {
         position: fixed;
         inset: var(--fr-theme-editor-top) 0 0;
@@ -1206,7 +1207,7 @@ html:has(.fr-theme-editor-window[open]) {
         }
 
         &::backdrop {
-            background: none;
+            background-color: var(--orbeon-dialog-backdrop-color);
         }
 
         .fr-theme-editor-bar {

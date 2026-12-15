@@ -903,7 +903,7 @@ lazy val formRunner = (projectMatrix in file("form-runner"))
       .settings(forkedTestOptions*)
       .settings(s3TestSettings*)
       .settings(
-        Test / javaOptions += {
+        Test / javaOptions += Def.uncached {
           given FileConverter = fileConverter.value
           "-Dorbeon.test.pdfa-validator.classpath=" +
             (pdfaValidator / Runtime / fullClasspath).value.files.map(_.toAbsolutePath.toString).mkString(java.io.File.pathSeparator)

@@ -1,8 +1,11 @@
-package org.orbeon.fr
+package org.orbeon.fr.e2e
 
-import com.microsoft.playwright.{Locator, Page}
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.options.{SelectOption, WaitForSelectorState}
 import org.orbeon.fr.DockerSupport.eventually
+import org.orbeon.fr.PlaywrightLocatorSupport.suppressBeforeUnload
+import org.orbeon.fr.SelectPickerSupport.*
+import org.orbeon.fr.{ClientTestSupport, FormRunnerWindow}
 import org.orbeon.oxf.util.StringUtils.*
 import org.scalatest.funspec.FixtureAnyFunSpecLike
 
@@ -12,8 +15,6 @@ import scala.jdk.CollectionConverters.*
 
 trait DropdownControlTests {
   this: FixtureAnyFunSpecLike & ClientTestSupport =>
-
-  import Private.*
 
   describe("Searchable and dynamic dropdown controls") {
 
@@ -405,63 +406,6 @@ trait DropdownControlTests {
       }
     }
   }
-
-  private object Private {
-
-    def singleTrigger(page: Page, controlIdSuffix: String): Locator =
-      page.locator(s"[id$$='$controlIdSuffix'] .fr-select1-picker-trigger").first()
-
-    def openPopoverLocator(page: Page): Locator =
-      page.locator(".fr-select1-picker-popover:popover-open").first()
-
-    def openSinglePopover(page: Page, trigger: Locator): Locator = {
-      trigger.scrollIntoViewIfNeeded()
-      trigger.click()
-      val popover = openPopoverLocator(page)
-      popover.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
-      popover
-    }
-
-    def openMultiPopover(page: Page, controlIdSuffix: String): Locator = {
-      val caret = page.locator(s"[id$$='$controlIdSuffix'] .fr-select1-picker-caret").first()
-      caret.scrollIntoViewIfNeeded()
-      caret.click()
-      val popover = openPopoverLocator(page)
-      popover.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
-      popover
-    }
-
-    def closeOpenPopover(page: Page): Unit = {
-      val popover = openPopoverLocator(page)
-      if (popover.isVisible) {
-        page.keyboard().press("Escape")
-        popover.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-      }
-    }
-
-    def searchInput(popover: Locator): Locator =
-      popover.locator(".fr-process-picker-search-input").first()
-
-    def popoverItemLabels(popover: Locator): List[String] =
-      popover.locator(".fr-process-picker-item .fr-process-picker-item-label").allInnerTexts().asScala.toList.map(_.trimAllToEmpty)
-
-    def popoverItemWithText(popover: Locator, text: String): Locator =
-      popover.locator(".fr-process-picker-item").filter(new Locator.FilterOptions().setHasText(text)).first()
-
-    def pillLabels(page: Page, controlIdSuffix: String): List[String] =
-      page.locator(s"[id$$='$controlIdSuffix'] .fr-pill-label").allInnerTexts().asScala.toList.map(_.trimAllToEmpty)
-
-    def dataSelectedItemsAttr(page: Page, controlIdSuffix: String): String =
-      Option(page.locator(s"[id$$='$controlIdSuffix'] [data-selected-items]").first().getAttribute("data-selected-items"))
-        .getOrElse("[]")
-
-    def suppressBeforeUnload(page: Page): Unit = {
-      val _ = page.evaluate(
-        """() => {
-          |  window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
-          |  window.onbeforeunload = null;
-          |}""".stripMargin
-      )
-    }
-  }
 }
+
+class DropdownControlE2eTest extends E2eSpec with DropdownControlTests

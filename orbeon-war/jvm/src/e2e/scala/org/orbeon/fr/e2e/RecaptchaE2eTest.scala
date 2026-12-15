@@ -1,6 +1,7 @@
-package org.orbeon.fr
+package org.orbeon.fr.e2e
 
 import org.orbeon.fr.PlaywrightDomSupport.*
+import org.orbeon.fr.{ClientTestSupport, FormRunnerWindow}
 import org.scalatest.funspec.FixtureAnyFunSpecLike
 
 
@@ -38,3 +39,5 @@ trait RecaptchaTests {
     }
   }
 }
+
+class RecaptchaE2eTest extends E2eSpec with RecaptchaTests

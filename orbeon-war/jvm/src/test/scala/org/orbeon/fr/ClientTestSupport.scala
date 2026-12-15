@@ -1,18 +1,24 @@
 package org.orbeon.fr
 
 import com.microsoft.playwright.*
-import com.microsoft.playwright.options.{Cookie, WaitForSelectorState}
-import org.orbeon.fr.DockerSupport.{eventually, eventuallyAsTry, removeContainerByImage, runContainer}
+import com.microsoft.playwright.options.{ColorScheme, Cookie, SelectOption, WaitForSelectorState}
+import org.orbeon.fr.DockerSupport.{BaseDirectory, eventually, eventuallyAsTry, removeContainerByImage, removeContainerByName, runContainer}
+import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.util.StringUtils.*
 import org.scalatest.Suite
 
 import java.io.File
 import java.net.{HttpCookie, URI}
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
+import java.nio.file.{Files, Path, Paths, StandardCopyOption}
+import java.nio.file.attribute.PosixFilePermissions
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
 import scala.util.Try
+import scala.util.control.NonFatal
 
 
 class DocumentApi(page: Page) {
@@ -168,6 +174,69 @@ object PlaywrightDomSupport {
   }
 }
 
+object PlaywrightRuntimeConfig {
+
+  import Private.*
+
+  def externalServerUrlOpt: Option[String] =
+    propOrEnv("orbeon.test.external-url", "ORBEON_TEST_EXTERNAL_URL")
+
+  def browserName: String =
+    propOrEnv("orbeon.test.browser", "ORBEON_TEST_BROWSER").map(_.toLowerCase).getOrElse("chromium")
+
+  def headless: Boolean =
+    propOrEnv("orbeon.test.headless", "ORBEON_TEST_HEADLESS").forall(_.toBoolean)
+
+  def slowMoMs: Double =
+    propOrEnv("orbeon.test.slowmo", "ORBEON_TEST_SLOWMO").flatMap(_.toDoubleOption).getOrElse(0.0)
+
+  // Values: "on-failure" (default), "always", "off"
+  def traceMode: String =
+    propOrEnv("orbeon.test.trace", "ORBEON_TEST_TRACE").map(_.toLowerCase).getOrElse("on-failure")
+
+  def tracingEnabled: Boolean =
+    traceMode != "off"
+
+  def launchBrowser(pw: Playwright): Browser = {
+    val launchOptions = new BrowserType.LaunchOptions()
+      .setHeadless(headless)
+    if (slowMoMs > 0.0)
+      launchOptions.setSlowMo(slowMoMs)
+
+    browserName match {
+      case "chromium" => pw.chromium().launch(launchOptions)
+      case "firefox"  => pw.firefox().launch(launchOptions)
+      case "webkit"   => pw.webkit().launch(launchOptions)
+      case other      => throw new IllegalArgumentException(s"Unsupported `orbeon.test.browser`: `$other` (expected chromium, firefox, or webkit)")
+    }
+  }
+
+  def createIsolatedSqliteCopyIfPresent(): Option[Path] = {
+    val sourceSqlite = Paths.get(BaseDirectory, "orbeon-war", "jvm", "target", "webapp", "WEB-INF", "orbeon-demo.sqlite")
+    if (Files.exists(sourceSqlite)) {
+      val tempDir    = Files.createTempDirectory("orbeon-playwright-sqlite-")
+      val tempSqlite = tempDir.resolve("orbeon-demo.sqlite")
+      Files.copy(sourceSqlite, tempSqlite, StandardCopyOption.REPLACE_EXISTING)
+      Try(Files.setPosixFilePermissions(tempDir,    PosixFilePermissions.fromString("rwxrwxrwx")))
+      Try(Files.setPosixFilePermissions(tempSqlite, PosixFilePermissions.fromString("rw-rw-rw-")))
+      Some(tempSqlite)
+    } else {
+      None
+    }
+  }
+
+  def deleteIsolatedSqliteCopy(sqlitePathOpt: Option[Path]): Unit =
+    sqlitePathOpt.foreach { sqlitePath =>
+      Try(Files.deleteIfExists(sqlitePath))
+      Option(sqlitePath.getParent).foreach(dir => Try(Files.deleteIfExists(dir)))
+    }
+
+  private object Private {
+    def propOrEnv(propName: String, envName: String): Option[String] =
+      sys.props.get(propName).orElse(sys.env.get(envName)).flatMap(_.trimAllToOpt)
+  }
+}
+
 trait ClientTestSupport {
 
   self: Suite =>
@@ -180,16 +249,22 @@ trait ClientTestSupport {
   val ImageTomcatDir          = "/usr/local/tomcat"
   val ImageResourcesDir       = s"$ImageTomcatDir/webapps/orbeon/WEB-INF/resources"
   val DefaultConfigDirectory  = "config"
+  val E2eConfigDirectory      = "config-e2e"
 
   val CookieTimeout           = 300.seconds
   val RequestTimeout          = 120.seconds
   val PageLoadTimeout         = 120.seconds
 
   def externalServerUrlOpt: Option[String] =
-    sys.props.get("orbeon.test.external-url").flatMap(_.trimAllToOpt)
+    PlaywrightRuntimeConfig.externalServerUrlOpt
+
+  def defaultLocalServerPort: Int =
+    ServerExternalPort
 
   def resolvedOrbeonServerUrl: String =
-    externalServerUrlOpt.getOrElse(OrbeonServerUrl)
+    externalServerUrlOpt.getOrElse(s"http://localhost:$defaultLocalServerPort/orbeon")
+
+  protected def sharedBrowserOpt: Option[Browser] = None
 
   def withFormRunnerSession[T](body: => T): T = {
     val sessionCookie = waitForServerCookie(None, resolvedOrbeonServerUrl)
@@ -200,45 +275,121 @@ trait ClientTestSupport {
   def withFormReady[T](
     app            : String,
     form           : String,
-    mode           : String = "new",
-    queryStringOpt : Option[String] = None,
-    timezoneIdOpt  : Option[String] = None
+    mode           : String              = "new",
+    queryStringOpt : Option[String]      = None,
+    timezoneIdOpt  : Option[String]      = None,
+    credentialsOpt : Option[Credentials] = None,
+    extraHeaders   : Map[String, String] = Map.empty,
+    viewportOpt    : Option[(Int, Int)]  = None,
+    colorSchemeOpt : Option[ColorScheme] = None
   )(
     body           : FormRunnerWindow => T
   ): T = {
-    val sessionCookie = waitForServerCookie(None, resolvedOrbeonServerUrl)
-    assert(sessionCookie.isSuccess)
+    // Only pre-seed an unauthenticated `/xforms-espresso/` cookie when running unauthenticated;
+    // authenticated contexts should establish their session with `My-Credentials-Header` from the first request.
+    val sessionCookieOpt =
+      if (credentialsOpt.isDefined) {
+        assert(waitForServerCookie(None, resolvedOrbeonServerUrl).isSuccess)
+        None
+      } else {
+        val sessionCookie = waitForServerCookie(None, resolvedOrbeonServerUrl)
+        assert(sessionCookie.isSuccess)
+        sessionCookie.toOption
+      }
 
     val path   = s"/fr/$app/$form/$mode" + queryStringOpt.map(qs => s"?$qs").getOrElse("")
-    val page   = loadDocumentViaPlaywright(path, resolvedOrbeonServerUrl, sessionCookie.toOption, timezoneIdOpt)
+    val page   = loadDocumentViaPlaywright(
+      pathToLoad     = path,
+      serverUrl      = resolvedOrbeonServerUrl,
+      sessionCookie  = sessionCookieOpt,
+      timezoneIdOpt  = timezoneIdOpt,
+      credentialsOpt = credentialsOpt,
+      extraHeaders   = extraHeaders,
+      viewportOpt    = viewportOpt,
+      colorSchemeOpt = colorSchemeOpt
+    )
     val window = FormRunnerWindow(page)
 
-    // Wait until there is a form returned by the API
-    eventually(1.second, 10.seconds) {
-      assert(page.evaluate("() => Boolean(ORBEON.fr && ORBEON.fr.API && ORBEON.fr.API.getForm())").asInstanceOf[Boolean])
-    }
-
+    var failed = false
     try {
+      // Wait until there is a form returned by the API
+      eventually(1.second, 10.seconds) {
+        assert(page.evaluate("() => Boolean(ORBEON.fr && ORBEON.fr.API && ORBEON.fr.API.getForm())").asInstanceOf[Boolean])
+      }
       body(window)
+    } catch {
+      case NonFatal(t) =>
+        failed = true
+        throw t
     } finally {
-      window.xformsWindow.close()
+      stopTracingAndCloseContext(page.context(), s"${self.suiteName}-$app-$form-$mode", failed)
     }
   }
 
   def withNewFormBuilderForm[T](body: FormRunnerWindow => T): T =
-    withFormReady(app = "orbeon", form = "builder", mode = "new") { window =>
+    withNewFormBuilderForm(
+      appNameOpt     = None,
+      formNameOpt    = None,
+      titleOpt       = None,
+      credentialsOpt = None
+    )(body)
+
+  def withNewFormBuilderForm[T](
+    appNameOpt    : Option[String],
+    formNameOpt   : Option[String],
+    titleOpt      : Option[String]      = None,
+    credentialsOpt: Option[Credentials] = None
+  )(
+    body          : FormRunnerWindow => T
+  ): T =
+    withFormReady(
+      app            = "orbeon",
+      form           = "builder",
+      mode           = "new",
+      credentialsOpt = credentialsOpt,
+      viewportOpt    = Some((1440, 900))
+    ) { window =>
       val page       = window.xformsWindow.page
       val ajaxServer = window.xformsWindow.ajaxServer
 
-      page.setViewportSize(1440, 900)
       ajaxServer.waitForAllEventsProcessed()
 
       val newFormDialog = page.locator("dialog.fb-dialog-form-settings[open]")
       newFormDialog.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
 
-      // Advance past template selection (if present) and initial form metadata step
+      // Advance past template selection (if present) and populate optional metadata before completing
       var steps = 0
       while (steps < 3 && newFormDialog.isVisible) {
+        appNameOpt.foreach { appName =>
+          val appInput   = newFormDialog.locator("[id$='fb-app-name-input'] input")
+          val appSelect1 = newFormDialog.locator("[id$='fb-app-name-select1'] select")
+          if (appInput.isVisible) {
+            appInput.fill(appName)
+            appInput.blur()
+            ajaxServer.waitForAllEventsProcessed()
+          } else if (appSelect1.isVisible) {
+            appSelect1.selectOption(new SelectOption().setLabel(appName))
+            appSelect1.blur()
+            ajaxServer.waitForAllEventsProcessed()
+          }
+        }
+        formNameOpt.foreach { formName =>
+          val formInput = newFormDialog.locator("[id$='fb-form-name-input'] input")
+          if (formInput.isVisible) {
+            formInput.fill(formName)
+            formInput.blur()
+            ajaxServer.waitForAllEventsProcessed()
+          }
+        }
+        titleOpt.foreach { title =>
+          val titleInput = newFormDialog.locator("[id$='fb-title-input'] input")
+          if (titleInput.isVisible) {
+            titleInput.fill(title)
+            titleInput.blur()
+            ajaxServer.waitForAllEventsProcessed()
+          }
+        }
+
         newFormDialog.locator("[id$='fb-continue-button'] button").click()
         ajaxServer.waitForAllEventsProcessed()
         steps += 1
@@ -255,8 +406,20 @@ trait ClientTestSupport {
     port             : Int,
     checkImageRunning: Boolean,
     network          : Option[String],
-    configDirectory  : String
+    configDirectory  : String,
+    isolateSqlite    : Boolean = true
   ): Try[List[String]] = {
+
+    val sqliteMountList =
+      if (isolateSqlite) {
+        val copiedOpt = PlaywrightRuntimeConfig.createIsolatedSqliteCopyIfPresent()
+        copiedOpt.foreach(p => isolatedSqlitePaths = p :: isolatedSqlitePaths)
+        copiedOpt.toList.map { tempSqlite =>
+          mount(tempSqlite.toAbsolutePath.toString, s"$ImageTomcatDir/webapps/orbeon/WEB-INF/orbeon-demo.sqlite", ro = false)
+        }
+      } else {
+        Nil
+      }
 
     val mounts =
       List(
@@ -266,7 +429,7 @@ trait ClientTestSupport {
         mount(s"$LocalOrbeonResourcesDir/$configDirectory"                           , s"$ImageTomcatDir/webapps/orbeon/WEB-INF/test-resources/config"),
         mount(s"$LocalResourcesDir/tomcat/server.xml"                                , s"$ImageTomcatDir/conf/server.xml"),
         mount(s"$LocalResourcesDir/tomcat/setenv.sh"                                 , s"$ImageTomcatDir/bin/setenv.sh"),
-      ) ::: (if (licenseFileExists) List(mount(LicensePath, "/root/.orbeon/license.xml")) else Nil)
+      ) ::: sqliteMountList ::: (if (licenseFileExists) List(mount(LicensePath, "/root/.orbeon/license.xml")) else Nil)
 
     val args = (
       network.map(n => s"--network=$n").toList :::
@@ -283,13 +446,19 @@ trait ClientTestSupport {
     )
   }
 
+  protected def cleanupIsolatedSqliteCopies(): Unit = {
+    isolatedSqlitePaths.foreach(p => PlaywrightRuntimeConfig.deleteIsolatedSqliteCopy(Some(p)))
+    isolatedSqlitePaths = Nil
+  }
+
   def withRunTomcatContainer[T](containerName: String, port: Int, checkImageRunning: Boolean, network: Option[String])(block: => T): T = {
     val r = runTomcatContainer(containerName, port, checkImageRunning, network, configDirectory = DefaultConfigDirectory)
     assert(r.isSuccess)
     try {
       block
     } finally {
-      removeContainerByImage(TomcatImageName)
+      removeContainerByName(containerName)
+      cleanupIsolatedSqliteCopies()
     }
   }
 
@@ -304,7 +473,8 @@ trait ClientTestSupport {
 
   def simpleServerRequest(
     urlToLoad     : String,
-    sessionCookie : Option[String] = None
+    sessionCookie : Option[String]      = None,
+    extraHeaders  : Map[String, String] = Map.empty
   ): HttpResponse[String] = {
     val client = HttpClient.newBuilder()
       .followRedirects(HttpClient.Redirect.NORMAL)
@@ -317,6 +487,7 @@ trait ClientTestSupport {
       .GET()
 
     sessionCookie.foreach(c => requestBuilder.header("Cookie", c))
+    extraHeaders.foreach { case (k, v) => requestBuilder.header(k, v) }
 
     val response = client.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString())
     assert(response.statusCode() == 200)
@@ -324,15 +495,35 @@ trait ClientTestSupport {
   }
 
   def loadDocumentViaPlaywright(
-    pathToLoad   : String,
-    serverUrl    : String,
-    sessionCookie: Option[String] = None,
-    timezoneIdOpt: Option[String] = None
+    pathToLoad    : String,
+    serverUrl     : String,
+    sessionCookie : Option[String]      = None,
+    timezoneIdOpt : Option[String]      = None,
+    credentialsOpt: Option[Credentials] = None,
+    extraHeaders  : Map[String, String] = Map.empty,
+    viewportOpt   : Option[(Int, Int)]  = None,
+    colorSchemeOpt: Option[ColorScheme] = None
   ): Page = {
-    val browser = ensureBrowser()
+    val browser = sharedBrowserOpt.getOrElse(ensureBrowser())
     val contextOptions = new Browser.NewContextOptions()
       .setTimezoneId(timezoneIdOpt.getOrElse("America/Los_Angeles"))
+
+    viewportOpt.foreach { case (w, h) => contextOptions.setViewportSize(w, h) }
+    colorSchemeOpt.foreach(contextOptions.setColorScheme)
+
+    val mergedHeaders =
+      extraHeaders ++ credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).toMap
+    if (mergedHeaders.nonEmpty)
+      contextOptions.setExtraHTTPHeaders(mergedHeaders.asJava)
+
     val context = browser.newContext(contextOptions)
+
+    if (PlaywrightRuntimeConfig.tracingEnabled)
+      context.tracing().start(
+        new Tracing.StartOptions()
+          .setScreenshots(true)
+          .setSnapshots(true)
+      )
 
     sessionCookie.foreach { cookieHeader =>
       HttpCookie.parse(cookieHeader).asScala.headOption.foreach { httpCookie =>
@@ -356,11 +547,35 @@ trait ClientTestSupport {
     page
   }
 
+  protected def stopTracingAndCloseContext(context: BrowserContext, label: String, failed: Boolean): Unit =
+    try {
+      if (PlaywrightRuntimeConfig.tracingEnabled) {
+        val shouldSave =
+          PlaywrightRuntimeConfig.traceMode == "always" ||
+            (PlaywrightRuntimeConfig.traceMode == "on-failure" && failed)
+
+        if (shouldSave) {
+          val tracesDir = Paths.get(BaseDirectory, "orbeon-war", "jvm", "target", "playwright-traces")
+          Files.createDirectories(tracesDir)
+          val timestamp     = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"))
+          val sanitizedName = label.replaceAll("[^a-zA-Z0-9._-]+", "_")
+          val tracePath     = tracesDir.resolve(s"$sanitizedName-$timestamp.zip")
+          context.tracing().stop(new Tracing.StopOptions().setPath(tracePath))
+          println(s"[Playwright Trace] Saved trace to ${tracePath.toAbsolutePath}")
+        } else {
+          context.tracing().stop()
+        }
+      }
+    } finally {
+      Try(context.close())
+    }
+
   protected def closePlaywright(): Unit = {
-    browserOpt.foreach(_.close())
-    playwrightOpt.foreach(_.close())
+    browserOpt.foreach(b => Try(b.close()))
+    playwrightOpt.foreach(pw => Try(pw.close()))
     browserOpt    = None
     playwrightOpt = None
+    cleanupIsolatedSqliteCopies()
   }
 
   // NOTE: While we retry new server sessions may be created if we hit another server
@@ -378,16 +593,16 @@ trait ClientTestSupport {
   private object Private {
 
     val ServerExternalPort = 8888
-    val OrbeonServerUrl    = s"http://localhost:$ServerExternalPort/orbeon"
     val LicensePath        = s"${System.getProperty("user.home")}/.orbeon/license.xml"
 
-    var playwrightOpt: Option[Playwright] = None
-    var browserOpt   : Option[Browser]    = None
+    var playwrightOpt      : Option[Playwright] = None
+    var browserOpt         : Option[Browser]    = None
+    var isolatedSqlitePaths: List[Path]         = Nil
 
     def ensureBrowser(): Browser =
       browserOpt.getOrElse {
         val pw = Playwright.create()
-        val br = pw.chromium().launch()
+        val br = PlaywrightRuntimeConfig.launchBrowser(pw)
         playwrightOpt = Some(pw)
         browserOpt    = Some(br)
         br

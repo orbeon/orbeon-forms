@@ -1,6 +1,6 @@
 package org.orbeon.fr
 
-import org.orbeon.fr.DockerSupport.removeContainerByImage
+import org.orbeon.fr.DockerSupport.removeContainerByName
 import org.scalatest.*
 import org.scalatest.funspec.FixtureAnyFunSpecLike
 
@@ -10,15 +10,11 @@ class AllClientTest
   with BeforeAndAfterAll
   with ClientTestSupport
   with FormRunnerApiTests
-  with DynamicDropdownTests
-  with DropdownControlTests
   with NumberControlTests
   with AttachmentTests
-  with DateTimeTests
-  with DateTimeFormatTests
-  with RecaptchaTests
-  with FormBuilderSchemaDialogTests {
+  with FormBuilderSmokeTests {
 
+  val ContainerName      = "FormRunnerTomcat"
   val ServerExternalPort = 8888
   val OrbeonServerUrl    = externalServerUrlOpt.getOrElse(s"http://localhost:$ServerExternalPort/orbeon")
 
@@ -28,7 +24,7 @@ class AllClientTest
     super.beforeAll()
     if (externalServerUrlOpt.isEmpty) {
       val r = runTomcatContainer(
-        containerName     = "FormRunnerTomcat",
+        containerName     = ContainerName,
         port              = ServerExternalPort,
         checkImageRunning = true,
         network           = None,
@@ -43,7 +39,7 @@ class AllClientTest
     try {
       closePlaywright()
       if (externalServerUrlOpt.isEmpty)
-        removeContainerByImage(TomcatImageName)
+        removeContainerByName(ContainerName)
     } finally {
       super.afterAll()
     }

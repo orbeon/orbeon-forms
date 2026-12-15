@@ -227,6 +227,7 @@ val fastLinkBundle                 = taskKey[ScalaJsBundle]("Performs fast Scala
 val fullLinkMinJS                  = taskKey[ScalaJsBundle]("Performs full Scala.js linking and minifies the output with Terser.")
 val fastOrFullLinkJS               = taskKey[ScalaJsBundle]("Performs either fast or full Scala.js linking.")
 val lintXPath                      = taskKey[Unit]("Lint XPath expressions and XSLT stylesheets across XForms, XSLT, XPL, properties, page-flow, and demo forms.")
+val maybePackageWarForTests        = taskKey[Unit]("Package orbeon-war unless an external test server URL is configured.")
 
 val orbeonVersionFromProperties    = settingKey[String]("Orbeon Forms version from system properties.")
 val orbeonEditionFromProperties    = settingKey[String]("Orbeon Forms edition from system properties.")
@@ -372,6 +373,8 @@ lazy val DebugTest         = config("debug-test").extend(Test)
 lazy val DatabaseTest      = config("db").extend(Test)
 lazy val DebugDatabaseTest = config("debug-db").extend(Test)
 lazy val FipsTest          = config("fips").extend(Test)
+lazy val EndToEndTest      = config("e2e").extend(Test)
+lazy val DebugEndToEndTest = config("debug-e2e").extend(EndToEndTest)
 
 lazy val unmanagedJarsSettings = Seq(
 
@@ -1517,6 +1520,9 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
     contentFilterJVM,
   )
   .settings(OrbeonWebappPlugin.projectSettings*)
+  .configs(EndToEndTest, DebugEndToEndTest)
+  .settings(inConfig(EndToEndTest)(Defaults.testSettings)*)
+  .settings(inConfig(DebugEndToEndTest)(Defaults.testSettings)*)
   .settings(scala2CommonSettings*)
   .settings(
     name       := "orbeon-war",
@@ -1527,7 +1533,10 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
     Compile / resourceGenerators += DemoSqliteDatabaseGenerator.task.taskValue,
 
     libraryDependencies ++= WebJarDependencies,
-    libraryDependencies += "com.microsoft.playwright" % "playwright" % PlaywrightVersion % Test,
+    libraryDependencies ++= Seq(
+      "com.microsoft.playwright" % "playwright" % PlaywrightVersion % Test,
+      "com.icegreen"             % "greenmail"  % "2.1.3"           % Test,
+    ),
 
     Test / sourceGenerators += Def.task {
       Def.uncached {
@@ -1537,9 +1546,32 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
       }
     }.taskValue,
 
+    maybePackageWarForTests := Def.taskDyn {
+      val externalUrlOpt =
+        sys.props.get("orbeon.test.external-url")
+          .orElse(sys.env.get("ORBEON_TEST_EXTERNAL_URL"))
+          .map(_.trim)
+          .filter(_.nonEmpty)
+      if (externalUrlOpt.isDefined)
+        Def.task(Def.uncached(()))
+      else
+        Def.task(Def.uncached { val _ = (Keys.`package`).value })
+    }.value,
+
     Test / parallelExecution := false,
     Test / testOptions       += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
-    Test / testLoader        := Def.uncached((Test / testLoader).dependsOn(Keys.`package`).value)
+    Test / testLoader        := Def.uncached((Test / testLoader).dependsOn(maybePackageWarForTests).value),
+
+    EndToEndTest / parallelExecution := false,
+    EndToEndTest / testOptions       += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
+    EndToEndTest / testOptions       += Tests.Cleanup { cl =>
+      val cls = cl.loadClass("org.orbeon.fr.e2e.E2eEnvironment")
+      cls.getMethod("shutdown").invoke(null)
+    },
+    EndToEndTest / testLoader        := Def.uncached((EndToEndTest / testLoader).dependsOn(maybePackageWarForTests).value),
+
+    DebugEndToEndTest / sourceDirectory := (EndToEndTest / sourceDirectory).value,
+    DebugEndToEndTest / javaOptions     += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005"
   )
 
 lazy val orbeonRedisJars = (project in file("redis-jars-project"))

@@ -1,0 +1,113 @@
+<properties
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:oxf="http://www.orbeon.com/oxf/processors"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+
+    <property
+        as="xs:boolean"
+        name="oxf.xforms.replication"
+        value="false"/>
+
+    <property
+        as="xs:anyURI"
+        name="oxf.url-rewriting.service.base-uri"
+        value="http://localhost:8080/orbeon"/>
+
+    <property
+        as="xs:string"
+        name="oxf.crypto.password"
+        value="ForTestsOnly!T42mMw*pgH9.EfTZx!4r"/>
+
+    <!-- Header-based JSON credentials authentication (falls back to anonymous when header is absent) -->
+    <property
+        as="xs:string"
+        name="oxf.fr.authentication.method"
+        value="header"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.authentication.header.credentials"
+        value="My-Credentials-Header"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.authentication.user-menu.enable"
+        value="true"/>
+
+    <!-- Built-in admin & console page role guards (#2905) -->
+    <property
+        as="xs:string"
+        name="oxf.fr.admin.roles"
+        value="orbeon-admin"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.console.roles"
+        value="orbeon-console orbeon-admin"/>
+    <property
+        as="xs:string"
+        name="oxf.fb.permissions.role.always-show"
+        value="[&quot;Organization Owner&quot;, &quot;clerk&quot;, &quot;admin&quot;, &quot;manager&quot;, &quot;orbeon-sales&quot;, &quot;orbeon-user&quot;]"/>
+
+    <!-- Test resource forms & Google reCAPTCHA v2 test keys -->
+    <property
+        as="xs:string"
+        name="oxf.fr.persistence.provider.tests.*.*"
+        value="resource"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.captcha.component.tests.recaptcha"
+        value="fr:recaptcha"/>
+    <property
+        as="xs:string"
+        name="oxf.xforms.xbl.fr.recaptcha.v2.public-key"
+        value="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"/>
+    <property
+        as="xs:string"
+        name="oxf.xforms.xbl.fr.recaptcha.v2.private-key"
+        value="6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"/>
+
+    <!-- App-scoped E2E properties so a single Tomcat container serves all E2E suites -->
+    <property
+        as="xs:boolean"
+        name="oxf.fr.detail.lease.enabled.e2e-lease.*"
+        value="true"/>
+    <property
+        as="xs:integer"
+        name="oxf.fr.detail.lease.duration.manager.e2e-lease.*"
+        value="15"/>
+    <property
+        as="xs:integer"
+        name="oxf.fr.detail.lease.duration.*.e2e-lease.short-lease"
+        value="3"/>
+
+    <property
+        as="xs:integer"
+        name="oxf.fr.detail.autosave-delay.e2e-autosave.*"
+        value="1500"/>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.view.appearance.e2e-wizard.*"
+        value="wizard"/>
+    <property
+        as="xs:string"
+        name="oxf.xforms.xbl.fr.wizard.validate.e2e-wizard.strict"
+        value="strict"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.validation-mode.e2e-wizard.explicit"
+        value="explicit"/>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-process.*"
+        value="home summary review save-draft save-final save send"/>
+
+    <property
+        as="xs:integer"
+        name="oxf.fr.detail.attachment.max-size.e2e-upload.*"
+        value="10000"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.attachment.mediatypes.e2e-upload.*"
+        value="text/plain application/pdf"/>
+
+</properties>

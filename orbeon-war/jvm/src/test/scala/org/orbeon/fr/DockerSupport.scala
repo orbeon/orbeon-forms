@@ -53,8 +53,16 @@ object DockerSupport {
 
   // Return existing container ids or new container id
   def runContainer(image: String, containerName: String, params: String, checkImageRunning: Boolean): Try[List[String]] = {
-    def getContainerIds: Option[String] = runProcessSync("docker", s"ps -q --filter ancestor=$image").trimAllToOpt
-    def runNewContainer: List[String]   = List(runProcessSync("docker", s"run -d --name $containerName ${params.trim} $image").trim)
+    def getContainerIds: Option[String] = runProcessSync("docker", s"ps -q --filter name=^/$containerName$$").trimAllToOpt
+      .orElse(runProcessSync("docker", s"ps -q --filter ancestor=$image").trimAllToOpt)
+    def runNewContainer: List[String] = {
+      // Clean up any stopped container with the same name so `docker run --name` does not collide
+      runProcessSync("docker", s"ps -aq --filter status=exited --filter name=^/$containerName$$").trimAllToOpt
+        .foreach(ids => runProcessSync("docker", s"rm -f $ids"))
+      runProcessSync("docker", s"ps -aq --filter status=created --filter name=^/$containerName$$").trimAllToOpt
+        .foreach(ids => runProcessSync("docker", s"rm -f $ids"))
+      List(runProcessSync("docker", s"run -d --name $containerName ${params.trim} $image").trim)
+    }
 
     withInfo(s"running container image `$image` name `$containerName`") {
       Try {
@@ -66,6 +74,16 @@ object DockerSupport {
       }
     }
   }
+
+  def removeContainerByName(containerName: String): Unit =
+    withInfo(s"removing container by name `$containerName`") {
+      runProcessSync("docker", s"ps -aq --filter name=^/$containerName$$").trimAllToOpt.foreach { ids =>
+        ids.splitTo[List]().foreach { id =>
+          runProcessSync("docker", s"rm -f $id")
+          waitForContainerStopById(id)
+        }
+      }
+    }
 
   def removeContainerByImage(image: String): Unit = {
     def removeContainers(containerIds: String): Unit =

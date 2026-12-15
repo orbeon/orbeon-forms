@@ -1,7 +1,8 @@
-package org.orbeon.fr
+package org.orbeon.fr.e2e
 
 import io.circe.parser.parse
 import org.orbeon.fr.PlaywrightDomSupport.*
+import org.orbeon.fr.{ClientTestSupport, FormRunnerWindow}
 import org.orbeon.oxf.util.CoreUtils.*
 import org.scalatest.funspec.FixtureAnyFunSpecLike
 
@@ -116,3 +117,5 @@ trait DynamicDropdownTests {
     }
   }
 }
+
+class DynamicDropdownE2eTest extends E2eSpec with DynamicDropdownTests

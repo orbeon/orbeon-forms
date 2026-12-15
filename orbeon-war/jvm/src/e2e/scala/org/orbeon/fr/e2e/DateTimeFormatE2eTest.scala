@@ -1,6 +1,7 @@
-package org.orbeon.fr
+package org.orbeon.fr.e2e
 
 import org.orbeon.fr.PlaywrightDomSupport.*
+import org.orbeon.fr.{ClientTestSupport, FormRunnerForm, FormRunnerWindow}
 import org.scalatest.funspec.FixtureAnyFunSpecLike
 
 
@@ -114,3 +115,5 @@ trait DateTimeFormatTests {
     }
   }
 }
+
+class DateTimeFormatE2eTest extends E2eSpec with DateTimeFormatTests

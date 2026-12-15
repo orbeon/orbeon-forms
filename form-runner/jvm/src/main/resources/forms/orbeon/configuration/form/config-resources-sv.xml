@@ -24,19 +24,22 @@
         <level-label>Åsidosättningsnivå</level-label>
         <level-app>Applikation</level-app>
         <level-app-form>Applikation och formulär</level-app-form>
-        <level-global-profile>Global (profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Applikation</app-label>
         <app-hint>Välj en publicerad applikation eller ange ett applikationsnamn</app-hint>
         <form-label>Formulär</form-label>
         <form-hint>Välj ett publicerat formulär eller ange ett formulärnamn</form-hint>
         <profiles-label>Profiler (valfritt)</profiles-label>
+        <profiles-required-label>Profiler</profiles-required-label>
         <profiles-hint>Välj befintliga profiler eller lägg till anpassade profilnamn</profiles-hint>
+        <profiles-global-hint>Gäller alla applikationer och formulär. Välj befintliga profiler eller lägg till anpassade profilnamn.</profiles-global-hint>
         <confirm-add>Lägg till</confirm-add>
         <confirm-save>Verkställ</confirm-save>
         <cancel>Avbryt</cancel>
         <error-app-slug>Ange ett giltigt applikationsnamn (bokstäver, siffror, bindestreck, understreck)</error-app-slug>
         <error-form-slug>Ange ett giltigt formulärnamn (orbeon/builder och orbeon/configuration kan inte åsidosättas)</error-form-slug>
         <error-profiles>Ange giltiga profil-ID:n</error-profiles>
+        <error-profiles-required>Välj eller ange minst en profil</error-profiles-required>
         <error-duplicate>En åsidosättning för denna omfattning finns redan</error-duplicate>
     </scopes>
     <filter>

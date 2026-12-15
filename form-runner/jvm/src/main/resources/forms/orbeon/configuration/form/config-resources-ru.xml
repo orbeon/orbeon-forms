@@ -24,19 +24,22 @@
         <level-label>Уровень переопределения</level-label>
         <level-app>Приложение</level-app>
         <level-app-form>Приложение и форма</level-app-form>
-        <level-global-profile>Глобальный (профиль)</level-global-profile>
+        <level-global-profile>Профиль</level-global-profile>
         <app-label>Приложение</app-label>
         <app-hint>Выберите опубликованное приложение или введите имя приложения</app-hint>
         <form-label>Форма</form-label>
         <form-hint>Выберите опубликованную форму или введите имя формы</form-hint>
         <profiles-label>Профили (необязательно)</profiles-label>
+        <profiles-required-label>Профили</profiles-required-label>
         <profiles-hint>Выберите существующие профили или добавьте собственные имена профилей</profiles-hint>
+        <profiles-global-hint>Применяется ко всем приложениям и формам. Выберите существующие профили или добавьте собственные имена профилей.</profiles-global-hint>
         <confirm-add>Добавить</confirm-add>
         <confirm-save>Применить</confirm-save>
         <cancel>Отменить</cancel>
         <error-app-slug>Введите допустимое имя приложения (буквы, цифры, дефисы, знаки подчёркивания)</error-app-slug>
         <error-form-slug>Введите допустимое имя формы (orbeon/builder и orbeon/configuration нельзя переопределить)</error-form-slug>
         <error-profiles>Введите допустимые идентификаторы профилей</error-profiles>
+        <error-profiles-required>Выберите или введите хотя бы один профиль</error-profiles-required>
         <error-duplicate>Переопределение для этой области действия уже существует</error-duplicate>
     </scopes>
     <filter>

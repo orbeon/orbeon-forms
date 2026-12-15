@@ -24,19 +24,22 @@
         <level-label>Overschrijvingsniveau</level-label>
         <level-app>Applicatie</level-app>
         <level-app-form>Applicatie en formulier</level-app-form>
-        <level-global-profile>Globaal (Profiel)</level-global-profile>
+        <level-global-profile>Profiel</level-global-profile>
         <app-label>Applicatie</app-label>
         <app-hint>Selecteer een gepubliceerde applicatie of voer een applicatienaam in</app-hint>
         <form-label>Formulier</form-label>
         <form-hint>Selecteer een gepubliceerd formulier of voer een formuliernaam in</form-hint>
         <profiles-label>Profielen (optioneel)</profiles-label>
+        <profiles-required-label>Profielen</profiles-required-label>
         <profiles-hint>Selecteer bestaande profielen of voeg aangepaste profielnamen toe</profiles-hint>
+        <profiles-global-hint>Geldt voor alle applicaties en formulieren. Selecteer bestaande profielen of voeg aangepaste profielnamen toe.</profiles-global-hint>
         <confirm-add>Toevoegen</confirm-add>
         <confirm-save>Toepassen</confirm-save>
         <cancel>Annuleren</cancel>
         <error-app-slug>Voer een geldige applicatienaam in (letters, cijfers, koppeltekens, liggende streepjes)</error-app-slug>
         <error-form-slug>Voer een geldige formuliernaam in (orbeon/builder en orbeon/configuration kunnen niet worden overschreven)</error-form-slug>
         <error-profiles>Voer geldige profiel-id's in</error-profiles>
+        <error-profiles-required>Selecteer of voer ten minste één profiel in</error-profiles-required>
         <error-duplicate>Er bestaat al een overschrijving voor dit bereik</error-duplicate>
     </scopes>
     <filter>

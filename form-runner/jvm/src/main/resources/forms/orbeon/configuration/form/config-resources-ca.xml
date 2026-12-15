@@ -24,19 +24,22 @@
         <level-label>Nivell de redefinició</level-label>
         <level-app>Aplicació</level-app>
         <level-app-form>Aplicació i formulari</level-app-form>
-        <level-global-profile>Global (Perfil)</level-global-profile>
+        <level-global-profile>Perfil</level-global-profile>
         <app-label>Aplicació</app-label>
         <app-hint>Seleccioneu una aplicació publicada o introduïu un nom d'aplicació</app-hint>
         <form-label>Formulari</form-label>
         <form-hint>Seleccioneu un formulari publicat o introduïu un nom de formulari</form-hint>
         <profiles-label>Perfils (opcional)</profiles-label>
+        <profiles-required-label>Perfils</profiles-required-label>
         <profiles-hint>Seleccioneu perfils existents o afegiu noms de perfils personalitzats</profiles-hint>
+        <profiles-global-hint>S'aplica a totes les aplicacions i formularis. Seleccioneu perfils existents o afegiu noms de perfils personalitzats.</profiles-global-hint>
         <confirm-add>Afegir</confirm-add>
         <confirm-save>Aplicar</confirm-save>
         <cancel>Cancel·lar</cancel>
         <error-app-slug>Introduïu un nom d'aplicació vàlid (lletres, dígits, guions i guions baixos)</error-app-slug>
         <error-form-slug>Introduïu un nom de formulari vàlid (orbeon/builder i orbeon/configuration no es poden redefinir)</error-form-slug>
         <error-profiles>Introduïu identificadors de perfil vàlids</error-profiles>
+        <error-profiles-required>Seleccioneu o introduïu com a mínim un perfil</error-profiles-required>
         <error-duplicate>Ja existeix una redefinició per a aquest àmbit</error-duplicate>
     </scopes>
     <filter>

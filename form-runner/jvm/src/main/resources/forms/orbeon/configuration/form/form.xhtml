@@ -2696,7 +2696,9 @@
                                                     submission="fr-load-published-forms-submission"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/scope-dialog/mode" value="'add'"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/scope-dialog/target-id" value="''"/>
-                                                <xf:setvalue ref="instance('fr-configuration-ui-instance')/scope-dialog/level" value="if (not($is-global-scope) and $active-override/@app != '*') then 'app-form' else 'app'"/>
+                                                <xf:setvalue
+                                                    ref="instance('fr-configuration-ui-instance')/scope-dialog/level"
+                                                    value="if ($is-global-scope) then 'app' else if ($active-override/@app = '*') then 'global-profile' else 'app-form'"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/scope-dialog/app" value="if (not($is-global-scope) and $active-override/@app != '*') then $active-override/@app else ''"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/scope-dialog/form" value="''"/>
                                                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/scope-dialog/profiles" value="''"/>
@@ -11271,13 +11273,18 @@
                                         <xf:label
                                             value="
                                                 let $ov := ancestor::override,
-                                                    $scope-label :=
+                                                    $base-scope-label :=
                                                         if (empty($ov) or ($ov/@app = '*' and $ov/@form = '*')) then
                                                             $form-resources/scopes/global
                                                         else if ($ov/@form = '*') then
                                                             $ov/@app
                                                         else
                                                             concat($ov/@app, ' / ', $ov/@form),
+                                                    $scope-label :=
+                                                        if (xxf:non-blank($ov/@profiles)) then
+                                                            concat($base-scope-label, ' [', $ov/@profiles, ']')
+                                                        else
+                                                            $base-scope-label,
                                                     $prop-label :=
                                                         if (exists(ancestor::theme)) then
                                                             concat($form-resources/appearance-theme-group/label, ' (', ancestor::theme[1]/@name, ')')
@@ -11438,6 +11445,7 @@
                                 empty($existing-match/resources/message[xxf:non-blank(@name) or xxf:non-blank(.) or string(@html) = 'true']) and
                                 empty($existing-match/processes/process) and
                                 empty($existing-match/control-settings/*) and
+                                empty($existing-match/scoped-secrets/*[xxf:non-blank(@envelope)]) and
                                 empty($existing-match/secrets/secret)
                             "/>
                         <xf:var
@@ -11448,9 +11456,13 @@
                             value="$app-valid and $form-valid and $profiles-valid and not($duplicate-error)"/>
 
                         <!-- Override Level -->
-                        <xf:group ref=".[$dlg-level != 'global-profile']" class="fr-config-scope-dialog-field">
+                        <xh:div class="fr-config-scope-dialog-field">
                             <xf:select1 id="scope-dialog-level-control" ref="level" appearance="segmented">
                                 <xf:label ref="$form-resources/scopes/level-label"/>
+                                <xf:item>
+                                    <xf:label ref="$form-resources/scopes/level-global-profile"/>
+                                    <xf:value>global-profile</xf:value>
+                                </xf:item>
                                 <xf:item>
                                     <xf:label ref="$form-resources/scopes/level-app"/>
                                     <xf:value>app</xf:value>
@@ -11459,8 +11471,9 @@
                                     <xf:label ref="$form-resources/scopes/level-app-form"/>
                                     <xf:value>app-form</xf:value>
                                 </xf:item>
+                                <xf:setvalue event="xforms-value-changed" ref="instance('fr-configuration-ui-instance')/scope-dialog/show-errors" value="'false'"/>
                             </xf:select1>
-                        </xf:group>
+                        </xh:div>
 
                         <!-- Application -->
                         <xf:group ref=".[$dlg-level != 'global-profile']" class="fr-config-scope-dialog-field">
@@ -11508,18 +11521,18 @@
                             </xh:div>
                         </xf:group>
 
-                        <!-- Optional Profiles -->
+                        <!-- Profiles (required for global-profile, optional for app / app-form) -->
                         <xh:div class="fr-config-scope-dialog-field">
                             <fr:open-select id="scope-dialog-profiles-control" ref="profiles" appearance="full">
-                                <xf:label ref="$form-resources/scopes/profiles-label"/>
-                                <xf:hint ref="$form-resources/scopes/profiles-hint"/>
+                                <xf:label value="if ($dlg-level = 'global-profile') then $form-resources/scopes/profiles-required-label else $form-resources/scopes/profiles-label"/>
+                                <xf:hint  value="if ($dlg-level = 'global-profile') then $form-resources/scopes/profiles-global-hint else $form-resources/scopes/profiles-hint"/>
                                 <xf:itemset ref="$known-profiles">
                                     <xf:label ref="context()"/>
                                     <xf:value ref="context()"/>
                                 </xf:itemset>
                             </fr:open-select>
                             <xh:div class="fr-config-scope-dialog-error {'xforms-hidden'[not($show-errors) or $profiles-valid]}">
-                                <xf:output ref="$form-resources/scopes/error-profiles"/>
+                                <xf:output value="if ($dlg-level = 'global-profile' and xxf:is-blank($eff-profiles)) then $form-resources/scopes/error-profiles-required else $form-resources/scopes/error-profiles"/>
                             </xh:div>
                         </xh:div>
 
@@ -11629,7 +11642,9 @@
                                                     if="
                                                         $target/@form = '*' and
                                                         xxf:is-blank($target/@profiles) and
+                                                        $cur-app != '*' and
                                                         $cur-form = '*' and
+                                                        xxf:is-blank($cur-profiles) and
                                                         $old-app != '*' and
                                                         $old-app != $cur-app and
                                                         empty(instance('fr-configuration-instance')/app-form-overrides/override[@app = $cur-app])

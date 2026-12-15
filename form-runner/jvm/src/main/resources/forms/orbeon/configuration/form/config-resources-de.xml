@@ -24,19 +24,22 @@
         <level-label>Überschreibungsebene</level-label>
         <level-app>Anwendung</level-app>
         <level-app-form>Anwendung und Formular</level-app-form>
-        <level-global-profile>Global (Profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Anwendung</app-label>
         <app-hint>Wählen Sie eine veröffentlichte Anwendung aus oder geben Sie einen Anwendungsnamen ein</app-hint>
         <form-label>Formular</form-label>
         <form-hint>Wählen Sie ein veröffentlichtes Formular aus oder geben Sie einen Formularnamen ein</form-hint>
         <profiles-label>Profile (optional)</profiles-label>
+        <profiles-required-label>Profile</profiles-required-label>
         <profiles-hint>Wählen Sie vorhandene Profile aus oder fügen Sie benutzerdefinierte Profilnamen hinzu</profiles-hint>
+        <profiles-global-hint>Gilt für alle Anwendungen und Formulare. Wählen Sie vorhandene Profile aus oder fügen Sie benutzerdefinierte Profilnamen hinzu.</profiles-global-hint>
         <confirm-add>Hinzufügen</confirm-add>
         <confirm-save>Anwenden</confirm-save>
         <cancel>Abbrechen</cancel>
         <error-app-slug>Geben Sie einen gültigen Anwendungsnamen ein (Buchstaben, Ziffern, Bindestriche, Unterstriche)</error-app-slug>
         <error-form-slug>Geben Sie einen gültigen Formularnamen ein (orbeon/builder und orbeon/configuration können nicht überschrieben werden)</error-form-slug>
         <error-profiles>Geben Sie gültige Profil-Bezeichner ein</error-profiles>
+        <error-profiles-required>Wählen Sie mindestens ein Profil aus oder geben Sie eines ein</error-profiles-required>
         <error-duplicate>Für diesen Geltungsbereich existiert bereits eine Überschreibung</error-duplicate>
     </scopes>
     <filter>

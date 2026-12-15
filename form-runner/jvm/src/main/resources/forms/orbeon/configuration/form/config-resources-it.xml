@@ -24,19 +24,22 @@
         <level-label>Livello di sovrascrittura</level-label>
         <level-app>Applicazione</level-app>
         <level-app-form>Applicazione e modulo</level-app-form>
-        <level-global-profile>Globale (Profilo)</level-global-profile>
+        <level-global-profile>Profilo</level-global-profile>
         <app-label>Applicazione</app-label>
         <app-hint>Seleziona un'applicazione pubblicata o inserisci un nome di applicazione</app-hint>
         <form-label>Modulo</form-label>
         <form-hint>Seleziona un modulo pubblicato o inserisci un nome di modulo</form-hint>
         <profiles-label>Profili (opzionale)</profiles-label>
+        <profiles-required-label>Profili</profiles-required-label>
         <profiles-hint>Seleziona profili esistenti o aggiungi nomi di profilo personalizzati</profiles-hint>
+        <profiles-global-hint>Si applica a tutte le applicazioni e a tutti i moduli. Seleziona profili esistenti o aggiungi nomi di profilo personalizzati.</profiles-global-hint>
         <confirm-add>Aggiungi</confirm-add>
         <confirm-save>Applica</confirm-save>
         <cancel>Annulla</cancel>
         <error-app-slug>Inserisci un nome di applicazione valido (lettere, cifre, trattini, trattini bassi)</error-app-slug>
         <error-form-slug>Inserisci un nome di modulo valido (orbeon/builder e orbeon/configuration non possono essere sovrascritti)</error-form-slug>
         <error-profiles>Inserisci identificatori di profilo validi</error-profiles>
+        <error-profiles-required>Seleziona o inserisci almeno un profilo</error-profiles-required>
         <error-duplicate>Esiste già una sovrascrittura per questo ambito</error-duplicate>
     </scopes>
     <filter>

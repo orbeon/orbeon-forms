@@ -24,19 +24,22 @@
         <level-label>Override Level</level-label>
         <level-app>Application</level-app>
         <level-app-form>Application &amp; Form</level-app-form>
-        <level-global-profile>Global (Profile)</level-global-profile>
+        <level-global-profile>Profile</level-global-profile>
         <app-label>Application</app-label>
         <app-hint>Select a published application or enter an application name</app-hint>
         <form-label>Form</form-label>
         <form-hint>Select a published form or enter a form name</form-hint>
         <profiles-label>Profiles (Optional)</profiles-label>
+        <profiles-required-label>Profiles</profiles-required-label>
         <profiles-hint>Select existing profiles or add custom profile names</profiles-hint>
+        <profiles-global-hint>Applies to all applications and forms. Select existing profiles or add custom profile names.</profiles-global-hint>
         <confirm-add>Add</confirm-add>
         <confirm-save>Apply</confirm-save>
         <cancel>Cancel</cancel>
         <error-app-slug>Enter a valid application name (letters, digits, hyphens, underscores)</error-app-slug>
         <error-form-slug>Enter a valid form name (orbeon/builder and orbeon/configuration cannot be overridden)</error-form-slug>
         <error-profiles>Enter valid profile tokens</error-profiles>
+        <error-profiles-required>Select or enter at least one profile</error-profiles-required>
         <error-duplicate>An override for this scope already exists</error-duplicate>
     </scopes>
     <filter>

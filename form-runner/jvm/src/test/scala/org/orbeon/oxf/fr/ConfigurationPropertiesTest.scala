@@ -1399,6 +1399,170 @@ class ConfigurationPropertiesTest
       PersistencePropertyProvider.invalidateCache()
     }
 
+    it("must allow adding and editing Profile-only overrides without specifying an app or form") {
+      withTempSQLite { _ =>
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app  = "orbeon",
+            form = "configuration",
+            mode = "new"
+          )
+
+        assert(docOpt.isDefined)
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+            def configRoot = instance("fr-configuration-instance").get.rootElement
+            def uiRoot     = instance("fr-configuration-ui-instance").get.rootElement
+            def overrides  = (configRoot / "app-form-overrides" / "override").toList
+
+            def selectDialogLevel(levelValue: String): Unit = {
+              val lvlSel = resolveSelect1("scope-dialog-level-control")
+              val item   = lvlSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left(levelValue)).get._1
+              setControlValueWithEventSearchNested(lvlSel.effectiveId, item.externalValue(lvlSel.mustEncodeValues))
+            }
+
+            def setDialogProfiles(profilesValue: String): Unit = {
+              val profCtrl     = resolveObject[XFormsControl]("scope-dialog-profiles-control").get
+              val closedSelect = ControlsIterator(profCtrl, includeSelf = false).collectFirst { case s: XFormsSelectControl if s.getId == "select" && s.isRelevant => s }.get
+              val openTokensCtrlOpt =
+                ControlsIterator(profCtrl, includeSelf = false)
+                  .collectFirst { case c: org.orbeon.oxf.xforms.control.XFormsComponentControl if c.getId == "open-tokens-input" => c }
+              val closedItems  = closedSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).toList
+              val desiredProfs = profilesValue.split(" ").toList.filter(_.nonEmpty)
+              val matchedItems = desiredProfs.flatMap(p => closedItems.find(_._2 == Left(p)).map(_._1))
+              val customTokens = desiredProfs.filterNot(p => closedItems.exists(_._2 == Left(p)))
+              val encodedSelected = matchedItems.map(_.externalValue(closedSelect.mustEncodeValues)).mkString(" ")
+              setControlValueWithEventSearchNested(closedSelect.effectiveId, encodedSelected)
+              openTokensCtrlOpt.foreach { openTokensCtrl =>
+                setControlValueWithEventSearchNested(openTokensCtrl.effectiveId, customTokens.mkString(" "))
+              }
+            }
+
+            val scopeDialog = resolveObject[org.orbeon.oxf.xforms.control.controls.XXFormsDialogControl]("fr-config-scope-dialog").get
+
+            // 1. Open Add Override dialog from Global Settings and verify the 3 Override Level options
+            activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+            assert(scopeDialog.isDialogVisible)
+            val lvlSel = resolveSelect1("scope-dialog-level-control")
+            assert(lvlSel.isRelevant)
+            val levelValues = lvlSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).map(_._2).toList
+            assert(levelValues == List(Left("global-profile"), Left("app"), Left("app-form")))
+
+            // Select Profile-only (`global-profile`): App and Form inputs must hide
+            selectDialogLevel("global-profile")
+            assert(resolveObject[XFormsControl]("scope-dialog-app-select").forall(! _.isRelevant))
+            assert(resolveObject[XFormsControl]("scope-dialog-app-input").forall(! _.isRelevant))
+            assert(resolveObject[XFormsControl]("scope-dialog-form-select").forall(! _.isRelevant))
+            assert(resolveObject[XFormsControl]("scope-dialog-form-input").forall(! _.isRelevant))
+
+            // Empty profiles must be rejected on global-profile
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(scopeDialog.isDialogVisible)
+            assert((uiRoot / "scope-dialog" / "show-errors").stringValue == "true")
+
+            // Switching level clears show-errors
+            selectDialogLevel("app")
+            assert((uiRoot / "scope-dialog" / "show-errors").stringValue == "false")
+            selectDialogLevel("global-profile")
+
+            // Create a Profile-only override for `internal`
+            setDialogProfiles("internal")
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(! scopeDialog.isDialogVisible)
+
+            assert(overrides.size == 1)
+            assert((overrides.head /@ "app").stringValue == "*")
+            assert((overrides.head /@ "form").stringValue == "*")
+            assert((overrides.head /@ "profiles").stringValue == "internal")
+            assert((uiRoot / "selected-scope").stringValue == (overrides.head /@ "id").stringValue)
+
+            // Profile-capable setting can be overridden and serializes to `*.*` with `profiles="internal"`
+            val defaultLangOverrideCtrl = resolveObject[XFormsSingleNodeControl]("default-language-override-control").get
+            val defaultLangOverrideSel  = ControlsIterator(defaultLangOverrideCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+            val encodedTrue             = defaultLangOverrideSel.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(defaultLangOverrideSel.mustEncodeValues)
+            setControlValueWithEventSearchNested(defaultLangOverrideSel.effectiveId, encodedTrue)
+            setControlValueWithEventSearchNested(resolveObject[XFormsSingleNodeControl]("default-language-value-control").get.effectiveId, "fr")
+
+            val propsDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(
+              org.orbeon.oxf.util.StaticXPath.tinyTreeToOrbeonDom(configRoot)
+            )
+            val propElems = propsDoc.getRootElement.elements("property")
+            val langProp  = propElems.find(_.attributeValue("name") == "oxf.fr.default-language.*.*").get
+            assert(langProp.attributeValue("profiles") == "internal")
+            assert(langProp.attributeValue("value") == "fr")
+
+            // 2. Clicking `+ Add` while a Profile-only override is selected defaults level to `global-profile`;
+            //    duplicate detection must catch reordered multi-profile tokens
+            activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+            assert((uiRoot / "scope-dialog" / "level").stringValue == "global-profile")
+            setDialogProfiles("internal admin")
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(! scopeDialog.isDialogVisible)
+
+            activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+            setDialogProfiles("admin internal")
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(scopeDialog.isDialogVisible)
+            activateControlWithEvent(resolveObject[XFormsControl]("cancel-scope-dialog-button").get.effectiveId)
+            assert(! scopeDialog.isDialogVisible)
+
+            // 3. Edit the first Profile-only override (`* / * [internal]`) -> level selector stays visible, profile changes to `external`
+            val editTriggers1 =
+              ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                .filter(c => c.getId == "edit-override-scope-button" && c.isRelevant)
+                .toList
+            assert(editTriggers1.size == 2)
+            // Sorted order: `* / * [internal]` (0), `* / * [internal admin]` (1)
+            activateControlWithEvent(editTriggers1.head.effectiveId)
+            assert(scopeDialog.isDialogVisible)
+            assert(resolveSelect1("scope-dialog-level-control").isRelevant)
+            assert((uiRoot / "scope-dialog" / "level").stringValue == "global-profile")
+            setDialogProfiles("external")
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(! scopeDialog.isDialogVisible)
+            assert(overrides.exists(o => (o /@ "app").stringValue == "*" && (o /@ "form").stringValue == "*" && (o /@ "profiles").stringValue == "external"))
+            assert(! overrides.exists(o => (o /@ "app").stringValue == "*" && (o /@ "form").stringValue == "*" && (o /@ "profiles").stringValue == "internal"))
+
+            // 4. Add `acme / order` (auto-creating parent `acme / *`), then edit `acme / *` to `global-profile` (`mobile`):
+            //    `acme / order` must stay under `app="acme"` (not corrupted to `* / order`) and `acme / *` must be re-materialized
+            activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+            selectDialogLevel("app-form")
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(uiRoot / "scope-dialog" / "app",  "acme")
+              XFormsAPI.setvalue(uiRoot / "scope-dialog" / "form", "order")
+            }
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(! scopeDialog.isDialogVisible)
+
+            // Tree order: `* / * [external]` (0), `* / * [internal admin]` (1), `acme / *` (2), `acme / order` (3)
+            val editTriggers2 =
+              ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                .filter(c => c.getId == "edit-override-scope-button" && c.isRelevant)
+                .toList
+            assert(editTriggers2.size == 4)
+            activateControlWithEvent(editTriggers2(2).effectiveId)
+            assert(scopeDialog.isDialogVisible)
+            selectDialogLevel("global-profile")
+            setDialogProfiles("mobile")
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert(! scopeDialog.isDialogVisible)
+
+            val finalScopes = overrides.map(o => ((o /@ "app").stringValue, (o /@ "form").stringValue, (o /@ "profiles").stringValue))
+            assert(finalScopes == List(
+              ("*",    "*",     "external"),
+              ("*",    "*",     "internal admin"),
+              ("*",    "*",     "mobile"),
+              ("acme", "*",     ""),
+              ("acme", "order", "")
+            ))
+          }
+        }
+      }
+      PersistencePropertyProvider.invalidateCache()
+    }
+
     it("must save configuration via orbeon/configuration form and load properties via PersistencePropertyProvider") {
       withTempSQLite { connection =>
 

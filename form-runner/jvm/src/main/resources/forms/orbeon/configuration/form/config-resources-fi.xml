@@ -24,19 +24,22 @@
         <level-label>Korvaustaso</level-label>
         <level-app>Sovellus</level-app>
         <level-app-form>Sovellus ja lomake</level-app-form>
-        <level-global-profile>Globaali (profiili)</level-global-profile>
+        <level-global-profile>Profiili</level-global-profile>
         <app-label>Sovellus</app-label>
         <app-hint>Valitse julkaistu sovellus tai syötä sovelluksen nimi</app-hint>
         <form-label>Lomake</form-label>
         <form-hint>Valitse julkaistu lomake tai syötä lomakkeen nimi</form-hint>
         <profiles-label>Profiilit (valinnainen)</profiles-label>
+        <profiles-required-label>Profiilit</profiles-required-label>
         <profiles-hint>Valitse olemassa olevia profiileja tai lisää mukautettuja profiilinimiä</profiles-hint>
+        <profiles-global-hint>Koskee kaikkia sovelluksia ja lomakkeita. Valitse olemassa olevia profiileja tai lisää mukautettuja profiilinimiä.</profiles-global-hint>
         <confirm-add>Lisää</confirm-add>
         <confirm-save>Käytä</confirm-save>
         <cancel>Peruuta</cancel>
         <error-app-slug>Syötä kelvollinen sovelluksen nimi (kirjaimet, numerot, yhdysmerkit, alaviivat)</error-app-slug>
         <error-form-slug>Syötä kelvollinen lomakkeen nimi (kohteita orbeon/builder ja orbeon/configuration ei voi korvata)</error-form-slug>
         <error-profiles>Syötä kelvolliset profiilitunnisteet</error-profiles>
+        <error-profiles-required>Valitse tai syötä vähintään yksi profiili</error-profiles-required>
         <error-duplicate>Tälle vaikutusalueelle on jo määritetty korvaus</error-duplicate>
     </scopes>
     <filter>

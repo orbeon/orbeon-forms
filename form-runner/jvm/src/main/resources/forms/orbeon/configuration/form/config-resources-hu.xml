@@ -24,19 +24,22 @@
         <level-label>Felülbírálási szint</level-label>
         <level-app>Alkalmazás</level-app>
         <level-app-form>Alkalmazás és űrlap</level-app-form>
-        <level-global-profile>Globális (profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Alkalmazás</app-label>
         <app-hint>Válasszon ki egy közzétett alkalmazást, vagy adjon meg egy alkalmazásnevet</app-hint>
         <form-label>Űrlap</form-label>
         <form-hint>Válasszon ki egy közzétett űrlapot, vagy adjon meg egy űrlapnevet</form-hint>
         <profiles-label>Profilok (opcionális)</profiles-label>
+        <profiles-required-label>Profilok</profiles-required-label>
         <profiles-hint>Válasszon meglévő profilokat, vagy adjon hozzá egyéni profilneveket</profiles-hint>
+        <profiles-global-hint>Minden alkalmazásra és űrlapra vonatkozik. Válasszon meglévő profilokat, vagy adjon hozzá egyéni profilneveket.</profiles-global-hint>
         <confirm-add>Hozzáadás</confirm-add>
         <confirm-save>Alkalmaz</confirm-save>
         <cancel>Mégse</cancel>
         <error-app-slug>Adjon meg érvényes alkalmazásnevet (betűk, számjegyek, kötőjelek, aláhúzásjelek)</error-app-slug>
         <error-form-slug>Adjon meg érvényes űrlapnevet (az orbeon/builder és az orbeon/configuration nem bírálható felül)</error-form-slug>
         <error-profiles>Adjon meg érvényes profilazonosítókat</error-profiles>
+        <error-profiles-required>Válasszon ki vagy adjon meg legalább egy profilt</error-profiles-required>
         <error-duplicate>Ehhez a hatókörhöz már létezik felülbírálás</error-duplicate>
     </scopes>
     <filter>

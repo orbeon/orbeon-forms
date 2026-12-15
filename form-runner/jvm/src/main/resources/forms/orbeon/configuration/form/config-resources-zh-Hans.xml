@@ -24,19 +24,22 @@
         <level-label>覆盖级别</level-label>
         <level-app>应用程序</level-app>
         <level-app-form>应用程序与表单</level-app-form>
-        <level-global-profile>全局 (配置文件)</level-global-profile>
+        <level-global-profile>配置文件</level-global-profile>
         <app-label>应用程序</app-label>
         <app-hint>选择已发布的应用程序或输入应用程序名称</app-hint>
         <form-label>表单</form-label>
         <form-hint>选择已发布的表单或输入表单名称</form-hint>
         <profiles-label>配置文件 (可选)</profiles-label>
+        <profiles-required-label>配置文件</profiles-required-label>
         <profiles-hint>选择现有配置文件或添加自定义配置文件名称</profiles-hint>
+        <profiles-global-hint>适用于所有应用程序和表单。选择现有配置文件或添加自定义配置文件名称。</profiles-global-hint>
         <confirm-add>添加</confirm-add>
         <confirm-save>应用</confirm-save>
         <cancel>取消</cancel>
         <error-app-slug>请输入有效的应用程序名称（字母、数字、连字符、下划线）</error-app-slug>
         <error-form-slug>请输入有效的表单名称（orbeon/builder 和 orbeon/configuration 无法被覆盖）</error-form-slug>
         <error-profiles>请输入有效的配置文件标识符</error-profiles>
+        <error-profiles-required>请至少选择或输入一个配置文件</error-profiles-required>
         <error-duplicate>此范围的覆盖已存在</error-duplicate>
     </scopes>
     <filter>

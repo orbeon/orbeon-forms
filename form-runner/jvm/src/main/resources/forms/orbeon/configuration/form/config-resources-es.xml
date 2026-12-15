@@ -24,19 +24,22 @@
         <level-label>Nivel de redefinición</level-label>
         <level-app>Aplicación</level-app>
         <level-app-form>Aplicación y formulario</level-app-form>
-        <level-global-profile>Global (Perfil)</level-global-profile>
+        <level-global-profile>Perfil</level-global-profile>
         <app-label>Aplicación</app-label>
         <app-hint>Seleccione una aplicación publicada o introduzca un nombre de aplicación</app-hint>
         <form-label>Formulario</form-label>
         <form-hint>Seleccione un formulario publicado o introduzca un nombre de formulario</form-hint>
         <profiles-label>Perfiles (opcional)</profiles-label>
+        <profiles-required-label>Perfiles</profiles-required-label>
         <profiles-hint>Seleccione perfiles existentes o añada nombres de perfiles personalizados</profiles-hint>
+        <profiles-global-hint>Se aplica a todas las aplicaciones y formularios. Seleccione perfiles existentes o añada nombres de perfiles personalizados.</profiles-global-hint>
         <confirm-add>Añadir</confirm-add>
         <confirm-save>Aplicar</confirm-save>
         <cancel>Cancelar</cancel>
         <error-app-slug>Introduzca un nombre de aplicación válido (letras, dígitos, guiones y guiones bajos)</error-app-slug>
         <error-form-slug>Introduzca un nombre de formulario válido (orbeon/builder y orbeon/configuration no se pueden redefinir)</error-form-slug>
         <error-profiles>Introduzca identificadores de perfil válidos</error-profiles>
+        <error-profiles-required>Seleccione o introduzca al menos un perfil</error-profiles-required>
         <error-duplicate>Ya existe una redefinición para este ámbito</error-duplicate>
     </scopes>
     <filter>

@@ -24,19 +24,22 @@
         <level-label>Geçersiz Kılma Düzeyi</level-label>
         <level-app>Uygulama</level-app>
         <level-app-form>Uygulama ve Form</level-app-form>
-        <level-global-profile>Genel (Profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Uygulama</app-label>
         <app-hint>Yayınlanmış bir uygulama seçin veya bir uygulama adı girin</app-hint>
         <form-label>Form</form-label>
         <form-hint>Yayınlanmış bir form seçin veya bir form adı girin</form-hint>
         <profiles-label>Profiller (İsteğe Bağlı)</profiles-label>
+        <profiles-required-label>Profiller</profiles-required-label>
         <profiles-hint>Mevcut profilleri seçin veya özel profil adları ekleyin</profiles-hint>
+        <profiles-global-hint>Tüm uygulamalar ve formlar için geçerlidir. Mevcut profilleri seçin veya özel profil adları ekleyin.</profiles-global-hint>
         <confirm-add>Ekle</confirm-add>
         <confirm-save>Uygula</confirm-save>
         <cancel>İptal</cancel>
         <error-app-slug>Geçerli bir uygulama adı girin (harfler, rakamlar, tireler, alt çizgiler)</error-app-slug>
         <error-form-slug>Geçerli bir form adı girin (orbeon/builder ve orbeon/configuration geçersiz kılınamaz)</error-form-slug>
         <error-profiles>Geçerli profil tanımlayıcıları girin</error-profiles>
+        <error-profiles-required>En az bir profil seçin veya girin</error-profiles-required>
         <error-duplicate>Bu kapsam için zaten bir geçersiz kılma mevcut</error-duplicate>
     </scopes>
     <filter>

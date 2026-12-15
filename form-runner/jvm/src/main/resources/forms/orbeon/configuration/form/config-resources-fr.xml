@@ -24,19 +24,22 @@
         <level-label>Niveau de surcharge</level-label>
         <level-app>Application</level-app>
         <level-app-form>Application et formulaire</level-app-form>
-        <level-global-profile>Global (Profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Application</app-label>
         <app-hint>Sélectionnez une application publiée ou saisissez un nom d'application</app-hint>
         <form-label>Formulaire</form-label>
         <form-hint>Sélectionnez un formulaire publié ou saisissez un nom de formulaire</form-hint>
         <profiles-label>Profils (optionnel)</profiles-label>
+        <profiles-required-label>Profils</profiles-required-label>
         <profiles-hint>Sélectionnez des profils existants ou ajoutez des profils personnalisés</profiles-hint>
+        <profiles-global-hint>S'applique à toutes les applications et tous les formulaires. Sélectionnez des profils existants ou ajoutez des profils personnalisés.</profiles-global-hint>
         <confirm-add>Ajouter</confirm-add>
         <confirm-save>Appliquer</confirm-save>
         <cancel>Annuler</cancel>
         <error-app-slug>Saisissez un nom d'application valide (lettres, chiffres, tirets, underscores)</error-app-slug>
         <error-form-slug>Saisissez un nom de formulaire valide (orbeon/builder et orbeon/configuration ne peuvent pas être surchargés)</error-form-slug>
         <error-profiles>Saisissez des identifiants de profils valides</error-profiles>
+        <error-profiles-required>Sélectionnez ou saisissez au moins un profil</error-profiles-required>
         <error-duplicate>Une surcharge existe déjà pour cette portée</error-duplicate>
     </scopes>
     <filter>

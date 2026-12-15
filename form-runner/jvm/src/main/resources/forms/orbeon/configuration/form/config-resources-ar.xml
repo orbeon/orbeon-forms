@@ -24,19 +24,22 @@
         <level-label>مستوى التجاوز</level-label>
         <level-app>التطبيق</level-app>
         <level-app-form>التطبيق والنموذج</level-app-form>
-        <level-global-profile>عام (ملف تعريف)</level-global-profile>
+        <level-global-profile>ملف التعريف</level-global-profile>
         <app-label>التطبيق</app-label>
         <app-hint>اختر تطبيقًا منشورًا أو أدخل اسم تطبيق</app-hint>
         <form-label>النموذج</form-label>
         <form-hint>اختر نموذجًا منشورًا أو أدخل اسم نموذج</form-hint>
         <profiles-label>ملفات التعريف (اختياري)</profiles-label>
+        <profiles-required-label>ملفات التعريف</profiles-required-label>
         <profiles-hint>اختر ملفات تعريف موجودة أو أضف أسماء ملفات تعريف مخصصة</profiles-hint>
+        <profiles-global-hint>ينطبق على جميع التطبيقات والنماذج. اختر ملفات تعريف موجودة أو أضف أسماء ملفات تعريف مخصصة.</profiles-global-hint>
         <confirm-add>إضافة</confirm-add>
         <confirm-save>تطبيق</confirm-save>
         <cancel>إلغاء</cancel>
         <error-app-slug>أدخل اسم تطبيق صالحًا (أحرف، أرقام، شرطات، شرطات سفلية)</error-app-slug>
         <error-form-slug>أدخل اسم نموذج صالحًا (لا يمكن تجاوز orbeon/builder وorbeon/configuration)</error-form-slug>
         <error-profiles>أدخل معرّفات ملفات تعريف صالحة</error-profiles>
+        <error-profiles-required>اختر أو أدخل ملف تعريف واحداً على الأقل</error-profiles-required>
         <error-duplicate>يوجد تجاوز لهذا النطاق بالفعل</error-duplicate>
     </scopes>
     <filter>

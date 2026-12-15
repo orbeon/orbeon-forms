@@ -24,19 +24,22 @@
         <level-label>Overstyringsnivå</level-label>
         <level-app>Applikasjon</level-app>
         <level-app-form>Applikasjon og skjema</level-app-form>
-        <level-global-profile>Global (profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Applikasjon</app-label>
         <app-hint>Velg en publisert applikasjon eller skriv inn et applikasjonsnavn</app-hint>
         <form-label>Skjema</form-label>
         <form-hint>Velg et publisert skjema eller skriv inn et skjemanavn</form-hint>
         <profiles-label>Profiler (valgfritt)</profiles-label>
+        <profiles-required-label>Profiler</profiles-required-label>
         <profiles-hint>Velg eksisterende profiler eller legg til tilpassede profilnavn</profiles-hint>
+        <profiles-global-hint>Gjelder for alle applikasjoner og skjemaer. Velg eksisterende profiler eller legg til tilpassede profilnavn.</profiles-global-hint>
         <confirm-add>Legg til</confirm-add>
         <confirm-save>Bruk</confirm-save>
         <cancel>Avbryt</cancel>
         <error-app-slug>Skriv inn et gyldig applikasjonsnavn (bokstaver, sifre, bindestreker, understreker)</error-app-slug>
         <error-form-slug>Skriv inn et gyldig skjemanavn (orbeon/builder og orbeon/configuration kan ikke overstyres)</error-form-slug>
         <error-profiles>Skriv inn gyldige profil-ID-er</error-profiles>
+        <error-profiles-required>Velg eller skriv inn minst én profil</error-profiles-required>
         <error-duplicate>En overstyring for dette omfanget finnes allerede</error-duplicate>
     </scopes>
     <filter>

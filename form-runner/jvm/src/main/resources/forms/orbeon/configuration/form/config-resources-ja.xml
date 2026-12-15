@@ -24,19 +24,22 @@
         <level-label>オーバーライドレベル</level-label>
         <level-app>アプリケーション</level-app>
         <level-app-form>アプリケーションとフォーム</level-app-form>
-        <level-global-profile>グローバル (プロファイル)</level-global-profile>
+        <level-global-profile>プロファイル</level-global-profile>
         <app-label>アプリケーション</app-label>
         <app-hint>公開済みのアプリケーションを選択するか、アプリケーション名を入力してください</app-hint>
         <form-label>フォーム</form-label>
         <form-hint>公開済みのフォームを選択するか、フォーム名を入力してください</form-hint>
         <profiles-label>プロファイル (任意)</profiles-label>
+        <profiles-required-label>プロファイル</profiles-required-label>
         <profiles-hint>既存のプロファイルを選択するか、カスタムプロファイル名を追加してください</profiles-hint>
+        <profiles-global-hint>すべてのアプリケーションとフォームに適用されます。既存のプロファイルを選択するか、カスタムプロファイル名を追加してください。</profiles-global-hint>
         <confirm-add>追加</confirm-add>
         <confirm-save>適用</confirm-save>
         <cancel>キャンセル</cancel>
         <error-app-slug>有効なアプリケーション名を入力してください（英字、数字、ハイフン、アンダースコア）</error-app-slug>
         <error-form-slug>有効なフォーム名を入力してください（orbeon/builder および orbeon/configuration はオーバーライドできません）</error-form-slug>
         <error-profiles>有効なプロファイル識別子を入力してください</error-profiles>
+        <error-profiles-required>プロファイルを1つ以上選択または入力してください</error-profiles-required>
         <error-duplicate>このスコープのオーバーライドはすでに存在します</error-duplicate>
     </scopes>
     <filter>

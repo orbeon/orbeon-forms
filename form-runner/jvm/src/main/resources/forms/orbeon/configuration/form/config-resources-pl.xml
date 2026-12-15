@@ -24,19 +24,22 @@
         <level-label>Poziom nadpisania</level-label>
         <level-app>Aplikacja</level-app>
         <level-app-form>Aplikacja i formularz</level-app-form>
-        <level-global-profile>Globalny (profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Aplikacja</app-label>
         <app-hint>Wybierz opublikowaną aplikację lub wprowadź nazwę aplikacji</app-hint>
         <form-label>Formularz</form-label>
         <form-hint>Wybierz opublikowany formularz lub wprowadź nazwę formularza</form-hint>
         <profiles-label>Profile (opcjonalnie)</profiles-label>
+        <profiles-required-label>Profile</profiles-required-label>
         <profiles-hint>Wybierz istniejące profile lub dodaj własne nazwy profili</profiles-hint>
+        <profiles-global-hint>Dotyczy wszystkich aplikacji i formularzy. Wybierz istniejące profile lub dodaj własne nazwy profili.</profiles-global-hint>
         <confirm-add>Dodaj</confirm-add>
         <confirm-save>Zastosuj</confirm-save>
         <cancel>Anuluj</cancel>
         <error-app-slug>Wprowadź prawidłową nazwę aplikacji (litery, cyfry, łączniki, podkreślenia)</error-app-slug>
         <error-form-slug>Wprowadź prawidłową nazwę formularza (orbeon/builder oraz orbeon/configuration nie mogą być nadpisywane)</error-form-slug>
         <error-profiles>Wprowadź prawidłowe identyfikatory profili</error-profiles>
+        <error-profiles-required>Wybierz lub wprowadź co najmniej jeden profil</error-profiles-required>
         <error-duplicate>Nadpisanie dla tego zakresu już istnieje</error-duplicate>
     </scopes>
     <filter>

@@ -24,19 +24,22 @@
         <level-label>Tilsidesættelsesniveau</level-label>
         <level-app>Applikation</level-app>
         <level-app-form>Applikation og blanket</level-app-form>
-        <level-global-profile>Global (profil)</level-global-profile>
+        <level-global-profile>Profil</level-global-profile>
         <app-label>Applikation</app-label>
         <app-hint>Vælg en offentliggjort applikation, eller indtast et applikationsnavn</app-hint>
         <form-label>Blanket</form-label>
         <form-hint>Vælg en offentliggjort blanket, eller indtast et blanketnavn</form-hint>
         <profiles-label>Profiler (valgfrit)</profiles-label>
+        <profiles-required-label>Profiler</profiles-required-label>
         <profiles-hint>Vælg eksisterende profiler, eller tilføj brugerdefinerede profilnavne</profiles-hint>
+        <profiles-global-hint>Gælder for alle applikationer og blanketter. Vælg eksisterende profiler, eller tilføj brugerdefinerede profilnavne.</profiles-global-hint>
         <confirm-add>Tilføj</confirm-add>
         <confirm-save>Anvend</confirm-save>
         <cancel>Afbryd</cancel>
         <error-app-slug>Indtast et gyldigt applikationsnavn (bogstaver, cifre, bindestreger, understreger)</error-app-slug>
         <error-form-slug>Indtast et gyldigt blanketnavn (orbeon/builder og orbeon/configuration kan ikke tilsidesættes)</error-form-slug>
         <error-profiles>Indtast gyldige profil-id'er</error-profiles>
+        <error-profiles-required>Vælg eller indtast mindst én profil</error-profiles-required>
         <error-duplicate>Der findes allerede en tilsidesættelse for dette omfang</error-duplicate>
     </scopes>
     <filter>

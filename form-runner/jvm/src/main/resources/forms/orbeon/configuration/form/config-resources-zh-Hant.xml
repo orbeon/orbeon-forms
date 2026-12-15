@@ -24,19 +24,22 @@
         <level-label>覆寫層級</level-label>
         <level-app>應用程式</level-app>
         <level-app-form>應用程式與表單</level-app-form>
-        <level-global-profile>全域 (設定檔)</level-global-profile>
+        <level-global-profile>設定檔</level-global-profile>
         <app-label>應用程式</app-label>
         <app-hint>選擇已發布的應用程式或輸入應用程式名稱</app-hint>
         <form-label>表單</form-label>
         <form-hint>選擇已發布的表單或輸入表單名稱</form-hint>
         <profiles-label>設定檔 (選填)</profiles-label>
+        <profiles-required-label>設定檔</profiles-required-label>
         <profiles-hint>選擇現有設定檔或新增自訂設定檔名稱</profiles-hint>
+        <profiles-global-hint>適用於所有應用程式和表單。選擇現有設定檔或新增自訂設定檔名稱。</profiles-global-hint>
         <confirm-add>新增</confirm-add>
         <confirm-save>套用</confirm-save>
         <cancel>取消</cancel>
         <error-app-slug>請輸入有效的應用程式名稱（字母、數字、連字號、底線）</error-app-slug>
         <error-form-slug>請輸入有效的表單名稱（orbeon/builder 與 orbeon/configuration 無法被覆寫）</error-form-slug>
         <error-profiles>請輸入有效的設定檔識別碼</error-profiles>
+        <error-profiles-required>請至少選擇或輸入一個設定檔</error-profiles-required>
         <error-duplicate>此範圍的覆寫已存在</error-duplicate>
     </scopes>
     <filter>

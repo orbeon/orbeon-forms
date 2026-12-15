@@ -69,12 +69,7 @@ html:has(.fr-theme-editor-window[open]) {
         display: none;
     }
 
-    // The field which the script uses to give the color scheme of the preview to the server. It must not be focusable
-    // or announced.
-    .fr-theme-editor-scheme-value {
-        display: none;
-    }
-
+    .fr-theme-editor-scheme > .xforms-label,
     .fr-theme-editor-search-input .xforms-label,
     .fr-theme-editor-var-value .xforms-label {
         .fr-theme-editor-hidden-label();
@@ -125,6 +120,18 @@ html:has(.fr-theme-editor-window[open]) {
 
         .fr-theme-editor-toolbar-btn {
             min-block-size: ~"calc(@{fr-theme-editor-bar-height} - 2 * (@{fr-theme-editor-toolbar-padding} + 1px))";
+        }
+
+        .fr-theme-editor-scheme {
+            .xforms-items {
+                min-height: @fr-theme-editor-bar-height;
+            }
+
+            .xforms-selected > label.radio,
+            .xforms-deselected > label.radio {
+                min-block-size: ~"calc(@{fr-theme-editor-bar-height} - 2 * (@{fr-theme-editor-toolbar-padding} + 1px))";
+                padding: 0 0.6em;
+            }
         }
     }
 
@@ -1035,8 +1042,8 @@ html:has(.fr-theme-editor-window[open]) {
         align-items: center;
         gap: 2px;
         padding: @fr-theme-editor-toolbar-padding;
-        background-color: var(--orbeon-form-background-color);
-        border: 1px solid var(--orbeon-base-border-color);
+        background-color: var(--orbeon-segmented-background-color);
+        border: 1px solid var(--orbeon-segmented-border-color);
         border-radius: var(--orbeon-control-border-radius);
     }
 
@@ -1057,15 +1064,19 @@ html:has(.fr-theme-editor-window[open]) {
         padding: 0 0.5em;
         font-size: inherit;
         line-height: 1;
-        color: var(--orbeon-base-color);
+        color: var(--orbeon-tab-inactive-color);
         background-color: transparent;
         border: 1px solid transparent;
-        border-radius: var(--orbeon-control-border-radius);
+        border-radius: ~"calc(var(--orbeon-control-border-radius) - 2px)";
         cursor: pointer;
+        transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
         @media (hover: hover) {
             &:hover:not([aria-pressed="true"]) {
-                background-color: var(--orbeon-base-strong-background-color);
+                background-color: var(--orbeon-choice-hover-background-color);
+                color: var(--orbeon-tab-inactive-hover-color);
             }
         }
 
@@ -1074,9 +1085,10 @@ html:has(.fr-theme-editor-window[open]) {
         }
 
         &[aria-pressed="true"] {
-            color: var(--orbeon-accent-contrast-color);
-            background-color: var(--orbeon-accent-color);
-            border-color: var(--orbeon-accent-color);
+            color: var(--orbeon-segmented-selected-color);
+            background-color: var(--orbeon-segmented-selected-background-color);
+            border-color: var(--orbeon-segmented-selected-border-color);
+            cursor: default;
 
             @media (forced-colors: active) {
                 color: HighlightText;

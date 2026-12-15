@@ -3272,16 +3272,26 @@
                         </xh:div>
 
                         <xh:div class="fr-theme-editor-bar-group fr-theme-editor-bar-scheme">
-                            <xh:div class="fr-theme-editor-toolbar-group" role="group" data-key="scheme" aria-label="{fr:r('color-scheme')}">
-                                <xh:button type="button" class="fr-theme-editor-toolbar-btn" data-value="light">
-                                    <xh:i class="fa fa-fw fa-sun" aria-hidden="true"/>
-                                    <xf:output value="fr:r('light')"/>
-                                </xh:button>
-                                <xh:button type="button" class="fr-theme-editor-toolbar-btn" data-value="dark">
-                                    <xh:i class="fa fa-fw fa-moon" aria-hidden="true"/>
-                                    <xf:output value="fr:r('dark')"/>
-                                </xh:button>
-                            </xh:div>
+                            <xf:select1
+                                id="fr-theme-editor-scheme"
+                                ref="$ui/scheme"
+                                appearance="segmented"
+                                xxf:encrypt-item-values="false"
+                                class="fr-theme-editor-scheme">
+                                <xf:label value="fr:r('color-scheme')"/>
+                                <xf:item>
+                                    <xf:label
+                                        mediatype="text/html"
+                                        value="concat('&lt;i class=&quot;fa fa-fw fa-sun&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(fr:r('light')))"/>
+                                    <xf:value>light</xf:value>
+                                </xf:item>
+                                <xf:item>
+                                    <xf:label
+                                        mediatype="text/html"
+                                        value="concat('&lt;i class=&quot;fa fa-fw fa-moon&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(fr:r('dark')))"/>
+                                    <xf:value>dark</xf:value>
+                                </xf:item>
+                            </xf:select1>
                         </xh:div>
 
                         <xh:div class="fr-theme-editor-bar-group fr-theme-editor-bar-end">
@@ -3305,9 +3315,6 @@
                                 <xf:dispatch event="DOMActivate" name="fr-close" targetid="fr-theme-editor"/>
                             </xf:trigger>
                         </xh:div>
-
-                        <!-- The color scheme of the preview, set by the script -->
-                        <xf:input ref="$ui/scheme" id="fr-theme-editor-scheme" class="fr-theme-editor-scheme-value"/>
 
                         <xh:div class="fr-theme-editor-notes">
                             <xf:output id="fr-theme-editor-message" class="fr-theme-editor-message" ref="$ui/message[. != '']"/>

@@ -1181,7 +1181,7 @@
                     gap: 0.45em;
                 }
             }
-            .orbeon .xforms-select1.fr-config-tristate:not(.xforms-disabled) {
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate:not(.xforms-disabled) {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) auto;
                 grid-template-rows: auto auto;
@@ -1194,10 +1194,10 @@
                 border: 1px solid var(--orbeon-base-border-color);
                 border-radius: var(--orbeon-control-border-radius);
             }
-            .orbeon .xforms-select1.fr-config-tristate:not(.xforms-disabled):has(&gt; .xforms-items &gt; span:not(:first-child).xforms-selected) {
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate:not(.xforms-disabled):has(.xforms-items &gt; span:not(:first-child).xforms-selected) {
                 border-color: var(--orbeon-accent-color);
             }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-label {
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-label {
                 grid-column: 1;
                 grid-row: 1;
                 min-width: 0;
@@ -1210,7 +1210,7 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-hint {
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-hint {
                 grid-column: 1;
                 grid-row: 2;
                 min-width: 0;
@@ -1221,7 +1221,7 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-hint .fr-config-prop-name {
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-hint .fr-config-prop-name {
                 margin: 0;
                 padding: 0;
                 background: transparent;
@@ -1229,69 +1229,22 @@
                 font-size: 1em;
                 color: var(--orbeon-hint-color);
             }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items {
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-control.xforms-select1-appearance-full {
                 grid-column: 2;
                 grid-row: 1 / span 2;
                 justify-self: end;
-                display: inline-flex;
-                flex-direction: row;
+                margin: 0;
+            }
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-control.xforms-select1-appearance-full &gt; .xforms-items {
                 flex-wrap: nowrap;
-                align-items: center;
-                gap: 2px;
-                padding: 2px;
-                margin: 0;
-                float: none;
-                background-color: var(--orbeon-tab-bar-background-color);
-                border: 1px solid var(--orbeon-base-border-color);
-                border-radius: 6px;
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items &gt; .xforms-selected,
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items &gt; .xforms-deselected {
-                display: inline-flex;
-                float: none;
-                margin: 0;
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items label.radio {
-                position: relative;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
                 min-height: 0;
                 margin: 0;
-                padding: 3px 7px;
-                border-radius: 4px;
+            }
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-control.xforms-select1-appearance-full &gt; .xforms-items label.radio {
+                min-block-size: 0;
+                padding: 2px 7px;
                 font-size: 0.8em;
-                font-weight: 500;
-                line-height: 1.25;
                 white-space: nowrap;
-                color: var(--orbeon-tab-inactive-color);
-                cursor: pointer;
-                user-select: none;
-                transition: background-color 120ms ease, color 120ms ease;
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items label.radio:hover {
-                color: var(--orbeon-base-color);
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items label.radio &gt; input[type="radio"] {
-                position: absolute;
-                opacity: 0;
-                inline-size: 1px;
-                block-size: 1px;
-                margin: 0;
-                pointer-events: none;
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items label.radio:has(&gt; input[type="radio"]:focus-visible) {
-                outline: 2px solid var(--orbeon-focus-border-color);
-                outline-offset: 1px;
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items &gt; span:first-child.xforms-selected label.radio {
-                background-color: var(--orbeon-tab-background-color);
-                color: var(--orbeon-base-color);
-                box-shadow: 0 1px 2px color-mix(in oklab, var(--orbeon-base-color) 8%, transparent);
-            }
-            .orbeon .xforms-select1.fr-config-tristate &gt; .xforms-items &gt; span:not(:first-child).xforms-selected label.radio {
-                background-color: var(--orbeon-button-primary-background-color);
-                color: var(--orbeon-button-primary-color);
             }
             .orbeon .fr-config-filtering .fr-grid:not(.fr-config-custom-props-grid) .fr-grid-td:not(:has(:is(.fr-config-value-control, .fr-config-select1, .fr-config-tristate):not(.xforms-disabled))) {
                 display: none !important;
@@ -3566,7 +3519,7 @@
                                                 </xf:trigger>
                                             </xh:div>
                                             <xh:div class="fr-config-toggle-grid">
-                                                <xf:select1 id="static-readonly-hint-value-control" appearance="full" ref="static-readonly-hint/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="static-readonly-hint-value-control" appearance="segmented" ref="static-readonly-hint/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/static-readonly-hint/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/static-readonly-hint/item">
@@ -3578,7 +3531,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="static-readonly-alert-value-control" appearance="full" ref="static-readonly-alert/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="static-readonly-alert-value-control" appearance="segmented" ref="static-readonly-alert/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/static-readonly-alert/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/static-readonly-alert/item">
@@ -3590,7 +3543,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="static-readonly-required-value-control" appearance="full" ref="static-readonly-required/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="static-readonly-required-value-control" appearance="segmented" ref="static-readonly-required/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/static-readonly-required/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/static-readonly-required/item">
@@ -3602,7 +3555,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="view-show-explanation-value-control" appearance="full" ref="view-show-explanation/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="view-show-explanation-value-control" appearance="segmented" ref="view-show-explanation/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/view-show-explanation/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/view-show-explanation/item">
@@ -3699,7 +3652,7 @@
                                                 </xf:trigger>
                                             </xh:div>
                                             <xh:div class="fr-config-toggle-grid">
-                                                <xf:select1 id="hide-logo-value-control" appearance="full" ref="hide-logo/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="hide-logo-value-control" appearance="segmented" ref="hide-logo/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-logo/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/hide-logo/item">
@@ -3711,7 +3664,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="hide-header-value-control" appearance="full" ref="hide-header/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="hide-header-value-control" appearance="segmented" ref="hide-header/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-header/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/hide-header/item">
@@ -3723,7 +3676,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="hide-footer-value-control" appearance="full" ref="hide-footer/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="hide-footer-value-control" appearance="segmented" ref="hide-footer/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-footer/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/hide-footer/item">
@@ -3735,7 +3688,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="hide-buttons-bar-value-control" appearance="full" ref="hide-buttons-bar/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="hide-buttons-bar-value-control" appearance="segmented" ref="hide-buttons-bar/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-buttons-bar/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/hide-buttons-bar/item">
@@ -3747,7 +3700,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="detail-show-thumbnail-value-control" appearance="full" ref="detail-show-thumbnail/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="detail-show-thumbnail-value-control" appearance="segmented" ref="detail-show-thumbnail/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/detail-show-thumbnail/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/detail-show-thumbnail/item">
@@ -3802,7 +3755,7 @@
                                             </xf:trigger>
                                         </xh:div>
                                         <xh:div class="fr-config-toggle-grid">
-                                            <xf:select1 id="navbar-home-link-value-control" appearance="full" ref="navbar-home-link/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-home-link-value-control" appearance="segmented" ref="navbar-home-link/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-home-link/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-home-link/item">
@@ -3814,7 +3767,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-admin-menu-value-control" appearance="full" ref="navbar-admin-menu/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-admin-menu-value-control" appearance="segmented" ref="navbar-admin-menu/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-admin-menu/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-admin-menu/item">
@@ -3826,7 +3779,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-language-selector-value-control" appearance="full" ref="navbar-language-selector/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-language-selector-value-control" appearance="segmented" ref="navbar-language-selector/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-language-selector/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-language-selector/item">
@@ -3838,7 +3791,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-color-scheme-selector-value-control" appearance="full" ref="navbar-color-scheme-selector/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-color-scheme-selector-value-control" appearance="segmented" ref="navbar-color-scheme-selector/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-color-scheme-selector/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-color-scheme-selector/item">
@@ -3850,7 +3803,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-share-button-value-control" appearance="full" ref="navbar-share-button/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-share-button-value-control" appearance="segmented" ref="navbar-share-button/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-share-button/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-share-button/item">
@@ -3862,7 +3815,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-revision-history-value-control" appearance="full" ref="navbar-revision-history/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-revision-history-value-control" appearance="segmented" ref="navbar-revision-history/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-revision-history/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-revision-history/item">
@@ -3874,7 +3827,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-workflow-stage-value-control" appearance="full" ref="navbar-workflow-stage/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-workflow-stage-value-control" appearance="segmented" ref="navbar-workflow-stage/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-workflow-stage/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-workflow-stage/item">
@@ -3886,7 +3839,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-search-navigation-value-control" appearance="full" ref="navbar-search-navigation/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-search-navigation-value-control" appearance="segmented" ref="navbar-search-navigation/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-search-navigation/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-search-navigation/item">
@@ -3898,7 +3851,7 @@
                                                     <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                 </xf:action>
                                             </xf:select1>
-                                            <xf:select1 id="navbar-attachment-quota-value-control" appearance="full" ref="navbar-attachment-quota/@selection" class="fr-config-tristate">
+                                            <xf:select1 id="navbar-attachment-quota-value-control" appearance="segmented" ref="navbar-attachment-quota/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-attachment-quota/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-attachment-quota/item">
@@ -4074,7 +4027,7 @@
                                                         </xf:trigger>
                                                     </xh:div>
                                                     <xh:div class="fr-config-toggle-grid">
-                                                        <xf:select1 id="summary-show-created-value-control" appearance="full" ref="summary-show-created/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="summary-show-created-value-control" appearance="segmented" ref="summary-show-created/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-created/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/summary-show-created/item">
@@ -4086,7 +4039,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="summary-show-last-modified-value-control" appearance="full" ref="summary-show-last-modified/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="summary-show-last-modified-value-control" appearance="segmented" ref="summary-show-last-modified/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-last-modified/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/summary-show-last-modified/item">
@@ -4098,7 +4051,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="summary-show-workflow-stage-value-control" appearance="full" ref="summary-show-workflow-stage/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="summary-show-workflow-stage-value-control" appearance="segmented" ref="summary-show-workflow-stage/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-workflow-stage/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/summary-show-workflow-stage/item">
@@ -4110,7 +4063,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="summary-show-created-by-value-control" appearance="full" ref="summary-show-created-by/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="summary-show-created-by-value-control" appearance="segmented" ref="summary-show-created-by/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-created-by/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/summary-show-created-by/item">
@@ -4122,7 +4075,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="summary-show-last-modified-by-value-control" appearance="full" ref="summary-show-last-modified-by/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="summary-show-last-modified-by-value-control" appearance="segmented" ref="summary-show-last-modified-by/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-last-modified-by/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/summary-show-last-modified-by/item">
@@ -4134,7 +4087,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="summary-show-thumbnail-value-control" appearance="full" ref="summary-show-thumbnail/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="summary-show-thumbnail-value-control" appearance="segmented" ref="summary-show-thumbnail/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-thumbnail/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/summary-show-thumbnail/item">
@@ -7239,7 +7192,7 @@
                                                         </xf:trigger>
                                                     </xh:div>
                                                     <xh:div class="fr-config-toggle-grid">
-                                                        <xf:select1 id="email-attach-pdf-value-control" appearance="full" ref="email-attach-pdf/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="email-attach-pdf-value-control" appearance="segmented" ref="email-attach-pdf/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-pdf/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/email-attach-pdf/item">
@@ -7251,7 +7204,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="email-attach-xml-value-control" appearance="full" ref="email-attach-xml/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="email-attach-xml-value-control" appearance="segmented" ref="email-attach-xml/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-xml/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/email-attach-xml/item">
@@ -7263,7 +7216,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="email-attach-tiff-value-control" appearance="full" ref="email-attach-tiff/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="email-attach-tiff-value-control" appearance="segmented" ref="email-attach-tiff/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-tiff/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/email-attach-tiff/item">
@@ -7275,7 +7228,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="email-attach-excel-value-control" appearance="full" ref="email-attach-excel/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="email-attach-excel-value-control" appearance="segmented" ref="email-attach-excel/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-excel/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/email-attach-excel/item">
@@ -7287,7 +7240,7 @@
                                                                 <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                             </xf:action>
                                                         </xf:select1>
-                                                        <xf:select1 id="email-attach-xml-export-value-control" appearance="full" ref="email-attach-xml-export/@selection" class="fr-config-tristate">
+                                                        <xf:select1 id="email-attach-xml-export-value-control" appearance="segmented" ref="email-attach-xml-export/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-xml-export/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                             <xf:itemset ref="$form-resources/email-attach-xml-export/item">
@@ -7798,7 +7751,7 @@
                                                     <xf:output ref="$form-resources/fb-visibility/settings"/>
                                                 </xh:span>
                                                 <xh:div class="fr-config-toggle-grid">
-                                                <xf:select1 id="fb-menu-controls-value-control" appearance="full" ref="fb-menu-controls/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-controls-value-control" appearance="segmented" ref="fb-menu-controls/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-controls/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-controls/item">
@@ -7810,7 +7763,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-check-form-value-control" appearance="full" ref="fb-menu-check-form/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-check-form-value-control" appearance="segmented" ref="fb-menu-check-form/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-check-form/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-check-form/item">
@@ -7822,7 +7775,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-permissions-value-control" appearance="full" ref="fb-menu-permissions/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-permissions-value-control" appearance="segmented" ref="fb-menu-permissions/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions/item">
@@ -7834,7 +7787,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-email-value-control" appearance="full" ref="fb-menu-email/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-email-value-control" appearance="segmented" ref="fb-menu-email/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-email/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-email/item">
@@ -7846,7 +7799,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-confirmation-value-control" appearance="full" ref="fb-menu-confirmation/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-confirmation-value-control" appearance="segmented" ref="fb-menu-confirmation/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-confirmation/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-confirmation/item">
@@ -7858,7 +7811,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-messages-value-control" appearance="full" ref="fb-menu-messages/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-messages-value-control" appearance="segmented" ref="fb-menu-messages/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-messages/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-messages/item">
@@ -7870,7 +7823,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-buttons-value-control" appearance="full" ref="fb-menu-buttons/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-buttons-value-control" appearance="segmented" ref="fb-menu-buttons/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-buttons/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-buttons/item">
@@ -7882,7 +7835,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-processes-value-control" appearance="full" ref="fb-menu-processes/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-processes-value-control" appearance="segmented" ref="fb-menu-processes/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-processes/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-processes/item">
@@ -7894,7 +7847,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-edit-source-value-control" appearance="full" ref="fb-menu-edit-source/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-edit-source-value-control" appearance="segmented" ref="fb-menu-edit-source/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-edit-source/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-edit-source/item">
@@ -7914,7 +7867,7 @@
                                                     <xf:output ref="$form-resources/fb-visibility/attachments"/>
                                                 </xh:span>
                                                 <xh:div class="fr-config-toggle-grid">
-                                                <xf:select1 id="fb-menu-pdf-value-control" appearance="full" ref="fb-menu-pdf/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-pdf-value-control" appearance="segmented" ref="fb-menu-pdf/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-pdf/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-pdf/item">
@@ -7926,7 +7879,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-schema-value-control" appearance="full" ref="fb-menu-schema/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-schema-value-control" appearance="segmented" ref="fb-menu-schema/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-schema/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-schema/item">
@@ -7946,7 +7899,7 @@
                                                     <xf:output ref="$form-resources/fb-visibility/actions-services"/>
                                                 </xh:span>
                                                 <xh:div class="fr-config-toggle-grid">
-                                                <xf:select1 id="fb-menu-actions-value-control" appearance="full" ref="fb-menu-actions/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-actions-value-control" appearance="segmented" ref="fb-menu-actions/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-actions/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-actions/item">
@@ -7958,7 +7911,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-services-http-value-control" appearance="full" ref="fb-menu-services-http/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-services-http-value-control" appearance="segmented" ref="fb-menu-services-http/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-services-http/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-services-http/item">
@@ -7970,7 +7923,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-services-database-value-control" appearance="full" ref="fb-menu-services-database/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-services-database-value-control" appearance="segmented" ref="fb-menu-services-database/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-services-database/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-services-database/item">
@@ -8158,7 +8111,7 @@
                                                 </xf:trigger>
                                             </xh:div>
                                             <xh:div class="fr-config-toggle-grid">
-                                                <xf:select1 id="fb-menu-permissions-token-value-control" appearance="full" ref="fb-menu-permissions-token/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-permissions-token-value-control" appearance="segmented" ref="fb-menu-permissions-token/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions-token/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions-token/item">
@@ -8170,7 +8123,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-permissions-owner-group-value-control" appearance="full" ref="fb-menu-permissions-owner-group/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-permissions-owner-group-value-control" appearance="segmented" ref="fb-menu-permissions-owner-group/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions-owner-group/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions-owner-group/item">
@@ -8182,7 +8135,7 @@
                                                         <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
                                                     </xf:action>
                                                 </xf:select1>
-                                                <xf:select1 id="fb-menu-permissions-list-value-control" appearance="full" ref="fb-menu-permissions-list/@selection" class="fr-config-tristate">
+                                                <xf:select1 id="fb-menu-permissions-list-value-control" appearance="segmented" ref="fb-menu-permissions-list/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions-list/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions-list/item">

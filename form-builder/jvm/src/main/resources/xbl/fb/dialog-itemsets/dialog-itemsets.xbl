@@ -48,6 +48,9 @@
                 <xf:delete   ref="namespace::node()"/>
                 <xf:insert   context="."                origin="fbf:findBindByNameOrEmpty($control-name)/namespace::node()"/>
                 <xf:insert   context="."                origin="fbf:readSelectionSettingsAsXML($control-name)"/>
+                <xf:setvalue
+                    ref="choices-source-tab"
+                    value="if (selection-settings/choices-source = ('dataset', 'xpath')) then 'formula' else string(selection-settings/choices-source)"/>
                 <xxf:show dialog="dialog"/>
             </xbl:handler>
 
@@ -271,6 +274,7 @@
                         <filter/>
                         <itemsetid-mode/>
                         <advanced-open>false</advanced-open>
+                        <choices-source-tab/>
                         <selection-settings enabled="false"/>
                     </instance>
                 </xf:instance>
@@ -402,48 +406,40 @@
 
                     <!-- Top 4-way Segmented Choices Source Header Bar (shown for rationalized selection controls) -->
                     <xf:group xxf:element="div" ref="$s[$is-rationalized]" class="fb-itemset-source-bar">
-                        <xh:span class="fb-itemset-source-label">
-                            <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.label', '|fr-form-resources|')"/>
-                        </xh:span>
-                        <xh:div class="fb-itemset-pill-bar" role="tablist">
-                            <xf:trigger
-                                id="fb-source-static"
-                                appearance="minimal"
-                                ref="$source-btn-ref"
-                                class="{'is-selected'[$s/choices-source = 'static']}">
-                                <xf:label>
-                                    <xh:i class="fa fa-fw fa-list-ul" aria-hidden="true"/>
-                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.static', '|fr-form-resources|')"/>
-                                </xf:label>
-                                <xf:action event="DOMActivate">
-                                    <xf:setvalue ref="$s/choices-source">static</xf:setvalue>
-                                </xf:action>
-                            </xf:trigger>
-
-                            <xf:trigger
-                                id="fb-source-service"
-                                appearance="minimal"
-                                ref="$source-btn-ref"
-                                class="{'is-selected'[$s/choices-source = 'service']}">
-                                <xf:label>
-                                    <xh:i class="fa fa-fw fa-globe" aria-hidden="true"/>
-                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.service', '|fr-form-resources|')"/>
-                                </xf:label>
-                                <xf:action event="DOMActivate">
-                                    <xf:setvalue ref="$s/choices-source">service</xf:setvalue>
-                                </xf:action>
-                            </xf:trigger>
-
-                            <xf:trigger
-                                id="fb-source-repeat"
-                                appearance="minimal"
-                                ref="$source-btn-ref"
-                                class="{'is-selected'[$s/choices-source = 'repeat']}">
-                                <xf:label>
-                                    <xh:i class="fa fa-fw fa-repeat" aria-hidden="true"/>
-                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|')"/>
-                                </xf:label>
-                                <xf:action event="DOMActivate">
+                        <xf:select1
+                            id="fb-itemset-choices-source"
+                            ref="$i/choices-source-tab"
+                            appearance="segmented"
+                            class="fb-itemset-source-segmented">
+                            <xf:label ref="xxf:r('dialog-control-settings.selection-settings.choices-source.label', '|fr-form-resources|')"/>
+                            <xf:item>
+                                <xf:label
+                                    mediatype="text/html"
+                                    value="concat('&lt;i class=&quot;fa fa-fw fa-list-ul&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(xxf:r('dialog-control-settings.selection-settings.choices-source.static', '|fr-form-resources|')))"/>
+                                <xf:value>static</xf:value>
+                            </xf:item>
+                            <xf:item>
+                                <xf:label
+                                    mediatype="text/html"
+                                    value="concat('&lt;i class=&quot;fa fa-fw fa-globe&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(xxf:r('dialog-control-settings.selection-settings.choices-source.service', '|fr-form-resources|')))"/>
+                                <xf:value>service</xf:value>
+                            </xf:item>
+                            <xf:item>
+                                <xf:label
+                                    mediatype="text/html"
+                                    value="concat('&lt;i class=&quot;fa fa-fw fa-repeat&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(xxf:r('dialog-control-settings.selection-settings.choices-source.repeat', '|fr-form-resources|')))"/>
+                                <xf:value>repeat</xf:value>
+                            </xf:item>
+                            <xf:item>
+                                <xf:label
+                                    mediatype="text/html"
+                                    value="concat('&lt;i class=&quot;fa fa-fw fa-database&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; ', xxf:escape-xml-minimal(xxf:r('dialog-control-settings.selection-settings.choices-source.dataset-or-formula', '|fr-form-resources|')))"/>
+                                <xf:value>formula</xf:value>
+                            </xf:item>
+                            <xf:action event="xforms-select">
+                                <xf:var name="tab" value="event('xxf:item-value')"/>
+                                <xf:setvalue if="$tab = ('static', 'service') and $s/choices-source != $tab" ref="$s/choices-source" value="$tab"/>
+                                <xf:action if="$tab = 'repeat' and $s/choices-source != 'repeat'">
                                     <xf:setvalue ref="$s/choices-source">repeat</xf:setvalue>
                                     <xf:var name="avail-repeats"   value="fbf:findAllRepeatsAsXML($i/lang)/repeat"/>
                                     <xf:var name="ordered-repeats" value="($avail-repeats[@kind = 'grid'], $avail-repeats[@kind = 'section'])"/>
@@ -457,18 +453,7 @@
                                         ref="$s/repeat-label-control"
                                         value="$avail-controls[1]/@name"/>
                                 </xf:action>
-                            </xf:trigger>
-
-                            <xf:trigger
-                                id="fb-source-formula"
-                                appearance="minimal"
-                                ref="$source-btn-ref"
-                                class="{'is-selected'[$s/choices-source = ('dataset', 'xpath')]}">
-                                <xf:label>
-                                    <xh:i class="fa fa-fw fa-database" aria-hidden="true"/>
-                                    <xf:output value="xxf:r('dialog-control-settings.selection-settings.choices-source.dataset-or-formula', '|fr-form-resources|')"/>
-                                </xf:label>
-                                <xf:action event="DOMActivate" if="not($s/choices-source = ('dataset', 'xpath'))">
+                                <xf:action if="$tab = 'formula' and not($s/choices-source = ('dataset', 'xpath'))">
                                     <xf:var name="avail-datasets" value="fbf:findAllDatasetsAsXML()/dataset"/>
                                     <xf:setvalue
                                         ref="$s/choices-source"
@@ -478,8 +463,8 @@
                                         ref="$s/dataset-name"
                                         value="$avail-datasets[1]/@name"/>
                                 </xf:action>
-                            </xf:trigger>
-                        </xh:div>
+                            </xf:action>
+                        </xf:select1>
                     </xf:group>
 
                     <!-- A. Static List Editor -->

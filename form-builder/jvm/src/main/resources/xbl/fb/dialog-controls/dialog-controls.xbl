@@ -286,41 +286,31 @@
                                     </xf:trigger>
                                 </xh:div>
 
-                                <xh:div class="btn-group fb-controls-filter-group" role="group">
-                                    <xf:trigger
-                                        appearance="minimal"
-                                        class="fb-controls-filter-btn{' active'[$active-filter = 'all']}">
-                                        <xf:label>
-                                            <xf:output value="$dc-res/filter/all"/>
-                                            <xh:span class="fb-controls-count-pill">
-                                                <xf:output value="count($all-items)"/>
-                                            </xh:span>
-                                        </xf:label>
-                                        <xf:setvalue event="DOMActivate" ref="$ui/filter" value="'all'"/>
-                                    </xf:trigger>
-                                    <xf:trigger
-                                        appearance="minimal"
-                                        class="fb-controls-filter-btn{' active'[$active-filter = 'controls']}">
-                                        <xf:label>
-                                            <xf:output value="$dc-res/filter/controls"/>
-                                            <xh:span class="fb-controls-count-pill">
-                                                <xf:output value="count($all-items[@kind = 'control'])"/>
-                                            </xh:span>
-                                        </xf:label>
-                                        <xf:setvalue event="DOMActivate" ref="$ui/filter" value="'controls'"/>
-                                    </xf:trigger>
-                                    <xf:trigger
-                                        appearance="minimal"
-                                        class="fb-controls-filter-btn{' active'[$active-filter = 'unnamed']}">
-                                        <xf:label>
-                                            <xf:output value="$dc-res/filter/unnamed"/>
-                                            <xh:span class="fb-controls-count-pill">
-                                                <xf:output value="count($all-items[@readonly != 'true' and @kind = ('section', 'control') and matches(name, '^(control|section)-\d+$')])"/>
-                                            </xh:span>
-                                        </xf:label>
-                                        <xf:setvalue event="DOMActivate" ref="$ui/filter" value="'unnamed'"/>
-                                    </xf:trigger>
-                                </xh:div>
+                                <xf:select1
+                                    id="fb-controls-filter-select"
+                                    ref="$ui/filter"
+                                    appearance="segmented"
+                                    class="fb-controls-filter-group">
+                                    <xf:label class="xforms-hidden" value="$dc-res/filter/all"/>
+                                    <xf:item>
+                                        <xf:label
+                                            mediatype="text/html"
+                                            value="concat(xxf:escape-xml-minimal($dc-res/filter/all), ' &lt;span class=&quot;fb-controls-count-pill&quot;&gt;', count($all-items), '&lt;/span&gt;')"/>
+                                        <xf:value>all</xf:value>
+                                    </xf:item>
+                                    <xf:item>
+                                        <xf:label
+                                            mediatype="text/html"
+                                            value="concat(xxf:escape-xml-minimal($dc-res/filter/controls), ' &lt;span class=&quot;fb-controls-count-pill&quot;&gt;', count($all-items[@kind = 'control']), '&lt;/span&gt;')"/>
+                                        <xf:value>controls</xf:value>
+                                    </xf:item>
+                                    <xf:item>
+                                        <xf:label
+                                            mediatype="text/html"
+                                            value="concat(xxf:escape-xml-minimal($dc-res/filter/unnamed), ' &lt;span class=&quot;fb-controls-count-pill&quot;&gt;', count($all-items[@readonly != 'true' and @kind = ('section', 'control') and matches(name, '^(control|section)-\d+$')]), '&lt;/span&gt;')"/>
+                                        <xf:value>unnamed</xf:value>
+                                    </xf:item>
+                                </xf:select1>
                             </xh:div>
 
                             <xh:div class="fb-controls-toolbar-right">

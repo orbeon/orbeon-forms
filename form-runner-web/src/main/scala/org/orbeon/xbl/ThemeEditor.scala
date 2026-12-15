@@ -311,7 +311,7 @@ object ThemeEditor {
         r.setAttribute("data-scheme", options.scheme)
         r.setAttribute("data-zoom",   options.zoom)
         r.setAttribute("data-mode",   mode)
-        val pressed = Map("scheme" -> options.scheme, "mode" -> mode)
+        val pressed = Map("mode" -> mode)
         r.querySelectorAllT(".fr-theme-editor-toolbar-group[data-key]").foreach { group =>
           group.querySelectorAllT("button").foreach(b => b.setAttribute("aria-pressed", pressed.get(data(group, "key")).contains(data(b, "value")).toString))
         }
@@ -319,10 +319,10 @@ object ThemeEditor {
           setValue(select, data(select, "key") match { case "device" => options.device; case _ => options.zoom })
         }
 
-        // Tell the server the color scheme of the preview: the server shows the values of that scheme
-        r.querySelectorOpt(".fr-theme-editor-scheme-value").foreach { input =>
-          if (! DocumentAPI.getValue(input.id).toOption.contains(options.scheme))
-            DocumentAPI.setValue(input.id, options.scheme)
+        // Sync the segmented color-scheme control and the server's `$ui/scheme` value
+        r.querySelectorOpt(".fr-theme-editor-scheme").foreach { control =>
+          if (! DocumentAPI.getValue(control.id).toOption.contains(options.scheme))
+            DocumentAPI.setValue(control.id, options.scheme)
         }
 
         dom.window.requestAnimationFrame(_ => layoutFrames())
@@ -403,12 +403,19 @@ object ThemeEditor {
       }
 
       // The lists of the options of the preview are not XForms controls. Stop their change event: XForms would take it
-      // for a change of the value of the component.
-      private def onChange(e: dom.Event): Unit =
+      // for a change of the value of the component. The color-scheme selector IS an XForms segmented control, so let its
+      // change event bubble to XForms while updating the client preview immediately.
+      private def onChange(e: dom.Event): Unit = {
         e.targetT.closestOpt("select[data-key]").filter(root.contains).foreach { select =>
           e.stopPropagation()
           setOption(data(select, "key"), value(select))
         }
+        if (e.targetT.matches(".fr-theme-editor-scheme input[type='radio']") && root.contains(e.targetT)) {
+          val selected = value(e.targetT)
+          if (Schemes.contains(selected) && options.scheme != selected)
+            setOption("scheme", selected)
+        }
+      }
 
       // The preview shows a color while it is typed, before its value reaches the server
       private def onInput(e: dom.Event): Unit = {

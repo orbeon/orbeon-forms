@@ -5122,43 +5122,29 @@ body.orbeon {
             }
 
             .fb-controls-filter-group {
-                display: inline-flex;
-                align-items: center;
-                border: 1px solid var(--orbeon-base-border-color);
-                border-radius: var(--orbeon-control-border-radius);
-                overflow: hidden;
-                background-color: var(--orbeon-dialog-background-color);
+                margin: 0;
 
-                .fb-controls-filter-btn {
-                    margin: 0;
+                .xforms-items {
+                    min-height: 30px;
 
-                    &:not(:first-child) button.btn-link {
-                        border-left: 1px solid var(--orbeon-base-border-color);
-                    }
-
-                    button.btn-link {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 5px;
-                        height: 28px;
+                    .xforms-selected > label.radio,
+                    .xforms-deselected > label.radio {
+                        min-block-size: 24px;
                         padding: 0 9px;
-                        margin: 0;
-                        border-radius: 0;
                         font-size: 12px;
-                        font-weight: 500;
-                        color: var(--orbeon-base-color);
-                        text-decoration: none;
                         white-space: nowrap;
 
-                        &:hover {
-                            background-color: var(--orbeon-fb-hover-background-color);
+                        > span {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 5px;
                         }
                     }
 
-                    &.active button.btn-link {
-                        background-color: var(--orbeon-form-background-color);
-                        color: var(--orbeon-fb-active-color);
-                        font-weight: 600;
+                    .xforms-selected > label.radio .fb-controls-count-pill {
+                        background-color: color-mix(in oklab, var(--orbeon-segmented-selected-color) 20%, transparent);
+                        border-color: transparent;
+                        color: var(--orbeon-segmented-selected-color);
                     }
                 }
             }
@@ -5864,11 +5850,36 @@ body.orbeon {
 
                 .fb-test-mode-group,
                 .fb-test-env-group {
-                    background-color: var(--orbeon-fb-form-area-background-color);
-                    border: 1px solid var(--orbeon-base-border-color);
+                    background-color: var(--orbeon-segmented-background-color);
+                    border: 1px solid var(--orbeon-segmented-border-color);
                     border-radius: var(--orbeon-control-border-radius);
                     padding: 2px;
                     gap: 2px;
+
+                    > .fb-test-toolbar-btn {
+                        border-radius: ~"calc(var(--orbeon-control-border-radius) - 2px)";
+                        color: var(--orbeon-tab-inactive-color);
+
+                        @media (hover: hover) {
+                            &:hover:not([aria-disabled="true"]):not([aria-pressed="true"]) {
+                                background-color: var(--orbeon-choice-hover-background-color);
+                                color: var(--orbeon-tab-inactive-hover-color);
+                            }
+                        }
+
+                        &[aria-pressed="true"] {
+                            background-color: var(--orbeon-segmented-selected-background-color);
+                            color: var(--orbeon-segmented-selected-color);
+                            border-color: var(--orbeon-segmented-selected-border-color);
+                            cursor: default;
+
+                            @media (forced-colors: active) {
+                                background-color: Highlight;
+                                color: HighlightText;
+                                border-color: Highlight;
+                            }
+                        }
+                    }
                 }
 
                 .fb-test-toolbar-separator {

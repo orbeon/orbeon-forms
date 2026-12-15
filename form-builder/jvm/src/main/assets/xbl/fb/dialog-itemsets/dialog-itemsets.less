@@ -48,74 +48,31 @@
         // Top 4-way Segmented Choices Source Header Bar
         .fb-itemset-source-bar {
             flex: 0 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.75em;
             margin-bottom: 0.85em;
             padding-bottom: 0.75em;
             border-bottom: 1px solid var(--orbeon-base-border-color);
 
-            .fb-itemset-source-label {
-                font-weight: var(--orbeon-label-font-weight);
-                color: var(--orbeon-label-color);
-                margin: 0;
-                white-space: nowrap;
-            }
-        }
+            .fb-itemset-source-segmented {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 0.75em;
+                width: 100%;
 
-        .fb-itemset-pill-bar {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 2px;
-            padding: 2px;
-            border: 1px solid var(--orbeon-segmented-border-color);
-            border-radius: var(--orbeon-control-border-radius);
-            background-color: var(--orbeon-segmented-background-color);
-
-            .xforms-trigger {
-                display: inline-flex;
-                margin: 0;
-
-                button.btn-link {
+                > .xforms-label {
+                    font-weight: var(--orbeon-label-font-weight);
+                    color: var(--orbeon-label-color);
                     margin: 0;
-                    padding: 0.3em 0.7em;
-                    font-size: 0.93em;
-                    font-weight: 500;
-                    line-height: 1.25;
-                    text-decoration: none;
-                    border: 1px solid transparent;
-                    border-radius: calc(var(--orbeon-control-border-radius) - 2px);
-                    background-color: transparent;
-                    color: var(--orbeon-tab-inactive-color);
-                    display: inline-flex;
-                    align-items: center;
-                    column-gap: 0.35em;
-                    cursor: pointer;
-
-                    .fa {
-                        color: inherit;
-                    }
-
-                    &:disabled {
-                        opacity: 0.42;
-                        cursor: not-allowed;
-                        text-decoration: none;
-                    }
+                    white-space: nowrap;
                 }
 
-                &:not(.is-selected) button.btn-link:hover:not(:disabled) {
-                    background-color: var(--orbeon-choice-hover-background-color);
-                    color: var(--orbeon-tab-inactive-hover-color);
-                    text-decoration: none;
-                }
-
-                &.is-selected button.btn-link {
-                    background-color: var(--orbeon-segmented-selected-background-color);
-                    border-color: var(--orbeon-segmented-selected-border-color);
-                    color: var(--orbeon-segmented-selected-color);
+                .xforms-items {
+                    .xforms-selected > label.radio,
+                    .xforms-deselected > label.radio {
+                        padding: 0.3em 0.7em;
+                        font-size: 0.93em;
+                    }
                 }
             }
         }

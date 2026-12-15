@@ -388,4 +388,53 @@ class PermissionsAuthorizationTest extends AnyFunSpec {
       )
     }
   }
+
+  describe("#8239: The `canListBasedOnRoles()` function") {
+
+    def defined(permissions: (List[Condition], Set[Operation])*): Permissions =
+      Permissions.Defined(permissions.toList.map { case (conditions, operations) =>
+        Permission(conditions, SpecificOperations(operations))
+      })
+
+    val anyone        = Nil
+    val authenticated = List(Condition.AnyAuthenticatedUser)
+    val owner         = List(Condition.Owner)
+    val groupMember   = List(Condition.Group)
+    val clerkRole     = List(Condition.RolesAnyOf(List("clerk")))
+    val managerRole   = List(Condition.RolesAnyOf(List("manager")))
+
+    val anonymous: Option[Credentials] = None
+    val user     : Option[Credentials] = juser.copy(userAndGroup = UserAndGroup("juser", "sales".some)).some
+    val clerk    : Option[Credentials] = user.map(_.copy(roles = List(SimpleRole("clerk"))))
+
+    val ListOp: Operation = Operation.List
+
+    val Expected = List[(String, Permissions, Option[Credentials], Boolean)](
+      // The user can read, but `list` was removed
+      ("role with `read` only",                          defined((clerkRole, Set(Read))),                             clerk,     false),
+      ("owner with `read` only",                         defined((owner, Set(Read, Update))),                         user,      false),
+      ("group member with `read` only",                  defined((groupMember, Set(Read))),                           user,      false),
+      ("anonymous user with `read` only",                defined((anyone, Set(Create, Read))),                        anonymous, false),
+      ("authenticated user with `read` only",            defined((authenticated, Set(Read))),                         user,      false),
+      // `list` is given, but not to this user
+      ("`list` for another role",                        defined((clerkRole, Set(Read)), (managerRole, Set(ListOp))), clerk,     false),
+      ("`list` for authenticated users, anonymous user", defined((anyone, Set(Read)), (authenticated, Set(ListOp))),  anonymous, false),
+      // There is no data to compare the user with: as on the Summary page, the owner and the group don't count
+      ("`list` for the owner only",                      defined((owner, Set(Read, ListOp))),                         user,      false),
+      ("`list` for group members only",                  defined((groupMember, Set(Read, ListOp))),                   user,      false),
+      // The user can list
+      ("no permissions, anonymous user",                 Permissions.Undefined,                                       anonymous, true),
+      ("no permissions, authenticated user",             Permissions.Undefined,                                       user,      true),
+      ("`list` for anyone, anonymous user",              defined((anyone, Set(Read, ListOp))),                        anonymous, true),
+      ("`list` for authenticated users",                 defined((authenticated, Set(ListOp)), (owner, Set(Read))),   user,      true),
+      ("`list` for the role of the user",                defined((clerkRole, Set(Read, ListOp))),                     clerk,     true),
+      ("`list` for the role, `read` for the owner",      defined((clerkRole, Set(ListOp)), (owner, Set(Read))),       clerk,     true),
+      ("`list` for the role, `read` for group members",  defined((clerkRole, Set(ListOp)), (groupMember, Set(Read))), clerk,     true)
+    )
+
+    for ((description, permissions, credentialsOpt, expected) <- Expected)
+      it(s"must ${if (expected) "" else "not "}let the user list: $description") {
+        assert(PermissionsAuthorization.canListBasedOnRoles(permissions, credentialsOpt) == expected)
+      }
+  }
 }

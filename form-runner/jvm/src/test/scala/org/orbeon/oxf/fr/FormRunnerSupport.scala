@@ -39,7 +39,7 @@ import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
 import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl}
 import org.orbeon.oxf.xforms.state.XFormsDocumentCache
 
-import java.sql.{Connection, DriverManager}
+import java.sql.{Connection, DriverManager, Timestamp}
 import scala.collection.mutable.ListBuffer
 
 
@@ -89,6 +89,62 @@ trait FormRunnerSupport extends DocumentTestBase {
         System.clearProperty("orbeon.test.sqlite.path")
         org.orbeon.oxf.fr.persistence.PersistencePropertyProvider.invalidateCache()
       }
+    }
+  }
+
+  // Insert the data of a document, with its row in the index, which the search reads
+  def insertFormData(
+    connection : Connection,
+    appForm    : AppForm,
+    documentId : String,
+    usernameOpt: Option[String] = None,
+    groupOpt   : Option[String] = None
+  ): Unit = {
+
+    val now = new Timestamp(System.currentTimeMillis())
+
+    def setCommonColumns(ps: java.sql.PreparedStatement): Unit = {
+      ps.setTimestamp(1, now)
+      ps.setTimestamp(2, now)
+      ps.setString   (3, usernameOpt.orNull)
+      ps.setString   (4, groupOpt.orNull)
+      ps.setString   (5, appForm.app)
+      ps.setString   (6, appForm.form)
+      ps.setInt      (7, 1)
+      ps.setString   (8, documentId)
+      ps.setString   (9, "N")
+    }
+
+    val addDataSql =
+      """|INSERT INTO orbeon_form_data (
+         |    created, last_modified_time, username, groupname,
+         |    app, form, form_version, document_id, draft,
+         |    deleted, xml
+         |) VALUES (
+         |    ?, ?, ?, ?,
+         |    ?, ?, ?, ?, ?,
+         |    ?, ?
+         |)""".stripMargin
+    useAndClose(connection.prepareStatement(addDataSql)) { ps =>
+      setCommonColumns(ps)
+      ps.setString(10, "N")
+      ps.setString(11, """<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0"><file/></form>""")
+      ps.executeUpdate()
+    }
+
+    val addIndexSql =
+      """|INSERT INTO orbeon_i_current (
+         |    created, last_modified_time, username, groupname,
+         |    app, form, form_version, document_id, draft,
+         |    data_id
+         |) VALUES (
+         |    ?, ?, ?, ?,
+         |    ?, ?, ?, ?, ?,
+         |    (SELECT max(id) FROM orbeon_form_data)
+         |)""".stripMargin
+    useAndClose(connection.prepareStatement(addIndexSql)) { ps =>
+      setCommonColumns(ps)
+      ps.executeUpdate()
     }
   }
 
@@ -190,11 +246,29 @@ trait FormRunnerSupport extends DocumentTestBase {
     credentials    : Option[Credentials]            = None,
     background     : Boolean                        = false,
     providedSession: Option[Session]                = None
+  ): (ProcessorService, Option[XFormsContainingDocument], List[CacheEvent], HttpResponse) =
+    runPathReturnAll(
+      path            = FormRunnerPath.formRunnerPath(app, form, mode, documentId, query, background),
+      content         = content,
+      attributes      = attributes,
+      headers         = headers,
+      credentials     = credentials,
+      providedSession = providedSession
+    )
+
+  // For pages which are not the page of a form, like the Landing page
+  def runPathReturnAll(
+    path           : String,
+    content        : Option[StreamedContent]   = None,
+    attributes     : Map[String, AnyRef]       = Map.empty,
+    headers        : Map[String, List[String]] = Map.empty,
+    credentials    : Option[Credentials]       = None,
+    providedSession: Option[Session]           = None
   ): (ProcessorService, Option[XFormsContainingDocument], List[CacheEvent], HttpResponse) = {
 
     val (processorService, response, sessionOpt, events) =
       TestHttpClient.connect(
-        url             = FormRunnerPath.formRunnerPath(app, form, mode, documentId, query, background),
+        url             = path,
         method          = if (content.isDefined) POST else GET,
         headers         = headers,
         content         = content,

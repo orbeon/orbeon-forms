@@ -427,10 +427,27 @@
                         if="not($is-active-init)"
                         ref="instance('fr-state-instance')/@state"
                         value="'initial'"/>
-                    <xf:send
+                    <xf:dispatch
                         if="$is-active-init"
-                        submission="fr-search-submission"/>
+                        name="fr-search"
+                        targetid="model"/>
 
+                </xf:action>
+
+                <!-- The card lists the data of the form, like the Summary page: it requires the `list` permission, which
+                     we check like the Summary page does. Without it, the card shows no data. -->
+                <xf:action event="fr-search">
+                    <xf:var
+                        name="can-list"
+                        value="xxf:split(instance('fr-state-instance')/@operations) = ('*', 'list')"/>
+                    <xf:send
+                        if="$can-list"
+                        submission="fr-search-submission"/>
+                    <xf:action if="not($can-list)">
+                        <xf:setvalue ref="instance('fr-state-instance')/@state"            value="'done'"/>
+                        <xf:setvalue ref="instance('fr-state-instance')/@has-loaded"       value="'true'"/>
+                        <xf:setvalue ref="instance('fr-state-instance')/@unfiltered-total" value="'0'"/>
+                    </xf:action>
                 </xf:action>
 
                 <!-- Event dispatched by `fr:sortable-th` inside `<xxf:dynamic>` -->
@@ -484,7 +501,7 @@
                                 instance('fr-search-instance')/query[@path = $next-col][1]"
                         origin="xf:attribute('sort', $next-dir)"/>
 
-                    <xf:send submission="fr-search-submission"/>
+                    <xf:dispatch name="fr-search" targetid="model"/>
                 </xf:action>
             </xf:model>
         </xbl:implementation>
@@ -697,9 +714,10 @@
                 <xf:action event="xforms-value-changed">
                     <xf:setvalue ref="instance('fr-search-instance')/query[1]" value="$effective-data-query"/>
                     <xf:setvalue ref="instance('fr-search-instance')/page-number" value="1"/>
-                    <xf:send
+                    <xf:dispatch
                         if="$is-active and instance('fr-state-instance')/@source-form-loaded = 'true'"
-                        submission="fr-search-submission"/>
+                        name="fr-search"
+                        targetid="model"/>
                     <xf:send
                         if="$is-active and (instance('fr-state-instance')/@state = ('initial', 'error') or instance('fr-state-instance')/@form-not-found = 'true') and not(instance('fr-state-instance')/@source-form-loaded = 'true')"
                         submission="fr-get-source-form-submission"/>
@@ -770,7 +788,7 @@
                                         instance('fr-search-instance')/query[@path = $next-col][1]"
                                 origin="xf:attribute('sort', $next-dir)"/>
 
-                            <xf:send submission="fr-search-submission"/>
+                            <xf:dispatch name="fr-search" targetid="model"/>
                         </xf:action>
                     </xf:trigger>
                     <xh:a

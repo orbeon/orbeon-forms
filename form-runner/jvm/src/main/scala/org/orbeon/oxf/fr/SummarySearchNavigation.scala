@@ -13,10 +13,11 @@
  */
 package org.orbeon.oxf.fr
 
-import org.orbeon.oxf.fr.permission.{AnyOperation, Operation, Operations}
+import org.orbeon.oxf.fr.permission.{AnyOperation, Operation, Operations, PermissionsAuthorization}
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi.{SearchNeighbor, SearchNeighbors}
 import org.orbeon.oxf.util.*
+import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions
@@ -35,6 +36,18 @@ object SummarySearchNavigation {
     case object Last     extends Direction
   }
 
+  // The navigation gives access to the documents of a search, like the Summary page: it requires the `list`
+  // permission, which we check like the Summary page does
+  def canNavigate(appForm: AppForm)(implicit logger: IndentedLogger): Boolean =
+    PermissionsAuthorization.canListBasedOnRoles(
+      FormRunner.permissionsFromElemOrProperties(
+        FormRunner.metadataInstance.flatMap(_.rootElement.child("permissions").headOption),
+        appForm,
+        propertyProfileOpt = None // in scope
+      ),
+      PermissionsAuthorization.findCurrentCredentialsFromSession
+    )
+
   def resolveNeighbors(
     appForm            : AppForm,
     documentId         : String,
@@ -46,6 +59,7 @@ object SummarySearchNavigation {
     logger             : IndentedLogger
   ): Option[SearchNeighbors] =
     for {
+      _         <- canNavigate(appForm).option(())
       searchCtx <- SummarySearchContext.decode(encodedSearch)
       neighbors <- PersistenceApi.searchAround(
         appForm       = appForm,

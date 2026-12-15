@@ -13,13 +13,16 @@
  */
 package org.orbeon.oxf.fr
 
-import org.orbeon.io.IOUtils.useAndClose
+import cats.implicits.catsSyntaxOptionId
+import org.orbeon.oxf.externalcontext.{Credentials, SimpleRole, UserAndGroup}
 import org.orbeon.oxf.fr.SummarySearchContext.AroundDoc
 import org.orbeon.oxf.fr.permission.{AnyOperation, Operation, Operations, SpecificOperations}
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi.{SearchNeighbor, SearchNeighbors}
 import org.orbeon.oxf.fr.process.SimpleProcess
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
+import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.oxf.xforms.model.XFormsInstance
 import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
@@ -161,29 +164,7 @@ class SummarySearchNavigationTest
         val docId      = "b1a724db78a99a060adfd169db1ce31e0eb41f4f"
         val encodedCtx = SummarySearchContext.encode(SummarySearchContext(version = Some(1), lang = Some("en")))
 
-        val addDataSql =
-          """|INSERT INTO orbeon_form_data (
-             |    created, last_modified_time,
-             |    app, form, form_version, document_id, draft,
-             |    deleted, xml
-             |) VALUES (
-             |    ?, ?,
-             |    ?, ?, ?, ?, ?,
-             |    ?, ?
-             |)""".stripMargin
-        useAndClose(connection.prepareStatement(addDataSql)) { ps =>
-          val now = new java.sql.Timestamp(System.currentTimeMillis())
-          ps.setTimestamp(1, now)
-          ps.setTimestamp(2, now)
-          ps.setString   (3, "issue")
-          ps.setString   (4, "7343")
-          ps.setInt      (5, 1)
-          ps.setString   (6, docId)
-          ps.setString   (7, "N")
-          ps.setString   (8, "N")
-          ps.setString   (9, """<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0"><file/></form>""")
-          ps.executeUpdate()
-        }
+        insertFormData(connection, AppForm("issue", "7343"), docId)
 
         // 1. Open in `edit` mode with `fr-search` & `fr-search-pos` and verify mode-change query params do not duplicate them
         val (processorService, editDocOpt, _) =
@@ -202,7 +183,7 @@ class SummarySearchNavigationTest
         withTestExternalContext { _ =>
           withFormRunnerDocument(processorService, editDoc) {
             implicit val frParams: FormRunnerParams = FormRunnerParams()
-            val navRoot = editDoc.findObjectByEffectiveId("fr-search-navigation-instance").get.asInstanceOf[org.orbeon.oxf.xforms.model.XFormsInstance].rootElement
+            val navRoot = editDoc.findObjectByEffectiveId("fr-search-navigation-instance").get.asInstanceOf[XFormsInstance].rootElement
             val searchNavParams = List(
               SummarySearchContext.SearchParamName    -> navRoot.elemValue("search-param"),
               SummarySearchContext.SearchPosParamName -> "3" // simulate updated fallback-position after save
@@ -246,5 +227,82 @@ class SummarySearchNavigationTest
         assert(searchNavIdx > 0 && navbarNavIdx > searchNavIdx)
       }
     }
+  }
+
+  describe("#8239: Detail page navigation and the `list` permission") {
+
+    // Documents of the form, with their owner and the group of their owner
+    val Documents = List(
+      ("b1a724db78a99a060adfd169db1ce31e0eb41f01", "alice", "sales"),
+      ("b1a724db78a99a060adfd169db1ce31e0eb41f02", "alice", "sales"),
+      ("b1a724db78a99a060adfd169db1ce31e0eb41f03", "bob",   "sales"),
+      ("b1a724db78a99a060adfd169db1ce31e0eb41f04", "carol", "support")
+    )
+
+    val anonymous: Option[Credentials] = None
+    val alice    : Option[Credentials] = Credentials(UserAndGroup("alice", "sales".some), List(SimpleRole("clerk")), Nil).some
+    val bob      : Option[Credentials] = Credentials(UserAndGroup("bob",   "sales".some), Nil,                       Nil).some
+
+    // The user opens the first document, which the permissions always let them read. With the `list` permission,
+    // the navigation covers the documents that the user can read. Without it, there is no navigation.
+    val Expected = List[(String, Option[String], Option[Credentials], Option[Int])](
+      // The user can read, but `list` was removed
+      ("role with `read` only",                     """{"roles": {"clerk": ["read"]}}""".some,                              alice,     None),
+      ("owner with `read` only",                    """{"owner": ["read"]}""".some,                                         alice,     None),
+      ("group member with `read` only",             """{"group-member": ["read"]}""".some,                                  bob,       None),
+      ("anonymous user with `read` only",           """{"anyone": ["read"]}""".some,                                        anonymous, None),
+      // As on the Summary page, `list` for the owner doesn't count
+      ("`list` for the owner only",                 """{"owner": ["read", "list"]}""".some,                                 alice,     None),
+      // The user can list
+      ("no permissions",                            None,                                                                   anonymous, 4.some),
+      ("`list` for anyone",                         """{"anyone": ["read", "list"]}""".some,                                anonymous, 4.some),
+      ("`list` for the role",                       """{"roles": {"clerk": ["read", "list"]}}""".some,                      alice,     4.some),
+      ("`list` for the role, `read` for the owner", """{"owner": ["read"], "roles": {"clerk": ["list"]}}""".some,           alice,     2.some),
+      ("`list` for the role, `read` for the group", """{"group-member": ["read"], "roles": {"clerk": ["list"]}}""".some,    alice,     3.some)
+    )
+
+    val encodedCtx = SummarySearchContext.encode(SummarySearchContext(version = Some(1), lang = Some("en")))
+
+    for ((description, permissionsOpt, credentialsOpt, expectedTotalOpt) <- Expected)
+      it(s"must ${if (expectedTotalOpt.isDefined) "" else "not "}let the user navigate: $description") {
+        withTempSQLite { connection =>
+
+          Documents.foreach { case (documentId, username, group) =>
+            insertFormData(connection, AppForm("issue", "7343"), documentId, username.some, group.some)
+          }
+
+          DynamicTestPropertyProvider.withOverrides(
+            permissionsOpt.toList.map(permissions => "oxf.fr.permissions.issue.7343" -> ("string", permissions))*
+          ) {
+            val (processorService, docOpt, _, _) =
+              runFormRunnerReturnAll(
+                app         = "issue",
+                form        = "7343",
+                mode        = "view",
+                documentId  = Documents.head._1.some,
+                query       = List(SummarySearchContext.SearchParamName -> encodedCtx),
+                credentials = credentialsOpt
+              )
+
+            val doc = docOpt.get
+            withTestExternalContext { _ =>
+              withFormRunnerDocument(processorService, doc) {
+
+                val navRoot =
+                  doc.findObjectByEffectiveId("fr-search-navigation-instance").get.asInstanceOf[XFormsInstance].rootElement
+
+                // The navigation bar shows only if the search parameter is kept
+                assert(navRoot.elemValue("search-param").nonAllBlank == expectedTotalOpt.isDefined)
+                assert(navRoot.elemValue("total")                    == expectedTotalOpt.getOrElse(0).toString)
+                assert(navRoot.elemValue("position").nonAllBlank     == expectedTotalOpt.isDefined)
+                assert(
+                  List("has-first", "has-previous", "has-next", "has-last").exists(navRoot.elemValue(_) == "true") ==
+                    expectedTotalOpt.isDefined
+                )
+              }
+            }
+          }
+        }
+      }
   }
 }

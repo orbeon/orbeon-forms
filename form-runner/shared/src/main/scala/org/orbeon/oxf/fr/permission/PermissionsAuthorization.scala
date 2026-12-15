@@ -58,6 +58,16 @@ object PermissionsAuthorization {
       )
   }
 
+  // Whether the user can list the data of a form. This is what the Summary page requires, and what any other page
+  // which shows the result of a search to the user must require.
+  def canListBasedOnRoles(
+    permissions          : Permissions,
+    currentCredentialsOpt: Option[Credentials]
+  )(implicit
+    logger               : IndentedLogger
+  ): Boolean =
+    Operations.allows(authorizedOperationsForSummary(permissions, currentCredentialsOpt), Operation.List)
+
   def authorizedOperations(
     permissions          : Permissions,
     currentCredentialsOpt: Option[Credentials],

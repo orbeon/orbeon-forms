@@ -18,6 +18,18 @@
         name="oxf.crypto.password"
         value="ForTestsOnly!T42mMw*pgH9.EfTZx!4r"/>
 
+    <!-- Allow external HTTP REST seeding (`RestSeedSupport`) and browser `send` (`replace="all"`) while preserving Form Runner permissions -->
+    <property
+        as="xs:string"
+        processor-name="oxf:page-flow"
+        name="service-public-methods"
+        value="GET HEAD POST PUT DELETE LOCK UNLOCK"/>
+    <property
+        as="xs:string"
+        processor-name="oxf:page-flow"
+        name="page-public-methods"
+        value="GET HEAD POST"/>
+
     <!-- Header-based JSON credentials authentication (falls back to anonymous when header is absent) -->
     <property
         as="xs:string"
@@ -75,8 +87,16 @@
         value="15"/>
     <property
         as="xs:integer"
+        name="oxf.fr.detail.lease.renew-threshold.e2e-lease.auto-renew"
+        value="0"/>
+    <property
+        as="xs:integer"
         name="oxf.fr.detail.lease.duration.*.e2e-lease.short-lease"
-        value="3"/>
+        value="1"/>
+    <property
+        as="xs:integer"
+        name="oxf.fr.detail.lease.alert-threshold.e2e-lease.short-lease"
+        value="1"/>
 
     <property
         as="xs:integer"
@@ -89,17 +109,50 @@
         value="wizard"/>
     <property
         as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-wizard.*"
+        value="wizard-toc wizard-prev wizard-next save-final review"/>
+    <property
+        as="xs:string"
+        name="oxf.xforms.xbl.fr.wizard.validate.e2e-wizard.lax"
+        value="lax"/>
+    <property
+        as="xs:string"
         name="oxf.xforms.xbl.fr.wizard.validate.e2e-wizard.strict"
         value="strict"/>
     <property
         as="xs:string"
         name="oxf.fr.detail.validation-mode.e2e-wizard.explicit"
         value="explicit"/>
+    <property
+        as="xs:boolean"
+        name="oxf.xforms.xbl.fr.wizard.separate-toc.e2e-wizard.separate-toc"
+        value="true"/>
 
     <property
         as="xs:string"
         name="oxf.fr.detail.buttons.e2e-process.*"
         value="home summary review save-draft save-final save send"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.send.success.uri.e2e-process.echo-xml"
+        value="/fr/service/custom/orbeon/echo"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.send.success.uri.e2e-process.echo-pdf-url"
+        value="/fr/service/custom/orbeon/echo"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.send.success.content.e2e-process.echo-pdf-url"
+        value="pdf-url"/>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.summary.buttons.e2e-summary.*"
+        value="home review pdf delete duplicate new"/>
+    <property
+        as="xs:integer"
+        name="oxf.fr.summary.page-size.e2e-summary.*"
+        value="10"/>
 
     <property
         as="xs:integer"

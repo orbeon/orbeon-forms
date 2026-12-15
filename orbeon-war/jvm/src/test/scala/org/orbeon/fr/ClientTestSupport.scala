@@ -254,6 +254,7 @@ trait ClientTestSupport {
   val CookieTimeout           = 300.seconds
   val RequestTimeout          = 120.seconds
   val PageLoadTimeout         = 120.seconds
+  val ActionTimeout           = 20.seconds
 
   def externalServerUrlOpt: Option[String] =
     PlaywrightRuntimeConfig.externalServerUrlOpt
@@ -270,6 +271,71 @@ trait ClientTestSupport {
     val sessionCookie = waitForServerCookie(None, resolvedOrbeonServerUrl)
     assert(sessionCookie.isSuccess)
     body
+  }
+
+  /**
+    * Open an isolated `BrowserContext` + `Page` (with optional `My-Credentials-Header` authentication,
+    * viewport, color scheme, and automatic failure trace capture) without navigating automatically,
+    * so callers can attach `onDialog` / `onPageError` handlers, check `403`/`404` status responses,
+    * or hold multiple concurrent user contexts open simultaneously.
+    */
+  def withBrowserPage[T](
+    credentialsOpt: Option[Credentials] = None,
+    extraHeaders  : Map[String, String] = Map.empty,
+    viewportOpt   : Option[(Int, Int)]  = Some((1440, 900)),
+    colorSchemeOpt: Option[ColorScheme] = None,
+    label         : String              = "page"
+  )(
+    body          : Page => T
+  ): T = {
+    assert(waitForServerCookie(None, resolvedOrbeonServerUrl).isSuccess)
+
+    val browser        = sharedBrowserOpt.getOrElse(ensureBrowser())
+    val contextOptions = new Browser.NewContextOptions()
+      .setTimezoneId("America/Los_Angeles")
+
+    viewportOpt.foreach { case (w, h) => contextOptions.setViewportSize(w, h) }
+    colorSchemeOpt.foreach(contextOptions.setColorScheme)
+
+    val mergedHeaders =
+      extraHeaders ++ credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).toMap
+    if (mergedHeaders.nonEmpty)
+      contextOptions.setExtraHTTPHeaders(mergedHeaders.asJava)
+
+    val context = browser.newContext(contextOptions)
+
+    if (PlaywrightRuntimeConfig.tracingEnabled)
+      context.tracing().start(
+        new Tracing.StartOptions()
+          .setScreenshots(true)
+          .setSnapshots(true)
+      )
+
+    val page = context.newPage()
+    page.setDefaultTimeout(ActionTimeout.toMillis.toDouble)
+    page.setDefaultNavigationTimeout(PageLoadTimeout.toMillis.toDouble)
+    page.onConsoleMessage(msg => println(s"[Browser Console] ${msg.text()}"))
+    page.onPageError(err => println(s"[Browser PageError] $err"))
+
+    var failed = false
+    try {
+      body(page)
+    } catch {
+      case NonFatal(t) =>
+        failed = true
+        throw t
+    } finally {
+      stopTracingAndCloseContext(context, s"${self.suiteName}-$label", failed)
+    }
+  }
+
+  def navigateToXFormsPage(page: Page, pathToLoad: String): (Response, XFormsWindow) = {
+    val response = page.navigate(resolvedOrbeonServerUrl + pathToLoad)
+    page.waitForSelector(".orbeon")
+    page.waitForFunction("() => typeof ORBEON !== 'undefined' && typeof ORBEON.xforms !== 'undefined'")
+    val xformsWindow = XFormsWindow(page)
+    xformsWindow.ajaxServer.waitForAllEventsProcessed()
+    (response, xformsWindow)
   }
 
   def withFormReady[T](
@@ -537,7 +603,8 @@ trait ClientTestSupport {
     }
 
     val page = context.newPage()
-    page.setDefaultTimeout(PageLoadTimeout.toMillis.toDouble)
+    page.setDefaultTimeout(ActionTimeout.toMillis.toDouble)
+    page.setDefaultNavigationTimeout(PageLoadTimeout.toMillis.toDouble)
     page.onConsoleMessage(msg => println(s"[Browser Console] ${msg.text()}"))
     page.onPageError(err => println(s"[Browser PageError] $err"))
 

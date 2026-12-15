@@ -90,6 +90,24 @@ object PlaywrightLocatorSupport {
   def assertNoXFormsErrorDialog(page: Page): Unit =
     assert(page.locator("dialog.xforms-error-panel[open]").count() == 0)
 
+  /**
+    * Read `window.location.href` over the Playwright wire protocol rather than `page.url()`,
+    * ensuring Playwright Java's single-threaded connection pumps pending navigation events.
+    */
+  def liveUrl(page: Page): String =
+    page.evaluate("() => window.location.href").asInstanceOf[String]
+
+  def waitForUrlContaining(
+    page     : Page,
+    substring: String,
+    timeout  : FiniteDuration = 15.seconds
+  ): String =
+    eventually(200.millis, timeout) {
+      val current = liveUrl(page)
+      assert(current.contains(substring), s"Expected URL `$current` to contain `$substring`")
+      current
+    }
+
   def waitForDownloadBytes(page: Page)(trigger: => Unit): (String, Array[Byte]) = {
     val download = page.waitForDownload(() => trigger)
     val path     = download.path()
@@ -258,8 +276,11 @@ class FormRunnerPage(val window: FormRunnerWindow) {
   def controlByName(controlName: String): Locator =
     page.locator(s"[id$$='$controlName-control']").first()
 
+  def inputByName(controlName: String): Locator =
+    controlByName(controlName).locator("input, textarea").first()
+
   def fillInput(controlName: String, value: String): Unit = {
-    val input = controlByName(controlName).locator("input, textarea").first()
+    val input = inputByName(controlName)
     input.fill(value)
     input.blur()
     ajaxServer.waitForAllEventsProcessed()
@@ -276,7 +297,23 @@ class FormRunnerPage(val window: FormRunnerWindow) {
   }
 
   def errorSummaryItems: Locator =
-    page.locator(".fr-error-summary .fr-error-list li")
+    page.locator(".xbl-fr-error-summary ol.fr-error-group > li")
+
+  def errorSummaryItemsByLevel(level: String): Locator =
+    page.locator(s".xbl-fr-error-summary ol.fr-error-group > li.fr-level-$level")
+
+  def leaseTopBanner: Locator =
+    page.locator(".xbl-fr-lease .fr-callout.fr-top-alert")
+
+  def foundDocumentTopBanner: Locator =
+    page.locator(".xbl-fr-found-document .fr-callout.fr-top-alert")
+
+  def clickFoundDocumentAction(buttonLabel: String): Unit =
+    foundDocumentTopBanner
+      .locator(".xforms-case-selected button")
+      .filter(new Locator.FilterOptions().setHasText(buttonLabel))
+      .first()
+      .click()
 }
 
 class WizardPage(val window: FormRunnerWindow) {
@@ -284,42 +321,122 @@ class WizardPage(val window: FormRunnerWindow) {
   def page: Page             = window.xformsWindow.page
   def ajaxServer: AjaxServer = window.xformsWindow.ajaxServer
 
+  def tocEntries: Locator =
+    page.locator(".fr-wizard-toc li")
+
   def selectTocSection(sectionTitle: String): Unit = {
-    page.locator(".fr-wizard-toc button.btn-link")
+    page.locator(".fr-wizard-toc button, .fr-wizard-toc a")
       .filter(new Locator.FilterOptions().setHasText(sectionTitle))
       .first()
       .click()
     ajaxServer.waitForAllEventsProcessed()
   }
 
+  def nextButton: Locator =
+    page.locator(".fr-wizard-next button, .fr-buttons .fr-wizard-next-button button").first()
+
+  def prevButton: Locator =
+    page.locator(".fr-wizard-prev button, .fr-buttons .fr-wizard-prev-button button").first()
+
+  def tocButtonForSection(sectionTitle: String): Locator =
+    page.locator(".fr-wizard-toc button, .fr-wizard-toc a")
+      .filter(new Locator.FilterOptions().setHasText(sectionTitle))
+      .first()
+
   def clickNext(): Unit = {
-    page.locator(".fr-wizard-next button").first().click()
+    nextButton.click()
     ajaxServer.waitForAllEventsProcessed()
   }
 
   def clickPrev(): Unit = {
-    page.locator(".fr-wizard-prev button").first().click()
+    prevButton.click()
     ajaxServer.waitForAllEventsProcessed()
   }
+
+  def activeSectionTitleText: String =
+    page.locator(".fr-wizard-body .xforms-case-selected .fr-section-title").first().innerText().trimAllToEmpty
 }
 
-class SummaryPage(val window: FormRunnerWindow) {
+class SummaryPage(val xformsWindow: XFormsWindow) {
 
-  def page: Page             = window.xformsWindow.page
-  def ajaxServer: AjaxServer = window.xformsWindow.ajaxServer
+  def this(window: FormRunnerWindow) = this(window.xformsWindow)
+
+  def page: Page             = xformsWindow.page
+  def ajaxServer: AjaxServer = xformsWindow.ajaxServer
 
   def rows: Locator =
-    page.locator(".fr-summary-table-div tbody tr")
+    page.locator(".fr-search-results.fr-table-frame tbody tr[class*='fr-summary-row-']")
+
+  def resultsText: String =
+    page.locator(".fr-search-results.fr-table-frame").first().innerText()
+
+  def totalCountText: String =
+    page.locator(".fr-search-count").first().innerText().trimAllToEmpty
+
+  def pagingNumbersText: String =
+    page.locator(".xbl-fr-pager li.fr-paging-numbers:not(.xforms-group-begin-end)").first().innerText().trimAllToEmpty
+
+  def clickRowContaining(text: String): Unit =
+    rows
+      .filter(new Locator.FilterOptions().setHasText(text))
+      .first()
+      .locator("a.fr-summary-cell-link:visible")
+      .first()
+      .click()
+
+  def selectRowContaining(text: String): Unit = {
+    val checkbox =
+      rows
+        .filter(new Locator.FilterOptions().setHasText(text))
+        .first()
+        .locator("input[type='checkbox']")
+        .first()
+    if (! checkbox.isChecked) {
+      checkbox.click()
+      ajaxServer.waitForAllEventsProcessed()
+    }
+  }
 
   def searchFreeText(query: String): Unit = {
-    val input = page.locator(".fr-search-free input").first()
+    val input = page.locator("[id$='fr-search-free-input'] input, .fr-search-free-input input").first()
     input.fill(query)
+    input.blur()
+    ajaxServer.waitForAllEventsProcessed()
     page.locator(".fr-search-button button").first().click()
     ajaxServer.waitForAllEventsProcessed()
   }
 }
 
 object RestSeedSupport {
+
+  import Private.*
+
+  case class SeedConstraint(
+    id     : String,
+    level  : String, // "error", "warning", or "info"
+    xpath  : String,
+    alertEn: String
+  )
+
+  case class SeedField(
+    name        : String,
+    labelEn     : String,
+    labelFrOpt  : Option[String]       = None,
+    required    : Boolean              = false,
+    xsdTypeOpt  : Option[String]       = None,
+    defaultValue: String               = "",
+    inSummary   : Boolean              = true,
+    constraints : List[SeedConstraint] = Nil
+  )
+
+  case class SeedSection(
+    name       : String,
+    labelEn    : String,
+    labelFrOpt : Option[String]    = None,
+    fields     : List[SeedField]   = Nil,
+    subsections: List[SeedSection] = Nil,
+    relevantOpt: Option[String]    = None
+  )
 
   def putXml(
     serverUrl     : String,
@@ -328,10 +445,6 @@ object RestSeedSupport {
     formVersionOpt: Option[Int]         = None,
     credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
   ): Int = {
-    val client = HttpClient.newBuilder()
-      .connectTimeout(Duration.ofSeconds(30))
-      .build()
-
     val builder = HttpRequest.newBuilder()
       .uri(URI.create(serverUrl + crudPath))
       .timeout(Duration.ofSeconds(30))
@@ -341,6 +454,393 @@ object RestSeedSupport {
     formVersionOpt.foreach(v => builder.header("Orbeon-Form-Definition-Version", v.toString))
     credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).foreach { case (k, v) => builder.header(k, v) }
 
-    client.send(builder.build(), HttpResponse.BodyHandlers.discarding()).statusCode()
+    newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.discarding()).statusCode()
+  }
+
+  def getXml(
+    serverUrl     : String,
+    crudPath      : String,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): (Int, String) = {
+    val builder = HttpRequest.newBuilder()
+      .uri(URI.create(serverUrl + crudPath))
+      .timeout(Duration.ofSeconds(30))
+      .GET()
+
+    credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).foreach { case (k, v) => builder.header(k, v) }
+
+    val response = newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString())
+    (response.statusCode(), response.body())
+  }
+
+  def deleteResource(
+    serverUrl     : String,
+    crudPath      : String,
+    formVersionOpt: Option[Int]         = None,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): Int = {
+    val builder = HttpRequest.newBuilder()
+      .uri(URI.create(serverUrl + crudPath))
+      .timeout(Duration.ofSeconds(30))
+      .DELETE()
+
+    formVersionOpt.foreach(v => builder.header("Orbeon-Form-Definition-Version", v.toString))
+    credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).foreach { case (k, v) => builder.header(k, v) }
+
+    newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.discarding()).statusCode()
+  }
+
+  def publishFormDefinition(
+    serverUrl        : String,
+    app              : String,
+    form             : String,
+    sections         : List[SeedSection],
+    titleEn          : String,
+    titleFrOpt       : Option[String] = None,
+    permissionsXmlOpt: Option[String] = None,
+    singleton        : Boolean        = false,
+    wizard           : Boolean        = false,
+    wizardSubsections: Boolean        = false,
+    available        : Boolean        = true,
+    formVersion      : Int            = 1
+  ): Unit = {
+    val xhtml = buildFormXhtml(
+      app               = app,
+      form              = form,
+      sections          = sections,
+      titleEn           = titleEn,
+      titleFrOpt        = titleFrOpt,
+      permissionsXmlOpt = permissionsXmlOpt,
+      singleton         = singleton,
+      wizard            = wizard,
+      wizardSubsections = wizardSubsections,
+      available         = available
+    )
+    val status = putXml(
+      serverUrl      = serverUrl,
+      crudPath       = s"/fr/service/persistence/crud/$app/$form/form/form.xhtml",
+      xmlBody        = xhtml,
+      formVersionOpt = Some(formVersion),
+      credentialsOpt = Some(TestCredentials.Admin)
+    )
+    assert(status == 201 || status == 204, s"Expected 201 or 204 publishing `$app/$form`, got $status")
+  }
+
+  def putFormData(
+    serverUrl     : String,
+    app           : String,
+    form          : String,
+    documentId    : String,
+    dataXml       : String,
+    formVersion   : Int                 = 1,
+    isDraft       : Boolean             = false,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): Int = {
+    val segment = if (isDraft) "draft" else "data"
+    putXml(
+      serverUrl      = serverUrl,
+      crudPath       = s"/fr/service/persistence/crud/$app/$form/$segment/$documentId/data.xml",
+      xmlBody        = dataXml,
+      formVersionOpt = Some(formVersion),
+      credentialsOpt = credentialsOpt
+    )
+  }
+
+  def seedFormData(
+    serverUrl     : String,
+    app           : String,
+    form          : String,
+    documentId    : String,
+    sections      : List[SeedSection],
+    values        : Map[String, String],
+    formVersion   : Int                 = 1,
+    isDraft       : Boolean             = false,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): Int =
+    putFormData(
+      serverUrl      = serverUrl,
+      app            = app,
+      form           = form,
+      documentId     = documentId,
+      dataXml        = buildFormDataXml(sections, values),
+      formVersion    = formVersion,
+      isDraft        = isDraft,
+      credentialsOpt = credentialsOpt
+    )
+
+  def buildFormDataXml(
+    sections: List[SeedSection],
+    values  : Map[String, String]
+  ): String = {
+    def renderDataSection(sec: SeedSection): String = {
+      val fieldsXml = sec.fields.map { f =>
+        val v = values.getOrElse(f.name, f.defaultValue)
+        s"<${f.name}>${escapeXml(v)}</${f.name}>"
+      }.mkString("\n")
+      val subsXml = sec.subsections.map(renderDataSection).mkString("\n")
+      s"""<${sec.name}>
+         |$fieldsXml
+         |$subsXml
+         |</${sec.name}>""".stripMargin
+    }
+
+    s"""<?xml version="1.0" encoding="UTF-8"?>
+       |<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+       |${sections.map(renderDataSection).mkString("\n")}
+       |</form>""".stripMargin
+  }
+
+  def deleteFormData(
+    serverUrl     : String,
+    app           : String,
+    form          : String,
+    documentId    : String,
+    isDraft       : Boolean             = false,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): Int = {
+    val segment = if (isDraft) "draft" else "data"
+    deleteResource(
+      serverUrl      = serverUrl,
+      crudPath       = s"/fr/service/persistence/crud/$app/$form/$segment/$documentId/data.xml",
+      credentialsOpt = credentialsOpt
+    )
+  }
+
+  private object Private {
+
+    def newHttpClient(): HttpClient =
+      HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(30))
+        .build()
+
+    def escapeXml(s: String): String =
+      s.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+
+    def renderInstanceSection(sec: SeedSection): String = {
+      val gridXml =
+        if (sec.fields.nonEmpty) {
+          val fieldsXml = sec.fields.map(f => s"<${f.name}>${escapeXml(f.defaultValue)}</${f.name}>").mkString("\n")
+          s"""<${sec.name}-grid>
+             |$fieldsXml
+             |</${sec.name}-grid>""".stripMargin
+        } else {
+          ""
+        }
+      val subsXml = sec.subsections.map(renderInstanceSection).mkString("\n")
+      s"""<${sec.name}>
+         |$gridXml
+         |$subsXml
+         |</${sec.name}>""".stripMargin
+    }
+
+    def renderBindSection(sec: SeedSection): String = {
+      val relevantAttr = sec.relevantOpt.map(r => s""" relevant="${escapeXml(r)}"""").getOrElse("")
+      val gridBindXml  =
+        if (sec.fields.nonEmpty) {
+          val fieldBinds = sec.fields.map { f =>
+            val reqAttr  = if (f.required) """ required="true()"""" else ""
+            val typeAttr = f.xsdTypeOpt.map(t => s""" type="$t"""").getOrElse("")
+            if (f.constraints.isEmpty) {
+              s"""<xf:bind id="${f.name}-bind" name="${f.name}" ref="${f.name}"$reqAttr$typeAttr/>"""
+            } else {
+              val constraintsXml = f.constraints.map { c =>
+                val levelAttr = if (c.level == "error") "" else s""" level="${c.level}""""
+                s"""<xf:constraint id="${c.id}"$levelAttr value="${escapeXml(c.xpath)}"/>"""
+              }.mkString("\n")
+              s"""<xf:bind id="${f.name}-bind" name="${f.name}" ref="${f.name}"$reqAttr$typeAttr>
+                 |$constraintsXml
+                 |</xf:bind>""".stripMargin
+            }
+          }.mkString("\n")
+          s"""<xf:bind id="${sec.name}-grid-bind" name="${sec.name}-grid" ref="${sec.name}-grid">
+             |$fieldBinds
+             |</xf:bind>""".stripMargin
+        } else {
+          ""
+        }
+      val subBindsXml = sec.subsections.map(renderBindSection).mkString("\n")
+      s"""<xf:bind id="${sec.name}-bind" name="${sec.name}" ref="${sec.name}"$relevantAttr>
+         |$gridBindXml
+         |$subBindsXml
+         |</xf:bind>""".stripMargin
+    }
+
+    def collectAllSections(sections: List[SeedSection]): List[SeedSection] =
+      sections.flatMap(s => s :: collectAllSections(s.subsections))
+
+    def renderBodySection(sec: SeedSection): String = {
+      val gridBodyXml =
+        if (sec.fields.nonEmpty) {
+          val cellsXml = sec.fields.zipWithIndex.map { case (f, idx) =>
+            val y        = idx + 1
+            val indexXml = if (f.inSummary) "<fr:index><fr:summary-show/></fr:index>" else ""
+            val alertsXml =
+              if (f.constraints.isEmpty) {
+                """<xf:alert ref="$fr-resources/detail/labels/alert"/>"""
+              } else {
+                f.constraints.zipWithIndex.map { case (c, cIdx) =>
+                  s"""<xf:alert ref="$$form-resources/${f.name}/alert[${cIdx + 1}]" validation="${c.id}"/>"""
+                }.mkString("\n") + "\n<xf:alert ref=\"$fr-resources/detail/labels/alert\"/>"
+              }
+            s"""<fr:c x="1" y="$y" w="12">
+               |  <xf:input id="${f.name}-control" bind="${f.name}-bind">
+               |    $indexXml
+               |    <xf:label ref="$$form-resources/${f.name}/label"/>
+               |    <xf:hint ref="$$form-resources/${f.name}/hint"/>
+               |    $alertsXml
+               |  </xf:input>
+               |</fr:c>""".stripMargin
+          }.mkString("\n")
+          s"""<fr:grid id="${sec.name}-grid-grid" bind="${sec.name}-grid-bind">
+             |$cellsXml
+             |</fr:grid>""".stripMargin
+        } else {
+          ""
+        }
+      val subsBodyXml = sec.subsections.map(renderBodySection).mkString("\n")
+      s"""<fr:section id="${sec.name}-section" bind="${sec.name}-bind">
+         |  <xf:label ref="$$form-resources/${sec.name}/label"/>
+         |  $gridBodyXml
+         |  $subsBodyXml
+         |</fr:section>""".stripMargin
+    }
+
+    def renderResourcesForLang(sections: List[SeedSection], isFrench: Boolean): String = {
+      val allSecs = collectAllSections(sections)
+      val secRes  = allSecs.map { s =>
+        val lbl = if (isFrench) s.labelFrOpt.getOrElse(s.labelEn) else s.labelEn
+        s"""<${s.name}><label>${escapeXml(lbl)}</label></${s.name}>"""
+      }.mkString("\n")
+      val fieldRes = allSecs.flatMap(_.fields).map { f =>
+        val lbl = if (isFrench) f.labelFrOpt.getOrElse(f.labelEn) else f.labelEn
+        val alerts =
+          if (f.constraints.isEmpty) "<alert/>"
+          else f.constraints.map(c => s"<alert>${escapeXml(c.alertEn)}</alert>").mkString("\n")
+        s"""<${f.name}>
+           |  <label>${escapeXml(lbl)}</label>
+           |  <hint/>
+           |  $alerts
+           |</${f.name}>""".stripMargin
+      }.mkString("\n")
+      s"$secRes\n$fieldRes"
+    }
+
+    def renderMigrationsJson(sections: List[SeedSection], parentPath: List[String] = Nil): List[String] =
+      sections.flatMap { sec =>
+        val currentPath = parentPath :+ sec.name
+        val selfMigrationOpt =
+          if (sec.fields.nonEmpty) {
+            val containerPathJson = currentPath.map(p => s"""{"value":"$p"}""").mkString(",")
+            val contentJson       = sec.fields.map(f => s"""{"value":"${f.name}"}""").mkString(",")
+            Some(
+              s"""{"containerPath":[$containerPathJson],"newGridElem":{"value":"${sec.name}-grid"},"afterElem":null,"content":[$contentJson],"topLevel":true}"""
+            )
+          } else {
+            None
+          }
+        selfMigrationOpt.toList ++ renderMigrationsJson(sec.subsections, currentPath)
+      }
+
+    def buildFormXhtml(
+      app              : String,
+      form             : String,
+      sections         : List[SeedSection],
+      titleEn          : String,
+      titleFrOpt       : Option[String],
+      permissionsXmlOpt: Option[String],
+      singleton        : Boolean,
+      wizard           : Boolean,
+      wizardSubsections: Boolean,
+      available        : Boolean
+    ): String = {
+      val instanceSectionsXml = sections.map(renderInstanceSection).mkString("\n")
+      val bindSectionsXml     = sections.map(renderBindSection).mkString("\n")
+      val bodySectionsXml     = sections.map(renderBodySection).mkString("\n")
+      val enResourcesXml      = renderResourcesForLang(sections, isFrench = false)
+      val frResourceBlock     = titleFrOpt.map { _ =>
+        s"""<resource xml:lang="fr">
+           |${renderResourcesForLang(sections, isFrench = true)}
+           |</resource>""".stripMargin
+      }.getOrElse("")
+      val frTitleXml          = titleFrOpt.map(t => s"""<title xml:lang="fr">${escapeXml(t)}</title>""").getOrElse("")
+      val permissionsXml      = permissionsXmlOpt.getOrElse("")
+      val singletonXml        = if (singleton) "<singleton>true</singleton>" else ""
+      val wizardXml           =
+        if (wizard) {
+          val subXml = if (wizardSubsections) "<wizard-subsections-nav>true</wizard-subsections-nav><wizard-subsections-toc>all</wizard-subsections-toc>" else ""
+          s"<wizard>true</wizard><wizard-section-status>true</wizard-section-status>$subXml"
+        } else {
+          ""
+        }
+      val availableXml        = if (available) "" else "<available>false</available>"
+      val migrationEntries    = renderMigrationsJson(sections)
+      val migrationXml        =
+        if (migrationEntries.nonEmpty)
+          s"""<migration version="2019.1.0">${escapeXml(s"""{"migrations":[${migrationEntries.mkString(",")}]}""")}</migration>"""
+        else
+          ""
+
+      s"""<?xml version="1.0" encoding="UTF-8"?>
+         |<xh:html
+         |    xmlns:xh="http://www.w3.org/1999/xhtml"
+         |    xmlns:xf="http://www.w3.org/2002/xforms"
+         |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         |    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         |    xmlns:ev="http://www.w3.org/2001/xml-events"
+         |    xmlns:xi="http://www.w3.org/2001/XInclude"
+         |    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+         |    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         |    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+         |  <xh:head>
+         |    <xh:title>${escapeXml(titleEn)}</xh:title>
+         |    <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+         |      <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+         |        <form>
+         |          $instanceSectionsXml
+         |        </form>
+         |      </xf:instance>
+         |      <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+         |        $bindSectionsXml
+         |      </xf:bind>
+         |      <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+         |        <metadata>
+         |          <application-name>${escapeXml(app)}</application-name>
+         |          <form-name>${escapeXml(form)}</form-name>
+         |          <title xml:lang="en">${escapeXml(titleEn)}</title>
+         |          $frTitleXml
+         |          <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+         |          $availableXml
+         |          $singletonXml
+         |          $wizardXml
+         |          $permissionsXml
+         |          $migrationXml
+         |        </metadata>
+         |      </xf:instance>
+         |      <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+         |        <attachments/>
+         |      </xf:instance>
+         |      <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+         |        <resources>
+         |          <resource xml:lang="en">
+         |            $enResourcesXml
+         |          </resource>
+         |          $frResourceBlock
+         |        </resources>
+         |      </xf:instance>
+         |    </xf:model>
+         |  </xh:head>
+         |  <xh:body>
+         |    <fr:view>
+         |      <fr:body>
+         |        $bodySectionsXml
+         |      </fr:body>
+         |    </fr:view>
+         |  </xh:body>
+         |</xh:html>""".stripMargin
+    }
   }
 }

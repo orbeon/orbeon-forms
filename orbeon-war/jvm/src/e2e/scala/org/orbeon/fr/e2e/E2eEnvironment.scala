@@ -17,7 +17,7 @@ import com.microsoft.playwright.{Browser, Playwright}
 import org.orbeon.fr.DockerSupport.{eventuallyAsTry, removeContainerByName, runContainer}
 import org.orbeon.fr.{ClientTestSupport, PlaywrightRuntimeConfig}
 import org.scalatest.{BeforeAndAfterAll, Outcome}
-import org.scalatest.funspec.FixtureAnyFunSpecLike
+import org.scalatest.funspec.{AnyFunSpecLike, FixtureAnyFunSpecLike}
 
 import java.io.File
 import java.net.URI
@@ -178,4 +178,21 @@ abstract class E2eSpec
 
   def withFixture(test: OneArgTest): Outcome =
     withFixture(test.toNoArgTest(()))
+}
+
+abstract class E2eFunSpec
+  extends AnyFunSpecLike
+  with BeforeAndAfterAll
+  with ClientTestSupport {
+
+  override def defaultLocalServerPort: Int =
+    E2eEnvironment.E2eServerExternalPort
+
+  override protected def sharedBrowserOpt: Option[Browser] =
+    E2eEnvironment.browserOpt
+
+  override protected def beforeAll(): Unit = {
+    super.beforeAll()
+    E2eEnvironment.ensureStarted()
+  }
 }

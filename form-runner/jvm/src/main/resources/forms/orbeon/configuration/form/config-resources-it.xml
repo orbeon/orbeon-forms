@@ -2130,6 +2130,10 @@
         <label>Processi per azioni di massa nel Sommario</label>
         <hint>Nomi di processi separati da spazi disponibili come azioni di massa sulle righe selezionate &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Ruoli autorizzati per l'amministrazione moduli</label>
+        <hint>Nomi di ruolo separati da virgole o spazi autorizzati ad accedere alla pagina Amministrazione moduli &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Dimensione della pagina Amministrazione moduli</label>
         <hint>Numero di moduli per pagina nella pagina Amministrazione moduli &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

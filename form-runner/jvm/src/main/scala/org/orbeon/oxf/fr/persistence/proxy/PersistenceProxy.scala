@@ -196,7 +196,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
       case (POST,   ReEncryptAppFormPath(path, app, form))                        =>
         if (
           Authorizer.authorizedWithToken(externalContext) &&
-          FormRunner.hasAnyConfiguredAdminOrFormBuilderRoles() &&
+          FormRunner.hasAnyConfiguredFormsAdminOrFormBuilderRoles() &&
           ! FormRunner.hasFormsAdminPermissionForAppForm(app, form)
         )
           throw HttpStatusCodeException(StatusCode.Forbidden)
@@ -1255,7 +1255,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
             throw HttpStatusCodeException(StatusCode.Forbidden)
         case Some(appForm) =>
           if (
-            FormRunner.hasAnyConfiguredAdminOrFormBuilderRoles() &&
+            FormRunner.hasAnyConfiguredFormsAdminOrFormBuilderRoles() &&
             ! FormRunner.hasFormsAdminPermissionForAppForm(appForm.app, appForm.form)
           )
             throw HttpStatusCodeException(StatusCode.Forbidden)

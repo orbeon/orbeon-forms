@@ -147,7 +147,7 @@ object PersistencePropertyProvider {
 
         if (
           ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name) ||
-          FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(name)
+          FormBuilderPermissionsOps.isForbiddenDatabaseConfigurationProperty(name)
         ) {
           PropertyLoader.logger.error(
             s"Ignoring forbidden boot-only property `$name` in database configuration"

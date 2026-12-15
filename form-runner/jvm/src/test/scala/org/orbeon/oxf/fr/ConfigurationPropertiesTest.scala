@@ -1201,7 +1201,7 @@ class ConfigurationPropertiesTest
   }
 
   override def withTempSQLite[T](thunk: java.sql.Connection => T): T =
-    DynamicTestPropertyProvider.withOverrides(FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "*")) {
+    DynamicTestPropertyProvider.withOverrides(FormBuilderPermissionsOps.ConfigurationRolesPropertyName -> ("string", "*")) {
       super.withTempSQLite(thunk)
     }
 
@@ -2639,6 +2639,7 @@ class ConfigurationPropertiesTest
           |    <property as="xs:boolean" name="oxf.fr.analytics.show-usernames"                            value="false"/>
           |    <property as="xs:integer" name="oxf.fr.analytics.max-active-sessions"                       value="2000"/>
           |    <property as="xs:integer" name="oxf.fr.analytics.max-recent-sessions"                       value="10000"/>
+          |    <property as="xs:string"  name="oxf.fr.forms-admin.roles"                                   value="forms-admin, release-mgr"/>
           |    <property as="xs:string"  name="oxf.fr.console.roles"                                       value="sre-ops, monitor"/>
           |    <property as="xs:boolean" name="oxf.fr.console.history.enable"                              value="true"/>
           |    <property as="xs:string"  name="oxf.fr.console.history.sample-interval"                     value="10s"/>
@@ -2689,7 +2690,9 @@ class ConfigurationPropertiesTest
       assert(curated.element("mcp").element("fr-mcp-enable").attributeValue("value") == "true")
       assert(curated.element("mcp").element("fr-mcp-token-validity").attributeValue("value") == "90")
 
-      // Check sample-interval quantity decomposition, console-roles, and wizard-steps multi-token selection normalization
+      // Check sample-interval quantity decomposition, forms-admin-roles, console-roles, and wizard-steps multi-token selection normalization
+      assert(curated.element("admin").element("forms-admin-roles").attributeValue("override") == "true")
+      assert(curated.element("admin").element("forms-admin-roles").attributeValue("value") == "forms-admin, release-mgr")
       assert(curated.element("admin").element("console-roles").attributeValue("override") == "true")
       assert(curated.element("admin").element("console-roles").attributeValue("value") == "sre-ops, monitor")
       val sampleIntervalEl = curated.element("admin").element("console-history-sample-interval")
@@ -2719,10 +2722,11 @@ class ConfigurationPropertiesTest
       // Round-trip back to <properties>
       val roundTripDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
       val defs         = PropertyStore.parseToPropertyDefinitions(roundTripDoc).asScala
-      assert(defs.size == 47)
+      assert(defs.size == 48)
       val byName = defs.map(d => d.getName -> d.getValue.toString).toMap
       assert(byName("oxf.fr.mcp.enable") == "true")
       assert(byName("oxf.fb.mcp.token.validity") == "120")
+      assert(byName("oxf.fr.forms-admin.roles") == "forms-admin, release-mgr")
       assert(byName("oxf.fr.console.roles") == "sre-ops, monitor")
       assert(byName("oxf.fr.console.history.sample-interval") == "10s")
       assert(byName("oxf.fb.new-form.wizard-steps") == "templates general-settings")
@@ -4334,7 +4338,7 @@ class ConfigurationPropertiesTest
         assert(response.statusCode == 403, url)
       }
 
-      DynamicTestPropertyProvider.withOverrides(FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "*")) {
+      DynamicTestPropertyProvider.withOverrides(FormBuilderPermissionsOps.ConfigurationRolesPropertyName -> ("string", "*")) {
         for {
           (attributes, previewStatus) <- List(Map.empty[String, AnyRef] -> 200, themeEditorDisabled -> 404)
           (url, status)               <- List("/fr/orbeon/configuration/new" -> 200, "/fr/orbeon/theme-preview/new" -> previewStatus)

@@ -2130,6 +2130,10 @@
         <label>Procesos de acciones en bloque del resumen</label>
         <hint>Nombres de procesos separados por espacios disponibles como acciones en bloque sobre las filas seleccionadas &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Roles autorizados para la administración de formularios</label>
+        <hint>Nombres de roles separados por comas o espacios con acceso a la página de administración de formularios &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Tamaño de la página de administración de formularios</label>
         <hint>Número de formularios por página en la página de administración de formularios &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

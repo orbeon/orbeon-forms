@@ -125,9 +125,10 @@
     <!-- Whether to use the form metadata cache -->
     <property as="xs:boolean" name="oxf.fr.persistence.proxy.form-metadata-cache.enable"           value="true"/>
 
-    <!-- System Admin and Admin Console roles -->
-    <property as="xs:string"  name="oxf.fr.admin.roles"                                            value=""/>
+    <!-- Configuration, System Console, and Forms Admin roles -->
+    <property as="xs:string"  name="oxf.fr.configuration.roles"                                    value=""/>
     <property as="xs:string"  name="oxf.fr.console.roles"                                          value=""/>
+    <property as="xs:string"  name="oxf.fr.forms-admin.roles"                                      value=""/>
 
     <!-- Admin Console metrics history sampler -->
     <property as="xs:boolean" name="oxf.fr.console.history.enable"                                 value="true"/>

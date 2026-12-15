@@ -2130,6 +2130,10 @@
         <label>عمليات الإجراءات الجماعية في صفحة الملخص</label>
         <hint>أسماء العمليات المفصولة بمسافات والمتاحة كإجراءات جماعية على الصفوف المحددة &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>الأدوار المخوّلة لصفحة إدارة النماذج</label>
+        <hint>أسماء الأدوار المفصولة بفواصل أو مسافات والمسموح لها بالوصول إلى صفحة إدارة النماذج &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>حجم صفحة إدارة النماذج</label>
         <hint>عدد النماذج لكل صفحة في صفحة إدارة النماذج &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

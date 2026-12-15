@@ -2130,6 +2130,10 @@
         <label>Prozesse für Massenaktionen auf der Übersichtsseite</label>
         <hint>Durch Leerzeichen getrennte Prozessnamen für Massenaktionen auf ausgewählten Zeilen &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Autorisierte Rollen für Formularverwaltung</label>
+        <hint>Durch Kommas oder Leerzeichen getrennte Rollennamen mit Zugriff auf die Seite Formularverwaltung &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Seitengröße der Formularverwaltung</label>
         <hint>Anzahl der Formulare pro Seite auf der Seite Formularverwaltung &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

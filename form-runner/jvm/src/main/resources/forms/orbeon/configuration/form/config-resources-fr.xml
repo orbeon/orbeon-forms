@@ -2130,6 +2130,10 @@
         <label>Processus d'actions groupées sur le sommaire</label>
         <hint>Noms de processus séparés par des espaces disponibles pour les lignes sélectionnées &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Rôles autorisés pour l'administration des formulaires</label>
+        <hint>Noms de rôles séparés par des virgules ou espaces autorisés à accéder à la page d'administration des formulaires &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Taille de la page d'administration des formulaires</label>
         <hint>Nombre de formulaires par page sur la page d'administration &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

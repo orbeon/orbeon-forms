@@ -17,7 +17,6 @@ import org.orbeon.oxf.fr.{AppForm, FormRunner}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreCrossPlatformSupport
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.saxon.om.NodeInfo
 
 
 final case class AnalyticsScope(permissionsByApp: Map[String, Set[String]]) {
@@ -65,24 +64,10 @@ object AnalyticsScope {
     FormRunner.currentRequestRolesSafe
 
   def forCurrentRequest(): AnalyticsScope =
-    fromPermissionsAndProperties(
-      fbConfigurationOpt = FormRunner.formBuilderPermissionsConfiguration,
-      propertySet        = CoreCrossPlatformSupport.properties,
-      incomingRoleNames  = currentRequestRolesSafe
+    fromPropertySet(
+      propertySet       = CoreCrossPlatformSupport.properties,
+      incomingRoleNames = currentRequestRolesSafe
     )
-
-  def fromPermissionsAndProperties(
-    fbConfigurationOpt: Option[NodeInfo],
-    propertySet       : PropertySet,
-    incomingRoleNames : Set[String]
-  ): AnalyticsScope =
-    if (FormRunner.isSystemAdminFor(fbConfigurationOpt, propertySet, incomingRoleNames)) {
-      GlobalScope
-    } else {
-      val fbScope   = AnalyticsScope(FormRunner.formBuilderPermissions(fbConfigurationOpt, incomingRoleNames))
-      val propScope = fromPropertySet(propertySet, incomingRoleNames)
-      fbScope.union(propScope)
-    }
 
   def fromPropertySet(
     propertySet      : PropertySet,

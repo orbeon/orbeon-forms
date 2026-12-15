@@ -2130,6 +2130,10 @@
         <label>Processen voor bulkacties op samenvattingspagina</label>
         <hint>Door spaties gescheiden procesnamen beschikbaar als bulkacties op geselecteerde rijen &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Geautoriseerde rollen voor formulierenbeheer</label>
+        <hint>Door komma's of spaties gescheiden rolnamen met toegang tot de pagina Formulierenbeheer &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Paginagrootte van Formulierenbeheer</label>
         <hint>Aantal formulieren per pagina op de pagina Formulierenbeheer &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

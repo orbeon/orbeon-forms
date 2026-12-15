@@ -2130,6 +2130,10 @@
         <label>Summary Bulk Action Processes</label>
         <hint>Space-separated process names available as bulk actions on selected rows &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Forms Admin Authorized Roles</label>
+        <hint>Comma- or space-separated role names allowed to access the Forms Admin page &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Forms Admin Page Size</label>
         <hint>Number of forms per page on the Forms Admin page &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

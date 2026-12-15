@@ -2130,6 +2130,10 @@
         <label>Yhteenvetosivun massatoimintoprosessit</label>
         <hint>Välilyönnein erotetut prosessien nimet, jotka ovat käytettävissä massatoimintoina valituille riveille &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Lomakehallinnan valtuutetut roolit</label>
+        <hint>Pilkuin tai välilyönnein erotetut roolinimet, joilla on pääsy lomakehallintasivulle &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Lomakehallinnan sivukoko</label>
         <hint>Lomakkeiden määrä sivua kohden Lomakehallinta-sivulla &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

@@ -2130,6 +2130,10 @@
         <label>一覧ページの一括アクションプロセス</label>
         <hint>選択した行に対して一括アクションとして実行できるスペース区切りのプロセス名 &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>フォーム管理のアクセスを許可するロール</label>
+        <hint>フォーム管理ページへのアクセスを許可するカンマまたはスペース区切りのロール名 &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>フォーム管理ページの表示件数</label>
         <hint>フォーム管理ページで1ページあたりに表示するフォーム数 &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

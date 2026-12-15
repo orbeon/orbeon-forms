@@ -6341,6 +6341,19 @@
                                         </xh:div>
                                         <fr:grid id="admin-grid" ref="$active-scope/curated/admin">
                                             <fr:c x="1" y="1" w="12" class="fr-config-has-override">
+                                                <fr:checkbox-input id="forms-admin-roles-override-control" ref="forms-admin-roles/@override" class="fr-config-override-checkbox">
+                                                    <xf:label ref="$form-resources/override/label"/>
+                                                    <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
+                                                        <xf:setvalue ref="../@value" value="../@default"/>
+                                                    </xf:action>
+                                                </fr:checkbox-input>
+                                                <xf:input id="forms-admin-roles-value-control" ref="forms-admin-roles/@value" class="fr-config-value-control">
+                                                    <xf:label ref="$form-resources/forms-admin-roles/label"/>
+                                                    <xf:hint mediatype="text/html" ref="$form-resources/forms-admin-roles/hint"/>
+                                                </xf:input>
+                                            </fr:c>
+
+                                            <fr:c x="1" y="2" w="12" class="fr-config-has-override">
                                                 <fr:checkbox-input id="home-page-size-override-control" ref="home-page-size/@override" class="fr-config-override-checkbox">
                                                     <xf:label ref="$form-resources/override/label"/>
                                                     <xf:action event="xforms-value-changed" if="string(context()) = 'false'">
@@ -6354,7 +6367,7 @@
                                                 </fr:number>
                                             </fr:c>
 
-                                            <fr:c x="1" y="2" w="12">
+                                            <fr:c x="1" y="3" w="12">
                                                 <xf:select1 id="home-table-link-to-value-control" appearance="minimal" ref="home-table-link-to/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/home-table-link-to/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/home-table-link-to/hint else replace($form-resources/home-table-link-to/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
@@ -6369,7 +6382,7 @@
                                                 </xf:select1>
                                             </fr:c>
 
-                                            <fr:c x="1" y="3" w="12">
+                                            <fr:c x="1" y="4" w="12">
                                                 <xf:select1 id="home-search-options-opened-on-load-value-control" appearance="segmented" ref="home-search-options-opened-on-load/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/home-search-options-opened-on-load/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/home-search-options-opened-on-load/hint else replace($form-resources/home-search-options-opened-on-load/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
@@ -6384,7 +6397,7 @@
                                                 </xf:select1>
                                             </fr:c>
 
-                                            <fr:c x="1" y="4" w="12" class="fr-config-has-override">
+                                            <fr:c x="1" y="5" w="12" class="fr-config-has-override">
                                                 <fr:checkbox-input id="home-remote-servers-override-control" ref="home-remote-servers/@override" class="fr-config-override-checkbox">
                                                     <xf:label ref="$form-resources/override/label"/>
                                                     <xf:action event="xforms-value-changed" if="string(context()) = 'false'">

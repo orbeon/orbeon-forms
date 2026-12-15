@@ -54,7 +54,7 @@ class FormRunnerAnalyticsTest
 
   describe("Form Runner /fr/analytics access control, session funnel, timings, and persistence aggregation") {
 
-    it("must deny access (403) to /fr/analytics when neither form-builder-permissions nor oxf.fr.analytics.roles grants access") {
+    it("must deny access (403) to /fr/analytics when oxf.fr.analytics.roles.*.* does not grant access") {
       assume(Version.isPE)
       val (_, anonResp, _, _) =
         TestHttpClient.connect(
@@ -80,26 +80,19 @@ class FormRunnerAnalyticsTest
       assert(unprivResp.statusCode == 403)
     }
 
-    it("must union form-builder-permissions with oxf.fr.analytics.roles.*.* and render /fr/analytics cleanly when authorized") {
-      val fbConfigDoc =
-        XFormsCrossPlatformSupport.stringToTinyTree(
-          XPath.GlobalConfiguration,
-          """<roles>
-            |  <role name="acme-admin" app="acme" form="*"/>
-            |</roles>""".stripMargin,
-          handleXInclude = false,
-          handleLexical  = false
-        )
-
+    it("must authorize Analytics exclusively via oxf.fr.analytics.roles.*.* (ignoring form-builder-permissions.xml) and render /fr/analytics cleanly") {
       val propSet = PropertySet.forTests(List(
+        PropertyParams(Map.empty, "oxf.fr.analytics.roles.acme.*",        XS_STRING_QNAME, "acme-analyst"),
         PropertyParams(Map.empty, "oxf.fr.analytics.roles.hr.onboarding", XS_STRING_QNAME, "hr-analyst, audit"),
         PropertyParams(Map.empty, "oxf.fr.analytics.roles.finance.*",     XS_STRING_QNAME, "cfo")
       ))
 
-      val scope = AnalyticsScope.fromPermissionsAndProperties(
-        fbConfigurationOpt = Some(fbConfigDoc),
-        propertySet        = propSet,
-        incomingRoleNames  = Set("acme-admin", "hr-analyst")
+      // Role present only in form-builder-permissions.xml (not in oxf.fr.analytics.roles.*.*) receives no analytics access
+      assert(! AnalyticsScope.fromPropertySet(propSet, Set("fb-global-author")).isAuthorized)
+
+      val scope = AnalyticsScope.fromPropertySet(
+        propertySet       = propSet,
+        incomingRoleNames = Set("acme-analyst", "hr-analyst")
       )
 
       assert(scope.isAuthorized)

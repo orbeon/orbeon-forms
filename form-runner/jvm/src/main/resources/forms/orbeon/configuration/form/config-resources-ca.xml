@@ -2130,6 +2130,10 @@
         <label>Processos d'accions en bloc del resum</label>
         <hint>Noms de processos separats per espais disponibles com a accions en bloc sobre les files seleccionades &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Rols autoritzats per a l'administració de formularis</label>
+        <hint>Noms de rols separats per comes o espais autoritzats a accedir a la pàgina d'administració de formularis &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Mida de la pàgina d'administració de formularis</label>
         <hint>Nombre de formularis per pàgina a la pàgina d'administració de formularis &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

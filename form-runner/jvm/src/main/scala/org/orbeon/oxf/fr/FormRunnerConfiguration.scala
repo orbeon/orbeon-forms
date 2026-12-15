@@ -2255,6 +2255,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
     // 8. Admin Page
     CuratedPropertyDef(
+      key          = "forms-admin-roles",
+      category     = "admin",
+      baseName     = "oxf.fr.forms-admin.roles",
+      xsType       = XsString,
+      hasAppForm   = false,
+      defaultValue = ""
+    ),
+    CuratedPropertyDef(
       key           = "home-page-size",
       category      = "admin",
       baseName      = "oxf.fr.home.page-size",
@@ -4672,9 +4680,9 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
   def checkAllowedPlaintextCustomPropertyName(rawName: String): Boolean =
     Option(rawName).flatMap(_.trimAllToOpt).forall { trimmed =>
-      ! ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed)    &&
-      ! FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(trimmed) &&
-      ! PropertySet.isSensitivePropertyName(trimmed)                      &&
+      ! ConfigurationSecretCrypto.isForbiddenDatabaseProperty(trimmed)            &&
+      ! FormBuilderPermissionsOps.isForbiddenDatabaseConfigurationProperty(trimmed) &&
+      ! PropertySet.isSensitivePropertyName(trimmed)                              &&
       ! FormRunnerSecretAccess.isUserSecretPropertyName(trimmed)
     }
 

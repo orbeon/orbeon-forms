@@ -1451,7 +1451,7 @@
                                 </div>
 
                                 <div class="fr-admin-actions-end">
-                                <!-- Buttons for reindexing (System Admin only) -->
+                                <!-- Buttons for reindexing (global Forms Admin only) -->
                                 <xf:group ref="instance('fr-reindex-instance')[$is-global-reindex-authorized]" xxf:internal="true" class="btn-group">
 
                                     <xf:var name="status-name" value="xxf:split(status)[2]"/>
@@ -1472,7 +1472,7 @@
 
                                 </xf:group>
 
-                                <xf:group ref=".[$is-configuration-authorized]" xxf:internal="true">
+                                <xf:group ref=".[$is-global-reindex-authorized or $is-configuration-authorized]" xxf:internal="true">
                                     <span class="fr-toolbar-divider" aria-hidden="true"/>
 
                                     <xf:trigger class="btn-group">

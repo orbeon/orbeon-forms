@@ -2130,6 +2130,10 @@
         <label>Processos de ações em lote do sumário</label>
         <hint>Nomes de processos separados por espaços disponíveis como ações em lote sobre as linhas selecionadas &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Perfis autorizados para a administração de formulários</label>
+        <hint>Nomes de perfis separados por vírgulas ou espaços autorizados a aceder à página de administração de formulários &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Tamanho da página de administração de formulários</label>
         <hint>Número de formulários por página na página de administração de formulários &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

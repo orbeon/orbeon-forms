@@ -2130,6 +2130,10 @@
         <label>Massåtgärdsprocesser på sammanställningssida</label>
         <hint>Blankstegsavgränsade processnamn tillgängliga som massåtgärder för valda rader &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Behöriga roller för formuläradministration</label>
+        <hint>Komma- eller blankstegsavgränsade rollnamn som har åtkomst till formuläradministrationssidan &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Sidstorlek för formuläradministration</label>
         <hint>Antal formulär per sida på sidan Formuläradministration &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

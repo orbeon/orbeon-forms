@@ -2130,6 +2130,10 @@
         <label>Procesy działań zbiorczych na stronie podsumowania</label>
         <hint>Oddzielone spacjami nazwy procesów dostępnych jako działania zbiorcze dla zaznaczonych wierszy &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Role uprawnione do administracji formularzami</label>
+        <hint>Oddzielone przecinkami lub spacjami nazwy ról uprawnionych do dostępu do strony Administracja formularzami &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Rozmiar strony Administracja formularzami</label>
         <hint>Liczba formularzy na stronę na stronie Administracja formularzami &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

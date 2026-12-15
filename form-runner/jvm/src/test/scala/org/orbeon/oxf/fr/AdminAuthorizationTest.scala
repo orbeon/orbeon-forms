@@ -48,106 +48,133 @@ class AdminAuthorizationTest
 
   import Private.*
 
-  describe("Admin role resolution, fallback, orthogonality, and boot-only guardrails (#2905)") {
+  describe("Orthogonal per-page admin role resolution, Forms Admin scoping, and boot-only guardrails (#2905)") {
 
-    it("must deny System Admin, Console, Forms Admin, and Analytics by default when neither roles XML nor properties are configured") {
+    it("must deny Configuration, Console, Forms Admin, Reindex, and Analytics by default when neither roles XML nor properties are configured") {
       val emptyFbOpt = Some(parseRolesXml("<roles/>"))
       val defaultProps = PropertySet.forTests(List(
-        PropertyParams(Map.empty, FormBuilderPermissionsOps.AdminRolesPropertyName,   XS_STRING_QNAME, ""),
-        PropertyParams(Map.empty, FormBuilderPermissionsOps.ConsoleRolesPropertyName, XS_STRING_QNAME, "")
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.ConfigurationRolesPropertyName, XS_STRING_QNAME, ""),
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.ConsoleRolesPropertyName,       XS_STRING_QNAME, ""),
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.FormsAdminRolesPropertyName,    XS_STRING_QNAME, "")
       ))
 
-      assert(! FormRunner.isSystemAdminFor(emptyFbOpt, defaultProps, Set.empty))
-      assert(! FormRunner.isSystemAdminFor(emptyFbOpt, defaultProps, Set("orbeon-admin")))
-      assert(! FormRunner.isConsoleAuthorizedFor(emptyFbOpt, defaultProps, Set("orbeon-admin")))
+      assert(! FormRunner.isConfigurationAuthorizedFor(defaultProps, Set.empty))
+      assert(! FormRunner.isConfigurationAuthorizedFor(defaultProps, Set("orbeon-admin")))
+      assert(! FormRunner.isConsoleAuthorizedFor(defaultProps, Set("orbeon-admin")))
       assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, defaultProps, Set("orbeon-admin")).isEmpty)
-      assert(! AnalyticsScope.fromPermissionsAndProperties(emptyFbOpt, defaultProps, Set("orbeon-admin")).isAuthorized)
+      assert(! FormRunner.isGlobalReindexAuthorizedFor(emptyFbOpt, defaultProps, Set("orbeon-admin")))
+      assert(! AnalyticsScope.fromPropertySet(defaultProps, Set("orbeon-admin")).isAuthorized)
     }
 
-    it("must keep scoped Form Authors restricted to their apps/forms and deny System Admin & Console when oxf.fr.admin.roles is unset") {
-      val scopedFbOpt = Some(parseRolesXml(
+    it("must preserve 2025.1 form-builder-permissions.xml behavior on Forms Admin when oxf.fr.forms-admin.roles is blank, without granting Configuration, Console, or Analytics") {
+      val fbOpt = Some(parseRolesXml(
         """<roles>
-          |  <role name="acme-author" app="acme" form="*"/>
-          |  <role name="hr-leave"    app="hr"   form="leave"/>
+          |  <role name="legacy-global" app="*"    form="*"/>
+          |  <role name="acme-author"   app="acme" form="*"/>
+          |  <role name="hr-leave"      app="hr"   form="leave"/>
           |</roles>""".stripMargin
       ))
-      val emptyProps = PropertySet.forTests(Nil)
+      val blankProps = PropertySet.forTests(List(
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.FormsAdminRolesPropertyName, XS_STRING_QNAME, "  ")
+      ))
 
-      assert(! FormRunner.isSystemAdminFor(scopedFbOpt, emptyProps, Set("acme-author")))
-      assert(! FormRunner.isSystemAdminFor(scopedFbOpt, emptyProps, Set("hr-leave")))
-      assert(! FormRunner.isConsoleAuthorizedFor(scopedFbOpt, emptyProps, Set("acme-author")))
-
-      val acmeAdminPerms = FormRunner.formsAdminPermissionsFor(scopedFbOpt, emptyProps, Set("acme-author"))
+      // 1. Scoped roles get scoped Forms Admin, NO global Reindex, and NO Configuration / Console / Analytics
+      val acmeAdminPerms = FormRunner.formsAdminPermissionsFor(fbOpt, blankProps, Set("acme-author"))
       assert(acmeAdminPerms == Map("acme" -> Set("*")))
       assert(FormRunner.hasFormBuilderPermissionForAppForm(acmeAdminPerms, AppForm("acme", "order")))
       assert(! FormRunner.hasFormBuilderPermissionForAppForm(acmeAdminPerms, AppForm("hr", "leave")))
+      assert(! FormRunner.isGlobalReindexAuthorizedFor(fbOpt, blankProps, Set("acme-author")))
+      assert(! FormRunner.isConfigurationAuthorizedFor(blankProps, Set("acme-author")))
+      assert(! FormRunner.isConsoleAuthorizedFor(blankProps, Set("acme-author")))
+      assert(! AnalyticsScope.fromPropertySet(blankProps, Set("acme-author")).isAuthorized)
 
-      val hrScope = AnalyticsScope.fromPermissionsAndProperties(scopedFbOpt, emptyProps, Set("hr-leave"))
-      assert(hrScope.isAuthorized)
-      assert(! hrScope.hasGlobalAccess)
-      assert(hrScope.allowsAppForm(AppForm("hr", "leave")))
-      assert(! hrScope.allowsAppForm(AppForm("hr", "payroll")))
-      assert(! hrScope.allowsAppForm(AppForm("acme", "order")))
+      val hrAdminPerms = FormRunner.formsAdminPermissionsFor(fbOpt, blankProps, Set("hr-leave"))
+      assert(hrAdminPerms == Map("hr" -> Set("leave")))
+      assert(! FormRunner.isGlobalReindexAuthorizedFor(fbOpt, blankProps, Set("hr-leave")))
+      assert(! AnalyticsScope.fromPropertySet(blankProps, Set("hr-leave")).isAuthorized)
+
+      // 2. Global `app="*" form="*"` role gets `*/*` Forms Admin and global Reindex when `oxf.fr.forms-admin.roles` is blank,
+      //    but does NOT get Configuration, Console, or Analytics
+      assert(FormRunner.formsAdminPermissionsFor(fbOpt, blankProps, Set("legacy-global")) == Map("*" -> Set("*")))
+      assert(FormRunner.isGlobalReindexAuthorizedFor(fbOpt, blankProps, Set("legacy-global")))
+      assert(! FormRunner.isConfigurationAuthorizedFor(blankProps, Set("legacy-global")))
+      assert(! FormRunner.isConsoleAuthorizedFor(blankProps, Set("legacy-global")))
+      assert(! AnalyticsScope.fromPropertySet(blankProps, Set("legacy-global")).isAuthorized)
     }
 
-    it("must fall back to app='*' form='*' in form-builder-permissions.xml only when oxf.fr.admin.roles is blank") {
-      val globalFbOpt = Some(parseRolesXml(
-        """<roles>
-          |  <role name="legacy-global" app="*"    form="*"/>
-          |  <role name="acme-only"     app="acme" form="*"/>
-          |</roles>""".stripMargin
-      ))
-      val blankAdminProps = PropertySet.forTests(List(
-        PropertyParams(Map.empty, FormBuilderPermissionsOps.AdminRolesPropertyName, XS_STRING_QNAME, "  ")
-      ))
-
-      assert(FormRunner.isSystemAdminFor(globalFbOpt, blankAdminProps, Set("legacy-global")))
-      assert(FormRunner.isConsoleAuthorizedFor(globalFbOpt, blankAdminProps, Set("legacy-global")))
-      assert(AnalyticsScope.fromPermissionsAndProperties(globalFbOpt, blankAdminProps, Set("legacy-global")).hasGlobalAccess)
-
-      assert(! FormRunner.isSystemAdminFor(globalFbOpt, blankAdminProps, Set("acme-only")))
-      assert(! FormRunner.isConsoleAuthorizedFor(globalFbOpt, blankAdminProps, Set("acme-only")))
-    }
-
-    it("must enforce oxf.fr.admin.roles orthogonally from form-builder-permissions.xml once configured") {
-      val fbOpt = Some(parseRolesXml(
-        """<roles>
-          |  <role name="fb-super-author" app="*" form="*"/>
-          |</roles>""".stripMargin
-      ))
-      val explicitAdminProps = PropertySet.forTests(List(
-        PropertyParams(Map.empty, FormBuilderPermissionsOps.AdminRolesPropertyName, XS_STRING_QNAME, "sys-admin, platform-ops")
-      ))
-
-      // 1. `sys-admin` gets System Admin, Console, `*/*` Forms Admin, and `*/*` Analytics, but NO Form Builder permission
-      assert(FormRunner.isSystemAdminFor(fbOpt, explicitAdminProps, Set("sys-admin")))
-      assert(FormRunner.isConsoleAuthorizedFor(fbOpt, explicitAdminProps, Set("sys-admin")))
-      assert(FormRunner.formsAdminPermissionsFor(fbOpt, explicitAdminProps, Set("sys-admin")) == Map("*" -> Set("*")))
-      assert(AnalyticsScope.fromPermissionsAndProperties(fbOpt, explicitAdminProps, Set("sys-admin")).hasGlobalAccess)
-      assert(FormRunner.formBuilderPermissions(fbOpt, Set("sys-admin")).isEmpty)
-
-      // 2. `fb-super-author` keeps `*/*` Form Builder & `*/*` Forms Admin & Analytics, but is NOT System Admin or Console user
-      assert(! FormRunner.isSystemAdminFor(fbOpt, explicitAdminProps, Set("fb-super-author")))
-      assert(! FormRunner.isConsoleAuthorizedFor(fbOpt, explicitAdminProps, Set("fb-super-author")))
-      assert(FormRunner.formBuilderPermissions(fbOpt, Set("fb-super-author")) == Map("*" -> Set("*")))
-      assert(FormRunner.formsAdminPermissionsFor(fbOpt, explicitAdminProps, Set("fb-super-author")) == Map("*" -> Set("*")))
-    }
-
-    it("must grant Admin Console access via oxf.fr.console.roles without granting System Admin, Forms Admin, or Analytics") {
+    it("must gate Forms Admin by oxf.fr.forms-admin.roles when configured, and filter scope by form-builder-permissions.xml when roles XML is non-empty") {
       val emptyFbOpt = Some(parseRolesXml("<roles/>"))
-      val consoleProps = PropertySet.forTests(List(
-        PropertyParams(Map.empty, FormBuilderPermissionsOps.ConsoleRolesPropertyName, XS_STRING_QNAME, "sre-ops, jvm-monitor")
+      val scopedFbOpt = Some(parseRolesXml(
+        """<roles>
+          |  <role name="fb-super-author" app="*"    form="*"/>
+          |  <role name="acme-author"     app="acme" form="*"/>
+          |</roles>""".stripMargin
+      ))
+      val formsAdminProps = PropertySet.forTests(List(
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.FormsAdminRolesPropertyName, XS_STRING_QNAME, "forms-admin, release-mgr")
       ))
 
-      assert(! FormRunner.isSystemAdminFor(emptyFbOpt, consoleProps, Set("sre-ops")))
-      assert(FormRunner.isConsoleAuthorizedFor(emptyFbOpt, consoleProps, Set("sre-ops")))
-      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, consoleProps, Set("sre-ops")).isEmpty)
-      assert(! AnalyticsScope.fromPermissionsAndProperties(emptyFbOpt, consoleProps, Set("sre-ops")).isAuthorized)
+      // 1. When `form-builder-permissions.xml` has empty `<roles/>`, `forms-admin` alone grants `*/*` + global Reindex
+      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, formsAdminProps, Set("forms-admin")) == Map("*" -> Set("*")))
+      assert(FormRunner.isGlobalReindexAuthorizedFor(emptyFbOpt, formsAdminProps, Set("forms-admin")))
+      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, formsAdminProps, Set("other-role")).isEmpty)
+      assert(! FormRunner.isGlobalReindexAuthorizedFor(emptyFbOpt, formsAdminProps, Set("other-role")))
+
+      // 2. Pure Form Builder authors lacking `oxf.fr.forms-admin.roles` keep Form Builder access but are denied Forms Admin
+      assert(FormRunner.formBuilderPermissions(scopedFbOpt, Set("fb-super-author")) == Map("*" -> Set("*")))
+      assert(FormRunner.formsAdminPermissionsFor(scopedFbOpt, formsAdminProps, Set("fb-super-author")).isEmpty)
+      assert(! FormRunner.isGlobalReindexAuthorizedFor(scopedFbOpt, formsAdminProps, Set("fb-super-author")))
+
+      assert(FormRunner.formBuilderPermissions(scopedFbOpt, Set("acme-author")) == Map("acme" -> Set("*")))
+      assert(FormRunner.formsAdminPermissionsFor(scopedFbOpt, formsAdminProps, Set("acme-author")).isEmpty)
+
+      // 3. Users holding `forms-admin` are filtered by non-empty `form-builder-permissions.xml`
+      assert(FormRunner.formsAdminPermissionsFor(scopedFbOpt, formsAdminProps, Set("forms-admin", "acme-author")) == Map("acme" -> Set("*")))
+      assert(! FormRunner.isGlobalReindexAuthorizedFor(scopedFbOpt, formsAdminProps, Set("forms-admin", "acme-author")))
+
+      assert(FormRunner.formsAdminPermissionsFor(scopedFbOpt, formsAdminProps, Set("release-mgr", "fb-super-author")) == Map("*" -> Set("*")))
+      assert(FormRunner.isGlobalReindexAuthorizedFor(scopedFbOpt, formsAdminProps, Set("release-mgr", "fb-super-author")))
+
+      assert(FormRunner.formsAdminPermissionsFor(scopedFbOpt, formsAdminProps, Set("forms-admin")).isEmpty)
     }
 
-    it("must reject oxf.fr.admin.roles from database configuration, custom properties, and encrypted secrets") {
-      for (name <- List("oxf.fr.admin.roles", "oxf.fr.admin.roles.*.*", "oxf.fr.admin.roles.acme.order")) {
-        assert(FormBuilderPermissionsOps.isForbiddenDatabaseAdminProperty(name))
+    it("must isolate Configuration, Console, Forms Admin, and Analytics roles orthogonally from one another") {
+      val emptyFbOpt = Some(parseRolesXml("<roles/>"))
+      val allRoleProps = PropertySet.forTests(List(
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.ConfigurationRolesPropertyName, XS_STRING_QNAME, "config-admin"),
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.ConsoleRolesPropertyName,       XS_STRING_QNAME, "sre-ops"),
+        PropertyParams(Map.empty, FormBuilderPermissionsOps.FormsAdminRolesPropertyName,    XS_STRING_QNAME, "forms-admin"),
+        PropertyParams(Map.empty, "oxf.fr.analytics.roles.*.*",                             XS_STRING_QNAME, "data-analyst")
+      ))
+
+      // Configuration admin only gets Configuration
+      assert(FormRunner.isConfigurationAuthorizedFor(allRoleProps, Set("config-admin")))
+      assert(! FormRunner.isConsoleAuthorizedFor(allRoleProps, Set("config-admin")))
+      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, allRoleProps, Set("config-admin")).isEmpty)
+      assert(! AnalyticsScope.fromPropertySet(allRoleProps, Set("config-admin")).isAuthorized)
+
+      // Console operator only gets Console
+      assert(! FormRunner.isConfigurationAuthorizedFor(allRoleProps, Set("sre-ops")))
+      assert(FormRunner.isConsoleAuthorizedFor(allRoleProps, Set("sre-ops")))
+      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, allRoleProps, Set("sre-ops")).isEmpty)
+      assert(! AnalyticsScope.fromPropertySet(allRoleProps, Set("sre-ops")).isAuthorized)
+
+      // Forms Admin only gets Forms Admin (+ global Reindex when `<roles/>` is empty)
+      assert(! FormRunner.isConfigurationAuthorizedFor(allRoleProps, Set("forms-admin")))
+      assert(! FormRunner.isConsoleAuthorizedFor(allRoleProps, Set("forms-admin")))
+      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, allRoleProps, Set("forms-admin")) == Map("*" -> Set("*")))
+      assert(! AnalyticsScope.fromPropertySet(allRoleProps, Set("forms-admin")).isAuthorized)
+
+      // Data analyst only gets Analytics
+      assert(! FormRunner.isConfigurationAuthorizedFor(allRoleProps, Set("data-analyst")))
+      assert(! FormRunner.isConsoleAuthorizedFor(allRoleProps, Set("data-analyst")))
+      assert(FormRunner.formsAdminPermissionsFor(emptyFbOpt, allRoleProps, Set("data-analyst")).isEmpty)
+      assert(AnalyticsScope.fromPropertySet(allRoleProps, Set("data-analyst")).hasGlobalAccess)
+    }
+
+    it("must reject oxf.fr.configuration.roles from database configuration, custom properties, and encrypted secrets while allowing oxf.fr.forms-admin.roles and oxf.fr.console.roles") {
+      for (name <- List("oxf.fr.configuration.roles", "oxf.fr.configuration.roles.*.*", "oxf.fr.configuration.roles.acme.order")) {
+        assert(FormBuilderPermissionsOps.isForbiddenDatabaseConfigurationProperty(name))
         assert(! FormRunnerConfiguration.checkAllowedPlaintextCustomPropertyName(name))
         assert(FormRunnerSecretAccess.isHardLockedServerOnlyProperty(name))
         assert(! FormRunnerSecretAccess.isAllowedEncryptedDatabaseProperty(name))
@@ -163,6 +190,21 @@ class AdminAuthorizationTest
             ).asJava
           )
         assert(processed.isEmpty, s"Expected `$name` to be rejected by PersistencePropertyProvider")
+      }
+
+      for (allowedName <- List("oxf.fr.forms-admin.roles", "oxf.fr.console.roles", "oxf.fr.analytics.roles.*.*")) {
+        assert(! FormBuilderPermissionsOps.isForbiddenDatabaseConfigurationProperty(allowedName))
+        val processed =
+          PersistencePropertyProvider.processDatabasePropertyDefinitions(
+            List(
+              DynamicTestPropertyProvider.PropertyDef(
+                getName  = allowedName,
+                getValue = "ops-role",
+                getType  = "xs:string"
+              ): org.orbeon.properties.api.PropertyDefinition
+            ).asJava
+          )
+        assert(processed.size == 1, s"Expected `$allowedName` to be accepted by PersistencePropertyProvider")
       }
     }
 
@@ -218,7 +260,7 @@ class AdminAuthorizationTest
       assert(snap.activeUserSessions.map(_.userDisplay) == List("alice"))
     }
 
-    it("must filter forms by operations=admin according to scoped form-builder-permissions.xml") {
+    it("must filter forms by operations=admin according to scoped Forms Admin permissions") {
       implicit val logger: IndentedLogger = new IndentedLogger(LoggerFactory.createLogger(classOf[AdminAuthorizationTest]), false)
 
       val now = Instant.parse("2026-04-01T12:00:00Z")
@@ -287,7 +329,7 @@ class AdminAuthorizationTest
         )
       )
 
-      // System Admin (`*/*`) sees all apps and forms
+      // Global Forms Admin (`*/*`) sees all apps and forms
       assert(
         filterWithPermissions(Map("*" -> Set("*"))) == allForms.map(_.appForm)
       )
@@ -316,54 +358,77 @@ class AdminAuthorizationTest
       }
     }
 
-    it("must authorize System Admin via oxf.fr.admin.roles across Configuration, Console, Forms Admin (with Reindex), and Analytics") {
-      val sysAdminCreds = creds("alice", "sys-admin")
-      val guestCreds    = creds("mallory", "guest")
+    it("must expose only Configuration and Theme Preview when authorized solely via oxf.fr.configuration.roles") {
+      val configCreds = creds("alice", "config-admin")
+      val guestCreds  = creds("mallory", "guest")
 
       DynamicTestPropertyProvider.withOverrides(
-        FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "sys-admin")
+        FormBuilderPermissionsOps.ConfigurationRolesPropertyName -> ("string", "config-admin")
       ) {
-        // Unauthorized role still gets 403 everywhere
-        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(guestCreds)) == 403)
-        assert(connectStatus("/fr/admin",                    GET, Some(guestCreds)) == 403)
-        assert(connectStatus("/fr/service/persistence/reindex", GET, Some(guestCreds)) == 403)
+        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(guestCreds))  == 403)
+        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(configCreds)) == 200)
+        assert(connectStatus("/fr/orbeon/theme-preview/new", GET, Some(configCreds)) == 200)
+
+        // Configuration role must NOT grant Forms Admin, Reindex, Console, or Analytics
+        assert(connectStatus("/fr/admin",                       GET, Some(configCreds)) == 403)
+        assert(connectStatus("/fr/service/persistence/reindex", GET, Some(configCreds)) == 403)
         if (Version.isPE) {
-          assert(connectStatus("/fr/analytics", GET, Some(guestCreds)) == 403)
-          assert(connectStatus("/fr/console",   GET, Some(guestCreds)) == 403)
+          assert(connectStatus("/fr/analytics", GET, Some(configCreds)) == 403)
+          assert(connectStatus("/fr/console",   GET, Some(configCreds)) == 403)
         }
 
-        // System Admin gets 200 on Configuration, Theme Preview, Console, Analytics, and Forms Admin (with Reindex visible)
-        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(sysAdminCreds)) == 200)
-        assert(connectStatus("/fr/orbeon/theme-preview/new", GET, Some(sysAdminCreds)) == 200)
-        if (Version.isPE) {
-          assert(connectStatus("/fr/analytics", GET, Some(sysAdminCreds)) == 200)
-          assert(connectStatus("/fr/console",   GET, Some(sysAdminCreds)) == 200)
-        }
-
-        val (adminStatus, adminDoc) = connectHtml("/fr/admin", Some(sysAdminCreds))
-        assert(adminStatus == 200)
-        // Global Reindex trigger and Reload Properties trigger are active (not xforms-disabled) for System Admin
-        val actionsEnd = adminDoc.selectFirst(".fr-admin-actions-end")
-        assert(actionsEnd != null)
-        val visibleTriggerLabels =
-          actionsEnd.select("button:not(.xforms-disabled)").eachText().asScala.mkString(" | ")
-        assert(visibleTriggerLabels.contains("Reindex"), s"Expected Reindex button for System Admin, got: $visibleTriggerLabels")
-        assert(visibleTriggerLabels.contains("Reload"),  s"Expected Reload Properties button for System Admin, got: $visibleTriggerLabels")
-
-        // Navbar Admin menu on `/fr/forms` exposes all available admin items
-        val (_, formsDoc) = connectHtml("/fr/forms", Some(sysAdminCreds))
+        // Navbar Admin menu on `/fr/forms` exposes Configuration only
+        val (_, formsDoc) = connectHtml("/fr/forms", Some(configCreds))
         val adminNav      = formsDoc.selectFirst(".fr-admin-nav")
         assert(adminNav != null && ! adminNav.hasClass("xforms-disabled"))
-        assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
         assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/orbeon/configuration/new\"]").parent().hasClass("xforms-hidden"))
+        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
         if (Version.isPE) {
-          assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]").parent().hasClass("xforms-hidden"))
-          assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
+          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]").parent().hasClass("xforms-hidden"))
+          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
         }
       }
     }
 
-    it("must expose only Admin Console in navbar and pages when authorized solely via oxf.fr.console.roles") {
+    it("must expose only Forms Admin (with global Reindex and Reload Properties) when authorized solely via oxf.fr.forms-admin.roles") {
+      val formsAdminCreds = creds("bob", "forms-admin")
+      val guestCreds      = creds("mallory", "guest")
+
+      DynamicTestPropertyProvider.withOverrides(
+        FormBuilderPermissionsOps.FormsAdminRolesPropertyName -> ("string", "forms-admin")
+      ) {
+        assert(connectStatus("/fr/admin",                       GET, Some(guestCreds))      == 403)
+        assert(connectStatus("/fr/service/persistence/reindex", GET, Some(guestCreds))      == 403)
+        assert(connectStatus("/fr/orbeon/configuration/new",    GET, Some(formsAdminCreds)) == 403)
+        if (Version.isPE) {
+          assert(connectStatus("/fr/analytics", GET, Some(formsAdminCreds)) == 403)
+          assert(connectStatus("/fr/console",   GET, Some(formsAdminCreds)) == 403)
+        }
+
+        val (adminStatus, adminDoc) = connectHtml("/fr/admin", Some(formsAdminCreds))
+        assert(adminStatus == 200)
+        // Global Reindex trigger and Reload Properties trigger are active for global Forms Admin
+        val actionsEnd = adminDoc.selectFirst(".fr-admin-actions-end")
+        assert(actionsEnd != null)
+        val visibleTriggerLabels =
+          actionsEnd.select("button:not(.xforms-disabled)").eachText().asScala.mkString(" | ")
+        assert(visibleTriggerLabels.contains("Reindex"), s"Expected Reindex button for global Forms Admin, got: $visibleTriggerLabels")
+        assert(visibleTriggerLabels.contains("Reload"),  s"Expected Reload Properties button for global Forms Admin, got: $visibleTriggerLabels")
+
+        // Navbar Admin menu on `/fr/forms` exposes Forms Admin only
+        val (_, formsDoc) = connectHtml("/fr/forms", Some(formsAdminCreds))
+        val adminNav      = formsDoc.selectFirst(".fr-admin-nav")
+        assert(adminNav != null && ! adminNav.hasClass("xforms-disabled"))
+        assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
+        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/orbeon/configuration/new\"]").parent().hasClass("xforms-hidden"))
+        if (Version.isPE) {
+          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]").parent().hasClass("xforms-hidden"))
+          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
+        }
+      }
+    }
+
+    it("must expose only System Console in navbar and pages when authorized solely via oxf.fr.console.roles") {
       assume(Version.isPE)
 
       val sreCreds = creds("ops-user", "sre-ops")

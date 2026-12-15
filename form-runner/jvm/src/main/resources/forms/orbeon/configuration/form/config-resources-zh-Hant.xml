@@ -2130,6 +2130,10 @@
         <label>摘要頁面批次操作流程</label>
         <hint>可對所選列作為批次操作執行的以空格分隔的流程名稱 &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>表單管理授權角色</label>
+        <hint>允許存取表單管理頁面的以逗號或空格分隔的角色名稱 &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>表單管理頁面每頁數量</label>
         <hint>表單管理頁面上每頁顯示的表單數量 &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

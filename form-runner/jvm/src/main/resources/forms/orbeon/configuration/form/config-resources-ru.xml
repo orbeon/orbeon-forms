@@ -2130,6 +2130,10 @@
         <label>Процессы массовых действий на странице общей информации</label>
         <hint>Разделённые пробелами имена процессов, доступных как массовые действия для выбранных строк &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Авторизованные роли для администрирования форм</label>
+        <hint>Разделённые запятыми или пробелами имена ролей, которым разрешён доступ к странице администрирования форм &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Размер страницы администрирования форм</label>
         <hint>Количество форм на странице администрирования форм &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

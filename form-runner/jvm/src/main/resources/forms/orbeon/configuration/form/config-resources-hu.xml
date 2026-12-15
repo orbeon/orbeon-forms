@@ -2130,6 +2130,10 @@
         <label>Összefoglaló tömeges műveleti folyamatai</label>
         <hint>A kijelölt sorokon tömeges műveletként elérhető folyamatnevek szóközzel elválasztva &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Űrlapok adminisztrációjára jogosult szerepkörök</label>
+        <hint>Az Űrlapok adminisztrációja oldal elérésére jogosult szerepkörnevek vesszővel vagy szóközzel elválasztva &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Űrlapok adminisztrációja oldalméret</label>
         <hint>Oldalankénti űrlapok száma az Űrlapok adminisztrációja oldalon &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

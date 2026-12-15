@@ -2130,6 +2130,10 @@
         <label>Özet Sayfası Toplu Eylem Süreçleri</label>
         <hint>Seçili satırlarda toplu eylem olarak kullanılabilen, boşlukla ayrılmış süreç adları &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Form Yönetimi Yetkili Rolleri</label>
+        <hint>Form Yönetimi sayfasına erişmesine izin verilen, virgül veya boşlukla ayrılmış rol adları &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Form Yönetimi Sayfa Boyutu</label>
         <hint>Form Yönetimi sayfasında sayfa başına gösterilen form sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

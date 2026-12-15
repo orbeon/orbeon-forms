@@ -345,7 +345,7 @@ class FormDiscoveryApiTest
         val guestCreds    = Some(Credentials(UserAndGroup("bob",   None), List(SimpleRole("guest")),     Nil))
 
         DynamicTestPropertyProvider.withOverrides(
-          FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "sys-admin")
+          FormBuilderPermissionsOps.FormsAdminRolesPropertyName -> ("string", "sys-admin")
         ) {
           // Guest has end-user `read list` access to app1/form-a, NOT admin access
           assertGetJson("distinct-apps", Json.arr(app1.asJson), credentials = guestCreds)
@@ -377,7 +377,7 @@ class FormDiscoveryApiTest
         val sysAdminCreds = Some(Credentials(UserAndGroup("alice", None), List(SimpleRole("sys-admin")), Nil))
 
         DynamicTestPropertyProvider.withOverrides(
-          FormBuilderPermissionsOps.AdminRolesPropertyName -> ("string", "sys-admin")
+          FormBuilderPermissionsOps.FormsAdminRolesPropertyName -> ("string", "sys-admin")
         ) {
           // 1 app, 1 form: both app filter and form filter hidden; app badge is non-interactive output
           TestForm(AppForm(app1, "form-a"), Map("en" -> "Form A"), Seq.empty, "read list".some).putFormDefinition(version = Version.Specific(1))

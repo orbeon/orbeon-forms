@@ -27,17 +27,18 @@ import org.orbeon.scaxon.SimplePath.*
 
 trait FormBuilderPermissionsOps {
 
-  val AdminRolesPropertyName   = "oxf.fr.admin.roles"
-  val ConsoleRolesPropertyName = "oxf.fr.console.roles"
+  val ConfigurationRolesPropertyName = "oxf.fr.configuration.roles"
+  val ConsoleRolesPropertyName       = "oxf.fr.console.roles"
+  val FormsAdminRolesPropertyName    = "oxf.fr.forms-admin.roles"
 
   private val SupportedFormBuilderPermissionsPaths = List(
     "/config/form-builder-permissions.xml",
     "/config/form-runner-roles.xml"
   )
 
-  def isForbiddenDatabaseAdminProperty(propertyName: String): Boolean = {
+  def isForbiddenDatabaseConfigurationProperty(propertyName: String): Boolean = {
     val trimmed = Option(propertyName).map(_.trimAllToEmpty).getOrElse("")
-    trimmed == AdminRolesPropertyName || trimmed.startsWith(AdminRolesPropertyName + ".")
+    trimmed == ConfigurationRolesPropertyName || trimmed.startsWith(ConfigurationRolesPropertyName + ".")
   }
 
   def parseRoleTokens(raw: String): Set[String] =
@@ -140,46 +141,59 @@ trait FormBuilderPermissionsOps {
   //@XPathFunction
   def isAnalyticsAvailable: Boolean = AnalyticsAvailable
 
-  def hasAnyConfiguredAdminOrFormBuilderRoles(
+  def hasAnyConfiguredFormsAdminOrFormBuilderRoles(
     fbConfigurationOpt: Option[NodeInfo] = formBuilderPermissionsConfiguration,
     propertySet       : PropertySet      = CoreCrossPlatformSupport.properties
   ): Boolean =
-    parseRoleTokens(propertySet.getPropertyOpt(AdminRolesPropertyName).map(_.stringValue).getOrElse("")).nonEmpty ||
+    parseRoleTokens(propertySet.getPropertyOpt(FormsAdminRolesPropertyName).map(_.stringValue).getOrElse("")).nonEmpty ||
       findConfiguredRoles(fbConfigurationOpt).nonEmpty
 
-  def isSystemAdminFor(
-    fbConfigurationOpt: Option[NodeInfo],
-    propertySet       : PropertySet,
-    incomingRoleNames : Set[String]
+  def isConfigurationAuthorizedFor(
+    propertySet      : PropertySet,
+    incomingRoleNames: Set[String]
   ): Boolean = {
-    val configuredAdminRoles =
-      parseRoleTokens(propertySet.getPropertyOpt(AdminRolesPropertyName).map(_.stringValue).getOrElse(""))
-    if (configuredAdminRoles.nonEmpty)
-      matchesConfiguredRoles(configuredAdminRoles, incomingRoleNames)
-    else
-      formBuilderPermissions(fbConfigurationOpt, incomingRoleNames).get("*").exists(_.contains("*"))
+    val configuredRoles =
+      parseRoleTokens(propertySet.getPropertyOpt(ConfigurationRolesPropertyName).map(_.stringValue).getOrElse(""))
+    matchesConfiguredRoles(configuredRoles, incomingRoleNames)
   }
 
   def isConsoleAuthorizedFor(
-    fbConfigurationOpt: Option[NodeInfo],
-    propertySet       : PropertySet,
-    incomingRoleNames : Set[String]
-  ): Boolean =
-    isSystemAdminFor(fbConfigurationOpt, propertySet, incomingRoleNames) || {
-      val configuredConsoleRoles =
-        parseRoleTokens(propertySet.getPropertyOpt(ConsoleRolesPropertyName).map(_.stringValue).getOrElse(""))
-      matchesConfiguredRoles(configuredConsoleRoles, incomingRoleNames)
-    }
+    propertySet      : PropertySet,
+    incomingRoleNames: Set[String]
+  ): Boolean = {
+    val configuredRoles =
+      parseRoleTokens(propertySet.getPropertyOpt(ConsoleRolesPropertyName).map(_.stringValue).getOrElse(""))
+    matchesConfiguredRoles(configuredRoles, incomingRoleNames)
+  }
 
   def formsAdminPermissionsFor(
     fbConfigurationOpt: Option[NodeInfo],
     propertySet       : PropertySet,
     incomingRoleNames : Set[String]
-  ): Map[String, Set[String]] =
-    if (isSystemAdminFor(fbConfigurationOpt, propertySet, incomingRoleNames))
-      Map("*" -> Set("*"))
-    else
+  ): Map[String, Set[String]] = {
+    val configuredFormsAdminRoles =
+      parseRoleTokens(propertySet.getPropertyOpt(FormsAdminRolesPropertyName).map(_.stringValue).getOrElse(""))
+
+    if (configuredFormsAdminRoles.nonEmpty) {
+      if (! matchesConfiguredRoles(configuredFormsAdminRoles, incomingRoleNames))
+        Map.empty
+      else if (findConfiguredRoles(fbConfigurationOpt).isEmpty)
+        Map("*" -> Set("*"))
+      else
+        formBuilderPermissions(fbConfigurationOpt, incomingRoleNames)
+    } else {
       formBuilderPermissions(fbConfigurationOpt, incomingRoleNames)
+    }
+  }
+
+  def isGlobalReindexAuthorizedFor(
+    fbConfigurationOpt: Option[NodeInfo],
+    propertySet       : PropertySet,
+    incomingRoleNames : Set[String]
+  ): Boolean =
+    formsAdminPermissionsFor(fbConfigurationOpt, propertySet, incomingRoleNames)
+      .get("*")
+      .exists(_.contains("*"))
 
   def formsAdminPermissions: Map[String, Set[String]] =
     formsAdminPermissionsFor(
@@ -189,27 +203,25 @@ trait FormBuilderPermissionsOps {
     )
 
   //@XPathFunction
-  def isSystemAdmin: Boolean =
-    isSystemAdminFor(
+  def isConfigurationAuthorized: Boolean =
+    isConfigurationAuthorizedFor(
+      propertySet       = CoreCrossPlatformSupport.properties,
+      incomingRoleNames = currentRequestRolesSafe
+    )
+
+  //@XPathFunction
+  def isGlobalReindexAuthorized: Boolean =
+    isGlobalReindexAuthorizedFor(
       fbConfigurationOpt = formBuilderPermissionsConfiguration,
       propertySet        = CoreCrossPlatformSupport.properties,
       incomingRoleNames  = currentRequestRolesSafe
     )
 
   //@XPathFunction
-  def isConfigurationAuthorized: Boolean =
-    isSystemAdmin
-
-  //@XPathFunction
-  def isGlobalReindexAuthorized: Boolean =
-    isSystemAdmin
-
-  //@XPathFunction
   def isConsoleAuthorized: Boolean =
     isConsoleAuthorizedFor(
-      fbConfigurationOpt = formBuilderPermissionsConfiguration,
-      propertySet        = CoreCrossPlatformSupport.properties,
-      incomingRoleNames  = currentRequestRolesSafe
+      propertySet       = CoreCrossPlatformSupport.properties,
+      incomingRoleNames = currentRequestRolesSafe
     )
 
   //@XPathFunction
@@ -219,10 +231,6 @@ trait FormBuilderPermissionsOps {
   //@XPathFunction
   def hasFormsAdminPermissionForAppForm(app: String, form: String): Boolean =
     hasFormBuilderPermissionForAppForm(formsAdminPermissions, AppForm(app, form))
-
-  //@XPathFunction
-  def isAdminAuthorized: Boolean =
-    isFormsAdminAuthorized || isConfigurationAuthorized || isConsoleAuthorized
 
   //@XPathFunction
   def isFormBuilderAuthorized: Boolean = {

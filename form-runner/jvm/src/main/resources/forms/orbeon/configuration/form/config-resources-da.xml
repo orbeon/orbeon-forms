@@ -2130,6 +2130,10 @@
         <label>Massehandlingsprocesser på resuméside</label>
         <hint>Mellemrumsseparerede procesnavne tilgængelige som massehandlinger for valgte rækker &lt;code class="fr-config-prop-name"&gt;oxf.fr.summary.bulk-processes.*.*&lt;/code&gt;</hint>
     </summary-bulk-processes>
+    <forms-admin-roles>
+        <label>Autoriserede roller til blanketadministration</label>
+        <hint>Komma- eller mellemrumsseparerede rollenavne med adgang til blanketadministrationssiden &lt;code class="fr-config-prop-name"&gt;oxf.fr.forms-admin.roles&lt;/code&gt;</hint>
+    </forms-admin-roles>
     <home-page-size>
         <label>Sidestørrelse for blanketadministration</label>
         <hint>Antal blanketter pr. side på siden Blanketadministration &lt;code class="fr-config-prop-name"&gt;oxf.fr.home.page-size&lt;/code&gt;</hint>

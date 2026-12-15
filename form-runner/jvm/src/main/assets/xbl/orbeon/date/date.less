@@ -34,6 +34,28 @@
             background: var(--orbeon-table-hover-background-color);
         }
     }
+
+    // Today, and the selected day, month or year: colors of the theme, not those of Bootstrap Datepicker, whose
+    // selectors have up to 4 classes. A variable for each state, so that a theme can also keep the colors of Bootstrap
+    // Datepicker, which change with the state.
+    td.day.today:not(.active) {
+        background: var(--orbeon-datepicker-today-background);
+        color: var(--orbeon-datepicker-today-color);
+        box-shadow: var(--orbeon-datepicker-today-box-shadow);
+        &.disabled { background: var(--orbeon-datepicker-today-disabled-background) }
+        &.focused  { background: var(--orbeon-datepicker-today-focus-background) }
+        &:hover    { background: var(--orbeon-datepicker-today-hover-background) }
+    }
+    td.day.active, td span.active:is(.month, .year, .decade, .century) {
+        &, &:hover {
+            background: var(--orbeon-datepicker-selected-background);
+            color: var(--orbeon-datepicker-selected-color);
+            text-shadow: var(--orbeon-datepicker-selected-text-shadow);
+        }
+    }
+    td.day.active.focused:not(:hover) {
+        background: var(--orbeon-datepicker-selected-focus-background);
+    }
 }
 
 .orbeon .fr-grid {

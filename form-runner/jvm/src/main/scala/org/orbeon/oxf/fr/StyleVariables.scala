@@ -249,7 +249,7 @@ object StyleVariables {
   private[fr] val KnownFamilies: List[(String, List[String])] = List(
     "base"     -> List("base", "accent", "link", "page", "form", "body", "view", "focus", "transition", "stripe", "floating"),
     "label"    -> List("label", "hint", "required", "grid", "cell"),
-    "control"  -> List("control", "textarea", "add-on", "checkable", "choice", "segmented", "field", "attachment", "typed", "handwritten", "image", "multiple", "search"),
+    "control"  -> List("control", "textarea", "add-on", "checkable", "choice", "segmented", "field", "attachment", "datepicker", "typed", "handwritten", "image", "multiple", "search"),
     "button"   -> List("button", "buttons"),
     "help"     -> List("help"),
     "alert"    -> List("alert", "active", "info", "warning", "success", "message", "toast"),

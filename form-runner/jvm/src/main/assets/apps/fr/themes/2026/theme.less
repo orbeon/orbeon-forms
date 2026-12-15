@@ -219,21 +219,24 @@
     --orbeon-checkable-disabled-border-color    : var(--orbeon-checkable-border-color);     /* unchecked and disabled */
 
     /* Segmented buttons and choice cards */
-    --orbeon-segmented-background-color      : var(--orbeon-control-background-color);
-    --orbeon-segmented-border-color          : var(--orbeon-control-border-color);
-    --orbeon-choice-cards-background-color   : transparent;
-    --orbeon-choice-cards-padding            : 0;
-    --orbeon-choice-cards-gap                : 8px;
-    --orbeon-choice-cards-border-radius      : calc(var(--orbeon-control-border-radius) + 2px);
-    --orbeon-choice-card-background-color    : var(--orbeon-control-background-color);
-    --orbeon-choice-card-border-color        : var(--orbeon-control-border-color);
-    --orbeon-choice-card-color               : var(--orbeon-base-color);
-    --orbeon-choice-card-hint-color          : var(--orbeon-hint-color);
-    --orbeon-choice-hover-background-color   : color-mix(in oklab, var(--orbeon-accent-color) 6%, var(--orbeon-form-background-color));
-    --orbeon-choice-selected-background-color: color-mix(in oklab, var(--orbeon-accent-color) 12%, var(--orbeon-form-background-color));
-    --orbeon-choice-selected-border-color    : color-mix(in oklab, var(--orbeon-accent-color) 28%, var(--orbeon-control-border-color));
-    --orbeon-choice-selected-color           : var(--orbeon-link-color);
-    --orbeon-choice-selected-box-shadow      : none;
+    --orbeon-segmented-background-color         : var(--orbeon-control-background-color);
+    --orbeon-segmented-border-color             : var(--orbeon-control-border-color);
+    --orbeon-segmented-selected-background-color: color-mix(in oklab, var(--orbeon-accent-color) 28%, var(--orbeon-form-background-color));
+    --orbeon-segmented-selected-border-color    : transparent;
+    --orbeon-segmented-selected-color           : color-mix(in oklab, var(--orbeon-accent-color) 62%, black);
+    --orbeon-choice-cards-background-color      : transparent;
+    --orbeon-choice-cards-padding               : 0;
+    --orbeon-choice-cards-gap                   : 8px;
+    --orbeon-choice-cards-border-radius         : calc(var(--orbeon-control-border-radius) + 2px);
+    --orbeon-choice-card-background-color       : var(--orbeon-control-background-color);
+    --orbeon-choice-card-border-color           : var(--orbeon-control-border-color);
+    --orbeon-choice-card-color                  : var(--orbeon-base-color);
+    --orbeon-choice-card-hint-color             : var(--orbeon-hint-color);
+    --orbeon-choice-hover-background-color      : color-mix(in oklab, var(--orbeon-accent-color) 6%, var(--orbeon-form-background-color));
+    --orbeon-choice-selected-background-color   : color-mix(in oklab, var(--orbeon-accent-color) 12%, var(--orbeon-form-background-color));
+    --orbeon-choice-selected-border-color       : color-mix(in oklab, var(--orbeon-accent-color) 28%, var(--orbeon-control-border-color));
+    --orbeon-choice-selected-color              : var(--orbeon-link-color);
+    --orbeon-choice-selected-box-shadow         : none;
 
     /* Field pills and searchable dropdown pickers */
     --orbeon-field-pill-color                          : var(--orbeon-control-color);
@@ -864,6 +867,9 @@
       --orbeon-checkable-disabled-border-color                 : var(--orbeon-checkable-border-color);
       --orbeon-segmented-background-color                      : var(--orbeon-control-background-color);
       --orbeon-segmented-border-color                          : var(--orbeon-control-border-color);
+      --orbeon-segmented-selected-background-color             : color-mix(in oklab, var(--orbeon-accent-color) 46%, var(--orbeon-form-background-color));
+      --orbeon-segmented-selected-border-color                 : transparent;
+      --orbeon-segmented-selected-color                        : var(--orbeon-accent-contrast-color);
       --orbeon-choice-cards-background-color                   : transparent;
       --orbeon-choice-card-background-color                    : var(--orbeon-control-background-color);
       --orbeon-choice-card-border-color                        : var(--orbeon-control-border-color);

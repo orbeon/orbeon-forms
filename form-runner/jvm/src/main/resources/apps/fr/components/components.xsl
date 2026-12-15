@@ -923,6 +923,7 @@
                         (: Make sure to use `p:doc()` in order to allow caching :)
                         if ($copy-custom-model) then p:doc($custom-model)/*/@xxf:external-events else (),
                         'fr-rpc-request',
+                        'fr-test-validate',
                         'fb-test-pdf-prepare-data'
                     ),
                     ' '
@@ -1331,6 +1332,34 @@
                 <xf:body>
                     ORBEON.fr.private.API.processRpcResponse(id, response);
                 </xf:body>
+            </xf:action>
+
+            <!-- Built-in validation trigger for `test` mode -->
+            <xf:action
+                event="fr-test-validate"
+                if="fr:mode() = 'test'"
+                type="xpath">
+                fr:run-process(
+                    'oxf.fr.detail.process',
+                    'show-relevant-errors
+                     then validate("error")
+                     recover (
+                         show-relevant-errors
+                         then expand-invalid
+                         then xf:show(dialog = "fr-validation-dialog")
+                         then suspend
+                         then xf:dispatch(name = "fr-focus-first-error", targetid = "error-summary-control-bottom")
+                         then terminate-with-failure
+                     )
+                     then (
+                         validate("warning")
+                         then validate("info")
+                         recover (
+                             xf:show(dialog = "fr-validation-dialog")
+                             then suspend
+                         )
+                     )'
+                )
             </xf:action>
 
             <!-- Helper for Form Builder test only -->

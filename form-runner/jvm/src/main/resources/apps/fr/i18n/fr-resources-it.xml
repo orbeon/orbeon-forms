@@ -331,6 +331,7 @@
                     0&lt;È possibile ricontrollare il modulo oppure procedere}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>L'azione di questo pulsante non viene eseguita in modalità di prova.</test-mode-process-disabled>
             <saved-locally-open>Clicca qui per aprire il documento. Le informazioni immesse veranno visualizzate sullo strumento, come era nel momento in cui é stato salvato il tuo lavoro.</saved-locally-open>
             <upload-in-progress>Ci sono operazioni di caricamento in corso. Si prega di riprovalo una volta che il caricamento del file è stato completato o annullato.</upload-in-progress>
             <upload-start>Il caricamento ha iniziato</upload-start>

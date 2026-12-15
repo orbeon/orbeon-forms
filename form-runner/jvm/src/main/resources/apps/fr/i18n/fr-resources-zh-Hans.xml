@@ -326,6 +326,7 @@
                     0&lt;您可以选择先查看'{1,choice,1#它|1&lt;它们}'或忽略'{1,choice,1#它|1&lt;它们}'并继续操作}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>此按钮的操作在测试模式下不会运行。</test-mode-process-disabled>
             <saved-locally-open>点击此处打开文档。将显示您在保存工作时输入的数据。</saved-locally-open>
             <upload-in-progress>文件上传正在进行中。请在文件上传完成或被取消后重试。</upload-in-progress>
             <upload-start>上传开始</upload-start>

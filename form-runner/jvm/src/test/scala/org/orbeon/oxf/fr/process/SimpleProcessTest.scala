@@ -1036,5 +1036,86 @@ extends DocumentTestBase
         }
       }
     }
+
+    describe("Recursive process AST safety check (`isProcessAllowed`) for `test` mode") {
+
+      def makeInterpreter(subProcesses: Map[String, String], suspendedOpt: Option[String] = None): TestProcessInterpreter =
+        new TestProcessInterpreter {
+          suspendedOpt.foreach(cont => writeSuspendedProcess("test-id", cont))
+
+          override def extensionActions: Iterable[(String, Action)] =
+            (SimpleProcessCommon.SafeTestModeActions ++ Set("save", "send", "navigate", "review", "xf:send"))
+              .map(_ -> ((_: ActionParams) => ActionResult.Sync(Success(()))))
+
+          override def findProcessByName(scope: String, name: String): Option[String] =
+            subProcesses.get(name)
+        }
+
+      it("must allow safe primitive and transitive subprocess chains and reject unsafe primitives, cycles, AVTs, and unsafe continuations") {
+        val interp = makeInterpreter(
+          Map(
+            "safe-leaf"      -> """control-setvalue(control = "first-name", value = "'Alice'") then collapse-all""",
+            "safe-chain"     -> """process("safe-leaf") then expand-all""",
+            "unsafe-leaf"    -> """validate("error") then send(uri = "http://example.org/hook")""",
+            "unsafe-chain"   -> """safe-chain then process(name = "unsafe-leaf")""",
+            "cycle-a"        -> """collapse-all then cycle-b""",
+            "cycle-b"        -> """expand-all then process("cycle-a")""",
+            "save"           -> """collapse-all""" // shadowed by primitive `save` action!
+          )
+        )
+
+        val isSafe = SimpleProcessCommon.SafeTestModeActions.contains _
+
+        // Safe direct & transitive processes
+        assert(interp.isProcessAllowed("oxf.fr.detail.process", "", isSafe))
+        assert(interp.isProcessAllowed("oxf.fr.detail.process", "collapse-all then expand-all", isSafe))
+        assert(interp.isProcessAllowed("oxf.fr.detail.process", """if ("true()") then safe-chain else collapse-all""", isSafe))
+        assert(interp.isProcessAllowed("oxf.fr.detail.process", """xf:show("fr-clear-confirm-dialog") then suspend then xf:dispatch(name = "fr-clear", targetid = "fr-persistence-model")""", isSafe))
+
+        // Unsafe primitives (including `save` shadowing a subprocess named `save`)
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", "save", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", """navigate("/fr/")""", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", "review", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", """xf:send("my-submission")""", isSafe))
+
+        // Transitive unsafe subprocess, cycles, missing subprocess, syntax error, and dynamic AVTs
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", "unsafe-chain", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", """if ("false()") then unsafe-chain else collapse-all""", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", "cycle-a", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", "non-existent-subprocess", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", "then invalid syntax", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", """process("{//dynamic-step}")""", isSafe))
+        assert(! interp.isProcessAllowed("oxf.fr.detail.process", """process(name = "step-{//num}")""", isSafe))
+
+        // `resume` with safe vs. unsafe suspended continuation
+        val safeResumeInterp   = makeInterpreter(Map.empty, suspendedOpt = Some("nop then collapse-all"))
+        val unsafeResumeInterp = makeInterpreter(Map.empty, suspendedOpt = Some("nop then save"))
+        assert(safeResumeInterp.isProcessAllowed("oxf.fr.detail.process", "resume", isSafe))
+        assert(! unsafeResumeInterp.isProcessAllowed("oxf.fr.detail.process", "resume", isSafe))
+      }
+
+      it("must approve built-in UI/validation/wizard processes and reject persistence/export/navigation processes on a live Form Runner document") {
+        val (processorService, docOpt, _) = runFormRunner("issue", "2238", "new")
+        withTestExternalContext { _ =>
+          withFormRunnerDocument(processorService, docOpt.get) {
+            def isButtonAllowed(name: String): Boolean =
+              SimpleProcess.findResolvedProcessByName("oxf.fr.detail.process", name).exists { resolved =>
+                SimpleProcess.isProcessAllowed(
+                  "oxf.fr.detail.process",
+                  resolved.source,
+                  SimpleProcess.isSafeTestModeAction,
+                  Set("oxf.fr.detail.process" -> name)
+                )
+              }
+
+            for (safeBtn <- List("clear", "validate", "collapse-all", "expand-all", "wizard-prev", "wizard-next", "wizard-toc", "approve"))
+              assert(isButtonAllowed(safeBtn), s"expected `$safeBtn` to be allowed in test mode")
+
+            for (unsafeBtn <- List("save-final", "save-progress", "save", "submit", "review", "edit", "summary", "home", "close", "new", "pdf", "tiff", "excel-export", "xml-export", "send", "email"))
+              assert(! isButtonAllowed(unsafeBtn), s"expected `$unsafeBtn` to be blocked in test mode")
+          }
+        }
+      }
+    }
   }
 }

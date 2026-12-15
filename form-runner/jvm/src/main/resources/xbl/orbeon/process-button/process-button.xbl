@@ -51,7 +51,9 @@
                             ()"/>
             <xf:var name="loading-indicator"
                     value="
-                        if (exists($meta-loading-indicator-opt)) then
+                        if (fr:mode() = 'test' and not(fr:is-browser-environment())) then
+                            ''
+                        else if (exists($meta-loading-indicator-opt)) then
                             $meta-loading-indicator-opt
                         else
                             string((xxf:property($loading-indicator-property), '')[1])"/>

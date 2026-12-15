@@ -331,6 +331,7 @@
                     0&lt;'{1,choice,1#Onu|1&lt;Onları}' önce incelemeyi veya '{1,choice,1#onu|1&lt;onları}' görmezden gelip işleme devam etmeyi seçebilirsiniz}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Bu düğmenin eylemi test modunda çalıştırılmaz.</test-mode-process-disabled>
             <saved-locally-open>Belgeyi açmak için buraya tıklayın. Girdiğiniz veriler, çalışmanızı kaydettiğiniz zamanki haliyle gösterilecektir.</saved-locally-open>
             <upload-in-progress>Devam eden dosya yüklemeleri var. Lütfen dosya yüklemesi tamamlandıktan veya iptal edildikten sonra tekrar deneyin.</upload-in-progress>
             <upload-start>Yükleme başladı</upload-start>

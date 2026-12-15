@@ -938,6 +938,15 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
     toggle("fr-message-success")
   }
 
+  // Display an informational message
+  //@XPathFunction
+  def infoMessage(message: String): Unit = {
+    toggle("fr-message-none")
+    setvalue(persistenceInstance.rootElement / "message", message)
+    nextMessageSeq()
+    toggle("fr-message-info")
+  }
+
   // Display an error message
   //@XPathFunction
   def errorMessage(message: String): Unit = errorMessage(message, MessageAppearance.Dialog)

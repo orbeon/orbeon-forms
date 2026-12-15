@@ -318,6 +318,7 @@
             <validation-dialog-title>フォームの検証メッセージを確認</validation-dialog-title>
             <validation-dialog-message>このフォームには {1,choice,0#メッセージはありません|1#'{0,choice,0#エラー|1#警告|2#情報メッセージ|3#メッセージ}'が1件あります|1&lt;'{0,choice,0#エラー|1#警告|2#情報メッセージ|3#メッセージ}'が{1,number,integer}件あります}。{0,choice,0#すべてのフィールドを正しく入力してから再試行してください|0&lt;確認するか、無視して操作を続行できます}。</validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>このボタンのアクションはテストモードでは実行されません。</test-mode-process-disabled>
             <saved-locally-open>ドキュメントを開くにはここをクリックしてください。保存時のデータが表示されます。</saved-locally-open>
             <upload-in-progress>ファイルのアップロードが進行中です。アップロードが完了するかキャンセルされるまでお待ちください。</upload-in-progress>
             <upload-start>アップロードが開始されました</upload-start>

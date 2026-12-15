@@ -331,6 +331,7 @@
                     0&lt;Du kan velge å gjennomgå '{1,choice,1#den|1&lt;dem}' først, eller å ignorere '{1,choice,1#den|1&lt;dem}' og fortsette med operasjonen}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Handlingen for denne knappen kjøres ikke i testmodus.</test-mode-process-disabled>
             <saved-locally-open>Klikk her for å åpne dokumentet. Informasjonen du skrev inn, vil bli vist i verktøyet slik det var da det ble lagret.</saved-locally-open>
             <upload-in-progress>Vennligst prøv igjen etter at filopplasting er ferdig eller har blitt kansellert.</upload-in-progress>
             <upload-start>Opplasting startet</upload-start>

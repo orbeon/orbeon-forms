@@ -331,6 +331,7 @@
                     0&lt;Voit valita käytkö läpi '{1,choice,1#sen|1&lt;ne}' ensin vai sivuutatko '{1,choice,1#sen|1&lt;ne}' ja jatkat operaatiota}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Tämän painikkeen toimintoa ei suoriteta testitilassa.</test-mode-process-disabled>
             <saved-locally-open>Klikkaa tästä dokumentin avataksesi. Syöttämäsi tiedot näytetään siten, kuin ne olivat tallentaessasi työsi.</saved-locally-open>
             <upload-in-progress>Tiedoston lataaminen käynnissä. Ole hyvä ja yritä latausten päätyttyä tai keskeytettyä uudelleen.</upload-in-progress>
             <upload-start>Tiedoston lähetys aloitettu</upload-start>

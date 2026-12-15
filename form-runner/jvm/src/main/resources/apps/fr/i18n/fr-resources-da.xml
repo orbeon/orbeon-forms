@@ -325,6 +325,7 @@
                     0&lt;Du kan vælge at tjekke '{1,choice,1#den|1&lt;dem}' først eller ignorere '{1,choice,1#den|1&lt;dem}' og fortsætte}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Denne knaps handling køres ikke i testtilstand.</test-mode-process-disabled>
             <saved-locally-open>Klik her for at åbne dokument. Informationer du har skrevet i blanketten vil blive vist som da den blev gemt.</saved-locally-open>
             <upload-in-progress>Prøv igen når fil-indlæsningen er færdig eller blevet afbrudt.</upload-in-progress>
             <upload-start>Indlæsning starter</upload-start>

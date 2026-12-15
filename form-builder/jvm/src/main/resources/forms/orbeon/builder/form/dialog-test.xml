@@ -217,6 +217,22 @@
     </xh:div>
     <xh:div class="fr-dialog-buttons">
         <xh:span>
+            <xf:trigger>
+                <xf:label mediatype="text/html" value="$fr-resources/buttons/validate"/>
+                <xf:action event="DOMActivate" type="javascript">
+                    <xf:body>
+                        const contentWindow = window.document.querySelector("iframe.fb-test-iframe")?.contentWindow;
+                        const formElem      = contentWindow?.document?.querySelector("form");
+                        if (contentWindow?.ORBEON?.xforms?.Document &amp;&amp; formElem)
+                            contentWindow.ORBEON.xforms.Document.dispatchEvent({
+                                targetId:  "fr-form-model",
+                                form:      formElem,
+                                eventName: "fr-test-validate"
+                            });
+                    </xf:body>
+                </xf:action>
+            </xf:trigger>
+
             <xf:trigger ref="instance('fb-triggers-instance')/test-pdf">
                 <xf:label mediatype="text/html" value="$fr-resources/buttons/test-pdf"/>
                 <xf:action event="DOMActivate">

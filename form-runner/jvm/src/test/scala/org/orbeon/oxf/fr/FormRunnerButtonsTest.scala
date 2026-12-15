@@ -1,11 +1,20 @@
 package org.orbeon.oxf.fr
 
+import org.orbeon.connection.StreamedContent
 import org.orbeon.dom.QName
+import org.orbeon.io.CharsetNames
+import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.XMLNames.{FR, FRPrefix}
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.oxf.xforms.XFormsContainingDocument
+import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
-import org.orbeon.oxf.xforms.control.XFormsSingleNodeControl
+import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFormsSingleNodeControl, XFormsValueControl}
+import org.orbeon.oxf.xforms.control.controls.XFormsSwitchControl
+import org.orbeon.oxf.xforms.event.EventCollector
+import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xbl.Wizard
 import org.orbeon.xforms.XFormsNames
 import org.scalatest.funspec.AnyFunSpecLike
 
@@ -141,6 +150,255 @@ class FormRunnerButtonsTest
           withFormRunnerDocument(processorService, doc) {
             // `view` bar is overridden to `edit` only (omitting `pdf`)
             assert(findButtonControl(doc, "pdf").isEmpty)
+          }
+        }
+      }
+    }
+
+    describe("Form Builder `test` mode buttons and process safety gate") {
+
+      val ButtonComponentQNames = Set(
+        QName("ladda-button", FRPrefix, FR),
+        QName("trigger",      FRPrefix, FR),
+      )
+
+      def findButtonControl(doc: XFormsContainingDocument, name: String): Option[XFormsSingleNodeControl] =
+        ControlsIterator(doc.controls.getCurrentControlTree)
+          .collectFirst {
+            case control: XFormsSingleNodeControl
+              if ButtonComponentQNames(control.staticControl.qName) &&
+                control.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[List]().contains(s"fr-$name-button")) =>
+              control
+          }
+
+      def findProcessButtonWrapper(doc: XFormsContainingDocument, name: String): Option[XFormsComponentControl] =
+        ControlsIterator(doc.controls.getCurrentControlTree)
+          .collectFirst {
+            case control: XFormsComponentControl
+              if control.staticControl.qName == QName("process-button", FRPrefix, FR) &&
+                ControlsIterator(control, includeSelf = false).exists {
+                  case c: XFormsSingleNodeControl =>
+                    c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[List]().contains(s"fr-$name-button"))
+                  case _ => false
+                } =>
+              control
+          }
+
+      def activateButton(buttonCtrl: XFormsSingleNodeControl)(implicit ec: ExternalContext): Unit = {
+        val innerTrigger =
+          ControlsIterator(buttonCtrl, includeSelf = false)
+            .collectFirst { case c: XFormsControl if c.staticControl.localName == "trigger" => c }
+            .getOrElse(buttonCtrl)
+        activateControlWithEvent(innerTrigger.effectiveId)
+      }
+
+      def testWizardFormXml(includeMetadataButtons: Boolean): String = {
+        val metadataButtonsAndProcesses =
+          if (includeMetadataButtons)
+            """<detail-buttons>
+              |    <bar name="edit">summary clear wizard-prev wizard-next fill-sample unsafe-hook save-final review</bar>
+              |    <bar name="inner">collapse-all</bar>
+              |</detail-buttons>
+              |<processes>
+              |    <process name="fill-sample">xf:setvalue(ref = "//field-1", value = "'Sample'")</process>
+              |    <process name="unsafe-hook">send(uri = "http://example.org/hook")</process>
+              |    <process name="wizard-next">save-progress then wizard-next</process>
+              |</processes>
+              |<resources>
+              |    <resource xml:lang="*">
+              |        <buttons>
+              |            <button name="fill-sample" html="false">Fill Sample</button>
+              |            <button name="unsafe-hook" html="false">Unsafe Hook</button>
+              |        </buttons>
+              |    </resource>
+              |</resources>""".stripMargin
+          else
+            ""
+
+        s"""<?xml version="1.0" encoding="UTF-8"?>
+           |<xh:html
+           |    xmlns:xh="http://www.w3.org/1999/xhtml"
+           |    xmlns:xf="http://www.w3.org/2002/xforms"
+           |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           |    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+           |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+           |    <xh:head>
+           |        <xh:title>Test Mode Buttons</xh:title>
+           |        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+           |            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+           |                <form>
+           |                    <section-1>
+           |                        <grid-1>
+           |                            <field-1/>
+           |                        </grid-1>
+           |                    </section-1>
+           |                    <section-2>
+           |                        <grid-2>
+           |                            <field-2/>
+           |                        </grid-2>
+           |                    </section-2>
+           |                </form>
+           |            </xf:instance>
+           |            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+           |                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+           |                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+           |                        <xf:bind id="field-1-bind" name="field-1" ref="field-1" required="true()"/>
+           |                    </xf:bind>
+           |                </xf:bind>
+           |                <xf:bind id="section-2-bind" name="section-2" ref="section-2">
+           |                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+           |                        <xf:bind id="field-2-bind" name="field-2" ref="field-2"/>
+           |                    </xf:bind>
+           |                </xf:bind>
+           |            </xf:bind>
+           |            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+           |                <metadata>
+           |                    <application-name>acme</application-name>
+           |                    <form-name>test-buttons</form-name>
+           |                    <title xml:lang="en">Test Mode Buttons</title>
+           |                    <wizard>true</wizard>
+           |                    $metadataButtonsAndProcesses
+           |                </metadata>
+           |            </xf:instance>
+           |            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all"><attachments/></xf:instance>
+           |            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+           |                <resources>
+           |                    <resource xml:lang="en">
+           |                        <field-1><label>Field 1</label><hint/></field-1>
+           |                        <field-2><label>Field 2</label><hint/></field-2>
+           |                        <section-1><label>Section 1</label></section-1>
+           |                        <section-2><label>Section 2</label></section-2>
+           |                    </resource>
+           |                </resources>
+           |            </xf:instance>
+           |        </xf:model>
+           |    </xh:head>
+           |    <xh:body>
+           |        <fr:view>
+           |            <fr:body>
+           |                <fr:section id="section-1-section" bind="section-1-bind">
+           |                    <xf:label ref="$$form-resources/section-1/label"/>
+           |                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+           |                        <fr:c y="1" x="1" w="12">
+           |                            <xf:input id="field-1-control" bind="field-1-bind">
+           |                                <xf:label ref="$$form-resources/field-1/label"/>
+           |                                <xf:hint ref="$$form-resources/field-1/hint"/>
+           |                            </xf:input>
+           |                        </fr:c>
+           |                    </fr:grid>
+           |                </fr:section>
+           |                <fr:section id="section-2-section" bind="section-2-bind">
+           |                    <xf:label ref="$$form-resources/section-2/label"/>
+           |                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+           |                        <fr:c y="1" x="1" w="12">
+           |                            <xf:input id="field-2-control" bind="field-2-bind">
+           |                                <xf:label ref="$$form-resources/field-2/label"/>
+           |                                <xf:hint ref="$$form-resources/field-2/hint"/>
+           |                            </xf:input>
+           |                        </fr:c>
+           |                    </fr:grid>
+           |                </fr:section>
+           |            </fr:body>
+           |        </fr:view>
+           |    </xh:body>
+           |</xh:html>""".stripMargin
+      }
+
+      it("must render metadata-configured buttons in `test` mode, run safe actions, block unsafe actions with an info toast, fall back on overridden wizard navigation, and handle `fr-test-validate`") {
+        val formBytes = testWizardFormXml(includeMetadataButtons = true).getBytes(CharsetNames.Utf8)
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app     = "acme",
+            form    = "test-buttons",
+            mode    = "test",
+            content = Some(StreamedContent.fromBytes(formBytes, Some("application/xml")))
+          )
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+            // 1. All configured edit + inner buttons render (including `summary`, which depends on `fr:can-list()`)
+            for (btn <- List("summary", "clear", "wizard-prev", "wizard-next", "fill-sample", "unsafe-hook", "save-final", "review", "collapse-all"))
+              assert(findButtonControl(doc, btn).isDefined, s"expected `$btn` button to be rendered in test mode")
+
+            // `save-final` uses `fr:trigger` (loading indicator suppressed in online `test` mode)
+            assert(findButtonControl(doc, "save-final").get.staticControl.qName.localName == "trigger")
+
+            // Last button (`review`) gets `xxforms-primary` (not `xxforms-inverse`)
+            val reviewWrapperClasses =
+              findProcessButtonWrapper(doc, "review")
+                .flatMap(_.extensionAttributeValue(XFormsNames.CLASS_QNAME))
+                .getOrElse("")
+            assert(reviewWrapperClasses.contains("xforms-trigger-appearance-xxforms-primary"))
+            assert(! reviewWrapperClasses.contains("xforms-trigger-appearance-xxforms-inverse"))
+
+            // 2. Dispatching `fr-test-validate` while required `field-1` is empty opens `fr-validation-dialog`
+            dispatch(name = "fr-test-validate", effectiveId = "fr-form-model")
+            val validationDialog = resolveObject[XFormsControl]("fr-validation-dialog").get
+            assert(validationDialog.isRelevant)
+            XFormsAPI.hide("fr-validation-dialog")
+
+            // 3. Activating unsafe buttons (`save-final`, `unsafe-hook`, `summary`) is suppressed and displays `fr-message-info`
+            for (unsafeBtn <- List("save-final", "unsafe-hook", "summary")) {
+              activateButton(findButtonControl(doc, unsafeBtn).get)
+              assert(doc.getNonJavaScriptLoadsToRun.isEmpty)
+              assert((FormRunner.persistenceInstance.rootElement / "message").stringValue == "This button's action does not run in Test mode.")
+              val messagesSwitch =
+                ControlsIterator(doc.controls.getCurrentControlTree)
+                  .collectFirst {
+                    case s: XFormsSwitchControl if s.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.contains("fr-messages")) => s
+                  }
+              assert(messagesSwitch.exists(_.selectedCaseIfRelevantOpt.exists(_.getId == "fr-message-info")))
+            }
+
+            // 4. Activating safe custom button `fill-sample` runs its `xf:setvalue` process
+            activateButton(findButtonControl(doc, "fill-sample").get)
+            val field1Ctrl = resolveObject[XFormsValueControl]("field-1-control").get
+            assert(field1Ctrl.getValue(EventCollector.Throw) == "Sample")
+
+            // 5. Overridden `wizard-next` (`save-progress then wizard-next`) falls back to built-in `wizard-next` so Section 2 becomes active
+            assert(Wizard.isWizardFirstPage && ! Wizard.isWizardLastPage)
+            activateButton(findButtonControl(doc, "wizard-next").get)
+            assert(! Wizard.isWizardFirstPage && Wizard.isWizardLastPage)
+          }
+        }
+      }
+
+      it("must render property-configured buttons (Configuration editor) in `test` mode and block overridden standard buttons that invoke unsafe actions") {
+        DynamicTestPropertyProvider.withOverrides(
+          "oxf.fr.detail.buttons.acme.test-buttons"       -> ("string", "summary clear email save-final"),
+          "oxf.fr.detail.process.clear.acme.test-buttons" -> ("string", """send(uri = "http://example.org/audit") then reset-form-data""")
+        ) {
+          val formBytes = testWizardFormXml(includeMetadataButtons = false).getBytes(CharsetNames.Utf8)
+          val (processorService, docOpt, _) =
+            runFormRunner(
+              app     = "acme",
+              form    = "test-buttons",
+              mode    = "test",
+              content = Some(StreamedContent.fromBytes(formBytes, Some("application/xml")))
+            )
+          val doc = docOpt.get
+
+          withTestExternalContext { implicit ec =>
+            withFormRunnerDocument(processorService, doc) {
+              for (btn <- List("summary", "clear", "email", "save-final"))
+                assert(findButtonControl(doc, btn).isDefined, s"expected property-configured `$btn` to render in test mode")
+              assert(findButtonControl(doc, "review").isEmpty)
+
+              val saveWrapperClasses =
+                findProcessButtonWrapper(doc, "save-final")
+                  .flatMap(_.extensionAttributeValue(XFormsNames.CLASS_QNAME))
+                  .getOrElse("")
+              assert(saveWrapperClasses.contains("xforms-trigger-appearance-xxforms-primary"))
+
+              // Populate `field-1`, then click `clear` (overridden with `send(...) then reset-form-data`): must be blocked!
+              val field1Ctrl = resolveObject[XFormsValueControl]("field-1-control").get
+              setControlValueWithEventSearchNested(field1Ctrl.effectiveId, "Keep Me")
+
+              activateButton(findButtonControl(doc, "clear").get)
+              assert(field1Ctrl.getValue(EventCollector.Throw) == "Keep Me")
+              assert((FormRunner.persistenceInstance.rootElement / "message").stringValue == "This button's action does not run in Test mode.")
+            }
           }
         }
       }

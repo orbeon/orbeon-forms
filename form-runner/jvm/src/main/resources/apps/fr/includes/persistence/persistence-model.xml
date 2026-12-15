@@ -200,6 +200,12 @@
 
         </xf:action> <!-- `$mode = 'new'` -->
 
+        <!-- Grant all operations in `test` mode so button visibility functions (`fr:can-list()`, `fr:can-update()`, etc.) evaluate to `true()` -->
+        <xf:setvalue
+            if="$mode = 'test'"
+            ref="instance('fr-authorized-operations')"
+            value="'*'"/>
+
         <xf:action if="xxf:is-blank(instance('fr-persistence-instance')/found-document-message-to-show)">
             <!-- Run actions "before the data's initial values are calculated" -->
             <xf:dispatch
@@ -313,7 +319,9 @@
                 <xf:setvalue
                     ref="instance('fr-authorized-operations')"
                     value="
-                        if ($is-background) then
+                        if ($mode = 'test') then
+                            '*'
+                        else if ($is-background) then
                             xxf:get-request-header('orbeon-operations')[1]
                         else
                             frf:authorizedOperationsForDetailModeOrThrow(

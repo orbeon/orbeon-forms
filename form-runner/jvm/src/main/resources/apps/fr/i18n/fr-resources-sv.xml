@@ -331,6 +331,7 @@
                     0&lt;Du kan granska detta nu eller senare}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Den här knappens åtgärd körs inte i testläge.</test-mode-process-disabled>
             <saved-locally-open>Klicka för att öppna ett formulär.</saved-locally-open>
             <upload-in-progress>Filer håller på att överföras. Försök igen när överföringen är avslutad.</upload-in-progress>
             <upload-start>Överföring startas</upload-start>

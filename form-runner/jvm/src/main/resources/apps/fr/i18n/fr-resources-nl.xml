@@ -331,6 +331,7 @@
                     0&lt;U kunt '{1,choice,1#deze|1&lt;deze}' eerst bekijken of negeren en doorgaan met de bewerking}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>De actie van deze knop wordt niet uitgevoerd in de testmodus.</test-mode-process-disabled>
             <saved-locally-open>Klik hier om het document te openen. De informatie die u hebt ingevoerd wordt weergegeven zoals deze was toen u uw werk heeft opgeslagen.</saved-locally-open>
             <upload-in-progress>Er zijn bestanduploads bezig. Probeer opnieuw als de bestandupload is voltooid of geannuleerd.</upload-in-progress>
             <upload-start>Upload gestart</upload-start>

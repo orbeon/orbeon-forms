@@ -331,6 +331,7 @@
                     0&lt;Sie können das Formular nochmals überprüfen, oder fortfahren}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Die Aktion dieser Schaltfläche wird im Testmodus nicht ausgeführt.</test-mode-process-disabled>
             <saved-locally-open>Klicken Sie hier, um das Dokument zu öffnen. Die Inhalte werden so angezeigt, wie sie im Moment der Speicherung Ihrer Arbeit waren.</saved-locally-open>
             <upload-in-progress>Es werden im Moment schon Dateien hochgeladen. Bitte versuchen Sie es erneut, sobald die Dateien erfolgreich hochgeladen oder das Hochladen abgebrochen wurde.</upload-in-progress>
             <upload-start>Hochladen gestartet</upload-start>

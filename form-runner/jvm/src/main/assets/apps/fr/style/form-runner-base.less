@@ -510,7 +510,7 @@
     }
 
     // Messages
-    .fr-message-success, .fr-message-error {
+    .fr-message-success, .fr-message-error, .fr-message-info {
         display: block;
         box-sizing: border-box;
         width: 100%;
@@ -541,6 +541,11 @@
         &.alert-error::before {
             content: "\f06a";
             color  : var(--orbeon-alert-error-icon-color);
+        }
+
+        &.alert-info::before {
+            content: "\f05a";
+            color  : var(--orbeon-alert-info-icon-color);
         }
     }
 
@@ -579,6 +584,12 @@
             color            : var(--orbeon-alert-error-color);
             background-color : var(--orbeon-alert-error-background-color);
             border-color     : var(--orbeon-alert-error-border-color);
+        }
+
+        .fr-message-toast-info {
+            color            : var(--orbeon-alert-info-color);
+            background-color : var(--orbeon-alert-info-background-color);
+            border-color     : var(--orbeon-alert-info-border-color);
         }
     }
 

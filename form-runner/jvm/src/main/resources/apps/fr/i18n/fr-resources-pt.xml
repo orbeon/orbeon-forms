@@ -331,6 +331,7 @@
                     0&lt;Pode optar por revê-'{1,choice,1#lo(a)|1&lt;los(as)}' primeiro ou ignorá-'{1,choice,1#lo(a)|1&lt;los(as)}' e continuar com a operação}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>A ação deste botão não é executada no modo de teste.</test-mode-process-disabled>
             <saved-locally-open>Clique aqui para abrir o documento. A informação que introduziu será exibida na ferramenta como estava no momento em que guardou o seu trabalho.</saved-locally-open>
             <upload-in-progress>Existem documentos a serem carregados. Por favor, tente novamente quando o carregamento dos documentos for concluído ou cancelado.</upload-in-progress>
             <upload-start>Carregamento iniciado</upload-start>

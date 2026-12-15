@@ -352,6 +352,68 @@ trait ProcessInterpreter extends Logging {
     findResolvedProcessByName(scope, name) getOrElse
       (throw new IllegalArgumentException(s"Non-existing process: $name in scope $scope"))
 
+  def isProcessAllowed(
+    scope                : String,
+    process              : String,
+    isSafePrimitiveAction: String => Boolean,
+    visited              : Set[(String, String)] = Set.empty
+  ): Boolean = {
+    val knownActionNames  = AllAllowedActions.keySet
+    val ResumeActionNames = Set("resume", "resume-with-success", "resume-with-failure")
+
+    def checkProcessString(proc: String, currentVisited: Set[(String, String)]): Boolean =
+      ! proc.nonAllBlank ||
+        Try(ProcessParser.parse(proc)).toOption.exists(isExprAllowed(_, currentVisited))
+
+    def isNamedSubProcessAllowed(subName: String, currentVisited: Set[(String, String)]): Boolean = {
+      val key: (String, String) = (scope, subName)
+      if (currentVisited.contains(key))
+        false
+      else
+        findResolvedProcessByName(scope, subName).exists { resolved =>
+          checkProcessString(resolved.source, currentVisited + key)
+        }
+    }
+
+    def isActionAllowed(action: ActionNode, currentVisited: Set[(String, String)]): Boolean =
+      if (action.name == "process") {
+        action.params.get(Some("name")) match {
+          case Some(rawName) if XMLUtils.maybeAVT(rawName) =>
+            false
+          case rawNameOpt =>
+            rawNameOpt.flatMap(_.trimAllToOpt).orElse(action.params.get(None).flatMap(_.trimAllToOpt)) match {
+              case Some(subName) if ! XMLUtils.maybeAVT(subName) =>
+                isNamedSubProcessAllowed(subName, currentVisited)
+              case _ =>
+                false
+            }
+        }
+      } else if (ResumeActionNames.contains(action.name)) {
+        isSafePrimitiveAction(action.name) &&
+          Try(readSuspendedProcess).toOption.flatMap(_.toOption).forall { case (_, continuation) =>
+            checkProcessString(continuation, currentVisited)
+          }
+      } else if (knownActionNames.contains(action.name)) {
+        isSafePrimitiveAction(action.name)
+      } else {
+        isNamedSubProcessAllowed(action.name, currentVisited)
+      }
+
+    def isExprAllowed(expr: ExprNode, currentVisited: Set[(String, String)]): Boolean =
+      expr match {
+        case a: ActionNode =>
+          isActionAllowed(a, currentVisited)
+        case GroupNode(first, rest) =>
+          isExprAllowed(first, currentVisited) &&
+            rest.forall { case (_, nextExpr) => isExprAllowed(nextExpr, currentVisited) }
+        case ConditionNode(_, thenBranch, elseBranchOpt) =>
+          isExprAllowed(thenBranch, currentVisited) &&
+            elseBranchOpt.forall(isExprAllowed(_, currentVisited))
+      }
+
+    checkProcessString(process, visited)
+  }
+
   // Main entry point for starting a process associated with a named button
   def runProcessByName(scope: String, name: String): ProcessResult =
     withRunProcess(scope, name) {

@@ -1697,6 +1697,32 @@
                             </xh:div>
                         </xh:div>
                     </xf:case>
+                    <xf:case id="fr-message-info">
+                        <xsl:if test="$messages-delay gt 0">
+                            <xf:action event="xforms-select">
+                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}">
+                                    <xf:property name="seq" value="instance('fr-persistence-instance')/message/@seq/string()"/>
+                                </xf:dispatch>
+                            </xf:action>
+                        </xsl:if>
+                        <xf:action event="xforms-select" type="javascript">
+                            <xf:body><![CDATA[
+                                document.querySelectorAll('.fr-messages-toast-container .toast').forEach(function(t) {
+                                    t.classList.add('show');
+                                });
+                            ]]></xf:body>
+                        </xf:action>
+                        <xh:div class="toast-container position-fixed {$messages-position-classes} p-3 fr-messages-toast-container">
+                            <xh:div class="toast align-items-center fr-message-toast-info fade show" role="status" aria-live="polite" aria-atomic="true">
+                                <xh:div class="d-flex">
+                                    <xh:div class="toast-body">
+                                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-info"/>
+                                    </xh:div>
+                                    <xh:button type="button" class="btn-close me-2 m-auto" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
+                                </xh:div>
+                            </xh:div>
+                        </xh:div>
+                    </xf:case>
 
                 </xf:switch>
             </xsl:when>
@@ -1715,6 +1741,9 @@
                     </xf:case>
                     <xf:case id="fr-message-error">
                         <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-error alert alert-error"/>
+                    </xf:case>
+                    <xf:case id="fr-message-info">
+                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-info alert alert-info"/>
                     </xf:case>
 
                 </xf:switch>

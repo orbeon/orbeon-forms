@@ -334,6 +334,7 @@
                     0&lt;Vous pouvez choisir de '{1,choice,1#le|1&lt;les}' passer en revue ou de '{1,choice,1#l''''ignorer|1&lt;les ignorer}' et de poursuivre l''''opération}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>L'action de ce bouton n'est pas exécutée en mode test.</test-mode-process-disabled>
             <saved-locally-open>Cliquer ici pour ouvrir le document. Les informations entrées seront affichées telles qu'elles ont été enregistrées.</saved-locally-open>
             <upload-in-progress>Des téléchargement de fichiers sont en cours. Veuillez ressayer une fois que les transferts sont terminés ou annulés.</upload-in-progress>
             <upload-start>Téléchargement vers le serveur commencé</upload-start>

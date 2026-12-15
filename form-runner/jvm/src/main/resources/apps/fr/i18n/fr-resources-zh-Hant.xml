@@ -331,6 +331,7 @@
                     0&lt;您可以選擇先查看 '{1,choice,1#它|1&lt;它們}' 或忽略 '{1,choice,1#它|1&lt;它們}' 並繼續操作}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>此按鈕的動作在測試模式下不會執行。</test-mode-process-disabled>
             <saved-locally-open>點擊此處打開文檔。您輸入的數據將顯示為保存工作時的狀態。</saved-locally-open>
             <upload-in-progress>文件上傳正在進行中。請在文件上傳完成或被取消後重試。</upload-in-progress>
             <upload-start>上傳開始</upload-start>

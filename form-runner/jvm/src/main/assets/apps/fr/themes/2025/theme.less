@@ -591,6 +591,10 @@
     --orbeon-alert-warning-color           : #664d03;
     --orbeon-alert-warning-background-color: #fff3cd;
     --orbeon-alert-warning-border-color    : #ffecb5;
+    --orbeon-alert-info-color              : #055160;
+    --orbeon-alert-info-background-color   : #cff4fc;
+    --orbeon-alert-info-border-color       : #b6effb;
+    --orbeon-alert-info-icon-color         : var(--orbeon-alert-info-color);
 
     /* Inline save messages */
     --orbeon-message-width       : 100%;
@@ -1047,6 +1051,10 @@
       --orbeon-alert-warning-color                             : hsl(@warning-hue, 48%, 61%);
       --orbeon-alert-warning-background-color                  : hsl(@warning-hue, 32%, 20%);
       --orbeon-alert-warning-border-color                      : hsl(@warning-hue, 33%, 25%);
+      --orbeon-alert-info-color                                : hsl(@info-hue, 79%, 73%);
+      --orbeon-alert-info-background-color                     : hsl(@info-hue, 32%, 20%);
+      --orbeon-alert-info-border-color                         : hsl(@info-hue, 33%, 25%);
+      --orbeon-alert-info-icon-color                           : var(--orbeon-alert-info-color);
       --orbeon-toast-close-filter                              : invert(1) grayscale(100%) brightness(200%);
       --orbeon-error-summary-title-color                       : @base-bg;
       --orbeon-error-summary-title-bottom-border-color         : transparent;
@@ -1151,6 +1159,9 @@
       --orbeon-alert-warning-color                             : black;
       --orbeon-alert-warning-background-color                  : white;
       --orbeon-alert-warning-border-color                      : #ffecb5;
+      --orbeon-alert-info-color                                : black;
+      --orbeon-alert-info-background-color                     : white;
+      --orbeon-alert-info-border-color                         : #b6effb;
 
       /* Black-and-white PDF files: gray borders for the alerts and for the invalid controls */
       &.fr-pdf-color-mode-black-and-white {
@@ -1160,6 +1171,7 @@
         --orbeon-alert-error-border-color          : var(--orbeon-alert-border-color);
         --orbeon-alert-success-border-color        : var(--orbeon-alert-border-color);
         --orbeon-alert-warning-border-color        : var(--orbeon-alert-border-color);
+        --orbeon-alert-info-border-color           : var(--orbeon-alert-border-color);
         --orbeon-error-summary-error-border-color  : var(--orbeon-alert-border-color);
         --orbeon-error-summary-warning-border-color: var(--orbeon-alert-border-color);
         --orbeon-error-summary-info-border-color   : var(--orbeon-alert-border-color);

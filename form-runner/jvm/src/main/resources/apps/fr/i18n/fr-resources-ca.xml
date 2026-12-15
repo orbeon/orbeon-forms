@@ -337,6 +337,7 @@
                 0&lt;Pot revisar-'{1,choice,1#lo|1&lt;los}' primer o ignorar-'{1,choice,1#lo|1&lt;los}' i continuar amb l''''operació}.
             </validation-dialog-message>
             <buttons-message />
+            <test-mode-process-disabled>L'acció d'aquest botó no s'executa en el mode de prova.</test-mode-process-disabled>
             <saved-locally-open> Fes click aquí per obrir el document. La informació ingressada és
                 mostrarà per la eina de la mateixa forma com va ser guardada.</saved-locally-open>
             <upload-in-progress>Hi ha una pujada d'arxius en progres. Per favor, Intenteu-ho

@@ -626,6 +626,10 @@
     --orbeon-alert-warning-background-color: oklch(56% 0.17 65);
     --orbeon-alert-warning-border-color    : oklch(56% 0.17 65);
     --orbeon-alert-warning-icon-color      : white;
+    --orbeon-alert-info-color              : white;
+    --orbeon-alert-info-background-color   : oklch(48% 0.12 255);
+    --orbeon-alert-info-border-color       : oklch(48% 0.12 255);
+    --orbeon-alert-info-icon-color         : white;
 
     /* Inline save messages */
     --orbeon-message-width       : 100%;
@@ -1177,6 +1181,9 @@
       --orbeon-alert-warning-color                             : black;
       --orbeon-alert-warning-background-color                  : white;
       --orbeon-alert-warning-border-color                      : #ffecb5;
+      --orbeon-alert-info-color                                : black;
+      --orbeon-alert-info-background-color                     : white;
+      --orbeon-alert-info-border-color                         : #b6effb;
 
       /* Black-and-white PDF files: gray borders for the alerts and for the invalid controls */
       &.fr-pdf-color-mode-black-and-white {
@@ -1186,6 +1193,7 @@
         --orbeon-alert-error-border-color          : var(--orbeon-alert-border-color);
         --orbeon-alert-success-border-color        : var(--orbeon-alert-border-color);
         --orbeon-alert-warning-border-color        : var(--orbeon-alert-border-color);
+        --orbeon-alert-info-border-color           : var(--orbeon-alert-border-color);
         --orbeon-error-summary-error-border-color  : var(--orbeon-alert-border-color);
         --orbeon-error-summary-warning-border-color: var(--orbeon-alert-border-color);
         --orbeon-error-summary-info-border-color   : var(--orbeon-alert-border-color);

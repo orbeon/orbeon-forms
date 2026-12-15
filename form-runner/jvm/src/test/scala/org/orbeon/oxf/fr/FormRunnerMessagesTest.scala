@@ -29,6 +29,7 @@ class FormRunnerMessagesTest
         assert(html.contains("fr-messages-toast-container"))
         assert(html.contains("fr-message-success"))
         assert(html.contains("fr-message-error"))
+        assert(html.contains("fr-message-info"))
       }
 
       it("generates inline alert markup when appearance is `inline`") {
@@ -39,6 +40,7 @@ class FormRunnerMessagesTest
         assert(!html.contains("data-orbeon-bs-dismiss=\"toast\""))
         assert(html.contains("alert alert-success"))
         assert(html.contains("alert alert-error"))
+        assert(html.contains("alert alert-info"))
       }
     }
 

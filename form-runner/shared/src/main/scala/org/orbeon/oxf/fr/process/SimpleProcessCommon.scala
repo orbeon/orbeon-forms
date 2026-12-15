@@ -17,10 +17,12 @@ import cats.effect.IO
 import org.orbeon.dom.Document
 import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.FormRunner.*
+import org.orbeon.oxf.fr.FormRunnerCommon.frc
 import org.orbeon.oxf.fr.process.ProcessInterpreter.Action
 import org.orbeon.oxf.fr.process.ProcessParser.Combinator
 import org.orbeon.oxf.fr.{DataStatus, FormRunnerParams, FormRunnerParamsOpt, Names}
 import org.orbeon.oxf.logging.LifecycleLogger
+import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, FunctionContext, IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xforms.XFormsContainingDocument
@@ -195,6 +197,57 @@ trait SimpleProcessCommon
     }
   }
 
+  def isSafeTestModeAction(actionName: String): Boolean =
+    SimpleProcessCommon.SafeTestModeActions.contains(actionName) ||
+      (CoreCrossPlatformSupport.isJsEnv && actionName == "save")
+
+  private def isTestModeProcessGateActive: Boolean =
+    inScopeContainingDocumentOpt.isDefined && FormRunnerParamsOpt().exists(_.mode == "test")
+
+  private def showTestModeProcessDisabledMessage(): Unit =
+    for {
+      messageNode <- (frc.currentFRResources / "detail" / "messages" / "test-mode-process-disabled").headOption
+      isHtml       = FormRunnerActionsCommon.isMessageInHtml(messageNode)
+      htmlMessage  = if (isHtml) messageNode.getStringValue else messageNode.getStringValue.escapeXmlMinimal
+    } frc.infoMessage(htmlMessage)
+
+  override def runProcessByName(scope: String, name: String): ProcessResult =
+    if (isTestModeProcessGateActive) {
+      findResolvedProcessByName(scope, name) match {
+        case Some(resolved) if isProcessAllowed(scope, resolved.source, isSafeTestModeAction, Set(scope -> name)) =>
+          withRunProcess(scope, name) {
+            super.runProcess(scope, resolved.source, isRestricted = resolved.isRestricted)
+          }
+        case _ if scope == SimpleProcessCommon.DetailProcessScope && SimpleProcessCommon.BuiltInWizardProcesses.contains(name) =>
+          withRunProcess(scope, name) {
+            super.runProcess(scope, SimpleProcessCommon.BuiltInWizardProcesses(name), isRestricted = false)
+          }
+        case Some(_) =>
+          debug("process: suppressing non-safe process in test mode", List("scope" -> scope, "name" -> name))
+          showTestModeProcessDisabledMessage()
+          Left(Success(()))
+        case None =>
+          super.runProcessByName(scope, name)
+      }
+    } else {
+      super.runProcessByName(scope, name)
+    }
+
+  override def runProcess(
+    scope         : String,
+    process       : String,
+    initialTry    : Try[Any] = Success(()),
+    isContinuation: Boolean  = false,
+    isRestricted  : Boolean  = false
+  ): ProcessResult =
+    if (isTestModeProcessGateActive && ! isContinuation && ! isProcessAllowed(scope, process, isSafeTestModeAction)) {
+      debug("process: suppressing non-safe literal process in test mode", List("scope" -> scope, "process" -> process))
+      showTestModeProcessDisabledMessage()
+      Left(Success(()))
+    } else {
+      super.runProcess(scope, process, initialTry, isContinuation, isRestricted)
+    }
+
   // Legacy: build "workflow-send" process based on properties
   private def buildProcessFromLegacyProperties(buttonName: String)(implicit p: FormRunnerParams) = {
 
@@ -241,4 +294,64 @@ trait SimpleProcessCommon
         None
     }
   }
+}
+
+object SimpleProcessCommon {
+
+  val DetailProcessScope = "oxf.fr.detail.process"
+
+  val BuiltInWizardProcesses: Map[String, String] = Map(
+    "wizard-prev" -> """wizard-prev recover error-message(resource = "wizard-prev-error", appearance = "ephemeral")""",
+    "wizard-next" -> """wizard-next recover error-message(resource = "wizard-next-error", appearance = "ephemeral")""",
+    "wizard-toc"  -> """xf:dispatch(name = "fr-show-toc", targetid = "fr-view-component")"""
+  )
+
+  val SafeTestModeActions: Set[String] = Set(
+    // Standard ProcessInterpreter control-flow actions
+    "terminate-with-success",
+    "success",
+    "terminate-with-failure",
+    "failure",
+    "continue-with-success",
+    "nop",
+    "continue-with-failure",
+    "suspend",
+    "resume-with-success",
+    "resume",
+    "resume-with-failure",
+    "abort",
+    "rollback",
+
+    // In-page FormRunnerActionsCommon validation, wizard, UI, and state actions
+    "pending-uploads",
+    "validate",
+    "visit-all",
+    "show-relevant-errors",
+    "unvisit-all",
+    "expand-all",
+    "expand-invalid",
+    "collapse-all",
+    "wizard-update-validity",
+    "wizard-prev",
+    "wizard-next",
+    "success-message",
+    "error-message",
+    "confirm",
+    "result-dialog",
+    "captcha",
+    "captcha-reset",
+    "set-data-status",
+    "set-workflow-stage",
+    "control-setvalue",
+    "sleep",
+    "log",
+
+    // In-page XFormsActions
+    "xf:show",
+    "xf:hide",
+    "xf:setvalue",
+    "xf:insert",
+    "xf:delete",
+    "xf:dispatch"
+  )
 }

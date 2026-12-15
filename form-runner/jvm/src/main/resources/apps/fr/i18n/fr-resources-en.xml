@@ -331,6 +331,7 @@
                     0&lt;You can choose to review '{1,choice,1#it|1&lt;them}' first or to ignore '{1,choice,1#it|1&lt;them}' and continue with the operation}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>This button's action does not run in Test mode.</test-mode-process-disabled>
             <saved-locally-open>Click here to open the document. The data you entered will be shown as it was at the time you saved your work.</saved-locally-open>
             <upload-in-progress>There are file uploads in progress. Please retry once the file upload has completed or has been canceled.</upload-in-progress>
             <upload-start>Upload started</upload-start>

@@ -331,6 +331,7 @@
                 0&lt;يمكنك اختيار مراجعة '{1,choice,1#ها|1&lt;هم}' أولاً أو تجاهل '{1,choice,1#ها|1&lt;هم}' والمتابعة مع العملية}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>لا يتم تشغيل إجراء هذا الزر في وضع الاختبار.</test-mode-process-disabled>
             <saved-locally-open>انقر هنا لفتح المستند. سيتم عرض البيانات التي أدخلتها كما كانت في وقت حفظ عملك.</saved-locally-open>
             <upload-in-progress>هناك عمليات تحميل ملفات جارية. يرجى المحاولة مرة أخرى بعد اكتمال تحميل الملف أو إلغائه.</upload-in-progress>
             <upload-start>بدأ التحميل</upload-start>

@@ -31,7 +31,7 @@
                 name="highlight-primary"
                 value="
                     if (empty($highlight-primary-opt)) then
-                        $fr-mode != 'test'
+                        true()
                     else
                         $highlight-primary-opt"
             />
@@ -40,7 +40,7 @@
                 name="inverse"
                 value="
                     if (empty($inverse-opt)) then
-                        $fr-mode = 'test'
+                        false()
                     else
                         $inverse-opt"/>
 
@@ -86,13 +86,6 @@
                         $buttons-names :=
                             if (empty($buttons-property-opt) and $fr-mode = 'pdf') then
                                 ()
-                            else if (empty($buttons-property-opt) and $fr-mode = 'test') then
-                                (
-                                    ('wizard-toc', 'wizard-prev', 'wizard-next')[fr:is-wizard-body-shown()],
-                                    'clear',
-                                    'validate',
-                                    'save-final'[fr:is-browser-environment()]
-                                )
                             else if (exists($metadata-bar-elem)) then
                                 xxf:split(string($metadata-bar-elem))
                             else

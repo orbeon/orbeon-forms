@@ -332,6 +332,7 @@
                     0&lt;Możesz najpierw przejrzeć '{1,choice,1#ten komunikat|1&lt;te komunikaty}' lub '{1,choice,1#go|1&lt;je}' zignorować i kontynuować operację}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Akcja tego przycisku nie jest wykonywana w trybie testowym.</test-mode-process-disabled>
             <saved-locally-open>Kliknij tutaj, by otworzyć dokument. Dane wprowadzone przez Ciebie będą zaprezentowane w takiej formie, w jakiej je zapisałeś.</saved-locally-open>
             <upload-in-progress>Trwa wgrywanie plików. Spróbuj ponownie, gdy wgrywanie plików zakończy się lub zostanie anulowane.</upload-in-progress>
             <upload-start>Wgrywanie pliku/-ów rozpoczęło się</upload-start>

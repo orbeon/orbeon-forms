@@ -331,6 +331,7 @@
                     0&lt;Választhatja az '{1,choice,1#áttekintését|1&lt;áttekintésüket}' vagy figyelmen kívül hagyhatja '{1,choice,1#azt|1&lt;azokat}' és folytathatja a műveletet}.
             </validation-dialog-message>
             <buttons-message/>
+            <test-mode-process-disabled>Ennek a gombnak a művelete nem fut le tesztmódban.</test-mode-process-disabled>
             <saved-locally-open>Kattintson ide a dokumentum megnyitásához. A megadott adatok a mentés időpontjának megfelelő állapotban fognak megjelenni.</saved-locally-open>
             <upload-in-progress>Fájlfeltöltések vannak folyamatban. Kérjük, próbálja újra, miután a fájlfeltöltés befejeződött vagy megszakadt.</upload-in-progress>
             <upload-start>Feltöltés elindult</upload-start>

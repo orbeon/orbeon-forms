@@ -433,24 +433,49 @@
     // ***** Indicators and messages ***********************************************************************************
 
     .xforms-error-panel {
-        width: 500px;
+        width: ~"min(500px, calc(100vw - 24px))";
+
+        &:has(.xforms-error-panel-details-shown:not(.xforms-disabled)) {
+            width: ~"min(900px, calc(100vw - 24px))";
+            max-width: ~"calc(100vw - 24px)";
+        }
 
         .xxforms-dialog-head {
-            background-color: #ff6600;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
         .xxforms-dialog-body {
-            padding: 10px 20px 10px 20px;
+            padding: 16px 20px;
             overflow: auto;
-            background-color: white;
         }
 
-        .xforms-error-panel-details-hidden,
-        .xforms-error-panel-details-shown {
-            vertical-align: middle;
+        .xforms-error-panel-show-details,
+        .xforms-error-panel-hide-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            text-decoration: none;
+
+            &::before {
+                content: "";
+                display: inline-block;
+                width: 0.45em;
+                height: 0.45em;
+                border-right: 2px solid currentColor;
+                border-bottom: 2px solid currentColor;
+                flex-shrink: 0;
+            }
+        }
+
+        .xforms-error-panel-show-details::before {
+            transform: rotate(-45deg);
+        }
+
+        .xforms-error-panel-hide-details::before {
+            transform: translateY(-2px) rotate(45deg);
         }
 
         .xforms-error-panel-show-details,
@@ -458,6 +483,13 @@
         .xforms-error-panel-close,
         .xforms-error-panel-reload {
             cursor: pointer;
+        }
+
+        .xforms-dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
         }
     }
 

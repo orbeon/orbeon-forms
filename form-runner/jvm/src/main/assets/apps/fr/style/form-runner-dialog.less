@@ -171,6 +171,79 @@
         width: ~"min(400px, 80%)";  // Don't let less calculate this, instead output as is
     }
 
+    .xforms-error-panel {
+        .orbeon-error-panel-body {
+            margin: 8px 0 0;
+        }
+
+        .orbeon-error-panel-message {
+            color: var(--orbeon-base-strong-color);
+            background-color: color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
+            border: 1px solid color-mix(in oklab, var(--orbeon-error-color) 32%, transparent);
+            border-radius: var(--orbeon-body-decorations-border-radius);
+            padding: 10px 12px;
+            margin: 0 0 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.93em;
+            overflow-wrap: anywhere;
+        }
+
+        .orbeon-error-panel-call-stack {
+            overflow-x: auto;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: var(--orbeon-body-decorations-border-radius);
+            font-size: 0.93em;
+        }
+
+        .orbeon-error-table {
+            border-collapse: collapse;
+            width: 100%;
+
+            th,
+            td {
+                padding: 6px 8px;
+                border: 0;
+                border-bottom: 1px solid var(--orbeon-base-border-color);
+                text-align: left;
+                vertical-align: top;
+            }
+
+            th {
+                background-color: var(--orbeon-base-muted-background-color);
+                color: var(--orbeon-base-strong-color);
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            td {
+                color: var(--orbeon-base-color);
+                overflow-wrap: anywhere;
+            }
+
+            tr:last-child > th,
+            tr:last-child > td {
+                border-bottom: 0;
+            }
+
+            .orbeon-error-panel-line-cell,
+            .orbeon-error-panel-column-cell,
+            .orbeon-status-num-cell {
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+
+            .orbeon-error-panel-param-block {
+                margin-left: 0;
+                margin-top: 4px;
+                padding-left: 8px;
+                border-left: 2px solid var(--orbeon-base-border-color);
+                color: var(--orbeon-base-muted-color);
+                white-space: normal;
+            }
+        }
+    }
+
     .dark-mode({
         .xforms-dialog, .xforms-message-dialog {
             .container-close {

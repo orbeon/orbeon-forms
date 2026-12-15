@@ -2,50 +2,29 @@
 
     <xh:dialog class="xforms-error-panel xforms-dialog" aria-labelledby="error-dialog-title" tabindex="-1">
         <xh:div class="xxforms-dialog-head">
-            <xh:span id="error-dialog-title">An error has occurred</xh:span>
+            <xh:span id="error-dialog-title">An Error Has Occurred</xh:span>
             <xh:a class="container-close xforms-error-panel-close" role="button" aria-label="Close" href="#"/>
         </xh:div>
         <xh:div class="xxforms-dialog-body">
             <xh:p>
-                You may want to try one of the following:
+                We are sorry, an unexpected error occurred while processing your request. You can close this dialog to
+                continue using the page, reload the page (unsaved changes will be lost), or return
+                <xh:a href="/">home</xh:a>.
             </xh:p>
-            <xh:ul>
-                <xh:li><xh:a class="xforms-error-panel-close">Close this dialog</xh:a> and continue to use this page.</xh:li>
-                <xh:li><xh:a class="xforms-error-panel-reload">Reload this page</xh:a>. Note that you will lose any unsaved changes.</xh:li>
-                <xh:li>
-                    <xh:p>
-                        If the above does not work, try reloading the page yourself. Note that you will lose any unsaved changes:
-                    </xh:p>
-                    <xh:ul>
-                        <xh:li>
-                            With Firefox: hold down the <xh:code>shift</xh:code> key and click the Reload button in your browser toolbar.
-                        </xh:li>
-                        <xh:li>
-                            With Safari and Chrome: click the Reload button in your browser toolbar.
-                        </xh:li>
-                        <xh:li>
-                            With Internet Explorer: hold down the <xh:code>control</xh:code> key and click the Reload button in your browser toolbar.
-                        </xh:li>
-                    </xh:ul>
-                </xh:li>
-                <xh:li>Return <xh:a href="/">home</xh:a>.</xh:li>
-            </xh:ul>
             <xh:div class="xforms-error-panel-details-hidden">
                 <xh:p>
-                    <xh:a class="xforms-error-panel-show-details">
-                        <xh:img src="/ops/images/xforms/section-closed.png" alt="Show Details"/>
-                        <xh:span>Show details</xh:span>
-                    </xh:a>
+                    <xh:a class="xforms-error-panel-show-details" role="button" href="#">Show details</xh:a>
                 </xh:p>
             </xh:div>
             <xh:div class="xforms-error-panel-details-shown xforms-disabled">
                 <xh:p>
-                    <xh:a class="xforms-error-panel-hide-details">
-                        <xh:img src="/ops/images/xforms/section-opened.png" alt="Hide Details"/>
-                        <xh:span>Hide details</xh:span>
-                    </xh:a>
+                    <xh:a class="xforms-error-panel-hide-details" role="button" href="#">Hide details</xh:a>
                 </xh:p>
                 <xh:div class="xforms-error-panel-details"/>
+            </xh:div>
+            <xh:div class="xforms-dialog-buttons">
+                <xh:button type="button" class="btn xforms-error-panel-close">Close</xh:button>
+                <xh:button type="button" class="btn btn-primary xforms-error-panel-reload">Reload</xh:button>
             </xh:div>
         </xh:div>
     </xh:dialog>

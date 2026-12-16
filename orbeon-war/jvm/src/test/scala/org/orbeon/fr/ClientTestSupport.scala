@@ -352,7 +352,7 @@ trait ClientTestSupport {
   }
 
   def navigateToXFormsPage(page: Page, pathToLoad: String): (Response, XFormsWindow) = {
-    val response = page.navigate(resolvedOrbeonServerUrl + pathToLoad)
+    val response = navigateGetWithTransientRetry(page, resolvedOrbeonServerUrl + pathToLoad)
     page.waitForSelector(".orbeon")
     page.waitForFunction("() => typeof ORBEON !== 'undefined' && typeof ORBEON.xforms !== 'undefined'")
     val xformsWindow = XFormsWindow(page)
@@ -653,7 +653,7 @@ trait ClientTestSupport {
       page.onConsoleMessage(msg => println(s"[Browser Console] ${msg.text()}"))
       page.onPageError(err => println(s"[Browser PageError] $err"))
 
-      page.navigate(serverUrl + pathToLoad)
+      navigateGetWithTransientRetry(page, serverUrl + pathToLoad)
       page.waitForSelector(".orbeon")
       page.waitForFunction("() => typeof ORBEON !== 'undefined' && typeof ORBEON.xforms !== 'undefined'")
       page
@@ -812,5 +812,35 @@ trait ClientTestSupport {
     def collectSetCookieHeaders(res: HttpResponse[?]): List[String] =
       res.headers().allValues("Set-Cookie").asScala.toList ++
         res.previousResponse().toScala.toList.flatMap(collectSetCookieHeaders)
+
+    private val TransientNavigationErrors: List[String] =
+      List(
+        "net::ERR_ABORTED",
+        "net::ERR_EMPTY_RESPONSE",
+        "net::ERR_SOCKET_NOT_CONNECTED",
+        "net::ERR_CONNECTION_RESET"
+      )
+
+    /**
+      * Retry an idempotent initial `GET` page navigation on transient Chromium/Docker socket aborts
+      * (such as headed Chromium cancelling an immediate `goto` while committing a new window's initial
+      * `about:blank` document with video screencast recording active).
+      */
+    def navigateGetWithTransientRetry(page: Page, targetUrl: String, maxAttempts: Int = 3): Response = {
+      var attempt = 1
+      while (true) {
+        try {
+          return page.navigate(targetUrl)
+        } catch {
+          case e: PlaywrightException
+              if attempt < maxAttempts &&
+                 Option(e.getMessage).exists(msg => TransientNavigationErrors.exists(msg.contains)) =>
+            println(s"[Playwright Retry] Transient navigation failure on `$targetUrl` (attempt $attempt/$maxAttempts): ${e.getMessage.linesIterator.nextOption().getOrElse("")}")
+            attempt += 1
+            page.waitForTimeout(250.0)
+        }
+      }
+      throw new IllegalStateException("Unreachable")
+    }
   }
 }

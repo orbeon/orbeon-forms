@@ -83,7 +83,18 @@ object E2eEnvironment {
             mount(s"$LocalResourcesDir/tomcat/setenv.sh"                                 , s"$ImageTomcatDir/bin/setenv.sh"),
           ) ::: sqliteMount ::: (if (new File(LicensePath).exists()) List(mount(LicensePath, "/root/.orbeon/license.xml")) else Nil)
 
-        val args = (List("-it", "--add-host=host.docker.internal:host-gateway") ::: mounts ::: List(s"-p $E2eServerExternalPort:8080")).mkString(" ")
+        val tomcatXmx =
+          sys.props.get("orbeon.test.tomcat-xmx")
+            .orElse(sys.env.get("ORBEON_TEST_TOMCAT_XMX"))
+            .map(_.trim)
+            .filter(_.nonEmpty)
+            .getOrElse("4g")
+
+        val args = (
+          List("-it", "--add-host=host.docker.internal:host-gateway", s"-e ORBEON_TOMCAT_XMX=$tomcatXmx") :::
+          mounts                                                                                          :::
+          List(s"-p $E2eServerExternalPort:8080")
+        ).mkString(" ")
         val res  = runContainer(TomcatImageName, ContainerName, args, checkImageRunning = true)
         assert(res.isSuccess, s"Failed to start `$ContainerName`: ${res.failed.toOption.map(_.getMessage).getOrElse("")}")
         managedContainerStarted = true

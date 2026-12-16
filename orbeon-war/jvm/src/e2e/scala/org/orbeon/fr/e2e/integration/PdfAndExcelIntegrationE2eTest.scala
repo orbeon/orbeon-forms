@@ -14,9 +14,8 @@
 package org.orbeon.fr.e2e.integration
 
 import com.microsoft.playwright.options.FilePayload
-import com.microsoft.playwright.{Locator, Page, Response}
+import com.microsoft.playwright.{Locator, Page}
 import org.apache.pdfbox.Loader
-import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.io.RandomAccessReadBuffer
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI
@@ -35,7 +34,6 @@ import org.orbeon.oxf.util.StringUtils.*
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream}
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
-import java.util.concurrent.atomic.AtomicReference
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
 
@@ -385,55 +383,8 @@ class PdfAndExcelIntegrationE2eTest extends E2eFunSpec {
     def clickPdfButton(page: Page): Unit =
       page.locator("button.fr-pdf-button:visible, .fr-pdf-button button:visible").first().click()
 
-    /**
-      * Capture the `application/pdf` payload produced by Form Runner's `open-rendered-format(format = "pdf")`
-      * (`target="_blank"`, `disposition-type="inline"`), handling both inline PDF responses and headless browser
-      * downloads while pumping Playwright Java's single-threaded event loop via `page.waitForTimeout`.
-      */
-    def capturePdfResponse(page: Page)(trigger: => Unit): (String, Array[Byte]) = {
-      val context     = page.context()
-      val pagesBefore = context.pages().asScala.toSet
-      val capturedRef = new AtomicReference[Option[(String, Array[Byte])]](None)
-
-      val responseListener: java.util.function.Consumer[Response] = { (res: Response) =>
-        val ct = Option(res.headers().get("content-type")).getOrElse("").toLowerCase
-        if (ct.contains("application/pdf") && capturedRef.get().isEmpty) {
-          scala.util.Try(res.body()).toOption.filter(_.nonEmpty).foreach { bytes =>
-            capturedRef.compareAndSet(None, Some((res.url(), bytes)))
-          }
-        }
-      }
-      val downloadListener: java.util.function.Consumer[com.microsoft.playwright.Download] = { (dl: com.microsoft.playwright.Download) =>
-        if (capturedRef.get().isEmpty) {
-          scala.util.Try(Option(dl.path()).map(java.nio.file.Files.readAllBytes)).toOption.flatten.filter(_.nonEmpty).foreach { bytes =>
-            capturedRef.compareAndSet(None, Some((s"${dl.url()}#${dl.suggestedFilename()}", bytes)))
-          }
-        }
-      }
-      val popupListener: java.util.function.Consumer[Page] = { (popup: Page) =>
-        popup.onDownload(downloadListener)
-      }
-
-      context.onResponse(responseListener)
-      context.onPage(popupListener)
-      page.onDownload(downloadListener)
-      try {
-        trigger
-        val deadline = System.currentTimeMillis() + 30000L
-        while (capturedRef.get().isEmpty && System.currentTimeMillis() < deadline)
-          page.waitForTimeout(200.0)
-        assert(capturedRef.get().isDefined, "Timed out waiting for `application/pdf` response or download")
-        capturedRef.get().get
-      } finally {
-        context.offResponse(responseListener)
-        context.offPage(popupListener)
-        page.offDownload(downloadListener)
-        context.pages().asScala.foreach { p =>
-          if (! pagesBefore.contains(p) && ! p.isClosed)
-            scala.util.Try(p.close())
-        }
-      }
-    }
+    def capturePdfResponse(page: Page)(trigger: => Unit): (String, Array[Byte]) =
+      PlaywrightLocatorSupport.capturePdfResponse(page, timeoutMs = 30000L)(trigger)
 
     def buildInventoryWorkbook(rows: List[(String, String)]): Array[Byte] =
       useAndClose(new XSSFWorkbook()) { wb =>

@@ -13,7 +13,7 @@
   */
 package org.orbeon.fr
 
-import com.microsoft.playwright.{Locator, Mouse, Page}
+import com.microsoft.playwright.{Download, Locator, Mouse, Page, Response}
 import com.microsoft.playwright.options.{FilePayload, WaitForSelectorState}
 import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.oxf.externalcontext.Credentials
@@ -23,8 +23,10 @@ import java.net.URI
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.file.Files
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicReference
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
+import scala.util.Try
 
 
 object PlaywrightLocatorSupport {
@@ -113,6 +115,80 @@ object PlaywrightLocatorSupport {
     val path     = download.path()
     assert(path ne null, "Expected downloaded file path to be available")
     (download.suggestedFilename(), Files.readAllBytes(path))
+  }
+
+  def isPdfBytes(bytes: Array[Byte]): Boolean =
+    (bytes ne null) &&
+      bytes.length >= 5 &&
+      bytes(0) == '%'.toByte &&
+      bytes(1) == 'P'.toByte &&
+      bytes(2) == 'D'.toByte &&
+      bytes(3) == 'F'.toByte &&
+      bytes(4) == '-'.toByte
+
+  /**
+    * Capture the genuine `%PDF-` binary payload (plus HTTP URL / `Content-Disposition` metadata) produced by
+    * Form Runner's `open-rendered-format(format = "pdf")` (`target="_blank"`, `disposition-type="inline"`).
+    *
+    * Works identically in headless and headed (`-Dorbeon.test.headless=false`) Chromium: in headed mode,
+    * Chromium's built-in PDF Viewer extension intercepts the initial `http(s)://` `application/pdf` response
+    * (replacing its `res.body()` with a 601-byte `<!doctype html>` wrapper while preserving its URL and
+    * `Content-Disposition` headers) and then loads the actual `%PDF-` bytes in a follow-up `chrome-extension://`
+    * `application/pdf` response.
+    */
+  def capturePdfResponse(page: Page, timeoutMs: Long = 60000L)(trigger: => Unit): (String, Array[Byte]) = {
+    val context     = page.context()
+    val pagesBefore = context.pages().asScala.toSet
+    val httpMetaRef = new AtomicReference[Option[String]](None)
+    val pdfBytesRef = new AtomicReference[Option[(String, Array[Byte])]](None)
+
+    val responseListener: java.util.function.Consumer[Response] = { (res: Response) =>
+      val ct = Option(res.headers().get("content-type")).getOrElse("").toLowerCase
+      if (ct.contains("application/pdf")) {
+        val url = res.url()
+        if ((url.startsWith("http://") || url.startsWith("https://")) && httpMetaRef.get().isEmpty) {
+          val cd   = Option(res.headers().get("content-disposition")).getOrElse("")
+          val meta = if (cd.nonEmpty) s"$url#$cd" else url
+          httpMetaRef.compareAndSet(None, Some(meta))
+        }
+        if (pdfBytesRef.get().isEmpty) {
+          Try(res.body()).toOption.filter(isPdfBytes).foreach { bytes =>
+            pdfBytesRef.compareAndSet(None, Some((url, bytes)))
+          }
+        }
+      }
+    }
+    val downloadListener: java.util.function.Consumer[Download] = { (dl: Download) =>
+      if (pdfBytesRef.get().isEmpty) {
+        Try(Option(dl.path()).map(Files.readAllBytes)).toOption.flatten.filter(isPdfBytes).foreach { bytes =>
+          pdfBytesRef.compareAndSet(None, Some((s"${dl.url()}#${dl.suggestedFilename()}", bytes)))
+        }
+      }
+    }
+    val popupListener: java.util.function.Consumer[Page] = { (popup: Page) =>
+      popup.onDownload(downloadListener)
+    }
+
+    context.onResponse(responseListener)
+    context.onPage(popupListener)
+    page.onDownload(downloadListener)
+    try {
+      trigger
+      val deadline = System.currentTimeMillis() + timeoutMs
+      while (pdfBytesRef.get().isEmpty && System.currentTimeMillis() < deadline)
+        page.waitForTimeout(200.0)
+      assert(pdfBytesRef.get().isDefined, "Timed out waiting for `%PDF-` response or download")
+      val (fallbackMeta, bytes) = pdfBytesRef.get().get
+      (httpMetaRef.get().getOrElse(fallbackMeta), bytes)
+    } finally {
+      context.offResponse(responseListener)
+      context.offPage(popupListener)
+      page.offDownload(downloadListener)
+      context.pages().asScala.foreach { p =>
+        if (! pagesBefore.contains(p) && ! p.isClosed)
+          Try(p.close())
+      }
+    }
   }
 
   /**

@@ -13,7 +13,7 @@
   */
 package org.orbeon.fr.e2e.integration
 
-import com.microsoft.playwright.{Download, Page, Response}
+import com.microsoft.playwright.Page
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.io.RandomAccessReadBuffer
 import org.orbeon.fr.DockerSupport.eventually
@@ -29,17 +29,14 @@ import java.io.{ByteArrayInputStream, StringWriter}
 import java.net.URI
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.charset.StandardCharsets
-import java.nio.file.Files
 import java.time.Duration
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicReference
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.{OutputKeys, TransformerFactory}
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 import scala.collection.mutable.ListBuffer
 import scala.concurrent.duration.*
-import scala.jdk.CollectionConverters.*
 import scala.util.Try
 import scala.util.control.NonFatal
 
@@ -329,48 +326,14 @@ class AllDemoFormsViewAndPdfE2eTest extends E2eFunSpec {
     }
 
     def capturePdfBytesFromButton(page: Page, formId: String)(trigger: => Unit): Array[Byte] = {
-      val context     = page.context()
-      val pagesBefore = context.pages().asScala.toSet
-      val capturedRef = new AtomicReference[Option[Array[Byte]]](None)
-
-      val responseListener: java.util.function.Consumer[Response] = { (res: Response) =>
-        val ct = Option(res.headers().get("content-type")).getOrElse("").toLowerCase
-        if (ct.contains("application/pdf") && capturedRef.get().isEmpty) {
-          Try(res.body()).toOption.filter(_.nonEmpty).foreach { bytes =>
-            capturedRef.compareAndSet(None, Some(bytes))
-          }
+      val (_, bytes) =
+        try {
+          PlaywrightLocatorSupport.capturePdfResponse(page, timeoutMs = 60000L)(trigger)
+        } catch {
+          case NonFatal(t) =>
+            throw new AssertionError(s"Failed capturing PDF response on `$formId`: ${t.getMessage}", t)
         }
-      }
-      val downloadListener: java.util.function.Consumer[Download] = { (dl: Download) =>
-        if (capturedRef.get().isEmpty) {
-          Try(Option(dl.path()).map(Files.readAllBytes)).toOption.flatten.filter(_.nonEmpty).foreach { bytes =>
-            capturedRef.compareAndSet(None, Some(bytes))
-          }
-        }
-      }
-      val popupListener: java.util.function.Consumer[Page] = { (popup: Page) =>
-        popup.onDownload(downloadListener)
-      }
-
-      context.onResponse(responseListener)
-      context.onPage(popupListener)
-      page.onDownload(downloadListener)
-      try {
-        trigger
-        val deadline = System.currentTimeMillis() + 60000L
-        while (capturedRef.get().isEmpty && System.currentTimeMillis() < deadline)
-          page.waitForTimeout(200.0)
-        assert(capturedRef.get().isDefined, s"Timed out waiting for `application/pdf` response on `$formId`")
-        capturedRef.get().get
-      } finally {
-        context.offResponse(responseListener)
-        context.offPage(popupListener)
-        page.offDownload(downloadListener)
-        context.pages().asScala.foreach { p =>
-          if (! pagesBefore.contains(p) && ! p.isClosed)
-            Try(p.close())
-        }
-      }
+      bytes
     }
 
     def verifyPdfWithPdfBox(formId: String, pdfBytes: Array[Byte]): Unit = {

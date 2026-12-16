@@ -139,6 +139,11 @@
     </xh:div>
 
     <xf:model id="fb-check-form-model">
+        <!-- NOTE: Put in model here because of https://github.com/orbeon/orbeon-forms/issues/134 -->
+        <xf:action event="xxforms-dialog-close" observer="fb-check-form-dialog">
+            <xf:recalculate model="fr-form-model"/>
+        </xf:action>
+
         <xf:instance id="fb-check-form-instance">
             <check-form xmlns="">
                 <validation valid="true" blocking="false" error-count="0" warning-count="0" info-count="0" data-compatibility=""/>

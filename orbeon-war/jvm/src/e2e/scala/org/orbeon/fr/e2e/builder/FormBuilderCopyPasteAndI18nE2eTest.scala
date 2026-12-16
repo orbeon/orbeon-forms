@@ -87,10 +87,10 @@ class FormBuilderCopyPasteAndI18nE2eTest extends E2eFunSpec {
         val check1 = fb1.openCheckFormDialog()
         assert(waitForVisible(check1.locator(".fb-validation-success")).innerText().contains("No issues were found"))
         fb1.closeCheckFormDialog(check1)
+        assert(! page1.locator("[id$='cut-trigger'] button").first().isDisabled(), "Expected Cut trigger to re-enable immediately after closing Check Form")
 
         // 2. Intra-form Cut -> Paste into a newly inserted grid
-        // NOTE: `insertNewGrid()` mutates `fr-form-model` so `$dialog-opened` recalculates after `#fb-check-form-dialog`
-        // (`model="fb-check-form-model"`) closes, and leaves cell 0 deselected so its floating toolbar does not overhang cell 1.
+        // Leave cell 0 deselected so its floating toolbar does not overhang cell 1.
         fb1.insertNewGrid()
         val lastCellIdx = fb1.canvasCells.count() - 1
         page1.locator("[id$='control-1-control']").first().click()

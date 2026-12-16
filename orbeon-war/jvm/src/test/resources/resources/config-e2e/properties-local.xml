@@ -55,8 +55,22 @@
         value="orbeon-console orbeon-admin"/>
     <property
         as="xs:string"
+        name="oxf.fr.analytics.roles.*.*"
+        value="orbeon-analytics orbeon-admin"/>
+    <property
+        as="xs:string"
         name="oxf.fb.permissions.role.always-show"
         value="[&quot;Organization Owner&quot;, &quot;clerk&quot;, &quot;admin&quot;, &quot;manager&quot;, &quot;orbeon-sales&quot;, &quot;orbeon-user&quot;]"/>
+
+    <!-- Fast XForms client retry cadence for network fault-injection E2E tests -->
+    <property
+        as="xs:integer"
+        name="oxf.xforms.retry.delay-increment"
+        value="400"/>
+    <property
+        as="xs:integer"
+        name="oxf.xforms.retry.max-delay"
+        value="2000"/>
 
     <!-- Test resource forms & Google reCAPTCHA v2 test keys -->
     <property
@@ -155,12 +169,69 @@
         value="10"/>
 
     <property
-        as="xs:integer"
-        name="oxf.fr.detail.attachment.max-size.e2e-upload.*"
+        as="xs:string"
+        name="oxf.fr.detail.attachment.max-size-per-file.e2e-upload.constraints"
         value="10000"/>
     <property
         as="xs:string"
-        name="oxf.fr.detail.attachment.mediatypes.e2e-upload.*"
+        name="oxf.fr.detail.attachment.max-size-aggregate-per-control.e2e-upload.constraints"
+        value="15000"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.attachment.max-size-aggregate-per-form.e2e-upload.constraints"
+        value="19000"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.attachment.mediatypes.e2e-upload.constraints"
         value="text/plain application/pdf"/>
+
+    <!-- PDF, Excel Import/Export (#3249), GreenMail SMTP Email, and Revision History E2E properties -->
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-pdf.*"
+        value="pdf save-final review"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.pdf.filename.e2e-pdf.custom-report"
+        value="concat('report-', xxf:instance('fr-form-instance')//report-code)"/>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.summary.buttons.e2e-excel.*"
+        value="home review pdf delete duplicate import excel-export-with-search new"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.import.allow-invalid-documents.e2e-excel.allow-invalid"
+        value="true"/>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-email.*"
+        value="save-final email"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.smtp.host.e2e-email.*"
+        value="host.docker.internal"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.smtp.port.e2e-email.*"
+        value="30250"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.from.e2e-email.*"
+        value="sender@orbeon.example.org"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.email.attach-pdf.e2e-email.*"
+        value="true"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.email.attach-xml.e2e-email.*"
+        value="true"/>
+
+    <property
+        as="xs:boolean"
+        name="oxf.fr.navbar.revision-history.enable.e2e-history.*"
+        value="true"/>
 
 </properties>

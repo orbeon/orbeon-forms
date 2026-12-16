@@ -145,6 +145,35 @@ object PlaywrightLocatorSupport {
       page.mouse().up()
     }
   }
+
+  /**
+    * Draw a smooth multi-step curved stroke across a `<canvas>` element (e.g. `fr:handwritten-signature` or `fr:wpaint`).
+    */
+  def drawSmoothStrokeOnCanvas(
+    page  : Page,
+    canvas: Locator,
+    steps : Int = 14
+  ): Unit = {
+    canvas.scrollIntoViewIfNeeded()
+    val box = canvas.boundingBox()
+    assert(box ne null, "Expected canvas boundingBox to be non-null")
+
+    val startX = box.x + box.width  * 0.20
+    val startY = box.y + box.height * 0.65
+    val midX   = box.x + box.width  * 0.50
+    val midY   = box.y + box.height * 0.30
+    val endX   = box.x + box.width  * 0.80
+    val endY   = box.y + box.height * 0.60
+
+    page.mouse().move(startX, startY)
+    page.mouse().down()
+    try {
+      page.mouse().move(midX, midY, new Mouse.MoveOptions().setSteps(steps / 2))
+      page.mouse().move(endX, endY, new Mouse.MoveOptions().setSteps(steps / 2))
+    } finally {
+      page.mouse().up()
+    }
+  }
 }
 
 object SelectPickerSupport {
@@ -503,6 +532,10 @@ class FormRunnerPage(val window: FormRunnerWindow) {
       .click()
 }
 
+object FormRunnerPage {
+  def apply(window: FormRunnerWindow): FormRunnerPage = new FormRunnerPage(window)
+}
+
 class WizardPage(val window: FormRunnerWindow) {
 
   def page: Page             = window.xformsWindow.page
@@ -592,6 +625,11 @@ class SummaryPage(val xformsWindow: XFormsWindow) {
     page.locator(".fr-search-button button").first().click()
     ajaxServer.waitForAllEventsProcessed()
   }
+}
+
+object SummaryPage {
+  def apply(window: FormRunnerWindow): SummaryPage  = new SummaryPage(window)
+  def apply(xformsWindow: XFormsWindow): SummaryPage = new SummaryPage(xformsWindow)
 }
 
 object RestSeedSupport {
@@ -711,6 +749,23 @@ object RestSeedSupport {
       credentialsOpt = Some(TestCredentials.Admin)
     )
     assert(status == 201 || status == 204, s"Expected 201 or 204 publishing `$app/$form`, got $status")
+  }
+
+  def publishRawFormDefinition(
+    serverUrl  : String,
+    app        : String,
+    form       : String,
+    xhtml      : String,
+    formVersion: Int = 1
+  ): Unit = {
+    val status = putXml(
+      serverUrl      = serverUrl,
+      crudPath       = s"/fr/service/persistence/crud/$app/$form/form/form.xhtml",
+      xmlBody        = xhtml,
+      formVersionOpt = Some(formVersion),
+      credentialsOpt = Some(TestCredentials.Admin)
+    )
+    assert(status == 201 || status == 204, s"Expected 201 or 204 publishing raw `$app/$form`, got $status")
   }
 
   def putFormData(

@@ -280,11 +280,13 @@ trait ClientTestSupport {
     * or hold multiple concurrent user contexts open simultaneously.
     */
   def withBrowserPage[T](
-    credentialsOpt: Option[Credentials] = None,
-    extraHeaders  : Map[String, String] = Map.empty,
-    viewportOpt   : Option[(Int, Int)]  = Some((1440, 900)),
-    colorSchemeOpt: Option[ColorScheme] = None,
-    label         : String              = "page"
+    credentialsOpt : Option[Credentials] = None,
+    extraHeaders   : Map[String, String] = Map.empty,
+    viewportOpt    : Option[(Int, Int)]  = Some((1440, 900)),
+    colorSchemeOpt : Option[ColorScheme] = None,
+    hasTouch       : Boolean             = false,
+    acceptDownloads: Boolean             = true,
+    label          : String              = "page"
   )(
     body          : Page => T
   ): T = {
@@ -293,7 +295,10 @@ trait ClientTestSupport {
     val browser        = sharedBrowserOpt.getOrElse(ensureBrowser())
     val contextOptions = new Browser.NewContextOptions()
       .setTimezoneId("America/Los_Angeles")
+      .setAcceptDownloads(acceptDownloads)
 
+    if (hasTouch)
+      contextOptions.setHasTouch(true)
     viewportOpt.foreach { case (w, h) => contextOptions.setViewportSize(w, h) }
     colorSchemeOpt.foreach(contextOptions.setColorScheme)
 

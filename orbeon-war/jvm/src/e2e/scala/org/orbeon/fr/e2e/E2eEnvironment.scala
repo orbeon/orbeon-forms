@@ -44,6 +44,7 @@ object E2eEnvironment {
 
   val ContainerName         = "E2eFormRunnerTomcat"
   val E2eServerExternalPort = 8890
+  val E2eSmtpPort           = 30250
   val TomcatImageName       = "tomcat:9.0.109-jdk17-temurin-noble"
 
   def serverUrl: String =
@@ -82,7 +83,7 @@ object E2eEnvironment {
             mount(s"$LocalResourcesDir/tomcat/setenv.sh"                                 , s"$ImageTomcatDir/bin/setenv.sh"),
           ) ::: sqliteMount ::: (if (new File(LicensePath).exists()) List(mount(LicensePath, "/root/.orbeon/license.xml")) else Nil)
 
-        val args = (List("-it") ::: mounts ::: List(s"-p $E2eServerExternalPort:8080")).mkString(" ")
+        val args = (List("-it", "--add-host=host.docker.internal:host-gateway") ::: mounts ::: List(s"-p $E2eServerExternalPort:8080")).mkString(" ")
         val res  = runContainer(TomcatImageName, ContainerName, args, checkImageRunning = true)
         assert(res.isSuccess, s"Failed to start `$ContainerName`: ${res.failed.toOption.map(_.getMessage).getOrElse("")}")
         managedContainerStarted = true

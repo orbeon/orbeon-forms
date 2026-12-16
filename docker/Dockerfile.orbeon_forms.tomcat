@@ -39,7 +39,8 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y wget && rm -rf /v
     && if [ -f $basename/orbeon-redis-jars.zip ]; then \
          mkdir -p /tmp/redis-jars \
          && (cd /tmp/redis-jars && jar xf /tmp/orbeon_forms/$basename/orbeon-redis-jars.zip && cp *.jar $TOMCAT_HOME/lib/) \
-         && rm -rf /tmp/redis-jars; \
+         && rm -rf /tmp/redis-jars \
+         && rm -f $DEPLOYMENT_DIR/orbeon/WEB-INF/lib/cache-api-*.jar; \
        fi \
     && rm -rf /tmp/orbeon_forms/*
 

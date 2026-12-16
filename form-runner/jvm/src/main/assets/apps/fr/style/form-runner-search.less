@@ -840,6 +840,19 @@
         text-overflow: ellipsis;
         white-space: nowrap;
 
+        > .fr-table-pill.xforms-output:not(.xforms-disabled) {
+          max-inline-size: 100%;
+          overflow: hidden;
+
+          > .xforms-output-output,
+          > output {
+            display: block;
+            min-inline-size: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+
         .xforms-textarea.xforms-static > pre,
         .xforms-output.xforms-mediatype-text-html .xforms-output-output:not(:has(> .fr-status-pills)) {
           display: inline;
@@ -995,6 +1008,13 @@
           color: CanvasText;
         }
       }
+
+      &.xforms-output:not(.xforms-disabled) {
+        &:has(> .xforms-output-output:empty),
+        &:has(> output:empty) {
+          display: none;
+        }
+      }
     }
 
     button.fr-table-pill:not(.xforms-disabled),
@@ -1147,6 +1167,26 @@
     }
 
     .fr-version-empty {
+      color: var(--orbeon-hint-color);
+    }
+
+    .fr-form-title {
+      font-weight: var(--orbeon-label-font-weight);
+    }
+
+    @media (hover: hover) {
+      tbody tr:hover td:has(> a.fr-summary-cell-link:not(.xforms-hidden)) .fr-summary-cell-value:has(> .fr-form-title) {
+        color: var(--orbeon-link-color);
+      }
+    }
+
+    .fr-form-slug {
+      font-family: var(--orbeon-code-font-family);
+      font-size: var(--orbeon-code-font-size);
+      color: var(--orbeon-hint-color);
+    }
+
+    .fr-summary-cell-value:has(> .fr-form-slug) {
       color: var(--orbeon-hint-color);
     }
 

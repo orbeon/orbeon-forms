@@ -543,7 +543,7 @@ class PublishedVersionsSummaryTest
       assert(! r1.contains(AppForm("acme", "library")))
     }
 
-    it("must place the non-sortable Version column right after Form Name in Form Builder's Summary dynamic form") {
+    it("must order Form Builder's Summary dynamic columns with Form Title first, styled App/Form Name, and non-sortable Version right after Form Name") {
       val builderFormDoc =
         XFormsCrossPlatformSupport.readTinyTreeFromUrl(
           URI.create("oxf:/forms/orbeon/builder/form/form.xhtml"),
@@ -601,14 +601,25 @@ class PublishedVersionsSummaryTest
         sortableThs.map(th => th.attributeValue("column") -> th.attributeValue("sort-supported"))
 
       assert(columns.map(_._1) == List(
+        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/title",
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/application-name",
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/form-name",
         "published-version",
-        "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/title",
         "xh:head/xf:model[@id = 'fr-form-model']/xf:instance[@id = 'fr-form-metadata']/*/description"
       ))
-      assert(columns(2)._2 == "false")
-      assert(sortableThs(2).attributeValueOpt("hint").contains("$form-resources/published-version/hint"))
+      assert(sortableThs.head.attributeValueOpt("class").contains("fr-col-primary"))
+      assert(columns(3)._2 == "false")
+      assert(sortableThs(3).attributeValueOpt("hint").contains("$form-resources/published-version/hint"))
+
+      val cellControls =
+        domRoot.descendantElementIterator(includeSelf = true)
+          .filter(_.attributeValueOpt("class").contains("fr-summary-cell-value"))
+          .flatMap(_.elements.headOption)
+          .toList
+      assert(cellControls.size == 5)
+      assert(cellControls(0).attributeValueOpt("class").contains("fr-form-title"))
+      assert(cellControls(1).attributeValueOpt("class").contains("fr-table-pill fr-app-pill fr-pill-neutral"))
+      assert(cellControls(2).attributeValueOpt("class").contains("fr-form-slug"))
     }
   }
 }

@@ -674,6 +674,54 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       assert(titleTd.getAttribute("tabindex") == "0")
       assert(unlinkedSlug.hasClass(SearchResultsTableSupport.CellTruncatedClass))
       assert(unlinkedSlug.getAttribute("tabindex") == "0")
+
+      // Dynamic Summary cell containing `.fr-form-slug` inside `.fr-summary-cell-value`:
+      // only `.fr-summary-cell-value` receives `.fr-cell-truncated`, not the nested `.fr-form-slug`
+      SearchResultsTableSupport.resetAllStates()
+      dom.window.sessionStorage.clear()
+      dom.document.body.innerHTML =
+        """<form class="xforms-form">
+          |  <div class="fr-dynamic">
+          |    <div class="fr-search-results fr-table-frame">
+          |      <table class="table table-condensed">
+          |        <thead>
+          |          <tr>
+          |            <th id="th-form" scope="col">
+          |              <span class="fr-sortable-th"><button class="btn-link" type="button"><span class="xforms-output">Form Name</span></button></span>
+          |            </th>
+          |          </tr>
+          |        </thead>
+          |        <tbody>
+          |          <tr>
+          |            <td class="fr-td" style="padding-left: 10px; padding-right: 10px;">
+          |              <a href="#edit-1" class="fr-summary-cell-link"></a>
+          |              <div class="fr-summary-cell-value">
+          |                <span class="fr-form-slug xforms-control xforms-output xforms-static">
+          |                  <output class="xforms-output-output">pta-payment-authorization-request</output>
+          |                </span>
+          |              </div>
+          |            </td>
+          |          </tr>
+          |        </tbody>
+          |      </table>
+          |    </div>
+          |  </div>
+          |</form>""".stripMargin
+
+      val summaryWrapper = dom.document.querySelectorT(".fr-search-results")
+      val summaryTable   = summaryWrapper.querySelectorT("table")
+      val cellValue      = summaryTable.querySelectorT(".fr-summary-cell-value")
+      val nestedSlug     = summaryTable.querySelectorT(".fr-summary-cell-value > .fr-form-slug")
+      defineNumericProp(summaryWrapper, "clientWidth", 200)
+      defineNumericProp(cellValue,  "clientWidth", 120)
+      defineNumericProp(cellValue,  "scrollWidth", 220)
+      defineNumericProp(nestedSlug, "clientWidth", 120)
+      defineNumericProp(nestedSlug, "scrollWidth", 220)
+
+      SearchResultsTableSupport.syncTable(summaryTable)
+
+      assert(cellValue.hasClass(SearchResultsTableSupport.CellTruncatedClass))
+      assert(! nestedSlug.hasClass(SearchResultsTableSupport.CellTruncatedClass))
     }
 
     it("must collapse overflowing `.fr-status-pills` using span/latest-preserving `+N` pill without `.fr-cell-truncated` and auto-fit on resizer dblclick") {

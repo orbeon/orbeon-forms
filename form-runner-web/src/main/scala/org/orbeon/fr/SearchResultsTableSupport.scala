@@ -1461,7 +1461,9 @@ object SearchResultsTableSupport {
             (el.localName == "td" &&
               el.querySelectorOpt(":scope > a:not(.fr-summary-cell-link):not(.xforms-hidden), :scope > .fr-form-slug:not(.xforms-hidden)").isDefined) ||
             (el.localName == "a" &&
-              el.querySelectorOpt(":scope > .fr-form-slug:not(.xforms-hidden)").isDefined)
+              el.querySelectorOpt(":scope > .fr-form-slug:not(.xforms-hidden)").isDefined) ||
+            (el.hasClass("fr-form-slug") &&
+              el.closestOpt(".fr-summary-cell-value").isDefined)
           }
           .toList
 

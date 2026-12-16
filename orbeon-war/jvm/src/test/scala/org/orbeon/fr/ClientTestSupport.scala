@@ -197,6 +197,21 @@ object PlaywrightRuntimeConfig {
   def tracingEnabled: Boolean =
     traceMode != "off"
 
+  // Values: "off" (default), "on-failure", "always" (with "true" -> "always" and "false" -> "off" aliases)
+  def videoMode: String =
+    propOrEnv("orbeon.test.video", "ORBEON_TEST_VIDEO").map(_.toLowerCase) match {
+      case None | Some("off" | "false") => "off"
+      case Some("on-failure")           => "on-failure"
+      case Some("always" | "true")      => "always"
+      case Some(other)                  =>
+        throw new IllegalArgumentException(
+          s"Unsupported `orbeon.test.video`: `$other` (expected off, on-failure, or always)"
+        )
+    }
+
+  def videoEnabled: Boolean =
+    videoMode != "off"
+
   def launchBrowser(pw: Playwright): Browser = {
     val launchOptions = new BrowserType.LaunchOptions()
       .setHeadless(headless)
@@ -301,6 +316,7 @@ trait ClientTestSupport {
       contextOptions.setHasTouch(true)
     viewportOpt.foreach { case (w, h) => contextOptions.setViewportSize(w, h) }
     colorSchemeOpt.foreach(contextOptions.setColorScheme)
+    val videoTempDirOpt = configureVideoRecordingIfEnabled(contextOptions, viewportOpt)
 
     val mergedHeaders =
       extraHeaders ++ credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).toMap
@@ -308,6 +324,7 @@ trait ClientTestSupport {
       contextOptions.setExtraHTTPHeaders(mergedHeaders.asJava)
 
     val context = browser.newContext(contextOptions)
+    videoTempDirOpt.foreach(dir => contextVideoTempDirs.put(context, dir))
 
     if (PlaywrightRuntimeConfig.tracingEnabled)
       context.tracing().start(
@@ -601,6 +618,7 @@ trait ClientTestSupport {
 
     viewportOpt.foreach { case (w, h) => contextOptions.setViewportSize(w, h) }
     colorSchemeOpt.foreach(contextOptions.setColorScheme)
+    val videoTempDirOpt = configureVideoRecordingIfEnabled(contextOptions, viewportOpt)
 
     val mergedHeaders =
       extraHeaders ++ credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).toMap
@@ -608,6 +626,7 @@ trait ClientTestSupport {
       contextOptions.setExtraHTTPHeaders(mergedHeaders.asJava)
 
     val context = browser.newContext(contextOptions)
+    videoTempDirOpt.foreach(dir => contextVideoTempDirs.put(context, dir))
 
     if (PlaywrightRuntimeConfig.tracingEnabled)
       context.tracing().start(
@@ -616,42 +635,49 @@ trait ClientTestSupport {
           .setSnapshots(true)
       )
 
-    sessionCookie.foreach { cookieHeader =>
-      HttpCookie.parse(cookieHeader).asScala.headOption.foreach { httpCookie =>
-        val serverUri   = URI.create(serverUrl)
-        val defaultPath = Option(serverUri.getPath).flatMap(_.trimAllToOpt).getOrElse("/orbeon")
-        val pwCookie    = new Cookie(httpCookie.getName, httpCookie.getValue)
-          .setDomain(serverUri.getHost)
-          .setPath(Option(httpCookie.getPath).getOrElse(defaultPath))
-        context.addCookies(java.util.Collections.singletonList(pwCookie))
+    try {
+      sessionCookie.foreach { cookieHeader =>
+        HttpCookie.parse(cookieHeader).asScala.headOption.foreach { httpCookie =>
+          val serverUri   = URI.create(serverUrl)
+          val defaultPath = Option(serverUri.getPath).flatMap(_.trimAllToOpt).getOrElse("/orbeon")
+          val pwCookie    = new Cookie(httpCookie.getName, httpCookie.getValue)
+            .setDomain(serverUri.getHost)
+            .setPath(Option(httpCookie.getPath).getOrElse(defaultPath))
+          context.addCookies(java.util.Collections.singletonList(pwCookie))
+        }
       }
+
+      val page = context.newPage()
+      page.setDefaultTimeout(ActionTimeout.toMillis.toDouble)
+      page.setDefaultNavigationTimeout(PageLoadTimeout.toMillis.toDouble)
+      page.onConsoleMessage(msg => println(s"[Browser Console] ${msg.text()}"))
+      page.onPageError(err => println(s"[Browser PageError] $err"))
+
+      page.navigate(serverUrl + pathToLoad)
+      page.waitForSelector(".orbeon")
+      page.waitForFunction("() => typeof ORBEON !== 'undefined' && typeof ORBEON.xforms !== 'undefined'")
+      page
+    } catch {
+      case NonFatal(t) =>
+        stopTracingAndCloseContext(context, s"${self.suiteName}-load-failure", failed = true)
+        throw t
     }
-
-    val page = context.newPage()
-    page.setDefaultTimeout(ActionTimeout.toMillis.toDouble)
-    page.setDefaultNavigationTimeout(PageLoadTimeout.toMillis.toDouble)
-    page.onConsoleMessage(msg => println(s"[Browser Console] ${msg.text()}"))
-    page.onPageError(err => println(s"[Browser PageError] $err"))
-
-    page.navigate(serverUrl + pathToLoad)
-    page.waitForSelector(".orbeon")
-    page.waitForFunction("() => typeof ORBEON !== 'undefined' && typeof ORBEON.xforms !== 'undefined'")
-    page
   }
 
-  protected def stopTracingAndCloseContext(context: BrowserContext, label: String, failed: Boolean): Unit =
+  protected def stopTracingAndCloseContext(context: BrowserContext, label: String, failed: Boolean): Unit = {
+    val timestamp     = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"))
+    val sanitizedName = label.replaceAll("[^a-zA-Z0-9._-]+", "_")
+
     try {
       if (PlaywrightRuntimeConfig.tracingEnabled) {
-        val shouldSave =
+        val shouldSaveTrace =
           PlaywrightRuntimeConfig.traceMode == "always" ||
             (PlaywrightRuntimeConfig.traceMode == "on-failure" && failed)
 
-        if (shouldSave) {
+        if (shouldSaveTrace) {
           val tracesDir = Paths.get(BaseDirectory, "orbeon-war", "jvm", "target", "playwright-traces")
           Files.createDirectories(tracesDir)
-          val timestamp     = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"))
-          val sanitizedName = label.replaceAll("[^a-zA-Z0-9._-]+", "_")
-          val tracePath     = tracesDir.resolve(s"$sanitizedName-$timestamp.zip")
+          val tracePath = tracesDir.resolve(s"$sanitizedName-$timestamp.zip")
           context.tracing().stop(new Tracing.StopOptions().setPath(tracePath))
           println(s"[Playwright Trace] Saved trace to ${tracePath.toAbsolutePath}")
         } else {
@@ -659,8 +685,11 @@ trait ClientTestSupport {
         }
       }
     } finally {
+      // Playwright flushes and finalizes `.webm` video files only when the `BrowserContext` closes
       Try(context.close())
+      finalizeRecordedVideos(context, sanitizedName, timestamp, failed)
     }
+  }
 
   protected def closePlaywright(): Unit = {
     browserOpt.foreach(b => Try(b.close()))
@@ -668,6 +697,7 @@ trait ClientTestSupport {
     browserOpt    = None
     playwrightOpt = None
     cleanupIsolatedSqliteCopies()
+    cleanupVideoTempDirs()
   }
 
   // NOTE: While we retry new server sessions may be created if we hit another server
@@ -687,9 +717,82 @@ trait ClientTestSupport {
     val ServerExternalPort = 8888
     val LicensePath        = s"${System.getProperty("user.home")}/.orbeon/license.xml"
 
-    var playwrightOpt      : Option[Playwright] = None
-    var browserOpt         : Option[Browser]    = None
-    var isolatedSqlitePaths: List[Path]         = Nil
+    var playwrightOpt       : Option[Playwright]                       = None
+    var browserOpt          : Option[Browser]                          = None
+    var isolatedSqlitePaths : List[Path]                               = Nil
+    val contextVideoTempDirs: java.util.Map[BrowserContext, Path]      = new java.util.IdentityHashMap[BrowserContext, Path]()
+
+    def configureVideoRecordingIfEnabled(
+      contextOptions: Browser.NewContextOptions,
+      viewportOpt   : Option[(Int, Int)]
+    ): Option[Path] =
+      if (PlaywrightRuntimeConfig.videoEnabled) {
+        val tempDir = Files.createTempDirectory("orbeon-playwright-video-")
+        contextOptions.setRecordVideoDir(tempDir)
+        val (videoWidth, videoHeight) = viewportOpt.getOrElse((1280, 720))
+        contextOptions.setRecordVideoSize(videoWidth, videoHeight)
+        Some(tempDir)
+      } else {
+        None
+      }
+
+    def finalizeRecordedVideos(
+      context      : BrowserContext,
+      sanitizedName: String,
+      timestamp    : String,
+      failed       : Boolean
+    ): Unit =
+      Option(contextVideoTempDirs.remove(context)).foreach { tempDir =>
+        try {
+          val shouldSaveVideo =
+            PlaywrightRuntimeConfig.videoMode == "always" ||
+              (PlaywrightRuntimeConfig.videoMode == "on-failure" && failed)
+
+          if (shouldSaveVideo && Files.isDirectory(tempDir)) {
+            val recordedFiles = {
+              val stream = Files.list(tempDir)
+              try {
+                stream.iterator().asScala.toList
+                  .filter(p => Files.isRegularFile(p) && p.getFileName.toString.endsWith(".webm"))
+                  .sortBy(p => Try(Files.getLastModifiedTime(p).toMillis).getOrElse(0L))
+              } finally {
+                stream.close()
+              }
+            }
+
+            if (recordedFiles.nonEmpty) {
+              val videosDir = Paths.get(BaseDirectory, "orbeon-war", "jvm", "target", "playwright-videos")
+              Files.createDirectories(videosDir)
+              recordedFiles.zipWithIndex.foreach { case (srcWebm, idx) =>
+                val tabSuffix = if (recordedFiles.size > 1) s"-tab${idx + 1}" else ""
+                val destPath  = videosDir.resolve(s"$sanitizedName-$timestamp$tabSuffix.webm")
+                Files.move(srcWebm, destPath, StandardCopyOption.REPLACE_EXISTING)
+                println(s"[Playwright Video] Saved video to ${destPath.toAbsolutePath}")
+              }
+            }
+          }
+        } finally {
+          deleteDirectoryQuietly(tempDir)
+        }
+      }
+
+    def cleanupVideoTempDirs(): Unit = {
+      contextVideoTempDirs.values().asScala.toList.foreach(deleteDirectoryQuietly)
+      contextVideoTempDirs.clear()
+    }
+
+    def deleteDirectoryQuietly(dir: Path): Unit =
+      if (Files.exists(dir)) {
+        val streamOpt = Try(Files.list(dir)).toOption
+        streamOpt.foreach { stream =>
+          try {
+            stream.iterator().asScala.toList.foreach(p => Try(Files.deleteIfExists(p)))
+          } finally {
+            stream.close()
+          }
+        }
+        Try(Files.deleteIfExists(dir))
+      }
 
     def ensureBrowser(): Browser =
       browserOpt.getOrElse {

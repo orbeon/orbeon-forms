@@ -76,7 +76,6 @@ val JavaActivationVersion            = "2.0.1"
 val AntVersion                       = "1.10.11"
 val ThumbnailatorVersion             = "0.4.16"
 val AwsSdkVersion                    = "2.60.4"
-val AwsNettyVersion                  = "4.2.22.Final"
 val InfinispanVersion                = "16.2.3"
 val SqliteJdbcVersion                = "3.55.0.0"
 val PostgresqlVersion                = "42.7.15"
@@ -922,11 +921,8 @@ lazy val formRunner = (projectMatrix in file("form-runner"))
 
         libraryDependencies += "org.scala-lang.modules" %% "scala-parallel-collections" % ScalaParallelCollectionsVersion,
 
-        libraryDependencies += "software.amazon.awssdk" % "s3"                            % AwsSdkVersion,
-        libraryDependencies += "io.netty"               % "netty-codec-http"              % AwsNettyVersion,
-        libraryDependencies += "io.netty"               % "netty-codec-http2"             % AwsNettyVersion,
-        libraryDependencies += "io.netty"               % "netty-handler"                 % AwsNettyVersion,
-        libraryDependencies += "io.netty"               % "netty-transport-classes-epoll" % AwsNettyVersion,
+        libraryDependencies += ("software.amazon.awssdk" % "s3" % AwsSdkVersion)
+          .excludeAll(ExclusionRule("software.amazon.awssdk", "netty-nio-client")),
 
         libraryDependencies ++= Seq(
           "io.circe" %% "circe-core",

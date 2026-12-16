@@ -1552,8 +1552,11 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
 
     libraryDependencies ++= WebJarDependencies,
     libraryDependencies ++= Seq(
-      "com.microsoft.playwright" % "playwright" % PlaywrightVersion % Test,
-      "com.icegreen"             % "greenmail"  % "2.1.3"           % Test,
+      "com.microsoft.playwright" % "playwright"       % PlaywrightVersion % Test,
+      "com.icegreen"             % "greenmail"        % "2.1.3"           % Test,
+      "org.apache.poi"           % "poi"              % ApachePOIVersion  % Test,
+      "org.apache.poi"           % "poi-ooxml"        % ApachePOIVersion  % Test,
+      "org.apache.commons"       % "commons-compress" % "1.28.0"          % Test,
     ),
 
     Test / sourceGenerators += Def.task {

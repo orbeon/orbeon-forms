@@ -192,6 +192,7 @@ object ElementAnalysisTreeBuilder {
           abstractBinding,
           componentControl.rootElem,
           componentControl.prefixedId,
+          componentControl.scope,
           componentControl.containerScope
         ) match {
           case Some((concreteBinding, globalOpt, compactShadowTree)) =>

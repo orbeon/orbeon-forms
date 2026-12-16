@@ -283,9 +283,9 @@
                 <xf:var name="form-resources" value="instance('fr-form-resources')/(resource[@xml:lang = $lang], resource[1])[1]" as="element(resource)?" class="fb-annotation"/>
                 <xf:var name="fr-resources" value="xxf:get-variable('fr-resources-model', 'fr-fr-resources')" as="element(resource)?" class="fb-annotation"/>
                 <xf:var name="fb-resources" value="xxf:get-variable('fr-resources-model', 'fr-form-resources')" as="element(resource)?" class="fb-annotation"/>
-                <fr:section edit-ref="" xxf:update="full" id="section-1-control" bind="section-1-bind" level="1" base-level="1">
+                <fr:section xxf:update="full" id="section-1-control" bind="section-1-bind" level="1" base-level="1">
                    <xf:label ref="$form-resources/section-1/label"/>
-                   <fr:grid edit-ref="" id="grid-1-grid" bind="grid-1-bind">
+                   <fr:grid id="grid-1-grid" bind="grid-1-bind">
                        <fr:c y="1" x="1" w="6">
                            <xf:input id="control-1-control" bind="control-1-bind">
                                <xf:label ref="$form-resources/control-1/label"/>
@@ -295,7 +295,7 @@
                        </fr:c>
                        <fr:c y="1" x="7" w="6"/>
                    </fr:grid>
-                   <fr:grid edit-ref="" id="grid-3-grid" bind="grid-3-bind" repeat="content" min="1" template="instance('grid-3-template')">
+                   <fr:grid id="grid-3-grid" bind="grid-3-bind" repeat="content" min="1" template="instance('grid-3-template')">
                        <fr:c y="1" x="1" w="6">
                            <xf:input id="control-5-control" bind="control-5-bind">
                                <xf:label ref="$form-resources/control-5/label"/>
@@ -314,7 +314,7 @@
                            </fr:attachment>
                        </fr:c>
                    </fr:grid>
-                   <fr:grid edit-ref="" id="grid-6-grid" bind="grid-6-bind" repeat="content" min="1" template="instance('grid-6-template')">
+                   <fr:grid id="grid-6-grid" bind="grid-6-bind" repeat="content" min="1" template="instance('grid-6-template')">
                        <fr:c y="1" x="1" w="6">
                            <xf:input id="control-8-control" bind="control-8-bind">
                                <xf:label ref="$form-resources/control-8/label"/>
@@ -334,9 +334,9 @@
                        </fr:c>
                    </fr:grid>
                </fr:section>
-                <fr:section edit-ref="" xxf:update="full" id="section-9-control" bind="section-9-bind" repeat="content" min="1" template="instance('section-9-template')" level="1" base-level="1">
+                <fr:section xxf:update="full" id="section-9-control" bind="section-9-bind" repeat="content" min="1" template="instance('section-9-template')" level="1" base-level="1">
                     <xf:label ref="$form-resources/section-9/label"/>
-                    <fr:grid edit-ref="" id="grid-2-grid" bind="grid-2-bind">
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
                         <fr:c y="1" x="1" w="12">
                             <xf:input id="control-10-control" bind="control-10-bind">
                                 <xf:label ref="$form-resources/control-10/label"/>
@@ -346,9 +346,9 @@
                         </fr:c>
                     </fr:grid>
                 </fr:section>
-                <fr:section edit-ref="" xxf:update="full" id="section-11-control" bind="section-11-bind" level="1" base-level="1">
+                <fr:section xxf:update="full" id="section-11-control" bind="section-11-bind" level="1" base-level="1">
                     <xf:label ref="$form-resources/section-11/label"/>
-                    <fr:grid edit-ref="" id="grid-12-grid" bind="grid-12-bind" repeat="content" template="instance('grid-12-template')">
+                    <fr:grid id="grid-12-grid" bind="grid-12-bind" repeat="content" template="instance('grid-12-template')">
                         <fr:c y="1" x="1" w="12">
                             <xf:input id="control-13-control" bind="control-13-bind">
                                 <xf:label ref="$form-resources/control-13/label"/>
@@ -357,7 +357,7 @@
                             </xf:input>
                         </fr:c>
                     </fr:grid>
-                    <fr:grid edit-ref="" id="grid-14-grid" bind="grid-14-bind" repeat="content" template="instance('grid-14-template')">
+                    <fr:grid id="grid-14-grid" bind="grid-14-bind" repeat="content" template="instance('grid-14-template')">
                         <fr:c y="1" x="1" w="12">
                             <xf:input id="control-15-control" bind="control-15-bind">
                                 <xf:label ref="$form-resources/control-15/label"/>
@@ -367,9 +367,9 @@
                         </fr:c>
                     </fr:grid>
                 </fr:section>
-                <fr:section edit-ref="" xxf:update="full" id="section-18-control" bind="section-18-bind" level="1" base-level="1">
+                <fr:section xxf:update="full" id="section-18-control" bind="section-18-bind" level="1" base-level="1">
                     <xf:label ref="$form-resources/section-18/label"/>
-                    <fr:grid edit-ref="" id="grid-19-grid" bind="grid-19-bind" repeat="content" template="instance('grid-19-template')">
+                    <fr:grid id="grid-19-grid" bind="grid-19-bind" repeat="content" template="instance('grid-19-template')">
                         <fr:c y="1" x="1" w="6">
                             <xf:input id="control-20-control" bind="control-20-bind">
                                 <xf:label ref="$form-resources/control-20/label"/>
@@ -383,7 +383,7 @@
                             </xf:input>
                         </fr:c>
                     </fr:grid>
-                    <fr:grid edit-ref="" id="grid-22-grid" bind="grid-22-bind" repeat="content" template="instance('grid-22-template')">
+                    <fr:grid id="grid-22-grid" bind="grid-22-bind" repeat="content" template="instance('grid-22-template')">
                         <fr:c y="1" x="1" w="6">
                             <xf:input id="control-23-control" bind="control-23-bind">
                                 <xf:label ref="$form-resources/control-23/label"/>
@@ -398,9 +398,9 @@
                         </fr:c>
                     </fr:grid>
                 </fr:section>
-                <fr:section edit-ref="" xxf:update="full" id="section-25-control" bind="section-25-bind" level="1" base-level="1">
+                <fr:section xxf:update="full" id="section-25-control" bind="section-25-bind" level="1" base-level="1">
                     <xf:label ref="$form-resources/section-25/label"/>
-                    <fr:grid edit-ref="" id="grid-26-grid" bind="grid-26-bind">
+                    <fr:grid id="grid-26-grid" bind="grid-26-bind">
                         <fr:c y="1" x="1" w="6">
                             <xf:input id="control-27-control" bind="control-27-bind" class="custom1 custom2">
                                 <xf:label ref="$form-resources/control-27/label"/>

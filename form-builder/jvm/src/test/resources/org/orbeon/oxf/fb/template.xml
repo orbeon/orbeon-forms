@@ -436,9 +436,9 @@
                         </xh:tr>
                     </fr:grid>
                 </fr:section>
-                <fr:section edit-ref="" xxf:update="full" id="section-25-control" bind="section-25-bind">
+                <fr:section xxf:update="full" id="section-25-control" bind="section-25-bind">
                     <xf:label ref="$form-resources/section-25/label"/>
-                    <fr:grid edit-ref="" id="grid-26-grid" bind="grid-26-bind">
+                    <fr:grid id="grid-26-grid" bind="grid-26-bind">
                         <fr:c y="1" x="1" w="6">
                             <xf:input id="control-27-control" bind="control-27-bind" class="custom1 fr-summary fr-encrypt custom2">
                                 <xf:label ref="$form-resources/control-27/label"/>

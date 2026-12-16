@@ -8,8 +8,8 @@ import org.orbeon.oxf.util.CoreUtils.{BooleanOps, PipeOps}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger, LoggerFactory}
 import org.orbeon.oxf.xforms.library.XFormsFunctionLibrary
-import org.orbeon.oxf.xforms.xbl.BindingDescriptor
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor.EmptySet
+import org.orbeon.oxf.xforms.xbl.{BindingDescriptor, XBLBindingBuilder}
 import org.orbeon.oxf.xml.{WhitelistedFunctionLibrary, XMLConstants}
 import org.orbeon.saxon.functions.{FunctionLibrary, FunctionLibraryList}
 import org.orbeon.saxon.om
@@ -21,6 +21,14 @@ import org.orbeon.xml.NamespaceMapping
 
 
 trait FormRunnerComponentsCompileTime {
+
+  // Called from XSLT only (from XBL templates during shadow tree generation)
+  //@XPathFunction
+  def isDesignTimeTopLevelScope: Boolean =
+    XBLBindingBuilder.currentTransformContextOpt.exists { ctx =>
+      ctx.partAnalysisCtx.isDesignTimePart &&
+      ctx.boundElementScope == ctx.partAnalysisCtx.startScope
+    }
 
   // Called from XSLT only
   //@XPathFunction

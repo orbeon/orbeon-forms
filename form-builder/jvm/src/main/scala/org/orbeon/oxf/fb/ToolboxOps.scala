@@ -217,7 +217,7 @@ object ToolboxOps {
 
       // NOTE: use xxf:update="full" so that xxf:dynamic can better update top-level XBL controls
       val sectionTemplate: NodeInfo =
-        <fr:section id={sectionId(newSectionName)} bind={bindId(newSectionName)} level={level.toString} base-level="1" edit-ref="" xxf:update="full"
+        <fr:section id={sectionId(newSectionName)} bind={bindId(newSectionName)} level={level.toString} base-level="1" xxf:update="full"
               xmlns:xh="http://www.w3.org/1999/xhtml"
               xmlns:xf={Namespaces.XF}
               xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
@@ -225,7 +225,6 @@ object ToolboxOps {
               xmlns:fr="http://orbeon.org/oxf/xml/form-runner">{
           if (withGrid)
             <fr:grid
-              edit-ref=""
               id={gridId(newGridName)}
               bind={bindId(newGridName)}>
               <fr:c id={newCellIdsIt.next()} x="1" y="1" w="6"/><fr:c id={newCellIdsIt.next()} x="7" y="1" w="6"/>
@@ -314,7 +313,6 @@ object ToolboxOps {
       // The grid template
       val gridTemplate: NodeInfo =
         <fr:grid
-           edit-ref=""
            id={gridId(newGridName)}
            bind={bindId(newGridName)}
            xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
@@ -946,7 +944,6 @@ object ToolboxOps {
 
           // NOTE: This duplicates some annotations done in `annotate.xpl`.
           nestedContainers ++ newElem foreach { containerElem =>
-            XFormsAPI.ensureAttribute(containerElem, "edit-ref", "")
             if (IsSection(containerElem))
               XFormsAPI.ensureAttribute(containerElem, XXF -> "update", "full")
           }

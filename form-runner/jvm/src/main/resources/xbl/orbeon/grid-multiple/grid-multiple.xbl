@@ -24,14 +24,7 @@
          xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
 
          xmlns:array="http://www.w3.org/2005/xpath-functions/array"
-         xmlns:map="http://www.w3.org/2005/xpath-functions/map"
-
-         xmlns:xhtml="http://www.w3.org/1999/xhtml"
-         xmlns:xforms="http://www.w3.org/2002/xforms"
-         xmlns:xxforms="http://orbeon.org/oxf/xml/xforms">
-
-    <!-- NOTE on namespaces: in editable mode, we might be passed a path with @edit-ref that makes assumptions on NS prefixes,
-         such as xh:, xf:, etc. so make sure the basic ones are defined for now. Would be worth improving on this. -->
+         xmlns:map="http://www.w3.org/2005/xpath-functions/map">
 
 <!--    fr:grid[ref], fr:grid[nodeset], fr:grid[bind], -->
 
@@ -113,11 +106,6 @@
                 <xsl:template match="/*">
 
                     <xf:group appearance="xxf:internal">
-
-                        <xsl:if test="$is-editable">
-                            <!-- Point to the design-time source -->
-                            <xf:var name="grid" value="{$edit-ref}"/>
-                        </xsl:if>
 
                         <xf:var name="binding" value="xxf:binding('fr-grid-multiple-binding')"/>
                         <xf:var name="binding-outer" xxbl:scope="outer">

@@ -80,7 +80,7 @@
                     </fr:body>
                 </xsl:template>
 
-                <!-- Remove @edit-ref and @xxf:update, handle section @open, fb:view → fr:view -->
+                <!-- Remove @xxf:update, handle section @open, fb:view → fr:view -->
                 <xsl:template match="xh:body//fb:view | xh:body//fr:section | xh:body//fr:grid">
                     <xsl:element name="fr:{local-name()}">
                         <!-- Restore `@fb:*` if needed -->
@@ -96,7 +96,7 @@
                             </xsl:if>
                         </xsl:if>
                         <!-- Process everything else -->
-                        <xsl:apply-templates select="(@* except (@edit-ref | @xxf:update | @level | @base-level | @open | @fb:open | @fb:readonly | @fb:page-size | @fb:collapsible)) | node()"/>
+                        <xsl:apply-templates select="(@* except (@xxf:update | @level | @base-level | @open | @fb:open | @fb:readonly | @fb:page-size | @fb:collapsible)) | node()"/>
                     </xsl:element>
                 </xsl:template>
 

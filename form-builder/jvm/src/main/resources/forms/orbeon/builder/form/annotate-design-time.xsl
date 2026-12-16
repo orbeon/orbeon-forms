@@ -91,11 +91,10 @@
         </xsl:copy>
     </xsl:template>
 
-    <!-- fr:section → fr:section/(@edit-ref, @xxf:update) -->
+    <!-- fr:section → fr:section/@xxf:update -->
     <xsl:template match="fr:section" mode="within-body">
         <xsl:param name="section-level" as="xs:integer" tunnel="yes" select="1"/>
         <xsl:copy>
-            <xsl:attribute name="edit-ref"/>
             <xsl:attribute name="xxf:update" select="'full'"/>
             <!-- Save current value of attributes that must not operate at design-time -->
             <xsl:for-each select="@open | @readonly | @page-size">
@@ -136,7 +135,6 @@
 
     <xsl:template match="fr:grid" mode="within-body">
         <xsl:copy>
-            <xsl:attribute name="edit-ref"/>
             <xsl:for-each select="@readonly">
                 <xsl:attribute name="fb:{local-name(.)}" select="."/>
             </xsl:for-each>

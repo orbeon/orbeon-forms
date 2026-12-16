@@ -20,6 +20,7 @@
     xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
     xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
     xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
 
     xmlns:array="http://www.w3.org/2005/xpath-functions/array"
@@ -40,10 +41,7 @@
 
     <xsl:variable name="readonly"                 select="$root/@readonly = 'true'"/>
 
-    <!-- Point to the source element for this grid -->
-    <!-- TODO LATER: Remove this once we no longer need `fbf:hasEditor($control, 'static-itemset'))` -->
-    <xsl:variable name="edit-ref"                 select="$root/@edit-ref"/>
-    <xsl:variable name="is-editable"              select="exists($edit-ref)"/>
+    <xsl:variable name="is-editable"              select="frf:isDesignTimeTopLevelScope()"/>
 
     <!-- Determine whether we use the 12-column layout by the presence of a nested `<fr:c>` -->
     <xsl:variable name="is-12or24col-input"       select="exists($root/fr:c)"/>
@@ -242,14 +240,6 @@
                     <xsl:variable name="has-control" select="exists($controls)"/>
                     <xsl:variable name="control"     select="$controls[1]" as="element()?"/>
 
-                     <xsl:if test="$is-editable">
-                        <!-- Point to the contained control -->
-                        <!-- Used below by `fbf:hasEditor()` only -->
-                        <xf:var
-                            name="control"
-                            value="id('{$control/@id}', $grid)"
-                            as="element()?"/>
-                    </xsl:if>
                     <!-- Scope AVT vars -->
                     <xsl:if test="exists($c/@class)">
                         <xsl:copy-of select="fr:scope-outer-avt-class($c/@class)"/>

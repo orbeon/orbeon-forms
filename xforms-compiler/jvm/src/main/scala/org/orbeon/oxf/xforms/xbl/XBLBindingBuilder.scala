@@ -18,7 +18,7 @@ import org.orbeon.dom.*
 import org.orbeon.oxf.common.{OXFException, Version}
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.Logging.*
-import org.orbeon.oxf.util.{IndentedLogger, WhitespaceMatching}
+import org.orbeon.oxf.util.{DynamicVariable, IndentedLogger, WhitespaceMatching}
 import org.orbeon.oxf.xforms.Loggers
 import org.orbeon.oxf.xforms.analysis.*
 import org.orbeon.oxf.xml.*
@@ -73,16 +73,27 @@ object XBLBindingBuilder {
   //
   //  Indexing of the result, OTOH, is done by the caller.
   //
+  case class XblTransformContext(
+    partAnalysisCtx  : PartAnalysisContextForTree,
+    boundElementScope: Scope
+  )
+
+  private val transformContextDyn = new DynamicVariable[XblTransformContext](isInheritable = false)
+
+  def currentTransformContextOpt: Option[XblTransformContext] =
+    transformContextDyn.value
+
   def createConcreteBindingFromElem(
     partAnalysisCtx  : PartAnalysisContextForTree,
     abstractBinding  : AbstractBinding,
     controlElement   : Element,
     controlPrefixedId: String,
+    boundElementScope: Scope,
     containerScope   : Scope
   )(implicit
     indentedLogger   : IndentedLogger
   ): Option[(ConcreteBinding, Option[Global], Document)] =
-    for (rawShadowTree <- generateRawShadowTree(partAnalysisCtx, controlElement, abstractBinding)(indentedLogger))
+    for (rawShadowTree <- generateRawShadowTree(partAnalysisCtx, controlElement, abstractBinding, boundElementScope)(indentedLogger))
       yield
         createScopeAndConcreteBinding(
           partAnalysisCtx,
@@ -173,11 +184,12 @@ object XBLBindingBuilder {
 
     // Generate raw (non-annotated) shadow content for the given control id and XBL binding.
     def generateRawShadowTree(
-      partAnalysisCtx : PartAnalysisContextForTree,
-      boundElement    : Element,
-      abstractBinding : AbstractBinding
+      partAnalysisCtx  : PartAnalysisContextForTree,
+      boundElement     : Element,
+      abstractBinding  : AbstractBinding,
+      boundElementScope: Scope
     )(implicit
-      indentedLogger  : IndentedLogger
+      indentedLogger   : IndentedLogger
     ): Option[Document] =
       abstractBinding.templateElementOpt map {
         templateElement =>
@@ -190,7 +202,9 @@ object XBLBindingBuilder {
             // 1. Apply optional preprocessing step (usually XSLT)
             // If @xxbl:transform is not present, just use a copy of the template element itself
             val shadowTreeDocument =
-              abstractBinding.newTransform(boundElement) getOrElse
+              transformContextDyn.withValue(XblTransformContext(partAnalysisCtx, boundElementScope)) {
+                abstractBinding.newTransform(boundElement)
+              } getOrElse
                 templateElement.createDocumentCopyParentNamespaces(detach = false)
 
             // 2. Apply xbl:attr, xbl:content, xxbl:attr and index xxbl:scope

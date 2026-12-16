@@ -37,6 +37,8 @@ before_cache:
 - find $HOME/.sbt -name "*.lock" -delete
 before_install:
   - sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  # Remove the Redis apt repository of the Travis image: we don't use it, and when its signing key is missing, `apt-get update` fails
+  - sudo find /etc/apt/sources.list.d -type f -exec grep --quiet packages.redis.io {} \; -delete && if [ -f /etc/apt/sources.list ]; then sudo sed --in-place '/packages\.redis\.io/d' /etc/apt/sources.list; fi
   - sudo apt-get -y install ant
   - if [ "$TARGET" == "test-unit" ]; then sudo apt-get -y install libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2; fi
   - sudo sh -c '(echo "#!/usr/bin/env sh" && curl -L https://github.com/com-lihaoyi/Ammonite/releases/download/3.0.0-M0/2.13-3.0.0-M0) > /usr/local/bin/amm && chmod +x /usr/local/bin/amm'

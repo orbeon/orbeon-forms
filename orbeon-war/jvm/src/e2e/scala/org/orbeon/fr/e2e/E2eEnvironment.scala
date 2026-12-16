@@ -15,7 +15,8 @@ package org.orbeon.fr.e2e
 
 import com.microsoft.playwright.{Browser, Playwright}
 import org.orbeon.fr.DockerSupport.{eventuallyAsTry, removeContainerByName, runContainer}
-import org.orbeon.fr.{ClientTestSupport, PlaywrightRuntimeConfig}
+import org.orbeon.fr.{ClientTestSupport, PlaywrightRuntimeConfig, TestCredentials}
+import org.orbeon.oxf.externalcontext.Credentials
 import org.scalatest.{BeforeAndAfterAll, Outcome}
 import org.scalatest.funspec.{AnyFunSpecLike, FixtureAnyFunSpecLike}
 
@@ -23,6 +24,7 @@ import java.io.File
 import java.net.URI
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.file.Path
+import java.util.UUID
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
@@ -51,6 +53,12 @@ object E2eEnvironment {
   def browserOpt: Option[Browser] = synchronized {
     sharedBrowserOpt
   }
+
+  def freshFormBuilderAdminCredentials(): Credentials =
+    TestCredentials(
+      username = s"fb-admin-${UUID.randomUUID()}",
+      roles    = List("admin", "orbeon-admin", "orbeon-user")
+    )
 
   def ensureStarted(): Unit = synchronized {
     registerShutdownHookOnce()
@@ -171,6 +179,9 @@ abstract class E2eSpec
   override protected def sharedBrowserOpt: Option[Browser] =
     E2eEnvironment.browserOpt
 
+  override protected def defaultFormBuilderCredentialsOpt: Option[Credentials] =
+    Some(E2eEnvironment.freshFormBuilderAdminCredentials())
+
   override protected def beforeAll(): Unit = {
     super.beforeAll()
     E2eEnvironment.ensureStarted()
@@ -190,6 +201,9 @@ abstract class E2eFunSpec
 
   override protected def sharedBrowserOpt: Option[Browser] =
     E2eEnvironment.browserOpt
+
+  override protected def defaultFormBuilderCredentialsOpt: Option[Credentials] =
+    Some(E2eEnvironment.freshFormBuilderAdminCredentials())
 
   override protected def beforeAll(): Unit = {
     super.beforeAll()

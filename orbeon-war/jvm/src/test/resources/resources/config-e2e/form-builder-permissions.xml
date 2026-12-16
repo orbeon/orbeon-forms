@@ -1,1 +1,6 @@
-<roles/>
+<roles>
+    <role name="orbeon-admin" app="*"       form="*"/>
+    <role name="orbeon-sales" app="sales"   form="*"/>
+    <role name="orbeon-sales" app="billing" form="*"/>
+    <role name="orbeon-hr"    app="hr"      form="*"/>
+</roles>

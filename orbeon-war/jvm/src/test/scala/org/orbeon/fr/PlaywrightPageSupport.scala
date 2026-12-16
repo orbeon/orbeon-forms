@@ -149,8 +149,10 @@ object PlaywrightLocatorSupport {
 
 object SelectPickerSupport {
 
+  import Private.*
+
   def singleTrigger(page: Page, controlIdSuffix: String): Locator =
-    page.locator(s"[id$$='$controlIdSuffix'] .fr-select1-picker-trigger").first()
+    page.locator(scopedSelector(controlIdSuffix, ".fr-select1-picker-trigger")).first()
 
   def openPopoverLocator(page: Page): Locator =
     page.locator(".fr-select1-picker-popover:popover-open").first()
@@ -162,7 +164,7 @@ object SelectPickerSupport {
   }
 
   def openMultiPopover(page: Page, controlIdSuffix: String): Locator = {
-    val caret = page.locator(s"[id$$='$controlIdSuffix'] .fr-select1-picker-caret").first()
+    val caret = page.locator(scopedSelector(controlIdSuffix, ".fr-select1-picker-caret")).first()
     caret.scrollIntoViewIfNeeded()
     caret.click()
     PlaywrightLocatorSupport.waitForVisible(openPopoverLocator(page))
@@ -186,11 +188,16 @@ object SelectPickerSupport {
     popover.locator(".fr-process-picker-item").filter(new Locator.FilterOptions().setHasText(text)).first()
 
   def pillLabels(page: Page, controlIdSuffix: String): List[String] =
-    page.locator(s"[id$$='$controlIdSuffix'] .fr-pill-label").allInnerTexts().asScala.toList.map(_.trimAllToEmpty)
+    page.locator(scopedSelector(controlIdSuffix, ".fr-pill-label")).allInnerTexts().asScala.toList.map(_.trimAllToEmpty)
 
   def dataSelectedItemsAttr(page: Page, controlIdSuffix: String): String =
-    Option(page.locator(s"[id$$='$controlIdSuffix'] [data-selected-items]").first().getAttribute("data-selected-items"))
+    Option(page.locator(scopedSelector(controlIdSuffix, "[data-selected-items]")).first().getAttribute("data-selected-items"))
       .getOrElse("[]")
+
+  private object Private {
+    def scopedSelector(controlIdSuffix: String, descendantSelector: String): String =
+      s"[id$$='$controlIdSuffix'] $descendantSelector, [id*='${controlIdSuffix}⊙'] $descendantSelector"
+  }
 }
 
 class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
@@ -198,30 +205,53 @@ class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
   def switchToolboxTab(tabLabel: String): Unit =
     PlaywrightLocatorSupport.switchTabbableTab(page.locator("#fb-toolbox-tabs"), ajaxServer, tabLabel)
 
+  def canvasCells: Locator =
+    page.locator(".fb-body .fr-grid-td")
+
+  // Offset away from center to avoid the centered empty-cell quick-insert '+' button (#8126) on empty cells
+  def hoverCanvasCell(cellIndex: Int = 0): Locator = {
+    val cell = canvasCells.nth(cellIndex)
+    cell.hover(new Locator.HoverOptions().setPosition(5, 5))
+    cell
+  }
+
   // Click away from center to avoid the centered empty-cell quick-insert '+' button (#8126)
   def selectGridCell(cellIndex: Int = 0): Locator = {
-    val cell = page.locator(".fr-grid-td").nth(cellIndex)
+    val cell = canvasCells.nth(cellIndex)
     cell.click(new Locator.ClickOptions().setPosition(5, 5))
     ajaxServer.waitForAllEventsProcessed()
     cell
   }
 
   def insertControlByTitle(controlTitle: String): Unit = {
-    val btn = page.locator(s"#fb-toolbox-tabs button[title='$controlTitle']")
+    val btn = page.locator(s"#fb-toolbox-tabs button[title='$controlTitle'], #fb-toolbox-tabs button[data-orbeon-bs-original-title='$controlTitle']").first()
     PlaywrightLocatorSupport.waitForVisible(btn)
     btn.click()
     ajaxServer.waitForAllEventsProcessed()
   }
 
   def openControlSettings(cellIndex: Int = 0): Locator = {
-    page.locator(".fr-grid-td").nth(cellIndex).hover()
-    page.locator(".fb-control-editor-left .fa-cog, [title*='Control Settings']").first().click()
+    // Non-empty cells have no `.fb-cell-quick-insert-btn`; hovering the cell center avoids any inline
+    // `.fb-label-editor` input at the top-left, and `.fb-control-editor-right .fb-control-edit-details`
+    // avoids bottom-docked toolbar buttons that can overlap `.fb-bottom` Undo/Redo toast messages.
+    canvasCells.nth(cellIndex).hover()
+    val editDetailsBtn = PlaywrightLocatorSupport.waitForVisible(page.locator(".fb-control-editor-right .fb-control-edit-details").first())
+    editDetailsBtn.click()
     ajaxServer.waitForAllEventsProcessed()
     PlaywrightLocatorSupport.waitForVisible(page.locator("dialog.fb-dialog-control-settings[open]"))
   }
 
+  def dismissItemsetsDialogIfOpen(): Unit = {
+    val itemsetsDialog = page.locator("dialog.fb-dialog-itemsets[open]")
+    if (itemsetsDialog.isVisible) {
+      itemsetsDialog.locator("[id*='cancel-trigger'] button").first().click()
+      ajaxServer.waitForAllEventsProcessed()
+      PlaywrightLocatorSupport.waitForHidden(itemsetsDialog)
+    }
+  }
+
   def applyControlSettings(csDialog: Locator): Unit = {
-    csDialog.locator(".fr-dialog-buttons button:has-text('Apply')").first().click()
+    csDialog.locator("[id$='save-button'] button").first().click()
     ajaxServer.waitForAllEventsProcessed()
     PlaywrightLocatorSupport.waitForHidden(csDialog)
   }
@@ -245,6 +275,7 @@ class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
   }
 
   def openCheckFormDialog(): Locator = {
+    switchToolboxTab("Advanced")
     page.locator(".fb-check-form-button button").click()
     ajaxServer.waitForAllEventsProcessed()
     PlaywrightLocatorSupport.waitForVisible(page.locator("#fb-check-form-dialog"))
@@ -260,6 +291,162 @@ class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
     page.locator(".fr-publish-button button").first().click()
     ajaxServer.waitForAllEventsProcessed()
     PlaywrightLocatorSupport.waitForVisible(page.locator("dialog#fb-publish-dialog[open]"))
+  }
+
+  def insertNewSection(): Unit = {
+    switchToolboxTab("Controls")
+    page.locator("[id$='insert-new-section-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def insertNewGrid(): Unit = {
+    switchToolboxTab("Controls")
+    page.locator("[id$='insert-new-grid-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def insertNewRepeatedGrid(): Unit = {
+    switchToolboxTab("Controls")
+    page.locator("[id$='insert-new-repeated-grid-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def openEnclosingSectionSettings(): Locator = {
+    page.locator("#fb-control-settings-toolbar .fb-toolbar-container-pill:has(.fb-toolbar-section-label) button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog[id*='dialog-container-settings'][open]"))
+  }
+
+  def openEnclosingRepeatedGridSettings(): Locator = {
+    page.locator("#fb-control-settings-toolbar .fb-toolbar-container-pill:has(.fb-toolbar-grid-label) button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog[id*='dialog-container-settings'][open]"))
+  }
+
+  def applyContainerSettings(containerDialog: Locator): Unit = {
+    containerDialog.locator("[id*='save-button'] button, .fr-dialog-buttons button:has-text('Apply')").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForHidden(containerDialog)
+  }
+
+  def dismissFoundDocumentDialogIfOpen(): Unit = {
+    val foundDocDialog = page.locator("dialog[id*='fr-found-document-dialog'][open]")
+    if (foundDocDialog.isVisible) {
+      foundDocDialog
+        .locator(".xforms-case-selected button")
+        .filter(new Locator.FilterOptions().setHasText("Start from scratch"))
+        .first()
+        .click()
+      ajaxServer.waitForAllEventsProcessed()
+      PlaywrightLocatorSupport.waitForHidden(foundDocDialog)
+    }
+  }
+
+  def openEditSourceDialog(): Locator = {
+    switchToolboxTab("Advanced")
+    page.locator(".fb-edit-source-button button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    val dlg = PlaywrightLocatorSupport.waitForVisible(page.locator("dialog.fb-edit-source-dialog[open]"))
+    PlaywrightLocatorSupport.waitForVisible(dlg.locator(".CodeMirror"))
+    dlg
+  }
+
+  def readEditSourceXml(editSourceDialog: Locator): String = {
+    val _ = editSourceDialog
+    page.evaluate(
+      """() => {
+        |  const cmEl = document.querySelector('dialog.fb-edit-source-dialog[open] .CodeMirror');
+        |  return cmEl && cmEl.CodeMirror ? cmEl.CodeMirror.getValue() : '';
+        |}""".stripMargin
+    ).asInstanceOf[String]
+  }
+
+  def closeEditSourceCancel(editSourceDialog: Locator): Unit = {
+    editSourceDialog.locator("[id*='cancel-trigger'] button, .fr-dialog-buttons button:has-text('Cancel')").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForHidden(editSourceDialog)
+  }
+
+  def openControlOverviewDialog(): Locator = {
+    page.locator("[id$='open-controls-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog.fb-dialog-controls[open]"))
+  }
+
+  def openFormSettingsDialog(): Locator = {
+    page.locator("[id$='open-form-settings-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog.fb-dialog-form-settings[open]"))
+  }
+
+  def openHttpServicesDialog(): Locator = {
+    switchToolboxTab("Advanced")
+    page.locator("[id$='open-http-services-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog[id*='dialog-http-services'][open]"))
+  }
+
+  def openActionsDialog(): Locator = {
+    switchToolboxTab("Advanced")
+    page.locator("[id$='open-actions-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog#fb-action-dialog[open]"))
+  }
+
+  def undoButton: Locator =
+    page.locator("#undo-trigger button").first()
+
+  def redoButton: Locator =
+    page.locator("#redo-trigger button").first()
+
+  def clickUndo(): Unit = {
+    undoButton.click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def clickRedo(): Unit = {
+    redoButton.click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def clickCut(): Unit = {
+    page.locator("#cut-trigger button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def clickCopy(): Unit = {
+    page.locator("#copy-trigger button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def clickPaste(): Unit = {
+    page.locator("#paste-trigger button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def saveFormDefinition(): Unit = {
+    page.locator(".fr-buttons .fr-save-button button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+  }
+
+  def setTinyMceHtml(scope: Locator, htmlContent: String): Unit = {
+    val editorDiv = PlaywrightLocatorSupport.waitForVisible(scope.locator(".xbl-fr-tinymce-div.mce-content-body").first())
+    val divId     = editorDiv.getAttribute("id")
+    assert((divId ne null) && divId.nonEmpty, "Expected `.xbl-fr-tinymce-div` to have a non-empty id")
+    eventually(200.millis, 10.seconds) {
+      val applied = page.evaluate(
+        """([id, html]) => {
+          |  const ed = window.hugerte && window.hugerte.get(id);
+          |  if (!ed || !ed.initialized) return false;
+          |  ed.setContent(html);
+          |  ed.fire('blur');
+          |  return true;
+          |}""".stripMargin,
+        java.util.Arrays.asList(divId, htmlContent)
+      ).asInstanceOf[Boolean]
+      assert(applied, s"Expected HugeRTE editor `$divId` to be initialized")
+    }
+    ajaxServer.waitForAllEventsProcessed()
   }
 }
 

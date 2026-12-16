@@ -392,19 +392,21 @@ trait ClientTestSupport {
     }
   }
 
+  protected def defaultFormBuilderCredentialsOpt: Option[Credentials] = None
+
   def withNewFormBuilderForm[T](body: FormRunnerWindow => T): T =
     withNewFormBuilderForm(
       appNameOpt     = None,
       formNameOpt    = None,
       titleOpt       = None,
-      credentialsOpt = None
+      credentialsOpt = defaultFormBuilderCredentialsOpt
     )(body)
 
   def withNewFormBuilderForm[T](
     appNameOpt    : Option[String],
     formNameOpt   : Option[String],
     titleOpt      : Option[String]      = None,
-    credentialsOpt: Option[Credentials] = None
+    credentialsOpt: Option[Credentials] = defaultFormBuilderCredentialsOpt
   )(
     body          : FormRunnerWindow => T
   ): T =
@@ -423,24 +425,30 @@ trait ClientTestSupport {
       val newFormDialog = page.locator("dialog.fb-dialog-form-settings[open]")
       newFormDialog.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
 
-      // Advance past template selection (if present) and populate optional metadata before completing
-      var steps = 0
-      while (steps < 3 && newFormDialog.isVisible) {
+      // If metadata was supplied and the template chooser is active, advance to the form name & details tab first
+      if (appNameOpt.nonEmpty || formNameOpt.nonEmpty || titleOpt.nonEmpty) {
+        val detailsBtn = newFormDialog.locator("[id*='fb-form-details-button'] button").first()
+        if (detailsBtn.isVisible) {
+          detailsBtn.click()
+          ajaxServer.waitForAllEventsProcessed()
+        }
+
         appNameOpt.foreach { appName =>
-          val appInput   = newFormDialog.locator("[id$='fb-app-name-input'] input")
-          val appSelect1 = newFormDialog.locator("[id$='fb-app-name-select1'] select")
+          val appInput   = newFormDialog.locator("[id*='fb-app-name-input'] input").first()
+          val appSelect1 = newFormDialog.locator("[id*='fb-app-name-select1'] select").first()
           if (appInput.isVisible) {
             appInput.fill(appName)
             appInput.blur()
             ajaxServer.waitForAllEventsProcessed()
           } else if (appSelect1.isVisible) {
+            appSelect1.focus()
             appSelect1.selectOption(new SelectOption().setLabel(appName))
             appSelect1.blur()
             ajaxServer.waitForAllEventsProcessed()
           }
         }
         formNameOpt.foreach { formName =>
-          val formInput = newFormDialog.locator("[id$='fb-form-name-input'] input")
+          val formInput = newFormDialog.locator("[id*='fb-form-name-input'] input").first()
           if (formInput.isVisible) {
             formInput.fill(formName)
             formInput.blur()
@@ -448,20 +456,32 @@ trait ClientTestSupport {
           }
         }
         titleOpt.foreach { title =>
-          val titleInput = newFormDialog.locator("[id$='fb-title-input'] input")
+          val titleInput = newFormDialog.locator("[id*='fb-title-input'] input").first()
           if (titleInput.isVisible) {
             titleInput.fill(title)
             titleInput.blur()
             ajaxServer.waitForAllEventsProcessed()
           }
         }
-
-        newFormDialog.locator("[id$='fb-continue-button'] button").click()
-        ajaxServer.waitForAllEventsProcessed()
-        steps += 1
       }
 
+      newFormDialog.locator("[id*='fb-continue-button'] button").first().click()
+      ajaxServer.waitForAllEventsProcessed()
       newFormDialog.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+
+      // `dialog-form-settings` opens on top of `fr-found-document-dialog` in the HTML `<dialog>` top layer,
+      // so dismiss any autosaved-drafts prompt once `dialog-form-settings` closes.
+      val foundDocDialog = page.locator("dialog[id*='fr-found-document-dialog'][open]")
+      if (foundDocDialog.isVisible) {
+        foundDocDialog
+          .locator(".xforms-case-selected button")
+          .filter(new Locator.FilterOptions().setHasText("Start from scratch"))
+          .first()
+          .click()
+        ajaxServer.waitForAllEventsProcessed()
+        foundDocDialog.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+      }
+
       page.locator(".fr-grid-td").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
 
       body(window)

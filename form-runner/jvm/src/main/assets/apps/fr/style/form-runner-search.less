@@ -16,6 +16,128 @@
 
 .orbeon {
 
+  .fr-match-toggle:not(.xforms-disabled) {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin: 0;
+    margin-inline-end: var(--orbeon-add-on-gap);
+
+    button.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-width: 30px;
+      height: var(--orbeon-control-height);
+      padding: 0 8px;
+      font-family: @monoFontFamily;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      .fieldBorder();
+      border-start-start-radius: var(--orbeon-add-on-border-radius);
+      border-end-start-radius: var(--orbeon-add-on-border-radius);
+      border-start-end-radius: var(--orbeon-add-on-inner-border-radius);
+      border-end-end-radius: var(--orbeon-add-on-inner-border-radius);
+      background-color: var(--orbeon-add-on-background-color);
+      color: var(--orbeon-hint-color);
+
+      i.fa-search {
+        font-size: 12px;
+      }
+
+      .fr-match-icon-substring {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    border-color     var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    color            var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                    box-shadow       var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--orbeon-base-color);
+          background-color: var(--orbeon-button-background-color);
+        }
+      }
+
+      @media (forced-colors: active) {
+        &:not([aria-pressed="true"]) {
+          background-color: ButtonFace;
+          border-color: ButtonText;
+          color: ButtonText;
+        }
+      }
+
+      &:focus-visible {
+        position: relative;
+        z-index: 4;
+        outline: 2px solid var(--orbeon-focus-border-color);
+        outline-offset: 1px;
+        box-shadow: var(--orbeon-focus-ring);
+      }
+    }
+
+    &.fr-match-active > button.btn-link,
+    button.btn-link[aria-pressed="true"] {
+      position: relative;
+      z-index: 2;
+      background-color: var(--orbeon-button-primary-background-color);
+      border-color: var(--orbeon-button-primary-background-color);
+      color: var(--orbeon-button-primary-color);
+
+      .fr-match-icon-exact {
+        display: none;
+      }
+
+      .fr-match-icon-substring {
+        display: inline;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--orbeon-button-primary-highlight-background-color);
+          border-color: var(--orbeon-button-primary-highlight-background-color);
+          color: var(--orbeon-button-primary-color);
+        }
+      }
+
+      @media (forced-colors: active) {
+        background-color: Highlight;
+        border-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+
+    &.fr-match-default-substring {
+      > button.btn-link {
+        .fr-match-icon-exact {
+          display: none;
+        }
+
+        .fr-match-icon-substring {
+          display: inline;
+        }
+      }
+
+      &.fr-match-active > button.btn-link,
+      > button.btn-link[aria-pressed="true"] {
+        .fr-match-icon-exact {
+          display: inline;
+        }
+
+        .fr-match-icon-substring {
+          display: none;
+        }
+      }
+    }
+  }
+
   .fr-top-fields, .fr-search-results {
     display: block;
     margin: 0 0 @spacing 0;
@@ -168,15 +290,25 @@
 
         width: 215px;
 
-        &.fr-application-name, &.fr-form-name {
-          display: inline-flex;
-          align-items: end;
-          align-self: start; // don't stretch to the row height, which would push the content down
-          column-gap: 1em;
+        .fr-match-input-group {
+          display: flex;
+          align-items: center;
 
-          > .xbl-fr-checkbox-input {
-            flex-basis: content; // try to make it take the minimum space
-            margin-bottom: .5em; // empirical to align with the input field
+          .fr-match-input {
+            flex: 1 1 auto;
+            min-inline-size: 0;
+            margin: 0;
+
+            &:focus-within {
+              position: relative;
+              z-index: 3;
+            }
+
+            input[type="text"] {
+              width: 100%;
+              border-start-start-radius: var(--orbeon-add-on-inner-border-radius);
+              border-end-start-radius: var(--orbeon-add-on-inner-border-radius);
+            }
           }
         }
 

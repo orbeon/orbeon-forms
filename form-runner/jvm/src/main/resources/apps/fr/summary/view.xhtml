@@ -1066,6 +1066,18 @@
                 <xf:toggle
                     if="$show-search-options-because-property or $show-search-options-because-app-form-provided or $show-search-options-because-restored-search"
                     case="fr-search-options-case"/>
+                <xf:dispatch name="fr-sync-match-toggles" targetid="fr-form-model"/>
+            </xf:action>
+
+            <xf:action event="fr-sync-match-toggles" if="$has-fb-roles" type="javascript">
+                <xf:param name="appPressed"  value="string($app-query/@match = 'exact')"/>
+                <xf:param name="formPressed" value="string($form-query/@match = 'exact')"/>
+                <xf:body>
+                    const appBtn  = document.querySelector('#fr-summary-app-match-toggle button');
+                    const formBtn = document.querySelector('#fr-summary-form-match-toggle button');
+                    if (appBtn)  appBtn.setAttribute('aria-pressed', appPressed);
+                    if (formBtn) formBtn.setAttribute('aria-pressed', formPressed);
+                </xf:body>
             </xf:action>
 
             <!-- Date range search logic -->
@@ -1766,6 +1778,7 @@
                         <xf:switch id="fr-search-options-switch">
                             <xf:case id="fr-search-free-case"/>
                             <xf:case id="fr-search-options-case">
+                                <xf:dispatch event="xforms-select" name="fr-sync-match-toggles" targetid="fr-form-model"/>
                                 <xh:fieldset class="fr-search-options">
                                     <xh:legend><xf:output ref="$fr-resources/home-summary/search/search-options"/></xh:legend>
 
@@ -1879,13 +1892,29 @@
                                                     ]/resources[
                                                         @lang = xxf:instance('fr-language-instance')
                                                     ]/label"/>
-                                        <xf:input ref=".">
-                                            <xf:label mediatype="text/html" value="$label"/>
-                                        </xf:input>
-                                        <fr:checkbox-input ref="@match" selected-value="exact" deselected-value="substring" class="xforms-enable-hint-as-tooltip">
-                                            <xf:hint appearance="minimal" ref="$fr-resources/home-summary/search/exact-match-hint"/>
-                                            <xf:dispatch event="xforms-value-changed" name="fr-reset-search" targetid="fr-form-model"/>
-                                        </fr:checkbox-input>
+                                        <xf:label for="fr-summary-application-input" mediatype="text/html" value="$label"/>
+                                        <xh:div class="fr-match-input-group">
+                                            <xf:trigger
+                                                id="fr-summary-app-match-toggle"
+                                                ref="@match"
+                                                appearance="minimal"
+                                                class="fr-match-toggle fr-match-default-substring {'fr-match-active'[. = 'exact']}">
+                                                <xf:label>
+                                                    <xh:span class="fr-match-icon fr-match-icon-exact" aria-hidden="true">=</xh:span>
+                                                    <xh:span class="fr-match-icon fr-match-icon-substring" aria-hidden="true">&#x2248;</xh:span>
+                                                    <xh:span class="xforms-hidden">
+                                                        <xf:output value="concat(frf:removeHtmlTags($label), ': ', $fr-resources/home-summary/search/exact-match-hint)"/>
+                                                    </xh:span>
+                                                </xf:label>
+                                                <xf:hint value="if (. = 'exact') then $fr-resources/home-summary/search/exact-match-hint else $fr-resources/home-summary/search/partial-match-hint"/>
+                                                <xf:action event="DOMActivate" propagate="stop">
+                                                    <xf:setvalue ref="." value="if (. = 'exact') then 'substring' else 'exact'"/>
+                                                    <xf:dispatch name="fr-sync-match-toggles" targetid="fr-form-model"/>
+                                                    <xf:dispatch if="xxf:non-blank(..)" name="fr-reset-search" targetid="fr-form-model"/>
+                                                </xf:action>
+                                            </xf:trigger>
+                                            <xf:input id="fr-summary-application-input" ref="." class="fr-match-input"/>
+                                        </xh:div>
                                     </xf:group>
                                     <!-- Form -->
                                     <xf:group ref="$form-query" class="fr-search-item fr-form-name">
@@ -1900,13 +1929,31 @@
                                                         @lang = xxf:instance('fr-language-instance')
                                                     ]/label"/>
                                         <!-- Use an input if app name or form name is a wildcard -->
-                                        <xf:input ref=".[not($form-is-dropdown)]">
-                                            <xf:label mediatype="text/html" value="$label"/>
-                                        </xf:input>
-                                        <fr:checkbox-input ref="@match[not($form-is-dropdown)]" selected-value="exact" deselected-value="substring" class="xforms-enable-hint-as-tooltip">
-                                            <xf:hint appearance="minimal" ref="$fr-resources/home-summary/search/exact-match-hint"/>
-                                            <xf:dispatch event="xforms-value-changed" name="fr-reset-search" targetid="fr-form-model"/>
-                                        </fr:checkbox-input>
+                                        <xf:group ref=".[not($form-is-dropdown)]">
+                                            <xf:label for="fr-summary-form-input" mediatype="text/html" value="$label"/>
+                                            <xh:div class="fr-match-input-group">
+                                                <xf:trigger
+                                                    id="fr-summary-form-match-toggle"
+                                                    ref="@match"
+                                                    appearance="minimal"
+                                                    class="fr-match-toggle fr-match-default-substring {'fr-match-active'[. = 'exact']}">
+                                                    <xf:label>
+                                                        <xh:span class="fr-match-icon fr-match-icon-exact" aria-hidden="true">=</xh:span>
+                                                        <xh:span class="fr-match-icon fr-match-icon-substring" aria-hidden="true">&#x2248;</xh:span>
+                                                        <xh:span class="xforms-hidden">
+                                                            <xf:output value="concat(frf:removeHtmlTags($label), ': ', $fr-resources/home-summary/search/exact-match-hint)"/>
+                                                        </xh:span>
+                                                    </xf:label>
+                                                    <xf:hint value="if (. = 'exact') then $fr-resources/home-summary/search/exact-match-hint else $fr-resources/home-summary/search/partial-match-hint"/>
+                                                    <xf:action event="DOMActivate" propagate="stop">
+                                                        <xf:setvalue ref="." value="if (. = 'exact') then 'substring' else 'exact'"/>
+                                                        <xf:dispatch name="fr-sync-match-toggles" targetid="fr-form-model"/>
+                                                        <xf:dispatch if="xxf:non-blank(..)" name="fr-reset-search" targetid="fr-form-model"/>
+                                                    </xf:action>
+                                                </xf:trigger>
+                                                <xf:input id="fr-summary-form-input" ref="." class="fr-match-input"/>
+                                            </xh:div>
+                                        </xf:group>
                                         <xf:select1 ref=".[$form-is-dropdown]">
                                             <xf:label mediatype="text/html" value="$label"/>
                                             <xf:itemset ref="$current-app/form">

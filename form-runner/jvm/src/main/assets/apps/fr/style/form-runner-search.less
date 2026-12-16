@@ -86,9 +86,9 @@
     button.btn-link[aria-pressed="true"] {
       position: relative;
       z-index: 2;
-      background-color: var(--orbeon-button-primary-background-color);
-      border-color: var(--orbeon-button-primary-background-color);
-      color: var(--orbeon-button-primary-color);
+      background-color: var(--orbeon-picker-filter-pill-active-background-color);
+      border-color: var(--orbeon-picker-filter-pill-active-border-color);
+      color: var(--orbeon-picker-filter-pill-active-color);
 
       .fr-match-icon-exact {
         display: none;
@@ -100,9 +100,9 @@
 
       @media (hover: hover) {
         &:hover {
-          background-color: var(--orbeon-button-primary-highlight-background-color);
-          border-color: var(--orbeon-button-primary-highlight-background-color);
-          color: var(--orbeon-button-primary-color);
+          background-color: color-mix(in oklab, var(--orbeon-picker-filter-pill-active-color) 12%, var(--orbeon-picker-filter-pill-active-background-color));
+          border-color: var(--orbeon-picker-filter-pill-active-border-color);
+          color: var(--orbeon-picker-filter-pill-active-color);
         }
       }
 

@@ -311,11 +311,11 @@ body.orbeon {
         .fb-toolbar-segmented {
             display: inline-flex;
             align-items: center;
-            background-color: var(--orbeon-form-background-color);
-            border: 1px solid var(--orbeon-base-border-color);
+            background-color: var(--orbeon-segmented-background-color);
+            border: 1px solid var(--orbeon-segmented-border-color);
             border-radius: calc(var(--orbeon-body-decorations-border-radius) - 2px);
-            padding: 1px;
-            gap: 1px;
+            padding: 2px;
+            gap: 2px;
 
             .fb-toolbar-req-star {
                 color: var(--orbeon-error-color);
@@ -333,19 +333,23 @@ body.orbeon {
                     justify-content: center;
                     gap: 4px;
                     min-width: 22px;
-                    height: 22px;
+                    height: 20px;
                     padding: 0 5px;
-                    border: 0;
+                    border: 1px solid transparent;
                     font-size: 12px;
-                    line-height: 20px;
-                    color: var(--orbeon-base-color);
+                    line-height: 18px;
+                    color: var(--orbeon-tab-inactive-color);
                     text-decoration: none;
                     border-radius: calc(var(--orbeon-body-decorations-border-radius) - 3px);
-                    transition: background-color 100ms ease, color 100ms ease, box-shadow 100ms ease;
+                    box-sizing: border-box;
+                    transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                                border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                                color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+                }
 
-                    &:hover {
-                        background-color: var(--orbeon-fb-hover-background-color);
-                    }
+                &:not(.active) button.btn-link:hover {
+                    background-color: var(--orbeon-choice-hover-background-color);
+                    color: var(--orbeon-tab-inactive-hover-color);
                 }
 
                 &.fb-toolbar-fx-btn button.btn-link {
@@ -356,14 +360,14 @@ body.orbeon {
                 }
 
                 &.active button.btn-link {
-                    background-color: var(--orbeon-fb-active-surface-background-color);
-                    color: var(--orbeon-fb-active-surface-color);
-                    box-shadow: inset 0 0 0 1px var(--orbeon-fb-active-surface-border-color);
+                    background-color: var(--orbeon-segmented-selected-background-color);
+                    border-color: var(--orbeon-segmented-selected-border-color);
+                    color: var(--orbeon-segmented-selected-color);
                     font-weight: 600;
 
                     i.fa,
                     .fb-toolbar-req-star {
-                        color: var(--orbeon-fb-active-surface-color);
+                        color: var(--orbeon-segmented-selected-color);
                     }
                 }
             }
@@ -389,11 +393,9 @@ body.orbeon {
                 border-radius: calc(var(--orbeon-body-decorations-border-radius) - 2px);
                 text-decoration: none;
                 box-sizing: border-box;
-                transition: background-color 100ms ease, border-color 100ms ease;
-
-                &:hover {
-                    background-color: var(--orbeon-fb-hover-background-color);
-                }
+                transition: background-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                            border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                            color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
 
                 .xforms-output,
                 .xforms-output-output {
@@ -434,25 +436,29 @@ body.orbeon {
                 }
             }
 
+            &:not(.active):not(.fb-toolbar-badge-active) button.btn-link:hover {
+                background-color: var(--orbeon-fb-hover-background-color);
+            }
+
             &.fb-toolbar-toggle-pill.active button.btn-link {
-                background-color: var(--orbeon-fb-active-surface-background-color);
-                border-color: var(--orbeon-fb-active-surface-border-color);
-                color: var(--orbeon-fb-active-surface-color);
+                background-color: var(--orbeon-segmented-selected-background-color);
+                border-color: var(--orbeon-segmented-selected-border-color);
+                color: var(--orbeon-segmented-selected-color);
                 font-weight: 600;
 
                 i.fa {
-                    color: var(--orbeon-fb-active-surface-color);
+                    color: var(--orbeon-segmented-selected-color);
                 }
             }
 
             &.fb-toolbar-badge-active button.btn-link {
-                background-color: var(--orbeon-fb-active-surface-background-color);
-                border-color: var(--orbeon-fb-active-surface-border-color);
-                color: var(--orbeon-fb-active-surface-color);
+                background-color: var(--orbeon-segmented-selected-background-color);
+                border-color: var(--orbeon-segmented-selected-border-color);
+                color: var(--orbeon-segmented-selected-color);
                 font-weight: 600;
 
                 i.fa {
-                    color: var(--orbeon-fb-active-surface-color);
+                    color: var(--orbeon-segmented-selected-color);
                 }
             }
 

@@ -51,6 +51,10 @@
         value="orbeon-admin"/>
     <property
         as="xs:string"
+        name="oxf.fr.configuration.roles"
+        value="orbeon-admin"/>
+    <property
+        as="xs:string"
         name="oxf.fr.console.roles"
         value="orbeon-console orbeon-admin"/>
     <property

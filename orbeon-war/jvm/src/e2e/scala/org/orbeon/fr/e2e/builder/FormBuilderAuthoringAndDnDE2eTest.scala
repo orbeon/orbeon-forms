@@ -342,7 +342,7 @@ class FormBuilderAuthoringAndDnDE2eTest extends E2eFunSpec {
           val overviewDialog = fb.openControlOverviewDialog()
 
           // Filter to `Unnamed` (`control-2` has label "Internal Notes" and default name `control-2`)
-          overviewDialog.locator(".fb-controls-filter-btn")
+          overviewDialog.locator(".fb-controls-filter-group button:visible, .fb-controls-filter-group label.radio:visible")
             .filter(new Locator.FilterOptions().setHasText("Unnamed"))
             .first()
             .click()

@@ -360,5 +360,15 @@ class MemoryCacheStatsAndSizingTest extends AnyFunSpecLike {
       val sampledBytes = DomMemorySizeEstimator.estimateOrbeonDomDocument(largeDoc, maxElements = 5)
       assert(sampledBytes > 1000L)
     }
+
+    it("must clear all registered ObjectCache instances via ObjectCache.clearAllCaches") {
+      val testCache = ObjectCache.instance("core.cache.test-suite-cleanup", 16)
+      val key       = new InternalCacheKey("suite-cleanup", "k1")
+      testCache.add(key, java.lang.Long.valueOf(1L), "cached-payload")
+      assert(testCache.findValid(key, java.lang.Long.valueOf(1L)) != null)
+
+      ObjectCache.clearAllCaches()
+      assert(testCache.findValid(key, java.lang.Long.valueOf(1L)) == null)
+    }
   }
 }

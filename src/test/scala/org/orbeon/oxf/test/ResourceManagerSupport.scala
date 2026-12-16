@@ -14,8 +14,9 @@
 package org.orbeon.oxf.test
 
 import org.log4s.Logger
+import org.orbeon.oxf.cache.{CacheSupport, ObjectCache}
 import org.orbeon.oxf.util.{ExternalContextSupport, IndentedLogger, LoggerFactory}
-import org.scalatest.{Outcome, Suite, TestSuite}
+import org.scalatest.{Args, Outcome, Status, Suite, TestSuite}
 
 
 object ResourceManagerSupportInitializer extends WithResourceManagerSupport {
@@ -28,10 +29,22 @@ object ResourceManagerSupport {
 
   def newIndentedLogger: IndentedLogger =
     new IndentedLogger(logger, true)
+
+  def clearAllCaches(): Unit = {
+    ObjectCache.clearAllCaches()
+    CacheSupport.clearAllRunningCaches()
+  }
 }
 
 trait ResourceManagerSupport extends Suite {
   ResourceManagerSupportInitializer
+
+  abstract override def run(testName: Option[String], args: Args): Status =
+    try {
+      super.run(testName, args)
+    } finally {
+      ResourceManagerSupport.clearAllCaches()
+    }
 }
 
 trait PipelineContextSupport extends TestSuite {

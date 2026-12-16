@@ -19,7 +19,7 @@ import org.orbeon.oxf.util.IndentedLogger
 import org.orbeon.oxf.xforms.analysis.PartAnalysisBuilder
 import org.orbeon.oxf.xforms.state.XFormsStateManager
 import org.orbeon.oxf.xforms.{XFormsContainingDocument, XFormsContainingDocumentBuilder, XFormsStaticStateImpl}
-import org.scalatest.{Outcome, TestSuite}
+import org.scalatest.{Args, Outcome, Status, TestSuite}
 
 
 abstract class DocumentTestBase
@@ -64,6 +64,13 @@ abstract class DocumentTestBase
 
     _document = doc
   }
+
+  override def run(testName: Option[String], args: Args): Status =
+    try {
+      super.run(testName, args)
+    } finally {
+      ResourceManagerSupport.clearAllCaches()
+    }
 
   override def withFixture(test: NoArgTest): Outcome =
     try {

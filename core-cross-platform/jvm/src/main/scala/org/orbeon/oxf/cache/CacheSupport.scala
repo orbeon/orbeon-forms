@@ -116,9 +116,13 @@ object CacheSupport {
       case        Some((name, other))     => throw new IllegalArgumentException(s"invalid value for `$name`: `$other` (must be one of `ehcache2`, `jcache`, or `infinispan`)")
     }
 
+  @volatile private var providersInitialized = false
+
   private lazy val (storeProvider, cacheProvider): (CacheProviderApi, CacheProviderApi) = {
     val propertySet = PropertyLoader.getPropertyStore(None).globalPropertySet
-    (loadProvider(store = true, propertySet), loadProvider(store = false, propertySet))
+    val providers   = (loadProvider(store = true, propertySet), loadProvider(store = false, propertySet))
+    providersInitialized = true
+    providers
   }
 
   val LegacyProviderCacheNames: Map[String, String] = Map(
@@ -182,4 +186,10 @@ object CacheSupport {
       else cacheProvider.listRunningCacheSnapshots.filterNot(c => storeSnaps.exists(_.name == c.name))
     (storeSnaps ++ cacheSnaps).sortBy(_.name)
   }
+
+  def clearAllRunningCaches(): Unit =
+    if (providersInitialized)
+      allRunningCacheSnapshots.foreach { snap =>
+        findCache(snap.name, snap.isStore).foreach(_.clear())
+      }
 }

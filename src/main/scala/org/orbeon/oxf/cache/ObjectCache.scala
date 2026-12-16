@@ -95,6 +95,9 @@ object ObjectCache {
   def allCaches: List[(String, Cache)] =
     namedObjectCaches.entrySet.asScala.map(e => e.getKey -> e.getValue).toList.sortBy(_._1)
 
+  def clearAllCaches(): Unit =
+    namedObjectCaches.values.asScala.foreach(_.removeAll())
+
   // Fast, allocation-free check invoked per request and when building console snapshots so live property reloads
   // (e.g., from `/fr/orbeon/configuration` or `Reload Properties`) immediately update cache limits.
   def configureAllIfNeeded(propertySet: PropertySet): Unit =

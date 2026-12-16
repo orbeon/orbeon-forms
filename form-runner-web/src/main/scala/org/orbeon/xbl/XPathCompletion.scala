@@ -21,6 +21,36 @@ object XPathCompletion {
 
   XFormsXbl.declareCompanion("fr|xpath-completion", js.constructorOf[XPathCompletionCompanion])
 
+  private val ListViewportMarginPx = 8.0
+  private val ListGapPx            = 4.0
+  private val DefaultLineHeightPx  = 20.0
+
+  private[xbl] case class ListPlacement(left: Double, top: Double, maxHeight: Double)
+
+  // Where to show the completion list, in viewport coordinates: below the line of the caret, or above it if the list
+  // doesn't fit below and there is more space above.
+  private[xbl] def computeListPlacement(
+    left          : Double,
+    lineTop       : Double,
+    lineBottom    : Double,
+    listWidth     : Double,
+    listHeight    : Double,
+    viewportWidth : Double,
+    viewportHeight: Double
+  ): ListPlacement = {
+
+    val spaceBelow = viewportHeight - lineBottom - ListViewportMarginPx
+    val spaceAbove = lineTop - ListGapPx - ListViewportMarginPx
+    val placeAbove = listHeight > spaceBelow && spaceAbove > spaceBelow
+    val maxHeight  = math.max(0.0, if (placeAbove) spaceAbove else spaceBelow)
+
+    ListPlacement(
+      left      = math.max(ListViewportMarginPx, math.min(left, viewportWidth - listWidth - ListViewportMarginPx)),
+      top       = if (placeAbove) lineTop - ListGapPx - math.min(listHeight, maxHeight) else lineBottom,
+      maxHeight = maxHeight
+    )
+  }
+
   private[xbl] class XPathCompletionCompanion(containerElem: dom.html.Element) extends XBLCompanion {
 
     private var pendingPromiseOpt : Option[Promise[Completions]] = None
@@ -140,11 +170,32 @@ object XPathCompletion {
           details.value = s"$$${details.item.getAttribute("data-value")}"
         })
 
-        EventSupport.addListener(expander, "text-expander-activate"  , (_: CustomEvent) => { textExpanderActive = true  })
+        EventSupport.addListener(expander, "text-expander-activate"  , (_: CustomEvent) => {
+          textExpanderActive = true
+          // The event comes just before `text-expander` positions the list
+          dom.window.requestAnimationFrame(_ => fitListInViewport())
+        })
         EventSupport.addListener(expander, "text-expander-deactivate", (_: CustomEvent) => { textExpanderActive = false })
 
         // When a completion is committed into the input/textarea, update highlights
         EventSupport.addListener(expander, "text-expander-committed", (_: CustomEvent) => updateHighlights())
+
+        // The list has a fixed position, so it doesn't follow the field
+        def dismissList(): Unit =
+          if (textExpanderActive)
+            expander.asInstanceOf[js.Dynamic].dismiss()
+
+        EventSupport.addListener(
+          dom.document,
+          "scroll",
+          (event: dom.Event) =>
+            // Ignore the scrolling of the field and of the list themselves
+            if (event.target.asInstanceOf[dom.Node].contains(expander))
+              dismissList(),
+          useCapture = true
+        )
+
+        EventSupport.addListener(dom.window, "resize", (_: dom.Event) => dismissList())
       }
 
       fieldElemOpt.foreach { fieldElem =>
@@ -366,6 +417,36 @@ object XPathCompletion {
         wrapperElem.style.width  = s"${width}px"
         wrapperElem.style.height = s"${height}px"
       }
+
+    private def fitListInViewport(): Unit =
+      for {
+        listElem  <- containerElem.querySelectorOpt("text-expander ul")
+        fieldElem <- fieldElemOpt
+      } locally {
+
+        val listRect   = listElem.getBoundingClientRect()
+        val listStyle  = dom.window.getComputedStyle(listElem)
+        val lineHeight = px(dom.window.getComputedStyle(fieldElem).lineHeight).getOrElse(DefaultLineHeightPx)
+
+        val placement =
+          computeListPlacement(
+            left           = listRect.left,
+            lineTop        = listRect.top - lineHeight,
+            lineBottom     = listRect.top,
+            listWidth      = listRect.width,
+            listHeight     = listRect.height,
+            viewportWidth  = dom.window.innerWidth,
+            viewportHeight = dom.window.innerHeight
+          )
+
+        // Move the list relatively to where it is, as an ancestor other than the viewport can be its containing block
+        listElem.style.left      = s"${px(listStyle.left).getOrElse(0.0) + placement.left - listRect.left}px"
+        listElem.style.top       = s"${px(listStyle.top ).getOrElse(0.0) + placement.top  - listRect.top }px"
+        listElem.style.maxHeight = s"${placement.maxHeight}px"
+      }
+
+    private def px(cssValue: String): Option[Double] =
+      cssValue.trimSuffixIfPresent("px").toDoubleOption
 
     private def updateExpandButtonState(): Unit =
       expandButtonOpt.foreach { button =>

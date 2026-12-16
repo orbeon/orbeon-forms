@@ -204,7 +204,12 @@
         }
 
         ul {
-          position: absolute;
+          // Fixed, so that a scrollable area such as the body of a dialog does not cut the list. The position and the
+          // maximum height are set by XPathCompletion.scala.
+          position: fixed;
+          z-index: 4; // above the buttons of the fields
+          box-sizing: border-box;
+          overflow: hidden auto;
 
           color: var(--orbeon-dropdown-menu-color);
           background-color: var(--orbeon-dropdown-menu-background-color);

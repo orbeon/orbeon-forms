@@ -88,6 +88,48 @@ class XFormsInspectorTest
 
   describe("`fr:xforms-inspector`") {
 
+    it("must work within a view with restricted functions, and find the external input instance") {
+
+      val restrictedForm =
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="model-1" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary">
+              <xf:instance id="instance-1"><a/></xf:instance>
+              <xf:instance id="instance-2"><b/></xf:instance>
+            </xf:model>
+            <xf:model id="model-2">
+              <xf:instance id="instance-3"><c/></xf:instance>
+              <xf:instance id="fr-xforms-inspector-input"><input/></xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <xf:group xxf:functions="restricted">
+              <fr:xforms-inspector id="orbeon-inspector"/>
+            </xf:group>
+          </xh:body>
+        </xh:html>.toDocument
+
+      withTestExternalContext { _ =>
+        withActionAndDoc(setupDocument(restrictedForm)) {
+          exerciseInspector()
+
+          val inspectorInstance =
+            document.findObjectByEffectiveId("orbeon-inspector≡inspector-instance").get.asInstanceOf[XFormsInstance]
+          val externalInput =
+            document.findObjectByEffectiveId("fr-xforms-inspector-input").get.asInstanceOf[XFormsInstance]
+
+          withAction {
+            setvalue(inspectorInstance.rootElement / "input", "foo")
+          }
+          assert(externalInput.rootElement.stringValue == "foo")
+        }
+      }
+    }
+
     it("must not force session creation when updating layout, model, or instance") {
 
       var getSessionCreateTrueCalled = false

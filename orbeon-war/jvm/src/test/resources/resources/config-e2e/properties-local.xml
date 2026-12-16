@@ -63,6 +63,10 @@
         value="orbeon-analytics orbeon-admin"/>
     <property
         as="xs:string"
+        name="oxf.fr.analytics.roles.e2e-analytics.*"
+        value="orbeon-analytics-scoped orbeon-analytics orbeon-admin"/>
+    <property
+        as="xs:string"
         name="oxf.fb.permissions.role.always-show"
         value="[&quot;Organization Owner&quot;, &quot;clerk&quot;, &quot;admin&quot;, &quot;manager&quot;, &quot;orbeon-sales&quot;, &quot;orbeon-user&quot;]"/>
 

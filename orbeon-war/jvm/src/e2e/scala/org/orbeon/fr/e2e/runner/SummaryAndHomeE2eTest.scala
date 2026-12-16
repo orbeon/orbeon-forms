@@ -172,7 +172,7 @@ class SummaryAndHomeE2eTest extends E2eFunSpec {
       }
     }
 
-    it("gates `/fr/admin` by `oxf.fr.admin.roles` (#2905), toggles Make Unavailable / Make Available, and runs database reindexing") {
+    it("gates `/fr/admin` by `oxf.fr.forms-admin.roles` (#2905), toggles Make Unavailable / Make Available, and runs database reindexing") {
       RestSeedSupport.publishFormDefinition(
         serverUrl = resolvedOrbeonServerUrl,
         app       = "e2e-admin",

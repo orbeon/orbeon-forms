@@ -376,6 +376,15 @@ lazy val FipsTest          = config("fips").extend(Test)
 lazy val EndToEndTest      = config("e2e").extend(Test)
 lazy val DebugEndToEndTest = config("debug-e2e").extend(EndToEndTest)
 
+def forkedEndToEndTestOptions =
+  List(
+    EndToEndTest / testOptions          += Tests.Argument(TestFrameworks.ScalaTest, "-oF"),
+    EndToEndTest / testOptions          += Tests.Filter(s => s.endsWith("Test")),
+    EndToEndTest / parallelExecution    := false,
+    DebugEndToEndTest / sourceDirectory := (EndToEndTest / sourceDirectory).value,
+    DebugEndToEndTest / javaOptions     += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005"
+  )
+
 def playwrightRuntimeTestOption(): Tests.Argument = {
   val pairs = List(
     "orbeon.test.browser"      -> "ORBEON_TEST_BROWSER",
@@ -894,13 +903,16 @@ lazy val formRunner = (projectMatrix in file("form-runner"))
         portletSupport
       )
       .settings(OrbeonAssetsPlugin.projectSettings*)
-      .configs(DatabaseTest, DebugDatabaseTest, DebugTest, FipsTest)
+      .configs(DatabaseTest, DebugDatabaseTest, DebugTest, FipsTest, EndToEndTest, DebugEndToEndTest)
       .settings(inConfig(DatabaseTest)(Defaults.testSettings)*)
       .settings(inConfig(DebugDatabaseTest)(Defaults.testSettings)*)
       .settings(inConfig(DebugTest)(Defaults.testSettings)*)
       .settings(inConfig(FipsTest)(Defaults.testSettings)*)
+      .settings(inConfig(EndToEndTest)(Defaults.testSettings)*)
+      .settings(inConfig(DebugEndToEndTest)(Defaults.testSettings)*)
       .settings(commonScalaJvmSettings*)
       .settings(forkedTestOptions*)
+      .settings(forkedEndToEndTestOptions*)
       .settings(s3TestSettings*)
       .settings(
         Test / javaOptions += Def.uncached {
@@ -1088,11 +1100,15 @@ lazy val formBuilder = (projectMatrix in file("form-builder"))
   .fullCrossJvm(
     supportedScalaVersions,
     _.dependsOn(
-        formRunnerJVM % "test->test;compile->compile",
-        core          % "test->test;compile->compile"
+        formRunnerJVM % "e2e->test;test->test;compile->compile",
+        core          % "e2e->test;test->test;compile->compile"
       )
+      .configs(EndToEndTest, DebugEndToEndTest)
+      .settings(inConfig(EndToEndTest)(Defaults.testSettings)*)
+      .settings(inConfig(DebugEndToEndTest)(Defaults.testSettings)*)
       .settings(commonScalaJvmSettings*)
       .settings(forkedTestOptions*)
+      .settings(forkedEndToEndTestOptions*)
       .settings(OrbeonAssetsPlugin.projectSettings*)
       .settings(
         lessExtraInputDirectories += (formRunnerJVM / baseDirectory).value / "src" / "main" / "assets",

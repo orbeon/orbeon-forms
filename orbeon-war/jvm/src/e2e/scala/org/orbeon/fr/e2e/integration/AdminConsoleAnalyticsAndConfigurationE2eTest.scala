@@ -16,12 +16,16 @@ package org.orbeon.fr.e2e.integration
 import com.microsoft.playwright.options.SelectOption
 import com.microsoft.playwright.{Locator, Page}
 import org.orbeon.fr.DockerSupport.eventually
-import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, waitForHidden, waitForVisible}
+import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, hasClass, waitForHidden, waitForVisible}
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.E2eFunSpec
 import org.orbeon.oxf.common.Version
+import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.util.StringUtils.*
 
+import java.net.URI
+import java.net.http.{HttpClient, HttpRequest, HttpResponse}
+import java.time.Duration
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
 
@@ -420,6 +424,150 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
         }
       }
     }
+
+    it("enforces navbar `.fr-admin-nav` visibility across Form Runner pages, orthogonal admin page 403 guards (#2905), `admin-menu.enable`, and Theme Preview omission (#7640)") {
+      // 1. Anonymous / unauthenticated HTTP requests are denied (403) across all built-in admin pages
+      val protectedPages = List(
+        ("GET", "/fr/orbeon/configuration/new"),
+        ("GET", "/fr/orbeon/theme-preview/new"),
+        ("GET", "/fr/admin")
+      ) ++ (if (Version.isPE) List(("GET", "/fr/console"), ("GET", "/fr/analytics")) else Nil)
+
+      for ((method, path) <- protectedPages) {
+        val status = httpStatus(method, path, credentialsOpt = None)
+        assert(status == 403, s"Expected 403 for unauthenticated $method $path, got $status")
+      }
+
+      // 2. Configuration-only role (`oxf.fr.configuration.roles`): accesses Configuration & Theme Preview (which omits `.fr-admin-nav`, #7640),
+      //    denied on Forms Admin / Console / Analytics, and exposes only Configuration in `.fr-admin-nav` on `/fr/forms`
+      val configOnlyCreds = TestCredentials(username = "alice-config", roles = List("orbeon-configuration"))
+      assert(httpStatus("GET", "/fr/admin", Some(configOnlyCreds)) == 403)
+      if (Version.isPE) {
+        assert(httpStatus("GET", "/fr/analytics", Some(configOnlyCreds)) == 403)
+        assert(httpStatus("GET", "/fr/console",   Some(configOnlyCreds)) == 403)
+      }
+
+      withBrowserPage(
+        credentialsOpt = Some(configOnlyCreds),
+        viewportOpt    = Some((1440, 900)),
+        label          = "admin-nav-configuration-only"
+      ) { page =>
+        val (configRes, _) = navigateToXFormsPage(page, "/fr/orbeon/configuration/new")
+        assert(configRes.status() == 200)
+        PlaywrightLocatorSupport.suppressBeforeUnload(page)
+        assert(! hasClass(page.locator(".fr-admin-nav").first(), "xforms-disabled"))
+
+        // Theme Preview (#7640) omits `.fr-admin-nav` completely even when authorized
+        val (previewRes, _) = navigateToXFormsPage(page, "/fr/orbeon/theme-preview/new")
+        assert(previewRes.status() == 200)
+        assert(page.locator(".fr-admin-nav").count() == 0, "Expected `.fr-admin-nav` to be omitted on `/fr/orbeon/theme-preview/new`")
+
+        val (formsRes, _) = navigateToXFormsPage(page, "/fr/forms")
+        assert(formsRes.status() == 200)
+        assertAdminNavVisibleItems(page, expectedHrefSubstrings = Set("/fr/orbeon/configuration/new"))
+      }
+
+      // 3. Global Forms Admin role (`orbeon-forms-admin`, `*/*` in `form-builder-permissions.xml` only):
+      //    exposes global `Reindex` and `Reload` triggers on `/fr/admin`, denied on Configuration / Console / Analytics,
+      //    and exposes only Forms Admin in `.fr-admin-nav` on `/fr/forms`
+      val formsAdminOnlyCreds = TestCredentials(username = "bob-forms-admin", roles = List("orbeon-forms-admin"))
+      assert(httpStatus("GET", "/fr/orbeon/configuration/new", Some(formsAdminOnlyCreds)) == 403)
+      if (Version.isPE) {
+        assert(httpStatus("GET", "/fr/analytics", Some(formsAdminOnlyCreds)) == 403)
+        assert(httpStatus("GET", "/fr/console",   Some(formsAdminOnlyCreds)) == 403)
+      }
+
+      withBrowserPage(
+        credentialsOpt = Some(formsAdminOnlyCreds),
+        viewportOpt    = Some((1440, 900)),
+        label          = "admin-nav-forms-admin-only"
+      ) { page =>
+        val (adminRes, _) = navigateToXFormsPage(page, "/fr/admin")
+        assert(adminRes.status() == 200)
+        val actionsText = waitForVisible(page.locator(".fr-admin-actions-end")).innerText()
+        assert(actionsText.contains("Reindex"), s"Expected Reindex trigger for global `orbeon-forms-admin`, got: $actionsText")
+        assert(actionsText.contains("Reload"),  s"Expected Reload Properties trigger for global `orbeon-forms-admin`, got: $actionsText")
+
+        val (formsRes, _) = navigateToXFormsPage(page, "/fr/forms")
+        assert(formsRes.status() == 200)
+        assertAdminNavVisibleItems(page, expectedHrefSubstrings = Set("/fr/admin"))
+      }
+
+      // 4. Console-only role (`oxf.fr.console.roles`, PE) exposes only System Console in `.fr-admin-nav` on `/fr/forms`
+      if (Version.isPE) {
+        val consoleOnlyCreds = TestCredentials(username = "ops-console-only", roles = List("orbeon-console"))
+        assert(httpStatus("GET", "/fr/analytics", Some(consoleOnlyCreds)) == 403)
+        withBrowserPage(
+          credentialsOpt = Some(consoleOnlyCreds),
+          viewportOpt    = Some((1440, 900)),
+          label          = "admin-nav-console-only"
+        ) { page =>
+          val (formsRes, _) = navigateToXFormsPage(page, "/fr/forms")
+          assert(formsRes.status() == 200)
+          assertAdminNavVisibleItems(page, expectedHrefSubstrings = Set("/fr/console"))
+        }
+      }
+
+      // 5. Navbar `.fr-admin-nav` across Published Forms (`/fr/forms`), Summary, and Detail:
+      //    disabled for unauthorized users, enabled with single authorized item and no `aria-current="page"` for authorized single-role user
+      val runnerPages = List(
+        "/fr/forms",
+        "/fr/orbeon-demos/bookshelf/summary",
+        "/fr/orbeon-demos/bookshelf/new"
+      )
+
+      withBrowserPage(credentialsOpt = Some(TestCredentials.User), label = "admin-nav-runner-pages-unauth") { unauthPage =>
+        for (path <- runnerPages) {
+          val (res, _) = navigateToXFormsPage(unauthPage, path)
+          assert(res.status() == 200)
+          PlaywrightLocatorSupport.suppressBeforeUnload(unauthPage)
+          val nav = unauthPage.locator(".fr-admin-nav").first()
+          assert(nav.count() == 1 && hasClass(nav, "xforms-disabled"), s"Expected `.fr-admin-nav` to be disabled for `orbeon-user` on $path")
+        }
+      }
+
+      val (singleRoleCreds, expectedHref) =
+        if (Version.isPE)
+          (TestCredentials(username = "dana-analyst", roles = List("orbeon-analytics")), "/fr/analytics")
+        else
+          (formsAdminOnlyCreds, "/fr/admin")
+
+      withBrowserPage(credentialsOpt = Some(singleRoleCreds), label = "admin-nav-runner-pages-auth") { authPage =>
+        for (path <- runnerPages) {
+          val (res, _) = navigateToXFormsPage(authPage, path)
+          assert(res.status() == 200)
+          PlaywrightLocatorSupport.suppressBeforeUnload(authPage)
+          assertAdminNavVisibleItems(authPage, expectedHrefSubstrings = Set(expectedHref))
+
+          val nav = authPage.locator(".fr-admin-nav").first()
+          assert(nav.locator("a[aria-current='page']").count() == 0, s"Expected no `aria-current=page` item in `.fr-admin-nav` on $path")
+          if (path == "/fr/forms") {
+            val adminLink = nav.locator("li.dropdown-item a[href*='/fr/admin']").first()
+            assert(adminLink.getAttribute("aria-current") == "false")
+          }
+        }
+      }
+
+      // 6. Explicitly disabling `oxf.fr.navbar.admin-menu.enable` (`false`) hides `.fr-admin-nav` across all pages even for `orbeon-admin`
+      try {
+        setNavbarAdminMenuSelection(segmentIndex = 2) // 0 = Default (Yes), 1 = Yes, 2 = No (`false`)
+
+        withBrowserPage(credentialsOpt = Some(TestCredentials.Admin), label = "admin-nav-disabled-via-property") { adminPage =>
+          for (path <- runnerPages) {
+            val (res, _) = navigateToXFormsPage(adminPage, path)
+            assert(res.status() == 200)
+            PlaywrightLocatorSupport.suppressBeforeUnload(adminPage)
+            val nav = adminPage.locator(".fr-admin-nav").first()
+            assert(
+              nav.count() == 1 && hasClass(nav, "xforms-disabled"),
+              s"Expected `.fr-admin-nav` to be disabled on $path when `oxf.fr.navbar.admin-menu.enable = false`"
+            )
+          }
+        }
+      } finally {
+        setNavbarAdminMenuSelection(segmentIndex = 0) // Restore `Default (Yes)` (`__default__`)
+      }
+    }
   }
 
   private object Private {
@@ -462,6 +610,84 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
           frConfig.clickProcessButtonByClass("fr-save-final-button")
           xf.ajaxServer.waitForAllEventsProcessed()
         }
+      }
+
+    private lazy val DirectHttpClient: HttpClient =
+      HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .build()
+
+    def httpStatus(method: String, path: String, credentialsOpt: Option[Credentials]): Int = {
+      val builder =
+        HttpRequest.newBuilder()
+          .uri(URI.create(resolvedOrbeonServerUrl + path))
+          .timeout(Duration.ofSeconds(20))
+
+      credentialsOpt.foreach { creds =>
+        val (headerName, headerValue) = TestCredentials.toHeaderPair(creds)
+        builder.header(headerName, headerValue)
+      }
+
+      val request =
+        method match {
+          case "POST" => builder.POST(HttpRequest.BodyPublishers.noBody()).build()
+          case _      => builder.GET().build()
+        }
+
+      DirectHttpClient.send(request, HttpResponse.BodyHandlers.discarding()).statusCode()
+    }
+
+    private val AllAdminNavHrefs: List[String] =
+      List("/fr/admin", "/fr/orbeon/configuration/new") ++
+        (if (Version.isPE) List("/fr/analytics", "/fr/console") else Nil)
+
+    def assertAdminNavVisibleItems(page: Page, expectedHrefSubstrings: Set[String]): Unit = {
+      val nav = page.locator(".fr-admin-nav").first()
+      assert(nav.count() == 1 && ! hasClass(nav, "xforms-disabled"), "Expected `.fr-admin-nav` to be present and enabled")
+
+      for (hrefSub <- AllAdminNavHrefs) {
+        val itemLi = nav.locator(s"li.dropdown-item:has(a[href*='$hrefSub'])").first()
+        assert(itemLi.count() == 1, s"Expected `.fr-admin-nav` item for `$hrefSub` to exist in DOM")
+        val isHidden = hasClass(itemLi, "xforms-hidden")
+        if (expectedHrefSubstrings.contains(hrefSub))
+          assert(! isHidden, s"Expected `.fr-admin-nav` item `$hrefSub` to be visible (not `xforms-hidden`)")
+        else
+          assert(isHidden, s"Expected `.fr-admin-nav` item `$hrefSub` to have `xforms-hidden`")
+      }
+    }
+
+    def setNavbarAdminMenuSelection(segmentIndex: Int): Unit =
+      withBrowserPage(
+        credentialsOpt = Some(TestCredentials.Admin),
+        viewportOpt    = Some((1440, 900)),
+        label          = s"config-navbar-admin-menu-$segmentIndex"
+      ) { configPage =>
+        val (res, xf) = navigateToXFormsPage(configPage, "/fr/orbeon/configuration/new")
+        assert(res.status() == 200)
+        val frConfig = FormRunnerPage(FormRunnerWindow(configPage))
+        PlaywrightLocatorSupport.suppressBeforeUnload(configPage)
+
+        val navbarTabLink =
+          waitForVisible(
+            configPage
+              .locator(".nav-tabs a:visible")
+              .filter(new Locator.FilterOptions().setHasText("Navigation Bar"))
+              .first()
+          )
+        navbarTabLink.click()
+        xf.ajaxServer.waitForAllEventsProcessed()
+
+        val segments =
+          configPage.locator("[id*='navbar-admin-menu-value-control'] label.radio:visible, [id*='navbar-admin-menu-value-control'] button:visible")
+        eventually(200.millis, 5.seconds) {
+          assert(segments.count() == 3, s"Expected 3 tristate segments on `#navbar-admin-menu-value-control`, got ${segments.count()}")
+        }
+        segments.nth(segmentIndex).click()
+        xf.ajaxServer.waitForAllEventsProcessed()
+
+        frConfig.clickProcessButtonByClass("fr-save-final-button")
+        xf.ajaxServer.waitForAllEventsProcessed()
+        assertNoXFormsErrorDialog(configPage)
       }
   }
 }

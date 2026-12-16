@@ -13,38 +13,26 @@
  */
 package org.orbeon.oxf.fr
 
-import org.jsoup.Jsoup
-import org.jsoup.nodes.Document as JsoupDocument
-import org.orbeon.connection.StreamedContent
-import org.orbeon.io.IOUtils
-import org.orbeon.oxf.common.Version
-import org.orbeon.oxf.externalcontext.{Credentials, SimpleRole, UserAndGroup}
 import org.orbeon.oxf.fr.analytics.{AnalyticsQuery, AnalyticsScope, AnalyticsWindow, FormSessionOpenEvent, InMemoryFormSessionAnalyticsStore}
 import org.orbeon.oxf.fr.persistence.PersistencePropertyProvider
 import org.orbeon.oxf.fr.persistence.relational.form.adt.{FilterQuery, Form, FormMetadata, FormRequest, OperationsList}
-import org.orbeon.oxf.http.HttpMethod
-import org.orbeon.oxf.http.HttpMethod.{GET, POST}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
-import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.test.{DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.xforms.XFormsCrossPlatformSupport
 import org.scalatest.funspec.AnyFunSpecLike
 
-import java.io.InputStreamReader
-import java.nio.charset.StandardCharsets
 import java.time.Instant
 import scala.collection.immutable.ListMap
 import scala.jdk.CollectionConverters.*
 
 
 class AdminAuthorizationTest
-  extends DocumentTestBase
-     with ResourceManagerSupport
-     with AnyFunSpecLike
-     with FormRunnerSupport {
+  extends ResourceManagerSupport
+     with AnyFunSpecLike {
 
   import Private.*
 
@@ -339,119 +327,6 @@ class AdminAuthorizationTest
     }
   }
 
-  describe("End-to-end HTTP page, navbar, and PersistenceProxy enforcement (#2905)") {
-
-    it("must deny unconfigured/unauthorized access to admin pages and protected persistence services") {
-      val protectedEndpoints = List(
-        GET  -> "/fr/orbeon/configuration/new",
-        GET  -> "/fr/orbeon/theme-preview/new",
-        GET  -> "/fr/admin",
-        GET  -> "/fr/service/persistence/crud/orbeon/configuration/data/_/data.xml",
-        GET  -> "/fr/service/persistence/reindex",
-        GET  -> "/fr/service/persistence/verify-encryption",
-        POST -> "/fr/service/persistence/verify-encryption"
-      ) ++ (if (Version.isPE) List(GET -> "/fr/console", GET -> "/fr/analytics") else Nil)
-
-      for ((method, url) <- protectedEndpoints) {
-        val status = connectStatus(url, method, credentials = None)
-        assert(status == 403, s"Expected 403 for unconfigured $method $url, got $status")
-      }
-    }
-
-    it("must expose only Configuration and Theme Preview when authorized solely via oxf.fr.configuration.roles") {
-      val configCreds = creds("alice", "config-admin")
-      val guestCreds  = creds("mallory", "guest")
-
-      DynamicTestPropertyProvider.withOverrides(
-        FormBuilderPermissionsOps.ConfigurationRolesPropertyName -> ("string", "config-admin")
-      ) {
-        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(guestCreds))  == 403)
-        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(configCreds)) == 200)
-        assert(connectStatus("/fr/orbeon/theme-preview/new", GET, Some(configCreds)) == 200)
-
-        // Configuration role must NOT grant Forms Admin, Reindex, Console, or Analytics
-        assert(connectStatus("/fr/admin",                       GET, Some(configCreds)) == 403)
-        assert(connectStatus("/fr/service/persistence/reindex", GET, Some(configCreds)) == 403)
-        if (Version.isPE) {
-          assert(connectStatus("/fr/analytics", GET, Some(configCreds)) == 403)
-          assert(connectStatus("/fr/console",   GET, Some(configCreds)) == 403)
-        }
-
-        // Navbar Admin menu on `/fr/forms` exposes Configuration only
-        val (_, formsDoc) = connectHtml("/fr/forms", Some(configCreds))
-        val adminNav      = formsDoc.selectFirst(".fr-admin-nav")
-        assert(adminNav != null && ! adminNav.hasClass("xforms-disabled"))
-        assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/orbeon/configuration/new\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
-        if (Version.isPE) {
-          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]").parent().hasClass("xforms-hidden"))
-          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
-        }
-      }
-    }
-
-    it("must expose only Forms Admin (with global Reindex and Reload Properties) when authorized solely via oxf.fr.forms-admin.roles") {
-      val formsAdminCreds = creds("bob", "forms-admin")
-      val guestCreds      = creds("mallory", "guest")
-
-      DynamicTestPropertyProvider.withOverrides(
-        FormBuilderPermissionsOps.FormsAdminRolesPropertyName -> ("string", "forms-admin")
-      ) {
-        assert(connectStatus("/fr/admin",                       GET, Some(guestCreds))      == 403)
-        assert(connectStatus("/fr/service/persistence/reindex", GET, Some(guestCreds))      == 403)
-        assert(connectStatus("/fr/orbeon/configuration/new",    GET, Some(formsAdminCreds)) == 403)
-        if (Version.isPE) {
-          assert(connectStatus("/fr/analytics", GET, Some(formsAdminCreds)) == 403)
-          assert(connectStatus("/fr/console",   GET, Some(formsAdminCreds)) == 403)
-        }
-
-        val (adminStatus, adminDoc) = connectHtml("/fr/admin", Some(formsAdminCreds))
-        assert(adminStatus == 200)
-        // Global Reindex trigger and Reload Properties trigger are active for global Forms Admin
-        val actionsEnd = adminDoc.selectFirst(".fr-admin-actions-end")
-        assert(actionsEnd != null)
-        val visibleTriggerLabels =
-          actionsEnd.select("button:not(.xforms-disabled)").eachText().asScala.mkString(" | ")
-        assert(visibleTriggerLabels.contains("Reindex"), s"Expected Reindex button for global Forms Admin, got: $visibleTriggerLabels")
-        assert(visibleTriggerLabels.contains("Reload"),  s"Expected Reload Properties button for global Forms Admin, got: $visibleTriggerLabels")
-
-        // Navbar Admin menu on `/fr/forms` exposes Forms Admin only
-        val (_, formsDoc) = connectHtml("/fr/forms", Some(formsAdminCreds))
-        val adminNav      = formsDoc.selectFirst(".fr-admin-nav")
-        assert(adminNav != null && ! adminNav.hasClass("xforms-disabled"))
-        assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/orbeon/configuration/new\"]").parent().hasClass("xforms-hidden"))
-        if (Version.isPE) {
-          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]").parent().hasClass("xforms-hidden"))
-          assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
-        }
-      }
-    }
-
-    it("must expose only System Console in navbar and pages when authorized solely via oxf.fr.console.roles") {
-      assume(Version.isPE)
-
-      val sreCreds = creds("ops-user", "sre-ops")
-
-      DynamicTestPropertyProvider.withOverrides(
-        FormBuilderPermissionsOps.ConsoleRolesPropertyName -> ("string", "sre-ops")
-      ) {
-        assert(connectStatus("/fr/console",                  GET, Some(sreCreds)) == 200)
-        assert(connectStatus("/fr/orbeon/configuration/new", GET, Some(sreCreds)) == 403)
-        assert(connectStatus("/fr/admin",                    GET, Some(sreCreds)) == 403)
-        assert(connectStatus("/fr/analytics",                GET, Some(sreCreds)) == 403)
-
-        val (_, formsDoc) = connectHtml("/fr/forms", Some(sreCreds))
-        val adminNav      = formsDoc.selectFirst(".fr-admin-nav")
-        assert(adminNav != null && ! adminNav.hasClass("xforms-disabled"))
-        assert(! adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/orbeon/configuration/new\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]").parent().hasClass("xforms-hidden"))
-      }
-    }
-  }
-
   private object Private {
 
     def parseRolesXml(xml: String): NodeInfo =
@@ -461,41 +336,5 @@ class AdminAuthorizationTest
         handleXInclude = false,
         handleLexical  = false
       )
-
-    def creds(username: String, roles: String*): Credentials =
-      Credentials(UserAndGroup(username, None), roles.map(SimpleRole.apply).toList, Nil)
-
-    def connectStatus(url: String, method: HttpMethod, credentials: Option[Credentials]): Int = {
-      val (_, resp, _, _) =
-        TestHttpClient.connect(
-          url         = url,
-          method      = method,
-          headers     = Map.empty,
-          content     = if (method == POST) Some(StreamedContent.Empty) else None,
-          credentials = credentials
-        )
-      try resp.statusCode
-      finally resp.disconnect()
-    }
-
-    def connectHtml(url: String, credentials: Option[Credentials]): (Int, JsoupDocument) = {
-      val (_, resp, _, _) =
-        TestHttpClient.connect(
-          url         = url,
-          method      = GET,
-          headers     = Map.empty,
-          content     = None,
-          credentials = credentials
-        )
-      val html =
-        try {
-          IOUtils.useAndClose(resp.content.stream) { is =>
-            IOUtils.readStreamAsStringAndClose(new InputStreamReader(is, StandardCharsets.UTF_8))
-          }
-        } finally {
-          resp.disconnect()
-        }
-      (resp.statusCode, Jsoup.parse(html))
-    }
   }
 }

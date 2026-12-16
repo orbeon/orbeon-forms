@@ -15,8 +15,10 @@ package org.orbeon.oxf.fr
 
 import io.circe.generic.auto.*
 import io.circe.parser.decode
+import org.apache.commons.io.IOUtils
+import org.orbeon.connection.BufferedContent
+import org.orbeon.io.CharsetNames
 import org.orbeon.io.IOUtils.useAndClose
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.externalcontext.{Credentials, SimpleRole, UserAndGroup}
 import org.orbeon.oxf.fr.analytics.*
 import org.orbeon.oxf.http.HttpMethod.GET
@@ -24,6 +26,9 @@ import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
 import org.orbeon.oxf.util.XPath
+import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
+import org.orbeon.oxf.xforms.control.controls.XFormsRepeatControl
+import org.orbeon.oxf.xforms.state.XFormsDocumentCache
 import org.orbeon.oxf.xml.XMLConstants.{XS_BOOLEAN_QNAME, XS_STRING_QNAME}
 import org.orbeon.oxf.xml.dom.Extensions.*
 import org.orbeon.xforms.XFormsCrossPlatformSupport
@@ -54,33 +59,7 @@ class FormRunnerAnalyticsTest
 
   describe("Form Runner /fr/analytics access control, session funnel, timings, and persistence aggregation") {
 
-    it("must deny access (403) to /fr/analytics when oxf.fr.analytics.roles.*.* does not grant access") {
-      assume(Version.isPE)
-      val (_, anonResp, _, _) =
-        TestHttpClient.connect(
-          url     = "/fr/analytics",
-          method  = GET,
-          headers = Map.empty,
-          content = None
-        )
-      assert(anonResp.statusCode == 403)
-
-      val unprivilegedCreds = Credentials(UserAndGroup("mallory", Some("guests")), List(SimpleRole("guest")), Nil)
-      val (_, unprivResp, _, _) =
-        TestHttpClient.connect(
-          url         = "/fr/analytics",
-          method      = GET,
-          headers     = Map.empty,
-          content     = None,
-          credentials = Some(unprivilegedCreds),
-          attributes  = propertiesOverride(
-            PropertyParams(Map.empty, "oxf.fr.analytics.roles.*.*", XS_STRING_QNAME, "business-analyst")
-          )
-        )
-      assert(unprivResp.statusCode == 403)
-    }
-
-    it("must authorize Analytics exclusively via oxf.fr.analytics.roles.*.* (ignoring form-builder-permissions.xml) and render /fr/analytics cleanly") {
+    it("must authorize Analytics exclusively via oxf.fr.analytics.roles.*.* (ignoring form-builder-permissions.xml)") {
       val propSet = PropertySet.forTests(List(
         PropertyParams(Map.empty, "oxf.fr.analytics.roles.acme.*",        XS_STRING_QNAME, "acme-analyst"),
         PropertyParams(Map.empty, "oxf.fr.analytics.roles.hr.onboarding", XS_STRING_QNAME, "hr-analyst, audit"),
@@ -106,51 +85,6 @@ class FormRunnerAnalyticsTest
       assert(! scope.allowsAppForm(AppForm("hr", "salary-review")))
       assert(! scope.allowsAppForm(AppForm("finance", "ledger")))
 
-      if (Version.isPE) {
-        // End-to-end HTTP GET `/fr/analytics` with `oxf.fr.analytics.roles.acme.*`
-        val analystCreds = Credentials(UserAndGroup("dana", Some("analysts")), List(SimpleRole("acme-analyst")), Nil)
-        val (_, analyticsResp, _, _) =
-          TestHttpClient.connect(
-            url         = "/fr/analytics",
-            method      = GET,
-            headers     = Map.empty,
-            content     = None,
-            credentials = Some(analystCreds),
-            attributes  = propertiesOverride(
-              PropertyParams(Map.empty, "oxf.fr.analytics.roles.acme.*", XS_STRING_QNAME, "acme-analyst")
-            )
-          )
-        assert(analyticsResp.statusCode == 200)
-        val analyticsHtml = org.orbeon.io.IOUtils.useAndClose(analyticsResp.content.stream) { is =>
-          org.orbeon.io.IOUtils.readStreamAsStringAndClose(new java.io.InputStreamReader(is, java.nio.charset.StandardCharsets.UTF_8))
-        }
-        val parsedAnalyticsDoc = org.jsoup.Jsoup.parse(analyticsHtml)
-        val adminNav           = parsedAnalyticsDoc.selectFirst(".fr-admin-nav")
-        assert(adminNav != null)
-        assert(! adminNav.hasClass("xforms-disabled"))
-        val currentItem        = adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/analytics\"]")
-        assert(currentItem != null)
-        assert(currentItem.attr("aria-current") == "page")
-        assert(! currentItem.parent().hasClass("xforms-hidden"))
-        // Analytics-only role must not expose Forms Admin, Configuration, or Admin Console items
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/admin\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/orbeon/configuration/new\"]").parent().hasClass("xforms-hidden"))
-        assert(adminNav.selectFirst("li.dropdown-item a[href*=\"/fr/console\"]").parent().hasClass("xforms-hidden"))
-
-        // Also verify `/fr/console` classifies `/fr/analytics` static state as `Forms Analytics`
-        val consoleStaticStates =
-          FormRunnerConsole.buildConsoleSnapshotDom().getRootElement
-            .element("static-states")
-            .elements("static-state")
-            .toList
-        assert(
-          consoleStaticStates.exists(e =>
-            e.attributeValue("system-page")  == "analytics" &&
-            e.attributeValue("major-mode")   == "analytics" &&
-            e.attributeValue("display-name") == "Forms Analytics"
-          )
-        )
-      }
     }
 
     it("must track live Form Runner loads, conversion funnels, read-only exclusion, passivation durations, and latency percentiles") {

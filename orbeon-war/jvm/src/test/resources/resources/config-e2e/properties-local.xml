@@ -44,15 +44,11 @@
         name="oxf.fr.authentication.user-menu.enable"
         value="true"/>
 
-    <!-- Built-in admin & console page role guards (#2905) -->
-    <property
-        as="xs:string"
-        name="oxf.fr.admin.roles"
-        value="orbeon-admin"/>
+    <!-- Built-in admin & console page role guards (#2905; Forms Admin roles come from `form-builder-permissions.xml`) -->
     <property
         as="xs:string"
         name="oxf.fr.configuration.roles"
-        value="orbeon-admin"/>
+        value="orbeon-configuration orbeon-admin"/>
     <property
         as="xs:string"
         name="oxf.fr.console.roles"

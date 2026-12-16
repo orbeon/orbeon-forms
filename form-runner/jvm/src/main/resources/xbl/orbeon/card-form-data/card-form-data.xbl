@@ -331,9 +331,12 @@
 
                 </xf:submission>
 
+                <!-- Multi-column table cards (`empty($title-fields)`) render via `<xxf:dynamic>`, whose XBL CSS/JS assets
+                     and `<xf:action type="javascript">` handlers must be registered in `<xh:head>` during initial page load
+                     even when the card starts on an inactive tab (`active = 'false'`). -->
                 <xf:action
                     event="xforms-model-construct-done"
-                    if="not(fr:component-param-value('active') = 'false') and xxf:non-blank($app) and xxf:non-blank($form)">
+                    if="(not(fr:component-param-value('active') = 'false') or empty(xxf:split(fr:component-param-value('title-field')))) and xxf:non-blank($app) and xxf:non-blank($form)">
                     <xf:send submission="fr-get-source-form-submission"/>
                 </xf:action>
 
@@ -416,8 +419,17 @@
                         ref="instance('fr-state-instance')/@source-form-loaded"
                         value="'true'"/>
 
-                    <!-- Query initial list of documents -->
-                    <xf:send submission="fr-search-submission"/>
+                    <!-- Query initial list of documents immediately when active, or defer until the tab becomes active -->
+                    <xf:var
+                        name="is-active-init"
+                        value="not(fr:component-param-value('active') = 'false')"/>
+                    <xf:setvalue
+                        if="not($is-active-init)"
+                        ref="instance('fr-state-instance')/@state"
+                        value="'initial'"/>
+                    <xf:send
+                        if="$is-active-init"
+                        submission="fr-search-submission"/>
 
                 </xf:action>
 

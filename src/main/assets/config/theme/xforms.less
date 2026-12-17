@@ -154,7 +154,7 @@
     .popover.xforms-help-popover {
 
         width: max-content;  // based on intrinsic width of the content, not the positioned container (which is the `td`)
-        max-width: 400px;    // overrides max set by default by Bootstrap
+        max-width: ~"min(400px, calc(100vw - 16px))"; // overrides max set by default by Bootstrap, and fits narrow viewports (#2706)
         min-width: 254px;    // following #3557, help with narrow text looks ugly; 254px shows ok on narrowest devices
 
         .close {

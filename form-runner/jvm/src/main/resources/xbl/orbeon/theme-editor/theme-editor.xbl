@@ -3949,7 +3949,7 @@
                                         <xh:iframe
                                             class="fr-theme-editor-preview-frame"
                                             data-scheme="light"
-                                            data-src="{xxf:rewrite-render-url('/fr/orbeon/theme-preview/new?fr-color-scheme=light')}"
+                                            data-src="{xxf:rewrite-render-url(concat('/fr/orbeon/theme-preview/new?fr-color-scheme=light&amp;fr-remember-language=false&amp;fr-language=', fr:lang()))}"
                                             title="{fr:r('preview-title')}, {fr:r('light')}"/>
                                     </xh:div>
                                 </xh:div>
@@ -3958,7 +3958,7 @@
                                         <xh:iframe
                                             class="fr-theme-editor-preview-frame"
                                             data-scheme="dark"
-                                            data-src="{xxf:rewrite-render-url('/fr/orbeon/theme-preview/new?fr-color-scheme=dark')}"
+                                            data-src="{xxf:rewrite-render-url(concat('/fr/orbeon/theme-preview/new?fr-color-scheme=dark&amp;fr-remember-language=false&amp;fr-language=', fr:lang()))}"
                                             title="{fr:r('preview-title')}, {fr:r('dark')}"/>
                                     </xh:div>
                                 </xh:div>

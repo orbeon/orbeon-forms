@@ -213,9 +213,9 @@ object ThemeEditor {
           setTop()
           dialog.showModal()
           XFormsUI.moveInspectorInto(dialog)
-          // The previews load the first time the editor opens. The hidden one loads too, so that switching between
-          // light and dark is instant.
-          frames.filterNot(_.hasAttribute("src")).foreach(frame => frame.src = data(frame, "src"))
+          // The previews load the first time the editor opens, and again if the language of the page has changed since.
+          // The hidden one loads too, so that switching between light and dark is instant.
+          frames.filter(frame => frame.getAttribute("src") != data(frame, "src")).foreach(frame => frame.src = data(frame, "src"))
           render()
         }
 

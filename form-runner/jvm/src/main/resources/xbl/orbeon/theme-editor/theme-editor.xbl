@@ -3076,8 +3076,14 @@
                 <xf:var name="names"         value="distinct-values(($builtins, $i/theme/@name[frf:isValidStyleThemeName(.)]/string(), $edited-name[. != '']))"/>
                 <xf:var name="chain"         value="frf:styleThemeChain($i/theme, $edited-name)"/>
                 <xf:var name="descendants"   value="$names[frf:styleThemeChain($i/theme, .) = $edited-name]"/>
-                <!-- The values of the bases, the closest base first, and the CSS which the pages will get -->
-                <xf:var name="resolution"    value="frf:styleThemeResolution($i/theme, $edited-name)"/>
+                <!-- The values of the bases, the closest base first, and the CSS which the pages will get. XPath
+                     dependencies don't know that the function reads the content of the themes, so the expression reads
+                     it too. Without this, the preview keeps the old value for a few seconds. -->
+                <xf:var
+                    name="resolution"
+                    value="
+                        for $content in string-join($i/theme/(@name | @base | variable/(. | @name | @variant)), ' ')
+                        return frf:styleThemeResolution($i/theme[exists($content)], $edited-name)"/>
                 <xf:var name="base-variables" value="$resolution/theme/variable"/>
                 <xf:var name="used"          value="$usage[@theme = $edited-name]/string()"/>
                 <xf:var name="derived"       value="$i/theme[@base = $edited-name]/@name/string()"/>

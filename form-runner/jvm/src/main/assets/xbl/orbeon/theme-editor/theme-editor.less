@@ -1114,6 +1114,11 @@ html:has(.fr-theme-editor-window[open]) {
         &:focus-visible {
             .focusFieldDecorations();
         }
+
+        &:disabled {
+            color: var(--orbeon-dropdown-menu-disabled-color);
+            background-color: var(--orbeon-control-read-only-background-color);
+        }
     }
 
     .fr-theme-editor-stage {

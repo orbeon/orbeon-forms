@@ -245,7 +245,7 @@ object TestPreview {
           val group = dom.document.createElement("optgroup").asInstanceOf[html.OptGroup]
           group.label = catLabel
           catDevices.foreach { dev =>
-            addOption(group, dev.id, s"${dev.name} (${dev.width}×${dev.height})")
+            addOption(group, dev.id, dev.label)
           }
           select.appendChild(group)
         }

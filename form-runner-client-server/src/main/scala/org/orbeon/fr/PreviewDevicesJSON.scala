@@ -38,7 +38,10 @@ case class PreviewDevice(
   width   : Int,
   height  : Int,
   category: PreviewDeviceCategory
-)
+) {
+  // Text of the device in a list. The size stays left to right in a right-to-left language.
+  def label: String = s"$name (\u2066$width×$height\u2069)"
+}
 
 object PreviewDevicesJSON {
 

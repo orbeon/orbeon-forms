@@ -80,8 +80,6 @@ object ThemeEditor {
     val TextField     = ".fr-theme-editor-text textarea"
     val NumberField   = ".fr-theme-editor-length-input input"
     val VariableField = ".fr-theme-editor-var-input input"
-    val LeftToRight   = "\u2066"
-    val EndIsolate    = "\u2069"
 
     class FrameState(val doc: html.Document, val sheet: js.Dynamic) {
       var link: Option[html.Element] = None
@@ -298,8 +296,7 @@ object ThemeEditor {
           PreviewDeviceCategory.values.foreach { category =>
             val group = dom.document.createElementT("optgroup")
             group.setAttribute("label", data(root, s"label-${category.entryName}"))
-            // The size stays left to right in a right-to-left language
-            devices.filter(_.category == category).foreach(d => group.appendChild(option(d.id, s"${d.name} ($LeftToRight${d.width}×${d.height}$EndIsolate)")))
+            devices.filter(_.category == category).foreach(d => group.appendChild(option(d.id, d.label)))
             if (group.children.length > 0)
               select.appendChild(group)
           }

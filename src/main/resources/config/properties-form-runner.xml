@@ -890,7 +890,7 @@
       ]
     </property>
 
-    <property as="xs:integer" name="oxf.fr.landing.page-size"                                      value="6"/>
+    <property as="xs:integer" name="oxf.fr.landing.page-size"                                      value="24"/>
     <property as="xs:string"  name="oxf.fr.landing.default-tab"                                    value="auto"/>
 
     <property as="xs:integer" name="oxf.fr.home.page-size"                                         value="20"/>

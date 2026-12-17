@@ -135,7 +135,7 @@ class ConfigurationPropertiesTest
 
       val landingElem = curatedElem.element("landing").element("landing-page-size")
       assert(landingElem.attributeValue("override") == "false")
-      assert(landingElem.attributeValue("value") == "6")
+      assert(landingElem.attributeValue("value") == "24")
 
       val landingDefaultTabElem = curatedElem.element("landing").element("landing-default-tab")
       assert(landingDefaultTabElem.attributeValue("override") == "false")

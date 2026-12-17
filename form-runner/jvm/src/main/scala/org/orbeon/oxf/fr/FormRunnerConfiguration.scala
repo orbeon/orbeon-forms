@@ -2245,7 +2245,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       baseName      = "oxf.fr.landing.page-size",
       xsType        = XsInteger,
       hasAppForm    = false,
-      defaultValue  = "6",
+      defaultValue  = "24",
       validationOpt = Some("positive-integer")
     ),
     CuratedPropertyDef(

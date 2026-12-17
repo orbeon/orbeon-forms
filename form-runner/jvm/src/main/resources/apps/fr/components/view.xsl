@@ -1923,7 +1923,7 @@
                         id="{$id-prefix}-published-form-card-{$pos}"
                         context="{$cards-var}[{$pos}]"
                         ref="."
-                        active="{if ($is-demos) then '{$has-demo-cards and (not($has-workspace-cards) or instance(''fr-landing-ui-instance'')/@demos-active = ''true'')}' else 'true'}"
+                        active="{if ($is-demos) then '{$has-demo-cards and (not($has-workspace-cards) or instance(''fr-landing-ui-instance'')/@demos-active = ''true'')}' else '{$has-workspace-cards and (not($has-demo-cards) or instance(''fr-landing-ui-instance'')/@workspace-active = ''true'')}'}"
                         app="{{app}}"
                         thumbnail="{{thumbnail}}"
                         sort-by="{{sort-by}}"
@@ -1941,8 +1941,8 @@
                             </xsl:when>
                             <xsl:otherwise>
                                 <xsl:attribute name="exclude-apps" select="'{string-join(if (exclude-apps/@type = ''array'') then exclude-apps/_ else exclude-apps, '' '')}'"/>
-                                <xsl:attribute name="empty-action-href" select="'{''/fr/orbeon/builder/new''[$is-allow-form-builder and xxf:is-blank(app)]}'"/>
-                                <xsl:attribute name="empty-action-label" select="'{$new-form-label[$is-allow-form-builder and xxf:is-blank(app)]}'"/>
+                                <xsl:attribute name="empty-action-href" select="'{if ($is-allow-form-builder and xxf:is-blank(app)) then ''/fr/orbeon/builder/new'' else ''''}'"/>
+                                <xsl:attribute name="empty-action-label" select="'{if ($is-allow-form-builder and xxf:is-blank(app)) then $new-form-label else ''''}'"/>
                             </xsl:otherwise>
                         </xsl:choose>
                         <xf:label
@@ -1968,7 +1968,7 @@
                         id="{$id-prefix}-form-data-card-{$pos}"
                         context="{$cards-var}[{$pos}]"
                         ref="{if ($is-demos) then '.' else '.[$is-allow-form-builder or not(app = ''orbeon'' and form = ''builder'')]'}"
-                        active="{if ($is-demos) then '{$has-demo-cards and (not($has-workspace-cards) or instance(''fr-landing-ui-instance'')/@demos-active = ''true'')}' else '{$is-allow-form-builder or not(app = ''orbeon'' and form = ''builder'')}'}"
+                        active="{if ($is-demos) then '{$has-demo-cards and (not($has-workspace-cards) or instance(''fr-landing-ui-instance'')/@demos-active = ''true'')}' else '{($is-allow-form-builder or not(app = ''orbeon'' and form = ''builder'')) and $has-workspace-cards and (not($has-demo-cards) or instance(''fr-landing-ui-instance'')/@workspace-active = ''true'')}'}"
                         app="{{app}}"
                         form="{{form}}"
                         version="{{version}}"

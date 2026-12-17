@@ -1973,6 +1973,26 @@
         <label>Landing Page Card Size</label>
         <hint>Number of items shown per card on the landing page &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Landing Page Default Tab</label>
+        <hint>Tab selected by default when both Workspace and Demos &amp; Examples are shown (Auto shows Demos &amp; Examples when Workspace is empty) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Default (Auto)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Auto</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Workspace</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demos &amp; Examples</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Landing Page Cards</label>
         <hint>Cards displayed on the landing page &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

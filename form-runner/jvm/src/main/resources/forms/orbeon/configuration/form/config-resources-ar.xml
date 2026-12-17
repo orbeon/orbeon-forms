@@ -1973,6 +1973,26 @@
         <label>حجم بطاقة الصفحة الرئيسية</label>
         <hint>عدد العناصر المعروضة لكل بطاقة في الصفحة الرئيسية &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>علامة التبويب الافتراضية للصفحة الرئيسية</label>
+        <hint>علامة التبويب المحددة افتراضيًا عند عرض مساحة العمل والعروض والأمثلة (تلقائي يعرض العروض والأمثلة عندما تكون مساحة العمل فارغة) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (تلقائي)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>تلقائي</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>مساحة العمل</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>العروض والأمثلة</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>بطاقات الصفحة الرئيسية</label>
         <hint>البطاقات المعروضة في الصفحة الرئيسية &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

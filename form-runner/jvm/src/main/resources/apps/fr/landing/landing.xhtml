@@ -11,7 +11,7 @@
          class="orbeon"
          lang="{xxf:instance('fr-fr-language-instance')}"
          xml:lang="{xxf:instance('fr-fr-language-instance')}"
-         xxf:external-events="fr-landing-refresh fr-landing-filter fr-landing-activate-demos">
+         xxf:external-events="fr-landing-refresh fr-landing-filter fr-landing-activate-workspace fr-landing-activate-demos">
 
     <xh:head>
         <xh:title><xf:output ref="$fr-resources/landing/title"/></xh:title>
@@ -92,7 +92,16 @@
             </xf:instance>
 
             <xf:instance id="fr-landing-ui-instance" xxf:exclude-result-prefixes="#all">
-                <ui workspace-refresh-token="0" demos-refresh-token="0" demos-active="false" filter="" refresh-announcement=""/>
+                <ui
+                    initial-tab="workspace"
+                    tab-param=""
+                    has-demo-cards="false"
+                    workspace-active="true"
+                    demos-active="false"
+                    workspace-refresh-token="0"
+                    demos-refresh-token="0"
+                    filter=""
+                    refresh-announcement=""/>
             </xf:instance>
 
             <xf:action event="xforms-model-construct-done">
@@ -104,6 +113,65 @@
                 </xf:action>
                 <xf:action if="exists($cards-config-xml)">
                     <xf:insert ref="instance('fr-cards-config-xml')" origin="$cards-config-xml"/>
+                    <xf:var
+                        name="ws-cards"
+                        value="
+                            instance('fr-cards-config-xml')/_[
+                                not(
+                                    card-type = ('published-forms', 'form-data') and app = ('orbeon-demos', 'orbeon-features')
+                                )
+                            ]"/>
+                    <xf:var
+                        name="dm-cards"
+                        value="
+                            instance('fr-cards-config-xml')/_[
+                                card-type = ('published-forms', 'form-data') and app = ('orbeon-demos', 'orbeon-features')
+                            ]"/>
+                    <xf:var
+                        name="has-ws-cards"
+                        value="
+                            exists(
+                                $ws-cards[
+                                    card-type = ('quick-links', 'published-forms') or
+                                    (card-type = 'form-data' and ($is-allow-form-builder or not(app = 'orbeon' and form = 'builder')))
+                                ]
+                            )"/>
+                    <xf:var
+                        name="has-ws-non-published-cards"
+                        value="
+                            exists(
+                                $ws-cards[
+                                    card-type = 'quick-links' or
+                                    (card-type = 'form-data' and ($is-allow-form-builder or not(app = 'orbeon' and form = 'builder')))
+                                ]
+                            )"/>
+                    <xf:var
+                        name="dm-apps"
+                        value="distinct-values($dm-cards/app[xxf:non-blank()])"/>
+                    <xf:var
+                        name="has-dm-cards"
+                        value="exists($dm-cards) and (empty($dm-apps) or frf:hasAnyPublishedFormsForApps(string-join($dm-apps, ' ')))"/>
+                    <xf:var
+                        name="raw-tab-param"
+                        value="lower-case(xxf:trim(string(xxf:get-request-parameter('tab')[1])))"/>
+                    <xf:var
+                        name="valid-tab-param"
+                        value="$raw-tab-param[. = ('workspace', 'demos')]"/>
+                    <xf:var
+                        name="initial-tab"
+                        value="
+                            frf:landingInitialTab(
+                                string($valid-tab-param),
+                                $has-ws-cards,
+                                $has-dm-cards,
+                                $has-ws-non-published-cards,
+                                string((xxf:instance('fr-fr-language-instance')[xxf:non-blank()], 'en')[1])
+                            )"/>
+                    <xf:setvalue ref="instance('fr-landing-ui-instance')/@has-demo-cards"   value="string($has-dm-cards)"/>
+                    <xf:setvalue ref="instance('fr-landing-ui-instance')/@tab-param"        value="string($valid-tab-param)"/>
+                    <xf:setvalue ref="instance('fr-landing-ui-instance')/@initial-tab"      value="$initial-tab"/>
+                    <xf:setvalue ref="instance('fr-landing-ui-instance')/@workspace-active" value="string($initial-tab = 'workspace')"/>
+                    <xf:setvalue ref="instance('fr-landing-ui-instance')/@demos-active"     value="string($initial-tab = 'demos')"/>
                 </xf:action>
             </xf:action>
 
@@ -141,6 +209,12 @@
                 </xf:action>
             </xf:action>
 
+            <xf:action event="fr-landing-activate-workspace">
+                <xf:setvalue
+                    ref="instance('fr-landing-ui-instance')/@workspace-active"
+                    value="'true'"/>
+            </xf:action>
+
             <xf:action event="fr-landing-activate-demos">
                 <xf:setvalue
                     ref="instance('fr-landing-ui-instance')/@demos-active"
@@ -151,7 +225,7 @@
                 <xf:var name="now" value="current-dateTime()"/>
                 <xf:var name="target-tab" value="string(event('tab'))"/>
                 <xf:setvalue
-                    if="$target-tab != 'demos'"
+                    if="$target-tab = 'workspace' or ($target-tab != 'demos' and instance('fr-landing-ui-instance')/@workspace-active = 'true')"
                     ref="instance('fr-landing-ui-instance')/@workspace-refresh-token"
                     value="xs:integer(.) + 1"/>
                 <xf:setvalue
@@ -179,10 +253,14 @@
                 <xf:setvalue
                     ref="instance('fr-landing-ui-instance')/@filter"
                     value="$trimmed-query"/>
-                <xf:setvalue
-                    if="xxf:non-blank($trimmed-query)"
-                    ref="instance('fr-landing-ui-instance')/@demos-active"
-                    value="'true'"/>
+                <xf:action if="xxf:non-blank($trimmed-query)">
+                    <xf:setvalue
+                        ref="instance('fr-landing-ui-instance')/@workspace-active"
+                        value="'true'"/>
+                    <xf:setvalue
+                        ref="instance('fr-landing-ui-instance')/@demos-active"
+                        value="'true'"/>
+                </xf:action>
             </xf:action>
 
         </xf:model>
@@ -214,11 +292,14 @@
                         ]
                     )"/>
             <xf:var
-                name="demo-apps"
-                value="distinct-values($demo-cards/app[xxf:non-blank()])"/>
-            <xf:var
                 name="has-demo-cards"
-                value="exists($demo-cards) and (empty($demo-apps) or frf:hasAnyPublishedFormsForApps(string-join($demo-apps, ' ')))"/>
+                value="instance('fr-landing-ui-instance')/@has-demo-cards = 'true'"/>
+            <xf:var
+                name="initial-tab"
+                value="string(instance('fr-landing-ui-instance')/@initial-tab)"/>
+            <xf:var
+                name="tab-param"
+                value="string(instance('fr-landing-ui-instance')/@tab-param)"/>
             <xf:var
                 name="has-data-cards"
                 value="
@@ -237,7 +318,7 @@
 
             <xh:div
                 id="fr-landing-container"
-                class="fr-landing-container {'fr-landing-container-wide'[count($workspace-cards) ge 3]}"
+                class="fr-landing-container {'fr-landing-container-wide'[count(if ($initial-tab = 'demos') then $demo-cards else $workspace-cards) ge 3]}"
             >
                 <fr:config-check/>
 
@@ -251,17 +332,19 @@
                 >
                 <xh:div
                     id="fr-landing-tablist"
-                    class="fr-landing-tablist xforms-hidden"
+                    class="fr-landing-tablist {'xforms-hidden'[not($has-workspace-cards and $has-demo-cards)]}"
                     role="tablist"
                     aria-label="{xxf:r('landing.labels.sections', '|fr-fr-resources|')}"
+                    data-initial-tab="{$initial-tab}"
+                    data-tab-param="{$tab-param}"
                 >
                     <xh:button
                         type="button"
                         id="fr-landing-tab-workspace"
                         class="fr-landing-tab"
                         role="tab"
-                        aria-selected="true"
-                        tabindex="0"
+                        aria-selected="{if ($initial-tab = 'workspace') then 'true' else 'false'}"
+                        tabindex="{if ($initial-tab = 'workspace') then '0' else '-1'}"
                         data-panel-id="fr-landing-panel-workspace"
                         data-tab-key="workspace"
                     >
@@ -275,8 +358,8 @@
                         id="fr-landing-tab-demos"
                         class="fr-landing-tab"
                         role="tab"
-                        aria-selected="false"
-                        tabindex="-1"
+                        aria-selected="{if ($initial-tab = 'demos') then 'true' else 'false'}"
+                        tabindex="{if ($initial-tab = 'demos') then '0' else '-1'}"
                         data-panel-id="fr-landing-panel-demos"
                         data-tab-key="demos"
                     >
@@ -348,7 +431,7 @@
             <xh:div class="fr-landing-panels">
                 <xh:div
                     id="fr-landing-panel-workspace"
-                    class="fr-landing-panel {'xforms-hidden'[not($has-workspace-cards)]}"
+                    class="fr-landing-panel {'xforms-hidden'[not($has-workspace-cards)]} {'fr-landing-panel-initial-hidden'[$has-workspace-cards and $has-demo-cards and $initial-tab != 'workspace']}"
                     data-tab-id="fr-landing-tab-workspace"
                 >
                     <xh:div class="fr-landing-grid">
@@ -358,9 +441,8 @@
 
                 <xh:div
                     id="fr-landing-panel-demos"
-                    class="fr-landing-panel {'xforms-hidden'[not($has-demo-cards)]}"
+                    class="fr-landing-panel {'xforms-hidden'[not($has-demo-cards)]} {'fr-landing-panel-initial-hidden'[$has-workspace-cards and $has-demo-cards and $initial-tab != 'demos']}"
                     data-tab-id="fr-landing-tab-demos"
-                    hidden="until-found"
                 >
                     <xh:div class="fr-landing-grid">
                         <fr:landing-cards group="demos"/>

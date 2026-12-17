@@ -26,6 +26,9 @@ import scala.util.control.NonFatal
 
 
 trait FormRunnerPlatformJVM extends FormRunnerPlatform {
+
+  import Private.*
+
   def configCheck(): Set[(String, log4s.LogLevel)] = {
 
     implicit val logger     : IndentedLogger = RelationalUtils.newIndentedLogger
@@ -149,9 +152,100 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
   //@XPathFunction
   def hasAnyPublishedFormsForApps(appsSpaceSeparated: String): Boolean = {
     val apps = Option(appsSpaceSeparated).toList.flatMap(_.splitTo[List]()).distinct
-    if (apps.isEmpty) {
-      false
+    apps.nonEmpty && hasAnyPublishedForms(includeApps = apps, excludeApps = Nil)
+  }
+
+  //@XPathFunction
+  def landingInitialTab(
+    urlTabParam                  : String,
+    hasWorkspaceCards            : Boolean,
+    hasDemoCards                 : Boolean,
+    hasWorkspaceNonPublishedCards: Boolean,
+    lang                         : String
+  ): String = {
+    implicit val propertySet: PropertySet = CoreCrossPlatformSupport.properties
+
+    val defaultTabProp =
+      propertySet.getNonBlankString("oxf.fr.landing.default-tab").getOrElse("auto")
+
+    resolveLandingInitialTab(
+      urlTabParamOpt      = Option(urlTabParam),
+      defaultTabProperty  = defaultTabProp,
+      hasWorkspaceCards   = hasWorkspaceCards,
+      hasDemoCards        = hasDemoCards,
+      hasWorkspaceContent =
+        hasWorkspaceNonPublishedCards ||
+        hasAnyWorkspacePublishedOrInProgressForms(Option(lang).flatMap(_.trimAllToOpt).getOrElse("en"))
+    )
+  }
+
+  def resolveLandingInitialTab(
+    urlTabParamOpt     : Option[String],
+    defaultTabProperty : String,
+    hasWorkspaceCards  : Boolean,
+    hasDemoCards       : Boolean,
+    hasWorkspaceContent: => Boolean
+  ): String =
+    if (! hasWorkspaceCards && hasDemoCards) {
+      "demos"
+    } else if (! hasDemoCards) {
+      "workspace"
     } else {
+      val explicitParamOpt =
+        urlTabParamOpt
+          .flatMap(_.trimAllToOpt)
+          .map(_.toLowerCase)
+          .filter(t => t == "workspace" || t == "demos")
+
+      explicitParamOpt.getOrElse {
+        Option(defaultTabProperty).flatMap(_.trimAllToOpt).map(_.toLowerCase) match {
+          case Some("demos")     => "demos"
+          case Some("workspace") => "workspace"
+          case _                 => if (hasWorkspaceContent) "workspace" else "demos"
+        }
+      }
+    }
+
+  private object Private {
+
+    val DemoApps = Set("orbeon-demos", "orbeon-features")
+
+    def hasAnyWorkspacePublishedOrInProgressForms(lang: String): Boolean =
+      try {
+        implicit val propertySet   : PropertySet      = CoreCrossPlatformSupport.properties
+        implicit val indentedLogger: IndentedLogger   = RelationalUtils.newIndentedLogger
+        implicit val params        : FormRunnerParams = FormRunnerParams(AppForm("*", "*"), "landing")
+
+        val workspacePublishedCards =
+          FormRunner.landingCards.toList.flatMap(_._1).collect {
+            case c: LandingCard.PublishedForms if ! c.app.exists(DemoApps) => c
+          }
+
+        workspacePublishedCards.exists { card =>
+          hasAnyPublishedForms(
+            includeApps = card.app.toList,
+            excludeApps = card.excludeApps
+          ) || (
+            card.includeInProgress &&
+            InProgressFormsProvider.providerOpt.exists(
+              _.hasAnyInProgressForms(
+                appOpt           = card.app,
+                excludeApps      = card.excludeApps.toSet,
+                includeLibraries = false,
+                lang             = lang
+              )
+            )
+          )
+        }
+      } catch {
+        case NonFatal(_) =>
+          true
+      }
+
+    def hasAnyPublishedForms(
+      includeApps: Seq[String],
+      excludeApps: Seq[String]
+    ): Boolean =
       try {
         implicit val propertySet    : PropertySet     = CoreCrossPlatformSupport.properties
         implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
@@ -159,9 +253,9 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
 
         if (FormRunnerHome.remoteServers.nonEmpty) {
           true
-        } else {
+        } else if (includeApps.nonEmpty) {
           val appsByProvider =
-            apps
+            includeApps.distinct
               .flatMap { app =>
                 FormRunnerPersistence
                   .getProviders(Some(app), None, FormOrData.Form)
@@ -171,20 +265,55 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
               .groupMap(_._1)(_._2)
 
           appsByProvider.exists { case (providerName, providerApps) =>
-            val (providerURI, providerHeaders) = FormRunnerPersistence.getPersistenceURLHeadersFromProvider(providerName)
-            val normalizedProviderURI          = providerURI.dropTrailingSlash
-            val datasourceNameOpt              = providerHeaders.collectFirst { case (k, v) if k.equalsIgnoreCase("orbeon-datasource") => v }
-            (Provider.withNameOption(providerName), datasourceNameOpt) match {
-              case (Some(relationalProvider), Some(datasourceName)) if normalizedProviderURI == s"/fr/service/${relationalProvider.entryName}" =>
-                FormLogic.hasAnyFormsForApps(relationalProvider, providerApps, Some(datasourceName))
-              case _ =>
-                true // External or custom provider: keep tab available rather than hiding prematurely
-            }
+            checkRelationalProviderHasForms(
+              providerName = providerName,
+              includeApps  = providerApps,
+              excludeApps  = Nil
+            )
+          }
+        } else {
+          val providers =
+            FormRunnerPersistence
+              .getProviders(None, None, FormOrData.Form)
+              .filterNot(_ == RelationalUtils.ResourceProvider)
+              .distinct
+
+          providers.exists { providerName =>
+            checkRelationalProviderHasForms(
+              providerName = providerName,
+              includeApps  = Nil,
+              excludeApps  = excludeApps
+            )
           }
         }
       } catch {
         case NonFatal(_) =>
           true
+      }
+
+    def checkRelationalProviderHasForms(
+      providerName: String,
+      includeApps : Seq[String],
+      excludeApps : Seq[String]
+    )(implicit
+      propertySet    : PropertySet,
+      externalContext: ExternalContext,
+      indentedLogger : IndentedLogger
+    ): Boolean = {
+      val (providerURI, providerHeaders) = FormRunnerPersistence.getPersistenceURLHeadersFromProvider(providerName)
+      val normalizedProviderURI          = providerURI.dropTrailingSlash
+      val datasourceNameOpt              = providerHeaders.collectFirst { case (k, v) if k.equalsIgnoreCase("orbeon-datasource") => v }
+      (Provider.withNameOption(providerName), datasourceNameOpt) match {
+        case (Some(relationalProvider), Some(datasourceName)) if normalizedProviderURI == s"/fr/service/${relationalProvider.entryName}" =>
+          FormLogic.hasAnyForms(
+            provider          = relationalProvider,
+            includeApps       = includeApps,
+            excludeApps       = excludeApps,
+            excludeLibrary    = true,
+            datasourceNameOpt = Some(datasourceName)
+          )
+        case _ =>
+          true // External or custom provider: keep tab available rather than hiding prematurely
       }
     }
   }

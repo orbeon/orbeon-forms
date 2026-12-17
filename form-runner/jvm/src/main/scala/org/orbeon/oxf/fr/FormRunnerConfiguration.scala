@@ -2249,6 +2249,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       validationOpt = Some("positive-integer")
     ),
     CuratedPropertyDef(
+      key          = "landing-default-tab",
+      category     = "landing",
+      baseName     = "oxf.fr.landing.default-tab",
+      xsType       = XsString,
+      hasAppForm   = false,
+      defaultValue = "auto"
+    ),
+    CuratedPropertyDef(
       key           = "landing-cards",
       category      = "landing",
       baseName      = "oxf.fr.landing.cards",
@@ -4103,6 +4111,11 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         case "reCAPTCHA"                          => "fr:recaptcha"
         case "SimpleCaptcha" | "OnPremiseCaptcha" => "fr:on-premise-captcha"
         case other                                => other
+      }
+    else if (key == "landing-default-tab")
+      rawValue.trimAllToEmpty.toLowerCase match {
+        case v @ ("auto" | "workspace" | "demos") => v
+        case _                                    => "auto"
       }
     else
       rawValue

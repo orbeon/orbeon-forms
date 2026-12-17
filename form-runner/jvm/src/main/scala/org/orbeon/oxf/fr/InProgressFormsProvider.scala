@@ -54,6 +54,22 @@ trait InProgressFormsProvider {
     indentedLogger  : IndentedLogger
   ): List[InProgressFormSummary]
 
+  def hasAnyInProgressForms(
+    appOpt          : Option[String],
+    excludeApps     : Set[String],
+    includeLibraries: Boolean,
+    lang            : String
+  )(implicit
+    indentedLogger  : IndentedLogger
+  ): Boolean =
+    isAuthorized &&
+    listInProgressForms(
+      appOpt           = appOpt,
+      excludeApps      = excludeApps,
+      includeLibraries = includeLibraries,
+      lang             = lang
+    ).nonEmpty
+
   def summaryHref(appOpt: Option[String]): String
 }
 

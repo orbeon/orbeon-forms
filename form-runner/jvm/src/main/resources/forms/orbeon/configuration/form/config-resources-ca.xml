@@ -1973,6 +1973,26 @@
         <label>Mida de les targetes de la pàgina de benvinguda</label>
         <hint>Nombre d'elements mostrats per targeta a la pàgina de benvinguda &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Pestanya per defecte de la pàgina de benvinguda</label>
+        <hint>Pestanya seleccionada per defecte quan es mostren l'Espai de treball i Demos i exemples (Automàtic mostra Demos i exemples quan l'Espai de treball és buit) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Per defecte (Automàtic)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automàtic</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Espai de treball</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demos i exemples</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Targetes de la pàgina de benvinguda</label>
         <hint>Targetes mostrades a la pàgina de benvinguda &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

@@ -1973,6 +1973,26 @@
         <label>Размер карточки на начальной странице</label>
         <hint>Количество элементов на карточке на начальной странице &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Вкладка по умолчанию на начальной странице</label>
+        <hint>Вкладка, выбранная по умолчанию при отображении Рабочей области и Демо и примеров (Автоматически показывает Демо и примеры, если Рабочая область пуста) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Автоматически)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Автоматически</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Рабочая область</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Демо и примеры</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Карточки начальной страницы</label>
         <hint>Карточки, отображаемые на начальной странице &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

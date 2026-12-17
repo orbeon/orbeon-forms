@@ -1973,6 +1973,26 @@
         <label>Kortstørrelse på landingsside</label>
         <hint>Antall elementer som vises per kort på landingssiden &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Standardfane på landingsside</label>
+        <hint>Fane som velges som standard når både Arbeidsområde og Demoer og eksempler vises (Automatisk viser Demoer og eksempler når Arbeidsområde er tomt) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Automatisk)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatisk</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Arbeidsområde</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demoer og eksempler</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Kort på landingsside</label>
         <hint>Kort som vises på landingssiden &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

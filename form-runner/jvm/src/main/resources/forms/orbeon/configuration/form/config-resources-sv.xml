@@ -1973,6 +1973,26 @@
         <label>Kortstorlek på landningssida</label>
         <hint>Antal objekt som visas per kort på landningssidan &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Standardflik på landningssida</label>
+        <hint>Flik som väljs som standard när både Arbetsyta och Demor och exempel visas (Automatiskt visar Demor och exempel när Arbetsyta är tom) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Automatiskt)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatiskt</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Arbetsyta</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demor och exempel</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Kort på landningssida</label>
         <hint>Kort som visas på landningssidan &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

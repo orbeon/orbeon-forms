@@ -1973,6 +1973,26 @@
         <label>Kartengröße auf der Landing-Seite</label>
         <hint>Anzahl der pro Karte auf der Landing-Seite angezeigten Einträge &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Standard-Registerkarte auf der Landing-Seite</label>
+        <hint>Standardmäßig ausgewählte Registerkarte, wenn sowohl Arbeitsbereich als auch Demos &amp; Beispiele angezeigt werden (Automatisch zeigt Demos &amp; Beispiele, wenn der Arbeitsbereich leer ist) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Automatisch)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatisch</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Arbeitsbereich</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demos &amp; Beispiele</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Karten auf der Landing-Seite</label>
         <hint>Auf der Landing-Seite angezeigte Karten &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

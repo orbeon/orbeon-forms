@@ -137,6 +137,27 @@ class ConfigurationPropertiesTest
       assert(landingElem.attributeValue("override") == "false")
       assert(landingElem.attributeValue("value") == "6")
 
+      val landingDefaultTabElem = curatedElem.element("landing").element("landing-default-tab")
+      assert(landingDefaultTabElem.attributeValue("override") == "false")
+      assert(landingDefaultTabElem.attributeValue("value") == "auto")
+      assert(landingDefaultTabElem.attributeValue("selection") == "__default__")
+
+      // Round-trip `oxf.fr.landing.default-tab` override and normalization
+      val landingDefaultTabPropsDoc =
+        IOSupport.readOrbeonDom(
+          """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            |    <property as="xs:string" name="oxf.fr.landing.default-tab" value=" Demos "/>
+            |</properties>""".stripMargin
+        )
+      val landingDefaultTabConfigDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(landingDefaultTabPropsDoc)
+      val landingDefaultTabCurated   = landingDefaultTabConfigDoc.getRootElement.element("curated").element("landing").element("landing-default-tab")
+      assert(landingDefaultTabCurated.attributeValue("override") == "true")
+      assert(landingDefaultTabCurated.attributeValue("value") == "demos")
+      assert(landingDefaultTabCurated.attributeValue("selection") == "demos")
+      val landingDefaultTabOutDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(landingDefaultTabConfigDoc)
+      val landingDefaultTabOut    = landingDefaultTabOutDoc.getRootElement.elements("property").find(_.attributeValue("name") == "oxf.fr.landing.default-tab")
+      assert(landingDefaultTabOut.map(_.attributeValue("value")).contains("demos"))
+
       val adminElem = curatedElem.element("admin").element("home-page-size")
       assert(adminElem.attributeValue("override") == "false")
       assert(adminElem.attributeValue("value") == "20")

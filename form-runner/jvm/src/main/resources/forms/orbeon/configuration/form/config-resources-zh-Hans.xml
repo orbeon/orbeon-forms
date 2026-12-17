@@ -1973,6 +1973,26 @@
         <label>起始页卡片大小</label>
         <hint>起始页每张卡片显示的项目数 &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>起始页默认标签页</label>
+        <hint>同时显示工作区和演示与示例时默认选中的标签页（自动模式会在工作区为空时显示演示与示例） &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (自动)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>自动</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>工作区</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>演示与示例</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>起始页卡片</label>
         <hint>起始页上显示的卡片 &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

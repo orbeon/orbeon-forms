@@ -682,6 +682,18 @@ class ConfigurationUiE2eTest
             setControlValueWithEventSearchNested(xpathBytesPercent.effectiveId, numberExternalValue("8"))
             assert(xpathBytesPercent.isValid)
 
+            // Test `landing-default-tab` segmented select1 control on Landing tab
+            val landingDefaultTabSelect = resolveSelect1("landing-default-tab-value-control")
+            val landingDefaultTabValues =
+              landingDefaultTabSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).map(_._2).toList
+            assert(landingDefaultTabValues == List(Left("__default__"), Left("auto"), Left("workspace"), Left("demos")))
+            val demosTabItem =
+              landingDefaultTabSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("demos")).get._1
+            setControlValueWithEventSearchNested(landingDefaultTabSelect.effectiveId, demosTabItem.externalValue(landingDefaultTabSelect.mustEncodeValues))
+            val landingDefaultTabNode = (instance("fr-configuration-instance").get.rootElement / "curated" / "landing" / "landing-default-tab").head
+            assert((landingDefaultTabNode /@ "override").stringValue == "true")
+            assert((landingDefaultTabNode /@ "value").stringValue == "demos")
+
             // Test <fr:landing-cards-editor> visual configurator: enable override, reorder via DnD, remove card, add custom card
             val landingCardsOverride       = resolveObject[XFormsSingleNodeControl]("landing-cards-override-control").get
             val landingCardsOverrideSelect = ControlsIterator(landingCardsOverride, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
@@ -1188,6 +1200,7 @@ class ConfigurationUiE2eTest
             assert(store.globalPropertySet.getString("oxf.core.cache.pipelines.max-idle").contains("30m"))
             assert(store.globalPropertySet.getIntOpt("oxf.core.cache.xpath.size").contains(25000))
             assert(store.globalPropertySet.getString("oxf.core.cache.xpath.max-size-bytes").contains("8%"))
+            assert(store.globalPropertySet.getString("oxf.fr.landing.default-tab").contains("demos"))
             val savedLandingCards = LandingCardsJSON.parseString(store.globalPropertySet.getString("oxf.fr.landing.cards")).get.get._1
             assert(savedLandingCards.head == LandingCardsJSON.DemoFeaturesCard)
 
@@ -1247,6 +1260,8 @@ class ConfigurationUiE2eTest
 
             assert(resolveObject[XFormsValueControl]("landing-cards-value-control").isEmpty)
             mountCategoryTabs(doc2, "landing-tab")
+            val reloadedLandingDefaultTab = resolveSelect1("landing-default-tab-value-control")
+            assert(reloadedLandingDefaultTab.getValue(EventCollector.Throw) == "demos")
             val reloadedLandingCardsJson = resolveObject[XFormsValueControl]("landing-cards-value-control").get.getValue(EventCollector.Throw)
             assert(LandingCardsJSON.parseString(reloadedLandingCardsJson).get.get._1.head == LandingCardsJSON.DemoFeaturesCard)
 

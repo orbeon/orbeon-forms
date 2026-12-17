@@ -324,8 +324,9 @@ class LandingUnifiedFormsTest
         assert(landingHtml.contains(s"/fr/orbeon/builder/edit/$orderDocId"))
         assert(landingHtml.contains(s"/fr/orbeon/builder/edit/$invoiceDocId"))
         assert(landingHtml.contains(s"/fr/orbeon/builder/edit/$draftDocId"))
-        // Demos tab is detected as non-empty (panel not hidden) but lazy-loaded until activated
-        assert(landingHtml.contains("""id="fr-landing-panel-demos" class="fr-landing-panel """"))
+        // Demos tab is detected as non-empty (panel not `xforms-hidden`) but initially hidden and lazy-loaded until activated
+        assert(landingHtml.contains("""data-initial-tab="workspace""""))
+        assert(landingHtml.contains("""id="fr-landing-panel-demos" class="fr-landing-panel  fr-landing-panel-initial-hidden""""))
         assert(! landingHtml.contains(s"/fr/orbeon/builder/edit/$demoDocId"))
         assert(landingHtml.contains("Unpublished"))
         assert(landingHtml.contains("Modified"))
@@ -363,6 +364,128 @@ class LandingUnifiedFormsTest
         } finally {
           activateResp.disconnect()
         }
+      }
+    }
+
+    it("auto-selects Demos on an empty Workspace, honors `oxf.fr.landing.default-tab` and `?tab=` param, and lazy-loads Workspace symmetrically") {
+      withTempSQLite { _ =>
+        val baseProps = List(
+          PropertyParams(Map.empty, "oxf.fr.persistence.provider.sqlite.*.form",       XS_STRING_QNAME, "sqlite"),
+          PropertyParams(Map.empty, "oxf.fr.persistence.provider.orbeon-demos.*.form", XS_STRING_QNAME, "sqlite"),
+          PropertyParams(Map.empty, "oxf.fr.persistence.provider._.library.form",      XS_STRING_QNAME, "sqlite"),
+          PropertyParams(Map.empty, "oxf.fr.persistence.provider.orbeon.builder.data", XS_STRING_QNAME, "sqlite")
+        )
+
+        def attrsWithDefaultTab(defaultTabOpt: Option[String]): Map[String, AnyRef] =
+          propertiesOverride(
+            (baseProps ++ defaultTabOpt.map(v => PropertyParams(Map.empty, "oxf.fr.landing.default-tab", XS_STRING_QNAME, v)))*
+          )
+
+        def getLanding(url: String, defaultTabOpt: Option[String] = None): (String, Option[org.orbeon.oxf.externalcontext.ExternalContext.Session]) = {
+          val (_, resp, sessionOpt, _) =
+            TestHttpClient.connect(
+              url        = url,
+              method     = HttpMethod.GET,
+              headers    = Map.empty,
+              content    = None,
+              attributes = attrsWithDefaultTab(defaultTabOpt)
+            )
+          val html =
+            try {
+              assert(resp.statusCode == StatusCode.Ok)
+              useAndClose(resp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+            } finally {
+              resp.disconnect()
+            }
+          (html, sessionOpt)
+        }
+
+        val attrs = attrsWithDefaultTab(None)
+
+        // Seed only a demo form and global `_` library (matching a fresh install with zero workspace forms)
+        val demoDocId = "2222222222222222222222222222222222222201"
+        val demoBytes = buildFormBytes("orbeon-demos", "sample-demo", "Sample Demo")
+        putBuilderForm(demoDocId, demoBytes, attrs)
+        publishForm(demoBytes, Some(demoDocId), attrs)
+
+        val libDocId = "2222222222222222222222222222222222222202"
+        val libBytes = buildFormBytes("_", "library", "Global Library")
+        putBuilderForm(libDocId, libBytes, attrs)
+        publishForm(libBytes, Some(libDocId), attrs)
+
+        // 1. Fresh install (`default-tab = auto`): lands on Demos, eagerly loads Demo Forms, lazy-loads Workspace
+        val (freshHtml, freshSessionOpt) = getLanding("/fr/")
+        assert(freshHtml.contains("""data-initial-tab="demos""""))
+        assert(freshHtml.contains("""data-tab-param="""""))
+        assert(freshHtml.contains("""id="fr-landing-panel-workspace" class="fr-landing-panel  fr-landing-panel-initial-hidden""""))
+        assert(freshHtml.contains("""id="fr-landing-panel-demos" class="fr-landing-panel  """"))
+        assert(freshHtml.contains("Sample Demo"))
+
+        // Dispatch `fr-landing-activate-workspace` and verify Workspace card loads cleanly
+        val uuidRe   = """<script src="/orbeon/xforms-server/form/dynamic/([^.]+)\.js"""".r
+        val pageUuid = uuidRe.findFirstMatchIn(freshHtml).map(_.group(1)).getOrElse(fail("Missing XForms UUID in /fr/ HTML"))
+        val activateWsReqBody =
+          s"""<xxf:event-request xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+             |    <xxf:uuid>$pageUuid</xxf:uuid>
+             |    <xxf:sequence>1</xxf:sequence>
+             |    <xxf:action>
+             |        <xxf:event name="fr-landing-activate-workspace" source-control-id="fr-form-model"/>
+             |    </xxf:action>
+             |</xxf:event-request>""".stripMargin.getBytes(StandardCharsets.UTF_8)
+
+        val (_, activateWsResp, _, _) =
+          TestHttpClient.connect(
+            url             = "/xforms-server",
+            method          = HttpMethod.POST,
+            headers         = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+            content         = Some(StreamedContent.fromBytes(activateWsReqBody, Some(ContentTypes.XmlContentType))),
+            providedSession = freshSessionOpt,
+            attributes      = attrs
+          )
+        try {
+          assert(activateWsResp.statusCode == StatusCode.Ok)
+          val ajaxXml = useAndClose(activateWsResp.content.stream)(is => new String(is.readAllBytes(), StandardCharsets.UTF_8))
+          assert(ajaxXml.contains("No forms yet"), s"Expected empty Workspace onboarding message after activation, got: $ajaxXml")
+        } finally {
+          activateWsResp.disconnect()
+        }
+
+        // 2. `?tab=workspace` overrides `auto` even when Workspace is empty
+        val (paramWsHtml, _) = getLanding("/fr/?tab=workspace")
+        assert(paramWsHtml.contains("""data-initial-tab="workspace""""))
+        assert(paramWsHtml.contains("""data-tab-param="workspace""""))
+        assert(paramWsHtml.contains("No forms yet"))
+
+        // 3. `oxf.fr.landing.default-tab = workspace` forces Workspace even when empty
+        val (propWsHtml, _) = getLanding("/fr/", defaultTabOpt = Some("workspace"))
+        assert(propWsHtml.contains("""data-initial-tab="workspace""""))
+        assert(propWsHtml.contains("""data-tab-param="""""))
+
+        // 4. Add a single unpublished in-progress form in Workspace: `auto` now switches to Workspace
+        val draftBytes = buildFormBytes("sqlite", "first-draft", "First Draft Form")
+        putBuilderForm("2222222222222222222222222222222222222203", draftBytes, attrs)
+
+        val (autoWithDraftHtml, _) = getLanding("/fr/")
+        assert(autoWithDraftHtml.contains("""data-initial-tab="workspace""""))
+        assert(autoWithDraftHtml.contains("First Draft Form"))
+        assert(! autoWithDraftHtml.contains("Sample Demo"))
+
+        // 5. `oxf.fr.landing.default-tab = demos` (demo.orbeon.com scenario): lands on Demos even when Workspace has forms
+        val (propDemosHtml, _) = getLanding("/fr/", defaultTabOpt = Some("demos"))
+        assert(propDemosHtml.contains("""data-initial-tab="demos""""))
+        assert(propDemosHtml.contains("Sample Demo"))
+        assert(! propDemosHtml.contains("First Draft Form"))
+
+        // 6. `?tab=demos` overrides `auto` when Workspace has forms, and `?tab=workspace` overrides `default-tab = demos`
+        val (paramDemosHtml, _) = getLanding("/fr/?tab=demos")
+        assert(paramDemosHtml.contains("""data-initial-tab="demos""""))
+        assert(paramDemosHtml.contains("""data-tab-param="demos""""))
+        assert(paramDemosHtml.contains("Sample Demo"))
+
+        val (paramWsOverPropDemosHtml, _) = getLanding("/fr/?tab=workspace", defaultTabOpt = Some("demos"))
+        assert(paramWsOverPropDemosHtml.contains("""data-initial-tab="workspace""""))
+        assert(paramWsOverPropDemosHtml.contains("""data-tab-param="workspace""""))
+        assert(paramWsOverPropDemosHtml.contains("First Draft Form"))
       }
     }
 

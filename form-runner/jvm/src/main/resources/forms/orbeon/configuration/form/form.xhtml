@@ -3951,7 +3951,22 @@
                                         </fr:number>
                                     </fr:c>
 
-                                    <fr:c x="1" y="2" w="12" class="fr-config-has-override">
+                                    <fr:c x="1" y="2" w="12">
+                                        <xf:select1 id="landing-default-tab-value-control" appearance="segmented" ref="landing-default-tab/@selection" class="fr-config-select1">
+                                            <xf:label ref="$form-resources/landing-default-tab/label"/>
+                                            <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/landing-default-tab/hint else replace($form-resources/landing-default-tab/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                            <xf:itemset ref="$form-resources/landing-default-tab/item">
+                                                <xf:label ref="label"/>
+                                                <xf:value ref="value"/>
+                                            </xf:itemset>
+                                            <xf:action event="xforms-value-changed">
+                                                <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
+                                                <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
+                                            </xf:action>
+                                        </xf:select1>
+                                    </fr:c>
+
+                                    <fr:c x="1" y="3" w="12" class="fr-config-has-override">
                                         <fr:checkbox-input id="landing-cards-override-control" ref="landing-cards/@override" class="fr-config-override-checkbox">
                                             <xf:label ref="$form-resources/override/label"/>
                                             <xf:action event="xforms-value-changed" if="string(context()) = 'false'">

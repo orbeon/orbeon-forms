@@ -1973,6 +1973,26 @@
         <label>Aloitussivun kortin koko</label>
         <hint>Korttia kohden näytettävien kohteiden määrä aloitussivulla &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Aloitussivun oletusvälilehti</label>
+        <hint>Oletuksena valittu välilehti, kun sekä Työtila että Demot ja esimerkit näytetään (Automaattinen näyttää Demot ja esimerkit, kun Työtila on tyhjä) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Automaattinen)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automaattinen</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Työtila</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demot ja esimerkit</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Aloitussivun kortit</label>
         <hint>Aloitussivulla näytettävät kortit &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

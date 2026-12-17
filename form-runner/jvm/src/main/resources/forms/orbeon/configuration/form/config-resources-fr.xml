@@ -1973,6 +1973,26 @@
         <label>Nombre d'éléments par carte sur la page d'accueil</label>
         <hint>Nombre d'éléments affichés par carte sur la page d'accueil &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Onglet par défaut de la page d'accueil</label>
+        <hint>Onglet sélectionné par défaut lorsque Espace de travail et Démos et exemples sont affichés (Automatique affiche Démos et exemples lorsque l'Espace de travail est vide) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Par défaut (Automatique)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatique</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Espace de travail</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Démos et exemples</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Cartes de la page d'accueil</label>
         <hint>Cartes affichées sur la page d'accueil &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

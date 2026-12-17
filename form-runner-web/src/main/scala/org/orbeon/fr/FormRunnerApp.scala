@@ -530,11 +530,12 @@ object FormRunnerApp extends App {
 
   private def initLandingQuickFilter(toolbarElem: html.Element): Unit = {
 
-    val FilterDebounceMs = 120.0
-    val HiddenClass      = "xforms-hidden"
-    val FilteredOutClass = "fr-card-filtered-out"
-    val AutoHiddenClass  = "fr-card-auto-hidden"
-    val TabStorageKey    = "orbeon.fr.landing.tab"
+    val FilterDebounceMs   = 120.0
+    val HiddenClass        = "xforms-hidden"
+    val InitialHiddenClass = "fr-landing-panel-initial-hidden"
+    val FilteredOutClass   = "fr-card-filtered-out"
+    val AutoHiddenClass    = "fr-card-auto-hidden"
+    val TabStorageKey      = "orbeon.fr.landing.tab"
 
     val containerOpt      = Option(document.getElementById("fr-landing-container")).collect { case e: html.Element => e }
     val tablistOpt        = toolbarElem.querySelectorOpt("#fr-landing-tablist")
@@ -550,12 +551,28 @@ object FormRunnerApp extends App {
     val srStatusOpt  = toolbarElem.querySelectorOpt(".fr-landing-filter-sr-status")
     val formElemOpt  = toolbarElem.closestOpt("form").map(_.asInstanceOf[html.Form])
 
-    var lastSentQuery : String  = ""
-    var demosActivated: Boolean = false
-    var selectedTabKey: String  =
-      scala.util.Try(Option(window.sessionStorage.getItem(TabStorageKey))).toOption.flatten
+    val initialTabFromServer: String =
+      tablistOpt
+        .flatMap(_.attValueOpt("data-initial-tab"))
         .filter(k => k == "workspace" || k == "demos")
         .getOrElse("workspace")
+
+    val tabParamOpt: Option[String] =
+      tablistOpt
+        .flatMap(_.attValueOpt("data-tab-param"))
+        .filter(k => k == "workspace" || k == "demos")
+
+    val storedTabOpt: Option[String] =
+      scala.util.Try(Option(window.sessionStorage.getItem(TabStorageKey))).toOption.flatten
+        .filter(k => k == "workspace" || k == "demos")
+
+    var lastSentQuery     : String  = ""
+    var workspaceActivated: Boolean = initialTabFromServer == "workspace"
+    var demosActivated    : Boolean = initialTabFromServer == "demos"
+    var selectedTabKey    : String  =
+      tabParamOpt
+        .orElse(storedTabOpt)
+        .getOrElse(initialTabFromServer)
 
     def availableCardsInPanel(panelElem: html.Element): List[html.Element] =
       panelElem
@@ -580,24 +597,43 @@ object FormRunnerApp extends App {
     def isXFormsFormLoaded: Boolean =
       formElemOpt.exists(f => Page.findXFormsFormFromNamespacedId(f.id).isDefined)
 
-    def maybeActivateDemos(): Unit =
-      if (
-        !demosActivated &&
-        isXFormsFormLoaded &&
-        demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
-      ) {
-        demosActivated = true
-        AjaxClient.fireEvent(
-          AjaxEvent(
-            eventName    = "fr-landing-activate-demos",
-            targetId     = "fr-form-model",
-            form         = formElemOpt,
-            showProgress = false
+    def maybeActivateTab(tabKey: String): Unit =
+      if (isXFormsFormLoaded) {
+        if (
+          tabKey == "workspace" &&
+          ! workspaceActivated &&
+          workspacePanelOpt.exists(p => ! p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
+        ) {
+          workspaceActivated = true
+          AjaxClient.fireEvent(
+            AjaxEvent(
+              eventName    = "fr-landing-activate-workspace",
+              targetId     = "fr-form-model",
+              form         = formElemOpt,
+              showProgress = false
+            )
           )
-        )
+        } else if (
+          tabKey == "demos" &&
+          ! demosActivated &&
+          demosPanelOpt.exists(p => ! p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
+        ) {
+          demosActivated = true
+          AjaxClient.fireEvent(
+            AjaxEvent(
+              eventName    = "fr-landing-activate-demos",
+              targetId     = "fr-form-model",
+              form         = formElemOpt,
+              showProgress = false
+            )
+          )
+        }
       }
 
     def syncTabsAndPanels(): (Boolean, Option[html.Element]) = {
+      workspacePanelOpt.foreach(_.classList.remove(InitialHiddenClass))
+      demosPanelOpt    .foreach(_.classList.remove(InitialHiddenClass))
+
       val hasWorkspace = workspacePanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
       val hasDemos     = demosPanelOpt.exists(p => !p.hasClass(HiddenClass) && availableCardsInPanel(p).nonEmpty)
       val tabbedMode   = hasWorkspace && hasDemos
@@ -652,6 +688,13 @@ object FormRunnerApp extends App {
     def updateMatchSummary(): Unit = {
       val (tabbedMode, activePanelOpt) = syncTabsAndPanels()
       val noResultsOpt                 = document.querySelectorOpt(".orbeon .fr-landing-no-results")
+
+      activePanelOpt.foreach { panel =>
+        if (workspacePanelOpt.contains(panel))
+          maybeActivateTab("workspace")
+        else if (demosPanelOpt.contains(panel))
+          maybeActivateTab("demos")
+      }
 
       containerOpt.foreach { c =>
         val isWide = activePanelOpt.exists(p => availableCardsInPanel(p).size >= 3)
@@ -715,8 +758,7 @@ object FormRunnerApp extends App {
     def selectTab(key: String, focusTab: Boolean): Unit = {
       selectedTabKey = key
       scala.util.Try(window.sessionStorage.setItem(TabStorageKey, key))
-      if (key == "demos")
-        maybeActivateDemos()
+      maybeActivateTab(key)
       updateMatchSummary()
       if (focusTab) {
         tabButtons.find(_.attValueOpt("data-tab-key").contains(key)).foreach { btn =>
@@ -763,14 +805,12 @@ object FormRunnerApp extends App {
 
     formElemOpt.foreach(_.addEventListener("orbeon:form-loaded", (_: dom.Event) => {
       updateMatchSummary()
-      if (selectedTabKey == "demos")
-        maybeActivateDemos()
+      maybeActivateTab(selectedTabKey)
     }))
 
     AjaxClient.ajaxResponseProcessed.add(_ => updateMatchSummary())
     updateMatchSummary()
-    if (selectedTabKey == "demos")
-      maybeActivateDemos()
+    maybeActivateTab(selectedTabKey)
 
     inputOpt.foreach { inputElem =>
 
@@ -794,6 +834,10 @@ object FormRunnerApp extends App {
         if (immediate) {
           if (trimmed != lastSentQuery) {
             lastSentQuery = trimmed
+            if (trimmed.nonEmpty) {
+              workspaceActivated = true
+              demosActivated     = true
+            }
             AjaxClient.fireEvent(
               AjaxEvent(
                 eventName    = "fr-landing-filter",

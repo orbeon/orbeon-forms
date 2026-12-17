@@ -1973,6 +1973,26 @@
         <label>Başlangıç Sayfası Kart Boyutu</label>
         <hint>Başlangıç sayfasında kart başına gösterilen öğe sayısı &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Başlangıç Sayfası Varsayılan Sekmesi</label>
+        <hint>Hem Çalışma Alanı hem de Demolar ve Örnekler gösterildiğinde varsayılan olarak seçilen sekme (Otomatik, Çalışma Alanı boş olduğunda Demolar ve Örnekler sekmesini gösterir) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Otomatik)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Otomatik</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Çalışma Alanı</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demolar ve Örnekler</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Başlangıç Sayfası Kartları</label>
         <hint>Başlangıç sayfasında görüntülenen kartlar &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

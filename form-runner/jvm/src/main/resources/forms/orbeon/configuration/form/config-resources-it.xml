@@ -1973,6 +1973,26 @@
         <label>Dimensione schede della pagina Landing</label>
         <hint>Numero di elementi mostrati per scheda nella pagina Landing &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Scheda predefinita della pagina Landing</label>
+        <hint>Scheda selezionata per impostazione predefinita quando sono visibili sia Area di lavoro che Demo ed esempi (Automatico mostra Demo ed esempi quando l'Area di lavoro è vuota) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Predefinito (Automatico)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatico</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Area di lavoro</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demo ed esempi</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Schede della pagina Landing</label>
         <hint>Schede visualizzate nella pagina Landing &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

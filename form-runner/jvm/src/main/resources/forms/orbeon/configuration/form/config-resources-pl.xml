@@ -1973,6 +1973,26 @@
         <label>Rozmiar karty na stronie startowej</label>
         <hint>Liczba elementów wyświetlanych na karcie na stronie startowej &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Domyślna karta strony startowej</label>
+        <hint>Karta wybrana domyślnie, gdy widoczne są Obszar roboczy oraz Dema i przykłady (Automatycznie wyświetla Dema i przykłady, gdy Obszar roboczy jest pusty) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Domyślnie (Automatycznie)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatycznie</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Obszar roboczy</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Dema i przykłady</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Karty strony startowej</label>
         <hint>Karty wyświetlane na stronie startowej &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

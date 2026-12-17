@@ -18,7 +18,7 @@ import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.persistence.relational.Statement.{Setter, StatementPart, executeQuery}
 import org.orbeon.oxf.fr.persistence.relational.form.adt.*
 import org.orbeon.oxf.fr.persistence.relational.{Provider, RelationalUtils}
-import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion}
+import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion, Names}
 import org.orbeon.oxf.util.{IndentedLogger, XPath}
 import org.orbeon.scaxon.SimplePath.NodeInfoOps
 import org.orbeon.xforms.XFormsCrossPlatformSupport
@@ -198,48 +198,88 @@ object FormLogic {
   )(implicit
     externalContext  : ExternalContext,
     indentedLogger   : IndentedLogger
+  ): Boolean =
+    apps.nonEmpty &&
+    hasAnyForms(
+      provider          = provider,
+      includeApps       = apps,
+      excludeApps       = Nil,
+      excludeLibrary    = true,
+      datasourceNameOpt = datasourceNameOpt
+    )
+
+  def hasAnyForms(
+    provider         : Provider,
+    includeApps      : Seq[String]    = Nil,
+    excludeApps      : Seq[String]    = Nil,
+    excludeLibrary   : Boolean        = true,
+    datasourceNameOpt: Option[String] = None
+  )(implicit
+    externalContext  : ExternalContext,
+    indentedLogger   : IndentedLogger
   ): Boolean = {
-    val distinctApps = apps.distinct
-    if (distinctApps.isEmpty) {
-      false
-    } else {
-      def withConn[T](thunk: java.sql.Connection => T): T =
-        datasourceNameOpt match {
-          case Some(ds) => RelationalUtils.withConnectionForDatasource(provider, ds)(thunk)
-          case None     => RelationalUtils.withConnection(provider)(thunk)
-        }
+    def withConn[T](thunk: java.sql.Connection => T): T =
+      datasourceNameOpt match {
+        case Some(ds) => RelationalUtils.withConnectionForDatasource(provider, ds)(thunk)
+        case None     => RelationalUtils.withConnection(provider)(thunk)
+      }
 
-      withConn { connection =>
-        val placeholders = distinctApps.map(_ => "?").mkString(", ")
-        val setters      = distinctApps.toList.map(app => ((ps, idx) => ps.setString(idx, app)): Setter)
-        val sql =
-          s"""SELECT 1
-             |FROM
-             |    orbeon_form_definition d,
-             |    (
-             |        SELECT
-             |            app,
-             |            form,
-             |            form_version,
-             |            MAX(last_modified_time) last_modified_time
-             |        FROM
-             |            orbeon_form_definition
-             |        WHERE
-             |            app IN ($placeholders)
-             |        GROUP BY
-             |            app, form, form_version
-             |    ) app_form_version_last_time
-             |WHERE
-             |    d.app                = app_form_version_last_time.app                AND
-             |    d.form               = app_form_version_last_time.form               AND
-             |    d.form_version       = app_form_version_last_time.form_version       AND
-             |    d.last_modified_time = app_form_version_last_time.last_modified_time AND
-             |    d.deleted = 'N'
-             |""".stripMargin
+    val distinctIncludeApps = includeApps.distinct
+    val distinctExcludeApps = excludeApps.distinct
 
-        executeQuery(connection, sql, List(StatementPart(sql, setters))) { resultSet =>
-          resultSet.next()
-        }
+    val innerWhereClauses: List[(String, List[Setter])] = List(
+      Option.when(distinctIncludeApps.nonEmpty) {
+        val placeholders = distinctIncludeApps.map(_ => "?").mkString(", ")
+        val setters      = distinctIncludeApps.toList.map(app => ((ps, idx) => ps.setString(idx, app)): Setter)
+        (s"app IN ($placeholders)", setters)
+      },
+      Option.when(distinctIncludeApps.isEmpty && distinctExcludeApps.nonEmpty) {
+        val placeholders = distinctExcludeApps.map(_ => "?").mkString(", ")
+        val setters      = distinctExcludeApps.toList.map(app => ((ps, idx) => ps.setString(idx, app)): Setter)
+        (s"app NOT IN ($placeholders)", setters)
+      },
+      Option.when(excludeLibrary) {
+        ("form <> ?", List[Setter](_.setString(_, Names.LibraryFormName)))
+      }
+    ).flatten
+
+    val setters = innerWhereClauses.flatMap(_._2)
+    val innerWhere =
+      if (innerWhereClauses.nonEmpty)
+        s"""
+           |WHERE
+           |    ${innerWhereClauses.map(_._1).mkString(" AND ")}
+           |""".stripMargin
+      else
+        ""
+
+    withConn { connection =>
+      val sql =
+        s"""SELECT 1
+           |FROM
+           |    orbeon_form_definition d,
+           |    (
+           |        SELECT
+           |            app,
+           |            form,
+           |            form_version,
+           |            MAX(last_modified_time) last_modified_time
+           |        FROM
+           |            orbeon_form_definition
+           |        $innerWhere
+           |        GROUP BY
+           |            app, form, form_version
+           |    ) app_form_version_last_time
+           |WHERE
+           |    d.app                = app_form_version_last_time.app                AND
+           |    d.form               = app_form_version_last_time.form               AND
+           |    d.form_version       = app_form_version_last_time.form_version       AND
+           |    d.last_modified_time = app_form_version_last_time.last_modified_time AND
+           |    d.deleted = 'N'
+           |""".stripMargin
+
+      executeQuery(connection, sql, List(StatementPart(sql, setters))) { resultSet =>
+        resultSet.next()
       }
     }
   }

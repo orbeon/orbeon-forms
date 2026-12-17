@@ -1973,6 +1973,26 @@
         <label>Tamaño de las tarjetas de la página de inicio</label>
         <hint>Número de elementos mostrados por tarjeta en la página de inicio &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Pestaña predeterminada de la página de inicio</label>
+        <hint>Pestaña seleccionada por defecto cuando se muestran Espacio de trabajo y Demos y ejemplos (Automático muestra Demos y ejemplos cuando el Espacio de trabajo está vacío) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (Automático)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automático</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Espacio de trabajo</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demos y ejemplos</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Tarjetas de la página de inicio</label>
         <hint>Tarjetas mostradas en la página de inicio &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

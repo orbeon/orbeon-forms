@@ -1973,6 +1973,26 @@
         <label>Nyitóoldal kártyamérete</label>
         <hint>A nyitóoldalon kártyánként megjelenített elemek száma &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.page-size&lt;/code&gt;</hint>
     </landing-page-size>
+    <landing-default-tab>
+        <label>Nyitóoldal alapértelmezett lapja</label>
+        <hint>Alapértelmezés szerint kiválasztott lap, amikor a Munkaterület és a Demók és példák is látható (az Automatikus a Demók és példák lapot jeleníti meg, ha a Munkaterület üres) &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.default-tab&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Automatikus)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Automatikus</label>
+            <value>auto</value>
+        </item>
+        <item>
+            <label>Munkaterület</label>
+            <value>workspace</value>
+        </item>
+        <item>
+            <label>Demók és példák</label>
+            <value>demos</value>
+        </item>
+    </landing-default-tab>
     <landing-cards>
         <label>Nyitóoldal kártyái</label>
         <hint>A nyitóoldalon megjelenített kártyák &lt;code class="fr-config-prop-name"&gt;oxf.fr.landing.cards&lt;/code&gt;</hint>

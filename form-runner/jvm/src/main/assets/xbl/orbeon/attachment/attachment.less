@@ -15,6 +15,10 @@
 .orbeon {
     .xbl-fr-attachment {
 
+        > .xforms-group[tabindex="-1"]:focus {
+            outline: none;
+        }
+
         .xforms-dnd-item {
 
             border-radius: var(--orbeon-control-border-radius);
@@ -33,14 +37,37 @@
 
             .fr-attachment-filename {
                 flex-grow: 1;
+                min-width: 0;
                 width: 100%;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+
+                @media screen {
+                    &.xforms-output-appearance-xxforms-download,
+                    &.xforms-trigger-appearance-minimal {
+                        overflow: visible;
+                        text-overflow: clip;
+
+                        > a,
+                        > button {
+                            display: block;
+                            width: fit-content;
+                            max-width: 100%;
+                            box-sizing: border-box;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            white-space: nowrap;
+                            margin-left: 0;
+                            line-height: normal;
+                        }
+                    }
+                }
             }
 
             .fr-attachment-size {
                 flex-grow: 0;
+                margin-left: 6px;
                 white-space: nowrap;
             }
 

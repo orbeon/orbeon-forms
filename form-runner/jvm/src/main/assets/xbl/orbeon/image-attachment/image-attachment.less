@@ -5,6 +5,10 @@
 
 .orbeon {
     .xbl-fr-image-attachment {
+        > .xforms-group[tabindex="-1"]:focus {
+            outline: none;
+        }
+
         .xforms-output.xforms-mediatype-image {
             width: 100%;
             box-sizing: border-box;
@@ -132,7 +136,7 @@
                     grid-template-columns: minmax(0, 1fr) auto auto;
                     grid-template-rows: auto auto;
                     align-items: baseline;
-                    column-gap: 4px;
+                    column-gap: 6px;
                     margin: 0;
                     padding: 4px 6px;
                     overflow: clip;
@@ -214,6 +218,10 @@
 
                     .fr-attachment-filename {
                         min-inline-size: 0;
+                    }
+
+                    .fr-attachment-size {
+                        margin-left: 0;
                     }
                 }
             }
@@ -361,8 +369,10 @@
                         padding: 6px 10px;
 
                         .fr-image-attachment-carousel-filename {
-                            flex: 1 1 auto;
+                            flex: 0 1 auto;
+                            margin-inline-end: auto;
                             min-inline-size: 0;
+                            border-radius: var(--orbeon-control-border-radius);
                             white-space: nowrap;
                             overflow: hidden;
                             text-overflow: ellipsis;

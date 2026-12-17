@@ -516,7 +516,11 @@ object ImageAttachment {
         }
       }
 
-    private def openLightbox(items: Vector[LightboxItem], index: Int): Unit =
+    private def openLightbox(
+      items           : Vector[LightboxItem],
+      index           : Int,
+      triggerButtonOpt: Option[html.Element] = None
+    ): Unit =
       if (items.nonEmpty) {
         if (isLightboxOpen || isLightboxClosing)
           finishClose()
@@ -532,6 +536,21 @@ object ImageAttachment {
 
           // Measure source thumbnail rect before opening modal
           val preThumbData = activeThumb.map(t => (t, getThumbVirtualRect(t), readThumbBorderRadius(t)))
+
+          // When opened by clicking an image (rather than activating a focused zoom button), anchor focus on the
+          // non-tabbable `tabindex="-1"` root so native `<dialog>` close does not restore focus to an unrelated
+          // previously-focused control elsewhere on the page.
+          val keepButtonFocus =
+            triggerButtonOpt.exists { btn =>
+              Option(dom.document.activeElement).exists {
+                case activeEl: html.Element => btn.contains(activeEl)
+                case _                      => false
+              }
+            }
+          if (! keepButtonFocus)
+            rootElemOpt.foreach { root =>
+              root.asInstanceOf[js.Dynamic].focus(js.Dynamic.literal(preventScroll = true))
+            }
 
           dialog.asInstanceOf[js.Dynamic].showModal()
           updateLightboxContent(dialog)
@@ -602,9 +621,10 @@ object ImageAttachment {
           ev.target match {
             case el: html.Element if dialogOpt.forall(! _.contains(el)) =>
               if (isCarouselMode) {
+                val carouselZoomOpt = el.closestOpt(".fr-image-attachment-carousel-zoom")
                 if (
                   isLightboxEnabled && (
-                    el.closestOpt(".fr-image-attachment-carousel-zoom").isDefined ||
+                    carouselZoomOpt.isDefined ||
                     el.matches(".fr-image-attachment-carousel-img")
                   )
                 ) {
@@ -614,7 +634,7 @@ object ImageAttachment {
                       .flatMap(_.querySelectorOpt(".fr-image-attachment-carousel-img"))
                       .map(_.asInstanceOf[html.Image])
                   val cards = collectCards()
-                  openLightbox(cards.map(c => LightboxItem(c.src, c.filename, stageImgOpt)), carouselIndex)
+                  openLightbox(cards.map(c => LightboxItem(c.src, c.filename, stageImgOpt)), carouselIndex, carouselZoomOpt)
                 } else if (el.closestOpt(".fr-image-attachment-carousel-prev").isDefined) {
                   ev.preventDefault()
                   selectCarouselIndex(carouselIndex - 1)
@@ -654,11 +674,12 @@ object ImageAttachment {
                   el.matches(".fr-attachment-thumbnail img")
                 )
               ) {
+                val gridZoomOpt = el.closestOpt(".fr-attachment-zoom")
                 el.closestOpt(".xforms-dnd-item").foreach { clickedCard =>
                   ev.preventDefault()
                   val cards = collectCards()
                   val idx   = cards.indexWhere(_.card eq clickedCard).max(0)
-                  openLightbox(cards.map(c => LightboxItem(c.src, c.filename, Some(c.thumbImg))), idx)
+                  openLightbox(cards.map(c => LightboxItem(c.src, c.filename, Some(c.thumbImg))), idx, gridZoomOpt)
                 }
               } else if (
                 isLightboxEnabled && (
@@ -666,6 +687,7 @@ object ImageAttachment {
                   el.matches(".fr-image-attachment-single-preview .xforms-mediatype-image img")
                 )
               ) {
+                val singleZoomOpt = el.closestOpt(".fr-image-attachment-single-zoom")
                 containerElem
                   .querySelectorOpt(".fr-image-attachment-single-preview:not(.xforms-disabled) .xforms-mediatype-image:not(.xforms-disabled) img")
                   .map(_.asInstanceOf[html.Image])
@@ -678,7 +700,7 @@ object ImageAttachment {
                         .headOption
                         .map(_.textContent.trim)
                         .getOrElse("")
-                    openLightbox(Vector(LightboxItem(img.src, filename, Some(img))), 0)
+                    openLightbox(Vector(LightboxItem(img.src, filename, Some(img))), 0, singleZoomOpt)
                   }
               }
             case _ =>

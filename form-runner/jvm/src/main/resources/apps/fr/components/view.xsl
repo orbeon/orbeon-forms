@@ -1665,13 +1665,12 @@
                             ]]></xf:body>
                         </xf:action>
                         <xh:div class="toast-container position-fixed {$messages-position-classes} p-3 fr-messages-toast-container">
-                            <xh:div class="toast align-items-center fr-message-toast-success fade show" role="alert" aria-live="assertive" aria-atomic="true">
-                                <xh:div class="d-flex">
-                                    <xh:div class="toast-body">
-                                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-success"/>
-                                    </xh:div>
-                                    <xh:button type="button" class="btn-close me-2 m-auto" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
+                            <xh:div class="toast fr-callout fr-callout-success fr-message-toast-success fade show" role="alert" aria-live="assertive" aria-atomic="true">
+                                <xh:i class="fa fa-circle-check fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="toast-body fr-callout-content">
+                                    <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-success"/>
                                 </xh:div>
+                                <xh:button type="button" class="btn-close" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
                             </xh:div>
                         </xh:div>
                     </xf:case>
@@ -1691,13 +1690,12 @@
                             ]]></xf:body>
                         </xf:action>
                         <xh:div class="toast-container position-fixed {$messages-position-classes} p-3 fr-messages-toast-container">
-                            <xh:div class="toast align-items-center fr-message-toast-error fade show" role="alert" aria-live="assertive" aria-atomic="true">
-                                <xh:div class="d-flex">
-                                    <xh:div class="toast-body">
-                                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-error"/>
-                                    </xh:div>
-                                    <xh:button type="button" class="btn-close me-2 m-auto" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
+                            <xh:div class="toast fr-callout fr-callout-error fr-message-toast-error fade show" role="alert" aria-live="assertive" aria-atomic="true">
+                                <xh:i class="fa fa-circle-exclamation fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="toast-body fr-callout-content">
+                                    <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-error"/>
                                 </xh:div>
+                                <xh:button type="button" class="btn-close" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
                             </xh:div>
                         </xh:div>
                     </xf:case>
@@ -1717,13 +1715,12 @@
                             ]]></xf:body>
                         </xf:action>
                         <xh:div class="toast-container position-fixed {$messages-position-classes} p-3 fr-messages-toast-container">
-                            <xh:div class="toast align-items-center fr-message-toast-info fade show" role="status" aria-live="polite" aria-atomic="true">
-                                <xh:div class="d-flex">
-                                    <xh:div class="toast-body">
-                                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-info"/>
-                                    </xh:div>
-                                    <xh:button type="button" class="btn-close me-2 m-auto" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
+                            <xh:div class="toast fr-callout fr-callout-info fr-message-toast-info fade show" role="status" aria-live="polite" aria-atomic="true">
+                                <xh:i class="fa fa-circle-info fr-callout-icon" aria-hidden="true"/>
+                                <xh:div class="toast-body fr-callout-content">
+                                    <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-info"/>
                                 </xh:div>
+                                <xh:button type="button" class="btn-close" data-orbeon-bs-dismiss="toast" aria-label="{{xxf:r('buttons.close-message', '|fr-fr-resources|')}}" onclick="ORBEON.xforms.Document.dispatchEvent('fr-persistence-model', 'fr-clear-message');"/>
                             </xh:div>
                         </xh:div>
                     </xf:case>

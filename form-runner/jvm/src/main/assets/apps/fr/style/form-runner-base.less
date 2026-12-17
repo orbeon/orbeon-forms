@@ -566,30 +566,25 @@
 
         .toast {
             --bs-toast-font-size: var(--orbeon-button-font-size);
+            margin-bottom: 0;
+            text-align: start;
+            white-space: normal;
+            background-color: color-mix(in oklab, var(--fr-callout-accent-color) 10%, var(--orbeon-floating-background-color));
+
+            .toast-body {
+                padding: 0;
+            }
 
             .btn-close {
+                flex-shrink: 0;
+                width: 0.85em;
+                height: 0.85em;
+                margin-top: 0.05em;
+                background-size: 0.85em auto;
                 --bs-btn-close-filter       : var(--orbeon-toast-close-filter);
                 --bs-btn-close-opacity      : var(--orbeon-toast-close-opacity);
                 --bs-btn-close-hover-opacity: var(--orbeon-toast-close-hover-opacity);
             }
-        }
-
-        .fr-message-toast-success {
-            color            : var(--orbeon-alert-success-color);
-            background-color : var(--orbeon-alert-success-background-color);
-            border-color     : var(--orbeon-alert-success-border-color);
-        }
-
-        .fr-message-toast-error {
-            color            : var(--orbeon-alert-error-color);
-            background-color : var(--orbeon-alert-error-background-color);
-            border-color     : var(--orbeon-alert-error-border-color);
-        }
-
-        .fr-message-toast-info {
-            color            : var(--orbeon-alert-info-color);
-            background-color : var(--orbeon-alert-info-background-color);
-            border-color     : var(--orbeon-alert-info-border-color);
         }
     }
 
@@ -689,6 +684,12 @@
             border-color: color-mix(in oklab, var(--fr-callout-accent-color) 38%, var(--orbeon-base-border-color));
             border-inline-start-color: var(--fr-callout-accent-color);
             background-color: color-mix(in oklab, var(--fr-callout-accent-color) 16%, var(--orbeon-form-background-color));
+        }
+
+        .fr-messages-toast-container .toast {
+            border-color: color-mix(in oklab, var(--fr-callout-accent-color) 38%, var(--orbeon-base-border-color));
+            border-inline-start-color: var(--fr-callout-accent-color);
+            background-color: color-mix(in oklab, var(--fr-callout-accent-color) 16%, var(--orbeon-floating-background-color));
         }
     });
 

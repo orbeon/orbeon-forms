@@ -665,7 +665,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>閲覧/PDF時の計算</label>
-            <hint />
+            <hint>閲覧およびPDFモードで「計算値」の式を評価するかどうか</hint>
             <item id="default">プロパティを使う</item>
             <item id="false">有効</item>
             <item id="true">無効</item>

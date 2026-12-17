@@ -645,7 +645,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Beregninger i skrivebeskyttede moduser (gjennomgang, PDF)</label>
-            <hint />
+            <hint>Om formler for "Utregnet verdi" skal evalueres i gjennomgangs- og PDF-modus</hint>
             <item id="default">Bruk egenskap</item>
             <item id="false">Aktiver</item>
             <item id="true">Deaktiver</item>

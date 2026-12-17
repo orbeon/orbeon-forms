@@ -657,7 +657,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Вычисления в режимах только для чтения (просмотр, PDF)</label>
-            <hint />
+            <hint>Вычислять ли формулы "Вычисляемое значение" в режимах просмотра и PDF</hint>
             <item id="default">Использовать свойство</item>
             <item id="false">Включить</item>
             <item id="true">Отключить</item>

@@ -665,7 +665,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Obliczenia w trybach tylko do odczytu (Przegląd, PDF)</label>
-            <hint />
+            <hint>Czy obliczać formuły "Wartość obliczana" w trybach Przegląd i PDF</hint>
             <item id="default">Użyj właściwości</item>
             <item id="false">Włącz</item>
             <item id="true">Wyłącz</item>

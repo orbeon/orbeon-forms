@@ -665,7 +665,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Beräkningar i skrivskyddade lägen (granskning, PDF)</label>
-            <hint />
+            <hint>Om formler för "Beräknat värde" ska utvärderas i gransknings- och PDF-läge</hint>
             <item id="default">Använd egenskap</item>
             <item id="false">Aktivera</item>
             <item id="true">Inaktivera</item>

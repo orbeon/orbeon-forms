@@ -657,7 +657,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Berechnungen in schreibgeschützten Modi (Überprüfung, PDF)</label>
-            <hint />
+            <hint>Ob Formeln für „Berechneter Wert“ in den Modi Überprüfung und PDF ausgewertet werden</hint>
             <item id="default">Eigenschaft verwenden</item>
             <item id="false">Aktivieren</item>
             <item id="true">Deaktivieren</item>

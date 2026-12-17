@@ -666,7 +666,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Laskutoimitukset vain luku -tiloissa (Katselu, PDF)</label>
-            <hint />
+            <hint>Arvioidaanko "Laskettu arvo" -kaavat Katselu- ja PDF-tiloissa</hint>
             <item id="default">Käytä ominaisuutta</item>
             <item id="false">Käytä</item>
             <item id="true">Poista käytöstä</item>

@@ -665,7 +665,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Calculations in Read-Only Modes (Review, PDF)</label>
-            <hint />
+            <hint>Whether to evaluate "Calculated Value" formulas in Review and PDF modes</hint>
             <item id="default">Use property</item>
             <item id="false">Enable</item>
             <item id="true">Disable</item>

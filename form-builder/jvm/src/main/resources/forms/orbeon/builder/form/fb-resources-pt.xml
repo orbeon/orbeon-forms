@@ -646,7 +646,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Cálculos em Modos de Apenas Leitura (Revisão, PDF)</label>
-            <hint />
+            <hint>Se devem ser avaliadas as fórmulas de "Valor Calculado" nos modos Revisão e PDF</hint>
             <item id="default">Usar propriedade</item>
             <item id="false">Activar</item>
             <item id="true">Desactivar</item>

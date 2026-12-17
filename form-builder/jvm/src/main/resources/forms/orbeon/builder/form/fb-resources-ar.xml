@@ -665,7 +665,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>الحسابات في أوضاع القراءة فقط (المراجعة، PDF)</label>
-            <hint />
+            <hint>ما إذا كان سيتم تقييم صيغ "القيمة المحسوبة" في وضعي المراجعة وPDF</hint>
             <item id="default">استخدام الخاصية</item>
             <item id="false">تمكين</item>
             <item id="true">تعطيل</item>

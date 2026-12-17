@@ -663,7 +663,7 @@
         </pdf-header-footer>
         <readonly-disable-calculate>
             <label>Valeurs calculées dans les modes en lecture seule (visualisation, PDF)</label>
-            <hint />
+            <hint>Indique s'il faut évaluer les formules "Valeur calculée" dans les modes visualisation et PDF</hint>
             <item id="default">Utiliser la propriété</item>
             <item id="false">Activées</item>
             <item id="true">Désactivées</item>

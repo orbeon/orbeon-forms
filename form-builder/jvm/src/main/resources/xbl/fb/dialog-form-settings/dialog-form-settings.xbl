@@ -1971,57 +1971,47 @@
                             </fr:tab>
 
                             <!-- Formulas -->
-                            <fr:tab visible="$is-form-settings">
+                            <fr:tab class="fb-dialog-form-settings-formulas" visible="$is-form-settings">
                                 <fr:label ref="$resources/dialog-control-settings/tab-formulas/label"/>
                                 <fr:grid>
                                     <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="readonly-disable-calculate" appearance="segmented">
-                                                <xf:label ref="$resources/dialog-form-settings/readonly-disable-calculate/label"/>
-                                                <xf:hint  ref="$resources/dialog-form-settings/readonly-disable-calculate/hint"/>
-                                                <xf:itemset ref="$resources/dialog-form-settings/readonly-disable-calculate/item">
-                                                    <xf:label ref="."/>
-                                                    <xf:value ref="@id"/>
-                                                </xf:itemset>
-                                            </xf:select1>
+                                            <xh:div class="fb-stacked-segmented-controls">
+                                                <xf:select1 ref="readonly-disable-calculate" appearance="segmented">
+                                                    <xf:label ref="$resources/dialog-form-settings/readonly-disable-calculate/label"/>
+                                                    <xf:hint  ref="$resources/dialog-form-settings/readonly-disable-calculate/hint"/>
+                                                    <xf:itemset ref="$resources/dialog-form-settings/readonly-disable-calculate/item">
+                                                        <xf:label ref="."/>
+                                                        <xf:value ref="@id"/>
+                                                    </xf:itemset>
+                                                </xf:select1>
+                                                <xf:select1 ref="analysis-calculate" appearance="segmented">
+                                                    <xf:label ref="$resources/dialog-form-settings/analysis-calculate/label"/>
+                                                    <xf:hint  ref="$resources/dialog-form-settings/analysis-calculate/hint"/>
+                                                    <xf:itemset ref="$resources/property-yes-no/item">
+                                                        <xf:label ref="."/>
+                                                        <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'true' else 'false'"/>
+                                                    </xf:itemset>
+                                                </xf:select1>
+                                                <xf:select1 ref="nonrelevant" appearance="segmented">
+                                                    <xf:label ref="$resources/dialog-form-settings/nonrelevant/label"/>
+                                                    <xf:hint  ref="$resources/dialog-form-settings/nonrelevant/hint"/>
+                                                    <xf:itemset ref="$resources/property-yes-no/item">
+                                                        <xf:label ref="."/>
+                                                        <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'empty' else 'keep'"/>
+                                                    </xf:itemset>
+                                                </xf:select1>
+                                            </xh:div>
                                         </xh:td>
-                                    </xh:tr>
-                                    <xh:tr>
                                         <xh:td>
-                                            <xf:select1 ref="nonrelevant" appearance="segmented">
-                                                <xf:label ref="$resources/dialog-form-settings/nonrelevant/label"/>
-                                                <xf:hint  ref="$resources/dialog-form-settings/nonrelevant/hint"/>
-                                                <xf:itemset ref="$resources/property-yes-no/item">
-                                                    <xf:label ref="."/>
-                                                    <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'empty' else 'keep'"/>
-                                                </xf:itemset>
-                                            </xf:select1>
-                                        </xh:td>
-                                    </xh:tr>
-                                    <xh:tr>
-                                        <xh:td>
-                                            <fr:boolean-or-formula ref="readonly">
+                                            <fr:boolean-or-formula ref="readonly" always-show-formula="true">
                                                 <xf:label ref="$resources/dialog-control-settings/readonly/label"/>
                                                 <xf:hint  ref="$resources/dialog-control-settings/readonly/hint"/>
                                             </fr:boolean-or-formula>
-                                        </xh:td>
-<!--                                        <xh:td>-->
-<!--                                            <fr:boolean-or-formula ref="relevant">-->
+<!--                                            <fr:boolean-or-formula ref="relevant" always-show-formula="true">-->
 <!--                                                <xf:label ref="$resources/dialog-control-settings/visibility/label"/>-->
 <!--                                                <xf:hint  ref="$resources/dialog-control-settings/visibility/hint"/>-->
 <!--                                            </fr:boolean-or-formula>-->
-<!--                                        </xh:td>-->
-                                    </xh:tr>
-                                    <xh:tr>
-                                        <xh:td>
-                                            <xf:select1 ref="analysis-calculate" appearance="segmented">
-                                                <xf:label ref="$resources/dialog-form-settings/analysis-calculate/label"/>
-                                                <xf:hint  ref="$resources/dialog-form-settings/analysis-calculate/hint"/>
-                                                <xf:itemset ref="$resources/property-yes-no/item">
-                                                    <xf:label ref="."/>
-                                                    <xf:value ref="if (@id = 0) then 'default' else if (@id = 1) then 'true' else 'false'"/>
-                                                </xf:itemset>
-                                            </xf:select1>
                                         </xh:td>
                                     </xh:tr>
                                 </fr:grid>

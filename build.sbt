@@ -265,8 +265,8 @@ def scalaJsBundleFromReport(modName: String, report: Report, outputDir: File): S
     )
   ScalaJsBundle(
     moduleName    = modName,
-    jsFile        = outputDir / publicModule.jsFileName,
-    sourceMapFile = publicModule.sourceMapName.map(outputDir / _).filter(_.exists())
+    jsFile        = outputDir / publicModule.moduleFileName,
+    sourceMapFile = Some(outputDir / s"${publicModule.moduleFileName}.map").filter(_.exists())
   )
 }
 

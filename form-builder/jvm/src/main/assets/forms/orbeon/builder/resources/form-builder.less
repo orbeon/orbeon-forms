@@ -6157,6 +6157,12 @@ body.orbeon {
                     .fb-test-resize-handle-right {
                         right: 0;
                         width: 8px;
+
+                        // Keep the grip inside the handle, or the preview scrolls horizontally by 1px
+                        &::after {
+                            left: auto;
+                            right: 0;
+                        }
                     }
                 }
 

@@ -273,13 +273,14 @@ object ThemeEditor {
       // Layout
 
       // The dialog starts below the navigation bar of the page, if the bar is fixed or sticky
+      // The position is not rounded: the backdrop would show as a dark line between the bar and the dialog.
       private def setTop(): Unit = {
         val top =
           dom.document.querySelectorAllT(".navbar")
             .filter(e => Set("fixed", "sticky")(dom.window.getComputedStyle(e).position))
             .map(_.getBoundingClientRect().bottom)
             .maxOption.getOrElse(0.0)
-        root.style.setProperty("--fr-theme-editor-top", s"${math.ceil(top)}px")
+        root.style.setProperty("--fr-theme-editor-top", s"${top}px")
       }
 
       private def fillDevices(): Unit =

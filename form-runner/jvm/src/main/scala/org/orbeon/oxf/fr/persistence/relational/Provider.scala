@@ -146,6 +146,17 @@ object Provider extends Enum[Provider] {
       case _                  => param
     }
 
+  def decimalOrNull(provider: Provider, colName: String): String =
+    provider match {
+      case MySQL =>
+        s"CASE WHEN $colName REGEXP '$DecimalPrefixRegex' THEN CAST(SUBSTRING_INDEX($colName, ' ', 1) AS DECIMAL(65,30)) END"
+      case PostgreSQL =>
+        s"CASE WHEN $colName ~ '$DecimalPrefixRegex' THEN CAST(split_part($colName, ' ', 1) AS NUMERIC) END"
+      case SQLite =>
+        val token = s"(CASE WHEN instr($colName, ' ') > 0 THEN substr($colName, 1, instr($colName, ' ') - 1) ELSE $colName END)"
+        s"CASE WHEN $token GLOB '*[0-9]*' AND $token NOT GLOB '*[^0-9.-]*' THEN CAST($token AS REAL) END"
+    }
+
   def readXmlColumn(
     provider              : Provider,
     resultSet             : ResultSet,
@@ -450,6 +461,8 @@ object Provider extends Enum[Provider] {
     private val MySQLTransientErrorCodes    : Set[Int]    = Set(1205, 1213, 1451, 1452)
     private val PostgreSQLTransientSQLStates: Set[String] = Set("40001", "40P01", "55P03", "23503")
     private val SQLiteTransientErrorCodes   : Set[Int]    = Set(5, 6, 261, 517, 518)
+
+    val DecimalPrefixRegex: String = "^-?([0-9]{1,30}([.][0-9]{0,30})?|[.][0-9]{1,30})( |$)"
 
     def allSqlExceptions(e: SQLException): Iterator[SQLException] =
       Iterator.iterateOpt(e)(ex => Option(ex.getNextException))

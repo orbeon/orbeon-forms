@@ -15,7 +15,7 @@ package org.orbeon.oxf.fr.persistence.relational.search.adt
 
 import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.fr.permission.Operation
-import org.orbeon.oxf.fr.persistence.relational.Provider
+import org.orbeon.oxf.fr.persistence.relational.{IndexedDatatype, Provider}
 import org.orbeon.oxf.fr.persistence.relational.search.adt.Metadata.LastModified
 import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion, SearchVersion}
 
@@ -107,7 +107,8 @@ sealed trait Query {
 case class ControlQuery (
   path          : String,
   filterType    : Option[ControlFilterType],
-  orderDirection: Option[OrderDirection]
+  orderDirection: Option[OrderDirection],
+  datatype      : IndexedDatatype
 ) extends Query {
   type FT = ControlFilterType
   override val sqlColumn: String = "val"

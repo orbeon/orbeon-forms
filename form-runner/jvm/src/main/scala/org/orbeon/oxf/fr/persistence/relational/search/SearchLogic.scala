@@ -24,7 +24,7 @@ import org.orbeon.oxf.fr.persistence.relational.rest.{OrganizationId, Organizati
 import org.orbeon.oxf.fr.persistence.relational.search.adt.Metadata.LastModified
 import org.orbeon.oxf.fr.persistence.relational.search.adt.*
 import org.orbeon.oxf.fr.persistence.relational.search.part.*
-import org.orbeon.oxf.fr.persistence.relational.{Provider, RelationalUtils}
+import org.orbeon.oxf.fr.persistence.relational.{IndexedDatatype, Provider, RelationalUtils}
 import org.orbeon.oxf.util.CollectionUtils.*
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.IndentedLogger
@@ -81,7 +81,7 @@ object SearchLogic {
 
     // We'll refer to the order by column as "sort_column"
     val (orderByAliasing, orderByStatementPartOpt) = request.orderQuery match {
-      case controlQuery @ ControlQuery(controlPath, _, _) =>
+      case controlQuery @ ControlQuery(controlPath, _, _, _) =>
         val aggregateFunction = orderDirection match {
           case Ascending  => "MIN"
           case Descending => "MAX"
@@ -92,13 +92,17 @@ object SearchLogic {
         val controlColumnWithCast = request.provider match {
           case _         => controlColumn
         }
+        val sortableControlColumn = controlQuery.datatype match {
+          case IndexedDatatype.Text    => controlColumnWithCast
+          case IndexedDatatype.Decimal => Provider.decimalOrNull(request.provider, controlColumnWithCast)
+        }
         request.lang match {
           case SearchLang.Specific(lang) =>
             (
               s"""COALESCE(
-                 |    (SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ? AND LOWER(t.lang) = LOWER(?)),
-                 |    (SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ? AND EXISTS (SELECT 1 FROM orbeon_i_control_text t3 WHERE t3.data_id = t.data_id AND t3.control = t.control AND t3.lang IS NOT NULL) AND t.pos = (SELECT MIN(t2.pos) FROM orbeon_i_control_text t2 WHERE t2.data_id = t.data_id AND t2.control = t.control)),
-                 |    (SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?)
+                 |    (SELECT $aggregateFunction($sortableControlColumn) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ? AND LOWER(t.lang) = LOWER(?)),
+                 |    (SELECT $aggregateFunction($sortableControlColumn) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ? AND EXISTS (SELECT 1 FROM orbeon_i_control_text t3 WHERE t3.data_id = t.data_id AND t3.control = t.control AND t3.lang IS NOT NULL) AND t.pos = (SELECT MIN(t2.pos) FROM orbeon_i_control_text t2 WHERE t2.data_id = t.data_id AND t2.control = t.control)),
+                 |    (SELECT $aggregateFunction($sortableControlColumn) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?)
                  |) AS sort_column""".stripMargin,
               Some(StatementPart(
                 "",
@@ -112,7 +116,7 @@ object SearchLogic {
             )
           case SearchLang.None | SearchLang.All =>
             (
-              s"(SELECT $aggregateFunction($controlColumnWithCast) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?) AS sort_column",
+              s"(SELECT $aggregateFunction($sortableControlColumn) FROM orbeon_i_control_text t WHERE t.data_id = s.data_id AND t.control = ?) AS sort_column",
               Some(StatementPart("", List[Setter]((ps, i) => ps.setString(i, controlPath))))
             )
         }

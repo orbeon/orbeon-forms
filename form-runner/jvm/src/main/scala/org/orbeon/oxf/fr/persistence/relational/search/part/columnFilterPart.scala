@@ -53,7 +53,7 @@ object columnFilterPart {
               .mkString(" "),
           setters = {
             val values =
-              controlQueries.flatMap { case ControlQuery(path, filterType, _) =>
+              controlQueries.flatMap { case ControlQuery(path, filterType, _, _) =>
                 filterType match {
                   case None                                      => List.empty
                   case Some(ControlFilterType.Exact    (filter)) => path :: List(Provider.textEqualsParam  (request.provider, filter))

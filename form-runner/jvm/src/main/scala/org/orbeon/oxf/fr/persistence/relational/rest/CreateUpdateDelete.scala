@@ -391,7 +391,7 @@ trait CreateUpdateDelete {
             Try(PersistenceMetadataSupport.buildPublishedFormStorageDetails(formDefinitionDoc, appFormVersion._1))
               .getOrElse(throw HttpStatusCodeException(StatusCode.BadRequest)) // can fail only if form definition provided in request is not valid
 
-          if (beforeIndexInfoOpt.contains_(afterStoreIndexInfo.indexedControlsXPaths.value)) {
+          if (beforeIndexInfoOpt.map(_.keySet).contains_(afterStoreIndexInfo.indexedControlsXPaths.value.keySet)) {
             debug("CRUD: indexed controls XPaths are the same, skipping reindexing for form definition `PUT`")
             ReindexAction.FormDefinitionPutNoChange(afterStoreIndexInfo)
           } else {

@@ -22,7 +22,8 @@ import org.orbeon.oxf.fr.persistence.relational.search.adt.*
 import org.orbeon.oxf.fr.persistence.relational.search.adt.Drafts.*
 import org.orbeon.oxf.fr.persistence.relational.search.adt.Metadata.*
 import org.orbeon.oxf.fr.persistence.relational.search.adt.WhichDrafts.*
-import org.orbeon.oxf.fr.persistence.relational.{FormStorageDetails, Provider, RelationalUtils}
+import org.orbeon.oxf.fr.persistence.relational.FormStorageDetails.IndexInfo
+import org.orbeon.oxf.fr.persistence.relational.{FormStorageDetails, IndexedDatatype, Provider, RelationalUtils}
 import org.orbeon.oxf.fr.{AppForm, FormDefinitionVersion}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.IndentedLogger
@@ -132,13 +133,20 @@ object SearchRequestParser {
     indentedLogger : IndentedLogger,
     propertySet    : PropertySet
   ): Iterable[ControlQuery] = {
+
+    lazy val indexedDatatypes: IndexInfo =
+      PersistenceMetadataSupport.readPublishedFormStorageDetails(appForm, version)
+        .map(_.indexedControlsXPaths.value)
+        .getOrElse(Map.empty)
+
     val specificControls =
       controlQueryEls
         .map { controlQueryEl =>
           val filterOpt = trimAllToOpt(controlQueryEl.stringValue)
+          // Filter `[1]` predicates (see https://github.com/orbeon/orbeon-forms/issues/2922)
+          val path      = controlQueryEl.attValue("path").replace("[1]", "")
           ControlQuery(
-            // Filter `[1]` predicates (see https://github.com/orbeon/orbeon-forms/issues/2922)
-            path        = controlQueryEl.attValue("path").replace("[1]", ""),
+            path        = path,
             filterType  = filterOpt map { filter =>
 
               def fromMatch: Option[ControlFilterType] =
@@ -160,7 +168,8 @@ object SearchRequestParser {
                 fromControl getOrElse
                 ControlFilterType.Exact(filter)
             },
-            orderDirection = orderDirection(controlQueryEl)
+            orderDirection = orderDirection(controlQueryEl),
+            datatype       = indexedDatatypes.getOrElse(path, IndexedDatatype.Text)
           )
         }
 
@@ -172,11 +181,12 @@ object SearchRequestParser {
 
       PersistenceMetadataSupport.readPublishedFormStorageDetails(appForm, version) match {
         case Success(FormStorageDetails(_, indexedControlsXPaths, _)) =>
-          indexedControlsXPaths.value map { indexedControlXPath =>
+          indexedControlsXPaths.value map { case (indexedControlXPath, datatype) =>
             ControlQuery(
               indexedControlXPath,
               specificControlsByPath.get(indexedControlXPath).flatMap(_.filterType),
-              orderDirection = None
+              orderDirection = None,
+              datatype       = datatype
             )
           }
         case Failure(_) =>

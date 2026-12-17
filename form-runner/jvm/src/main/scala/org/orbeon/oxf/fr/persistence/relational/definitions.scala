@@ -6,6 +6,7 @@ import org.orbeon.oxf.fr.datamigration.PathElem
 import org.orbeon.oxf.fr.persistence.relational.FormStorageDetails.IndexInfo
 import org.orbeon.oxf.fr.persistence.relational.index.Index.matchForControl
 import org.orbeon.oxf.util.MarkupUtils.*
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.SimplePath.*
@@ -31,7 +32,37 @@ case class FormStorageDetails(
 )
 
 object FormStorageDetails {
-  type IndexInfo = Set[String] // should be top-level with Scala 3
+  type IndexInfo = Map[String, IndexedDatatype] // should be top-level with Scala 3
+}
+
+sealed trait IndexedDatatype
+object IndexedDatatype {
+
+  case object Text    extends IndexedDatatype
+  case object Decimal extends IndexedDatatype
+
+  private val DecimalLocalNames: Set[String] = Set(
+    "decimal",
+    "integer",
+    "int",
+    "long",
+    "short",
+    "byte",
+    "nonNegativeInteger",
+    "positiveInteger",
+    "nonPositiveInteger",
+    "negativeInteger",
+    "unsignedLong",
+    "unsignedInt",
+    "unsignedShort",
+    "unsignedByte"
+  )
+
+  def fromXsType(xsType: String): IndexedDatatype =
+    if (xsType.splitTo[List](":").lastOption.exists(DecimalLocalNames))
+      Decimal
+    else
+      Text
 }
 
 sealed trait WhatToReindex

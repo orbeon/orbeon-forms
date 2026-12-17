@@ -537,6 +537,72 @@ class SearchTest
       }
     }
 
+    it("sorts decimal controls by numeric value (#8241)") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("form definition") { (_, provider) =>
+
+          val testForm   = TestForm(provider, controls = Seq(TestForm.Control("amount", xsType = Some("xf:decimal"))))
+          val amountPath = testForm.controlPath(0)
+          val version    = Specific(1)
+          val invalidId  = "6"
+
+          testForm.putFormDefinition(version)
+
+          val documents = Seq(
+            "1"       -> "1350",
+            "2"       -> "24600",
+            "3"       -> "2890",
+            "4"       -> "-5",
+            "5"       -> "0.75",
+            invalidId -> "abc"
+          )
+
+          documents.foreach { case (id, value) =>
+            testForm.putSingleFormData(
+              version        = version,
+              id             = id,
+              values         = Seq(value),
+              update         = false,
+              credentialsOpt = TestForm.credentials("user").some
+            )
+          }
+
+          def searchRequest(direction: String): Document =
+            <search>
+              <query/>
+              <query path={amountPath} sort={direction}/>
+              <drafts>include</drafts>
+              <page-size>10</page-size>
+              <page-number>1</page-number>
+              <lang>en</lang>
+            </search>.toDocument
+
+          def assertSearch(direction: String, expectedValidIds: List[String]): Unit =
+            eventually(timeout(Span(10, Seconds)), interval(Span(1, Second))) {
+              assertCall(
+                actualRequest = HttpCall.SolicitedRequest(
+                  path    = HttpCall.searchURL(provider),
+                  version = Unspecified,
+                  method  = POST,
+                  body    = Some(HttpCall.XML(searchRequest(direction)))
+                ),
+                assertResponse = actualResponse => {
+                  assert(actualResponse.code == StatusCode.Ok)
+                  val root      = IOSupport.readOrbeonDom(new ByteArrayInputStream(actualResponse.body)).getRootElement
+                  val actualIds = root.elements("document").map(_.attributeValue("name")).toList
+                  assert(root.attributeValue("search-total") == documents.size.toString)
+                  assert(actualIds.filterNot(_ == invalidId) == expectedValidIds)
+                  assert(actualIds.headOption.contains(invalidId) || actualIds.lastOption.contains(invalidId))
+                }
+              )
+            }
+
+          assertSearch("asc",  List("4", "5", "1", "3", "2"))
+          assertSearch("desc", List("2", "3", "1", "5", "4"))
+        }
+      }
+    }
+
     it("returns search-drafts-total across paginated results") {
       withTestSafeRequestContext { implicit safeRequestCtx =>
         Connect.withOrbeonTables("form definition") { (_, provider) =>

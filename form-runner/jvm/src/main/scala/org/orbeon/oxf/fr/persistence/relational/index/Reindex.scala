@@ -49,7 +49,7 @@ sealed trait IndexedControlsResult {
   def getOrThrowNilIfNotFound: IndexInfo = this match {
     case IndexedControlsResult.Success(value) => value
     case IndexedControlsResult.Failure(t)     => throw t
-    case IndexedControlsResult.NotFound       => Set.empty
+    case IndexedControlsResult.NotFound       => Map.empty
   }
 }
 
@@ -362,7 +362,7 @@ trait Reindex extends FormDefinition {
                   }
 
                   // Extract and insert value for each indexed control
-                  for (controlXPath <- indexedControlsXPaths) {
+                  for (controlXPath <- indexedControlsXPaths.keys) {
                     val rawNodes = scaxon.XPath.evalNodes(dataRootElement, controlXPath, FbNamespaceMapping)
                     val nodes    = rawNodes.flatMap { n =>
                       val items = n / "_"

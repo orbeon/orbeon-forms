@@ -35,7 +35,7 @@ object TestForm {
   def credentials(user: String): Credentials =
     Credentials(UserAndGroup(user, None), Nil, Nil)
 
-  case class Control(label: String, repeated: Boolean = false)
+  case class Control(label: String, repeated: Boolean = false, xsType: Option[String] = None)
 
   private def controlName(index: Int) = s"control-${index + 1}"
   private def repeatedGridName(index: Int) = s"grid-${index + 2}"
@@ -235,7 +235,7 @@ case class TestForm(
                 <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1">{
                   nonRepeatedControlIndices.map { index =>
                     val controlName = TestForm.controlName(index)
-                    <xf:bind id={s"$controlName-bind"} name={controlName} ref={controlName}/>
+                    <xf:bind id={s"$controlName-bind"} name={controlName} ref={controlName} type={controls(index).xsType.orNull}/>
                   }
                 }</xf:bind>
               ) ++
@@ -245,7 +245,7 @@ case class TestForm(
                 val controlName   = TestForm.controlName(index)
                 <xf:bind id={s"$gridName-bind"} ref={gridName} name={gridName}>
                   <xf:bind id={s"$iterationName-bind"} ref={iterationName} name={iterationName}>
-                    <xf:bind id={s"$controlName-bind"} name={controlName} ref={controlName}/>
+                    <xf:bind id={s"$controlName-bind"} name={controlName} ref={controlName} type={controls(index).xsType.orNull}/>
                   </xf:bind>
                 </xf:bind>
               }

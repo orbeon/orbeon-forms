@@ -8,7 +8,7 @@ import org.orbeon.oxf.fr.FormRunnerPersistence.PersistenceProxyPropertyPrefix
 import org.orbeon.oxf.fr.permission.{Operation, Permission, Permissions, PermissionsXML, SpecificOperations}
 import org.orbeon.oxf.fr.persistence.api.PersistenceApi
 import org.orbeon.oxf.fr.persistence.proxy.FieldEncryption
-import org.orbeon.oxf.fr.persistence.relational.FormStorageDetails
+import org.orbeon.oxf.fr.persistence.relational.{FormStorageDetails, IndexedDatatype}
 import org.orbeon.oxf.fr.persistence.relational.index.Index
 import org.orbeon.oxf.properties.{Properties, PropertySet}
 import org.orbeon.oxf.util.CoreUtils.*
@@ -78,7 +78,7 @@ object PersistenceMetadataSupport {
       Success(
         FormStorageDetails(
           encryptedControlsPaths = Eval.now(Nil),
-          indexedControlsXPaths  = Eval.now(Set.empty),
+          indexedControlsXPaths  = Eval.now(Map.empty),
           isSingleton            = true
         )
       )
@@ -142,7 +142,7 @@ object PersistenceMetadataSupport {
         // We only need the controls XPaths, no need to specify the version (used to call the distinct values API)
         searchVersionOpt = None,
         FormRunnerPersistence.providerDataFormatVersionOrThrow(appForm)
-      ).controls.view.map(_.xpath).toSet),
+      ).controls.view.map(c => c.xpath -> IndexedDatatype.fromXsType(c.xsType)).toMap),
       isSingleton = formIsSingleton
     )
   }

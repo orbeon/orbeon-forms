@@ -5832,21 +5832,22 @@ body.orbeon {
                 flex-shrink: 0;
             }
 
-            // Every item as high as a group of buttons: its buttons, its padding and its border
+            // Same sizes as the toolbar of the preview of the theme editor (`theme-editor.less`). Every item is as high as a
+            // group of buttons: its buttons, its padding and its border.
             .fb-test-preview-toolbar {
-                @button      : 28px;
-                @button-touch: 36px;
-                @height      : @button + 2 * (2px + 1px);
-                @height-touch: @button-touch + 2 * (2px + 1px);
+                @button      : 2.1em;
+                @button-touch: 2.8em;
+                @height      : ~"calc(@{button} + 2 * (2px + 1px))";
+                @height-touch: ~"calc(@{button-touch} + 2 * (2px + 1px))";
 
                 display: flex;
                 flex-wrap: wrap;
                 align-items: center;
-                gap: 6px 10px;
-                padding: 6px 12px;
+                gap: 0.4em 0.7em;
+                padding: 0.4em 0.8em;
                 background-color: var(--orbeon-fb-navbar-background-color);
                 border-bottom: 1px solid var(--orbeon-base-border-color);
-                font-size: 13px;
+                font-size: 0.9em;
 
                 .fb-test-toolbar-group {
                     display: inline-flex;
@@ -5891,19 +5892,18 @@ body.orbeon {
                 .fb-test-toolbar-separator {
                     display: inline-block;
                     width: 0;
-                    height: 18px;
+                    height: 1.4em;
                     border-left: 1px solid var(--orbeon-base-border-color);
-                    margin: 0 2px;
                 }
 
                 .fb-test-toolbar-btn {
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
-                    gap: 5px;
+                    gap: 0.35em;
                     min-inline-size: @button;
                     min-block-size: @button;
-                    padding: 0 7px;
+                    padding: 0 0.5em;
                     margin: 0;
                     border: 1px solid transparent;
                     border-radius: var(--orbeon-control-border-radius);
@@ -5975,32 +5975,30 @@ body.orbeon {
                         height: @height-touch;
                     }
 
-                    padding: 2px 6px;
+                    padding: 0.1em 0.5em;
                     margin: 0;
                     border: 1px solid var(--orbeon-control-border-color);
                     border-radius: var(--orbeon-control-border-radius);
                     background-color: var(--orbeon-control-background-color);
                     color: var(--orbeon-base-color);
-                    font-size: 12px;
+                    font-size: inherit;
                     box-sizing: border-box;
-
-                    @media (pointer: coarse) {
-                        min-block-size: 36px;
-                        height: 36px;
-                    }
 
                     &:focus-visible {
                         .focusFieldDecorations();
                     }
                 }
 
-                .fb-test-device-select {
-                    max-width: 190px;
-                }
-
+                // As wide as its longest option, with room for the arrow, which is on the right in both directions
+                .fb-test-device-select,
                 .fb-test-zoom-select {
                     width: auto;
-                    min-width: 82px;
+                    padding-right: 2em;
+
+                    &:disabled {
+                        color: var(--orbeon-dropdown-menu-disabled-color);
+                        background-color: var(--orbeon-control-read-only-background-color);
+                    }
                 }
 
                 .fb-test-dimensions {
@@ -6010,7 +6008,7 @@ body.orbeon {
                 }
 
                 .fb-test-dim-input {
-                    width: 60px;
+                    width: 4.8em;
                     text-align: right;
                     font-variant-numeric: tabular-nums;
                     appearance: textfield;
@@ -6024,7 +6022,6 @@ body.orbeon {
 
                 .fb-test-dim-sep {
                     color: var(--orbeon-fb-muted-color);
-                    font-size: 12px;
                     user-select: none;
                 }
 

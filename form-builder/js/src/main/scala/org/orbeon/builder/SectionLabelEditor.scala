@@ -39,7 +39,11 @@ object SectionLabelEditor {
     val SectionTitleSelector = ".fr-section-title"
     val SectionLabelSelector = ".fr-section-label .btn-link, .fr-section-label .xforms-output-output"
 
+    val CompositionWindowMs = 50.0
+
     var labelInputOpt         : js.UndefOr[html.Input] = js.undefined
+    var isEditing             : Boolean                = false
+    var initialLabelValue     : String                 = ""
     var labelClickInterceptors: List[html.Element]     = Nil
     var sectionMoveHandles    : List[html.Element]     = Nil
 
@@ -52,7 +56,7 @@ object SectionLabelEditor {
       dom.document.querySelectorAllT(s"$SectionTitleSelector.hover").foreach(_.classList.remove("hover"))
       dom.document.querySelectorAllT(".fr-section-container.fb-section-dnd-hover").foreach(_.classList.remove("fb-section-dnd-hover"))
       labelInputOpt.foreach { input =>
-        if (input.isVisible)
+        if (isEditing && input.isVisible)
           input.blur()
       }
     }
@@ -122,20 +126,26 @@ object SectionLabelEditor {
       useCapture = true
     )
 
-    def sendNewLabelValue(): Unit = {
-
-      val newLabelValue    = labelInputOpt.get.value
-      val labelInputOffset = Position.adjustedOffset(labelInputOpt.get)
-      val section          = Position.findInCache(BlockCache.sectionGridCache, labelInputOffset.top, labelInputOffset.left).get
-      val sectionId        = section.el.id
-
-      section.el.querySelectorT(SectionLabelSelector).textContent = newLabelValue
-      SectionFocus.syncDom()
-
-      FormBuilderRpcClient.api.sectionUpdateLabel(sectionId, newLabelValue)
-
-      labelInputOpt.get.hide()
-    }
+    def endEdit(commit: Boolean): Unit =
+      if (isEditing)
+        labelInputOpt.foreach { labelInput =>
+          isEditing = false
+          if (commit) {
+            val newLabelValue    = labelInput.value
+            val labelInputOffset = Position.adjustedOffset(labelInput)
+            val sectionOpt       = Position.findInCache(BlockCache.sectionGridCache, labelInputOffset.top, labelInputOffset.left)
+            labelInput.hide()
+            if (newLabelValue != initialLabelValue)
+              sectionOpt.foreach { section =>
+                section.el.querySelectorT(SectionLabelSelector).textContent = newLabelValue
+                SectionFocus.syncDom()
+                FormBuilderRpcClient.api.sectionUpdateLabel(section.el.id, newLabelValue)
+              }
+          } else {
+            labelInput.value = initialLabelValue
+            labelInput.hide()
+          }
+        }
 
     def showLabelEditor(clickInterceptor: html.Element): Unit =
       AjaxClient.allEventsProcessedF("showLabelEditor") foreach { _ =>
@@ -152,12 +162,28 @@ object SectionLabelEditor {
 
           dom.document.querySelectorT(".fb-main").appendChild(labelInputElem)
 
-          labelInputElem.addEventListener("blur", (_: dom.Event) => { if (labelInputElem.isVisible) sendNewLabelValue() })
-          labelInputElem.addEventListener(DomEventNames.KeyPress, (e: dom.KeyboardEvent) => {
-            if (e.code == "Enter") {
-              // Avoid "enter" from being dispatched to other control that might get the focus
+          var lastCompositionEndAtOpt: Option[Double] = None
+
+          labelInputElem.addEventListener("compositionend", (e: dom.Event) => {
+            lastCompositionEndAtOpt = Some(e.timeStamp)
+          })
+          labelInputElem.addEventListener("blur", (_: dom.Event) => endEdit(commit = true))
+          labelInputElem.addEventListener(DomEventNames.KeyDown, (e: dom.KeyboardEvent) => {
+            def isImeConfirmation: Boolean =
+              e.isComposing ||
+              e.keyCode == 229 ||
+              lastCompositionEndAtOpt.exists(ts => math.abs(e.timeStamp - ts) < CompositionWindowMs)
+
+            if (e.key == "Enter") {
               e.preventDefault()
-              sendNewLabelValue()
+              if (! isImeConfirmation)
+                endEdit(commit = true)
+            } else if (e.key == "Escape") {
+              if (! isImeConfirmation) {
+                e.preventDefault()
+                e.stopPropagation()
+                endEdit(commit = false)
+              }
             }
           })
           labelInputOpt = labelInputElem
@@ -182,7 +208,10 @@ object SectionLabelEditor {
         }
 
         // Populate and show input
-        labelInput.value = labelAnchor.textContent
+        val currentLabel = labelAnchor.textContent
+        initialLabelValue = currentLabel
+        isEditing         = true
+        labelInput.value  = currentLabel
         labelInput.show()
 
         // Position and size input

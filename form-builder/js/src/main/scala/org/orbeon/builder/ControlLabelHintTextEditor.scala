@@ -343,35 +343,46 @@ object ControlLabelHintTextEditor {
         }
       }
 
-    // Called when users press enter or tab out
-    def resourceEditorEndEdit(): Unit =
+    // Called when users press enter, press escape, or tab out
+    def resourceEditorEndEdit(commit: Boolean = true): Unit =
       // If editor is hidden, editing has already been ended (endEdit can be called more than once)
       if (Private.containerDivElem.isVisible) {
         resourceEditorCurrentControlOpt.foreach { resourceEditorCurrentControl =>
-          // Send value to server, handled in Form Builder's `model.xml`
-          val controlId   = resourceEditorCurrentControl.id
-          val newRawValue = Private.getValue
-          val isHTML      = Private.isHTML
-          val sanitized   = if (isHTML) HtmlParsing.sanitizeHtmlString(newRawValue) else newRawValue
+          val editorType = Private.getEditorType
+          val isHTML     = Private.isHTML
 
-          FormBuilderRpcClient.api.controlUpdateLabelOrHintOrText(
-            controlId = controlId,
-            lhha      = Private.getEditorType.entryName,
-            value     = sanitized,
-            isHTML    = isHTML
-          ) // ignoring the `Future` completion
+          val sanitizedOpt =
+            if (commit) {
+              // Send value to server, handled in Form Builder's `model.xml`
+              val controlId   = resourceEditorCurrentControl.id
+              val newRawValue = Private.getValue
+              val sanitized   = if (isHTML) HtmlParsing.sanitizeHtmlString(newRawValue) else newRawValue
+
+              FormBuilderRpcClient.api.controlUpdateLabelOrHintOrText(
+                controlId = controlId,
+                lhha      = editorType.entryName,
+                value     = sanitized,
+                isHTML    = isHTML
+              ) // ignoring the `Future` completion
+
+              Some(sanitized)
+            } else {
+              None
+            }
 
           // Destroy tooltip, or it doesn't get recreated on `startEdit()`
           Bootstrap.getTooltip(Private.checkboxInputElem).foreach(_.destroy())
           Private.containerDivElem.hide()
-          Private.endEdit()
+          Private.endEdit(editorType)
           Private.annotateWithLhhaClass(false)
           resourceEditorCurrentLabelHintOpt.foreach { labelHint =>
             labelHint.style.visibility = ""
             labelHint.closestOpt(".fr-grid-td").foreach(_.classList.remove("fb-editing-label"))
-            Private.setLabelHintHtml(isHTML)
-            // Update values in the DOM, without waiting for the server to send us the value
-            Private.labelHintValue(labelHint, sanitized)
+            sanitizedOpt.foreach { sanitized =>
+              Private.setLabelHintHtml(isHTML)
+              // Update values in the DOM, without waiting for the server to send us the value
+              Private.labelHintValue(labelHint, sanitized)
+            }
           }
           CellBadges.update()
           ControlEditor.refreshEditors()
@@ -385,7 +396,8 @@ object ControlLabelHintTextEditor {
     object Private {
 
       // Also in `LiferayURL`!
-      private val URLBaseMagic = "1b713b2e6d7fd45753f4b8a6270b776e"
+      private val URLBaseMagic        = "1b713b2e6d7fd45753f4b8a6270b776e"
+      private val CompositionWindowMs = 50.0
 
       // State
       var tinyMceObjectOpt   : Option[TinyMceEditor] = None
@@ -430,15 +442,44 @@ object ControlLabelHintTextEditor {
 
         // Event handlers
 
-        // End edit when users press enter
+        var lastCompositionEndAtOpt: Option[Double] = None
+
+        textInputElem.addEventListener("compositionend", (e: dom.Event) => {
+          lastCompositionEndAtOpt = Some(e.timeStamp)
+        })
+
+        // End edit when users press enter, or cancel on escape
         GlobalEventListenerSupport.addJsListener(
           textInputElem,
-          DomEventNames.KeyPress,
+          DomEventNames.KeyDown,
           (e: dom.KeyboardEvent) => {
+            def isImeConfirmation: Boolean =
+              e.isComposing ||
+              e.keyCode == 229 ||
+              lastCompositionEndAtOpt.exists(ts => math.abs(e.timeStamp - ts) < CompositionWindowMs)
 
-            if (e.keyCode == 13) {
+            if (e.key == "Enter") {
               e.preventDefault()
-              resourceEditorEndEdit()
+              if (! isImeConfirmation)
+                resourceEditorEndEdit(commit = true)
+            } else if (e.key == "Escape") {
+              if (! isImeConfirmation) {
+                e.preventDefault()
+                e.stopPropagation()
+                resourceEditorEndEdit(commit = false)
+              }
+            }
+          }
+        )
+
+        GlobalEventListenerSupport.addJsListener(
+          checkboxInputElem,
+          DomEventNames.KeyDown,
+          (e: dom.KeyboardEvent) => {
+            if (e.key == "Escape") {
+              e.preventDefault()
+              e.stopPropagation()
+              resourceEditorEndEdit(commit = false)
             }
           }
         )
@@ -552,6 +593,23 @@ object ControlLabelHintTextEditor {
           tinyMceObject.on("ResizeContent", _ => {
             makeSpaceForTinyMce()
           })
+          var lastMceCompositionEndAtOpt: Option[Double] = None
+          tinyMceObject.getBody().addEventListener("compositionend", (e: dom.Event) => {
+            lastMceCompositionEndAtOpt = Some(e.timeStamp)
+          })
+          tinyMceObject.onKeyboardEvent("keydown", (e: dom.KeyboardEvent) => {
+            val isImeConfirmation =
+              e.isComposing ||
+              e.keyCode == 229 ||
+              lastMceCompositionEndAtOpt.exists(ts => math.abs(e.timeStamp - ts) < CompositionWindowMs)
+            val hasOpenMcePopup =
+              dom.document.querySelectorAllT(".tox-dialog, .tox-menu, .tox-toolbar__overflow").exists(_.isVisible)
+            if (e.key == "Escape" && ! isImeConfirmation && ! e.defaultPrevented && ! hasOpenMcePopup) {
+              e.preventDefault()
+              e.stopPropagation()
+              resourceEditorEndEdit(commit = false)
+            }
+          })
         }
         tinyMceObject.render()
         tinyMceObject
@@ -584,28 +642,30 @@ object ControlLabelHintTextEditor {
             initTinyMce.value
             tinyMceContainerDivElem.show()
             withInitializedTinyMce { tinyMceObject =>
-              val savedScrollTopOpt = fbMainOpt.map(_.scrollTop)
-              // Without hiding first, the first time after render the TinyMCE can't get the focus
-              tinyMceObject.hide()
-              setTinyMceWidth()
-              tinyMceObject.show()
-              tinyMceObject.setContent(newValue)
-              // Workaround for resize not happening with empty values, see
-              // https://twitter.com/avernet/status/580798585291177984
-              tinyMceObject.execCommand("mceAutoResize")
-              makeSpaceForTinyMce()
-              tinyMceObject.focus()
-              clickOffsetOpt.foreach { clickOffset =>
-                for {
-                  fbMain         <- fbMainOpt
-                  savedScrollTop <- savedScrollTopOpt
-                  if fbMain.scrollTop != savedScrollTop
-                } {
-                  fbMain.scrollTop = savedScrollTop
-                  tinyMceObject.fire("ScrollWindow")
+              if (containerDivElem.isVisible && getEditorType == EditorType.Text) {
+                val savedScrollTopOpt = fbMainOpt.map(_.scrollTop)
+                // Without hiding first, the first time after render the TinyMCE can't get the focus
+                tinyMceObject.hide()
+                setTinyMceWidth()
+                tinyMceObject.show()
+                tinyMceObject.setContent(newValue)
+                // Workaround for resize not happening with empty values, see
+                // https://twitter.com/avernet/status/580798585291177984
+                tinyMceObject.execCommand("mceAutoResize")
+                makeSpaceForTinyMce()
+                tinyMceObject.focus()
+                clickOffsetOpt.foreach { clickOffset =>
+                  for {
+                    fbMain         <- fbMainOpt
+                    savedScrollTop <- savedScrollTopOpt
+                    if fbMain.scrollTop != savedScrollTop
+                  } {
+                    fbMain.scrollTop = savedScrollTop
+                    tinyMceObject.fire("ScrollWindow")
+                  }
+                  val bodyRect = tinyMceObject.getBody().getBoundingClientRect()
+                  placeCaretAtPoint(tinyMceObject, bodyRect.left + clickOffset.x, bodyRect.top + clickOffset.y)
                 }
-                val bodyRect = tinyMceObject.getBody().getBoundingClientRect()
-                placeCaretAtPoint(tinyMceObject, bodyRect.left + clickOffset.x, bodyRect.top + clickOffset.y)
               }
             }
           case EditorType.Label | EditorType.Hint =>
@@ -616,10 +676,13 @@ object ControlLabelHintTextEditor {
         }
       }
 
-      def endEdit(): Unit =
-        if (getEditorType == EditorType.Text)
+      def endEdit(editorType: EditorType): Unit =
+        if (editorType == EditorType.Text) {
           // Reset height we might have placed on the explanation element inside the cell
           resourceEditorCurrentLabelHintOpt.foreach(_.style.height = "")
+          if (tinyMceInitialized)
+            tinyMceObjectOpt.foreach(_.hide())
+        }
     }
   }
 }

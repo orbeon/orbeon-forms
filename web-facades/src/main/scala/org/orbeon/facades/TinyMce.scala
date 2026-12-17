@@ -19,7 +19,7 @@ import org.scalajs.dom.html
 
 import scala.scalajs.js
 import scala.scalajs.js.Dynamic.global as g
-import scala.scalajs.js.annotation.JSGlobal
+import scala.scalajs.js.annotation.{JSGlobal, JSName}
 
 
 object TinyMce {
@@ -96,6 +96,8 @@ object TinyMce {
     editorManager : TinyMceEditorManager
   ) extends js.Object {
     def on(name: String, callback: js.Function1[TinyMceEditor, Unit]): Unit = js.native
+    @JSName("on")
+    def onKeyboardEvent(name: String, callback: js.Function1[dom.KeyboardEvent, Unit]): Unit = js.native
     def fire(name: String): Unit = js.native
     def render(): Unit = js.native
     def getWin(): dom.Window = js.native

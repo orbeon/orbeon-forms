@@ -207,8 +207,12 @@ object FormTitleEditor {
       activeInputOpt   = None
 
       val newVal =
-        if (commit) inputOpt.map(_.value).getOrElse(oldVal)
-        else        oldVal
+        if (commit) {
+          inputOpt.map(_.value).getOrElse(oldVal)
+        } else {
+          inputOpt.foreach(_.value = oldVal)
+          oldVal
+        }
 
       titleEl.classList.remove(EditingClass)
       val inViewMode = FormRunnerUtils.isViewMode(titleEl)

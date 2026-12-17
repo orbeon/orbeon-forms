@@ -538,5 +538,47 @@ class DialogFormSettingsTest
         }
       }
     }
+
+    it("hides the optional app/form callout when opening Form Settings with an existing app and form name") {
+      withTestExternalContext { implicit ec =>
+        val doc = setupDocument(buildHostDoc)
+        withActionAndDoc(doc) {
+          def findByStaticId(staticId: String): Option[XFormsControl] =
+            ControlsIterator(doc.controls.getCurrentControlTree)
+              .find(c => c.isRelevant && c.staticControl.staticId == staticId)
+
+          def openDialog(mode: String, app: String, form: String): Unit =
+            doc.withOutermostActionHandler {
+              dispatch(
+                name        = "fb-show-dialog",
+                effectiveId = "dialog-form-settings",
+                properties  = Map(
+                  "lang"        -> Some("en"),
+                  "mode"        -> Some(mode),
+                  "app"         -> Some(app),
+                  "form"        -> Some(form),
+                  "avail-langs" -> Some("en")
+                )
+              )
+            }
+
+          // Existing app and form name in form-settings mode: hide the optional info callout
+          openDialog(mode = "form-settings", app = "acme", form = "claim")
+          assert(findByStaticId("fb-app-form-callout").isEmpty)
+
+          // Missing form name in form-settings mode: show the optional info callout
+          openDialog(mode = "form-settings", app = "acme", form = "")
+          assert(findByStaticId("fb-app-form-callout").isDefined)
+
+          // Typing a form name does not shift the layout by hiding the callout mid-edit
+          setControlValueWithEventSearchNested(findByStaticId("fb-form-name-input").get.effectiveId, "claim")
+          assert(findByStaticId("fb-app-form-callout").isDefined)
+
+          // Required app-form mode: always show the required error callout even if app/form are non-blank
+          openDialog(mode = "app-form", app = "acme", form = "claim")
+          assert(findByStaticId("fb-app-form-callout").isDefined)
+        }
+      }
+    }
   }
 }

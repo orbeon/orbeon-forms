@@ -482,11 +482,8 @@ object TestPreview {
         val availWidth  = math.max(100.0, stageRect.width  - StagePaddingPx)
         val availHeight = math.max(100.0, stageRect.height - StagePaddingPx)
 
-        val scale =
-          if (state.zoom == "fit")
-            PreviewDevicesJSON.computeFitScale(state.width, state.height, availWidth, availHeight)
-          else
-            Try(state.zoom.toDouble).getOrElse(1.0)
+        val fitScale = PreviewDevicesJSON.computeFitScale(state.width, state.height, availWidth, availHeight)
+        val scale    = if (state.zoom == "fit") fitScale else Try(state.zoom.toDouble).getOrElse(1.0)
 
         currentScale = scale
 
@@ -502,10 +499,7 @@ object TestPreview {
           if (math.abs(scale - 1.0) < 0.001) "none"
           else s"scale($scale)"
 
-        updateFitOptionLabel(
-          els,
-          if (state.zoom == "fit") Some(math.round(scale * 100.0).toInt) else None
-        )
+        updateFitOptionLabel(els, Some(math.round(fitScale * 100.0).toInt))
       }
     }
 
@@ -544,9 +538,10 @@ object TestPreview {
       // Rotate button: use aria-disabled so arrow-key toolbar navigation still visits it
       els.rotateBtn.setAttribute("aria-disabled", (state.mode == "responsive").toString)
 
-      // Zoom select
+      // Zoom select: without a device, the preview fills the space available, and there is nothing to scale
       if (els.zoomSelect.value != state.zoom)
         els.zoomSelect.value = state.zoom
+      els.zoomSelect.disabled = state.mode == "responsive"
 
       // Color scheme buttons
       els.schemeButtons.foreach { btn =>
@@ -626,7 +621,7 @@ object TestPreview {
 
       if (! hasFocusGroup) {
         def focusableItems(): List[html.Element] =
-          toolbar.querySelectorAllT("button, select, input").toList
+          toolbar.querySelectorAllT("button, select:not(:disabled), input").toList
 
         val initialItems = focusableItems()
         initialItems.zipWithIndex.foreach { case (el, idx) =>

@@ -154,7 +154,7 @@
                 <fr:grid xmlns="" id="fb-editor-markdown-grid">
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/initial-mode" appearance="full xxf:horizontal" id="initial-mode-control">
+                            <xf:select1 ref="instance('local')/initial-mode" appearance="segmented" id="initial-mode-control">
                                 <xf:label ref="xxf:r('initial-mode')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

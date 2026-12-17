@@ -368,7 +368,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/show-value" appearance="full xxf:horizontal" id="show-value-control">
+                            <xf:select1 ref="instance('local')/show-value" appearance="segmented" id="show-value-control">
                                 <xf:label ref="xxf:r('show-value')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
@@ -385,7 +385,7 @@
                             </xf:select1>
                         </xh:td>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/show-endpoints" appearance="full xxf:horizontal" id="show-endpoints-control">
+                            <xf:select1 ref="instance('local')/show-endpoints" appearance="segmented" id="show-endpoints-control">
                                 <xf:label ref="xxf:r('show-endpoints')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

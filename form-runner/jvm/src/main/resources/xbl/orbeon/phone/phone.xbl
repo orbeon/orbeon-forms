@@ -337,7 +337,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/show-code" appearance="full" id="show-code-control">
+                            <xf:select1 ref="instance('local')/show-code" appearance="segmented" id="show-code-control">
                                 <xf:label ref="xxf:r('show-code')"/>
                                 <xf:alert/>
                                 <xf:itemset ref="xxf:resource-elements('default-yes-no.item')">
@@ -347,7 +347,7 @@
                             </xf:select1>
                         </xh:td>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/show-flag" appearance="full" id="show-flag-control">
+                            <xf:select1 ref="instance('local')/show-flag" appearance="segmented" id="show-flag-control">
                                 <xf:label ref="xxf:r('show-flag')"/>
                                 <xf:alert/>
                                 <xf:itemset ref="xxf:resource-elements('default-yes-no.item')">

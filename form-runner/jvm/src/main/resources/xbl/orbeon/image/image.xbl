@@ -233,7 +233,7 @@
                     <fr:c x="1" y="1" w="12">
                         <xf:select1
                             ref="instance('local')/size"
-                            appearance="full xxf:horizontal"
+                            appearance="segmented"
                             id="size-control">
                             <xf:label ref="fr:r('size.label')"/>
                             <xf:itemset ref="xxf:resource-elements('size.item')">

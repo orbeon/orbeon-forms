@@ -327,7 +327,7 @@
                         </fr:checkbox-input>
                     </fr:c>
                     <fr:c x="1" y="2" w="12">
-                        <xf:select1 ref="instance('local')/show-quota" appearance="full xxf:horizontal" id="show-quota-control">
+                        <xf:select1 ref="instance('local')/show-quota" appearance="segmented" id="show-quota-control">
                             <xf:label ref="fr:r('show-quota.label')"/>
                             <xf:itemset ref="xxf:resource-elements('show-quota.item')">
                                 <xf:label ref="."/>
@@ -345,7 +345,7 @@
                         </xf:select1>
                     </fr:c>
                     <fr:c x="1" y="3" w="12">
-                        <xf:select1 ref="instance('local')/upload-error-appearance" appearance="full xxf:horizontal" id="upload-error-appearance-control">
+                        <xf:select1 ref="instance('local')/upload-error-appearance" appearance="segmented" id="upload-error-appearance-control">
                             <xf:label ref="fr:r('upload-error-appearance.label')"/>
                             <xf:itemset ref="xxf:resource-elements('upload-error-appearance.item')">
                                 <xf:label ref="."/>

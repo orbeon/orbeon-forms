@@ -639,7 +639,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/round-when-formatting" appearance="full" id="round-when-formatting-control">
+                            <xf:select1 ref="instance('local')/round-when-formatting" appearance="segmented" id="round-when-formatting-control">
                                 <xf:label ref="xxf:r('round-when-formatting')"/>
                                 <xf:alert/>
                                 <xf:itemset ref="xxf:resource-elements('default-yes-no.item')">
@@ -649,7 +649,7 @@
                             </xf:select1>
                         </xh:td>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/round-when-storing" appearance="full" id="round-when-storing-control">
+                            <xf:select1 ref="instance('local')/round-when-storing" appearance="segmented" id="round-when-storing-control">
                                 <xf:label ref="xxf:r('round-when-storing')"/>
                                 <xf:alert/>
                                 <xf:itemset ref="xxf:resource-elements('default-yes-no.item')">
@@ -661,7 +661,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/field-align" appearance="full xxf:horizontal" id="field-align-control">
+                            <xf:select1 ref="instance('local')/field-align" appearance="segmented" id="field-align-control">
                                 <xf:label ref="xxf:r('xbl-control-settings.field-align', '|fr-form-resources|')"/>
                                 <xf:alert/>
                                 <xf:item>

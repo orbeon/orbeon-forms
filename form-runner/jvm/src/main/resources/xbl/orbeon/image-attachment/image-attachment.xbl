@@ -991,7 +991,7 @@
                     <fr:c x="1" y="1" w="12">
                         <xf:select1
                             ref="instance('local')/size"
-                            appearance="full xxf:horizontal"
+                            appearance="segmented"
                             id="size-control">
                             <xf:label ref="fr:r('size.label')"/>
                             <xf:itemset ref="xxf:resource-elements('size.item')">
@@ -1003,7 +1003,7 @@
                     <fr:c x="1" y="2" w="12">
                         <xf:select1
                             ref="instance('local')/lightbox"
-                            appearance="full xxf:horizontal"
+                            appearance="segmented"
                             id="lightbox-control">
                             <xf:label ref="fr:r('lightbox.label')"/>
                             <xf:itemset ref="xxf:resource-elements('lightbox.item')">
@@ -1015,7 +1015,7 @@
                     <fr:c x="1" y="3" w="12">
                         <xf:select1
                             ref="instance('local')/view-mode"
-                            appearance="full xxf:horizontal"
+                            appearance="segmented"
                             id="view-mode-control">
                             <xf:label ref="fr:r('view-mode.label')"/>
                             <xf:itemset ref="xxf:resource-elements('view-mode.item')">
@@ -1027,7 +1027,7 @@
                     <fr:c x="1" y="4" w="12">
                         <xf:select1
                             ref="instance('local')/carousel-size"
-                            appearance="full xxf:horizontal"
+                            appearance="segmented"
                             id="carousel-size-control">
                             <xf:label ref="fr:r('carousel-size.label')"/>
                             <xf:itemset ref="xxf:resource-elements('carousel-size.item')">

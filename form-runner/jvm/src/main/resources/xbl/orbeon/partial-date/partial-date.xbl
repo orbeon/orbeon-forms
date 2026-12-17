@@ -339,7 +339,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/allow-qualifiers" appearance="full xxf:horizontal" id="allow-qualifiers-control">
+                            <xf:select1 ref="instance('local')/allow-qualifiers" appearance="segmented" id="allow-qualifiers-control">
                                 <xf:label ref="xxf:r('allow-qualifiers')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
@@ -356,7 +356,7 @@
                             </xf:select1>
                         </xh:td>
                         <xh:td colspan="3">
-                            <xf:select1 ref="instance('local')/allow-intervals" appearance="full xxf:horizontal" id="allow-intervals-control">
+                            <xf:select1 ref="instance('local')/allow-intervals" appearance="segmented" id="allow-intervals-control">
                                 <xf:label ref="xxf:r('allow-intervals')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

@@ -213,7 +213,7 @@
                 </xf:model>
                 <fr:grid xmlns="" id="fb-editor-rating-grid">
                     <xh:tr>
-                        <xh:td colspan="2">
+                        <xh:td colspan="6">
                             <xf:input ref="instance('local')/max" id="max-control" appearance="xpath-completion" avt="true">
                                 <xf:label ref="xxf:r('max')"/>
                                 <xf:hint ref="xxf:r('max-hint')"/>
@@ -221,8 +221,10 @@
                                 <xf:alert/>
                             </xf:input>
                         </xh:td>
-                        <xh:td colspan="2">
-                            <xf:select1 ref="instance('local')/show-value" appearance="full xxf:horizontal" id="show-value-control">
+                    </xh:tr>
+                    <xh:tr>
+                        <xh:td colspan="3">
+                            <xf:select1 ref="instance('local')/show-value" appearance="segmented" id="show-value-control">
                                 <xf:label ref="xxf:r('show-value')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>
@@ -238,8 +240,8 @@
                                 </xf:item>
                             </xf:select1>
                         </xh:td>
-                        <xh:td colspan="2">
-                            <xf:select1 ref="instance('local')/allow-clear" appearance="full xxf:horizontal" id="allow-clear-control">
+                        <xh:td colspan="3">
+                            <xf:select1 ref="instance('local')/allow-clear" appearance="segmented" id="allow-clear-control">
                                 <xf:label ref="xxf:r('allow-clear')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

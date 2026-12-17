@@ -294,7 +294,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/show-value" appearance="full xxf:horizontal" id="show-value-control">
+                            <xf:select1 ref="instance('local')/show-value" appearance="segmented" id="show-value-control">
                                 <xf:label ref="xxf:r('show-value')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

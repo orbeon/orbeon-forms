@@ -662,8 +662,8 @@
 
                 </xf:model>
                 <fr:grid xmlns="" id="fb-editor-time-grid">
-                    <fr:c x="1" y="1" w="6">
-                        <xf:select1 ref="instance('local')/native-picker" appearance="full" id="native-picker-control">
+                    <fr:c x="1" y="1" w="12">
+                        <xf:select1 ref="instance('local')/native-picker" appearance="segmented" id="native-picker-control">
                             <xf:label ref="xxf:r('native-picker.label')"/>
                             <xf:itemset ref="xxf:resource-elements('native-picker.item')">
                                 <xf:label ref="."/>
@@ -681,7 +681,7 @@
                         </xf:select1>
                     </fr:c>
                     <fr:c x="1" y="2" w="12">
-                        <xf:select1 ref="instance('local')/output-format-details/@default" appearance="full xxf:horizontal" id="output-format-control">
+                        <xf:select1 ref="instance('local')/output-format-details/@default" appearance="segmented" id="output-format-control">
                             <xf:label ref="xxf:r('output-format')"/>
                             <xf:itemset ref="xxf:resource-elements('default-custom.item')">
                                 <xf:label ref="."/>
@@ -690,7 +690,7 @@
                         </xf:select1>
                     </fr:c>
                     <fr:c x="1" y="3" w="6">
-                        <xf:select1 ref="instance('local')/output-format-details/is24Hour" appearance="full xxf:horizontal" id="is-24-hour-control">
+                        <xf:select1 ref="instance('local')/output-format-details/is24Hour" appearance="segmented" id="is-24-hour-control">
                             <xf:label ref="xxf:r('hour-system.label')"/>
                             <xf:itemset ref="xxf:resource-elements('hour-system.item')">
                                 <xf:label ref="."/>
@@ -699,7 +699,7 @@
                         </xf:select1>
                     </fr:c>
                     <fr:c x="7" y="3" w="6">
-                        <xf:select1 ref="instance('local')/output-format-details/hasSeconds" appearance="full xxf:horizontal" id="has-seconds-control">
+                        <xf:select1 ref="instance('local')/output-format-details/hasSeconds" appearance="segmented" id="has-seconds-control">
                             <xf:label ref="xxf:r('seconds.label')"/>
                             <xf:itemset ref="xxf:resource-elements('seconds.item')">
                                 <xf:label ref="."/>
@@ -707,8 +707,8 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="1" y="4" w="6">
-                        <xf:select1 ref="instance('local')/output-format-details/isPadHourDigits" appearance="full" id="is-pad-hour-digits-control">
+                    <fr:c x="1" y="4" w="12">
+                        <xf:select1 ref="instance('local')/output-format-details/isPadHourDigits" appearance="segmented" id="is-pad-hour-digits-control">
                             <xf:label ref="xxf:r('pad-hour.label')"/>
                             <xf:itemset ref="xxf:resource-elements('pad-hour.item')">
                                 <xf:label ref="."/>
@@ -716,7 +716,7 @@
                             </xf:itemset>
                         </xf:select1>
                     </fr:c>
-                    <fr:c x="7" y="4" w="6">
+                    <fr:c x="1" y="5" w="6">
                         <xf:select1 ref="instance('local')/output-format-details/amPmFormat/@type" appearance="minimal" id="am-pm-format-control">
                             <xf:label ref="xxf:r('am-pm.label')"/>
                             <xf:itemset ref="xxf:resource-elements('am-pm.item')[xs:integer(@id) le 4 (: don't support a/p for now :)]">

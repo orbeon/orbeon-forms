@@ -609,7 +609,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/field-align" appearance="full xxf:horizontal" id="field-align-control">
+                            <xf:select1 ref="instance('local')/field-align" appearance="segmented" id="field-align-control">
                                 <xf:label ref="xxf:r('xbl-control-settings.field-align', '|fr-form-resources|')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

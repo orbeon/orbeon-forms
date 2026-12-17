@@ -176,7 +176,7 @@
                     </xh:tr>
                     <xh:tr>
                         <xh:td colspan="6">
-                            <xf:select1 ref="instance('local')/open-in-new-tab" appearance="full xxf:horizontal" id="open-in-new-tab-control">
+                            <xf:select1 ref="instance('local')/open-in-new-tab" appearance="segmented" id="open-in-new-tab-control">
                                 <xf:label ref="xxf:r('open-in-new-tab')"/>
                                 <xf:item>
                                     <xf:label ref="xxf:r('xbl-control-settings.default', '|fr-form-resources|')"/>

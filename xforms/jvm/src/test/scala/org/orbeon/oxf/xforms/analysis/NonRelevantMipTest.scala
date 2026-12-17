@@ -301,6 +301,87 @@ class NonRelevantMipTest
       }
     }
 
+    it("must delete unbound child elements and enforce required validation when an XBL component uses `nonrelevant-removes-children`") {
+      val doc =
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+          xmlns:my="http://example.org/my"
+          xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xh:head>
+            <xbl:xbl>
+              <xbl:binding
+                id="my-multi-item"
+                element="my|multi-item"
+                xxbl:mode="binding nonrelevant-removes-children">
+                <xbl:template>
+                  <xf:output value="count(xxf:binding('my-multi-item')/*)"/>
+                </xbl:template>
+              </xbl:binding>
+            </xbl:xbl>
+            <xf:model id="my-model" xxf:expose-xpath-types="true" xxf:xpath-analysis="true">
+              <xf:instance id="my-instance">
+                <form xmlns="">
+                  <show>true</show>
+                  <multi-att>
+                    <_ filename="a.pdf" size="10">file:/tmp/a</_>
+                    <_ filename="b.pdf" size="20">file:/tmp/b</_>
+                  </multi-att>
+                  <multi-att-keep>
+                    <_ filename="k.pdf" size="30">file:/tmp/k</_>
+                  </multi-att-keep>
+                  <multi-att-init-hidden>
+                    <_ filename="h.pdf" size="40">file:/tmp/h</_>
+                  </multi-att-init-hidden>
+                  <att-count/>
+                </form>
+              </xf:instance>
+              <xf:bind ref="instance('my-instance')" xxf:nonrelevant="empty">
+                <xf:bind id="show-bind" ref="show" name="show" type="xs:boolean"/>
+                <xf:bind id="multi-att-bind" ref="multi-att" name="multi-att" relevant="$show = true()" required="true()"/>
+                <xf:bind id="multi-att-keep-bind" ref="multi-att-keep" name="multi-att-keep" relevant="$show = true()" xxf:nonrelevant="keep"/>
+                <xf:bind id="multi-att-init-hidden-bind" ref="multi-att-init-hidden" name="multi-att-init-hidden" relevant="false()"/>
+                <xf:bind id="att-count-bind" ref="att-count" name="att-count" calculate="count($multi-att/*)"/>
+              </xf:bind>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <xf:input id="show-input" bind="show-bind"/>
+            <my:multi-item id="multi-att-control" bind="multi-att-bind"/>
+            <my:multi-item id="multi-att-keep-control" bind="multi-att-keep-bind"/>
+            <my:multi-item id="multi-att-init-hidden-control" bind="multi-att-init-hidden-bind"/>
+            <xf:output id="att-count-output" bind="att-count-bind"/>
+          </xh:body>
+        </xh:html>.toDocument
+
+      withTestExternalContext { _ =>
+        withActionAndDoc(setupDocument(doc)) {
+          val root = document.findInstance("my-instance").get.rootElement
+
+          // Initial load: `multi-att` is relevant & valid (2 children), `att-count` is "2", `multi-att-init-hidden` has children deleted
+          assert((root / "multi-att" / "_").size == 2)
+          assert(isValid("multi-att-control"))
+          assert(getControlValue("att-count-output") == "2")
+          assert((root / "multi-att-init-hidden" / *).isEmpty)
+
+          // Hide `multi-att` and `multi-att-keep`: `multi-att` deletes `<_>` children and `att-count` cascades to "0", while `multi-att-keep` retains its child
+          setControlValueWithEventSearchNested("show-input", "false")
+          assert((root / "multi-att" / *).isEmpty)
+          assert(getControlValue("att-count-output") == "0")
+          assert((root / "multi-att-keep" / "_").size == 1)
+          assert((root / "multi-att-keep" / "_").head.stringValue == "file:/tmp/k")
+
+          // Show `multi-att` again: with no `<_>` children, `required="true()"` validation must now fail!
+          setControlValueWithEventSearchNested("show-input", "true")
+          assert((root / "multi-att" / *).isEmpty)
+          assert(! isValid("multi-att-control"))
+        }
+      }
+    }
+
     it("must terminate cleanly without hanging on pathological relevant/calculate cycles") {
       val doc =
         <xh:html

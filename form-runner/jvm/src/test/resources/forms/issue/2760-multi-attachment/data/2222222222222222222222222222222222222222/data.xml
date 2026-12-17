@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <main-section>
+        <main-grid>
+            <show-ctrl>true</show-ctrl>
+            <show-sec>true</show-sec>
+            <att-direct>
+                <_ filename="a.pdf" mediatype="application/pdf" size="10">file:/tmp/a</_>
+            </att-direct>
+            <att-direct-count>1</att-direct-count>
+            <att-init-hidden>
+                <_ filename="saved.pdf" mediatype="application/pdf" size="30">file:/tmp/saved</_>
+            </att-init-hidden>
+        </main-grid>
+    </main-section>
+    <sec-1>
+        <sec-1-grid>
+            <att-in-sec>
+                <_ filename="s.pdf" mediatype="application/pdf" size="40">file:/tmp/s</_>
+            </att-in-sec>
+            <att-keep>
+                <_ filename="k.pdf" mediatype="application/pdf" size="50">file:/tmp/k</_>
+            </att-keep>
+            <att-single filename="one.pdf" mediatype="application/pdf" size="60">file:/tmp/one</att-single>
+            <img-multi>
+                <_ filename="pic.png" mediatype="image/png" size="70">file:/tmp/pic</_>
+            </img-multi>
+        </sec-1-grid>
+    </sec-1>
+</form>

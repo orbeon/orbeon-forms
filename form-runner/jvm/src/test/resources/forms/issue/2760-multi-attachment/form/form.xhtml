@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xh:head>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <main-section>
+                        <main-grid>
+                            <show-ctrl>true</show-ctrl>
+                            <show-sec>true</show-sec>
+                            <att-direct>
+                                <_ filename="a.pdf" mediatype="application/pdf" size="10" hash-algorithm="SHA-1" hash-value="aaa">file:/tmp/a</_>
+                                <_ filename="b.pdf" mediatype="application/pdf" size="20" hash-algorithm="SHA-1" hash-value="bbb">file:/tmp/b</_>
+                            </att-direct>
+                            <att-direct-count/>
+                            <att-init-hidden>
+                                <_ filename="init.pdf" mediatype="application/pdf" size="30" hash-algorithm="SHA-1" hash-value="ccc">file:/tmp/init</_>
+                            </att-init-hidden>
+                        </main-grid>
+                    </main-section>
+                    <sec-1>
+                        <sec-1-grid>
+                            <att-in-sec>
+                                <_ filename="s.pdf" mediatype="application/pdf" size="40" hash-algorithm="SHA-1" hash-value="ddd">file:/tmp/s</_>
+                            </att-in-sec>
+                            <att-keep>
+                                <_ filename="k.pdf" mediatype="application/pdf" size="50" hash-algorithm="SHA-1" hash-value="eee">file:/tmp/k</_>
+                            </att-keep>
+                            <att-single filename="one.pdf" mediatype="application/pdf" size="60" hash-algorithm="SHA-1" hash-value="fff">file:/tmp/one</att-single>
+                            <img-multi>
+                                <_ filename="pic.png" mediatype="image/png" size="70" hash-algorithm="SHA-1" hash-value="ggg">file:/tmp/pic</_>
+                            </img-multi>
+                        </sec-1-grid>
+                    </sec-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="main-section-bind" name="main-section" ref="main-section">
+                    <xf:bind id="main-grid-bind" name="main-grid" ref="main-grid">
+                        <xf:bind id="show-ctrl-bind" name="show-ctrl" ref="show-ctrl" type="xs:boolean"/>
+                        <xf:bind id="show-sec-bind" name="show-sec" ref="show-sec" type="xs:boolean"/>
+                        <xf:bind
+                            id="att-direct-bind"
+                            name="att-direct"
+                            ref="att-direct"
+                            relevant="$show-ctrl = true()"
+                            required="true()"
+                            constraint="xxf:upload-min-files-per-control(1) and xxf:upload-max-files-per-control(2)"/>
+                        <xf:bind id="att-direct-count-bind" name="att-direct-count" ref="att-direct-count" calculate="count($att-direct/*)"/>
+                        <xf:bind id="att-init-hidden-bind" name="att-init-hidden" ref="att-init-hidden" relevant="false()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="sec-1-bind" name="sec-1" ref="sec-1" relevant="$show-sec = true()">
+                    <xf:bind id="sec-1-grid-bind" name="sec-1-grid" ref="sec-1-grid">
+                        <xf:bind id="att-in-sec-bind" name="att-in-sec" ref="att-in-sec" required="true()"/>
+                        <xf:bind id="att-keep-bind" name="att-keep" ref="att-keep" xxf:nonrelevant="keep"/>
+                        <xf:bind id="att-single-bind" name="att-single" ref="att-single" type="xf:anyURI" required="true()"/>
+                        <xf:bind id="img-multi-bind" name="img-multi" ref="img-multi" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>issue</application-name>
+                    <form-name>2760-multi-attachment</form-name>
+                    <title xml:lang="en">Issue #2760 Multiple Attachments</title>
+                    <description xml:lang="en"/>
+                    <nonrelevant>empty</nonrelevant>
+                    <readonly-disable-calculate>true</readonly-disable-calculate>
+                    <permissions>
+                        <permission operations="create read update"/>
+                    </permissions>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <main-section><label>Main</label></main-section>
+                        <show-ctrl><label>Show Direct</label><hint/></show-ctrl>
+                        <show-sec><label>Show Section</label><hint/></show-sec>
+                        <att-direct><label>Direct Multi</label><hint/></att-direct>
+                        <att-direct-count><label>Count</label><hint/></att-direct-count>
+                        <att-init-hidden><label>Init Hidden</label><hint/></att-init-hidden>
+                        <sec-1><label>Section 1</label></sec-1>
+                        <att-in-sec><label>Section Multi</label><hint/></att-in-sec>
+                        <att-keep><label>Keep Multi</label><hint/></att-keep>
+                        <att-single><label>Single</label><hint/></att-single>
+                        <img-multi><label>Multi Image</label><hint/></img-multi>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="main-section-section" bind="main-section-bind">
+                    <xf:label ref="$form-resources/main-section/label"/>
+                    <fr:grid id="main-grid-grid" bind="main-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:input id="show-ctrl-control" bind="show-ctrl-bind"><xf:label ref="$form-resources/show-ctrl/label"/></xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:input id="show-sec-control" bind="show-sec-bind"><xf:label ref="$form-resources/show-sec/label"/></xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <fr:attachment multiple="true" id="att-direct-control" bind="att-direct-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/att-direct/label"/>
+                            </fr:attachment>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <xf:output id="att-direct-count-control" bind="att-direct-count-bind"><xf:label ref="$form-resources/att-direct-count/label"/></xf:output>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <fr:attachment multiple="true" id="att-init-hidden-control" bind="att-init-hidden-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/att-init-hidden/label"/>
+                            </fr:attachment>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="sec-1-section" bind="sec-1-bind">
+                    <xf:label ref="$form-resources/sec-1/label"/>
+                    <fr:grid id="sec-1-grid-grid" bind="sec-1-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:attachment multiple="true" id="att-in-sec-control" bind="att-in-sec-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/att-in-sec/label"/>
+                            </fr:attachment>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <fr:attachment multiple="true" id="att-keep-control" bind="att-keep-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/att-keep/label"/>
+                            </fr:attachment>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:attachment id="att-single-control" bind="att-single-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/att-single/label"/>
+                            </fr:attachment>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:image-attachment multiple="true" id="img-multi-control" bind="img-multi-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/img-multi/label"/>
+                            </fr:image-attachment>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

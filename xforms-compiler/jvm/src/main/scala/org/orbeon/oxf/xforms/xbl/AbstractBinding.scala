@@ -129,9 +129,10 @@ object CommonBindingBuilder {
       modeLHHA                    = modeLHHA,
       modeFocus                   = modeFocus,
       modeItemset                 = xblMode("itemset"), // NIY as of 2019-05-09
-      modeSelection               = xblMode("selection"), // to indicate that the control acts as a selection control
-      modeHandlers                = ! xblMode("nohandlers"),
-      standardLhhaAsSeq           = standardLhhaAsSeq,
+      modeSelection                  = xblMode("selection"), // to indicate that the control acts as a selection control
+      modeHandlers                   = ! xblMode("nohandlers"),
+      modeNonRelevantRemovesChildren = xblMode("nonrelevant-removes-children"),
+      standardLhhaAsSeq              = standardLhhaAsSeq,
       allowMinimalLabelHint       = allowMinimalLabelHint,
       labelFor                    = bindingElem.attributeValueOpt(XXBL_LABEL_FOR_QNAME),
       formatOpt                   = bindingElem.attributeValueOpt(XXBL_FORMAT_QNAME),

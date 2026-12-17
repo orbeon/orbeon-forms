@@ -35,17 +35,19 @@ class BindNode(val parentBind: RuntimeBind, val position: Int, val item: om.Item
 
   require(parentBind ne null)
 
-  val (node, hasChildrenElements) =
+  val node: om.NodeInfo =
     item match {
       case node: om.NodeInfo =>
-        val hasChildrenElements = node.getNodeKind == ELEMENT_NODE && node.hasChildElement
         InstanceData.addBindNode(node, this)
         // The last type wins
         staticBind.dataType foreach (InstanceData.setBindType(node, _))
-        (node, hasChildrenElements)
+        node
       case _ =>
-        (null, false)
+        null
     }
+
+  def hasChildrenElements: Boolean =
+    (node ne null) && node.getNodeKind == ELEMENT_NODE && node.hasChildElement
 
   // Current MIP state
   private var _relevant = Types.DEFAULT_RELEVANT // move to public var once all callers are Scala

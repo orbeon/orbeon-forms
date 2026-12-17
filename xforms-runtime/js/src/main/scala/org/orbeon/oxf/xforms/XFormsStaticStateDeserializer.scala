@@ -245,6 +245,7 @@ object XFormsStaticStateDeserializer {
           modeItemset,
           modeSelection,
           modeHandlers,
+          false, // processed at compilation time
           standardLhhaAsSeq,
           allowMinimalLabelHint,
           labelFor,
@@ -701,9 +702,10 @@ object XFormsStaticStateDeserializer {
                   nameOpt                     <- c.getOrElse[Option[String]]("nameOpt")(None)
                   typeMIPOpt                  <- c.getOrElse[Option[StaticBind.TypeMIP]]("typeMIPOpt")(None)
                   whitespaceMipOpt            <- c.getOrElse[Option[StaticBind.WhitespaceMIP]]("whitespaceMipOpt")(None)
-                  nonRelevantMipOpt           <- c.getOrElse[Option[StaticBind.NonRelevantMIP]]("nonRelevantMipOpt")(None)
-                  customMIPNameToXPathMIP     <- c.getOrElse[Map[MipName.Custom, List[StaticBind.XPathMIP]]]("customMIPNameToXPathMIP")(Map.empty)
-                  mipNameToXPathMIP           <- c.getOrElse[Iterable[(MipName.XPath, List[StaticBind.XPathMIP])]]("mipNameToXPathMIP")(Nil)
+                  nonRelevantMipOpt                 <- c.getOrElse[Option[StaticBind.NonRelevantMIP]]("nonRelevantMipOpt")(None)
+                  nonRelevantRemovesUnboundChildren <- c.getOrElse[Boolean]("nonRelevantRemovesUnboundChildren")(false)
+                  customMIPNameToXPathMIP           <- c.getOrElse[Map[MipName.Custom, List[StaticBind.XPathMIP]]]("customMIPNameToXPathMIP")(Map.empty)
+                  mipNameToXPathMIP                 <- c.getOrElse[Iterable[(MipName.XPath, List[StaticBind.XPathMIP])]]("mipNameToXPathMIP")(Nil)
                 } yield
                   new StaticBind(
                     index,
@@ -723,7 +725,7 @@ object XFormsStaticStateDeserializer {
                     mipNameToXPathMIP,
                     customMIPNameToXPathMIP,
                     StaticBind.getBindTree(controlStack.headOption)
-                  )
+                  ) |!> (_.nonRelevantRemovesUnboundChildren = nonRelevantRemovesUnboundChildren)
 
             //              var figuredAllBindRefAnalysis: Boolean = false
 

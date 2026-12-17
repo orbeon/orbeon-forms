@@ -23,7 +23,7 @@
     <xbl:binding
         id="fr-attachment"
         element="fr|attachment"
-        xxbl:mode="binding lhha javascript-lifecycle"
+        xxbl:mode="binding lhha javascript-lifecycle nonrelevant-removes-children"
         xxbl:container="span"
         xxbl:label-for="fr-attachment-elem">
 

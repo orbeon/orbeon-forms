@@ -124,6 +124,31 @@ object XFormsDeleteAction extends Logging {
     ).headOption
   }
 
+  def doDeleteWithBufferedEvent(
+    containingDocumentOpt : Option[XFormsContainingDocument],
+    collectionToUpdate    : collection.Seq[om.Item],
+    collector             : ErrorEventCollector
+  )(implicit
+    indentedLogger        : IndentedLogger
+  ): List[DeletionDescriptor] = {
+
+    require(collectionToUpdate ne null)
+
+    if (collectionToUpdate.isEmpty) {
+      debugAllowNull("empty collection, nothing to delete")
+      Nil
+    } else {
+      doDeleteItems(
+        containingDocumentOpt  = containingDocumentOpt,
+        itemsToDelete          = collectionToUpdate,
+        deleteIndexForEventOpt = None,
+        doDispatch             = true,
+        collector              = collector,
+        bufferDispatch         = true
+      )
+    }
+  }
+
   def doDelete(
     containingDocumentOpt : Option[XFormsContainingDocument],
     collectionToUpdate    : collection.Seq[om.Item],
@@ -166,7 +191,8 @@ object XFormsDeleteAction extends Logging {
     itemsToDelete          : collection.Seq[om.Item],
     deleteIndexForEventOpt : Option[Int],
     doDispatch             : Boolean,
-    collector              : ErrorEventCollector
+    collector              : ErrorEventCollector,
+    bufferDispatch         : Boolean = false
   )(implicit
     indentedLogger         : IndentedLogger
 ): List[DeletionDescriptor] = {
@@ -211,8 +237,13 @@ object XFormsDeleteAction extends Logging {
             "count"    -> descriptors.size.toString)
         )
 
-        if (doDispatch)
-          Dispatch.dispatchEvent(new XFormsDeleteEvent(modifiedInstance, descriptors, deleteIndexForEventOpt), collector)
+        if (doDispatch) {
+          val event = new XFormsDeleteEvent(modifiedInstance, descriptors, deleteIndexForEventOpt)
+          if (bufferDispatch)
+            collector(event)
+          else
+            Dispatch.dispatchEvent(event, collector)
+        }
 
       case (None, descriptors) =>
         debugAllowNull(

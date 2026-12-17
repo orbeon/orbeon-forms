@@ -300,16 +300,17 @@ object PartAnalysisBuilder {
     withDebug("performing static analysis of subtree", Seq("prefixed id" -> container.prefixedId)) {
 
       // Global lists of external LHHA and handlers
-      val lhhas         = mutable.Buffer[LHHAAnalysis]()
-      val eventHandlers = mutable.Buffer[EventHandler]()
-      val models        = mutable.Buffer[Model]()
-      val attributes    = mutable.Buffer[AttributeControl]()
-      val select1Groups = mutable.Map[String, mutable.Buffer[SelectionControl]]()
+      val lhhas                        = mutable.Buffer[LHHAAnalysis]()
+      val eventHandlers                = mutable.Buffer[EventHandler]()
+      val models                       = mutable.Buffer[Model]()
+      val attributes                   = mutable.Buffer[AttributeControl]()
+      val select1Groups                = mutable.Map[String, mutable.Buffer[SelectionControl]]()
+      val removeChildrenBindComponents = mutable.Buffer[ComponentControl]()
 
       ElementAnalysisTreeBuilder.buildAllElemDescendants(
         partAnalysisCtx,
         container,
-        buildOne(partAnalysisCtx, _, _, _, _, indexNewControl(partAnalysisCtx, _, lhhas, eventHandlers, models, attributes, select1Groups)),
+        buildOne(partAnalysisCtx, _, _, _, _, indexNewControl(partAnalysisCtx, _, lhhas, eventHandlers, models, attributes, select1Groups, removeChildrenBindComponents)),
         ElementAnalysisTreeBuilder.componentChildrenForBindingUpdate(partAnalysisCtx, container).some // explicit children
       )
 
@@ -319,7 +320,8 @@ object PartAnalysisBuilder {
         lhhas,
         eventHandlers,
         attributes,
-        select1Groups
+        select1Groups,
+        removeChildrenBindComponents
       )
 
       ElementAnalysisTreeBuilder.setModelAndLangOnAllDescendants(partAnalysisCtx, container)
@@ -330,17 +332,27 @@ object PartAnalysisBuilder {
   }
 
   private def indexTree(
-    partAnalysisCtx: PartAnalysisContextAfterTree,
-    models         : Iterable[Model],
-    lhhas          : Iterable[LHHAAnalysis],
-    eventHandlers  : Iterable[EventHandler],
-    attributes     : Iterable[AttributeControl],
-    select1Groups  : mutable.Map[String, mutable.Buffer[SelectionControl]]
+    partAnalysisCtx             : PartAnalysisContextAfterTree,
+    models                      : Iterable[Model],
+    lhhas                       : Iterable[LHHAAnalysis],
+    eventHandlers               : Iterable[EventHandler],
+    attributes                  : Iterable[AttributeControl],
+    select1Groups               : mutable.Map[String, mutable.Buffer[SelectionControl]],
+    removeChildrenBindComponents: Iterable[ComponentControl]
   )(implicit
-    logger         : IndentedLogger
+    logger                      : IndentedLogger
   ): Unit = {
     for (model <- models)
       partAnalysisCtx.indexModel(model)
+
+    for {
+      control      <- removeChildrenBindComponents
+      bindStaticId <- control.bind
+      model        <- partAnalysisCtx.findModelByScopeAndBind(control.scope, bindStaticId)
+      staticBind   <- model.bindsById.get(bindStaticId)
+    } locally {
+      staticBind.nonRelevantRemovesUnboundChildren = true
+    }
 
     for (lhha <- lhhas)
       PartAnalysisSupport.attachToControl(partAnalysisCtx.findControlAnalysis, lhha)
@@ -395,6 +407,15 @@ object PartAnalysisBuilder {
 
       model.topLevelBinds foreach
         (ElementAnalysisTreeBuilder.setModelAndLangOnAllDescendants(partAnalysisCtx, _))
+
+      for {
+        control      <- partAnalysisCtx.controlAnalysisMap.valuesIterator.collect { case c: ComponentControl => c }
+        if control.scope == model.scope && control.commonBinding.modeNonRelevantRemovesChildren
+        bindStaticId <- control.bind
+        staticBind   <- model.bindsById.get(bindStaticId)
+      } locally {
+        staticBind.nonRelevantRemovesUnboundChildren = true
+      }
     }
 
   // Analyze the entire tree of controls
@@ -409,11 +430,12 @@ object PartAnalysisBuilder {
       partAnalysisCtx.initializeScopes()
 
       // Global lists LHHA and handlers
-      val lhhas         = mutable.Buffer[LHHAAnalysis]()
-      val eventHandlers = mutable.Buffer[EventHandler]()
-      val models        = mutable.Buffer[Model]()
-      val attributes    = mutable.Buffer[AttributeControl]()
-      val select1Groups = mutable.Map[String, mutable.Buffer[SelectionControl]]()
+      val lhhas                        = mutable.Buffer[LHHAAnalysis]()
+      val eventHandlers                = mutable.Buffer[EventHandler]()
+      val models                       = mutable.Buffer[Model]()
+      val attributes                   = mutable.Buffer[AttributeControl]()
+      val select1Groups                = mutable.Map[String, mutable.Buffer[SelectionControl]]()
+      val removeChildrenBindComponents = mutable.Buffer[ComponentControl]()
 
       // Create and index root control
       val rootControlPrefixedId = partAnalysisCtx.startScope.fullPrefix + Constants.DocumentId
@@ -434,11 +456,11 @@ object PartAnalysisBuilder {
           elementInParent  = elementInParentPartOpt
         )
 
-      indexNewControl(partAnalysisCtx, rootControlAnalysis, lhhas, eventHandlers, models, attributes, select1Groups)
+      indexNewControl(partAnalysisCtx, rootControlAnalysis, lhhas, eventHandlers, models, attributes, select1Groups, removeChildrenBindComponents)
 
       // Build the entire tree
       val buildOneGatherStuff: ElementAnalysisTreeBuilder.Builder =
-        buildOne(partAnalysisCtx, _, _, _, _, indexNewControl(partAnalysisCtx, _, lhhas, eventHandlers, models, attributes, select1Groups))
+        buildOne(partAnalysisCtx, _, _, _, _, indexNewControl(partAnalysisCtx, _, lhhas, eventHandlers, models, attributes, select1Groups, removeChildrenBindComponents))
 
       ElementAnalysisTreeBuilder.buildAllElemDescendants(partAnalysisCtx, rootControlAnalysis, buildOneGatherStuff)
 
@@ -477,7 +499,8 @@ object PartAnalysisBuilder {
         lhhas,
         eventHandlers,
         attributes,
-        select1Groups
+        select1Groups,
+        removeChildrenBindComponents
       )
 
       // Language on the root element is handled differently, but it must be done after the tree has been built
@@ -521,13 +544,14 @@ object PartAnalysisBuilder {
   // NOTE: Index controls directly, as we use this to know the index. We could do this
   // differently and keep a separate counter.
   private def indexNewControl(
-    partAnalysisCtx : PartAnalysisContextForTree,
-    elementAnalysis : ElementAnalysis,
-    lhhas           : mutable.Buffer[LHHAAnalysis],
-    eventHandlers   : mutable.Buffer[EventHandler],
-    models          : mutable.Buffer[Model],
-    attributes      : mutable.Buffer[AttributeControl],
-    select1Groups   : mutable.Map[String, mutable.Buffer[SelectionControl]]
+    partAnalysisCtx              : PartAnalysisContextForTree,
+    elementAnalysis              : ElementAnalysis,
+    lhhas                        : mutable.Buffer[LHHAAnalysis],
+    eventHandlers                : mutable.Buffer[EventHandler],
+    models                       : mutable.Buffer[Model],
+    attributes                   : mutable.Buffer[AttributeControl],
+    select1Groups                : mutable.Map[String, mutable.Buffer[SelectionControl]],
+    removeChildrenBindComponents : mutable.Buffer[ComponentControl]
   ): Unit = {
 
     indexNewControlOnly(partAnalysisCtx, elementAnalysis)
@@ -539,6 +563,8 @@ object PartAnalysisBuilder {
       case e: Model                                                                 => models        += e
       case e: AttributeControl                                                      => attributes    += e
       case e: SelectionControl if e.groupName.isDefined                             => select1Groups.getOrElseUpdate(e.groupName.get, mutable.Buffer()) += e
+      case e: ComponentControl if e.commonBinding.modeNonRelevantRemovesChildren && e.bind.isDefined =>
+        removeChildrenBindComponents += e
       case _                                                                        =>
     }
   }

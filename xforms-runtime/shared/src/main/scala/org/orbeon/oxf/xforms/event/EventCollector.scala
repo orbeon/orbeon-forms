@@ -3,7 +3,7 @@ package org.orbeon.oxf.xforms.event
 import org.orbeon.oxf.common.OXFException
 import org.orbeon.oxf.util.Exceptions
 import org.orbeon.oxf.xforms.event.Dispatch.dispatchEvent
-import org.orbeon.oxf.xforms.event.events.{XXFormsBindingErrorEvent, XXFormsValueChangedEvent, XXFormsXPathErrorEvent}
+import org.orbeon.oxf.xforms.event.events.{XFormsDeleteEvent, XXFormsBindingErrorEvent, XXFormsValueChangedEvent, XXFormsXPathErrorEvent}
 import org.orbeon.xforms.BindingErrorReason
 
 import scala.annotation.tailrec
@@ -112,6 +112,8 @@ object EventCollector {
               throw new OXFException(e.combinedMessage)
           }
         case e: XXFormsValueChangedEvent =>
+          withBufferCollector(dispatchEvent(e, _))
+        case e: XFormsDeleteEvent =>
           withBufferCollector(dispatchEvent(e, _))
         case _ =>
           // Callers should only pass the above events

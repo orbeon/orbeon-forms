@@ -15,6 +15,7 @@ package org.orbeon.oxf.xforms.model
 
 import org.orbeon.datatypes.LocationData
 import org.orbeon.oxf.util.Whitespace.applyPolicy
+import org.orbeon.oxf.xforms.action.actions.XFormsDeleteAction
 import org.orbeon.oxf.xforms.analysis.model.MipName.*
 import org.orbeon.oxf.xforms.analysis.model.StaticBind.XPathMIP
 import org.orbeon.oxf.xforms.analysis.model.{DependencyAnalyzer, MipName, StaticBind, Types}
@@ -22,6 +23,7 @@ import org.orbeon.oxf.xforms.event.EventCollector.ErrorEventCollector
 import org.orbeon.oxf.xforms.model.XFormsModelBinds.*
 import org.orbeon.oxf.xml.SaxonUtils
 import org.orbeon.saxon.om
+import org.orbeon.scaxon.NodeInfoConversions
 import org.orbeon.xforms.NonRelevantPolicy
 import org.w3c.dom.Node.{ATTRIBUTE_NODE, ELEMENT_NODE}
 
@@ -198,7 +200,11 @@ trait CalculateBindOps {
           collector    = collector
         )
 
-      def clearElementAndUnboundDescendants(elem: om.NodeInfo, locationData: LocationData): Boolean = {
+      def clearElementAndUnboundDescendants(
+        elem                  : om.NodeInfo,
+        locationData          : LocationData,
+        removeUnboundChildren : Boolean
+      ): Boolean = {
         var elemChanged = false
 
         locally {
@@ -212,24 +218,57 @@ trait CalculateBindOps {
           }
         }
 
-        var hasChildElement = false
-        locally {
-          val childIt = elem.iterateAxis(SaxonUtils.ChildAxisInfo)
-          var next    = childIt.next()
-          while (next ne null) {
-            next match {
-              case child: om.NodeInfo if child.getNodeKind == ELEMENT_NODE =>
-                hasChildElement = true
-                if (! InstanceData.hasBindNodes(child))
-                  elemChanged = clearElementAndUnboundDescendants(child, locationData) || elemChanged
-              case _ =>
+        if (removeUnboundChildren) {
+          val unboundChildElems = mutable.ListBuffer[om.NodeInfo]()
+          var hasBoundChildElem = false
+          locally {
+            val childIt = elem.iterateAxis(SaxonUtils.ChildAxisInfo)
+            var next    = childIt.next()
+            while (next ne null) {
+              next match {
+                case child: om.NodeInfo if child.getNodeKind == ELEMENT_NODE =>
+                  if (InstanceData.hasBindNodes(child))
+                    hasBoundChildElem = true
+                  else if (NodeInfoConversions.unwrapNode(child).isDefined)
+                    unboundChildElems += child
+                case _ =>
+              }
+              next = childIt.next()
             }
-            next = childIt.next()
           }
-        }
 
-        if (! hasChildElement)
-          elemChanged = setEmptyIfChanged(elem, locationData) || elemChanged
+          if (unboundChildElems.nonEmpty) {
+            val deleted = XFormsDeleteAction.doDeleteWithBufferedEvent(
+              containingDocumentOpt = Some(containingDocument),
+              collectionToUpdate    = unboundChildElems,
+              collector             = collector
+            )
+            if (deleted.nonEmpty)
+              elemChanged = true
+          }
+
+          if (! hasBoundChildElem)
+            elemChanged = setEmptyIfChanged(elem, locationData) || elemChanged
+        } else {
+          var hasChildElement = false
+          locally {
+            val childIt = elem.iterateAxis(SaxonUtils.ChildAxisInfo)
+            var next    = childIt.next()
+            while (next ne null) {
+              next match {
+                case child: om.NodeInfo if child.getNodeKind == ELEMENT_NODE =>
+                  hasChildElement = true
+                  if (! InstanceData.hasBindNodes(child))
+                    elemChanged = clearElementAndUnboundDescendants(child, locationData, removeUnboundChildren = false) || elemChanged
+                case _ =>
+              }
+              next = childIt.next()
+            }
+          }
+
+          if (! hasChildElement)
+            elemChanged = setEmptyIfChanged(elem, locationData) || elemChanged
+        }
 
         elemChanged
       }
@@ -243,7 +282,11 @@ trait CalculateBindOps {
               case ATTRIBUTE_NODE =>
                 changed = setEmptyIfChanged(node, bindNode.locationData) || changed
               case ELEMENT_NODE =>
-                changed = clearElementAndUnboundDescendants(node, bindNode.locationData) || changed
+                changed = clearElementAndUnboundDescendants(
+                  elem                  = node,
+                  locationData          = bindNode.locationData,
+                  removeUnboundChildren = bindNode.staticBind.nonRelevantRemovesUnboundChildren
+                ) || changed
               case _ =>
             }
           }

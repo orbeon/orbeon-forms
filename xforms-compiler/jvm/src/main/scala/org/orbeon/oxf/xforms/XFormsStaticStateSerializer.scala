@@ -576,6 +576,8 @@ object XFormsStaticStateSerializer {
             b += "whitespaceMipOpt"            -> c.nonPreserveWhitespaceMIPOpt.asJson
           if (c.nonRelevantMIPOpt.isDefined)
             b += "nonRelevantMipOpt"           -> c.nonRelevantMIPOpt.asJson
+          if (c.nonRelevantRemovesUnboundChildren)
+            b += "nonRelevantRemovesUnboundChildren" -> Json.fromBoolean(true)
           if (c.mipNameToXPathMIP.nonEmpty)
             b += "mipNameToXPathMIP"           -> c.mipNameToXPathMIP.asJson
           if (c.customMipNameToXPathMIP.nonEmpty)

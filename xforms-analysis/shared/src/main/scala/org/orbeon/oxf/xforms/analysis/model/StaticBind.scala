@@ -50,6 +50,10 @@ class StaticBind(
   val dataType: Option[QName] =
     typeMIPOpt.map(_.datatype)
 
+  // Set during static analysis when a `ComponentControl` referencing this bind has
+  // `xxbl:mode="... nonrelevant-removes-children"`
+  var nonRelevantRemovesUnboundChildren: Boolean = false
+
   // All XPath MIPs
   val allMipNamesToXPathMIP: Map[MipName.XPath, List[XPathMIP]] = Map.empty[MipName.XPath, List[XPathMIP]] ++ customMipNameToXPathMIP ++ mipNameToXPathMIP
 

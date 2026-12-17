@@ -27,7 +27,9 @@
         border-left-width: 4px;
         border-radius: var(--orbeon-error-summary-border-radius);
         background-color: var(--orbeon-error-summary-item-background-color);
-        overflow: hidden;
+        // Clip the title and item backgrounds to the inner edge of the border. Not overflow: hidden, with which Chrome
+        // and Firefox clip the content of a fieldset with the outer radius, leaving a gap in the top corners.
+        contain: paint;
 
         // Multiple levels can be mixed so make sure the strongest wins
         &.fr-level-info {

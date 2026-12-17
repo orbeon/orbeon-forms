@@ -1203,6 +1203,17 @@ object PopoverSelectPicker {
       handler
     }
 
+    // The label of the control points to the native select, so a click on the label clicks the native select. Cancel that
+    // click, as Chrome 159 then opens the list of the native select, even if it is hidden, and focus the trigger instead.
+    def hideNativeSelect(select: html.Select, triggerElem: html.Element): Unit = {
+      select.classList.add("fr-picker-native-select-hidden")
+      select.tabIndex = -1
+      select.onclick  = (event: dom.MouseEvent) => {
+        event.preventDefault()
+        triggerElem.focus()
+      }
+    }
+
     def syncTriggerAriaAttributes(containerElem: html.Element, triggerElem: html.Element): Unit = {
       val LhhaSelectorAriaAttrs = List(
         ".xforms-label"              -> "aria-labelledby",
@@ -1376,9 +1387,6 @@ object PopoverSelectPicker {
             selectElem <- querySelectControlElemOpt
             select     <- queryNativeSelectOpt
           } {
-            select.classList.add("fr-picker-native-select-hidden")
-            select.tabIndex = -1
-
             val multi = isMultiple
             val refs = buildPickerTriggerDom(
               isMultiple  = multi,
@@ -1405,6 +1413,7 @@ object PopoverSelectPicker {
               }
             )
 
+            hideNativeSelect(select, refs.triggerElem)
             select.parentNode.insertBefore(refs.wrapper, select.nextSibling)
             domRefsOpt         = Some(refs)
             focusOutHandlerOpt = Some(installFocusOutPopoverGuard(containerElem, refs.triggerElem))
@@ -1957,8 +1966,6 @@ object PopoverSelectPicker {
             if ! dataElem.hasClass("xforms-disabled")
             anchor   <- queryAnchorSelectOpt
           } {
-            anchor.classList.add("fr-picker-native-select-hidden")
-            anchor.tabIndex = -1
             if (isMarkedReadonly)
               anchor.disabled = true
 
@@ -1988,6 +1995,7 @@ object PopoverSelectPicker {
               }
             )
 
+            hideNativeSelect(anchor, refs.triggerElem)
             anchor.parentNode.insertBefore(refs.wrapper, anchor.nextSibling)
             domRefsOpt         = Some(refs)
             focusOutHandlerOpt = Some(installFocusOutPopoverGuard(containerElem, refs.triggerElem))

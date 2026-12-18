@@ -383,7 +383,7 @@
                     <wizard-mode>free</wizard-mode>
                     <data-migration>enabled</data-migration>
                     <density>comfortable</density>
-                    <content-hash>8c08c99d62c90e61c095ca2364542bf6</content-hash>
+                    <content-hash>f29a03429dfcebf25691ca0aa225531c</content-hash>
                 </metadata>
                 </xf:instance>
                 <xf:instance id="fr-form-attachments">
@@ -548,6 +548,7 @@
                             </birth-date>
                             <residence-address>
                                 <label>New or Correct Residence Address</label>
+                                <short-label>Residence Address</short-label>
                                 <hint/>
                             </residence-address>
                             <mailing-address-different>
@@ -556,10 +557,12 @@
                             </mailing-address-different>
                             <mailing-address>
                                 <label>New or Correct Mailing Address</label>
+                                <short-label>Mailing Address</short-label>
                                 <hint/>
                             </mailing-address>
                             <vehicles>
                                 <label>Vehicles, Vessels, or Placards Owned by You</label>
+                                <short-label>Vehicles &amp; Vessels</short-label>
                                 <hint/>
                             </vehicles>
                             <has-trailer-coach-vessel>
@@ -575,6 +578,7 @@
                         </signature-section>
                             <trailer-coach-vessel>
                                 <label>Location of Trailer Coach or Vessel</label>
+                                <short-label>Trailer / Vessel</short-label>
                                 <hint/>
                             </trailer-coach-vessel>
                         </resource>
@@ -728,6 +732,7 @@
                             </birth-date>
                             <residence-address>
                                 <label>Nouvelle adresse de domicile (ou adresse rectifiée)</label>
+                                <short-label>Adresse de domicile</short-label>
                                 <hint/>
                             </residence-address>
                             <mailing-address-different>
@@ -736,10 +741,12 @@
                             </mailing-address-different>
                             <mailing-address>
                                 <label>Nouvelle adresse postale (ou adresse rectifiée)</label>
+                                <short-label>Adresse postale</short-label>
                                 <hint/>
                             </mailing-address>
                             <vehicles>
                                 <label>Véhicules, embarcations ou macarons vous appartenant</label>
+                                <short-label>Véhicules</short-label>
                                 <hint/>
                             </vehicles>
                             <has-trailer-coach-vessel>
@@ -755,6 +762,7 @@
                             </signature-section>
                             <trailer-coach-vessel>
                                 <label>Emplacement de la caravane ou de l'embarcation</label>
+                                <short-label>Caravane / Embarcation</short-label>
                                 <hint/>
                             </trailer-coach-vessel>
                         </resource>
@@ -974,6 +982,7 @@
                     </fr:section>
                     <fr:section id="residence-address-section" bind="residence-address-bind">
                         <xf:label ref="$form-resources/residence-address/label"/>
+                        <fr:short-label ref="$form-resources/residence-address/short-label"/>
                         <fr:grid id="grid-2-grid" bind="grid-2-bind">
                             <fr:c y="1" x="1" w="3">
                                 <xf:input id="residence-street-number-control" bind="residence-street-number-bind">
@@ -1102,9 +1111,11 @@
                             <fr:c x="12" y="2" w="1" h="1"/>
                         </fr:grid>
                         <xf:label ref="$form-resources/mailing-address/label"/>
+                        <fr:short-label ref="$form-resources/mailing-address/short-label"/>
                     </fr:section>
                     <fr:section id="vehicles-section" bind="vehicles-bind">
                         <xf:label ref="$form-resources/vehicles/label"/>
+                        <fr:short-label ref="$form-resources/vehicles/short-label"/>
                         <fr:grid bind="vehicle-bind" id="vehicle-repeat" repeat="content" min="1" max="3"
                              template="instance('vehicle-template')">
                             <fr:c y="1" x="1" w="4">
@@ -1146,6 +1157,7 @@
                     </fr:section>
                     <fr:section id="trailer-coach-vessel-section" bind="trailer-coach-vessel-bind">
                         <xf:label ref="$form-resources/trailer-coach-vessel/label"/>
+                        <fr:short-label ref="$form-resources/trailer-coach-vessel/short-label"/>
                         <fr:grid id="grid-6-grid" bind="grid-6-bind">
                             <fr:c y="1" x="1" w="12">
                                 <fr:checkbox-input id="has-trailer-coach-vessel-control" bind="has-trailer-coach-vessel-bind">

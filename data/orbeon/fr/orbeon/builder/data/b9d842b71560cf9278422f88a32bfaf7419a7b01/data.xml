@@ -194,7 +194,7 @@
                         </templates>
                         <parameters/>
                     </email>
-                    <content-hash>ddb3d50e1cfacda22871bff9230f5231</content-hash>
+                    <content-hash>d4baf7b0f99e0f77b613065c9e8b11dd</content-hash>
                 </metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">
@@ -369,6 +369,7 @@
                         </address-account>
                         <tin>
                             <label>Taxpayer Identification Number (TIN)</label>
+                            <short-label>Taxpayer ID (TIN)</short-label>
 
                         </tin>
                         <certification>
@@ -481,6 +482,7 @@
                         </address-account>
                         <tin>
                             <label>Numéro d'identification fiscale (TIN)</label>
+                            <short-label>Numéro fiscal (TIN)</short-label>
                         </tin>
                         <certification>
                             <label>Attestations</label>
@@ -615,6 +617,7 @@
                 </fr:section>
                 <fr:section id="tin-control" bind="tin-bind">
                     <xf:label ref="$form-resources/tin/label"/>
+                    <fr:short-label ref="$form-resources/tin/short-label"/>
 
 
                     <fr:grid id="grid-4-grid" bind="grid-4-bind">

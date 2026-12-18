@@ -68,14 +68,14 @@ class WizardUiE2eTest extends E2eFunSpec {
           assert(page.locator(".fr-wizard-body").innerText().contains("2.2 Power, Fiber"))
         }
 
-        wizard.selectTocSection("4. Live Personalized Summary")
+        wizard.selectTocSection("4. Summary & Pass")
         eventually(200.millis, 5.seconds) {
           assert(wizard.activeSectionTitleText.contains("4. Live Personalized Summary"))
         }
 
         // Step 2 in the TOC reflects the invalid status from Subsection 2.1
         val step2TocLi = page.locator(".fr-wizard-toc > .fr-wizard-toc-inner ul.nav > li")
-          .filter(new Locator.FilterOptions().setHasText("2. Booth Design"))
+          .filter(new Locator.FilterOptions().setHasText("2. Booth & Logistics"))
           .first()
         eventually(200.millis, 5.seconds) {
           assert(

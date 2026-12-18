@@ -171,7 +171,7 @@
                         </templates>
                         <parameters/>
                     </email>
-                    <content-hash>c0963d152fdc2b251e79376b78fa72b4</content-hash>
+                    <content-hash>3a7ed1a7af0c0796493b1f46b2669c93</content-hash>
                 </metadata>
             </xf:instance>
 
@@ -184,6 +184,7 @@
                     <resource xml:lang="en">
                         <exhibitor-profile>
                             <label>1. Exhibitor Profile &amp; Conditional Step Toggles</label>
+                            <short-label>1. Exhibitor Profile</short-label>
                         </exhibitor-profile>
                         <profile-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Multi-step Wizard navigation, section status badges, and conditional steps:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;This form enables &lt;code&gt;&amp;lt;wizard&amp;gt;true&amp;lt;/wizard&amp;gt;&lt;/code&gt; with &lt;code&gt;wizard-toc-position="left"&lt;/code&gt; and &lt;code&gt;wizard-section-status="true"&lt;/code&gt; so the table of contents tracks completed and invalid sections live.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Try toggling &lt;em&gt;Overhead Rigging Required&lt;/em&gt; off:&lt;/strong&gt; watch &lt;em&gt;3. Overhead Rigging &amp;amp; Structural Sign-Off&lt;/em&gt; vanish from the left Wizard navigation immediately!&lt;/li&gt;&lt;li&gt;In &lt;code&gt;free&lt;/code&gt; mode you can jump to any step in the left TOC; switch Form Settings to &lt;code&gt;lax&lt;/code&gt; or &lt;code&gt;strict&lt;/code&gt; when users must validate each step sequentially.&lt;/li&gt;&lt;/ul&gt;</text>
@@ -241,9 +242,11 @@
                         </speaking-slot>
                         <booth-logistics>
                             <label>2. Booth Design &amp; Logistics</label>
+                            <short-label>2. Booth &amp; Logistics</short-label>
                         </booth-logistics>
                         <floor-layout>
                             <label>2.1 Floor Layout &amp; Demo Stations</label>
+                            <short-label>2.1 Floor Layout</short-label>
                         </floor-layout>
                         <floor-layout-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Subsection paging (&lt;code&gt;wizard-subsections-nav="true"&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Section 2 contains two nested &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; subsections (&lt;strong&gt;2.1&lt;/strong&gt; and &lt;strong&gt;2.2&lt;/strong&gt;), and &lt;code&gt;wizard-subsections-toc="all"&lt;/code&gt; lists both directly in the left sidebar.&lt;/li&gt;&lt;li&gt;Click &lt;strong&gt;Next&lt;/strong&gt; at the bottom of the page (or click &lt;em&gt;2.2 Power, Fiber &amp;amp; Keynote Session&lt;/em&gt; in the TOC) to step cleanly from floor layout to electrical &amp;amp; networking!&lt;/li&gt;&lt;/ul&gt;</text>
@@ -280,6 +283,7 @@
                         </accessibility-notes>
                         <power-networking>
                             <label>2.2 Power, Fiber &amp; Keynote Session</label>
+                            <short-label>2.2 Power &amp; Keynote</short-label>
                         </power-networking>
                         <power-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Live section completion &amp;amp; error indicators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Try clearing &lt;strong&gt;Target Move-In Date&lt;/strong&gt; below and look at the left Wizard TOC: Subsection &lt;strong&gt;2.2&lt;/strong&gt; and Section &lt;strong&gt;2&lt;/strong&gt; immediately reflect incomplete status!&lt;/li&gt;&lt;li&gt;Notice &lt;strong&gt;Solution Theatre Talk Title&lt;/strong&gt; appears here because &lt;em&gt;Include Solution Theatre Talk&lt;/em&gt; is enabled in Step 1.&lt;/li&gt;&lt;/ul&gt;</text>
@@ -326,6 +330,7 @@
                         </session-talk-title>
                         <rigging-review>
                             <label>3. Overhead Rigging &amp; Structural Sign-Off</label>
+                            <short-label>3. Overhead Rigging</short-label>
                         </rigging-review>
                         <rigging-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Conditional Wizard step (&lt;code&gt;relevant="string($needs-rigging) = 'true'"&lt;/code&gt;):&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Because this entire &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; is bound to a relevance formula, turning off &lt;em&gt;Overhead Rigging Required&lt;/em&gt; in Step 1 skips Step 3 in &lt;strong&gt;Previous / Next&lt;/strong&gt; navigation and automatically bypasses its required constraints!&lt;/li&gt;&lt;/ul&gt;</text>
@@ -346,6 +351,7 @@
                         </rigging-engineer>
                         <review-pass>
                             <label>4. Live Personalized Summary &amp; Exhibitor Pass</label>
+                            <short-label>4. Summary &amp; Pass</short-label>
                         </review-pass>
                         <pass-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Closing a Wizard with a live summary card and scannable QR pass:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The summary card below injects live values from earlier steps via &lt;code&gt;&amp;lt;fr:param type="ControlValueParam"&amp;gt;&lt;/code&gt;, while &lt;strong&gt;Digital Exhibitor Check-In QR&lt;/strong&gt; (&lt;code&gt;fr:qr-code&lt;/code&gt;) encodes your company, hall, and package on the fly.&lt;/li&gt;&lt;li&gt;Try jumping back to Step 1 in the left TOC, changing the company name or booth tier, and returning to Step 4!&lt;/li&gt;&lt;/ul&gt;</text>
@@ -370,6 +376,7 @@
                     <resource xml:lang="fr">
                         <exhibitor-profile>
                             <label>1. Profil exposant et activation d'étapes conditionnelles</label>
+                            <short-label>1. Profil exposant</short-label>
                         </exhibitor-profile>
                         <profile-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Navigation multi-étapes, badges d'état des sections et étapes conditionnelles :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Ce formulaire active &lt;code&gt;&amp;lt;wizard&amp;gt;true&amp;lt;/wizard&amp;gt;&lt;/code&gt; avec &lt;code&gt;wizard-toc-position="left"&lt;/code&gt; et &lt;code&gt;wizard-section-status="true"&lt;/code&gt; afin de suivre en direct l'avancement et les erreurs de chaque étape.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Essayez de désactiver &lt;em&gt;Élingage aérien requis&lt;/em&gt; :&lt;/strong&gt; l'étape &lt;em&gt;3. Élingage aérien et validation structurelle&lt;/em&gt; disparaît instantanément du sommaire à gauche !&lt;/li&gt;&lt;li&gt;Le mode &lt;code&gt;free&lt;/code&gt; autorise l'accès libre à toutes les étapes ; passez en &lt;code&gt;lax&lt;/code&gt; ou &lt;code&gt;strict&lt;/code&gt; dans les paramètres du formulaire pour imposer une validation séquentielle.&lt;/li&gt;&lt;/ul&gt;</text>
@@ -427,9 +434,11 @@
                         </speaking-slot>
                         <booth-logistics>
                             <label>2. Conception du stand et logistique</label>
+                            <short-label>2. Stand et logistique</short-label>
                         </booth-logistics>
                         <floor-layout>
                             <label>2.1 Aménagement au sol et postes de démo</label>
+                            <short-label>2.1 Aménagement</short-label>
                         </floor-layout>
                         <floor-layout-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Pagination par sous-sections (&lt;code&gt;wizard-subsections-nav="true"&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;La section 2 regroupe deux sous-sections &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; imbriquées (&lt;strong&gt;2.1&lt;/strong&gt; et &lt;strong&gt;2.2&lt;/strong&gt;), toutes deux visibles dans le sommaire grâce à &lt;code&gt;wizard-subsections-toc="all"&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Cliquez sur &lt;strong&gt;Suivant&lt;/strong&gt; en bas de page (ou sur &lt;em&gt;2.2 Alimentation, fibre et session&lt;/em&gt; dans le sommaire) pour passer d'une sous-section à l'autre !&lt;/li&gt;&lt;/ul&gt;</text>
@@ -466,6 +475,7 @@
                         </accessibility-notes>
                         <power-networking>
                             <label>2.2 Alimentation, fibre et session</label>
+                            <short-label>2.2 Technique et session</short-label>
                         </power-networking>
                         <power-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Indicateurs d'avancement et d'erreur en temps réel :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Essayez d'effacer la &lt;strong&gt;Date de montage&lt;/strong&gt; ci-dessous et observez le sommaire à gauche : la sous-section &lt;strong&gt;2.2&lt;/strong&gt; et la section &lt;strong&gt;2&lt;/strong&gt; reflètent immédiatement l'état incomplet !&lt;/li&gt;&lt;li&gt;Le champ &lt;strong&gt;Titre de la conférence&lt;/strong&gt; est visible car l'option correspondante est activée à l'étape 1.&lt;/li&gt;&lt;/ul&gt;</text>
@@ -512,6 +522,7 @@
                         </session-talk-title>
                         <rigging-review>
                             <label>3. Élingage aérien et validation structurelle</label>
+                            <short-label>3. Élingage aérien</short-label>
                         </rigging-review>
                         <rigging-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Étape conditionnelle de l'assistant (&lt;code&gt;relevant="string($needs-rigging) = 'true'"&lt;/code&gt;) :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Toute cette section &lt;code&gt;&amp;lt;fr:section&amp;gt;&lt;/code&gt; étant liée à une condition de visibilité, désactiver &lt;em&gt;Élingage aérien requis&lt;/em&gt; à l'étape 1 la retire du parcours &lt;strong&gt;Précédent / Suivant&lt;/strong&gt; et désactive automatiquement ses champs obligatoires !&lt;/li&gt;&lt;/ul&gt;</text>
@@ -532,6 +543,7 @@
                         </rigging-engineer>
                         <review-pass>
                             <label>4. Récapitulatif personnalisé et badge exposant</label>
+                            <short-label>4. Récapitulatif et badge</short-label>
                         </review-pass>
                         <pass-explanation>
                             <text>&lt;p&gt;&lt;strong&gt;Conclure un assistant par un récapitulatif dynamique et un code QR :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;L'encadré récapitulatif injecte les valeurs saisies aux étapes précédentes via &lt;code&gt;&amp;lt;fr:param type="ControlValueParam"&amp;gt;&lt;/code&gt;, tandis que le &lt;strong&gt;Code QR d'accréditation&lt;/strong&gt; (&lt;code&gt;fr:qr-code&lt;/code&gt;) encode en direct votre société, votre hall et votre formule.&lt;/li&gt;&lt;li&gt;Revenez à l'étape 1 via le sommaire, modifiez le nom de l'organisation ou la formule de stand, puis revenez à l'étape 4 !&lt;/li&gt;&lt;/ul&gt;</text>
@@ -562,6 +574,7 @@
             <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
                 <fr:section id="exhibitor-profile-section" bind="exhibitor-profile-bind">
                     <xf:label ref="$form-resources/exhibitor-profile/label"/>
+                    <fr:short-label ref="$form-resources/exhibitor-profile/short-label"/>
                     <fr:grid id="grid-1-grid" bind="grid-1-bind">
                         <fr:c x="1" y="1" w="12">
                             <fr:explanation id="profile-explanation-control" bind="profile-explanation-bind">
@@ -623,8 +636,10 @@
                 </fr:section>
                 <fr:section id="booth-logistics-section" bind="booth-logistics-bind">
                     <xf:label ref="$form-resources/booth-logistics/label"/>
+                    <fr:short-label ref="$form-resources/booth-logistics/short-label"/>
                     <fr:section id="floor-layout-section" bind="floor-layout-bind">
                         <xf:label ref="$form-resources/floor-layout/label"/>
+                        <fr:short-label ref="$form-resources/floor-layout/short-label"/>
                         <fr:grid id="grid-2-grid" bind="grid-2-bind">
                             <fr:c x="1" y="1" w="12">
                                 <fr:explanation id="floor-layout-explanation-control" bind="floor-layout-explanation-bind">
@@ -669,6 +684,7 @@
                     </fr:section>
                     <fr:section id="power-networking-section" bind="power-networking-bind">
                         <xf:label ref="$form-resources/power-networking/label"/>
+                        <fr:short-label ref="$form-resources/power-networking/short-label"/>
                         <fr:grid id="grid-3-grid" bind="grid-3-bind">
                             <fr:c x="1" y="1" w="12">
                                 <fr:explanation id="power-explanation-control" bind="power-explanation-bind">
@@ -716,6 +732,7 @@
                 </fr:section>
                 <fr:section id="rigging-review-section" bind="rigging-review-bind">
                     <xf:label ref="$form-resources/rigging-review/label"/>
+                    <fr:short-label ref="$form-resources/rigging-review/short-label"/>
                     <fr:grid id="grid-4-grid" bind="grid-4-bind">
                         <fr:c x="1" y="1" w="12">
                             <fr:explanation id="rigging-explanation-control" bind="rigging-explanation-bind">
@@ -749,6 +766,7 @@
                 </fr:section>
                 <fr:section id="review-pass-section" bind="review-pass-bind">
                     <xf:label ref="$form-resources/review-pass/label"/>
+                    <fr:short-label ref="$form-resources/review-pass/short-label"/>
                     <fr:grid id="grid-5-grid" bind="grid-5-bind">
                         <fr:c x="1" y="1" w="12">
                             <fr:explanation id="pass-explanation-control" bind="pass-explanation-bind">

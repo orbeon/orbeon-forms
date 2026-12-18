@@ -1591,10 +1591,12 @@
             <xf:group model="fr-error-summary-model" ref=".[visible-counts/@alert = 0]" class="fr-validity-icon">
                 <!-- Form has no error or warning messages -->
                 <xf:group model="fr-form-model">
+                    <!-- Without aria-hidden="false", this focusable icon gets aria-hidden="true", like any xh:i with class fa -->
                     <xh:i
                         class="fa fa-check fa-fw fr-status-valid"
                         tabindex="0"
                         role="button"
+                        aria-hidden="false"
                         aria-label="{{$fr-resources/detail/validity-status/valid/title}}"
                         data-orbeon-title="{{$fr-resources/detail/validity-status/valid/title}}"
                         data-orbeon-content="{{$fr-resources/detail/validity-status/valid/body}}"/>

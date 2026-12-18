@@ -39,4 +39,13 @@ class AccessibleNamesTest
       assert(buttonMarkup(html, "fr-wizard-next").contains("""<span class="visually-hidden">Next</span>"""))
     }
   }
+
+  describe("Status icons") {
+    it("doesn't hide the focusable \"No errors\" icon from screen readers") {
+      val html = renderWizardTestForm()
+      val icon = """<i [^>]*fr-status-valid[^>]*>""".r.findFirstIn(html).getOrElse(fail("no `fr-status-valid` icon"))
+      assert(icon.contains("""tabindex="0""""))
+      assert(icon.contains("""aria-hidden="false""""))
+    }
+  }
 }

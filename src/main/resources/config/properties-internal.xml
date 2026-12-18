@@ -775,6 +775,8 @@
     <property as="xs:boolean" name="oxf.fr.detail.hide-logo.orbeon.configuration"               value="false"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon.configuration.form"      value="resource"/>
     <property as="xs:boolean" name="oxf.fr.detail.singleton.enabled.orbeon.configuration"       value="true"/>
+    <!-- No autosave: a draft of the configuration is never applied, and saving one runs the actions of a real save -->
+    <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.configuration"          value="0"/>
     <property as="xs:string"  name="oxf.fr.detail.captcha.component.orbeon.configuration"       value=""/>
     <property as="xs:boolean" name="oxf.fr.navbar.revision-history.enable.orbeon.configuration" value="false"/>
     <property as="xs:boolean" name="oxf.fr.navbar.workflow-stage.enable.orbeon.configuration"   value="false"/>

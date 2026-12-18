@@ -1158,6 +1158,7 @@
             <logout>Se déconnecter</logout>
             <login>Se connecter</login>
             <register>S'enregistrer</register>
+            <label>Menu utilisateur</label>
         </menu>
         <login>
             <title>Form Runner - Connection</title>

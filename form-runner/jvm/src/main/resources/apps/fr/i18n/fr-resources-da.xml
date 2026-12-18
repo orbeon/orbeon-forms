@@ -1150,6 +1150,7 @@
             <logout>Log ud</logout>
             <login>Log ind</login>
             <register>Opret</register>
+            <label>Brugermenu</label>
         </menu>
         <login>
             <title>Form Runner-login</title>

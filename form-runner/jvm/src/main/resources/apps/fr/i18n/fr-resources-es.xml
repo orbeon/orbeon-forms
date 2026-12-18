@@ -1189,6 +1189,7 @@
             <logout>Salir</logout>
             <login>Identificarse</login>
             <register>Registrarse</register>
+            <label>Menú de usuario</label>
         </menu>
         <login>
             <title>Identificarse en el Form-Runner</title>

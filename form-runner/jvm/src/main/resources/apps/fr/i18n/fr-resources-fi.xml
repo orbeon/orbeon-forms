@@ -1156,6 +1156,7 @@
             <logout>Kirjaudu ulos</logout>
             <login>Kirjaudu sisään</login>
             <register>Rekisteröidy</register>
+            <label>Käyttäjävalikko</label>
         </menu>
         <login>
             <title>Form Runner -kirjautuminen</title>

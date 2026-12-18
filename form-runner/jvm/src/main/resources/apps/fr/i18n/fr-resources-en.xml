@@ -1155,6 +1155,7 @@
             <logout>Logout</logout>
             <login>Login</login>
             <register>Register</register>
+            <label>User menu</label>
         </menu>
         <login>
             <title>Form Runner Login</title>

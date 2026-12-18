@@ -1155,6 +1155,7 @@
             <logout>Terminar sessão</logout>
             <login>Iniciar sessão</login>
             <register>Registar</register>
+            <label>Menu do utilizador</label>
         </menu>
         <login>
             <title>Autenticação do Form Runner</title>

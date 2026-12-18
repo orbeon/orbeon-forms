@@ -1148,6 +1148,7 @@
             <logout>Выход</logout>
             <login>Вход</login>
             <register>Регистрация</register>
+            <label>Меню пользователя</label>
         </menu>
         <login>
             <title>Вход в Form Runner</title>

@@ -1156,6 +1156,7 @@
             <logout>Kijelentkezés</logout>
             <login>Bejelentkezés</login>
             <register>Regisztráció</register>
+            <label>Felhasználói menü</label>
         </menu>
         <login>
             <title>Form Runner bejelentkezés</title>

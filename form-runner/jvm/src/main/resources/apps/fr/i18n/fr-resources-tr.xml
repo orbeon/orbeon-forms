@@ -1153,6 +1153,7 @@
             <logout>Çıkış Yap</logout>
             <login>Giriş Yap</login>
             <register>Kayıt Ol</register>
+            <label>Kullanıcı menüsü</label>
         </menu>
         <login>
             <title>Form Runner Giriş</title>

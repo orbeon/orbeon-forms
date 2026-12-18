@@ -1156,6 +1156,7 @@
             <logout>Disconnetti</logout>
             <login>Accedi</login>
             <register>Registrati</register>
+            <label>Menu utente</label>
         </menu>
         <login>
             <title>Accesso a Form Runner</title>

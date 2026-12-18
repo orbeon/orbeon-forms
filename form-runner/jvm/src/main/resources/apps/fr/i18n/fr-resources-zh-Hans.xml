@@ -1150,6 +1150,7 @@
             <logout>退出登录</logout>
             <login>登录</login>
             <register>注册</register>
+            <label>用户菜单</label>
         </menu>
         <login>
             <title>Form Runner 登录</title>

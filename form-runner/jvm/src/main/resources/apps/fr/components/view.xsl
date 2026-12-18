@@ -882,7 +882,12 @@
     </xsl:template>
 
     <xsl:template name="fr-user-nav-dropdown-content">
-        <xh:a id="menu-button" href="#" class="btn btn-secondary dropdown-toggle" data-orbeon-bs-toggle="dropdown">
+        <xh:a
+            id="menu-button"
+            href="#"
+            class="btn btn-secondary dropdown-toggle"
+            data-orbeon-bs-toggle="dropdown"
+            aria-label="{{xxf:r('authentication.menu.label', '|fr-fr-resources|')}}">
             <xh:i class="fa fa-user"/>
         </xh:a>
         <xh:ul class="dropdown-menu dropdown-menu-end" role="menu" aria-labelledBy="menu-button">

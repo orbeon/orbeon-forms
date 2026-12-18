@@ -1155,6 +1155,7 @@
             <logout>تسجيل الخروج</logout>
             <login>تسجيل الدخول</login>
             <register>تسجيل</register>
+            <label>قائمة المستخدم</label>
         </menu>
         <login>
             <title>تسجيل الدخول إلى Form Runner</title>

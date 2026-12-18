@@ -1155,6 +1155,7 @@
             <logout>登出</logout>
             <login>登錄</login>
             <register>註冊</register>
+            <label>使用者選單</label>
         </menu>
         <login>
             <title>Form Runner 登錄</title>

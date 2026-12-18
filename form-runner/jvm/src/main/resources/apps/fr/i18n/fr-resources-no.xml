@@ -1155,6 +1155,7 @@
             <logout>Logg ut</logout>
             <login>Logg inn</login>
             <register>Registrer deg</register>
+            <label>Brukermeny</label>
         </menu>
         <login>
             <title>Form Runner-innlogging</title>

@@ -1155,6 +1155,7 @@
             <logout>Logga ut</logout>
             <login>Logga in</login>
             <register>Registrera</register>
+            <label>Användarmeny</label>
         </menu>
         <login>
             <title>Form Runner-inloggning</title>

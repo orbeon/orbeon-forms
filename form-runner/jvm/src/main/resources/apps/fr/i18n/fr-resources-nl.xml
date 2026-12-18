@@ -1155,6 +1155,7 @@
             <logout>Afmelden</logout>
             <login>Aanmelden</login>
             <register>Registreren</register>
+            <label>Gebruikersmenu</label>
         </menu>
         <login>
             <title>Form Runner-aanmelding</title>

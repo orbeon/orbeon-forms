@@ -1142,6 +1142,7 @@
             <logout>ログアウト</logout>
             <login>ログイン</login>
             <register>登録</register>
+            <label>ユーザーメニュー</label>
         </menu>
         <login>
             <title>Form Runnerログイン</title>

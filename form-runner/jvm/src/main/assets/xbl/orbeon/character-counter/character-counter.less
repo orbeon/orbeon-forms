@@ -81,6 +81,12 @@
                 opacity: var(--orbeon-control-counter-highlight-opacity);
             }
         }
+
+        // At rest, in an editable field, the count can be lighter than the pill shown on hover and focus
+        &:not(.xforms-readonly) > .fr-charcounter-wrapper:not(:hover):not(:focus-within) > .fr-charcounter-count .xforms-output:not(.fr-charcounter-over) {
+            color: var(--orbeon-control-counter-color);
+            background-color: var(--orbeon-control-counter-background-color);
+        }
     }
 
     .fr-mode-view, .fr-mode-pdf, .fr-mode-summary .fr-dynamic {

@@ -675,6 +675,7 @@ trait ClientTestSupport {
     viewportOpt    : Option[(Int, Int)]  = Some((1440, 900)),
     colorSchemeOpt : Option[ColorScheme] = None,
     hasTouch       : Boolean             = false,
+    userAgentOpt   : Option[String]      = None,
     acceptDownloads: Boolean             = true,
     label          : String              = "page"
   )(
@@ -689,6 +690,7 @@ trait ClientTestSupport {
 
     if (hasTouch)
       contextOptions.setHasTouch(true)
+    userAgentOpt.foreach(contextOptions.setUserAgent)
     viewportOpt.foreach { case (w, h) => contextOptions.setViewportSize(w, h) }
     colorSchemeOpt.foreach(contextOptions.setColorScheme)
     val videoTempDirOpt = configureVideoRecordingIfEnabled(contextOptions, viewportOpt)

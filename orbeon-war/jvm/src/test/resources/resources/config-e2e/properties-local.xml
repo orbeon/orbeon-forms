@@ -401,4 +401,52 @@
         name="oxf.fr.service.database.datasources.e2e-fb-db.*"
         value="sqlite"/>
 
+    <!-- Phase 6: `submit` button, `send(..., replace = "none")`, `fr:on-premise-captcha`, and no-permissions autosave (#1858) -->
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-submit.*"
+        value="summary clear submit send save-final"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.submit.buttons.e2e-submit.*"
+        value="clear keep go"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.submit.go.uri-xpath.e2e-submit.*"
+        value="string(//redirect-uri)"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.process.send.e2e-submit.*">
+        require-valid
+        then send(
+            uri     = "http://host.docker.internal:30251/capture-xml",
+            method  = "post",
+            content = "xml",
+            replace = "none"
+        )
+        then success-message("save-success")
+    </property>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.available-languages.e2e-captcha.*"
+        value="en fr"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-captcha.*"
+        value="summary review save-final"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.captcha.component.e2e-captcha.*"
+        value="fr:on-premise-captcha"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.captcha.visible.e2e-captcha.*"
+        value="{fr:mode() = 'new'}"/>
+
+    <property
+        as="xs:integer"
+        name="oxf.fr.detail.autosave-delay.e2e-autosave-noperm.*"
+        value="1500"/>
+
 </properties>

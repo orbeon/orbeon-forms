@@ -24,7 +24,7 @@
             </xbl:handler>
             <xbl:handler event="xxforms-dialog-close" observer="dialog">
                 <xf:setvalue
-                    iterate="instance('local')"
+                    iterate="instance('local')/*"
                     ref="."/>
             </xbl:handler>
         </xbl:handlers>
@@ -33,7 +33,7 @@
 
                 <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                     <_>
-                        <selected-operations>read</selected-operations>
+                        <selected-operations/>
                         <token/>
                     </_>
                 </xf:instance>
@@ -75,6 +75,7 @@
                                 </xf:item>
                                  <xf:setvalue
                                     event="xforms-enabled xforms-value-changed"
+                                    if="xxf:non-blank(instance('local')/selected-operations)"
                                     ref="instance('local')/token"
                                     value="concat('Bearer ', frf:createMcpToken(xxf:split(instance('local')/selected-operations) = 'update'))"/>
                             </xf:select1>

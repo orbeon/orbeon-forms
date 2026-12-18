@@ -6,7 +6,7 @@ RUN mkdir -p /tmp/orbeon_forms
 WORKDIR /tmp/orbeon_forms
 
 # JDBC driver for MySQL
-RUN wget https://dev.mysql.com/get/Downloads/Connector-J/mysql-connector-j-9.0.0.tar.gz \
+RUN curl -fsSLO https://dev.mysql.com/get/Downloads/Connector-J/mysql-connector-j-9.0.0.tar.gz \
     && tar xvfz mysql-connector-j-9.0.0.tar.gz \
     && mv mysql-connector-j-9.0.0/mysql-connector-j-9.0.0.jar /usr/local/tomcat/lib/
 

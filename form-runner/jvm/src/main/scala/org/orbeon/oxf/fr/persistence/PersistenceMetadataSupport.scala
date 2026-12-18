@@ -80,7 +80,7 @@ object PersistenceMetadataSupport {
         FormStorageDetails(
           encryptedControlsPaths = Eval.now(Nil),
           indexedControlsXPaths  = Eval.now(Map.empty),
-          maskedInputMasks       = Eval.now(Nil),
+          maskedInputMasksByPath = Eval.now(Map.empty),
           isSingleton            = true
         )
       )
@@ -145,13 +145,18 @@ object PersistenceMetadataSupport {
         searchVersionOpt = None,
         FormRunnerPersistence.providerDataFormatVersionOrThrow(appForm)
       ).controls.view.map(c => c.xpath -> IndexedDatatype.fromXsType(c.xsType)).toMap),
-      maskedInputMasks       = Eval.later {
+      maskedInputMasksByPath = Eval.later {
         val defaultMaskOpt =
           propertySet.getNonBlankString(s"oxf.xforms.xbl.fr.masked-input.mask.${appForm.app}.${appForm.form}")
-        (formDefinitionDoc.rootElement descendant (XMLNames.FR -> "masked-input"))
-          .flatMap(elem => elem.attValueOpt("mask").flatMap(_.trimAllToOpt).orElse(defaultMaskOpt))
-          .distinct
-          .toList
+        implicit val ctx: FormRunnerDocContext = new InDocFormRunnerDocContext(formDefinitionDoc)
+        FormRunner.searchControlsInFormByControlPredicateWithSectionTemplate(
+          controlPredicate  = elem => elem.localname == "masked-input" && elem.namespaceURI == XMLNames.FR,
+          dataFormatVersion = FormRunnerPersistence.providerDataFormatVersionOrThrow(appForm)
+        ).flatMap { case (cbphr, _) =>
+          cbphr.control.attValueOpt("mask").flatMap(_.trimAllToOpt).orElse(defaultMaskOpt).map { mask =>
+            cbphr.path.map(_.value).mkString("/") -> mask
+          }
+        }.toMap
       },
       isSingleton = formIsSingleton
     )

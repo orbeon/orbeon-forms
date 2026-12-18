@@ -27,9 +27,12 @@ object StageHeader {
 case class FormStorageDetails(
   encryptedControlsPaths : Eval[List[List[PathElem]]],
   indexedControlsXPaths  : Eval[IndexInfo],
-  maskedInputMasks       : Eval[List[String]],
+  maskedInputMasksByPath : Eval[Map[String, String]],
   isSingleton            : Boolean
-)
+) {
+  def maskedInputMasks: List[String] =
+    maskedInputMasksByPath.value.values.toList.distinct
+}
 
 object FormStorageDetails {
   type IndexInfo = Map[String, IndexedDatatype] // should be top-level with Scala 3

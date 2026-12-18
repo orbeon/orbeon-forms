@@ -2004,9 +2004,16 @@
 
                                             <!-- Regular search field (exclude app/form name if we are Form Builder and we have roles) -->
 
-                                            <!-- input -->
+                                            <!-- input and fallback for text-like controls (including textarea, masked-input, lei, etc.) -->
                                             <!-- Testing on control name is not ideal, see https://github.com/orbeon/orbeon-forms/issues/2077 -->
-                                            <xf:input ref=".[@control = ('input', 'inplace-input', 'output')]">
+                                            <xf:input
+                                                ref=".[
+                                                    not(
+                                                        @control = ('number', 'currency', 'percentage', 'date', 'time', 'datetime') or
+                                                        frf:isSingleSelectionControl(@control) or
+                                                        frf:isMultipleSelectionControl(@control)
+                                                    )
+                                                ]">
                                                 <xf:label mediatype="text/html" value="$html-label"/>
                                             </xf:input>
                                             <fr:number ref=".[@control = 'number']">
@@ -2027,10 +2034,6 @@
                                             <fr:datetime ref=".[@control ='datetime']">
                                                 <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:datetime>
-                                            <!-- textarea -->
-                                            <xf:input ref=".[@control = 'textarea']">
-                                                <xf:label mediatype="text/html" value="$html-label"/>
-                                            </xf:input>
                                             <!-- select1 -->
                                             <xf:select1 ref=".[not($control-control = 'open-select1') and frf:isSingleSelectionControl(@control)]" id="search-select1">
                                                 <xf:label mediatype="text/html" value="$html-label"/>

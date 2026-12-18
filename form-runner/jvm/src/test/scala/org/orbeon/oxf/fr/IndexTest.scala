@@ -787,5 +787,23 @@ class IndexTest
         )
       )
     }
+
+    it("must classify match mode for text-like, exact, and selection controls") {
+      assert(Index.matchForControl("input")             == "substring")
+      assert(Index.matchForControl("textarea")          == "substring")
+      assert(Index.matchForControl("output")            == "substring")
+      assert(Index.matchForControl("masked-input")      == "substring")
+      assert(Index.matchForControl("lei")               == "substring")
+      assert(Index.matchForControl("us-phone")          == "substring")
+      assert(Index.matchForControl("number")            == "exact")
+      assert(Index.matchForControl("currency")          == "exact")
+      assert(Index.matchForControl("date")              == "exact")
+      assert(Index.matchForControl("yesno-input")       == "exact")
+      assert(Index.matchForControl("checkbox-input")    == "exact")
+      assert(Index.matchForControl("dropdown-select1")  == "exact")
+      assert(Index.matchForControl("open-select1")      == "exact")
+      assert(Index.matchForControl("select")            == "token")
+      assert(Index.matchForControl("open-select")       == "token")
+    }
   }
 }

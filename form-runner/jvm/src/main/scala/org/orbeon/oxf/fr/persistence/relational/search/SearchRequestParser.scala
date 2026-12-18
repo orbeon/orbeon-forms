@@ -86,7 +86,7 @@ object SearchRequestParser {
       freeTextSearchOpt match {
         case Some(query) =>
           PersistenceMetadataSupport.readPublishedFormStorageDetails(appForm, version)
-            .map(_.maskedInputMasks.value)
+            .map(_.maskedInputMasks)
             .getOrElse(Nil)
             .flatMap(MaskedInputSupport.toRawSearchTermOpt(query, _))
             .distinct
@@ -150,9 +150,17 @@ object SearchRequestParser {
     propertySet    : PropertySet
   ): Iterable[ControlQuery] = {
 
-    lazy val indexedDatatypes: IndexInfo =
+    lazy val formStorageDetailsTry =
       PersistenceMetadataSupport.readPublishedFormStorageDetails(appForm, version)
+
+    lazy val indexedDatatypes: IndexInfo =
+      formStorageDetailsTry
         .map(_.indexedControlsXPaths.value)
+        .getOrElse(Map.empty)
+
+    lazy val maskedInputMasksByPath: Map[String, String] =
+      formStorageDetailsTry
+        .map(_.maskedInputMasksByPath.value)
         .getOrElse(Map.empty)
 
     val specificControls =
@@ -163,7 +171,13 @@ object SearchRequestParser {
           val path      = controlQueryEl.attValue("path").replace("[1]", "")
           ControlQuery(
             path        = path,
-            filterType  = filterOpt map { filter =>
+            filterType  = filterOpt map { rawFilter =>
+
+              val filter =
+                maskedInputMasksByPath
+                  .get(path)
+                  .flatMap(MaskedInputSupport.toRawSearchTermOpt(rawFilter, _))
+                  .getOrElse(rawFilter)
 
               def fromMatch: Option[ControlFilterType] =
                 controlQueryEl.attValueOpt("match") map {

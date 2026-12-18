@@ -173,6 +173,32 @@ class SearchTest
             docNames
           }
 
+          def searchColumn(q: String, matchMode: String): Set[String] = {
+            val req =
+              <search>
+                <query/>
+                <query path="section-1/policy-number" match={matchMode}>{q}</query>
+                <drafts>include</drafts>
+                <page-size>10</page-size>
+                <page-number>1</page-number>
+                <lang>en</lang>
+              </search>.toDocument
+            var docNames = Set.empty[String]
+            assertCall(
+              actualRequest = HttpCall.SolicitedRequest(
+                path    = HttpCall.searchURL(provider),
+                version = Unspecified,
+                method  = POST,
+                body    = Some(HttpCall.XML(req))
+              ),
+              assertResponse = actualResponse => {
+                val root = IOSupport.readOrbeonDom(new ByteArrayInputStream(actualResponse.body)).getRootElement
+                docNames = root.elements("document").map(_.attribute("name").getValue).toSet
+              }
+            )
+            docNames
+          }
+
           eventually(timeout(Span(10, Seconds)), interval(Span(1, Second))) {
             assert(searchFree("894127")       == Set("doc-1"))
             assert(searchFree("POL-894127")   == Set("doc-1"))
@@ -181,6 +207,16 @@ class SearchTest
             assert(searchFree("POL-999999")   == Set.empty)
             assert(searchFree("123 Main St")  == Set.empty)
             assert(searchFree("Hail")         == Set("doc-2"))
+
+            assert(searchColumn("894127",     "substring") == Set("doc-1"))
+            assert(searchColumn("894",        "substring") == Set("doc-1"))
+            assert(searchColumn("POL-894127", "substring") == Set("doc-1"))
+            assert(searchColumn("pol-894127", "substring") == Set("doc-1"))
+            assert(searchColumn("POL-894",    "substring") == Set("doc-1"))
+            assert(searchColumn("POL-999999", "substring") == Set.empty)
+            assert(searchColumn("POL-894127", "exact")     == Set("doc-1"))
+            assert(searchColumn("894127",     "exact")     == Set("doc-1"))
+            assert(searchColumn("POL-894",    "exact")     == Set.empty)
           }
         }
       }

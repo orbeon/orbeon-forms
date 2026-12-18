@@ -229,13 +229,26 @@ trait FormDefinition {
     )
   }
 
+  private val ExactMatchControls = Set(
+    "number",
+    "currency",
+    "percentage",
+    "date",
+    "time",
+    "datetime",
+    "dropdown-date",
+    "fields-date",
+    "yesno-input",
+    "checkbox-input"
+  )
+
   def matchForControl(control: String): String =
-    if (control == "input" || control == "textarea" || control == "output")
-      "substring"
-    else if (FormRunner.isMultipleSelectionControl(control))
+    if (FormRunner.isMultipleSelectionControl(control))
       "token"
-    else
+    else if (FormRunner.isSingleSelectionControl(control) || ExactMatchControls(control))
       "exact"
+    else
+      "substring"
 
   def summarySettings(control: NodeInfo): SummarySettings = {
 

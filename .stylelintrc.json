@@ -10,6 +10,24 @@
       {
         "message": "No fallback value in var(--orbeon-...): declare the variable in both themes instead (--orbeon-card-columns is set at run time and is the only exception)"
       }
+    ],
+    "unit-disallowed-list": [
+      [
+        "rem"
+      ],
+      {
+        "message": "No rem: pages can be embedded, and rem depends on the root font size of the host page. Use em or a --orbeon-* variable, and px only for what must not scale with the text (the Landing page is the only exception)"
+      }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/form-runner-landing.css"
+      ],
+      "rules": {
+        "unit-disallowed-list": null
+      }
+    }
+  ]
 }

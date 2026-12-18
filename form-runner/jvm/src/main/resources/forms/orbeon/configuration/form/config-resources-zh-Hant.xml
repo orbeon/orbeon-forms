@@ -544,6 +544,9 @@
     <fr-mcp-group>
         <label>Form Runner MCP 伺服器</label>
     </fr-mcp-group>
+    <mcp-tokens-group>
+        <label>MCP 權杖</label>
+    </mcp-tokens-group>
     <security-permissions-group>
         <label>Form Runner 權限</label>
     </security-permissions-group>
@@ -3266,7 +3269,7 @@
     </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>啟用 Form Builder MCP 伺服器</label>
-        <hint>啟用 Form Builder 的模型上下文協定 (MCP) 伺服器 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
+        <hint>啟用 Form Builder 的模型上下文協定 (MCP) 伺服器 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.enable&lt;/code&gt;</hint>
         <item>
             <label>預設 (否)</label>
             <value>__default__</value>
@@ -3282,7 +3285,7 @@
     </fb-mcp-enable>
     <fb-mcp-token-enable>
         <label>要求 Form Builder MCP 伺服器使用令牌</label>
-        <hint>要求 Form Builder MCP 伺服器進行令牌身分驗證 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>要求 Form Builder MCP 伺服器進行令牌身分驗證 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.token.enable&lt;/code&gt;</hint>
         <item>
             <label>預設 (是)</label>
             <value>__default__</value>
@@ -3296,17 +3299,9 @@
             <value>false</value>
         </item>
     </fb-mcp-token-enable>
-    <fb-mcp-token-validity>
-        <label>Form Builder MCP 令牌有效期限 (分鐘)</label>
-        <hint>Form Builder MCP 令牌的有效時長（分鐘） &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
-    </fb-mcp-token-validity>
-    <fb-mcp-token-password>
-        <label>Form Builder MCP 權杖密碼</label>
-        <hint>用於簽署與驗證 Form Builder MCP 權杖的密碼 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
-    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>啟用 Form Runner MCP 伺服器</label>
-        <hint>啟用 Form Runner 的模型上下文協定 (MCP) 伺服器 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
+        <hint>啟用 Form Runner 的模型上下文協定 (MCP) 伺服器 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.enable&lt;/code&gt;</hint>
         <item>
             <label>預設 (否)</label>
             <value>__default__</value>
@@ -3322,7 +3317,7 @@
     </fr-mcp-enable>
     <fr-mcp-token-enable>
         <label>要求 Form Runner MCP 伺服器使用令牌</label>
-        <hint>要求 Form Runner MCP 伺服器進行令牌身分驗證 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>要求 Form Runner MCP 伺服器進行令牌身分驗證 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.token.enable&lt;/code&gt;</hint>
         <item>
             <label>預設 (是)</label>
             <value>__default__</value>
@@ -3336,14 +3331,14 @@
             <value>false</value>
         </item>
     </fr-mcp-token-enable>
-    <fr-mcp-token-validity>
-        <label>Form Runner MCP 令牌有效期限 (分鐘)</label>
-        <hint>Form Runner MCP 令牌的有效時長（分鐘） &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
-    </fr-mcp-token-validity>
-    <fr-mcp-token-password>
-        <label>Form Runner MCP 權杖密碼</label>
-        <hint>用於簽署與驗證 Form Runner MCP 權杖的密碼 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
-    </fr-mcp-token-password>
+    <mcp-token-validity>
+        <label>MCP 權杖有效期限 (分鐘)</label>
+        <hint>MCP 權杖的有效時長（分鐘） &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
+    </mcp-token-validity>
+    <mcp-token-password>
+        <label>MCP 權杖密碼</label>
+        <hint>用於簽署與驗證 MCP 權杖的密碼 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </mcp-token-password>
     <format-input-date>
         <label>日期輸入格式</label>
         <hint>日期輸入格式遮罩，例如 &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; 或 &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

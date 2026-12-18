@@ -1710,7 +1710,7 @@ class ConfigurationUiE2eTest
                 mountCategoryTabs(doc, "detail-tab", "captcha-tab", "email-tab", "ai-tab", "mcp-tab")
 
                 // 1. MCP Token Password enforces >= 15 bytes + entropy and shows Generate button
-                activateControlWithEvent(resolveObject[XFormsControl]("set-fb-mcp-token-password-button").get.effectiveId)
+                activateControlWithEvent(resolveObject[XFormsControl]("set-mcp-token-password-button").get.effectiveId)
                 assert(resolveObject[XFormsControl]("generate-system-password-button").exists(_.isRelevant))
                 val mcpInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
                 setControlValueWithEventSearchNested(mcpInput.effectiveId, "short-mcp")
@@ -1799,7 +1799,7 @@ class ConfigurationUiE2eTest
                 ec.getRequest.getAttributesMap.remove(PropertyLoader.RequestPropertiesAttributeName)
 
                 val combinedProps = PropertyLoader.getPropertyStore(Option(ec.getRequest)).globalPropertySet
-                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fb.mcp.token.password").contains(strongMcpPass))
+                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.mcp.token.password").contains(strongMcpPass))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.ai.proxy.api-key").contains(shortVendorAiKey))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.smtp.credentials.*.*").contains(shortVendorSmtpPwd))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.transport.acme.order").contains("sendgrid"))

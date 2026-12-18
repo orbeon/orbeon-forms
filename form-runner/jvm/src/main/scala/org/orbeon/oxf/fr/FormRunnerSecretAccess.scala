@@ -41,8 +41,8 @@ object FormRunnerSecretAccess {
   val FieldEncryptionPasswordProperty        : String = "oxf.fr.field-encryption.password"
   val FieldEncryptionPasswordFallbackProperty: String = "oxf.fr.field-encryption.password.read-fallback"
   val AccessTokenPasswordProperty            : String = "oxf.fr.access-token.password"
-  val FbMcpTokenPasswordProperty             : String = "oxf.fb.mcp.token.password"
-  val FrMcpTokenPasswordProperty             : String = "oxf.fr.mcp.token.password"
+  val McpTokenPasswordProperty               : String = "oxf.fr.mcp.token.password"
+  val LegacyFbMcpTokenPasswordProperty       : String = "oxf.fb.mcp.token.password"
   val FbAiProxyApiKeyProperty                : String = "oxf.fb.ai.proxy.api-key"
   val FbAiProxyCaptchaPrivateKeyProperty     : String = "oxf.fb.ai.proxy.friendly-captcha.private-key"
   val FrAiProxyApiKeyProperty                : String = "oxf.fr.ai.proxy.api-key"
@@ -59,8 +59,8 @@ object FormRunnerSecretAccess {
     FieldEncryptionPasswordProperty,
     FieldEncryptionPasswordFallbackProperty,
     AccessTokenPasswordProperty,
-    FbMcpTokenPasswordProperty,
-    FrMcpTokenPasswordProperty,
+    McpTokenPasswordProperty,
+    LegacyFbMcpTokenPasswordProperty,
     FbAiProxyApiKeyProperty,
     FbAiProxyCaptchaPrivateKeyProperty,
     FrAiProxyApiKeyProperty,

@@ -789,9 +789,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   case class SystemSecretDef(
     key                   : String,
     propertyName          : String,
-    requiresStrongPassword: Boolean = true,
-    requiresSavedConfirm  : Boolean = false
-  )
+    requiresStrongPassword: Boolean      = true,
+    requiresSavedConfirm  : Boolean      = false,
+    legacyPropertyNames   : List[String] = Nil
+  ) {
+    def allAcceptedNames: List[String] =
+      propertyName :: legacyPropertyNames
+  }
 
   case class ScopedSystemSecretDef(
     key                  : String,
@@ -846,8 +850,13 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     SystemSecretDef("field-encryption-password",               FormRunnerSecretAccess.FieldEncryptionPasswordProperty,         requiresStrongPassword = true,  requiresSavedConfirm = true),
     SystemSecretDef("field-encryption-password-read-fallback", FormRunnerSecretAccess.FieldEncryptionPasswordFallbackProperty, requiresStrongPassword = true,  requiresSavedConfirm = true),
     SystemSecretDef("access-token-password",                   FormRunnerSecretAccess.AccessTokenPasswordProperty,             requiresStrongPassword = true,  requiresSavedConfirm = false),
-    SystemSecretDef("fb-mcp-token-password",                   FormRunnerSecretAccess.FbMcpTokenPasswordProperty,              requiresStrongPassword = true,  requiresSavedConfirm = false),
-    SystemSecretDef("fr-mcp-token-password",                   FormRunnerSecretAccess.FrMcpTokenPasswordProperty,              requiresStrongPassword = true,  requiresSavedConfirm = false),
+    SystemSecretDef(
+      key                    = "mcp-token-password",
+      propertyName           = FormRunnerSecretAccess.McpTokenPasswordProperty,
+      requiresStrongPassword = true,
+      requiresSavedConfirm   = false,
+      legacyPropertyNames    = List(FormRunnerSecretAccess.LegacyFbMcpTokenPasswordProperty)
+    ),
     SystemSecretDef("fb-ai-proxy-api-key",                     FormRunnerSecretAccess.FbAiProxyApiKeyProperty,                 requiresStrongPassword = false, requiresSavedConfirm = false),
     SystemSecretDef("fb-ai-captcha-private-key",               FormRunnerSecretAccess.FbAiProxyCaptchaPrivateKeyProperty,      requiresStrongPassword = false, requiresSavedConfirm = false),
     SystemSecretDef("fr-ai-proxy-api-key",                     FormRunnerSecretAccess.FrAiProxyApiKeyProperty,                 requiresStrongPassword = false, requiresSavedConfirm = false),
@@ -855,7 +864,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
   )
 
   private val SystemSecretsByPropertyName: Map[String, SystemSecretDef] =
-    SystemSecrets.map(s => s.propertyName -> s).toMap
+    SystemSecrets.flatMap(s => s.allAcceptedNames.map(_ -> s)).toMap
 
   val ScopedSystemSecrets: List[ScopedSystemSecretDef] = List(
     ScopedSystemSecretDef(
@@ -3134,54 +3143,50 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
     // 9b. Model Context Protocol (MCP)
     CuratedPropertyDef(
-      key          = "fb-mcp-enable",
-      category     = "mcp",
-      baseName     = "oxf.fb.mcp.enable",
-      xsType       = XsBoolean,
-      hasAppForm   = false,
-      defaultValue = "false"
+      key             = "fb-mcp-enable",
+      category        = "mcp",
+      baseName        = "oxf.fr.mcp.builder.enable",
+      xsType          = XsBoolean,
+      hasAppForm      = false,
+      defaultValue    = "false",
+      legacyBaseNames = List("oxf.fb.mcp.enable")
     ),
     CuratedPropertyDef(
-      key          = "fb-mcp-token-enable",
-      category     = "mcp",
-      baseName     = "oxf.fb.mcp.token.enable",
-      xsType       = XsBoolean,
-      hasAppForm   = false,
-      defaultValue = "true"
+      key             = "fb-mcp-token-enable",
+      category        = "mcp",
+      baseName        = "oxf.fr.mcp.builder.token.enable",
+      xsType          = XsBoolean,
+      hasAppForm      = false,
+      defaultValue    = "true",
+      legacyBaseNames = List("oxf.fb.mcp.token.enable")
     ),
     CuratedPropertyDef(
-      key           = "fb-mcp-token-validity",
-      category      = "mcp",
-      baseName      = "oxf.fb.mcp.token.validity",
-      xsType        = XsInteger,
-      hasAppForm    = false,
-      defaultValue  = "10080",
-      validationOpt = Some("non-negative-integer")
+      key             = "fr-mcp-enable",
+      category        = "mcp",
+      baseName        = "oxf.fr.mcp.runner.enable",
+      xsType          = XsBoolean,
+      hasAppForm      = false,
+      defaultValue    = "false",
+      legacyBaseNames = List("oxf.fr.mcp.enable")
     ),
     CuratedPropertyDef(
-      key          = "fr-mcp-enable",
-      category     = "mcp",
-      baseName     = "oxf.fr.mcp.enable",
-      xsType       = XsBoolean,
-      hasAppForm   = false,
-      defaultValue = "false"
+      key             = "fr-mcp-token-enable",
+      category        = "mcp",
+      baseName        = "oxf.fr.mcp.runner.token.enable",
+      xsType          = XsBoolean,
+      hasAppForm      = false,
+      defaultValue    = "true",
+      legacyBaseNames = List("oxf.fr.mcp.token.enable")
     ),
     CuratedPropertyDef(
-      key          = "fr-mcp-token-enable",
-      category     = "mcp",
-      baseName     = "oxf.fr.mcp.token.enable",
-      xsType       = XsBoolean,
-      hasAppForm   = false,
-      defaultValue = "true"
-    ),
-    CuratedPropertyDef(
-      key           = "fr-mcp-token-validity",
-      category      = "mcp",
-      baseName      = "oxf.fr.mcp.token.validity",
-      xsType        = XsInteger,
-      hasAppForm    = false,
-      defaultValue  = "10080",
-      validationOpt = Some("non-negative-integer")
+      key             = "mcp-token-validity",
+      category        = "mcp",
+      baseName        = "oxf.fr.mcp.token.validity",
+      xsType          = XsInteger,
+      hasAppForm      = false,
+      defaultValue    = "10080",
+      validationOpt   = Some("non-negative-integer"),
+      legacyBaseNames = List("oxf.fb.mcp.token.validity")
     ),
 
     // 10. Global Input / Output Formats
@@ -3348,6 +3353,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val catalog = ControlSettingsSupport.currentCatalog()
 
     val globalCuratedValues    = mutable.Map.empty[String, String]
+    val globalCuratedLegacy    = mutable.Set.empty[String]
     val globalDetailButtons    = new DetailButtonsScopeState
     val globalResourceValues   = mutable.LinkedHashMap.empty[ResourceOverrideKey, String]
     val globalResourceHtml     = mutable.Map.empty[ResourceOverrideKey, Boolean]
@@ -3355,7 +3361,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     val globalControlSettings  = mutable.LinkedHashMap.empty[String, mutable.LinkedHashMap[QName, (String, Boolean)]]
     val styleThemes            = mutable.LinkedHashMap.empty[String, StyleThemeState]
     val s3Configs              = mutable.LinkedHashMap.empty[String, S3ConfigState]
-    val systemSecretEnvelopes  = mutable.Map.empty[String, String]
+    val systemSecretEnvelopes  = mutable.Map.empty[String, (String, String)]
     val globalScopedSecrets    = mutable.Map.empty[String, (String, String)]
     val globalSecrets          = mutable.ListBuffer.empty[SecretEntry]
     val appFormOverrides       = mutable.LinkedHashMap.empty[OverrideScope, mutable.Map[String, String]]
@@ -3739,8 +3745,16 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
         if (isEncrypted && name.nonEmpty) {
           SystemSecretsByPropertyName.get(name) match {
-            case Some(sysDef) if profiles.isEmpty && processorName.isEmpty && foreignAttrs.isEmpty && ! systemSecretEnvelopes.contains(sysDef.key) =>
-              systemSecretEnvelopes.put(sysDef.key, value.trim)
+            case Some(sysDef)
+              if profiles.isEmpty && processorName.isEmpty && foreignAttrs.isEmpty &&
+                 (! systemSecretEnvelopes.contains(sysDef.key) ||
+                  (name == sysDef.propertyName && systemSecretEnvelopes(sysDef.key)._1 != sysDef.propertyName)) =>
+              systemSecretEnvelopes.put(sysDef.key, (name, value.trim))
+
+            case Some(sysDef)
+              if profiles.isEmpty && processorName.isEmpty && foreignAttrs.isEmpty && name != sysDef.propertyName =>
+              // Absorb legacy duplicate when canonical property is already present
+              ()
 
             case _ =>
               val matchedGlobalScopedOpt =
@@ -3876,16 +3890,24 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         ) {
           // Handled by specialized global / scoped editors
         } else {
-          val matchedGlobal =
+          val matchedGlobalOpt =
             if (foreignAttrs.isEmpty && profiles.isEmpty && processorName.isEmpty)
-              CuratedByGlobalName.get(name).filter(c => c.xsType == asType && ! globalCuratedValues.contains(c.key))
+              CuratedByGlobalName.get(name).filter(_.xsType == asType)
             else
               None
 
-          matchedGlobal match {
-            case Some(curated) =>
+          matchedGlobalOpt match {
+            case Some(curated) if ! globalCuratedValues.contains(curated.key) =>
               globalCuratedValues.put(curated.key, value)
-            case None =>
+              if (name != curated.globalPropertyName)
+                globalCuratedLegacy += curated.key
+            case Some(curated) if name == curated.globalPropertyName && globalCuratedLegacy(curated.key) =>
+              globalCuratedValues.put(curated.key, value)
+              globalCuratedLegacy -= curated.key
+            case Some(curated) if name != curated.globalPropertyName =>
+              // Absorb legacy duplicate when canonical property is already present
+              ()
+            case _ =>
               val matchedAppForm =
                 if (foreignAttrs.isEmpty && processorName.isEmpty)
                   CuratedAppFormList.view.flatMap { c =>
@@ -4509,7 +4531,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
 
   private def appendSystemSecretsBlock(
     parent   : Element,
-    envelopes: scala.collection.Map[String, String]
+    envelopes: scala.collection.Map[String, (String, String)]
   ): Unit = {
     val sysElem = parent.addElement("system-secrets")
     sysElem.addAttribute("kek-available", ConfigurationSecretCrypto.isKekAvailable.toString)
@@ -4519,13 +4541,18 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
     )
 
     for (sysDef <- SystemSecrets) {
-      val elem         = sysElem.addElement(sysDef.key)
-      val envelope     = envelopes.getOrElse(sysDef.key, "").trim
-      val externalSrc  = externalSourceForCandidates(List(sysDef.propertyName), None, envelope.nonEmpty)
+      val elem = sysElem.addElement(sysDef.key)
+      val (boundName, envelope) =
+        envelopes.get(sysDef.key) match {
+          case Some((bn, env)) => (bn.trimAllToOpt.getOrElse(sysDef.propertyName), env.trim)
+          case None            => (sysDef.propertyName, "")
+        }
+      val externalSrc  = externalSourceForCandidates(sysDef.allAcceptedNames, None, envelope.nonEmpty)
       val isConfigured = envelope.nonEmpty || externalSrc != "none"
-      val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(sysDef.propertyName, envelope, Map.empty)
+      val (kekStatus, kekScheme, kekKid) = inspectEnvelopeMetadata(boundName, envelope, Map.empty)
 
       elem.addAttribute("name",                     sysDef.propertyName)
+      elem.addAttribute("bound-property-name",      boundName)
       elem.addAttribute("requires-strong-password", sysDef.requiresStrongPassword.toString)
       elem.addAttribute("requires-saved-confirm",   sysDef.requiresSavedConfirm.toString)
       elem.addAttribute("envelope",                 envelope)
@@ -4844,7 +4871,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           SystemSecrets.find(_.key == trimmedKey).map { sysDef =>
             BootImportSpec(
               canonicalName          = sysDef.propertyName,
-              candidateNames         = List(sysDef.propertyName),
+              candidateNames         = sysDef.allAcceptedNames,
               profileOpt             = None,
               requiresStrongPassword = sysDef.requiresStrongPassword
             )
@@ -4957,20 +4984,28 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           elem     <- Option(sysElem.element(sysDef.key))
           envelope <- elem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
         } {
-          val updatedEnvelope =
-            ConfigurationSecretCrypto.rewrapToActiveKek(
-              fromPropertyName = sysDef.propertyName,
-              toPropertyName   = sysDef.propertyName,
-              envelope         = envelope
-            ).getOrElse(envelope)
-          val (status, scheme, kid) = inspectEnvelopeMetadata(sysDef.propertyName, updatedEnvelope, Map.empty)
-          val wasBase = elem.attributeValueOpt("session-base-envelope").contains(envelope)
-          elem.addAttribute("envelope",   updatedEnvelope)
-          if (wasBase)
-            elem.addAttribute("session-base-envelope", updatedEnvelope)
-          elem.addAttribute("kek-status", status)
-          elem.addAttribute("kek-scheme", scheme)
-          elem.addAttribute("kek-kid",    kid)
+          val boundPropName = elem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(sysDef.propertyName)
+          ConfigurationSecretCrypto.rewrapToActiveKek(
+            fromPropertyName = boundPropName,
+            toPropertyName   = sysDef.propertyName,
+            envelope         = envelope
+          ) match {
+            case Success(updatedEnvelope) =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(sysDef.propertyName, updatedEnvelope, Map.empty)
+              val wasBase = elem.attributeValueOpt("session-base-envelope").contains(envelope)
+              elem.addAttribute("envelope",            updatedEnvelope)
+              elem.addAttribute("bound-property-name", sysDef.propertyName)
+              if (wasBase)
+                elem.addAttribute("session-base-envelope", updatedEnvelope)
+              elem.addAttribute("kek-status", status)
+              elem.addAttribute("kek-scheme", scheme)
+              elem.addAttribute("kek-kid",    kid)
+            case Failure(_) =>
+              val (status, scheme, kid) = inspectEnvelopeMetadata(boundPropName, envelope, Map.empty)
+              elem.addAttribute("kek-status", status)
+              elem.addAttribute("kek-scheme", scheme)
+              elem.addAttribute("kek-kid",    kid)
+          }
         }
       }
 
@@ -5555,12 +5590,15 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         sysDef   <- SystemSecrets
         elem     <- Option(sysElem.element(sysDef.key)).toList
         envelope <- elem.attributeValueOpt("envelope").flatMap(_.trimAllToOpt)
-      } appendProperty(
-        name      = sysDef.propertyName,
-        xsType    = "xs:string",
-        value     = envelope,
-        encrypted = true
-      )
+      } {
+        val emittedName = elem.attributeValueOpt("bound-property-name").flatMap(_.trimAllToOpt).getOrElse(sysDef.propertyName)
+        appendProperty(
+          name      = emittedName,
+          xsType    = XsString,
+          value     = envelope,
+          encrypted = true
+        )
+      }
 
       def appendScopedSecretProperties(scopedElemOpt: Option[Element], app: String, form: String, scopeProfiles: String = ""): Unit =
         for {

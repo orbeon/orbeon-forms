@@ -544,6 +544,9 @@
     <fr-mcp-group>
         <label>Form Runner MCP Server</label>
     </fr-mcp-group>
+    <mcp-tokens-group>
+        <label>MCP Tokens</label>
+    </mcp-tokens-group>
     <security-permissions-group>
         <label>Form Runner Permissions</label>
     </security-permissions-group>
@@ -3266,7 +3269,7 @@
     </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Enable Form Builder MCP Server</label>
-        <hint>Enable the Model Context Protocol (MCP) server for Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
+        <hint>Enable the Model Context Protocol (MCP) server for Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.enable&lt;/code&gt;</hint>
         <item>
             <label>Default (No)</label>
             <value>__default__</value>
@@ -3282,7 +3285,7 @@
     </fb-mcp-enable>
     <fb-mcp-token-enable>
         <label>Require Token for Form Builder MCP Server</label>
-        <hint>Require token authentication for the Form Builder MCP server &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Require token authentication for the Form Builder MCP server &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.token.enable&lt;/code&gt;</hint>
         <item>
             <label>Default (Yes)</label>
             <value>__default__</value>
@@ -3296,17 +3299,9 @@
             <value>false</value>
         </item>
     </fb-mcp-token-enable>
-    <fb-mcp-token-validity>
-        <label>Form Builder MCP Token Validity (Minutes)</label>
-        <hint>Validity duration in minutes for Form Builder MCP tokens &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
-    </fb-mcp-token-validity>
-    <fb-mcp-token-password>
-        <label>Form Builder MCP Token Password</label>
-        <hint>Password used to sign and verify Form Builder MCP tokens &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
-    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Enable Form Runner MCP Server</label>
-        <hint>Enable the Model Context Protocol (MCP) server for Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
+        <hint>Enable the Model Context Protocol (MCP) server for Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.enable&lt;/code&gt;</hint>
         <item>
             <label>Default (No)</label>
             <value>__default__</value>
@@ -3322,7 +3317,7 @@
     </fr-mcp-enable>
     <fr-mcp-token-enable>
         <label>Require Token for Form Runner MCP Server</label>
-        <hint>Require token authentication for the Form Runner MCP server &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Require token authentication for the Form Runner MCP server &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.token.enable&lt;/code&gt;</hint>
         <item>
             <label>Default (Yes)</label>
             <value>__default__</value>
@@ -3336,14 +3331,14 @@
             <value>false</value>
         </item>
     </fr-mcp-token-enable>
-    <fr-mcp-token-validity>
-        <label>Form Runner MCP Token Validity (Minutes)</label>
-        <hint>Validity duration in minutes for Form Runner MCP tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
-    </fr-mcp-token-validity>
-    <fr-mcp-token-password>
-        <label>Form Runner MCP Token Password</label>
-        <hint>Password used to sign and verify Form Runner MCP tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
-    </fr-mcp-token-password>
+    <mcp-token-validity>
+        <label>MCP Token Validity (Minutes)</label>
+        <hint>Validity duration in minutes for MCP tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
+    </mcp-token-validity>
+    <mcp-token-password>
+        <label>MCP Token Password</label>
+        <hint>Password used to sign and verify MCP tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </mcp-token-password>
     <format-input-date>
         <label>Date Input Format</label>
         <hint>Date input format mask, e.g. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; or &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

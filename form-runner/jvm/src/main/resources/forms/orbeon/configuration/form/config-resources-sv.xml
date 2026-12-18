@@ -544,6 +544,9 @@
     <fr-mcp-group>
         <label>Form Runner MCP-server</label>
     </fr-mcp-group>
+    <mcp-tokens-group>
+        <label>MCP-tokens</label>
+    </mcp-tokens-group>
     <security-permissions-group>
         <label>Form Runner-behörigheter</label>
     </security-permissions-group>
@@ -3266,7 +3269,7 @@
     </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Aktivera MCP-server för Form Builder</label>
-        <hint>Aktivera Model Context Protocol (MCP)-servern för Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
+        <hint>Aktivera Model Context Protocol (MCP)-servern för Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.enable&lt;/code&gt;</hint>
         <item>
             <label>Standard (Nej)</label>
             <value>__default__</value>
@@ -3282,7 +3285,7 @@
     </fb-mcp-enable>
     <fb-mcp-token-enable>
         <label>Kräv åtkomstnyckel för Form Builder MCP-server</label>
-        <hint>Kräv autentisering med åtkomstnyckel för Form Builder MCP-servern &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Kräv autentisering med åtkomstnyckel för Form Builder MCP-servern &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.token.enable&lt;/code&gt;</hint>
         <item>
             <label>Standard (Ja)</label>
             <value>__default__</value>
@@ -3296,17 +3299,9 @@
             <value>false</value>
         </item>
     </fb-mcp-token-enable>
-    <fb-mcp-token-validity>
-        <label>Giltighetstid för åtkomstnyckel till Form Builder MCP (minuter)</label>
-        <hint>Giltighetstid i minuter för åtkomstnycklar till Form Builder MCP &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
-    </fb-mcp-token-validity>
-    <fb-mcp-token-password>
-        <label>Lösenord för Form Builder MCP-token</label>
-        <hint>Lösenord för att signera och verifiera Form Builder MCP-token &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
-    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Aktivera MCP-server för Form Runner</label>
-        <hint>Aktivera Model Context Protocol (MCP)-servern för Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
+        <hint>Aktivera Model Context Protocol (MCP)-servern för Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.enable&lt;/code&gt;</hint>
         <item>
             <label>Standard (Nej)</label>
             <value>__default__</value>
@@ -3322,7 +3317,7 @@
     </fr-mcp-enable>
     <fr-mcp-token-enable>
         <label>Kräv åtkomstnyckel för Form Runner MCP-server</label>
-        <hint>Kräv autentisering med åtkomstnyckel för Form Runner MCP-servern &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Kräv autentisering med åtkomstnyckel för Form Runner MCP-servern &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.token.enable&lt;/code&gt;</hint>
         <item>
             <label>Standard (Ja)</label>
             <value>__default__</value>
@@ -3336,14 +3331,14 @@
             <value>false</value>
         </item>
     </fr-mcp-token-enable>
-    <fr-mcp-token-validity>
-        <label>Giltighetstid för åtkomstnyckel till Form Runner MCP (minuter)</label>
-        <hint>Giltighetstid i minuter för åtkomstnycklar till Form Runner MCP &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
-    </fr-mcp-token-validity>
-    <fr-mcp-token-password>
-        <label>Lösenord för Form Runner MCP-token</label>
-        <hint>Lösenord för att signera och verifiera Form Runner MCP-token &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
-    </fr-mcp-token-password>
+    <mcp-token-validity>
+        <label>Giltighetstid för MCP-token (minuter)</label>
+        <hint>Giltighetstid i minuter för MCP-tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
+    </mcp-token-validity>
+    <mcp-token-password>
+        <label>Lösenord för MCP-tokens</label>
+        <hint>Lösenord för att signera och verifiera MCP-tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </mcp-token-password>
     <format-input-date>
         <label>Datumindataformat</label>
         <hint>Mask för datumindataformat, t.ex. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; eller &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

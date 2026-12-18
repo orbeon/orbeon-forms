@@ -544,6 +544,9 @@
     <fr-mcp-group>
         <label>Form Runner MCP サーバー</label>
     </fr-mcp-group>
+    <mcp-tokens-group>
+        <label>MCP トークン</label>
+    </mcp-tokens-group>
     <security-permissions-group>
         <label>Form Runner の権限</label>
     </security-permissions-group>
@@ -3266,7 +3269,7 @@
     </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Form Builder MCPサーバーを有効化</label>
-        <hint>Form Builder の Model Context Protocol (MCP) サーバーを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
+        <hint>Form Builder の Model Context Protocol (MCP) サーバーを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.enable&lt;/code&gt;</hint>
         <item>
             <label>デフォルト (いいえ)</label>
             <value>__default__</value>
@@ -3282,7 +3285,7 @@
     </fb-mcp-enable>
     <fb-mcp-token-enable>
         <label>Form Builder MCPサーバーにトークンを要求</label>
-        <hint>Form Builder MCPサーバーにトークン認証を要求する &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Form Builder MCPサーバーにトークン認証を要求する &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.token.enable&lt;/code&gt;</hint>
         <item>
             <label>デフォルト (はい)</label>
             <value>__default__</value>
@@ -3296,17 +3299,9 @@
             <value>false</value>
         </item>
     </fb-mcp-token-enable>
-    <fb-mcp-token-validity>
-        <label>Form Builder MCPトークンの有効期間 (分)</label>
-        <hint>Form Builder MCPトークンの分単位の有効期間 &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
-    </fb-mcp-token-validity>
-    <fb-mcp-token-password>
-        <label>Form Builder MCP トークン用パスワード</label>
-        <hint>Form Builder MCP トークンの署名および検証に使用するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
-    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Form Runner MCPサーバーを有効化</label>
-        <hint>Form Runner の Model Context Protocol (MCP) サーバーを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
+        <hint>Form Runner の Model Context Protocol (MCP) サーバーを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.enable&lt;/code&gt;</hint>
         <item>
             <label>デフォルト (いいえ)</label>
             <value>__default__</value>
@@ -3322,7 +3317,7 @@
     </fr-mcp-enable>
     <fr-mcp-token-enable>
         <label>Form Runner MCPサーバーにトークンを要求</label>
-        <hint>Form Runner MCPサーバーにトークン認証を要求する &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Form Runner MCPサーバーにトークン認証を要求する &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.token.enable&lt;/code&gt;</hint>
         <item>
             <label>デフォルト (はい)</label>
             <value>__default__</value>
@@ -3336,14 +3331,14 @@
             <value>false</value>
         </item>
     </fr-mcp-token-enable>
-    <fr-mcp-token-validity>
-        <label>Form Runner MCPトークンの有効期間 (分)</label>
-        <hint>Form Runner MCPトークンの分単位の有効期間 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
-    </fr-mcp-token-validity>
-    <fr-mcp-token-password>
-        <label>Form Runner MCP トークン用パスワード</label>
-        <hint>Form Runner MCP トークンの署名および検証に使用するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
-    </fr-mcp-token-password>
+    <mcp-token-validity>
+        <label>MCP トークンの有効期間 (分)</label>
+        <hint>MCP トークンの分単位の有効期間 &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
+    </mcp-token-validity>
+    <mcp-token-password>
+        <label>MCP トークン用パスワード</label>
+        <hint>MCP トークンの署名および検証に使用するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </mcp-token-password>
     <format-input-date>
         <label>日付入力フォーマット</label>
         <hint>日付入力フォーマットマスク（例: &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; または &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt;） &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

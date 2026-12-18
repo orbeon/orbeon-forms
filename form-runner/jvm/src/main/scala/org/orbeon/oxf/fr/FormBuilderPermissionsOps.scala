@@ -19,10 +19,12 @@ import org.orbeon.oxf.fr.permission.Operation
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.resources.ResourceManagerWrapper
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{CoreCrossPlatformSupport, XPath}
+import org.orbeon.oxf.util.{CoreCrossPlatformSupport, LoggerFactory, XPath}
 import org.orbeon.saxon.om.{DocumentInfo, NodeInfo}
 import org.orbeon.scaxon.NodeConversions.*
 import org.orbeon.scaxon.SimplePath.*
+
+import java.util.concurrent.ConcurrentHashMap
 
 
 trait FormBuilderPermissionsOps {
@@ -250,7 +252,7 @@ trait FormBuilderPermissionsOps {
   def createMcpToken(
     readwrite: Boolean
   ): String = {
-    val validityMinutes = CoreCrossPlatformSupport.properties.getIntOpt("oxf.fb.mcp.token.validity").getOrElse(0)
+    val validityMinutes = FormBuilderPermissionsOps.resolveMcpTokenValidityMinutes(CoreCrossPlatformSupport.properties)
     FormRunnerMcpToken.encryptToken(
       validity    = java.time.Duration.ofMinutes(validityMinutes),
       operations  = if (readwrite) Set(Operation.Read, Operation.Update) else Set(Operation.Read),
@@ -264,4 +266,25 @@ trait FormBuilderPermissionsOps {
   }
 }
 
-object FormBuilderPermissionsOps extends FormBuilderPermissionsOps
+object FormBuilderPermissionsOps extends FormBuilderPermissionsOps {
+
+  val McpTokenValidityProperty             : String = "oxf.fr.mcp.token.validity"
+  val LegacyFbMcpTokenValidityProperty     : String = "oxf.fb.mcp.token.validity"
+  val DefaultMcpTokenValidityMinutes       : Int    = 10080
+
+  private val Logger = LoggerFactory.createLogger(FormBuilderPermissionsOps.getClass)
+  private val warnedLegacyProperties = ConcurrentHashMap.newKeySet[String]()
+
+  private[fr] def resolveMcpTokenValidityMinutes(propertySet: PropertySet): Int = {
+    val canonicalOpt = propertySet.getIntOpt(McpTokenValidityProperty)
+    val legacyOpt    = propertySet.getIntOpt(LegacyFbMcpTokenValidityProperty)
+    legacyOpt match {
+      case Some(legacyVal) if canonicalOpt.forall(_ == DefaultMcpTokenValidityMinutes) =>
+        if (warnedLegacyProperties.add(LegacyFbMcpTokenValidityProperty))
+          Logger.warn(s"Deprecated MCP property `$LegacyFbMcpTokenValidityProperty` is in use; rename it to `$McpTokenValidityProperty`.")
+        legacyVal
+      case _ =>
+        canonicalOpt.getOrElse(0)
+    }
+  }
+}

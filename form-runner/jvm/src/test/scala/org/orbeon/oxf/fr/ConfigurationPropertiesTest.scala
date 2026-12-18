@@ -695,7 +695,7 @@ class ConfigurationPropertiesTest
           |    <property as="xs:string"  name="oxf.fr.detail.view.appearance.*.*"                  value="wizard"/>
           |    <property as="xs:boolean" name="oxf.xforms.analysis.calculate"                      value="true"/>
           |    <property as="xs:string"  name="oxf.fr.email.smtp.host.*.*"                         value="smtp.example.org"/>
-          |    <property as="xs:boolean" name="oxf.fb.mcp.enable"                                  value="true"/>
+          |    <property as="xs:boolean" name="oxf.fr.mcp.builder.enable"                          value="true"/>
           |    <property as="xs:string"  name="oxf.xforms.format.input.date"                       value="[D]/[M]/[Y]"/>
           |    <property as="xs:boolean" name="oxf.fr.authentication.user-menu.enable"             value="true"/>
           |    <property as="xs:string"  name="oxf.fr.default-language.acme.order"                 value="de"/>
@@ -719,7 +719,7 @@ class ConfigurationPropertiesTest
       assert(byName("oxf.fr.detail.view.appearance.*.*").getValue == "wizard")
       assert(byName("oxf.xforms.analysis.calculate").getValue == "true")
       assert(byName("oxf.fr.email.smtp.host.*.*").getValue == "smtp.example.org")
-      assert(byName("oxf.fb.mcp.enable").getValue == "true")
+      assert(byName("oxf.fr.mcp.builder.enable").getValue == "true")
       assert(byName("oxf.xforms.format.input.date").getValue == "[D]/[M]/[Y]")
       assert(byName("oxf.fr.authentication.user-menu.enable").getValue == "true")
       assert(byName("oxf.fr.default-language.acme.order").getValue == "de")
@@ -1376,11 +1376,10 @@ class ConfigurationPropertiesTest
       // 2. Round-trip curated properties across mcp, admin, caches, form-builder, navbar, appearance, summary, and detail
       val inputPropsXml =
         """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          |    <property as="xs:boolean" name="oxf.fb.mcp.enable"                                          value="true"/>
-          |    <property as="xs:boolean" name="oxf.fb.mcp.token.enable"                                    value="false"/>
-          |    <property as="xs:integer" name="oxf.fb.mcp.token.validity"                                  value="120"/>
-          |    <property as="xs:boolean" name="oxf.fr.mcp.enable"                                          value="true"/>
-          |    <property as="xs:boolean" name="oxf.fr.mcp.token.enable"                                    value="true"/>
+          |    <property as="xs:boolean" name="oxf.fr.mcp.builder.enable"                                  value="true"/>
+          |    <property as="xs:boolean" name="oxf.fr.mcp.builder.token.enable"                            value="false"/>
+          |    <property as="xs:boolean" name="oxf.fr.mcp.runner.enable"                                   value="true"/>
+          |    <property as="xs:boolean" name="oxf.fr.mcp.runner.token.enable"                             value="true"/>
           |    <property as="xs:integer" name="oxf.fr.mcp.token.validity"                                  value="90"/>
           |    <property as="xs:boolean" name="oxf.fr.analytics.enable"                                    value="true"/>
           |    <property as="xs:string"  name="oxf.fr.analytics.roles.*.*"                                 value="orbeon-admin"/>
@@ -1436,8 +1435,9 @@ class ConfigurationPropertiesTest
 
       // Check MCP category placement
       assert(curated.element("mcp").element("fb-mcp-enable").attributeValue("value") == "true")
+      assert(curated.element("mcp").element("fb-mcp-token-enable").attributeValue("value") == "false")
       assert(curated.element("mcp").element("fr-mcp-enable").attributeValue("value") == "true")
-      assert(curated.element("mcp").element("fr-mcp-token-validity").attributeValue("value") == "90")
+      assert(curated.element("mcp").element("mcp-token-validity").attributeValue("value") == "90")
 
       // Check sample-interval quantity decomposition, forms-admin-roles, console-roles, and wizard-steps multi-token selection normalization
       assert(curated.element("admin").element("forms-admin-roles").attributeValue("override") == "true")
@@ -1471,10 +1471,12 @@ class ConfigurationPropertiesTest
       // Round-trip back to <properties>
       val roundTripDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
       val defs         = PropertyStore.parseToPropertyDefinitions(roundTripDoc).asScala
-      assert(defs.size == 48)
+      assert(defs.size == 47)
       val byName = defs.map(d => d.getName -> d.getValue.toString).toMap
-      assert(byName("oxf.fr.mcp.enable") == "true")
-      assert(byName("oxf.fb.mcp.token.validity") == "120")
+      assert(byName("oxf.fr.mcp.builder.enable") == "true")
+      assert(byName("oxf.fr.mcp.builder.token.enable") == "false")
+      assert(byName("oxf.fr.mcp.runner.enable") == "true")
+      assert(byName("oxf.fr.mcp.token.validity") == "90")
       assert(byName("oxf.fr.forms-admin.roles") == "forms-admin, release-mgr")
       assert(byName("oxf.fr.console.roles") == "sre-ops, monitor")
       assert(byName("oxf.fr.console.history.sample-interval") == "10s")
@@ -1782,7 +1784,8 @@ class ConfigurationPropertiesTest
             assert(root.element("curated").element("captcha").element("recaptcha-v3-score-threshold").attributeValue("value") == "0.7")
 
             // Global secrets & exact boot detection (`oxf.fr.email.smtp.credentials.*.*` is `"boot"` on Global, `"none"` on `acme / order`!)
-            assert(root.element("system-secrets").element("fb-mcp-token-password").attributeValue("kek-status") == "active")
+            assert(root.element("system-secrets").element("mcp-token-password").attributeValue("kek-status") == "active")
+            assert(root.element("system-secrets").element("mcp-token-password").attributeValue("bound-property-name") == "oxf.fb.mcp.token.password")
             assert(root.element("system-secrets").element("fr-ai-proxy-api-key").attributeValue("kek-status") == "active")
             assert(root.element("scoped-secrets").element("email-smtp-credentials").attributeValue("external-source") == "boot")
 
@@ -1819,6 +1822,8 @@ class ConfigurationPropertiesTest
             assert(acmeClaim.element("scoped-secrets").element("email-sendgrid-api-key").attributeValue("kek-status") == "fallback")
 
             FormRunnerConfiguration.rewrapAllSecretsInConfigurationDom(configFallback)
+            assert(root.element("system-secrets").element("mcp-token-password").attributeValue("kek-status") == "active")
+            assert(root.element("system-secrets").element("mcp-token-password").attributeValue("bound-property-name") == "oxf.fr.mcp.token.password")
             assert(root.element("scoped-secrets").element("recaptcha-v2-private-key").attributeValue("kek-status") == "active")
             assert(root.element("scoped-secrets").element("recaptcha-v2-private-key").attributeValue("bound-property-name") == "oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*")
             assert(acmeClaim.element("scoped-secrets").element("email-sendgrid-api-key").attributeValue("kek-status") == "active")
@@ -1828,7 +1833,7 @@ class ConfigurationPropertiesTest
 
         ConfigurationSecretCrypto.withTestBootPropertySet(bootPs(kek2)) {
           val byName = rewrappedDoc.getRootElement.elements("property").map(p => p.attributeValue("name") -> p).toMap
-          assert(ConfigurationSecretCrypto.decrypt("oxf.fb.mcp.token.password", byName("oxf.fb.mcp.token.password").attributeValue("value")).get._1 == "Builder-MCP-Strong-Token-2026!")
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.mcp.token.password", byName("oxf.fr.mcp.token.password").attributeValue("value")).get._1 == "Builder-MCP-Strong-Token-2026!")
           assert(ConfigurationSecretCrypto.decrypt("oxf.fr.ai.proxy.api-key", byName("oxf.fr.ai.proxy.api-key").attributeValue("value")).get._1 == "AIza-FR-Key")
           assert(ConfigurationSecretCrypto.decrypt("oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*", byName("oxf.xforms.xbl.fr.recaptcha.v2.private-key.*.*").attributeValue("value")).get._1 == "legacy-v2-secret")
           assert(ConfigurationSecretCrypto.decrypt("oxf.fr.email.sendgrid.api-key.acme.claim", byName("oxf.fr.email.sendgrid.api-key.acme.claim").attributeValue("value")).get._1 == "SG.acme-order-secret")
@@ -1938,6 +1943,71 @@ class ConfigurationPropertiesTest
         assert(FormRunner.captchaComponent("orbeon", "builder").isEmpty)
         assert(FormRunner.captchaComponent("orbeon", "configuration").isEmpty)
         assert(FormRunner.captchaComponent("orbeon", "theme-preview").isEmpty)
+      }
+    }
+
+    it("must migrate legacy 2025.1.2 `oxf.fb.mcp.*` properties and import legacy boot `oxf.fb.mcp.token.password` (#8251)") {
+      // 1. Legacy-only 2025.1.2 properties migrate into the unified MCP curated controls and emit canonical `oxf.fr.mcp.*` names
+      val legacyMcpXml =
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          |    <property as="xs:boolean" name="oxf.fb.mcp.enable"         value="true"/>
+          |    <property as="xs:boolean" name="oxf.fb.mcp.token.enable"   value="false"/>
+          |    <property as="xs:integer" name="oxf.fb.mcp.token.validity" value="525600"/>
+          |</properties>""".stripMargin
+
+      val migratedDoc     = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(legacyMcpXml))
+      val migratedMcpElem = migratedDoc.getRootElement.element("curated").element("mcp")
+      assert(migratedDoc.getRootElement.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
+      assert(migratedMcpElem.element("fb-mcp-enable").attributeValue("value") == "true")
+      assert(migratedMcpElem.element("fb-mcp-token-enable").attributeValue("value") == "false")
+      assert(migratedMcpElem.element("mcp-token-validity").attributeValue("override") == "true")
+      assert(migratedMcpElem.element("mcp-token-validity").attributeValue("value") == "525600")
+
+      val outByName =
+        FormRunnerConfiguration.configurationDomToPropertiesDom(migratedDoc)
+          .getRootElement.elements("property")
+          .map(e => e.attributeValue("name") -> e.attributeValue("value"))
+          .toMap
+      assert(outByName == Map(
+        "oxf.fr.mcp.builder.enable"       -> "true",
+        "oxf.fr.mcp.builder.token.enable" -> "false",
+        "oxf.fr.mcp.token.validity"       -> "525600"
+      ))
+
+      // 2. When both legacy and canonical validity appear (in either order), canonical wins without leaking into <custom-properties>
+      val bothOrderDoc =
+        FormRunnerConfiguration.propertiesDomToConfigurationDom(
+          IOSupport.readOrbeonDom(
+            """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              |    <property as="xs:integer" name="oxf.fb.mcp.token.validity" value="525600"/>
+              |    <property as="xs:integer" name="oxf.fr.mcp.token.validity" value="1440"/>
+              |</properties>""".stripMargin
+          )
+        )
+      assert(bothOrderDoc.getRootElement.element("custom-properties").elements("property").forall(_.attributeValue("name") == ""))
+      assert(bothOrderDoc.getRootElement.element("curated").element("mcp").element("mcp-token-validity").attributeValue("value") == "1440")
+
+      // 3. Boot `oxf.fb.mcp.token.password` in `properties-local.xml` is detected as `external-source="boot"` and imports into encrypted `oxf.fr.mcp.token.password`
+      val kek     = "Root-Kek-For-Mcp-Boot-Import-2026-Strong!"
+      val bootMcp = "Legacy-2025-1-2-Mcp-Password-Strong!"
+      val bootPs  =
+        PropertySet.forTests(Seq(
+          PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyProperty, XMLConstants.XS_STRING_QNAME, kek),
+          PropertyParams(Map.empty, "oxf.fb.mcp.token.password",               XMLConstants.XS_STRING_QNAME, bootMcp)
+        ))
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs) {
+          val emptyConfig = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom("<properties/>"))
+          val mcpSecElem  = emptyConfig.getRootElement.element("system-secrets").element("mcp-token-password")
+          assert(mcpSecElem.attributeValue("external-source") == "boot")
+          assert(mcpSecElem.attributeValue("saved-configured") == "true")
+
+          val importRes = FormRunnerConfiguration.importBootSecretToResultDom("system", "mcp-token-password", "", "", "").getRootElement
+          assert(importRes.attributeValue("ok") == "true")
+          assert(importRes.attributeValue("bound-property-name") == "oxf.fr.mcp.token.password")
+          assert(ConfigurationSecretCrypto.decrypt("oxf.fr.mcp.token.password", importRes.attributeValue("envelope")).get._1 == bootMcp)
+        }
       }
     }
   }

@@ -544,6 +544,9 @@
     <fr-mcp-group>
         <label>Form Runner MCP-kiszolgáló</label>
     </fr-mcp-group>
+    <mcp-tokens-group>
+        <label>MCP-tokenek</label>
+    </mcp-tokens-group>
     <security-permissions-group>
         <label>Form Runner jogosultságok</label>
     </security-permissions-group>
@@ -3266,7 +3269,7 @@
     </fr-ai-captcha-private-key>
     <fb-mcp-enable>
         <label>Form Builder MCP-kiszolgáló engedélyezése</label>
-        <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Builder számára &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.enable&lt;/code&gt;</hint>
+        <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Builder számára &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.enable&lt;/code&gt;</hint>
         <item>
             <label>Alapértelmezett (Nem)</label>
             <value>__default__</value>
@@ -3282,7 +3285,7 @@
     </fb-mcp-enable>
     <fb-mcp-token-enable>
         <label>Token megkövetelése a Form Builder MCP-kiszolgálóhoz</label>
-        <hint>Tokenalapú hitelesítés megkövetelése a Form Builder MCP-kiszolgálóhoz &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Tokenalapú hitelesítés megkövetelése a Form Builder MCP-kiszolgálóhoz &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.builder.token.enable&lt;/code&gt;</hint>
         <item>
             <label>Alapértelmezett (Igen)</label>
             <value>__default__</value>
@@ -3296,17 +3299,9 @@
             <value>false</value>
         </item>
     </fb-mcp-token-enable>
-    <fb-mcp-token-validity>
-        <label>Form Builder MCP-token érvényessége (perc)</label>
-        <hint>A Form Builder MCP-tokenek érvényességi időtartama percben &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.validity&lt;/code&gt;</hint>
-    </fb-mcp-token-validity>
-    <fb-mcp-token-password>
-        <label>Form Builder MCP-tokenek jelszava</label>
-        <hint>A Form Builder MCP-tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fb.mcp.token.password&lt;/code&gt;</hint>
-    </fb-mcp-token-password>
     <fr-mcp-enable>
         <label>Form Runner MCP-kiszolgáló engedélyezése</label>
-        <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Runner számára &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.enable&lt;/code&gt;</hint>
+        <hint>A Model Context Protocol (MCP) kiszolgáló engedélyezése a Form Runner számára &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.enable&lt;/code&gt;</hint>
         <item>
             <label>Alapértelmezett (Nem)</label>
             <value>__default__</value>
@@ -3322,7 +3317,7 @@
     </fr-mcp-enable>
     <fr-mcp-token-enable>
         <label>Token megkövetelése a Form Runner MCP-kiszolgálóhoz</label>
-        <hint>Tokenalapú hitelesítés megkövetelése a Form Runner MCP-kiszolgálóhoz &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.enable&lt;/code&gt;</hint>
+        <hint>Tokenalapú hitelesítés megkövetelése a Form Runner MCP-kiszolgálóhoz &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.runner.token.enable&lt;/code&gt;</hint>
         <item>
             <label>Alapértelmezett (Igen)</label>
             <value>__default__</value>
@@ -3336,14 +3331,14 @@
             <value>false</value>
         </item>
     </fr-mcp-token-enable>
-    <fr-mcp-token-validity>
-        <label>Form Runner MCP-token érvényessége (perc)</label>
-        <hint>A Form Runner MCP-tokenek érvényességi időtartama percben &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
-    </fr-mcp-token-validity>
-    <fr-mcp-token-password>
-        <label>Form Runner MCP-tokenek jelszava</label>
-        <hint>A Form Runner MCP-tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
-    </fr-mcp-token-password>
+    <mcp-token-validity>
+        <label>MCP-token érvényessége (perc)</label>
+        <hint>Az MCP-tokenek érvényességi időtartama percben &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.validity&lt;/code&gt;</hint>
+    </mcp-token-validity>
+    <mcp-token-password>
+        <label>MCP-tokenek jelszava</label>
+        <hint>Az MCP-tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.mcp.token.password&lt;/code&gt;</hint>
+    </mcp-token-password>
     <format-input-date>
         <label>Dátumbeviteli formátum</label>
         <hint>Dátumbeviteli formátummaszk, pl. &lt;code&gt;[M]/[D]/[Y]&lt;/code&gt; vagy &lt;code&gt;[D]/[M]/[Y]&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.xforms.format.input.date&lt;/code&gt;</hint>

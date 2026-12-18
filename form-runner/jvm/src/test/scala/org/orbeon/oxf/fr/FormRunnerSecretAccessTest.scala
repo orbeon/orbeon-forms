@@ -130,7 +130,8 @@ class FormRunnerSecretAccessTest
         val escalatedSysEnv  = ConfigurationSecretCrypto.encrypt("oxf.fr.access-token.password", "Access-Token-Key-2026!", escalatedSysExt)
         val escalatedSmtpEnv = ConfigurationSecretCrypto.encrypt("oxf.xforms.xbl.fr.friendly-captcha.private-key.hr.onboarding", "Escalated-Captcha!", escalatedSysExt)
         val regularPropEnv   = ConfigurationSecretCrypto.encrypt("oxf.custom.my-regular-prop", "regular-prop-secret")
-        val fbMcpEnv         = ConfigurationSecretCrypto.encrypt("oxf.fb.mcp.token.password", "Mcp-Builder-Signing-Pass-2026!")
+        val frMcpEnv         = ConfigurationSecretCrypto.encrypt("oxf.fr.mcp.token.password", "Mcp-Shared-Signing-Pass-2026!")
+        val fbMcpEnv         = ConfigurationSecretCrypto.encrypt("oxf.fb.mcp.token.password", "Mcp-Builder-Legacy-Pass-2026!")
         val frAiApiEnv       = ConfigurationSecretCrypto.encrypt("oxf.fr.ai.proxy.api-key", "AIza-ShortKey")
         val smtpGlobalEnv    = ConfigurationSecretCrypto.encrypt("oxf.fr.email.smtp.credentials.*.*", "smtp-app-pwd")
         val sendgridScoped   = ConfigurationSecretCrypto.encrypt("oxf.fr.email.sendgrid.api-key.hr.onboarding", "SG.short-token")
@@ -155,6 +156,7 @@ class FormRunnerSecretAccessTest
              |        name="oxf.fr.field-encryption.password"
              |        encrypted="true"
              |        value="$fieldEncEnv"/>
+             |    <property as="xs:string" name="oxf.fr.mcp.token.password" encrypted="true" value="$frMcpEnv"/>
              |    <property as="xs:string" name="oxf.fb.mcp.token.password" encrypted="true" value="$fbMcpEnv"/>
              |    <property as="xs:string" name="oxf.fr.ai.proxy.api-key" encrypted="true" value="$frAiApiEnv"/>
              |    <property as="xs:string" name="oxf.fr.email.smtp.credentials.*.*" encrypted="true" value="$smtpGlobalEnv"/>
@@ -196,7 +198,8 @@ class FormRunnerSecretAccessTest
         // Valid plain and encrypted properties are loaded and unwrapped
         assert(ps.getNonBlankString("oxf.fr.default-language.*.*").contains("fr"))
         assert(ps.getNonBlankString("oxf.fr.field-encryption.password").contains("Field-Enc-Key-2026-Strong!99"))
-        assert(ps.getNonBlankString("oxf.fb.mcp.token.password").contains("Mcp-Builder-Signing-Pass-2026!"))
+        assert(ps.getNonBlankString("oxf.fr.mcp.token.password").contains("Mcp-Shared-Signing-Pass-2026!"))
+        assert(ps.getNonBlankString("oxf.fb.mcp.token.password").contains("Mcp-Builder-Legacy-Pass-2026!"))
         assert(ps.getNonBlankString("oxf.fr.ai.proxy.api-key").contains("AIza-ShortKey"))
         assert(ps.getNonBlankString("oxf.fr.email.smtp.credentials.*.*").contains("smtp-app-pwd"))
         assert(ps.getNonBlankString("oxf.fr.email.sendgrid.api-key.hr.onboarding").contains("SG.short-token"))

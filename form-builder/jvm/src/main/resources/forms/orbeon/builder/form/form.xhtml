@@ -151,7 +151,13 @@
                             <fr:color-scheme-selector/>
                         </xh:li>
                     </xh:ul>
-                    <xf:trigger appearance="minimal" ref=".[string(xxf:property('oxf.fb.mcp.enable')) = 'true' and string(xxf:property('oxf.fb.mcp.token.enable')) = 'true']">
+                    <xf:trigger
+                        appearance="minimal"
+                        ref=".[
+                            (string(xxf:property('oxf.fr.mcp.builder.enable')) = 'true' or string(xxf:property('oxf.fb.mcp.enable')) = 'true') and
+                            string(xxf:property('oxf.fr.mcp.builder.token.enable')) = 'true' and
+                            not(string(xxf:property('oxf.fb.mcp.token.enable')) = 'false')
+                        ]">
                         <xf:label><xh:i class="fa fa-key fa-fw" title="{xxf:r('mcp-token-dialog.label', '|fr-fr-resources|')}"/></xf:label>
                         <xf:action event="DOMActivate">
                             <xf:dispatch name="fb-show-dialog" targetid="dialog-mcp-token"/>

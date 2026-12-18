@@ -92,13 +92,14 @@ trait FormRunnerSupport extends DocumentTestBase {
     }
   }
 
-  // Insert the data of a document, with its row in the index, which the search reads
+  // Insert the data or the draft of a document, with its row in the index, which the search reads
   def insertFormData(
     connection : Connection,
     appForm    : AppForm,
     documentId : String,
     usernameOpt: Option[String] = None,
-    groupOpt   : Option[String] = None
+    groupOpt   : Option[String] = None,
+    isDraft    : Boolean        = false
   ): Unit = {
 
     val now = new Timestamp(System.currentTimeMillis())
@@ -112,7 +113,7 @@ trait FormRunnerSupport extends DocumentTestBase {
       ps.setString   (6, appForm.form)
       ps.setInt      (7, 1)
       ps.setString   (8, documentId)
-      ps.setString   (9, "N")
+      ps.setString   (9, if (isDraft) "Y" else "N")
     }
 
     val addDataSql =

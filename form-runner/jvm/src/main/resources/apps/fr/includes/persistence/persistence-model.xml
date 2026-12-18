@@ -137,7 +137,9 @@
             <xf:action if="$is-singleton">
 
                 <!-- Is there any non-draft data for this form that the user can edit? -->
-                <xf:setvalue context="instance('fr-search-request')/drafts" value="'exclude'"/>
+                <xf:insert
+                    context="instance('fr-search-request')"
+                    origin="xf:element('drafts', 'exclude')"/>
                 <xf:send submission="fr-search-submission"/>
                 <xf:var name="existing-non-draft-docs" value="instance('fr-search-response')/document"/>
 

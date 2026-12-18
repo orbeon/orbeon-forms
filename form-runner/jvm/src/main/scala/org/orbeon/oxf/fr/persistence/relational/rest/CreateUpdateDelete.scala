@@ -489,11 +489,13 @@ trait CreateUpdateDelete {
           case IndexedControlsResult.NotFound   => None
         }
 
-    // `true` if request is for a singleton form's XML data creation `PUT`
+    // `true` if request is for a singleton form's XML data creation `PUT`. This doesn't apply to drafts: when editing
+    // existing data, the first draft doesn't have a row yet, but the search finds the existing data.
     val allowCreateOnlyIfSearchEmpty =
-      req.forData             &&
-      ! delete                &&
-      req.existingRow.isEmpty &&
+      req.forData                      &&
+      ! req.dataPart.exists(_.isDraft) &&
+      ! delete                         &&
+      req.existingRow.isEmpty          &&
       req.singleton.getOrElse(false)
 
     // Update database

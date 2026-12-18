@@ -99,6 +99,28 @@ class SingletonTest
         }
       }
     }
+
+    it("PUT draft should succeed for singleton form when the data exists") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("singleton with data") { (_, provider) =>
+          val formName = "singleton-with-data"
+          createSingletonForm(provider, isSingleton = true, formName)
+          val prefix   = HttpCall.crudURLPrefix(provider, formName)
+          val draftURL = prefix + "draft/1/data.xml"
+          val dataURL1 = prefix + "data/1/data.xml"
+          val dataURL2 = prefix + "data/2/data.xml"
+          val formData = HttpCall.XML(<form/>.toDocument)
+
+          HttpAssert.put(dataURL1, Specific(1), formData, StatusCode.Created)
+          // Simulate autosave while editing the existing data: first draft, then update of the draft
+          HttpAssert.put(draftURL, Specific(1), formData, StatusCode.Created)
+          HttpAssert.put(draftURL, Specific(1), formData, StatusCode.NoContent)
+          // Saving the existing data still works, and creating other data is still a conflict
+          HttpAssert.put(dataURL1, Specific(1), formData, StatusCode.NoContent)
+          HttpAssert.put(dataURL2, Specific(1), formData, StatusCode.Conflict)
+        }
+      }
+    }
   }
 
   describe("Singleton: concurrent attempts to create new form data") {

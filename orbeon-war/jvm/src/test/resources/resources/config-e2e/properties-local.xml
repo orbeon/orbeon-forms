@@ -332,4 +332,63 @@
         name="oxf.fr.navbar.revision-history.enable.e2e-history.*"
         value="true"/>
 
+    <!-- Phase 5: Non-versioned persistence provider alias (`#3071`) & Form Builder static/pre-attached images email check -->
+    <property
+        as="xs:string"
+        name="oxf.fr.persistence.provider.e2e-unversioned.*.*"
+        value="sqlite-unversioned"/>
+    <property
+        as="xs:anyURI"
+        name="oxf.fr.persistence.sqlite-unversioned.uri"
+        value="/fr/service/sqlite"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.persistence.sqlite-unversioned.datasource"
+        value="sqlite"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.persistence.sqlite-unversioned.versioning"
+        value="false"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.persistence.sqlite-unversioned.autosave"
+        value="true"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.persistence.sqlite-unversioned.lease"
+        value="true"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.persistence.sqlite-unversioned.reindex"
+        value="true"/>
+
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-fb-images.*"
+        value="summary pdf email save-final"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.smtp.host.e2e-fb-images.*"
+        value="host.docker.internal"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.smtp.port.e2e-fb-images.*"
+        value="30250"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.from.e2e-fb-images.*"
+        value="sender@orbeon.example.org"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.to.e2e-fb-images.*"
+        value="recipient@orbeon.example.org"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.email.attach-pdf.e2e-fb-images.*"
+        value="false"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.attach-files.e2e-fb-images.*"
+        value="all"/>
+
 </properties>

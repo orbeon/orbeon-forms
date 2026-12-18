@@ -14,6 +14,7 @@
 package org.orbeon.fr.e2e
 
 import com.microsoft.playwright.{Browser, Playwright}
+import org.orbeon.fr.DockerSupport
 import org.orbeon.fr.DockerSupport.{eventuallyAsTry, removeContainerByName, runContainer}
 import org.orbeon.fr.{ClientTestSupport, PlaywrightRuntimeConfig, TestCredentials}
 import org.orbeon.oxf.externalcontext.Credentials
@@ -42,11 +43,15 @@ object E2eEnvironment {
 
   import Private.*
 
-  val ContainerName         = "E2eFormRunnerTomcat"
-  val E2eServerExternalPort = 8890
-  val E2eSmtpPort           = 30250
-  val E2eHttpCapturePort    = 30251
-  val TomcatImageName       = "tomcat:9.0.109-jdk17-temurin-noble"
+  val ContainerName: String =
+    WorktreeSlotOpt.fold("E2eFormRunnerTomcat")(slot => s"E2eFormRunnerTomcat-$slot")
+
+  val E2eServerExternalPort: Int =
+    WorktreeSlotOpt.fold(8890)(slot => 8900 + (math.abs(slot.hashCode) % 80))
+
+  val E2eSmtpPort        = 30250
+  val E2eHttpCapturePort = 30251
+  val TomcatImageName    = "tomcat:9.0.109-jdk17-temurin-noble"
 
   def serverUrl: String =
     PlaywrightRuntimeConfig.externalServerUrlOpt
@@ -89,7 +94,7 @@ object E2eEnvironment {
             .orElse(sys.env.get("ORBEON_TEST_TOMCAT_XMX"))
             .map(_.trim)
             .filter(_.nonEmpty)
-            .getOrElse("4g")
+            .getOrElse("3g")
 
         val args = (
           List("-it", "--add-host=host.docker.internal:host-gateway", s"-e ORBEON_TOMCAT_XMX=$tomcatXmx") :::
@@ -131,6 +136,18 @@ object E2eEnvironment {
   }
 
   private object Private {
+
+    val WorktreeSlotOpt: Option[String] = {
+      val normalized = DockerSupport.BaseDirectory.replace('\\', '/')
+      val marker     = "/.worktrees/"
+      val idx        = normalized.indexOf(marker)
+      if (idx >= 0) {
+        val name      = normalized.substring(idx + marker.length).takeWhile(_ != '/')
+        val sanitized = name.replaceAll("[^A-Za-z0-9_-]", "-")
+        Option.when(sanitized.nonEmpty)(sanitized)
+      } else
+        None
+    }
 
     val LocalResourcesDir       = "$BASE_DIRECTORY/orbeon-war/jvm/src/test/resources"
     val LocalOrbeonResourcesDir = s"$LocalResourcesDir/resources"

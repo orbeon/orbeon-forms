@@ -591,6 +591,34 @@ class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
     ).asInstanceOf[String]
   }
 
+  def writeEditSourceXmlAndApply(editSourceDialog: Locator, newXml: String): Unit = {
+    editSourceDialog.locator(".CodeMirror").first().click()
+    page.evaluate(
+      """(xml) => {
+        |  const cmEl = document.querySelector('dialog.fb-edit-source-dialog[open] .CodeMirror');
+        |  if (!cmEl || !cmEl.CodeMirror) throw new Error('CodeMirror instance not found in Edit Source dialog');
+        |  const cm = cmEl.CodeMirror;
+        |  cm.focus();
+        |  cm.replaceRange(xml, { line: 0, ch: 0 }, { line: cm.lineCount(), ch: 0 }, '+input');
+        |}""".stripMargin,
+      newXml
+    )
+    // Click the dialog header to trigger a real browser `focusout` from `.xbl-fr-code-mirror`, flushing the value to XForms
+    editSourceDialog.locator(".xxforms-dialog-head").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+
+    val applyBtn = editSourceDialog.locator("[id*='apply-trigger'] button").first()
+    applyBtn.click()
+    ajaxServer.waitForAllEventsProcessed()
+
+    // `dialog-edit-source.xbl` asks for a second click on Apply when non-blocking structure warnings are shown
+    if (editSourceDialog.isVisible && editSourceDialog.locator(".fb-validation-error").count() == 0) {
+      applyBtn.click()
+      ajaxServer.waitForAllEventsProcessed()
+    }
+    PlaywrightLocatorSupport.waitForHidden(editSourceDialog)
+  }
+
   def closeEditSourceCancel(editSourceDialog: Locator): Unit = {
     editSourceDialog.locator("[id*='cancel-trigger'] button, .fr-dialog-buttons button:has-text('Cancel')").first().click()
     ajaxServer.waitForAllEventsProcessed()
@@ -614,6 +642,13 @@ class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
     page.locator("[id$='open-http-services-trigger'] button").first().click()
     ajaxServer.waitForAllEventsProcessed()
     PlaywrightLocatorSupport.waitForVisible(page.locator("dialog[id*='dialog-http-services'][open]"))
+  }
+
+  def openDatabaseServicesDialog(): Locator = {
+    switchToolboxTab("Advanced")
+    page.locator("[id$='open-database-services-trigger'] button").first().click()
+    ajaxServer.waitForAllEventsProcessed()
+    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog#fb-database-service-dialog[open]"))
   }
 
   def openActionsDialog(): Locator = {

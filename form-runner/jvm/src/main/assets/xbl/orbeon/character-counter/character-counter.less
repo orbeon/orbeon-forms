@@ -56,7 +56,7 @@
                     min-width: 28px; // try to fit 3 digits without widening
                     text-align: center;
                     box-sizing: border-box;
-                    opacity: 0.4;
+                    opacity: var(--orbeon-control-counter-opacity);
                     transition: opacity 0.2s ease;
 
                     &.fr-charcounter-over {
@@ -78,7 +78,7 @@
 
             &:hover > .fr-charcounter-count .xforms-output,
             &:focus-within > .fr-charcounter-count .xforms-output {
-                opacity: 0.8;
+                opacity: var(--orbeon-control-counter-highlight-opacity);
             }
         }
     }

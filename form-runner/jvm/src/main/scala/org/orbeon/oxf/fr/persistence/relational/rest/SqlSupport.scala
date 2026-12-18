@@ -17,7 +17,7 @@ import org.orbeon.oxf.fr.persistence.relational.*
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
 
-import java.sql.{PreparedStatement, Timestamp}
+import java.sql.{Connection, PreparedStatement, Timestamp}
 
 
 object SqlSupport {
@@ -44,11 +44,15 @@ object SqlSupport {
   def joinColumns(cols: Seq[String], t1: String, t2: String): String =
     cols.map(c => s"$t1.$c = $t2.$c").mkString(" AND ")
 
-  private type ParamSetterFunc = (PreparedStatement, Int) => Unit
+  private val NoopCleanup: () => Unit = () => ()
 
-  private def param[T](setter: PreparedStatement => (Int, T) => Unit, value: => T): ParamSetterFunc = {
-    (ps: PreparedStatement, i: Int) => setter(ps)(i, value)
-  }
+  private type ParamSetterFunc = (Connection, PreparedStatement, Int) => (() => Unit)
+
+  private def param[T](setter: PreparedStatement => (Int, T) => Unit, value: => T): ParamSetterFunc =
+    (_, ps: PreparedStatement, i: Int) => {
+      setter(ps)(i, value)
+      NoopCleanup
+    }
 
   case class Col(
     name                   : String,
@@ -67,8 +71,8 @@ object SqlSupport {
     propertySet            : PropertySet
   ): List[Col]  = {
 
-    val xmlCol = Provider.xmlColInsert(req.provider)
-    val xmlVal = Provider.xmlValInsert(req.provider)
+    val xmlCol = Provider.xmlColUpdate(req.provider)
+    val xmlVal = Provider.xmlValUpdate(req.provider)
     val isFormDefinition = req.forForm && ! req.forAttachment
     val organizationToSet = req.forData match {
       case false => None
@@ -155,7 +159,7 @@ object SqlSupport {
         Col(
           name          = "file_content",
           placeholder   = "?",
-          paramSetter   = (ps: PreparedStatement, i: Int) =>
+          paramSetter   = (_, ps: PreparedStatement, i: Int) => {
             if (delete) {
               ps.setBytes(i, null)
             } else {
@@ -171,6 +175,8 @@ object SqlSupport {
                   }
               }
             }
+            NoopCleanup
+          }
         )
     ) ::: (
       req.forAttachment list
@@ -215,12 +221,13 @@ object SqlSupport {
           paramSetter   = param(_.setInt, organizationToSet.get)
         )
     ) ::: (
-      ! req.forAttachment list
+      xmlOpt.toList.map { xml =>
         Col(
           name          = xmlCol,
           placeholder   = xmlVal,
-          paramSetter   = param(_.setString, xmlOpt.orNull)
+          paramSetter   = (connection, ps, i) => Provider.setXmlUpdateParam(req.provider, connection, ps, i, xml)
         )
+      }
     ) ::: Nil
   }
 }

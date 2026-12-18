@@ -44,7 +44,9 @@ import java.time.Instant
 import javax.xml.transform.OutputKeys
 import javax.xml.transform.sax.{SAXResult, SAXSource}
 import javax.xml.transform.stream.StreamResult
+import scala.collection.mutable
 import scala.util.Try
+import scala.util.control.NonFatal
 
 
 object RequestReader {
@@ -284,19 +286,28 @@ trait CreateUpdateDelete {
             |     VALUES ( $colValues )
             |""".stripMargin
 
-      val idOpt = Provider.executeUpdateAndReturnGeneratedId(
-        connection = connection,
-        provider   = req.provider,
-        table      = table,
-        sql        = insertSql
-      ) { ps =>
+      val cleanups = mutable.ListBuffer.empty[() => Unit]
 
-        // Set parameters in prepared statement for the dynamic values
-        includedCols
-          .map(_.paramSetter)
-          .zipWithIndex
-          .foreach{ case (paramSetter, index) => paramSetter(ps, index + 1)}
-      }
+      val idOpt =
+        try {
+          Provider.executeUpdateAndReturnGeneratedId(
+            connection = connection,
+            provider   = req.provider,
+            table      = table,
+            sql        = insertSql
+          ) { ps =>
+
+            // Set parameters in prepared statement for the dynamic values
+            includedCols
+              .map(_.paramSetter)
+              .zipWithIndex
+              .foreach { case (paramSetter, index) =>
+                cleanups += paramSetter(connection, ps, index + 1)
+              }
+          }
+        } finally {
+          cleanups.foreach(cleanup => try cleanup() catch { case NonFatal(_) => })
+        }
 
       StoreResult(idOpt, currentTimestamp.toInstant.some)
     }

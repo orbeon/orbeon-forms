@@ -9,7 +9,6 @@ CREATE TABLE orbeon_form_definition (
     form_metadata       VARCHAR2(4000 CHAR)                             ,
     deleted             CHAR(1 CHAR)                            NOT NULL,
     xml                 XMLTYPE                                         ,
-    xml_clob            CLOB                                            ,
     CONSTRAINT orbeon_form_definition_pk PRIMARY KEY (id)
 ) XMLTYPE COLUMN xml STORE AS BASICFILE CLOB;
 
@@ -45,7 +44,6 @@ CREATE TABLE orbeon_form_data (
     draft               CHAR(1 CHAR)         NOT NULL,
     deleted             CHAR(1 CHAR)         NOT NULL,
     xml                 XMLTYPE                      ,
-    xml_clob            CLOB                         ,
     CONSTRAINT orbeon_form_data_pk PRIMARY KEY (id)
 ) XMLTYPE COLUMN xml STORE AS BASICFILE CLOB;
 
@@ -129,25 +127,3 @@ CREATE UNIQUE INDEX orbeon_i_current_i1           ON orbeon_i_current           
 CREATE        INDEX orbeon_i_current_i2           ON orbeon_i_current              (app, form, draft);
 CREATE        INDEX orbeon_i_current_i3           ON orbeon_i_current              (document_id, draft);
 CREATE        INDEX orbeon_i_control_text_i1      ON orbeon_i_control_text         (data_id);
-
-CREATE OR REPLACE TRIGGER orbeon_form_data_xml
-         BEFORE INSERT OR UPDATE ON orbeon_form_data
-FOR EACH ROW
-BEGIN
-    IF :new.xml_clob IS NOT NULL THEN
-        :new.xml      := XMLType(:new.xml_clob);
-        :new.xml_clob := NULL;
-    END IF;
-END;
-/
-
-CREATE OR REPLACE TRIGGER orbeon_form_definition_xml
-         BEFORE INSERT OR UPDATE ON orbeon_form_definition
-FOR EACH ROW
-BEGIN
-    IF :new.xml_clob IS NOT NULL THEN
-        :new.xml      := XMLType(:new.xml_clob);
-        :new.xml_clob := NULL;
-    END IF;
-END;
-/

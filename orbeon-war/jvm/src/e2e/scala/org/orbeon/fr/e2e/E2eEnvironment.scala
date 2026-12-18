@@ -45,6 +45,7 @@ object E2eEnvironment {
   val ContainerName         = "E2eFormRunnerTomcat"
   val E2eServerExternalPort = 8890
   val E2eSmtpPort           = 30250
+  val E2eHttpCapturePort    = 30251
   val TomcatImageName       = "tomcat:9.0.109-jdk17-temurin-noble"
 
   def serverUrl: String =

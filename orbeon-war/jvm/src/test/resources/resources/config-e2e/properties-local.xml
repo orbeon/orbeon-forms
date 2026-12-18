@@ -207,6 +207,100 @@
         as="xs:boolean"
         name="oxf.fr.import.allow-invalid-documents.e2e-excel.allow-invalid"
         value="true"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.import.allow-invalid-documents.e2e-excel.versioned-batch"
+        value="true"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.summary.show-version-selector.e2e-excel.versioned-batch"
+        value="true"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-excel.*"
+        value="summary excel-export save-final"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.button.excel-export.visible.e2e-excel.*"
+        value="true()"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.export.page.enable.e2e-excel.export-enabled"
+        value="true"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.import.allowed-formats.e2e-excel.*"
+        value="excel-headings excel-named-ranges xml-form-structure-and-data"/>
+
+    <!-- Phase 4: TIFF Output & Email TIFF Attachment (#7891) E2E properties -->
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-tiff.*"
+        value="summary tiff email save-final"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.button.tiff.visible.e2e-tiff.*"
+        value="true()"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.summary.buttons.e2e-tiff.*"
+        value="home review pdf tiff delete new"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.tiff.filename.e2e-tiff.*"
+        value="concat('custom-tiff-', //doc-code, '.tiff')"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.smtp.host.e2e-tiff.*"
+        value="host.docker.internal"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.smtp.port.e2e-tiff.*"
+        value="30250"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.from.e2e-tiff.*"
+        value="sender@orbeon.example.org"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.email.attach-tiff.e2e-tiff.*"
+        value="true"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.email.tiff.filename.e2e-tiff.*"
+        value="concat('email-tiff-', //doc-code, '.tiff')"/>
+
+    <!-- Phase 4: Multi-Template PDF, binary `send(content = "pdf")`, & Summary Version Switcher E2E properties -->
+    <property
+        as="xs:string"
+        name="oxf.fr.available-languages.e2e-pdf-multi.*"
+        value="en fr"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.buttons.e2e-pdf-multi.*"
+        value="summary pdf send save-final"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.detail.process.send.e2e-pdf-multi.*">
+        require-valid
+        then save
+        then send(
+            uri               = "http://host.docker.internal:30251/capture-pdf",
+            method            = "post",
+            content           = "pdf",
+            pdf-template-name = "advanced",
+            replace           = "none"
+        )
+        then success-message("save-success")
+    </property>
+    <property
+        as="xs:string"
+        name="oxf.fr.summary.buttons.e2e-pdf-multi.*"
+        value="home review pdf delete new"/>
+    <property
+        as="xs:boolean"
+        name="oxf.fr.summary.show-version-selector.e2e-pdf-multi.*"
+        value="true"/>
 
     <property
         as="xs:string"

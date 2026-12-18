@@ -126,6 +126,13 @@ object PlaywrightLocatorSupport {
       bytes(3) == 'F'.toByte &&
       bytes(4) == '-'.toByte
 
+  def isTiffBytes(bytes: Array[Byte]): Boolean =
+    (bytes ne null) &&
+      bytes.length >= 4 && (
+        (bytes(0) == 'I'.toByte && bytes(1) == 'I'.toByte && bytes(2) == 0x2A.toByte && bytes(3) == 0x00.toByte) ||
+        (bytes(0) == 'M'.toByte && bytes(1) == 'M'.toByte && bytes(2) == 0x00.toByte && bytes(3) == 0x2A.toByte)
+      )
+
   /**
     * Capture the genuine `%PDF-` binary payload (plus HTTP URL / `Content-Disposition` metadata) produced by
     * Form Runner's `open-rendered-format(format = "pdf")` (`target="_blank"`, `disposition-type="inline"`).
@@ -137,19 +144,24 @@ object PlaywrightLocatorSupport {
     * `application/pdf` response.
     */
   def capturePdfResponse(page: Page, timeoutMs: Long = 60000L)(trigger: => Unit): (String, Array[Byte]) = {
-    val context     = page.context()
-    val pagesBefore = context.pages().asScala.toSet
-    val httpMetaRef = new AtomicReference[Option[String]](None)
-    val pdfBytesRef = new AtomicReference[Option[(String, Array[Byte])]](None)
+    val context          = page.context()
+    val pagesBefore      = context.pages().asScala.toSet
+    val httpMetaRef      = new AtomicReference[Option[String]](None)
+    val httpGetUrlAtRef  = new AtomicReference[Option[(String, Long)]](None)
+    val pdfBytesRef      = new AtomicReference[Option[(String, Array[Byte])]](None)
 
     val responseListener: java.util.function.Consumer[Response] = { (res: Response) =>
       val ct = Option(res.headers().get("content-type")).getOrElse("").toLowerCase
       if (ct.contains("application/pdf")) {
         val url = res.url()
-        if ((url.startsWith("http://") || url.startsWith("https://")) && httpMetaRef.get().isEmpty) {
-          val cd   = Option(res.headers().get("content-disposition")).getOrElse("")
-          val meta = if (cd.nonEmpty) s"$url#$cd" else url
-          httpMetaRef.compareAndSet(None, Some(meta))
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+          if (httpMetaRef.get().isEmpty) {
+            val cd   = Option(res.headers().get("content-disposition")).getOrElse("")
+            val meta = if (cd.nonEmpty) s"$url#$cd" else url
+            httpMetaRef.compareAndSet(None, Some(meta))
+          }
+          if (res.request().method().equalsIgnoreCase("GET") && httpGetUrlAtRef.get().isEmpty)
+            httpGetUrlAtRef.compareAndSet(None, Some((url, System.currentTimeMillis())))
         }
         if (pdfBytesRef.get().isEmpty) {
           Try(res.body()).toOption.filter(isPdfBytes).foreach { bytes =>
@@ -174,14 +186,127 @@ object PlaywrightLocatorSupport {
     page.onDownload(downloadListener)
     try {
       trigger
-      val deadline = System.currentTimeMillis() + timeoutMs
-      while (pdfBytesRef.get().isEmpty && System.currentTimeMillis() < deadline)
+      val deadline       = System.currentTimeMillis() + timeoutMs
+      var triedApiGetUrl = false
+      while (pdfBytesRef.get().isEmpty && System.currentTimeMillis() < deadline) {
         page.waitForTimeout(200.0)
+        // In headed Chromium, `GET /fr/<app>/<form>/pdf/<docId>` opened in a popup tab is intercepted by the
+        // PDF Viewer extension in a stream whose CDP `Network.getResponseBody` buffer is immediately evicted;
+        // fetching that idempotent GET URL via the same authenticated `BrowserContext` retrieves the `%PDF-` bytes.
+        if (! triedApiGetUrl && pdfBytesRef.get().isEmpty) {
+          httpGetUrlAtRef.get().foreach { case (getUrl, seenAtMs) =>
+            if (System.currentTimeMillis() - seenAtMs >= 1000L) {
+              triedApiGetUrl = true
+              Try(context.request().get(getUrl).body()).toOption.filter(isPdfBytes).foreach { bytes =>
+                pdfBytesRef.compareAndSet(None, Some((getUrl, bytes)))
+              }
+            }
+          }
+        }
+      }
       assert(pdfBytesRef.get().isDefined, "Timed out waiting for `%PDF-` response or download")
       val (fallbackMeta, bytes) = pdfBytesRef.get().get
       (httpMetaRef.get().getOrElse(fallbackMeta), bytes)
     } finally {
       context.offResponse(responseListener)
+      context.offPage(popupListener)
+      page.offDownload(downloadListener)
+      context.pages().asScala.foreach { p =>
+        if (! pagesBefore.contains(p) && ! p.isClosed)
+          Try(p.close())
+      }
+    }
+  }
+
+  /**
+    * Capture the binary `image/tiff` payload (plus HTTP URL / `Content-Disposition` or download filename metadata)
+    * produced by Form Runner's `tiff` button (`open-rendered-format(format = "tiff")` or Summary `fr-summary-export`).
+    */
+  def captureTiffResponse(page: Page, timeoutMs: Long = 60000L)(trigger: => Unit): (String, Array[Byte]) = {
+    val context      = page.context()
+    val pagesBefore  = context.pages().asScala.toSet
+    val httpMetaRef  = new AtomicReference[Option[String]](None)
+    val tiffBytesRef = new AtomicReference[Option[(String, Array[Byte])]](None)
+
+    val responseListener: java.util.function.Consumer[Response] = { (res: Response) =>
+      val ct  = Option(res.headers().get("content-type")).getOrElse("").toLowerCase
+      val url = res.url()
+      if (ct.contains("image/tiff") || url.contains("/tiff")) {
+        if ((url.startsWith("http://") || url.startsWith("https://")) && httpMetaRef.get().isEmpty) {
+          val cd   = Option(res.headers().get("content-disposition")).getOrElse("")
+          val meta = if (cd.nonEmpty) s"$url#$cd" else url
+          httpMetaRef.compareAndSet(None, Some(meta))
+        }
+        if (tiffBytesRef.get().isEmpty) {
+          Try(res.body()).toOption.filter(isTiffBytes).foreach { bytes =>
+            tiffBytesRef.compareAndSet(None, Some((url, bytes)))
+          }
+        }
+      }
+    }
+    val downloadListener: java.util.function.Consumer[Download] = { (dl: Download) =>
+      if (tiffBytesRef.get().isEmpty) {
+        Try(Option(dl.path()).map(Files.readAllBytes)).toOption.flatten.filter(isTiffBytes).foreach { bytes =>
+          tiffBytesRef.compareAndSet(None, Some((s"${dl.url()}#${dl.suggestedFilename()}", bytes)))
+        }
+      }
+    }
+    val popupListener: java.util.function.Consumer[Page] = { (popup: Page) =>
+      popup.onDownload(downloadListener)
+    }
+
+    context.onResponse(responseListener)
+    context.onPage(popupListener)
+    page.onDownload(downloadListener)
+    try {
+      trigger
+      val deadline = System.currentTimeMillis() + timeoutMs
+      while (tiffBytesRef.get().isEmpty && System.currentTimeMillis() < deadline)
+        page.waitForTimeout(200.0)
+      assert(tiffBytesRef.get().isDefined, "Timed out waiting for `image/tiff` response or download")
+      val (fallbackMeta, bytes) = tiffBytesRef.get().get
+      (httpMetaRef.get().getOrElse(fallbackMeta), bytes)
+    } finally {
+      context.offResponse(responseListener)
+      context.offPage(popupListener)
+      page.offDownload(downloadListener)
+      context.pages().asScala.foreach { p =>
+        if (! pagesBefore.contains(p) && ! p.isClosed)
+          Try(p.close())
+      }
+    }
+  }
+
+  /**
+    * Capture a file download triggered either directly on `page` or inside a `target="_blank"` (`show="new"`) popup tab
+    * (e.g. Form Builder's `Excel Export` or Detail `excel-export`), closing any popup tab afterwards.
+    */
+  def capturePopupOrPageDownloadBytes(page: Page, timeoutMs: Long = 60000L)(trigger: => Unit): (String, Array[Byte]) = {
+    val context     = page.context()
+    val pagesBefore = context.pages().asScala.toSet
+    val resultRef   = new AtomicReference[Option[(String, Array[Byte])]](None)
+
+    val downloadListener: java.util.function.Consumer[Download] = { (dl: Download) =>
+      if (resultRef.get().isEmpty) {
+        Try(Option(dl.path()).map(Files.readAllBytes)).toOption.flatten.foreach { bytes =>
+          resultRef.compareAndSet(None, Some((dl.suggestedFilename(), bytes)))
+        }
+      }
+    }
+    val popupListener: java.util.function.Consumer[Page] = { (popup: Page) =>
+      popup.onDownload(downloadListener)
+    }
+
+    context.onPage(popupListener)
+    page.onDownload(downloadListener)
+    try {
+      trigger
+      val deadline = System.currentTimeMillis() + timeoutMs
+      while (resultRef.get().isEmpty && System.currentTimeMillis() < deadline)
+        page.waitForTimeout(200.0)
+      assert(resultRef.get().isDefined, "Timed out waiting for page or popup download")
+      resultRef.get().get
+    } finally {
       context.offPage(popupListener)
       page.offDownload(downloadListener)
       context.pages().asScala.foreach { p =>
@@ -756,6 +881,43 @@ object RestSeedSupport {
     credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).foreach { case (k, v) => builder.header(k, v) }
 
     newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.discarding()).statusCode()
+  }
+
+  def putBinary(
+    serverUrl     : String,
+    crudPath      : String,
+    contentType   : String,
+    bytes         : Array[Byte],
+    formVersionOpt: Option[Int]         = None,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): Int = {
+    val builder = HttpRequest.newBuilder()
+      .uri(URI.create(serverUrl + crudPath))
+      .timeout(Duration.ofSeconds(30))
+      .header("Content-Type", contentType)
+      .PUT(HttpRequest.BodyPublishers.ofByteArray(bytes))
+
+    formVersionOpt.foreach(v => builder.header("Orbeon-Form-Definition-Version", v.toString))
+    credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).foreach { case (k, v) => builder.header(k, v) }
+
+    newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.discarding()).statusCode()
+  }
+
+  def getBytes(
+    serverUrl     : String,
+    pathAndQuery  : String,
+    credentialsOpt: Option[Credentials] = Some(TestCredentials.Admin)
+  ): (Int, String, Array[Byte]) = {
+    val builder = HttpRequest.newBuilder()
+      .uri(URI.create(serverUrl + pathAndQuery))
+      .timeout(Duration.ofSeconds(60))
+      .GET()
+
+    credentialsOpt.map(c => TestCredentials.toHeaderPair(c)).foreach { case (k, v) => builder.header(k, v) }
+
+    val response    = newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
+    val contentType = response.headers().firstValue("Content-Type").orElse("")
+    (response.statusCode(), contentType, response.body())
   }
 
   def getXml(

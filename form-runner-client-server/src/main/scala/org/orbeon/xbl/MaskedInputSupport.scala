@@ -208,6 +208,18 @@ object MaskedInputSupport {
       }
     }
 
+  def toRawSearchTermOpt(query: String, mask: String): Option[String] =
+    if (query.isEmpty) {
+      None
+    } else {
+      val raw = toRawValue(query, mask)
+      Option.when(
+        raw.nonEmpty &&
+          ! raw.equalsIgnoreCase(query) &&
+          formatDisplayValue(raw, mask).equalsIgnoreCase(query)
+      )(raw)
+    }
+
   def formatDisplayValue(rawOrFormatted: String, mask: String): String =
     if (rawOrFormatted.isEmpty) {
       ""

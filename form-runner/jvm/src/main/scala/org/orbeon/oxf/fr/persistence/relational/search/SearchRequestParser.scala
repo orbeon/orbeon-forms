@@ -32,6 +32,7 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xml.TransformerUtils
 import org.orbeon.saxon.om.{DocumentInfo, NodeInfo}
 import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xbl.MaskedInputSupport
 
 import scala.util.{Failure, Success}
 
@@ -79,20 +80,35 @@ object SearchRequestParser {
         case Some(l)   => SearchLang.Specific(l)
       }
 
+    val freeTextSearchOpt = freeTextElOpt.map(_.stringValue).flatMap(trimAllToOpt) // Blank means no search
+
+    val freeTextSearchAlternatives =
+      freeTextSearchOpt match {
+        case Some(query) =>
+          PersistenceMetadataSupport.readPublishedFormStorageDetails(appForm, version)
+            .map(_.maskedInputMasks.value)
+            .getOrElse(Nil)
+            .flatMap(MaskedInputSupport.toRawSearchTermOpt(query, _))
+            .distinct
+        case None =>
+          Nil
+      }
+
     SearchRequest(
-      provider            = provider,
-      appForm             = appForm,
-      version             = version,
-      credentials         = credentials,
-      isInternalAdminUser = isInternalAdminUser,
-      pageSize            = parsePositiveIntParamOrThrow(searchElement.elemValueOpt("page-size"),  10),
-      pageNumber          = parsePositiveIntParamOrThrow(searchElement.elemValueOpt("page-number"), 1),
-      queries             = controlQueries(appForm, version, controlQueryEls, allControls) ++: metadataQueries(metadataQueryEls),
-      drafts              = drafts(draftsElOpt, credentials),
-      freeTextSearch      = freeTextElOpt.map(_.stringValue).flatMap(trimAllToOpt), // Blank means no search
-      anyOfOperations     = SearchLogic.anyOfOperations(searchElement),
-      aroundDocument      = aroundDocumentOpt,
-      lang                = lang
+      provider                   = provider,
+      appForm                    = appForm,
+      version                    = version,
+      credentials                = credentials,
+      isInternalAdminUser        = isInternalAdminUser,
+      pageSize                   = parsePositiveIntParamOrThrow(searchElement.elemValueOpt("page-size"),  10),
+      pageNumber                 = parsePositiveIntParamOrThrow(searchElement.elemValueOpt("page-number"), 1),
+      queries                    = controlQueries(appForm, version, controlQueryEls, allControls) ++: metadataQueries(metadataQueryEls),
+      drafts                     = drafts(draftsElOpt, credentials),
+      freeTextSearch             = freeTextSearchOpt,
+      anyOfOperations            = SearchLogic.anyOfOperations(searchElement),
+      aroundDocument             = aroundDocumentOpt,
+      lang                       = lang,
+      freeTextSearchAlternatives = freeTextSearchAlternatives
     )
   }
 
@@ -180,7 +196,7 @@ object SearchRequestParser {
         specificControls.map(c => c.path -> c).toMap
 
       PersistenceMetadataSupport.readPublishedFormStorageDetails(appForm, version) match {
-        case Success(FormStorageDetails(_, indexedControlsXPaths, _)) =>
+        case Success(FormStorageDetails(_, indexedControlsXPaths, _, _)) =>
           indexedControlsXPaths.value map { case (indexedControlXPath, datatype) =>
             ControlQuery(
               indexedControlXPath,

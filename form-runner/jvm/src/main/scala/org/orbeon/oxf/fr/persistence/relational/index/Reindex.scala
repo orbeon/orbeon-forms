@@ -79,7 +79,7 @@ trait Reindex extends FormDefinition {
       case Failure(t) =>
         error(s"Can't index documents for ${appFormVersion._1.app}/${appFormVersion._1.form} as form definition can't be found")
         IndexedControlsResult.Failure(t)
-      case Success(FormStorageDetails(_, indexedFields, _)) =>
+      case Success(FormStorageDetails(_, indexedFields, _, _)) =>
         IndexedControlsResult.Success(indexedFields.value)
     }
   }

@@ -27,6 +27,7 @@ object StageHeader {
 case class FormStorageDetails(
   encryptedControlsPaths : Eval[List[List[PathElem]]],
   indexedControlsXPaths  : Eval[IndexInfo],
+  maskedInputMasks       : Eval[List[String]],
   isSingleton            : Boolean
 )
 

@@ -59,6 +59,133 @@ class SearchTest
         <lang>en</lang>
       </_>
 
+    it("matches Masked Input values as displayed in free-text search (#8244)") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("masked input free-text search") { (_, provider) =>
+          val crudPrefix = HttpCall.crudURLPrefix(provider)
+          val version    = Specific(1)
+
+          val formDef =
+            <xh:html
+              xmlns:xh="http://www.w3.org/1999/xhtml"
+              xmlns:xf="http://www.w3.org/2002/xforms"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema"
+              xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+              <xh:head>
+                <xf:model id="fr-form-model">
+                  <xf:instance id="fr-form-instance">
+                    <form>
+                      <section-1>
+                        <policy-number/>
+                        <notes/>
+                      </section-1>
+                    </form>
+                  </xf:instance>
+                  <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                    <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                      <xf:bind id="policy-number-bind" name="policy-number" ref="policy-number" type="fr:masked-input"/>
+                      <xf:bind id="notes-bind" name="notes" ref="notes"/>
+                    </xf:bind>
+                  </xf:bind>
+                  <xf:instance id="fr-form-metadata" readonly="true">
+                    <metadata>
+                      <application-name>{provider.entryName}</application-name>
+                      <form-name>my-form</form-name>
+                      <title xml:lang="en">Masked Input Test</title>
+                    </metadata>
+                  </xf:instance>
+                  <xf:instance id="fr-form-resources" readonly="true">
+                    <resources>
+                      <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                        <policy-number><label>Policy Number</label></policy-number>
+                        <notes><label>Notes</label></notes>
+                      </resource>
+                    </resources>
+                  </xf:instance>
+                </xf:model>
+              </xh:head>
+              <xh:body>
+                <fr:view>
+                  <fr:body>
+                    <fr:section id="section-1-section" bind="section-1-bind">
+                      <fr:grid id="grid-1-grid">
+                        <fr:c x="1" y="1" w="6">
+                          <fr:masked-input id="policy-number-control" bind="policy-number-bind" mask="POL-999999" class="fr-summary fr-search">
+                            <xf:label ref="$form-resources/policy-number/label"/>
+                          </fr:masked-input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                          <xf:input id="notes-control" bind="notes-bind" class="fr-summary fr-search">
+                            <xf:label ref="$form-resources/notes/label"/>
+                          </xf:input>
+                        </fr:c>
+                      </fr:grid>
+                    </fr:section>
+                  </fr:body>
+                </fr:view>
+              </xh:body>
+            </xh:html>.toDocument
+
+          val doc1 =
+            <form>
+              <section-1>
+                <policy-number>894127</policy-number>
+                <notes>Rear-end collision</notes>
+              </section-1>
+            </form>.toDocument
+
+          val doc2 =
+            <form>
+              <section-1>
+                <policy-number>123456</policy-number>
+                <notes>Hail damage</notes>
+              </section-1>
+            </form>.toDocument
+
+          HttpAssert.put(crudPrefix + "form/form.xhtml", version, HttpCall.XML(formDef), StatusCode.Created)
+          HttpAssert.put(crudPrefix + "data/doc-1/data.xml", version, HttpCall.XML(doc1), StatusCode.Created)
+          HttpAssert.put(crudPrefix + "data/doc-2/data.xml", version, HttpCall.XML(doc2), StatusCode.Created)
+
+          def searchFree(q: String): Set[String] = {
+            val req =
+              <search>
+                <query>{q}</query>
+                <query path="section-1/policy-number"/>
+                <drafts>include</drafts>
+                <page-size>10</page-size>
+                <page-number>1</page-number>
+                <lang>en</lang>
+              </search>.toDocument
+            var docNames = Set.empty[String]
+            assertCall(
+              actualRequest = HttpCall.SolicitedRequest(
+                path    = HttpCall.searchURL(provider),
+                version = Unspecified,
+                method  = POST,
+                body    = Some(HttpCall.XML(req))
+              ),
+              assertResponse = actualResponse => {
+                val root = IOSupport.readOrbeonDom(new ByteArrayInputStream(actualResponse.body)).getRootElement
+                docNames = root.elements("document").map(_.attribute("name").getValue).toSet
+              }
+            )
+            docNames
+          }
+
+          eventually(timeout(Span(10, Seconds)), interval(Span(1, Second))) {
+            assert(searchFree("894127")       == Set("doc-1"))
+            assert(searchFree("POL-894127")   == Set("doc-1"))
+            assert(searchFree("pol-894127")   == Set("doc-1"))
+            assert(searchFree("POL-894")      == Set("doc-1"))
+            assert(searchFree("POL-999999")   == Set.empty)
+            assert(searchFree("123 Main St")  == Set.empty)
+            assert(searchFree("Hail")         == Set("doc-2"))
+          }
+        }
+      }
+    }
+
     it("returns an empty result when there are no documents") {
       withTestSafeRequestContext { implicit safeRequestCtx =>
         Connect.withOrbeonTables("form definition") { (connection, provider) =>

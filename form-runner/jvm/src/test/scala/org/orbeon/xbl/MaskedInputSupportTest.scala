@@ -58,6 +58,34 @@ class MaskedInputSupportTest
       }
     }
 
+    describe("toRawSearchTermOpt") {
+
+      val cases = List(
+        // (mask, query, expectedRawSearchTerm)
+        ("POL-999999",             "POL-894127",        Some("894127")),
+        ("POL-999999",             "pol-894127",        Some("894127")),
+        ("POL-999999",             "POL-894",           Some("894")),
+        ("POL-999999",             "894127",            None),
+        ("POL-999999",             "POL-",              None),
+        ("POL-999999",             "123 Main St",       None),
+        ("POL-999999",             "POL-894127999",     None),
+        ("POL-999999",             "",                  None),
+        ("(999) 999-9999",         "(555) 123-4567",    Some("5551234567")),
+        ("(999) 999-9999",         "(555) 123",         Some("555123")),
+        ("POL-9999-AA",            "POL-1234-XY",       Some("1234XY")),
+        ("POL-9999-AA",            "pol-1234-xy",       Some("1234XY")),
+        ("\\7\\5\\6.9999.9999.99", "756.7123.4567.89",  Some("7123456789")),
+        ("99999[-9999]",           "90210-1234",        Some("902101234")),
+        ("99999[-9999]",           "90210",             None)
+      )
+
+      for ((mask, query, expected) <- cases) {
+        it(s"must derive raw search term `$expected` for mask `$mask` and query `$query`") {
+          assert(MaskedInputSupport.toRawSearchTermOpt(query, mask) == expected)
+        }
+      }
+    }
+
     describe("isValid") {
 
       val cases = List(

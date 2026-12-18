@@ -136,20 +136,24 @@ object SearchLang {
 }
 
 case class SearchRequest(
-  provider           : Provider,
-  appForm            : AppForm,
-  version            : FormDefinitionVersion,
-  credentials        : Option[Credentials],
-  isInternalAdminUser: Boolean,
-  pageSize           : Int,
-  pageNumber         : Int,
-  queries            : List[Query],
-  drafts             : Drafts,
-  freeTextSearch     : Option[String],
-  anyOfOperations    : Option[Set[Operation]],
-  aroundDocument     : Option[AroundDocument] = None,
-  lang               : SearchLang             = SearchLang.None
+  provider                  : Provider,
+  appForm                   : AppForm,
+  version                   : FormDefinitionVersion,
+  credentials               : Option[Credentials],
+  isInternalAdminUser       : Boolean,
+  pageSize                  : Int,
+  pageNumber                : Int,
+  queries                   : List[Query],
+  drafts                    : Drafts,
+  freeTextSearch            : Option[String],
+  anyOfOperations           : Option[Set[Operation]],
+  aroundDocument            : Option[AroundDocument] = None,
+  lang                      : SearchLang             = SearchLang.None,
+  freeTextSearchAlternatives: List[String]           = Nil
 ) extends SearchRequestCommon {
+  def freeTextSearchTerms: List[String] =
+    freeTextSearch.toList ::: freeTextSearchAlternatives
+
   val orderQuery: Query =
     queries.filter(_.orderDirection.isDefined) match {
       case headQuery :: Nil => headQuery

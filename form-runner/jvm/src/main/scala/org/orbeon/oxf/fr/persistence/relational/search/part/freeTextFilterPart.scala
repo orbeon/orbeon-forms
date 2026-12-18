@@ -20,21 +20,28 @@ import org.orbeon.oxf.fr.persistence.relational.search.adt.SearchRequest
 object freeTextFilterPart {
 
   def apply(request: SearchRequest): StatementPart =
-    request.freeTextSearch match {
+    request.freeTextSearchTerms match {
 
-      case None =>
+      case Nil =>
         NilPart
 
-      case Some(freeTextSearch) =>
+      case terms =>
+        val xmlContainsClause = Provider.xmlContains(request.provider)
+        val conditionSql =
+          terms match {
+            case _ :: Nil => xmlContainsClause
+            case _        => terms.map(_ => xmlContainsClause).mkString("(", " OR ", ")")
+          }
         StatementPart(
           sql =
             s"""|AND d.id = c.data_id
-                |AND ${Provider.xmlContains(request.provider)}
+                |AND $conditionSql
                 |""".stripMargin,
-          setters = {
-            val param = Provider.xmlContainsParam(request.provider, freeTextSearch)
-            List(_.setString(_, param))
-          }
+          setters =
+            terms.map { term =>
+              val param = Provider.xmlContainsParam(request.provider, term)
+              ((ps, i) => ps.setString(i, param)): Setter
+            }
         )
     }
 }

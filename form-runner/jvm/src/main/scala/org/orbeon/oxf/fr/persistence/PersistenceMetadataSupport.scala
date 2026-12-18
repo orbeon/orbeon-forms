@@ -14,6 +14,7 @@ import org.orbeon.oxf.properties.{Properties, PropertySet}
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.TryUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger}
 import org.orbeon.saxon.om.NodeInfo
@@ -79,6 +80,7 @@ object PersistenceMetadataSupport {
         FormStorageDetails(
           encryptedControlsPaths = Eval.now(Nil),
           indexedControlsXPaths  = Eval.now(Map.empty),
+          maskedInputMasks       = Eval.now(Nil),
           isSingleton            = true
         )
       )
@@ -143,6 +145,14 @@ object PersistenceMetadataSupport {
         searchVersionOpt = None,
         FormRunnerPersistence.providerDataFormatVersionOrThrow(appForm)
       ).controls.view.map(c => c.xpath -> IndexedDatatype.fromXsType(c.xsType)).toMap),
+      maskedInputMasks       = Eval.later {
+        val defaultMaskOpt =
+          propertySet.getNonBlankString(s"oxf.xforms.xbl.fr.masked-input.mask.${appForm.app}.${appForm.form}")
+        (formDefinitionDoc.rootElement descendant (XMLNames.FR -> "masked-input"))
+          .flatMap(elem => elem.attValueOpt("mask").flatMap(_.trimAllToOpt).orElse(defaultMaskOpt))
+          .distinct
+          .toList
+      },
       isSingleton = formIsSingleton
     )
   }

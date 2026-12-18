@@ -451,7 +451,7 @@
     --orbeon-toc-selected-border-color          : var(--orbeon-choice-selected-border-color);
     --orbeon-toc-error-color                    : var(--orbeon-error-color);
     --orbeon-toc-error-background-color         : transparent;
-    --orbeon-toc-selected-error-color           : var(--orbeon-error-color);
+    --orbeon-toc-selected-error-color           : var(--orbeon-invalid-alert-color);
     --orbeon-toc-selected-error-background-color: color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
     --orbeon-toc-selected-error-border-color    : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
     --orbeon-toc-guide-color                    : var(--orbeon-base-border-color);
@@ -617,7 +617,7 @@
     --orbeon-active-alert-border-style     : solid;
     --orbeon-active-alert-pointer-display  : none;
     --orbeon-active-alert-icon-display     : inline-block;
-    --orbeon-invalid-alert-color           : var(--orbeon-error-color);
+    --orbeon-invalid-alert-color           : color-mix(in oklab, var(--orbeon-error-color) 95%, black);
     --orbeon-invalid-alert-background-color: color-mix(in oklab, var(--orbeon-error-color) 10%, transparent);
     --orbeon-invalid-alert-border-color    : color-mix(in oklab, var(--orbeon-error-color) 30%, transparent);
     --orbeon-invalid-alert-pointer-color   : transparent;
@@ -625,7 +625,7 @@
     --orbeon-warning-alert-background-color: color-mix(in oklab, var(--orbeon-warning-color) 12%, transparent);
     --orbeon-warning-alert-border-color    : color-mix(in oklab, var(--orbeon-warning-color) 35%, transparent);
     --orbeon-warning-alert-pointer-color   : transparent;
-    --orbeon-info-alert-color              : var(--orbeon-info-color);
+    --orbeon-info-alert-color              : color-mix(in oklab, var(--orbeon-info-color) 87%, black);
     --orbeon-info-alert-background-color   : color-mix(in oklab, var(--orbeon-info-color) 10%, transparent);
     --orbeon-info-alert-border-color       : color-mix(in oklab, var(--orbeon-info-color) 30%, transparent);
     --orbeon-info-alert-pointer-color      : transparent;
@@ -999,7 +999,7 @@
       --orbeon-toc-selected-background-color                   : var(--orbeon-choice-selected-background-color);
       --orbeon-toc-selected-border-color                       : var(--orbeon-choice-selected-border-color);
       --orbeon-toc-error-color                                 : var(--orbeon-error-color);
-      --orbeon-toc-selected-error-color                        : var(--orbeon-error-color);
+      --orbeon-toc-selected-error-color                        : var(--orbeon-invalid-alert-color);
       --orbeon-toc-selected-error-background-color             : color-mix(in oklab, var(--orbeon-error-color) 16%, transparent);
       --orbeon-toc-selected-error-border-color                 : color-mix(in oklab, var(--orbeon-error-color) 38%, transparent);
       --orbeon-toc-guide-color                                 : var(--orbeon-base-border-color);
@@ -1105,7 +1105,7 @@
       --orbeon-form-description-color                          : var(--orbeon-base-color);
       --orbeon-active-alert-color                              : var(--orbeon-error-color);
       --orbeon-warning-alert-color                             : var(--orbeon-warning-color);
-      --orbeon-invalid-alert-color                             : var(--orbeon-error-color);
+      --orbeon-invalid-alert-color                             : color-mix(in oklab, var(--orbeon-error-color) 88%, white);
       --orbeon-invalid-alert-background-color                  : color-mix(in oklab, var(--orbeon-error-color) 16%, transparent);
       --orbeon-invalid-alert-border-color                      : color-mix(in oklab, var(--orbeon-error-color) 38%, transparent);
       --orbeon-warning-alert-background-color                  : color-mix(in oklab, var(--orbeon-warning-color) 16%, transparent);

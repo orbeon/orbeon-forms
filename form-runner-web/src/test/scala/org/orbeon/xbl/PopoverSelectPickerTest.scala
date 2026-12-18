@@ -71,6 +71,11 @@ class PopoverSelectPickerTest extends AnyFunSpecLike with CleanDocumentBody {
       val popover = openPicker(clearLabel = "Effacer")
       assert(popover.querySelectorT(".fr-process-picker-clear-btn").getAttribute("aria-label") == "Effacer")
     }
+
+    it("must name the listbox after the control") {
+      val popover = openPicker()
+      assert(popover.querySelectorT("[role=listbox]").getAttribute("aria-labelledby") == "label")
+    }
   }
 
   describe("Searchable dropdown trigger") {

@@ -274,7 +274,8 @@ object PopoverSelectPicker {
       searchInput.setAttribute("autocapitalize", "off")
       searchInput.setAttribute("spellcheck", "false")
       searchInput.setAttribute("enterkeyhint", "done")
-      config.triggerBtn.attValueOpt("aria-labelledby").filter(_.nonAllBlank).foreach { lbl =>
+      val labelledByOpt = config.triggerBtn.attValueOpt("aria-labelledby").filter(_.nonAllBlank)
+      labelledByOpt.foreach { lbl =>
         searchInput.setAttribute("aria-labelledby", lbl)
       }
 
@@ -312,6 +313,7 @@ object PopoverSelectPicker {
       listEl.id        = listboxId
       listEl.className = "fr-process-picker-list"
       listEl.setAttribute("role", "listbox")
+      labelledByOpt.foreach(listEl.setAttribute("aria-labelledby", _))
       if (config.isMultiple)
         listEl.setAttribute("aria-multiselectable", "true")
       popoverEl.appendChild(listEl)

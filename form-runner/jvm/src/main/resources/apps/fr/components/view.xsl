@@ -789,7 +789,7 @@
                         ref=".[$show-thumbnail-card]"
                         class="fr-form-header-card">
                         <xh:div class="fr-form-header-thumbnail">
-                            <xf:output mediatype="image/*" ref="$thumbnail"/>
+                            <xf:output mediatype="image/*" ref="$thumbnail" xxf:alt=""/>
                         </xh:div>
                         <xh:div class="fr-form-header-content">
                             <xf:group xxf:element="h2" ref=".[xxf:non-blank($form-title)]" class="fr-form-header-title">

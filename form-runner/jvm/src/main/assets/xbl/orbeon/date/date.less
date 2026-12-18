@@ -35,6 +35,12 @@
         }
     }
 
+    // Days of the previous and next months, years of the previous and next decades: color of the theme, as for today
+    td.day:is(.old, .new):not(.active, .today, .disabled),
+    td span:is(.old, .new):not(.active, .disabled) {
+        color: var(--orbeon-datepicker-adjacent-color);
+    }
+
     // Today, and the selected day, month or year: colors of the theme, not those of Bootstrap Datepicker, whose
     // selectors have up to 4 classes. A variable for each state, so that a theme can also keep the colors of Bootstrap
     // Datepicker, which change with the state.

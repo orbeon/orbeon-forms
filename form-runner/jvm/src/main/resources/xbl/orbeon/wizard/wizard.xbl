@@ -1733,8 +1733,8 @@
                                                     <xsl:choose>
                                                         <xsl:when test="$has-subsections-nav">
 
-                                                            <!-- Don't forget the enclosing section lHHA -->
-                                                            <xsl:apply-templates select="xf:label | xf:help | xf:hint | xf:alert"/>
+                                                            <!-- Don't forget the enclosing section LHHA and short label -->
+                                                            <xsl:apply-templates select="xf:label | xf:help | xf:hint | xf:alert | fr:short-label"/>
 
                                                             <!-- Subsections -->
                                                             <xf:switch id="{$static-section-id}-switch" xxf:element="div" xxf:update="full">

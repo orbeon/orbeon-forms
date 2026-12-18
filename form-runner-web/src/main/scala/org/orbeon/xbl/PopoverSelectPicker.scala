@@ -127,6 +127,19 @@ object PopoverSelectPicker {
   def stripLeadingEmoji(s: String): String =
     SelectSearchSupport.stripLeadingEmoji(s)
 
+  // The native control is hidden, so expose its state on the trigger, with the rule of the native controls (see
+  // `XFormsResponse.updateCustomAttributes`): `aria-invalid` only once the control is visited
+  def syncTriggerRequiredAndInvalid(containerElem: html.Element, triggerElem: html.Element): Unit = {
+    if (containerElem.hasClass("xforms-required"))
+      triggerElem.setAttribute("aria-required", "true")
+    else
+      triggerElem.removeAttribute("aria-required")
+    if (containerElem.hasClass("xforms-invalid") && containerElem.hasClass("xforms-visited"))
+      triggerElem.setAttribute("aria-invalid", "true")
+    else
+      triggerElem.removeAttribute("aria-invalid")
+  }
+
   // Register XBL companions for all static and databound single/multiple searchable dropdowns
   def init(): Unit = {
     installGlobalListenersOnce()
@@ -1652,6 +1665,8 @@ object PopoverSelectPicker {
           refs   <- domRefsOpt
           select <- queryNativeSelectOpt
         } {
+          PopoverSelectPicker.syncTriggerRequiredAndInvalid(containerElem, refs.triggerElem)
+
           val (_, items, placeholderValOpt) = readCategoriesAndItems()
           val ro                            = isReadonly
           val ph                            = placeholderText
@@ -2119,6 +2134,8 @@ object PopoverSelectPicker {
 
       private def syncTriggerDisplay(): Unit =
         domRefsOpt.foreach { refs =>
+          PopoverSelectPicker.syncTriggerRequiredAndInvalid(containerElem, refs.triggerElem)
+
           val ro      = isReadonly
           val ph      = placeholderText
           val showVal = isShowValue

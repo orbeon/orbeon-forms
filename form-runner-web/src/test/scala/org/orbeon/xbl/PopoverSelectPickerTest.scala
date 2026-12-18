@@ -72,4 +72,26 @@ class PopoverSelectPickerTest extends AnyFunSpecLike with CleanDocumentBody {
       assert(popover.querySelectorT(".fr-process-picker-clear-btn").getAttribute("aria-label") == "Effacer")
     }
   }
+
+  describe("Searchable dropdown trigger") {
+
+    it("must expose required, and invalid only once visited, as the native controls do") {
+      dom.document.body.innerHTML =
+        """<span id="container" class="xbl-component"><button id="trigger" type="button" role="combobox"></button></span>"""
+      val container = dom.document.getElementByIdT("container")
+      val trigger   = dom.document.getElementByIdT("trigger")
+
+      def ariaAfterSync(classes: String): (Option[String], Option[String]) = {
+        container.className = s"xbl-component $classes"
+        PopoverSelectPicker.syncTriggerRequiredAndInvalid(container, trigger)
+        (trigger.attValueOpt("aria-required"), trigger.attValueOpt("aria-invalid"))
+      }
+
+      assert(ariaAfterSync("")                                              == (None,         None))
+      assert(ariaAfterSync("xforms-required xforms-invalid")                == (Some("true"), None))
+      assert(ariaAfterSync("xforms-required xforms-invalid xforms-visited") == (Some("true"), Some("true")))
+      assert(ariaAfterSync("xforms-required xforms-visited")                == (Some("true"), None))
+      assert(ariaAfterSync("xforms-visited")                                == (None,         None))
+    }
+  }
 }

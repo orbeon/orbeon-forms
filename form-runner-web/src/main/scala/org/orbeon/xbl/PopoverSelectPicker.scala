@@ -73,6 +73,7 @@ object PopoverSelectPicker {
     searchPlaceholder  : String,
     emptyMessage       : String,
     allLabel           : String,
+    clearLabel         : String              = "Clear",
     minInputLength     : Int                 = 0,
     minInputMessage    : Int => String       = n => s"Please enter $n or more characters",
     categories         : List[Category]      = Nil,
@@ -268,7 +269,7 @@ object PopoverSelectPicker {
       clearBtn.`type`    = "button"
       clearBtn.className = "fr-process-picker-clear-btn xforms-hidden"
       clearBtn.tabIndex  = -1
-      clearBtn.setAttribute("aria-label", "Clear")
+      clearBtn.setAttribute("aria-label", config.clearLabel)
       val clearIcon = dom.document.createElement("i").asInstanceOf[html.Element]
       clearIcon.className = "fa fa-fw fa-times"
       clearIcon.setAttribute("aria-hidden", "true")
@@ -1802,6 +1803,7 @@ object PopoverSelectPicker {
               searchPlaceholder  = searchPlaceholder,
               emptyMessage       = emptyMessage,
               allLabel           = allLabel,
+              clearLabel         = clearLabel,
               minInputLength     = minInputLength,
               minInputMessage    = n => formatMinInputMessage(minInputTplOpt, n),
               categories         = categories,
@@ -2238,6 +2240,7 @@ object PopoverSelectPicker {
               searchPlaceholder  = searchPlaceholder,
               emptyMessage       = emptyMessage,
               allLabel           = allLabel,
+              clearLabel         = clearLabel,
               minInputLength     = minInputLength,
               minInputMessage    = n => formatMinInputMessage(minInputTplOpt, n),
               asyncSourceOpt     = Some(asyncSource),

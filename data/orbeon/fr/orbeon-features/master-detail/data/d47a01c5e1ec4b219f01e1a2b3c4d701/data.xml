@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <master-section fr:section-status="changed">
+        <trip-name>Nordic Customer Workshop</trip-name>
+        <destination>Stockholm, Sweden</destination>
+        <departure-date>2026-11-03</departure-date>
+        <master-grid>
+            <traveler-name>Clara Lindqvist</traveler-name>
+            <traveler-birth-date>1988-03-22</traveler-birth-date>
+        </master-grid>
+        <master-grid>
+            <traveler-name>David Okafor</traveler-name>
+            <traveler-birth-date>1979-11-09</traveler-birth-date>
+        </master-grid>
+        <master-grid>
+            <traveler-name>Emma Rossi</traveler-name>
+            <traveler-birth-date>1992-06-17</traveler-birth-date>
+        </master-grid>
+    </master-section>
+    <detail-section fr:section-status="changed">
+        <detail-section-iteration>
+            <traveler-name-readonly>Clara Lindqvist</traveler-name-readonly>
+            <traveler-birth-date-readonly>1988-03-22</traveler-birth-date-readonly>
+            <frequent-traveler-number>SK-910432</frequent-traveler-number>
+            <seat-preference>window</seat-preference>
+            <meal>vegan-(strict)-vegetarian</meal>
+            <comment/>
+        </detail-section-iteration>
+        <detail-section-iteration>
+            <traveler-name-readonly>David Okafor</traveler-name-readonly>
+            <traveler-birth-date-readonly>1979-11-09</traveler-birth-date-readonly>
+            <frequent-traveler-number>BA-442819</frequent-traveler-number>
+            <seat-preference>aisle</seat-preference>
+            <meal>none</meal>
+            <comment>Connecting flight from London Heathrow.</comment>
+        </detail-section-iteration>
+        <detail-section-iteration>
+            <traveler-name-readonly>Emma Rossi</traveler-name-readonly>
+            <traveler-birth-date-readonly>1992-06-17</traveler-birth-date-readonly>
+            <frequent-traveler-number/>
+            <seat-preference>no-preference</seat-preference>
+            <meal>vegetarian-lacto-ovo</meal>
+            <comment/>
+        </detail-section-iteration>
+    </detail-section>
+</form>

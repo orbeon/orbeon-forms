@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <master-section fr:section-status="changed">
+        <trip-name>APAC Developer Forum</trip-name>
+        <destination>Tokyo, Japan</destination>
+        <departure-date>2026-12-01</departure-date>
+        <master-grid>
+            <traveler-name>Kenji Takahashi</traveler-name>
+            <traveler-birth-date>1986-01-29</traveler-birth-date>
+        </master-grid>
+        <master-grid>
+            <traveler-name>Sofia Morales</traveler-name>
+            <traveler-birth-date>1990-09-12</traveler-birth-date>
+        </master-grid>
+    </master-section>
+    <detail-section fr:section-status="changed">
+        <detail-section-iteration>
+            <traveler-name-readonly>Kenji Takahashi</traveler-name-readonly>
+            <traveler-birth-date-readonly>1986-01-29</traveler-birth-date-readonly>
+            <frequent-traveler-number>NH-602187</frequent-traveler-number>
+            <seat-preference>aisle</seat-preference>
+            <meal>japanese</meal>
+            <comment>Arriving a day early for venue setup.</comment>
+        </detail-section-iteration>
+        <detail-section-iteration>
+            <traveler-name-readonly>Sofia Morales</traveler-name-readonly>
+            <traveler-birth-date-readonly>1990-09-12</traveler-birth-date-readonly>
+            <frequent-traveler-number>JL-318940</frequent-traveler-number>
+            <seat-preference>window</seat-preference>
+            <meal>asian-vegetarian</meal>
+            <comment/>
+        </detail-section-iteration>
+    </detail-section>
+</form>

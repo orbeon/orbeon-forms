@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <master-section fr:section-status="changed">
+        <trip-name>European Partner Summit</trip-name>
+        <destination>Zurich, Switzerland</destination>
+        <departure-date>2026-10-14</departure-date>
+        <master-grid>
+            <traveler-name>Alice Martin</traveler-name>
+            <traveler-birth-date>1984-07-08</traveler-birth-date>
+        </master-grid>
+        <master-grid>
+            <traveler-name>Bob Chen</traveler-name>
+            <traveler-birth-date>1981-08-15</traveler-birth-date>
+        </master-grid>
+    </master-section>
+    <detail-section fr:section-status="changed">
+        <detail-section-iteration>
+            <traveler-name-readonly>Alice Martin</traveler-name-readonly>
+            <traveler-birth-date-readonly>1984-07-08</traveler-birth-date-readonly>
+            <frequent-traveler-number>FT-784210</frequent-traveler-number>
+            <seat-preference>window</seat-preference>
+            <meal>vegetarian-lacto-ovo</meal>
+            <comment>Prefer a quiet window seat away from the galley.</comment>
+        </detail-section-iteration>
+        <detail-section-iteration>
+            <traveler-name-readonly>Bob Chen</traveler-name-readonly>
+            <traveler-birth-date-readonly>1981-08-15</traveler-birth-date-readonly>
+            <frequent-traveler-number>FT-539104</frequent-traveler-number>
+            <seat-preference>aisle</seat-preference>
+            <meal>japanese</meal>
+            <comment>Extra legroom if available.</comment>
+        </detail-section-iteration>
+    </detail-section>
+</form>

@@ -1,117 +1,175 @@
-<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
-         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
-         xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
-         xmlns:saxon="http://saxon.sf.net/"
-         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
-         xmlns:xf="http://www.w3.org/2002/xforms"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns:sql="http://orbeon.org/oxf/xml/sql"
-         xmlns:ev="http://www.w3.org/2001/xml-events"
-         xmlns:xi="http://www.w3.org/2001/XInclude"
-         xmlns:exf="http://www.exforms.org/exf/1-0"
-         xmlns:xs="http://www.w3.org/2001/XMLSchema"
-         xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
-         xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
-         xmlns:math="http://www.w3.org/2005/xpath-functions/math">
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
     <xh:head>
-        <xh:title>Travel Form with Master-Detail</xh:title>
-        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:custom-mips="fr:persist">
+        <xh:title>Master-Detail</xh:title>
+        <xh:style>
+            .orbeon .xbl-fr-explanation {
+                background-color: var(--orbeon-control-read-only-background-color);
+                border: 1px solid var(--orbeon-base-border-color);
+                padding: 0.9em 1.1em;
+                border-radius: var(--orbeon-body-decorations-border-radius);
+            }
+        </xh:style>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
             <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
                 <form>
                     <master-section>
+                        <trip-grid>
+                            <master-explanation/>
+                            <trip-name>European Partner Summit</trip-name>
+                            <destination>Zurich, Switzerland</destination>
+                            <departure-date>2026-10-14</departure-date>
+                        </trip-grid>
                         <master-grid>
                             <master-grid-iteration>
-                                <traveler-name/>
-                                <traveler-birth-date/>
+                                <traveler-name>Alice Martin</traveler-name>
+                                <traveler-birth-date>1984-07-08</traveler-birth-date>
+                            </master-grid-iteration>
+                            <master-grid-iteration>
+                                <traveler-name>Bob Chen</traveler-name>
+                                <traveler-birth-date>1981-08-15</traveler-birth-date>
                             </master-grid-iteration>
                         </master-grid>
                     </master-section>
                     <detail-section>
                         <detail-section-iteration>
                             <grid-3>
-                                <traveler-name-readonly/>
-                                <traveler-birth-date-readonly/>
-                                <frequent-traveler-number/>
-                                <gender>male</gender>
-                                <meal>none</meal>
-                                <comment/>
+                                <detail-explanation/>
+                                <traveler-name-readonly>Alice Martin</traveler-name-readonly>
+                                <traveler-birth-date-readonly>1984-07-08</traveler-birth-date-readonly>
+                                <frequent-traveler-number>FT-784210</frequent-traveler-number>
+                                <seat-preference>window</seat-preference>
+                                <meal>vegetarian-lacto-ovo</meal>
+                                <comment>Prefer a quiet window seat away from the galley.</comment>
+                            </grid-3>
+                        </detail-section-iteration>
+                        <detail-section-iteration>
+                            <grid-3>
+                                <detail-explanation/>
+                                <traveler-name-readonly>Bob Chen</traveler-name-readonly>
+                                <traveler-birth-date-readonly>1981-08-15</traveler-birth-date-readonly>
+                                <frequent-traveler-number>FT-539104</frequent-traveler-number>
+                                <seat-preference>aisle</seat-preference>
+                                <meal>japanese</meal>
+                                <comment>Extra legroom if available.</comment>
                             </grid-3>
                         </detail-section-iteration>
                     </detail-section>
-                    <confirmation>
-                        <grid-1>
-                            <confirmation-message/>
-                        </grid-1>
-                    </confirmation>
                 </form>
             </xf:instance>
             <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
                 <xf:bind id="master-section-bind" name="master-section" ref="master-section">
+                    <xf:bind id="trip-grid-bind" name="trip-grid" ref="trip-grid">
+                        <xf:bind id="master-explanation-bind" ref="master-explanation" name="master-explanation" fr:persist="false()"/>
+                        <xf:bind id="trip-name-bind" ref="trip-name" name="trip-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="destination-bind" ref="destination" name="destination" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="departure-date-bind" ref="departure-date" name="departure-date" type="xs:date" required="true()"/>
+                    </xf:bind>
                     <xf:bind id="master-grid-bind" ref="master-grid" name="master-grid">
-                        <xf:bind id="master-grid-iteration-bind" ref="master-grid-iteration"
-                                 name="master-grid-iteration">
-                            <xf:bind id="traveler-name-bind" ref="traveler-name" name="traveler-name"
-                                     xxf:whitespace="trim"
-                                     required="true()"/>
-                            <xf:bind id="traveler-birth-date-bind" ref="traveler-birth-date"
-                                     name="traveler-birth-date"
-                                     type="xs:date"
-                                     required="true()"/>
+                        <xf:bind id="master-grid-iteration-bind" ref="master-grid-iteration" name="master-grid-iteration">
+                            <xf:bind id="traveler-name-bind" ref="traveler-name" name="traveler-name" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="traveler-birth-date-bind" ref="traveler-birth-date" name="traveler-birth-date" type="xs:date" required="true()"/>
                         </xf:bind>
                     </xf:bind>
                 </xf:bind>
                 <xf:bind id="detail-section-bind" ref="detail-section" name="detail-section">
-                    <xf:bind id="detail-section-iteration-bind" ref="detail-section-iteration"
-                             name="detail-section-iteration">
+                    <xf:bind id="detail-section-iteration-bind" ref="detail-section-iteration" name="detail-section-iteration">
                         <xf:bind id="grid-3-bind" ref="grid-3" name="grid-3">
-                            <xf:bind id="traveler-name-readonly-bind" ref="traveler-name-readonly"
-                                     name="traveler-name-readonly"
-                                     xxf:whitespace="trim"
-                                     readonly="true()"/>
-                            <xf:bind id="traveler-birth-date-readonly-bind" ref="traveler-birth-date-readonly"
-                                     name="traveler-birth-date-readonly"
-                                     type="xf:date"
-                                     readonly="true()"/>
-                            <xf:bind id="frequent-traveler-number-bind" ref="frequent-traveler-number"
-                                     name="frequent-traveler-number"
-                                     xxf:whitespace="trim"/>
-                            <xf:bind id="gender-bind" ref="gender" name="gender" required="true()"/>
+                            <xf:bind id="detail-explanation-bind" ref="detail-explanation" name="detail-explanation" fr:persist="false()"/>
+                            <xf:bind id="traveler-name-readonly-bind" ref="traveler-name-readonly" name="traveler-name-readonly" xxf:whitespace="trim" readonly="true()"/>
+                            <xf:bind id="traveler-birth-date-readonly-bind" ref="traveler-birth-date-readonly" name="traveler-birth-date-readonly" type="xs:date" readonly="true()"/>
+                            <xf:bind id="frequent-traveler-number-bind" ref="frequent-traveler-number" name="frequent-traveler-number" xxf:whitespace="trim"/>
+                            <xf:bind id="seat-preference-bind" ref="seat-preference" name="seat-preference" xxf:default="'no-preference'"/>
                             <xf:bind id="meal-bind" ref="meal" name="meal" required="true()" xxf:default="'none'"/>
                             <xf:bind id="comment-bind" ref="comment" name="comment"/>
                         </xf:bind>
-                    </xf:bind>
-                </xf:bind>
-                <xf:bind id="confirmation-bind" ref="confirmation" name="confirmation">
-                    <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1">
-                        <xf:bind id="confirmation-message-bind" ref="confirmation-message"
-                                 name="confirmation-message" fr:persist="false()"/>
                     </xf:bind>
                 </xf:bind>
             </xf:bind>
             <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
                 <metadata>
                     <application-name>orbeon-features</application-name>
-                    <updated-with-version>2019.1-SNAPSHOT PE</updated-with-version>
-                    <updated-with-version>2017.2-SNAPSHOT PE</updated-with-version>
-                    <updated-with-version>2021.1-SNAPSHOT PE</updated-with-version>
-                    <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
-                    <form-name>travel</form-name>
-                    <title xml:lang="en">Travel Form with Master-Detail</title>
-                    <description xml:lang="en">This form showcases Orbeon Forms's support for synchronized master-detail views, with paging and custom repetition labels in the wizard.</description>
-                    <title xml:lang="fr">Formulaire de voyage maître-détail</title>
-                    <description xml:lang="fr">Ce formulaire présente la prise en charge par Orbeon Forms des vues maître-détail synchronisées, avec pagination et libellés de répétition personnalisés dans l'assistant.</description>
-                    <library-versions>
-                        <_>1</_>
-                    </library-versions>
-
-
-
-
-                    <thumbnail filename="travel.webp" mediatype="image/webp" size="38144">/fr/service/persistence/crud/orbeon/builder/data/cfe461c3f4daac89f9fac29fb9ea48f5fa5221f9/727c12af23cd072e1500408a11f63942ab70803e.bin</thumbnail>
+                    <form-name>master-detail</form-name>
+                    <title xml:lang="en">Master-Detail</title>
+                    <description xml:lang="en">Showcases synchronized master-detail repeats with per-iteration wizard paging, dynamic repetition labels, form-level buttons and processes, and the Confirmation Page with PDF download.</description>
+                    <title xml:lang="fr">Maître-détail</title>
+                    <description xml:lang="fr">Présente les répétitions maître-détail synchronisées avec pagination par itération dans l'assistant, libellés de répétition dynamiques, boutons et processus au niveau du formulaire, et la page de confirmation avec téléchargement PDF.</description>
+                    <created-with-version>2017.2-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="master-detail.webp" mediatype="image/webp" size="38144">/fr/service/persistence/crud/orbeon/builder/data/cfe461c3f4daac89f9fac29fb9ea48f5fa5221f9/727c12af23cd072e1500408a11f63942ab70803e.bin</thumbnail>
                     <allow-template-use>true</allow-template-use>
                     <wizard>true</wizard>
-                    <wizard-mode>strict</wizard-mode>
+                    <wizard-mode>free</wizard-mode>
+                    <wizard-toc-position>left</wizard-toc-position>
+                    <wizard-section-status>true</wizard-section-status>
                     <data-migration>enabled</data-migration>
+                    <detail-buttons>
+                        <bar name="edit">home summary clear pdf wizard-prev wizard-next save-final</bar>
+                    </detail-buttons>
+                    <processes>
+                        <process name="save-final">require-uploads then validate-all then save then new-to-edit then change-mode(mode = "confirmation") recover (error-message("database-error") then terminate-with-failure)</process>
+                    </processes>
+                    <modes>
+                        <fr:confirmation>
+                            <templates>
+                                <template name="default" xml:lang="en">
+                                    <subject>Traveler Details Saved — {$trip-name}</subject>
+                                    <body mediatype="text/html">&lt;p&gt;Your trip &lt;strong&gt;{$trip-name}&lt;/strong&gt; to &lt;strong&gt;{$destination}&lt;/strong&gt; (departing {$departure-date}) has been saved for &lt;strong&gt;{$traveler-count}&lt;/strong&gt; traveler(s): {$traveler-names}.&lt;/p&gt;&lt;p&gt;You can download a PDF copy below, &lt;a href="{$summary-link}"&gt;view all saved trips on the Summary page&lt;/a&gt;, or &lt;a href="{$new-link}"&gt;create a new trip&lt;/a&gt;.&lt;/p&gt;</body>
+                                    <attach pdf="true" xml="false"/>
+                                </template>
+                                <template name="default-fr" xml:lang="fr">
+                                    <subject>Détails des voyageurs enregistrés — {$trip-name}</subject>
+                                    <body mediatype="text/html">&lt;p&gt;Votre voyage &lt;strong&gt;{$trip-name}&lt;/strong&gt; à destination de &lt;strong&gt;{$destination}&lt;/strong&gt; (départ le {$departure-date}) a été enregistré pour &lt;strong&gt;{$traveler-count}&lt;/strong&gt; voyageur(s) : {$traveler-names}.&lt;/p&gt;&lt;p&gt;Vous pouvez télécharger une copie PDF ci-dessous, &lt;a href="{$summary-link}"&gt;consulter tous les voyages enregistrés sur la page de sommaire&lt;/a&gt; ou &lt;a href="{$new-link}"&gt;créer un nouveau voyage&lt;/a&gt;.&lt;/p&gt;</body>
+                                    <attach pdf="true" xml="false"/>
+                                </template>
+                            </templates>
+                            <parameters>
+                                <param type="ControlValueParam">
+                                    <name>trip-name</name>
+                                    <controlName>trip-name</controlName>
+                                </param>
+                                <param type="ControlValueParam">
+                                    <name>destination</name>
+                                    <controlName>destination</controlName>
+                                </param>
+                                <param type="ControlValueParam">
+                                    <name>departure-date</name>
+                                    <controlName>departure-date</controlName>
+                                </param>
+                                <param type="ExpressionParam">
+                                    <name>traveler-count</name>
+                                    <expr>count($traveler-name[xxf:non-blank()])</expr>
+                                </param>
+                                <param type="ControlValueParam">
+                                    <name>traveler-names</name>
+                                    <controlName>traveler-name</controlName>
+                                </param>
+                                <param type="LinkToSummaryPageParam">
+                                    <name>summary-link</name>
+                                </param>
+                                <param type="LinkToNewPageParam">
+                                    <name>new-link</name>
+                                </param>
+                            </parameters>
+                        </fr:confirmation>
+                    </modes>
                     <email>
                         <templates>
                             <template name="default">
@@ -121,22 +179,48 @@
                         </templates>
                         <parameters/>
                     </email>
-                    <content-hash>a87a566359e74dd5b7956373ab15cc33</content-hash>
+                    <content-hash>750d02daa050241e83dc940f0c798d14</content-hash>
                 </metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
-                <attachments>
-                    <css mediatype="text/css" filename="" size=""/>
-                    <pdf mediatype="application/pdf" filename="" size=""/>
-                </attachments>
+                <attachments/>
             </xf:instance>
             <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
                 <resources>
                     <resource xml:lang="en">
-                        <confirmation-message>
-                            <text xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline"
-                                  xmlns:xxbl="http://orbeon.org/oxf/xml/xbl">&lt;div&gt;You have entered details for all travelers. Congratulations!&lt;/div&gt;</text>
-                        </confirmation-message>
+                        <master-section>
+                            <label>Trip &amp; Travelers</label>
+                        </master-section>
+                        <master-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Synchronized Master-Detail repeats with Wizard paging and Confirmation Page:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Edit, add, reorder, or remove travelers in the master table below — the &lt;em&gt;Traveler Details&lt;/em&gt; repeated section stays synchronized automatically via &lt;code&gt;&amp;lt;fr:synchronize-repeated-content&amp;gt;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Click &lt;strong&gt;Next&lt;/strong&gt; (or pick a traveler in the left sidebar) to step through each traveler's detail page one at a time, with dynamic repetition labels.&lt;/li&gt;&lt;li&gt;Click &lt;strong&gt;Save&lt;/strong&gt; to run the form-level process and view the built-in &lt;strong&gt;Confirmation Page&lt;/strong&gt; with dynamic parameters and PDF download.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </master-explanation>
+                        <trip-name>
+                            <label>Trip Name</label>
+                            <hint>Shown on the Summary and Confirmation pages</hint>
+                        </trip-name>
+                        <destination>
+                            <label>Destination</label>
+                            <hint>City and country</hint>
+                        </destination>
+                        <departure-date>
+                            <label>Departure Date</label>
+                            <hint/>
+                        </departure-date>
+                        <traveler-name>
+                            <label>Full Name</label>
+                            <hint/>
+                        </traveler-name>
+                        <traveler-birth-date>
+                            <label>Birth Date</label>
+                            <hint/>
+                        </traveler-birth-date>
+                        <detail-section>
+                            <label>Traveler Details</label>
+                            <iteration-label>Details for {$traveler-name}</iteration-label>
+                        </detail-section>
+                        <detail-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Detail view (paged 1 per step):&lt;/strong&gt; The read-only name and birth date below, the section heading above, and the number of detail pages are all kept in sync with the &lt;em&gt;Trip &amp;amp; Travelers&lt;/em&gt; master grid.&lt;/p&gt;</text>
+                        </detail-explanation>
                         <traveler-name-readonly>
                             <label>Traveler Full Name</label>
                             <hint/>
@@ -147,22 +231,24 @@
                         </traveler-birth-date-readonly>
                         <frequent-traveler-number>
                             <label>Frequent Traveler Number</label>
-                            <hint/>
+                            <hint>Optional loyalty program ID</hint>
                         </frequent-traveler-number>
-                        <gender>
-                            <label>Gender</label>
+                        <seat-preference>
+                            <label>Seat Preference</label>
                             <hint/>
                             <item>
-                                <label>Male</label>
-                                <hint/>
-                                <value>male</value>
+                                <label>No Preference</label>
+                                <value>no-preference</value>
                             </item>
                             <item>
-                                <label>Female</label>
-                                <hint/>
-                                <value>female</value>
+                                <label>Window</label>
+                                <value>window</value>
                             </item>
-                        </gender>
+                            <item>
+                                <label>Aisle</label>
+                                <value>aisle</value>
+                            </item>
+                        </seat-preference>
                         <meal>
                             <label>Meal Preference</label>
                             <hint/>
@@ -207,34 +293,45 @@
                                 <value>muslim</value>
                             </item>
                         </meal>
+                        <comment>
+                            <label>Special Requests / Notes</label>
+                            <hint/>
+                        </comment>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <master-section>
+                            <label>Voyage et voyageurs</label>
+                        </master-section>
+                        <master-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Répétitions maître-détail synchronisées avec pagination dans l'assistant et page de confirmation :&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Modifiez, ajoutez, réordonnez ou supprimez des voyageurs dans la grille maître ci-dessous — la section répétée &lt;em&gt;Détails du voyageur&lt;/em&gt; reste automatiquement synchronisée via &lt;code&gt;&amp;lt;fr:synchronize-repeated-content&amp;gt;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Cliquez sur &lt;strong&gt;Suivant&lt;/strong&gt; (ou sélectionnez un voyageur dans la barre latérale) pour parcourir la fiche de chaque voyageur une par une, avec des libellés de répétition dynamiques.&lt;/li&gt;&lt;li&gt;Cliquez sur &lt;strong&gt;Enregistrer&lt;/strong&gt; pour exécuter le processus du formulaire et afficher la &lt;strong&gt;page de confirmation&lt;/strong&gt; intégrée avec paramètres dynamiques et téléchargement PDF.&lt;/li&gt;&lt;/ul&gt;</text>
+                        </master-explanation>
+                        <trip-name>
+                            <label>Nom du voyage</label>
+                            <hint>Affiché sur les pages de sommaire et de confirmation</hint>
+                        </trip-name>
+                        <destination>
+                            <label>Destination</label>
+                            <hint>Ville et pays</hint>
+                        </destination>
+                        <departure-date>
+                            <label>Date de départ</label>
+                            <hint/>
+                        </departure-date>
                         <traveler-name>
-                            <label>Full Name</label>
+                            <label>Nom complet</label>
                             <hint/>
                         </traveler-name>
                         <traveler-birth-date>
-                            <label>Birth Date</label>
+                            <label>Date de naissance</label>
                             <hint/>
                         </traveler-birth-date>
-                        <comment>
-                            <label>Comment</label>
-                            <hint/>
-                        </comment>
-                        <master-section>
-                            <label>Travelers</label>
-                        </master-section>
                         <detail-section>
-                            <label>Traveler Details</label>
-                            <iteration-label>Details for traveler {$traveler-name}</iteration-label>
+                            <label>Détails du voyageur</label>
+                            <iteration-label>Détails pour {$traveler-name}</iteration-label>
                         </detail-section>
-                        <confirmation>
-                            <label>Confirmation</label>
-                            <help/>
-                        </confirmation>
-                    </resource>
-                    <resource xml:lang="fr">
-                        <confirmation-message>
-                            <text>&lt;div&gt;Vous avez saisi les informations de tous les voyageurs. Félicitations !&lt;/div&gt;</text>
-                        </confirmation-message>
+                        <detail-explanation>
+                            <text>&lt;p&gt;&lt;strong&gt;Vue détaillée (1 voyageur par étape) :&lt;/strong&gt; Le nom et la date de naissance en lecture seule ci-dessous, le titre de section ci-dessus et le nombre d'étapes détaillées restent synchronisés avec la grille maître &lt;em&gt;Voyage et voyageurs&lt;/em&gt;.&lt;/p&gt;</text>
+                        </detail-explanation>
                         <traveler-name-readonly>
                             <label>Nom complet du voyageur</label>
                             <hint/>
@@ -245,69 +342,89 @@
                         </traveler-birth-date-readonly>
                         <frequent-traveler-number>
                             <label>Numéro de voyageur fréquent</label>
-                            <hint/>
+                            <hint>Identifiant du programme de fidélité (facultatif)</hint>
                         </frequent-traveler-number>
-                        <gender>
-                            <label>Genre</label>
+                        <seat-preference>
+                            <label>Préférence de siège</label>
                             <hint/>
-                            <item><label>Masculin</label><hint/><value>male</value></item>
-                            <item><label>Féminin</label><hint/><value>female</value></item>
-                        </gender>
+                            <item>
+                                <label>Aucune préférence</label>
+                                <value>no-preference</value>
+                            </item>
+                            <item>
+                                <label>Hublot</label>
+                                <value>window</value>
+                            </item>
+                            <item>
+                                <label>Couloir</label>
+                                <value>aisle</value>
+                            </item>
+                        </seat-preference>
                         <meal>
                             <label>Préférence de repas</label>
                             <hint/>
-                            <item><label>Aucune</label><value>none</value></item>
-                            <item><label>Végétarien asiatique</label><value>asian-vegetarian</value></item>
-                            <item><label>Végétarien hindou (indien)</label><value>hindu-(indian)-vegetarian</value></item>
-                            <item><label>Végétalien (strict)</label><value>vegan-(strict)-vegetarian</value></item>
-                            <item><label>Végétarien lacto-ovo</label><value>vegetarian-lacto-ovo</value></item>
-                            <item><label>Repas enfant</label><value>child</value></item>
-                            <item><label>Jaïn</label><value>jain</value></item>
-                            <item><label>Japonais</label><value>japanese</value></item>
-                            <item><label>Casher</label><value>kosher</value></item>
-                            <item><label>Halal / Musulman</label><value>muslim</value></item>
+                            <item>
+                                <label>Aucune</label>
+                                <value>none</value>
+                            </item>
+                            <item>
+                                <label>Végétarien asiatique</label>
+                                <value>asian-vegetarian</value>
+                            </item>
+                            <item>
+                                <label>Végétarien hindou (indien)</label>
+                                <value>hindu-(indian)-vegetarian</value>
+                            </item>
+                            <item>
+                                <label>Végétalien (strict)</label>
+                                <value>vegan-(strict)-vegetarian</value>
+                            </item>
+                            <item>
+                                <label>Végétarien lacto-ovo</label>
+                                <value>vegetarian-lacto-ovo</value>
+                            </item>
+                            <item>
+                                <label>Repas enfant</label>
+                                <value>child</value>
+                            </item>
+                            <item>
+                                <label>Jaïn</label>
+                                <value>jain</value>
+                            </item>
+                            <item>
+                                <label>Japonais</label>
+                                <value>japanese</value>
+                            </item>
+                            <item>
+                                <label>Casher</label>
+                                <value>kosher</value>
+                            </item>
+                            <item>
+                                <label>Halal / Musulman</label>
+                                <value>muslim</value>
+                            </item>
                         </meal>
-                        <traveler-name>
-                            <label>Nom complet</label>
-                            <hint/>
-                        </traveler-name>
-                        <traveler-birth-date>
-                            <label>Date de naissance</label>
-                            <hint/>
-                        </traveler-birth-date>
                         <comment>
-                            <label>Commentaire</label>
+                            <label>Demandes particulières / Remarques</label>
                             <hint/>
                         </comment>
-                        <master-section>
-                            <label>Voyageurs</label>
-                        </master-section>
-                        <detail-section>
-                            <label>Détails du voyageur</label>
-                            <iteration-label>Détails pour le voyageur {$traveler-name}</iteration-label>
-                        </detail-section>
-                        <confirmation>
-                            <label>Confirmation</label>
-                            <help/>
-                        </confirmation>
                     </resource>
                 </resources>
             </xf:instance>
-            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all"
-                         id="master-grid-template">
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="master-grid-template">
                 <master-grid-iteration>
                     <traveler-name/>
                     <traveler-birth-date/>
                 </master-grid-iteration>
             </xf:instance>
-            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all"
-                         id="detail-section-template">
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="detail-section-template">
                 <detail-section-iteration>
                     <grid-3>
+                        <detail-explanation/>
                         <traveler-name-readonly/>
                         <traveler-birth-date-readonly/>
                         <frequent-traveler-number/>
-                        <gender/>
+                        <seat-preference/>
                         <meal/>
                         <comment/>
                     </grid-3>
@@ -321,25 +438,47 @@
     </xh:head>
     <xh:body>
         <fr:view>
-            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline"
-                     xmlns:oxf="http://www.orbeon.com/oxf/processors">
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
                 <fr:section id="master-section-section" bind="master-section-bind">
                     <xf:label ref="$form-resources/master-section/label"/>
-                    <fr:grid id="master-grid-grid" bind="master-grid-bind" repeat="content"
-                             template="instance('master-grid-template')"
-                             apply-defaults="true"
-                             fb:initial-iterations="first"
-                             number-rows="true">
-                        <fr:c x="1" y="1" w="9">
+                    <fr:grid id="trip-grid-grid" bind="trip-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="master-explanation-control" bind="master-explanation-bind">
+                                <fr:text ref="$form-resources/master-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:input id="trip-name-control" bind="trip-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/trip-name/label"/>
+                                <xf:hint ref="$form-resources/trip-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="4">
+                            <xf:input id="destination-control" bind="destination-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/destination/label"/>
+                                <xf:hint ref="$form-resources/destination/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="2" w="3">
+                            <fr:date xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="departure-date-control" bind="departure-date-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/departure-date/label"/>
+                                <xf:hint ref="$form-resources/departure-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="master-grid-grid" bind="master-grid-bind" repeat="content" min="1" template="instance('master-grid-template')" apply-defaults="true" fb:initial-iterations="first" number-rows="true">
+                        <fr:c x="1" y="1" w="8">
                             <xf:input id="traveler-name-control" bind="traveler-name-bind">
                                 <xf:label ref="$form-resources/traveler-name/label"/>
                                 <xf:hint ref="$form-resources/traveler-name/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
                             </xf:input>
                         </fr:c>
-                        <fr:c x="10" y="1" w="3">
-                            <fr:date xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="traveler-birth-date-control"
-                                     bind="traveler-birth-date-bind">
+                        <fr:c x="9" y="1" w="4">
+                            <fr:date xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="traveler-birth-date-control" bind="traveler-birth-date-bind">
                                 <xf:label ref="$form-resources/traveler-birth-date/label"/>
                                 <xf:hint ref="$form-resources/traveler-birth-date/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
@@ -347,13 +486,7 @@
                         </fr:c>
                     </fr:grid>
                 </fr:section>
-                <fr:section readonly="true" page-size="1" id="detail-section-section"
-                            bind="detail-section-bind"
-                            repeat="content"
-                            min="1"
-                            template="instance('detail-section-template')"
-                            apply-defaults="true"
-                            fb:initial-iterations="first">
+                <fr:section readonly="true" page-size="1" id="detail-section-section" bind="detail-section-bind" repeat="content" min="1" template="instance('detail-section-template')" apply-defaults="true" fb:initial-iterations="first">
                     <xf:label ref="$form-resources/detail-section/label"/>
                     <fr:iteration-label ref="$form-resources/detail-section/iteration-label">
                         <fr:param type="ControlValueParam">
@@ -362,42 +495,44 @@
                         </fr:param>
                     </fr:iteration-label>
                     <fr:grid id="grid-3-grid" bind="grid-3-bind">
-                        <fr:c x="1" y="1" w="9">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:explanation xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="detail-explanation-control" bind="detail-explanation-bind">
+                                <fr:text ref="$form-resources/detail-explanation/text" mediatype="text/html"/>
+                            </fr:explanation>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="8">
                             <xf:input id="traveler-name-readonly-control" bind="traveler-name-readonly-bind">
                                 <xf:label ref="$form-resources/traveler-name-readonly/label"/>
                                 <xf:hint ref="$form-resources/traveler-name-readonly/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
                             </xf:input>
                         </fr:c>
-                        <fr:c x="10" y="1" w="3">
-                            <fr:date xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
-                                     id="traveler-birth-date-readonly-control"
-                                     bind="traveler-birth-date-readonly-bind">
+                        <fr:c x="9" y="2" w="4">
+                            <fr:date xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="traveler-birth-date-readonly-control" bind="traveler-birth-date-readonly-bind">
                                 <xf:label ref="$form-resources/traveler-birth-date-readonly/label"/>
                                 <xf:hint ref="$form-resources/traveler-birth-date-readonly/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
                             </fr:date>
                         </fr:c>
-                        <fr:c x="1" y="2" w="3">
+                        <fr:c x="1" y="3" w="4">
                             <xf:input id="frequent-traveler-number-control" bind="frequent-traveler-number-bind">
                                 <xf:label ref="$form-resources/frequent-traveler-number/label"/>
                                 <xf:hint ref="$form-resources/frequent-traveler-number/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
                             </xf:input>
                         </fr:c>
-                        <fr:c x="4" y="2" w="3">
-                            <fr:open-select1 xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="gender-control" bind="gender-bind">
-                                <xf:label ref="$form-resources/gender/label"/>
-                                <xf:hint ref="$form-resources/gender/hint"/>
+                        <fr:c x="5" y="3" w="4">
+                            <xf:select1 id="seat-preference-control" bind="seat-preference-bind" appearance="dropdown">
+                                <xf:label ref="$form-resources/seat-preference/label"/>
+                                <xf:hint ref="$form-resources/seat-preference/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
-                                <xf:itemset ref="$form-resources/gender/item">
+                                <xf:itemset ref="$form-resources/seat-preference/item">
                                     <xf:label ref="label"/>
                                     <xf:value ref="value"/>
-                                    <xf:hint ref="hint"/>
                                 </xf:itemset>
-                            </fr:open-select1>
+                            </xf:select1>
                         </fr:c>
-                        <fr:c x="7" y="2" w="6" h="1">
+                        <fr:c x="9" y="3" w="4">
                             <xf:select1 id="meal-control" bind="meal-bind" appearance="dropdown">
                                 <xf:label ref="$form-resources/meal/label"/>
                                 <xf:hint ref="$form-resources/meal/hint"/>
@@ -408,25 +543,13 @@
                                 </xf:itemset>
                             </xf:select1>
                         </fr:c>
-                        <fr:c x="1" y="3" w="12">
+                        <fr:c x="1" y="4" w="12">
                             <xf:textarea id="comment-control" bind="comment-bind">
                                 <xf:label ref="$form-resources/comment/label"/>
                                 <xf:hint ref="$form-resources/comment/hint"/>
                                 <xf:alert ref="$fr-resources/detail/labels/alert"/>
                             </xf:textarea>
                         </fr:c>
-                    </fr:grid>
-                </fr:section>
-                <fr:section id="confirmation-section" bind="confirmation-bind">
-                    <xf:label ref="$form-resources/confirmation/label"/>
-                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
-                        <fr:c x="1" y="1" w="6">
-                            <fr:explanation xmlns:xxbl="http://orbeon.org/oxf/xml/xbl" id="confirmation-message-control"
-                                            bind="confirmation-message-bind">
-                                <fr:text ref="$form-resources/confirmation-message/text" mediatype="text/html"/>
-                            </fr:explanation>
-                        </fr:c>
-                        <fr:c x="7" y="1" w="6"/>
                     </fr:grid>
                 </fr:section>
             </fr:body>

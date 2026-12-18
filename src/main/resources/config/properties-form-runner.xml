@@ -618,22 +618,6 @@
 
     <property as="xs:boolean" name="oxf.fr.export.page.enable.orbeon-demos.inventory"              value="false"/>
 
-    <property as="xs:string" name="oxf.fr.detail.buttons.orbeon-features.travel">
-        home wizard-prev wizard-next pdf save
-    </property>
-
-    <property as="xs:string"  name="oxf.fr.detail.button.pdf.visible.orbeon-features.travel">
-        fr:is-wizard-last-page()
-    </property>
-
-    <property as="xs:string"  name="oxf.fr.detail.button.tiff.visible.orbeon-features.travel">
-        fr:is-wizard-last-page()
-    </property>
-
-    <property as="xs:string"  name="oxf.fr.detail.button.save.enabled.orbeon-features.travel">
-        fr:is-wizard-last-page()
-    </property>
-
     <property as="xs:string"  name="oxf.fr.detail.buttons.orbeon-features.repeated-grids">
         home pdf review
     </property>
@@ -874,7 +858,7 @@
           "thumbnail": "/apps/fr/style/images/orbeon/checkboxes.svg",
           "app": "orbeon-features",
           "sort-by": "title",
-          "link-to": "new",
+          "link-to": "new summary",
           "include-in-progress": true
         },
         {

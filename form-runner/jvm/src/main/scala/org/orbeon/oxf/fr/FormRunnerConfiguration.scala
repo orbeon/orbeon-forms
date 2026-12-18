@@ -3155,7 +3155,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       baseName      = "oxf.fb.mcp.token.validity",
       xsType        = XsInteger,
       hasAppForm    = false,
-      defaultValue  = "525600",
+      defaultValue  = "10080",
       validationOpt = Some("non-negative-integer")
     ),
     CuratedPropertyDef(
@@ -3180,7 +3180,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       baseName      = "oxf.fr.mcp.token.validity",
       xsType        = XsInteger,
       hasAppForm    = false,
-      defaultValue  = "525600",
+      defaultValue  = "10080",
       validationOpt = Some("non-negative-integer")
     ),
 

@@ -368,6 +368,10 @@ object XFormsResponse {
                 else
                   wasDelimiter = nestedRepeatLevel == 0 && classList.contains("xforms-repeat-delimiter")
 
+                // Flush any active case animations inside the element being removed so deferred `destroy()` runs
+                // while controls are still connected in the DOM.
+                XFormsUI.flushActiveCaseAnimationsIn(lastElemToDelete)
+
                 // Since we are removing an element that can contain controls, remove the known server value
                 lastElemToDelete.getElementsByClassName("xforms-control") foreach
                   (controlElem => ServerValueStore.remove(controlElem.id))
@@ -576,11 +580,23 @@ object XFormsResponse {
 
     val prefixedId = controlXFormsId.toPrefixedId
 
-    destroyValue
-      .foreach(InitSupport.destroyJavaScriptControlsFromSerialized)
+    def runDestroy(): Unit =
+      destroyValue.foreach(InitSupport.destroyJavaScriptControlsFromSerialized)
+
+    def runInitAndRestoreFocus(): Unit = {
+      initValue.foreach(InitSupport.initializeJavaScriptControlsFromSerialized)
+
+      // If the element that had the focus is not in the document anymore, it might have been replaced by
+      // setting the innerHTML, so set focus it again
+      if (
+        ! dom.document.contains(Globals.currentFocusControlElement) &&
+          dom.document.getElementByIdOpt(Globals.currentFocusControlId).isDefined
+      ) XFormsUI.setFocus(Globals.currentFocusControlId)
+    }
 
     if (prefixedId.endsWith(IterationSuffix)) {
       // The HTML is the content of a repeat iteration
+      runDestroy()
 
       val repeatPrefixedId = prefixedId.substring(0, prefixedId.length - IterationSuffix.length)
 
@@ -594,13 +610,26 @@ object XFormsResponse {
       val tagName = afterInsertionPoint.tagName
 
       afterInsertionPoint.insertAdjacentHTML("beforebegin", s"""<$tagName class="xforms-repeat-delimiter"></$tagName>$innerHTML""")
+      runInitAndRestoreFocus()
 
     } else {
 
       dom.document.getElementByIdOpt(controlId) match {
         case Some(documentElement) =>
-          documentElement.replaceChildren() // probably obsolete
-          documentElement.innerHTML = innerHTML
+          val handled =
+            XFormsUI.handleFullUpdateSwitchInnerHtml(
+              switchEl      = documentElement,
+              innerHTML     = innerHTML,
+              onDestroy     = () => runDestroy(),
+              onInitAndPost = () => runInitAndRestoreFocus()
+            )
+          if (! handled) {
+            XFormsUI.flushActiveCaseAnimationsIn(documentElement)
+            runDestroy()
+            documentElement.replaceChildren() // probably obsolete
+            documentElement.innerHTML = innerHTML
+            runInitAndRestoreFocus()
+          }
         case None =>
 
           def insertBetweenDelimiters(prefix: String): Boolean =
@@ -615,6 +644,14 @@ object XFormsResponse {
                     case _               => true
                   }
 
+                // Flush active case animations inside sibling elements before destroying/removing them
+                delimiterBegin.nextSiblings.takeWhile(nodeMatches).foreach {
+                  case e: dom.Element => XFormsUI.flushActiveCaseAnimationsIn(e)
+                  case _              =>
+                }
+
+                runDestroy()
+
                 while (nodeMatches(delimiterBegin.nextSibling))
                   delimiterBegin.parentNode.removeChild(delimiterBegin.nextSibling)
 
@@ -624,21 +661,17 @@ object XFormsResponse {
                 false
             }
 
-          insertBetweenDelimiters("group")  ||
-          insertBetweenDelimiters("repeat") ||
-          insertBetweenDelimiters("xforms-case")
-        }
+          val inserted =
+            insertBetweenDelimiters("group")  ||
+            insertBetweenDelimiters("repeat") ||
+            insertBetweenDelimiters("xforms-case")
+
+          if (! inserted)
+            runDestroy()
+
+          runInitAndRestoreFocus()
+      }
     }
-
-    initValue
-      .foreach(InitSupport.initializeJavaScriptControlsFromSerialized)
-
-    // If the element that had the focus is not in the document anymore, it might have been replaced by
-    // setting the innerHTML, so set focus it again
-    if (
-      ! dom.document.contains(Globals.currentFocusControlElement) &&
-        dom.document.getElementByIdOpt(Globals.currentFocusControlId).isDefined
-    ) XFormsUI.setFocus(Globals.currentFocusControlId)
   }
 
   private def updateControlAttributes(

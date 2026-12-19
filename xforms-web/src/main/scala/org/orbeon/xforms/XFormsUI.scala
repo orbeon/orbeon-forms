@@ -344,6 +344,84 @@ object XFormsUI {
       }
   }
 
+  def flushActiveCaseAnimationsIn(container: dom.Element): Unit =
+    activeCaseAnimations.keys.toList.foreach { activeEl =>
+      if ((container eq activeEl) || container.contains(activeEl))
+        stopActiveAnimation(activeEl, flushDom = true)
+    }
+
+  // Handle `<xxf:inner-html>` on an `xxf:update="full"` `<xf:switch>` element, animating expand/collapse when
+  // transitioning between a case with an `.xxforms-animate` direct child and a case without one.
+  // Returns `true` if handled, `false` if the caller should fall back to standard replacement.
+  def handleFullUpdateSwitchInnerHtml(
+    switchEl     : html.Element,
+    innerHTML    : String,
+    onDestroy    : () => Unit,
+    onInitAndPost: () => Unit
+  ): Boolean =
+    if (! (switchEl.hasClass("xforms-switch") && inControlDetailsBatch && canAnimate(switchEl) && ! switchEl.hasClass("xforms-disabled"))) {
+      false
+    } else {
+      val initialAnimElOpt = directCaseSelectedOpt(switchEl).flatMap(directAnimatedChildOpt)
+
+      // Capture mid-flight geometry before cancelling any active animation on this switch's case element
+      val interruptedOpt =
+        initialAnimElOpt.flatMap { activeEl =>
+          activeCaseAnimations.get(activeEl).map { active =>
+            val h  = activeEl.getBoundingClientRect().height
+            val cs = dom.window.getComputedStyle(activeEl)
+            (h, cs.paddingTop, cs.paddingBottom, active.visible)
+          }
+        }
+
+      // Stop & flush any active animation on `initialAnimElOpt` (and on any nested switches inside `switchEl`)
+      // so deferred `destroy()` calls always run while controls are still connected in the DOM.
+      initialAnimElOpt.foreach(stopActiveAnimation(_, flushDom = true))
+      flushActiveCaseAnimationsIn(switchEl)
+
+      val oldCaseSelectedOpt = directCaseSelectedOpt(switchEl)
+      val oldAnimElOpt       = oldCaseSelectedOpt.flatMap(directAnimatedChildOpt)
+
+      val template = dom.document.createElement("template").asInstanceOf[dom.HTMLTemplateElement]
+      template.innerHTML = innerHTML
+      val newContent = template.content
+
+      val newCaseSelectedOpt = directCaseSelectedOpt(newContent)
+      val newAnimElOpt       = newCaseSelectedOpt.flatMap(directAnimatedChildOpt)
+
+      (oldCaseSelectedOpt, oldAnimElOpt, newCaseSelectedOpt, newAnimElOpt) match {
+        case (Some(_), None, Some(_), Some(newAnimEl)) =>
+          // Expand: insert and initialize immediately so child XBL widgets render before `targetHeight` is measured
+          onDestroy()
+          switchEl.replaceChildren(newContent)
+          onInitAndPost()
+
+          val startStateOpt = interruptedOpt.collect { case (h, pt, pb, false) => (h, pt, pb) }
+          recordPendingFullUpdateExpand(newAnimEl, startStateOpt)
+          true
+
+        case (Some(_), Some(oldAnimEl), Some(_), None) =>
+          // Collapse: defer `onDestroy()` and DOM replacement until animation completes (or is flushed)
+          val startStateOpt = interruptedOpt.collect { case (h, pt, pb, true) => (h, pt, pb) }
+          recordPendingFullUpdateCollapse(
+            oldAnimEl     = oldAnimEl,
+            startStateOpt = startStateOpt,
+            flushDom      = () => {
+              onDestroy()
+              switchEl.replaceChildren(newContent)
+              onInitAndPost()
+            }
+          )
+          true
+
+        case _ =>
+          onDestroy()
+          switchEl.replaceChildren(newContent)
+          onInitAndPost()
+          true
+      }
+    }
+
   def setFocus(controlId: String): Unit = {
 
     // Wait until `load` event to set focus, as dialog in control the control is present might not be visible until then
@@ -942,7 +1020,8 @@ object XFormsUI {
       startHeightOpt  : Option[Double],
       startPadTopOpt  : Option[String],
       startPadBotOpt  : Option[String],
-      alreadyDisabled : Set[html.Element]
+      alreadyDisabled : Set[html.Element],
+      flushDom        : () => Unit
     )
 
     val InspectorId = "orbeon-inspector"
@@ -977,13 +1056,71 @@ object XFormsUI {
         active.promise.trySuccess(())
       }
 
-    def recordPendingCaseAnimation(el: html.Element, visible: Boolean): Unit = {
+    def directCaseSelectedOpt(parent: dom.Node): Option[html.Element] =
+      parent.childNodes.iterator.collectFirst {
+        case el: html.Element if el.hasClass(CaseSelectedClass) => el
+      }
 
-      // If any descendant or ancestor has an active animation from a previous batch, stop it first
+    def directAnimatedChildOpt(caseSpan: html.Element): Option[html.Element] =
+      caseSpan.childrenT.find(_.hasClass("xxforms-animate"))
+
+    def flushRelatedActiveAnimations(el: html.Element): Unit =
       activeCaseAnimations.keys.toList.foreach { activeEl =>
         if (activeEl != el && (el.contains(activeEl) || activeEl.contains(el)))
           stopActiveAnimation(activeEl, flushDom = true)
       }
+
+    def recordPendingFullUpdateExpand(
+      newAnimEl    : html.Element,
+      startStateOpt: Option[(Double, String, String)]
+    ): Unit = {
+      flushRelatedActiveAnimations(newAnimEl)
+      pendingCaseAnimations =
+        pendingCaseAnimations.filterNot(_.el == newAnimEl) :+
+          PendingCaseAnimation(
+            el              = newAnimEl,
+            visible         = true,
+            startHeightOpt  = startStateOpt.map(_._1),
+            startPadTopOpt  = startStateOpt.map(_._2),
+            startPadBotOpt  = startStateOpt.map(_._3),
+            alreadyDisabled = Set.empty,
+            flushDom        = () => ()
+          )
+    }
+
+    def recordPendingFullUpdateCollapse(
+      oldAnimEl    : html.Element,
+      startStateOpt: Option[(Double, String, String)],
+      flushDom     : () => Unit
+    ): Unit = {
+      flushRelatedActiveAnimations(oldAnimEl)
+      val (startHeight, startPadTop, startPadBot) =
+        startStateOpt.getOrElse {
+          val h  = oldAnimEl.getBoundingClientRect().height
+          val cs = dom.window.getComputedStyle(oldAnimEl)
+          (h, cs.paddingTop, cs.paddingBottom)
+        }
+      val alreadyDisabled =
+        (oldAnimEl :: oldAnimEl.querySelectorAllT(".xforms-disabled").toList)
+          .filter(_.hasClass("xforms-disabled"))
+          .toSet
+      pendingCaseAnimations =
+        pendingCaseAnimations.filterNot(_.el == oldAnimEl) :+
+          PendingCaseAnimation(
+            el              = oldAnimEl,
+            visible         = false,
+            startHeightOpt  = Some(startHeight),
+            startPadTopOpt  = Some(startPadTop),
+            startPadBotOpt  = Some(startPadBot),
+            alreadyDisabled = alreadyDisabled,
+            flushDom        = flushDom
+          )
+    }
+
+    def recordPendingCaseAnimation(el: html.Element, visible: Boolean): Unit = {
+
+      // If any descendant or ancestor has an active animation from a previous batch, stop it first
+      flushRelatedActiveAnimations(el)
 
       val (interruptedHeightOpt, interruptedPadTopOpt, interruptedPadBotOpt) =
         activeCaseAnimations.get(el) match {
@@ -1029,7 +1166,8 @@ object XFormsUI {
             startHeightOpt  = startHeightOpt,
             startPadTopOpt  = startPadTopOpt,
             startPadBotOpt  = startPadBotOpt,
-            alreadyDisabled = alreadyDisabled
+            alreadyDisabled = alreadyDisabled,
+            flushDom        = () => updateCaseClasses(el, visible)
           )
     }
 
@@ -1053,8 +1191,8 @@ object XFormsUI {
         outerItems.collect {
           case outer if outer.visible =>
             val descendantItems = innerItems.filter(inner => outer.el.contains(inner.el))
-            descendantItems.foreach(d => updateCaseClasses(d.el, d.visible))
-            updateCaseClasses(outer.el, visible = true)
+            descendantItems.foreach(_.flushDom())
+            outer.flushDom()
             outer
         }
 
@@ -1064,8 +1202,8 @@ object XFormsUI {
             val descendantItems = innerItems.filter(inner => outer.el.contains(inner.el))
             val startHeight     = outer.startHeightOpt.getOrElse(0.0)
             val flushClasses    = () => {
-              descendantItems.foreach(d => updateCaseClasses(d.el, d.visible))
-              updateCaseClasses(outer.el, visible = false)
+              descendantItems.foreach(_.flushDom())
+              outer.flushDom()
             }
 
             if (! outer.el.isConnected || startHeight <= 0.5) {

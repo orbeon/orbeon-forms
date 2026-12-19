@@ -1213,12 +1213,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>公開済みフォームを取得</title>
-        <search-placeholder>公開済みフォームを絞り込む…</search-placeholder>
-        <no-forms>取得可能な公開済みフォームはありません。</no-forms>
-        <no-matching-forms>条件に一致する公開済みフォームがありません。</no-matching-forms>
         <version-label>公開バージョン</version-label>
         <not-published-yet>{0}/{1} はまだ公開されていません。</not-published-yet>
-        <browse-all>すべての公開済みフォームを参照</browse-all>
         <checking>公開済みフォームを確認しています…</checking>
         <library-warnings-title>セクションテンプレートライブラリの問題</library-warnings-title>
         <library-missing>セクションライブラリ「{0}/library」が公開されていません（使用箇所: {1}）。フォームを取得することはできますが、ライブラリが公開されるまでこれらのセクションテンプレートは表示されません。</library-missing>

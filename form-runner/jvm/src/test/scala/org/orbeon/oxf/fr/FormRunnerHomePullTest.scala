@@ -35,6 +35,7 @@ class FormRunnerHomePullTest extends ResourceManagerSupport with AnyFunSpecLike 
     def listServicePath: String = "/fr/service/orbeon/builder/pull"
     def pullServicePath(app: String, form: String): String = s"/fr/service/orbeon/builder/pull/$app/$form"
     def resolveSummaryTargetAppForm(summaryDocument: NodeInfo): Option[AppForm] = None
+    def canPullSummaryDocument(summaryDocument: NodeInfo): Boolean = false
   }
 
   private lazy val sampleForms: List[NodeInfo] = List(

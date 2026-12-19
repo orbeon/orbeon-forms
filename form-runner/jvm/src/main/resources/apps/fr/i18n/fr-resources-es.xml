@@ -1260,12 +1260,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Traer formulario publicado</title>
-        <search-placeholder>Filtrar formularios publicados…</search-placeholder>
-        <no-forms>No hay formularios publicados disponibles para traer.</no-forms>
-        <no-matching-forms>Ningún formulario publicado coincide con su filtro.</no-matching-forms>
         <version-label>Versión publicada</version-label>
         <not-published-yet>{0}/{1} aún no ha sido publicado.</not-published-yet>
-        <browse-all>Explorar todos los formularios publicados</browse-all>
         <checking>Comprobando el formulario publicado…</checking>
         <library-warnings-title>Problemas con bibliotecas de plantillas de sección</library-warnings-title>
         <library-missing>La biblioteca «{0}/library» no está publicada (usada por: {1}). Aún puede traer el formulario, pero esas plantillas de sección no se mostrarán hasta que la biblioteca se publique.</library-missing>

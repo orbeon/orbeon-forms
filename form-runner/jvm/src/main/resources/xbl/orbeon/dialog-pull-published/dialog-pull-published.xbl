@@ -34,12 +34,10 @@
 
                 <!-- Reset local state -->
                 <xf:setvalue ref="$i/mode"/>
-                <xf:setvalue ref="$i/allow-browse-all"       value="if (string(event('allow-browse-all')) = 'true') then 'true' else 'false'"/>
                 <xf:setvalue ref="$i/auto-pull-if-clean"     value="if (string(event('auto-pull-if-clean')) = 'true') then 'true' else 'false'"/>
                 <xf:setvalue ref="$i/has-unsaved-changes"    value="if (string(event('has-unsaved-changes')) = 'true') then 'true' else 'false'"/>
                 <xf:setvalue ref="$i/open-in-new-tab"        value="if (string(event('open-in-new-tab')) = 'true') then 'true' else 'false'"/>
                 <xf:setvalue ref="$i/completed"              value="'false'"/>
-                <xf:setvalue ref="$i/filter"/>
                 <xf:setvalue ref="$i/app"                    value="xxf:trim(string(event('app')))"/>
                 <xf:setvalue ref="$i/form"                   value="xxf:trim(string(event('form')))"/>
                 <xf:setvalue ref="$i/selected-version"       value="xxf:trim(string(event('version')))"/>
@@ -75,13 +73,6 @@
                     <xf:send submission="list-published-forms-submission"/>
                 </xf:action>
 
-                <!-- Case C: Picker mode (Summary 0-row) -->
-                <xf:action if="not($has-app-form)">
-                    <xf:setvalue ref="$i/mode" value="'picker'"/>
-                    <xxf:show dialog="dialog"/>
-                    <xf:send submission="list-published-forms-submission"/>
-                </xf:action>
-
             </xbl:handler>
 
             <xbl:handler observer="dialog" event="xxforms-dialog-close" phase="target">
@@ -97,13 +88,11 @@
                 <xf:instance id="local" xxf:exclude-result-prefixes="#all">
                     <pull>
                         <mode/>
-                        <allow-browse-all>false</allow-browse-all>
                         <auto-pull-if-clean>false</auto-pull-if-clean>
                         <has-unsaved-changes>false</has-unsaved-changes>
                         <open-in-new-tab>false</open-in-new-tab>
                         <completed>false</completed>
 
-                        <filter/>
                         <app/>
                         <form/>
                         <selected-version/>
@@ -140,24 +129,6 @@
                 <xf:var
                     name="lang"
                     value="(xxf:instance('fr-fr-language-instance')[xxf:non-blank()], 'en')[1]"/>
-
-                <xf:var
-                    name="filter-normalized"
-                    value="lower-case(normalize-space($i/filter))"/>
-
-                <xf:var
-                    name="filtered-published-forms"
-                    value="
-                        let $all := instance('published-forms-list')/form
-                        return
-                            if ($filter-normalized = '') then
-                                $all
-                            else
-                                $all[
-                                    contains(lower-case(@app), $filter-normalized)  or
-                                    contains(lower-case(@form), $filter-normalized) or
-                                    (some $t in title satisfies contains(lower-case($t), $filter-normalized))
-                                ]"/>
 
                 <xf:var
                     name="selected-form-entry"
@@ -226,16 +197,6 @@
                             </xf:action>
                             <xf:action if="empty($match/versions/version)">
                                 <xf:setvalue ref="$i/no-published-versions" value="'true'"/>
-                            </xf:action>
-                        </xf:action>
-
-                        <xf:action if="$i/mode = 'picker'">
-                            <xf:var name="first" value="instance('published-forms-list')/form[1]"/>
-                            <xf:action if="exists($first)">
-                                <xf:setvalue ref="$i/app"              value="$first/@app"/>
-                                <xf:setvalue ref="$i/form"             value="$first/@form"/>
-                                <xf:setvalue ref="$i/selected-version" value="$first/versions/version[1]/@number"/>
-                                <xf:send submission="check-pull-submission"/>
                             </xf:action>
                         </xf:action>
                     </xf:action>
@@ -384,62 +345,6 @@
 
                 <xh:div class="fr-pull-dialog-body">
 
-                    <!-- Picker mode: search & choose a published form -->
-                    <xf:group ref=".[$i/mode = 'picker']" class="fr-pull-picker-section">
-                        <xh:div class="fr-pull-picker-search">
-                            <xh:i class="fa fa-fw fa-search fr-pull-picker-search-icon" aria-hidden="true"/>
-                            <xf:input
-                                id="fr-pull-picker-search-input"
-                                ref="$i/filter"
-                                incremental="true"
-                                xxf:autocomplete="off"
-                                class="fr-pull-picker-search-input">
-                                <xf:label appearance="minimal" value="xxf:r('dialog-pull-published.search-placeholder', '|fr-fr-resources|')"/>
-                            </xf:input>
-                        </xh:div>
-
-                        <xf:group ref=".[empty(instance('published-forms-list')/form) and $i/loading != 'true']" class="fr-pull-empty">
-                            <xf:output value="xxf:r('dialog-pull-published.no-forms', '|fr-fr-resources|')"/>
-                        </xf:group>
-
-                        <xf:group ref=".[exists(instance('published-forms-list')/form) and empty($filtered-published-forms)]" class="fr-pull-empty">
-                            <xf:output value="xxf:r('dialog-pull-published.no-matching-forms', '|fr-fr-resources|')"/>
-                        </xf:group>
-
-                        <xf:group ref=".[exists($filtered-published-forms)]" class="fr-pull-picker-list" xxf:element="div">
-                            <xf:repeat ref="$filtered-published-forms" id="fr-pull-picker-repeat">
-                                <xf:var name="item-app"   value="@app/string()"/>
-                                <xf:var name="item-form"  value="@form/string()"/>
-                                <xf:var name="item-title" value="(title[@xml:lang = $lang][xxf:non-blank()], title[xxf:non-blank()], $item-form)[1]/string()"/>
-                                <xf:var name="is-sel"     value="$item-app = $i/app and $item-form = $i/form"/>
-                                <xf:var name="ver-count"  value="count(versions/version)"/>
-                                <xf:var name="latest-ver" value="versions/version[1]/@number/string()"/>
-
-                                <xf:trigger
-                                    appearance="minimal"
-                                    class="fr-pull-picker-row{' fr-pull-picker-row-selected'[$is-sel]}">
-                                    <xf:label>
-                                        <xh:span class="fr-pull-picker-row-main">
-                                            <xh:span class="fr-pull-picker-row-title"><xf:output value="$item-title"/></xh:span>
-                                            <xh:span class="fr-pull-picker-row-slug"><xf:output value="concat($item-app, ' / ', $item-form)"/></xh:span>
-                                        </xh:span>
-                                        <xh:span class="fr-pull-picker-row-meta">
-                                            <xh:span class="fr-pull-version-chip">
-                                                <xf:output value="if ($ver-count gt 1) then concat('v1–v', $latest-ver) else concat('v', $latest-ver)"/>
-                                            </xh:span>
-                                        </xh:span>
-                                    </xf:label>
-                                    <xf:action event="DOMActivate" if="not($is-sel)">
-                                        <xf:setvalue ref="$i/app"              value="$item-app"/>
-                                        <xf:setvalue ref="$i/form"             value="$item-form"/>
-                                        <xf:setvalue ref="$i/selected-version" value="$latest-ver"/>
-                                        <xf:send submission="check-pull-submission"/>
-                                    </xf:action>
-                                </xf:trigger>
-                            </xf:repeat>
-                        </xf:group>
-                    </xf:group>
-
                     <!-- Target summary table (shown when an app/form is selected) -->
                     <xf:group ref=".[xxf:non-blank($i/app) and xxf:non-blank($i/form) and $i/no-published-versions != 'true']">
                         <xh:div class="fr-table-frame fr-pull-summary-table">
@@ -493,22 +398,6 @@
                             <xh:i class="fa fa-circle-info fr-pull-callout-icon" aria-hidden="true"/>
                             <xh:div class="fr-pull-callout-content">
                                 <xf:output value="xxf:format-message(xxf:r('dialog-pull-published.not-published-yet', '|fr-fr-resources|'), ($i/app/string(), $i/form/string()))"/>
-                                <xf:group ref=".[$i/allow-browse-all = 'true' and exists(instance('published-forms-list')/form)]" class="fr-pull-browse-all-wrap">
-                                    <xf:trigger appearance="minimal" class="fr-pull-browse-all-btn">
-                                        <xf:label value="xxf:r('dialog-pull-published.browse-all', '|fr-fr-resources|')"/>
-                                        <xf:action event="DOMActivate">
-                                            <xf:setvalue ref="$i/mode"                  value="'picker'"/>
-                                            <xf:setvalue ref="$i/no-published-versions" value="'false'"/>
-                                            <xf:setvalue ref="$i/target-document-id"/>
-                                            <xf:setvalue ref="$i/default-action"        value="'create'"/>
-                                            <xf:var name="first" value="instance('published-forms-list')/form[1]"/>
-                                            <xf:setvalue ref="$i/app"              value="$first/@app"/>
-                                            <xf:setvalue ref="$i/form"             value="$first/@form"/>
-                                            <xf:setvalue ref="$i/selected-version" value="$first/versions/version[1]/@number"/>
-                                            <xf:send submission="check-pull-submission"/>
-                                        </xf:action>
-                                    </xf:trigger>
-                                </xf:group>
                             </xh:div>
                         </xh:div>
                     </xf:group>

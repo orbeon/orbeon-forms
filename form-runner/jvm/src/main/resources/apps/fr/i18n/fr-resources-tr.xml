@@ -1224,12 +1224,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Yayınlanan Formu Çek</title>
-        <search-placeholder>Yayınlanan formları filtrele…</search-placeholder>
-        <no-forms>Çekilebilecek yayınlanmış form yok.</no-forms>
-        <no-matching-forms>Filtrenizle eşleşen yayınlanmış form yok.</no-matching-forms>
         <version-label>Yayınlanan sürüm</version-label>
         <not-published-yet>{0}/{1} henüz yayınlanmadı.</not-published-yet>
-        <browse-all>Tüm yayınlanan formlara göz at</browse-all>
         <checking>Yayınlanan form denetleniyor…</checking>
         <library-warnings-title>Bölüm şablonu kitaplığı sorunları</library-warnings-title>
         <library-missing>"{0}/library" bölüm kitaplığı yayınlanmamış (kullanan: {1}). Formu yine de çekebilirsiniz ancak kitaplık yayınlanana kadar bu bölüm şablonları görüntülenmeyecektir.</library-missing>

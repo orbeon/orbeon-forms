@@ -1221,12 +1221,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>拉取已发布表单</title>
-        <search-placeholder>筛选已发布表单…</search-placeholder>
-        <no-forms>没有可拉取的已发布表单。</no-forms>
-        <no-matching-forms>没有符合筛选条件的已发布表单。</no-matching-forms>
         <version-label>已发布版本</version-label>
         <not-published-yet>{0}/{1} 尚未发布。</not-published-yet>
-        <browse-all>浏览所有已发布表单</browse-all>
         <checking>正在检查已发布表单…</checking>
         <library-warnings-title>节模板库问题</library-warnings-title>
         <library-missing>节库“{0}/library”尚未发布（使用位置：{1}）。您仍可拉取此表单，但在发布该库之前，这些节模板将无法渲染。</library-missing>

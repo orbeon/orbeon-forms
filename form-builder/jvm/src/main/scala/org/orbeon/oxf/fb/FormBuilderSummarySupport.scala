@@ -179,6 +179,38 @@ object FormBuilderSummarySupport {
     )
   }
 
+  private[fb] def hasPublishedVersions(targetAppForm: AppForm): Boolean = {
+    implicit val indentedLogger: IndentedLogger =
+      XFormsAPI.inScopeContainingDocumentOpt
+        .map(_.getIndentedLogger("form-builder"))
+        .getOrElse(new IndentedLogger(FallbackLogger))
+    implicit val coreCrossPlatformSupport: CoreCrossPlatformSupport.type = CoreCrossPlatformSupport
+
+    val requestAttributesOpt =
+      Option(CoreCrossPlatformSupport.externalContext)
+        .flatMap(ec => Option(ec.getRequest))
+        .flatMap(req => Option(req.getAttributesMap))
+
+    val cachedMatchOpt: Option[List[PublishedVersionSummary]] =
+      for {
+        atts  <- requestAttributesOpt
+        cache <- Option(atts.get(RequestCacheAttributeKey).asInstanceOf[PageVersionsCache])
+        (_, versionsMap) <- cache.find(_._1.contains(targetAppForm))
+      } yield
+        versionsMap.getOrElse(targetAppForm, Nil)
+
+    val versions =
+      cachedMatchOpt.getOrElse {
+        resolveVersionsForPage(
+          appForms             = Set(targetAppForm),
+          requestAttributesOpt = requestAttributesOpt,
+          fetchMetadata        = appFormsToFetch => PersistenceApi.readFormsMetadataForAppForms(appFormsToFetch.toSeq, allForms = true)
+        ).getOrElse(targetAppForm, Nil)
+      }
+
+    versions.nonEmpty
+  }
+
   def extractPageAppForms(documents: collection.Seq[NodeInfo]): Set[AppForm] =
     documents.iterator.flatMap(extractAppForm).toSet
 

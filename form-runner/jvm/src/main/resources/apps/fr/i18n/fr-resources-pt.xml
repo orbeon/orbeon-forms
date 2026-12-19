@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Obter formulário publicado</title>
-        <search-placeholder>Filtrar formulários publicados…</search-placeholder>
-        <no-forms>Não há formulários publicados disponíveis para obter.</no-forms>
-        <no-matching-forms>Nenhum formulário publicado corresponde ao seu filtro.</no-matching-forms>
         <version-label>Versão publicada</version-label>
         <not-published-yet>{0}/{1} ainda não foi publicado.</not-published-yet>
-        <browse-all>Explorar todos os formulários publicados</browse-all>
         <checking>A verificar formulário publicado…</checking>
         <library-warnings-title>Problemas na biblioteca de modelos de secção</library-warnings-title>
         <library-missing>A biblioteca "{0}/library" não está publicada (usada por: {1}). Ainda pode obter o formulário, mas esses modelos de secção não serão apresentados até que a biblioteca seja publicada.</library-missing>

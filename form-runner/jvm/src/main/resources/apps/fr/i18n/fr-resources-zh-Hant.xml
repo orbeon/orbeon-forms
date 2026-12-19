@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>擷取已發佈表單</title>
-        <search-placeholder>篩選已發佈表單…</search-placeholder>
-        <no-forms>沒有可擷取的已發佈表單。</no-forms>
-        <no-matching-forms>沒有符合篩選條件的已發佈表單。</no-matching-forms>
         <version-label>已發佈版本</version-label>
         <not-published-yet>{0}/{1} 尚未發佈。</not-published-yet>
-        <browse-all>瀏覽所有已發佈表單</browse-all>
         <checking>正在檢查已發佈表單…</checking>
         <library-warnings-title>節範本庫問題</library-warnings-title>
         <library-missing>節庫「{0}/library」尚未發佈（使用位置：{1}）。您仍可擷取此表單，但在發佈該庫之前，這些節範本將無法呈現。</library-missing>

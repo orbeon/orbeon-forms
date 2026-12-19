@@ -1248,12 +1248,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Importar formulari publicat</title>
-        <search-placeholder>Filtrar formularis publicats…</search-placeholder>
-        <no-forms>No hi ha formularis publicats disponibles per importar.</no-forms>
-        <no-matching-forms>Cap formulari publicat coincideix amb el filtre.</no-matching-forms>
         <version-label>Versió publicada</version-label>
         <not-published-yet>{0}/{1} encara no s'ha publicat.</not-published-yet>
-        <browse-all>Explorar tots els formularis publicats</browse-all>
         <checking>Comprovant el formulari publicat…</checking>
         <library-warnings-title>Problemes amb biblioteques de plantilles de secció</library-warnings-title>
         <library-missing>La biblioteca «{0}/library» no està publicada (utilitzada per: {1}). Encara podeu importar el formulari, però aquestes plantilles de secció no es mostraran fins que es publiqui la biblioteca.</library-missing>

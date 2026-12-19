@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Veröffentlichtes Formular abrufen</title>
-        <search-placeholder>Veröffentlichte Formulare filtern…</search-placeholder>
-        <no-forms>Es sind keine veröffentlichten Formulare zum Abrufen verfügbar.</no-forms>
-        <no-matching-forms>Keine veröffentlichten Formulare entsprechen Ihrem Filter.</no-matching-forms>
         <version-label>Veröffentlichte Version</version-label>
         <not-published-yet>{0}/{1} wurde noch nicht veröffentlicht.</not-published-yet>
-        <browse-all>Alle veröffentlichten Formulare durchsuchen</browse-all>
         <checking>Veröffentlichtes Formular wird geprüft…</checking>
         <library-warnings-title>Probleme mit Abschnittsvorlagen-Bibliotheken</library-warnings-title>
         <library-missing>Die Bibliothek „{0}/library“ ist nicht veröffentlicht (verwendet von: {1}). Sie können das Formular trotzdem abrufen, aber diese Abschnittsvorlagen werden erst angezeigt, wenn die Bibliothek veröffentlicht ist.</library-missing>

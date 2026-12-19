@@ -1219,12 +1219,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Загрузить опубликованную форму</title>
-        <search-placeholder>Фильтровать опубликованные формы…</search-placeholder>
-        <no-forms>Нет доступных опубликованных форм для загрузки.</no-forms>
-        <no-matching-forms>Нет опубликованных форм, соответствующих фильтру.</no-matching-forms>
         <version-label>Опубликованная версия</version-label>
         <not-published-yet>Форма {0}/{1} ещё не опубликована.</not-published-yet>
-        <browse-all>Просмотреть все опубликованные формы</browse-all>
         <checking>Проверка опубликованной формы…</checking>
         <library-warnings-title>Проблемы с библиотеками шаблонов разделов</library-warnings-title>
         <library-missing>Библиотека разделов «{0}/library» не опубликована (используется: {1}). Вы всё равно можете загрузить форму, но эти шаблоны разделов не будут отображаться, пока библиотека не будет опубликована.</library-missing>

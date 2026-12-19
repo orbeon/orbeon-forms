@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>سحب نموذج منشور</title>
-        <search-placeholder>تصفية النماذج المنشورة…</search-placeholder>
-        <no-forms>لا توجد نماذج منشورة متاحة للسحب.</no-forms>
-        <no-matching-forms>لا توجد نماذج منشورة تطابق عامل التصفية.</no-matching-forms>
         <version-label>الإصدار المنشور</version-label>
         <not-published-yet>لم يتم نشر {0}/{1} بعد.</not-published-yet>
-        <browse-all>استعراض جميع النماذج المنشورة</browse-all>
         <checking>جارٍ فحص النموذج المنشور…</checking>
         <library-warnings-title>مشكلات مكتبة قوالب الأقسام</library-warnings-title>
         <library-missing>مكتبة الأقسام "{0}/library" غير منشورة (تستخدمها: {1}). لا يزال بإمكانك سحب النموذج، لكن قوالب الأقسام هذه لن تظهر حتى يتم نشر المكتبة.</library-missing>

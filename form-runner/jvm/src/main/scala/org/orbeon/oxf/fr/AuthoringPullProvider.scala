@@ -34,6 +34,7 @@ trait AuthoringPullProvider {
   def pullServicePath(app: String, form: String): String
 
   def resolveSummaryTargetAppForm(summaryDocument: NodeInfo): Option[AppForm]
+  def canPullSummaryDocument(summaryDocument: NodeInfo): Boolean
 }
 
 object AuthoringPullProvider {

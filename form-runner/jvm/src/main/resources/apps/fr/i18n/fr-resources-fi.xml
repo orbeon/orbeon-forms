@@ -1227,12 +1227,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Tuo julkaistu lomake</title>
-        <search-placeholder>Suodata julkaistuja lomakkeita…</search-placeholder>
-        <no-forms>Tuotavia julkaistuja lomakkeita ei ole saatavilla.</no-forms>
-        <no-matching-forms>Yksikään julkaistu lomake ei vastaa suodatinta.</no-matching-forms>
         <version-label>Julkaistu versio</version-label>
         <not-published-yet>{0}/{1} ei ole vielä julkaistu.</not-published-yet>
-        <browse-all>Selaa kaikkia julkaistuja lomakkeita</browse-all>
         <checking>Tarkistetaan julkaistua lomaketta…</checking>
         <library-warnings-title>Lohkomallikirjaston ongelmat</library-warnings-title>
         <library-missing>Lohkokirjastoa "{0}/library" ei ole julkaistu (käyttäjät: {1}). Voit silti tuoda lomakkeen, mutta nämä lohkomallit eivät näy ennen kuin kirjasto julkaistaan.</library-missing>

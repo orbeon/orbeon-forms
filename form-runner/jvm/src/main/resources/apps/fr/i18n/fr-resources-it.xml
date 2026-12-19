@@ -1227,12 +1227,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Importa modulo pubblicato</title>
-        <search-placeholder>Filtra moduli pubblicati…</search-placeholder>
-        <no-forms>Nessun modulo pubblicato disponibile per l'importazione.</no-forms>
-        <no-matching-forms>Nessun modulo pubblicato corrisponde al filtro.</no-matching-forms>
         <version-label>Versione pubblicata</version-label>
         <not-published-yet>{0}/{1} non è ancora stato pubblicato.</not-published-yet>
-        <browse-all>Sfoglia tutti i moduli pubblicati</browse-all>
         <checking>Verifica del modulo pubblicato…</checking>
         <library-warnings-title>Problemi con le librerie di modelli di sezione</library-warnings-title>
         <library-missing>La libreria "{0}/library" non è pubblicata (usata da: {1}). Puoi comunque importare il modulo, ma questi modelli di sezione non verranno visualizzati finché la libreria non sarà pubblicata.</library-missing>

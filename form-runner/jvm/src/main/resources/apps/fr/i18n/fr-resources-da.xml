@@ -1221,12 +1221,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Hent udgivet formular</title>
-        <search-placeholder>Filtrer udgivne formularer…</search-placeholder>
-        <no-forms>Ingen udgivne formularer er tilgængelige til hentning.</no-forms>
-        <no-matching-forms>Ingen udgivne formularer matcher dit filter.</no-matching-forms>
         <version-label>Udgivet version</version-label>
         <not-published-yet>{0}/{1} er endnu ikke udgivet.</not-published-yet>
-        <browse-all>Gennemse alle udgivne formularer</browse-all>
         <checking>Kontrollerer udgivet formular…</checking>
         <library-warnings-title>Problemer med sektionsskabelonbiblioteker</library-warnings-title>
         <library-missing>Sektionsbiblioteket "{0}/library" er ikke udgivet (bruges af: {1}). Du kan stadig hente formularen, men disse sektionsskabeloner vises ikke, før biblioteket er udgivet.</library-missing>

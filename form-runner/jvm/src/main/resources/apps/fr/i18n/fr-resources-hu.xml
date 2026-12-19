@@ -1227,12 +1227,8 @@
    </home-summary>
     <dialog-pull-published>
         <title>Közzétett űrlap lekérése</title>
-        <search-placeholder>Közzétett űrlapok szűrése…</search-placeholder>
-        <no-forms>Nincs lekérhető közzétett űrlap.</no-forms>
-        <no-matching-forms>Egyetlen közzétett űrlap sem felel meg a szűrőnek.</no-matching-forms>
         <version-label>Közzétett verzió</version-label>
         <not-published-yet>A(z) {0}/{1} űrlap még nem lett közzétéve.</not-published-yet>
-        <browse-all>Összes közzétett űrlap böngészése</browse-all>
         <checking>Közzétett űrlap ellenőrzése…</checking>
         <library-warnings-title>Szakaszsablon-könyvtár problémák</library-warnings-title>
         <library-missing>A(z) „{0}/library” szakasz-könyvtár nincs közzétéve (használja: {1}). Az űrlapot ettől még lekérheti, de ezek a szakaszsablonok nem jelennek meg a könyvtár közzétételéig.</library-missing>

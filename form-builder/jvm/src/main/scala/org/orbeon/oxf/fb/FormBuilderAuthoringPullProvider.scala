@@ -37,4 +37,10 @@ class FormBuilderAuthoringPullProvider extends AuthoringPullProvider {
 
   def resolveSummaryTargetAppForm(summaryDocument: NodeInfo): Option[AppForm] =
     FormBuilderSummarySupport.extractAppForm(summaryDocument)
+
+  def canPullSummaryDocument(summaryDocument: NodeInfo): Boolean =
+    resolveSummaryTargetAppForm(summaryDocument).exists { appForm =>
+      isAuthorizedFor(appForm.app, appForm.form) &&
+        FormBuilderSummarySupport.hasPublishedVersions(appForm)
+    }
 }

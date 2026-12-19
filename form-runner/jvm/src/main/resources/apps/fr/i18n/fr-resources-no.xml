@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Hent publisert skjema</title>
-        <search-placeholder>Filtrer publiserte skjemaer…</search-placeholder>
-        <no-forms>Ingen publiserte skjemaer er tilgjengelige for henting.</no-forms>
-        <no-matching-forms>Ingen publiserte skjemaer samsvarer med filteret ditt.</no-matching-forms>
         <version-label>Publisert versjon</version-label>
         <not-published-yet>{0}/{1} har ikke blitt publisert ennå.</not-published-yet>
-        <browse-all>Bla gjennom alle publiserte skjemaer</browse-all>
         <checking>Kontrollerer publisert skjema…</checking>
         <library-warnings-title>Problemer med seksjonsmalbibliotek</library-warnings-title>
         <library-missing>Seksjonsbiblioteket «{0}/library» er ikke publisert (brukt av: {1}). Du kan fortsatt hente skjemaet, men disse seksjonsmalene vises ikke før biblioteket er publisert.</library-missing>

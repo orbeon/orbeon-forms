@@ -1229,12 +1229,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Importer un formulaire publié</title>
-        <search-placeholder>Filtrer les formulaires publiés…</search-placeholder>
-        <no-forms>Aucun formulaire publié n'est disponible pour l'importation.</no-forms>
-        <no-matching-forms>Aucun formulaire publié ne correspond à votre filtre.</no-matching-forms>
         <version-label>Version publiée</version-label>
         <not-published-yet>{0}/{1} n'a pas encore été publié.</not-published-yet>
-        <browse-all>Parcourir tous les formulaires publiés</browse-all>
         <checking>Vérification du formulaire publié…</checking>
         <library-warnings-title>Problèmes de bibliothèque de modèles de section</library-warnings-title>
         <library-missing>La bibliothèque « {0}/library » n'est pas publiée (utilisée par : {1}). Vous pouvez tout de même importer le formulaire, mais ces modèles de section ne s'afficheront pas tant que la bibliothèque ne sera pas publiée.</library-missing>

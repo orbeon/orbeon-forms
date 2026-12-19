@@ -1227,12 +1227,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Pobierz opublikowany formularz</title>
-        <search-placeholder>Filtruj opublikowane formularze…</search-placeholder>
-        <no-forms>Brak opublikowanych formularzy dostępnych do pobrania.</no-forms>
-        <no-matching-forms>Żaden opublikowany formularz nie pasuje do filtra.</no-matching-forms>
         <version-label>Opublikowana wersja</version-label>
         <not-published-yet>Formularz {0}/{1} nie został jeszcze opublikowany.</not-published-yet>
-        <browse-all>Przeglądaj wszystkie opublikowane formularze</browse-all>
         <checking>Sprawdzanie opublikowanego formularza…</checking>
         <library-warnings-title>Problemy z biblioteką szablonów sekcji</library-warnings-title>
         <library-missing>Biblioteka sekcji „{0}/library” nie jest opublikowana (używana przez: {1}). Nadal możesz pobrać formularz, ale te szablony sekcji nie będą wyświetlane do czasu opublikowania biblioteki.</library-missing>

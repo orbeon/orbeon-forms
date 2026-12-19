@@ -127,6 +127,19 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
         assert(delStatus == 200 || delStatus == 204, s"Expected 200/204 deleting builder doc $cleanSourceDocId, got $delStatus")
       }
 
+      // Save an unpublished form `e2e-pull/unpublished-draft` so FB Summary can verify
+      // `Pull Published…` stays disabled when an unpublished row is selected
+      withNewFormBuilderForm(
+        appNameOpt  = Some(app),
+        formNameOpt = Some("unpublished-draft"),
+        titleOpt    = Some("E2E Unpublished Draft")
+      ) { window =>
+        val fb = FormBuilderPage(window)
+        PlaywrightLocatorSupport.suppressBeforeUnload(fb.page)
+        fb.saveFormDefinition()
+        PlaywrightLocatorSupport.waitForUrlContaining(fb.page, "/fr/orbeon/builder/edit/")
+      }
+
       // ---------------------------------------------------------------------------
       // Entry Point 1: Forms Admin (`/fr/admin`)
       // Pull `e2e-pull/intake` v1 as a new copy (testing older v1 pull on PE)
@@ -191,10 +204,12 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
 
       // ---------------------------------------------------------------------------
       // Entry Point 2: Form Builder Summary (`/fr/orbeon/builder/summary`)
-      //   2a) 0 rows selected -> picker mode (pull built-in demo form with global
-      //       section templates & attachments: `orbeon-demos/emergency-medical-consent`)
-      //   2b) 1 row selected -> pre-selected to `e2e-pull/intake` (overwrite
-      //       `pulledFromAdminDocId`, switching to v2 on PE)
+      //   - Disabled when 0 rows selected, when 1 unpublished row is selected,
+      //     or when 2+ rows are selected
+      //   - Enabled when 1 published form is selected:
+      //     2a) Pull `e2e-pull/intake` (overwrite `pulledFromAdminDocId` with v2 on PE)
+      //     2b) Pull built-in demo form `orbeon-demos/emergency-medical-consent`
+      //         (global `_/library` section templates & attachments) as a new copy
       // ---------------------------------------------------------------------------
       withBrowserPage(
         credentialsOpt = Some(TestCredentials.Admin),
@@ -205,65 +220,56 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
         assert(res.status() == 200)
         val summary = new SummaryPage(xfWin)
 
-        // 2a) 0 rows selected -> picker mode
         val pullSummaryBtn = waitForVisible(page.locator(".fr-buttons .fr-pull-published-button button").first())
+
+        // 0 rows selected -> button must be disabled
+        assert(pullSummaryBtn.isDisabled, "Expected Pull Published button to be disabled with 0 rows selected")
+
+        // Select 1 unpublished form -> button must remain disabled
+        summary.searchFreeText("E2E Unpublished Draft")
+        eventually(200.millis, 15.seconds) {
+          assert(summary.rows.count() == 1)
+        }
+        val unpubCheckbox = summary.rows.first().locator("input[type='checkbox']").first()
+        unpubCheckbox.click()
+        summary.ajaxServer.waitForAllEventsProcessed()
+        assert(pullSummaryBtn.isDisabled, "Expected Pull Published button to remain disabled for an unpublished form")
+        unpubCheckbox.click()
+        summary.ajaxServer.waitForAllEventsProcessed()
+
+        // Search `E2E Pull Intake Form` (2 published rows: `pulledFromAdminDocId` and `sourceIntakeDocId`)
+        summary.searchFreeText("E2E Pull Intake Form")
+        eventually(200.millis, 15.seconds) {
+          assert(summary.rows.count() >= 2)
+        }
+
+        // Select 2 published rows -> button must be disabled
+        val firstCb  = summary.rows.nth(0).locator("input[type='checkbox']").first()
+        val secondCb = summary.rows.nth(1).locator("input[type='checkbox']").first()
+        firstCb.click()
+        summary.ajaxServer.waitForAllEventsProcessed()
+        eventually(200.millis, 10.seconds) {
+          assert(! pullSummaryBtn.isDisabled, "Expected Pull Published button to be enabled for 1 published form")
+        }
+        secondCb.click()
+        summary.ajaxServer.waitForAllEventsProcessed()
+        eventually(200.millis, 10.seconds) {
+          assert(pullSummaryBtn.isDisabled, "Expected Pull Published button to be disabled when 2 rows are selected")
+        }
+
+        // Uncheck 2nd row -> back to 1 published row (`pulledFromAdminDocId`), button enabled
+        secondCb.click()
+        summary.ajaxServer.waitForAllEventsProcessed()
+        eventually(200.millis, 10.seconds) {
+          assert(! pullSummaryBtn.isDisabled)
+        }
+
+        // 2a) Open dialog for `pulledFromAdminDocId` (`e2e-pull/intake`) -> no picker list, pre-selected & defaults to overwrite
         pullSummaryBtn.click()
         summary.ajaxServer.waitForAllEventsProcessed()
 
-        val pickerDialog = waitForVisible(page.locator("dialog.fr-dialog-pull-published[open]"))
-        val pickerSearch = waitForVisible(pickerDialog.locator("[id$='fr-pull-picker-search-input'] input").first())
-        pickerSearch.fill("emergency-medical-consent")
-        summary.ajaxServer.waitForAllEventsProcessed()
-
-        val demoRowBtn = waitForVisible(
-          pickerDialog.locator(".fr-pull-picker-row button")
-            .filter(new Locator.FilterOptions().setHasText("emergency-medical-consent"))
-            .first()
-        )
-        demoRowBtn.click()
-        summary.ajaxServer.waitForAllEventsProcessed()
-
-        eventually(200.millis, 15.seconds) {
-          val dlgText = pickerDialog.innerText()
-          assert(dlgText.contains("orbeon-demos"))
-          assert(dlgText.contains("emergency-medical-consent"))
-          assert(! pickerDialog.locator("[id$='fr-pull-confirm-button'] button").first().isDisabled)
-        }
-        // Global `_/library` matches recorded `@content-hash` -> zero false-positive warning
-        assert(! pickerDialog.innerText().contains("have changed since this form was published"))
-
-        pickerDialog.locator("[id$='fr-pull-confirm-button'] button").first().click()
-        PlaywrightLocatorSupport.waitForUrlContaining(page, "/fr/orbeon/builder/edit/", timeout = 30.seconds)
-        waitForVisible(page.locator(".fb-main-inner"))
-        eventually(200.millis, 15.seconds) {
-          val bodyText = page.locator(".fb-main-inner").innerText()
-          assert(bodyText.contains("Consent for Emergency Medical Treatment"))
-          // Global section template `contact-information` resolved in Form Builder
-          assert(bodyText.contains("First Name"))
-        }
-        assertNoXFormsErrorDialog(page)
-
-        // 2b) Return to FB Summary, select `pulledFromAdminDocId` row (`e2e-pull/intake`),
-        //     click Pull Published -> pre-selected to `e2e-pull/intake` & defaults to overwrite
-        val (res2, xfWin2) = navigateToXFormsPage(page, "/fr/orbeon/builder/summary")
-        assert(res2.status() == 200)
-        val summary2 = new SummaryPage(xfWin2)
-
-        summary2.searchFreeText("E2E Pull Intake Form")
-        eventually(200.millis, 15.seconds) {
-          assert(summary2.rows.count() >= 2)
-        }
-
-        // The most recently modified matching row is `pulledFromAdminDocId`
-        val targetRow = summary2.rows.first()
-        assert(targetRow.innerText().contains("intake"))
-        targetRow.locator("input[type='checkbox']").first().click()
-        summary2.ajaxServer.waitForAllEventsProcessed()
-
-        page.locator(".fr-buttons .fr-pull-published-button button").first().click()
-        summary2.ajaxServer.waitForAllEventsProcessed()
-
         val preselectedDialog = waitForVisible(page.locator("dialog.fr-dialog-pull-published[open]"))
+        assert(preselectedDialog.locator(".fr-pull-picker-section").count() == 0, "Expected no in-dialog form picker")
         eventually(200.millis, 15.seconds) {
           val text = preselectedDialog.innerText()
           assert(text.contains(app))
@@ -291,6 +297,50 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
           assert(bodyText.contains("Contact Email"))
           if (Version.isPE)
             assert(bodyText.contains("Reviewer Note"))
+        }
+        assertNoXFormsErrorDialog(page)
+
+        // 2b) Pull built-in demo form `orbeon-demos/emergency-medical-consent` (global `_/library` section templates & attachments)
+        val (res2, xfWin2) = navigateToXFormsPage(page, "/fr/orbeon/builder/summary")
+        assert(res2.status() == 200)
+        val summary2 = new SummaryPage(xfWin2)
+
+        summary2.searchFreeText("emergency-medical-consent")
+        eventually(200.millis, 15.seconds) {
+          assert(summary2.rows.count() >= 1)
+        }
+        summary2.rows.first().locator("input[type='checkbox']").first().click()
+        summary2.ajaxServer.waitForAllEventsProcessed()
+
+        val pullBtn2 = waitForVisible(page.locator(".fr-buttons .fr-pull-published-button button").first())
+        eventually(200.millis, 10.seconds) {
+          assert(! pullBtn2.isDisabled)
+        }
+        pullBtn2.click()
+        summary2.ajaxServer.waitForAllEventsProcessed()
+
+        val demoDialog = waitForVisible(page.locator("dialog.fr-dialog-pull-published[open]"))
+        eventually(200.millis, 15.seconds) {
+          val dlgText = demoDialog.innerText()
+          assert(dlgText.contains("orbeon-demos"))
+          assert(dlgText.contains("emergency-medical-consent"))
+          assert(! demoDialog.locator("[id$='fr-pull-confirm-button'] button").first().isDisabled)
+        }
+        // Global `_/library` matches recorded `@content-hash` -> zero false-positive warning
+        assert(! demoDialog.innerText().contains("have changed since this form was published"))
+
+        // Choose "Create a new copy in Form Builder" so the demo form itself is preserved untouched
+        demoDialog.locator(".fr-pull-action-radios label").filter(new Locator.FilterOptions().setHasText("Create a new copy")).first().click()
+        summary2.ajaxServer.waitForAllEventsProcessed()
+
+        demoDialog.locator("[id$='fr-pull-confirm-button'] button").first().click()
+        PlaywrightLocatorSupport.waitForUrlContaining(page, "/fr/orbeon/builder/edit/", timeout = 30.seconds)
+        waitForVisible(page.locator(".fb-main-inner"))
+        eventually(200.millis, 15.seconds) {
+          val bodyText = page.locator(".fb-main-inner").innerText()
+          assert(bodyText.contains("Consent for Emergency Medical Treatment"))
+          // Global section template `contact-information` resolved in Form Builder
+          assert(bodyText.contains("First Name"))
         }
         assertNoXFormsErrorDialog(page)
       }

@@ -188,6 +188,12 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
       appForm.form
 
   //@XPathFunction
+  def canPullAuthoringSummaryDocument(summaryDocument: om.NodeInfo): Boolean =
+    Option(summaryDocument).exists { doc =>
+      AuthoringPullProvider.providerOpt.exists(p => p.isAvailable && p.isAuthorized && p.canPullSummaryDocument(doc))
+    }
+
+  //@XPathFunction
   def hasAnyPublishedFormsForApps(appsSpaceSeparated: String): Boolean = {
     val apps = Option(appsSpaceSeparated).toList.flatMap(_.splitTo[List]()).distinct
     apps.nonEmpty && hasAnyPublishedForms(includeApps = apps, excludeApps = Nil)

@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Hämta publicerat formulär</title>
-        <search-placeholder>Filtrera publicerade formulär…</search-placeholder>
-        <no-forms>Inga publicerade formulär finns tillgängliga att hämta.</no-forms>
-        <no-matching-forms>Inga publicerade formulär matchar ditt filter.</no-matching-forms>
         <version-label>Publicerad version</version-label>
         <not-published-yet>{0}/{1} har inte publicerats ännu.</not-published-yet>
-        <browse-all>Bläddra bland alla publicerade formulär</browse-all>
         <checking>Kontrollerar publicerat formulär…</checking>
         <library-warnings-title>Problem med sektionsmallbibliotek</library-warnings-title>
         <library-missing>Sektionsbiblioteket "{0}/library" är inte publicerat (används av: {1}). Du kan fortfarande hämta formuläret, men dessa sektionsmallar visas inte förrän biblioteket publiceras.</library-missing>

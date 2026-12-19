@@ -278,13 +278,14 @@
                             ()"/>
                 <xf:var name="target-app"  value="if (exists($selected-doc)) then frf:resolveAuthoringPullSummaryAppOpt($selected-doc)  else ()"/>
                 <xf:var name="target-form" value="if (exists($selected-doc)) then frf:resolveAuthoringPullSummaryFormOpt($selected-doc) else ()"/>
-                <xf:dispatch name="fr-show-dialog" targetid="fr-pull-published-dialog">
-                    <xf:property name="app"                value="$target-app"/>
-                    <xf:property name="form"               value="$target-form"/>
-                    <xf:property name="target-document-id" value="if ($selection-is-one-document and $selection-data-or-draft = 'data') then $selection-document-id else ''"/>
-                    <xf:property name="default-action"     value="if ($selection-is-one-document and $selection-data-or-draft = 'data') then 'overwrite' else 'create'"/>
-                    <xf:property name="allow-browse-all"   value="true()"/>
-                </xf:dispatch>
+                <xf:action if="exists($target-app) and exists($target-form)">
+                    <xf:dispatch name="fr-show-dialog" targetid="fr-pull-published-dialog">
+                        <xf:property name="app"                value="$target-app"/>
+                        <xf:property name="form"               value="$target-form"/>
+                        <xf:property name="target-document-id" value="if ($selection-data-or-draft = 'data') then $selection-document-id else ''"/>
+                        <xf:property name="default-action"     value="if ($selection-data-or-draft = 'data') then 'overwrite' else 'create'"/>
+                    </xf:dispatch>
+                </xf:action>
             </xf:action>
 
             <xf:action event="fr-summary-export">
@@ -1203,6 +1204,8 @@
                                                               for $selection in xxf:split(instance('fr-selection-instance'))
                                                               return if (substring-before($selection, '/') = 'draft') then 1 else ()
                                                           ) = 0"/>
+            <xf:var name="pull-published-enabled"  value="count($documents-selected) = 1 and
+                                                          frf:canPullAuthoringSummaryDocument($documents-selected[1])"/>
 
             <xf:instance id="fr-buttons-logic-instance" xxf:exclude-result-prefixes="#all">
                 <_>
@@ -1246,7 +1249,7 @@
                 <xf:bind
                     ref="pull-published"
                     relevant="frf:isAuthoringPullAvailable()"
-                    readonly="count(xxf:split(instance('fr-selection-instance'))) gt 1"/>
+                    readonly="not($pull-published-enabled)"/>
                 <xf:bind
                     ref="new | import"
                     relevant="$new-visible"/>

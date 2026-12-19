@@ -1226,12 +1226,8 @@
     </home-summary>
     <dialog-pull-published>
         <title>Pull Published Form</title>
-        <search-placeholder>Filter published forms…</search-placeholder>
-        <no-forms>No published forms are available to pull.</no-forms>
-        <no-matching-forms>No published forms match your filter.</no-matching-forms>
         <version-label>Published version</version-label>
         <not-published-yet>{0}/{1} has not been published yet.</not-published-yet>
-        <browse-all>Browse all published forms</browse-all>
         <checking>Checking published form…</checking>
         <library-warnings-title>Section template library issues</library-warnings-title>
         <library-missing>Section library "{0}/library" is not published (used by: {1}). You can still pull the form, but those section templates will not render until the library is published.</library-missing>

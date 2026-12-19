@@ -408,6 +408,87 @@ class VersionTest
       assert(rsaSigned.getRootElement.element("signature").attributeValueOpt("algorithm").contains("SHA256withRSA"))
       val rsaVerified = verifyDocument(rsaSigned, multiPublicKeysDoc)
       assert(rsaVerified.getRootElement.element("licensee").getStringValue == "FIPS Customer")
+
+      val multiPrivKeysDoc =
+        <private-keys>
+          <private-key>{dsaPrivElem.getStringValue}</private-key>
+          <private-key algorithm="SHA256withRSA">{rsaPrivElem.getStringValue}</private-key>
+        </private-keys>.toDocument
+      val multiSigned = signDocument(samplePayload, multiPrivKeysDoc)
+      val multiSigElems = multiSigned.getRootElement.elements("signature")
+      assert(multiSigElems.size == 2)
+      assert(multiSigElems(0).attributeValueOpt("algorithm").isEmpty)
+      assert(multiSigElems(1).attributeValueOpt("algorithm").contains("SHA256withRSA"))
+
+      assert(verifyDocument(multiSigned, multiPublicKeysDoc).getRootElement.element("licensee").getStringValue == "FIPS Customer")
+      assert(verifyDocument(multiSigned, Document(dsaPubElem.createCopy)).getRootElement.element("licensee").getStringValue == "FIPS Customer")
+      assert(verifyDocument(multiSigned, Document(rsaPubElem.createCopy)).getRootElement.element("licensee").getStringValue == "FIPS Customer")
+
+      val reversedMultiSigned =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>FIPS Customer</licensee></license></data>
+          <signature algorithm="SHA256withRSA">{multiSigElems(1).getStringValue}</signature>
+          <signature>{multiSigElems(0).getStringValue}</signature>
+        </signed-data>.toDocument
+      assert(verifyDocument(reversedMultiSigned, multiPublicKeysDoc).getRootElement.element("licensee").getStringValue == "FIPS Customer")
+
+      val publicKeysWithFutureAlg =
+        <public-keys>
+          <public-key algorithm="ML-DSA-87">AAAA</public-key>
+          <public-key>{dsaPubElem.getStringValue}</public-key>
+          <public-key algorithm="SHA256withRSA">{rsaPubElem.getStringValue}</public-key>
+        </public-keys>.toDocument
+
+      val signedWithFutureAlgFirst =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>FIPS Customer</licensee></license></data>
+          <signature algorithm="ML-DSA-87">AAAA</signature>
+          <signature algorithm="SHA256withRSA">{multiSigElems(1).getStringValue}</signature>
+        </signed-data>.toDocument
+      assert(verifyDocument(signedWithFutureAlgFirst, publicKeysWithFutureAlg).getRootElement.element("licensee").getStringValue == "FIPS Customer")
+
+      val signedWithFutureAlgLast =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>FIPS Customer</licensee></license></data>
+          <signature algorithm="SHA256withRSA">{multiSigElems(1).getStringValue}</signature>
+          <signature algorithm="ML-DSA-87">AAAA</signature>
+        </signed-data>.toDocument
+      assert(verifyDocument(signedWithFutureAlgLast, publicKeysWithFutureAlg).getRootElement.element("licensee").getStringValue == "FIPS Customer")
+
+      def assertCauseClass(expectedClass: Class[?])(body: => Any): Unit = {
+        val thrown       = intercept[Exception](body)
+        val thrownCauses = Iterator.iterateFrom(thrown, (e: Throwable) => Option(e.getCause)).toList
+        assert(thrownCauses.map(_.getClass).contains(expectedClass))
+      }
+
+      val onlyUnknownAlg =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>FIPS Customer</licensee></license></data>
+          <signature algorithm="ML-DSA-87">AAAA</signature>
+        </signed-data>.toDocument
+      assertCauseClass(classOf[OXFException])(verifyDocument(onlyUnknownAlg, publicKeysWithFutureAlg))
+
+      val noSignatures =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>FIPS Customer</licensee></license></data>
+        </signed-data>.toDocument
+      assertCauseClass(classOf[SchemaValidationException])(verifyDocument(noSignatures, multiPublicKeysDoc))
+
+      val tamperedMultiSigned =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>Tampered Customer</licensee></license></data>
+          <signature>{multiSigElems(0).getStringValue}</signature>
+          <signature algorithm="SHA256withRSA">{multiSigElems(1).getStringValue}</signature>
+        </signed-data>.toDocument
+      assertCauseClass(classOf[SignatureException])(verifyDocument(tamperedMultiSigned, multiPublicKeysDoc))
+
+      val corruptedRsaWithValidDsa =
+        <signed-data>
+          <data><license><licensor>Orbeon, Inc.</licensor><licensee>FIPS Customer</licensee></license></data>
+          <signature>{multiSigElems(0).getStringValue}</signature>
+          <signature algorithm="SHA256withRSA">AAAA</signature>
+        </signed-data>.toDocument
+      assertCauseClass(classOf[SignatureException])(verifyDocument(corruptedRsaWithValidDsa, multiPublicKeysDoc))
     }
   }
 }

@@ -14,6 +14,7 @@
 package org.orbeon.oxf.processor
 
 import org.orbeon.io.CharsetNames
+import org.orbeon.oxf.common.OXFException
 import org.orbeon.oxf.pipeline.api.PipelineContext
 import org.orbeon.oxf.processor.SignatureVerifierProcessor.SignatureAlgorithm
 import org.orbeon.oxf.util.StringUtils.*
@@ -28,11 +29,13 @@ import scala.util.chaining.*
 
 
 private object SignatureProcessor {
-  private val INPUT_PRIVATE_KEY   = "private-key"
-  private val SIGNED_DATA_ELEMENT = "signed-data"
-  private val DATA_ELEMENT        = "data"
-  private val SIGNATURE_ELEMENT   = "signature"
-  private val ALGORITHM_ATTRIBUTE = "algorithm"
+  private val INPUT_PRIVATE_KEY    = "private-key"
+  private val PRIVATE_KEYS_ELEMENT = "private-keys"
+  private val PRIVATE_KEY_ELEMENT  = "private-key"
+  private val SIGNED_DATA_ELEMENT  = "signed-data"
+  private val DATA_ELEMENT         = "data"
+  private val SIGNATURE_ELEMENT    = "signature"
+  private val ALGORITHM_ATTRIBUTE  = "algorithm"
 }
 
 class SignatureProcessor extends ProcessorImpl {
@@ -47,40 +50,52 @@ class SignatureProcessor extends ProcessorImpl {
       new ProcessorOutputImpl(this, name) {
         override def readImpl(context: PipelineContext, xmlReceiver: XMLReceiver): Unit = {
 
-          val (keySpec, explicitAlgOpt, sigAlgorithm) = {
-            val privDoc        = readCacheInputAsOrbeonDom(context, SignatureProcessor.INPUT_PRIVATE_KEY)
-            val explicitAlgOpt = privDoc.getRootElement.attributeValueOpt(SignatureProcessor.ALGORITHM_ATTRIBUTE).flatMap(_.trimAllToOpt)
-            val sigAlgorithm   = SignatureAlgorithm.fromOptString(explicitAlgOpt)
-            val privString     = XPathUtils.selectStringValueNormalize(privDoc, "/private-key")
-            val privBytes      = Base64.decode(privString)
-            (new PKCS8EncodedKeySpec(privBytes), explicitAlgOpt, sigAlgorithm)
-          }
-
-          val signature = {
-            val keyFactory =
-              SecureUtils.preferredProviderOpt("KeyFactory", sigAlgorithm.keyAlgorithm) match {
-                case Some(provider) => KeyFactory.getInstance(sigAlgorithm.keyAlgorithm, provider)
-                case None           => KeyFactory.getInstance(sigAlgorithm.keyAlgorithm)
-              }
-            val privKey = keyFactory.generatePrivate(keySpec)
-
-            (SecureUtils.preferredProviderOpt("Signature", sigAlgorithm.signatureAlgorithm) match {
-              case Some(provider) => Signature.getInstance(sigAlgorithm.signatureAlgorithm, provider)
-              case None           => Signature.getInstance(sigAlgorithm.signatureAlgorithm)
-            }).tap(_.initSign(privKey))
-          }
-
-          val dataDoc      = readCacheInputAsOrbeonDom(context, ProcessorImpl.INPUT_DATA)
-          val dataAsString = IOSupport.domToStringJava(dataDoc)
-
-          signature.update(dataAsString.getBytes(CharsetNames.Utf8))
-          val sig = Base64.encode(signature.sign, useLineBreaks = true)
-
-          val sigAtts =
-            if (explicitAlgOpt.isDefined)
-              List(SignatureProcessor.ALGORITHM_ATTRIBUTE -> sigAlgorithm.signatureAlgorithm)
+          val privElems = {
+            val privDoc  = readCacheInputAsOrbeonDom(context, SignatureProcessor.INPUT_PRIVATE_KEY)
+            val privRoot = privDoc.getRootElement
+            if (privRoot.getName == SignatureProcessor.PRIVATE_KEYS_ELEMENT)
+              privRoot.elements(SignatureProcessor.PRIVATE_KEY_ELEMENT)
             else
-              Nil
+              List(privRoot)
+          }
+
+          if (privElems.isEmpty)
+            throw new OXFException("No private key found")
+
+          val dataDoc   = readCacheInputAsOrbeonDom(context, ProcessorImpl.INPUT_DATA)
+          val dataBytes = IOSupport.domToStringJava(dataDoc).getBytes(CharsetNames.Utf8)
+
+          val signatures =
+            privElems.map { privElem =>
+              val explicitAlgOpt = privElem.attributeValueOpt(SignatureProcessor.ALGORITHM_ATTRIBUTE).flatMap(_.trimAllToOpt)
+              val sigAlgorithm   = SignatureAlgorithm.fromOptString(explicitAlgOpt)
+              val keySpec        = new PKCS8EncodedKeySpec(Base64.decode(privElem.getStringValue.trimAllToEmpty))
+
+              val signature = {
+                val keyFactory =
+                  SecureUtils.preferredProviderOpt("KeyFactory", sigAlgorithm.keyAlgorithm) match {
+                    case Some(provider) => KeyFactory.getInstance(sigAlgorithm.keyAlgorithm, provider)
+                    case None           => KeyFactory.getInstance(sigAlgorithm.keyAlgorithm)
+                  }
+                val privKey = keyFactory.generatePrivate(keySpec)
+
+                (SecureUtils.preferredProviderOpt("Signature", sigAlgorithm.signatureAlgorithm) match {
+                  case Some(provider) => Signature.getInstance(sigAlgorithm.signatureAlgorithm, provider)
+                  case None           => Signature.getInstance(sigAlgorithm.signatureAlgorithm)
+                }).tap(_.initSign(privKey))
+              }
+
+              signature.update(dataBytes)
+              val sig = Base64.encode(signature.sign, useLineBreaks = true)
+
+              val sigAtts =
+                if (explicitAlgOpt.isDefined)
+                  List(SignatureProcessor.ALGORITHM_ATTRIBUTE -> sigAlgorithm.signatureAlgorithm)
+                else
+                  Nil
+
+              (sigAtts, sig)
+            }
 
           implicit val rx: XMLReceiver = xmlReceiver
           withDocument {
@@ -90,7 +105,9 @@ class SignatureProcessor extends ProcessorImpl {
                   .tap(_.setContentHandler(xmlReceiver))
                   .tap(_.write(dataDoc.getRootElement))
               }
-              element(SignatureProcessor.SIGNATURE_ELEMENT, atts = sigAtts, text = sig)
+              signatures.foreach { case (sigAtts, sig) =>
+                element(SignatureProcessor.SIGNATURE_ELEMENT, atts = sigAtts, text = sig)
+              }
             }
           }
         }

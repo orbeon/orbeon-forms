@@ -178,11 +178,12 @@ class FipsStrictModeTest
             <public-key algorithm="SHA256withRSA">{rsaPubElem.getStringValue}</public-key>
           </public-keys>.toDocument
 
-        val licensePayload =
+        val licensePayloadXml =
           <license>
             <licensor>Orbeon, Inc.</licensor>
             <licensee>SAP SSM FIPS Customer</licensee>
-          </license>.toDocument
+          </license>
+        val licensePayload = licensePayloadXml.toDocument
 
         // 2. Sign with SHA256withRSA via SignatureProcessor
         val sigProcessor = new SignatureProcessor
@@ -208,6 +209,32 @@ class FipsStrictModeTest
             verSerializer.runGetDocument(pc)
           }
         assert(verifiedDoc.getRootElement.element("licensee").getStringValue == "SAP SSM FIPS Customer")
+
+        val rsaSigValue = rsaSignedDoc.getRootElement.element("signature").getStringValue
+        val multiPublicKeysWithFutureDoc =
+          <public-keys>
+            <public-key>MIIBtzCCASwGByqGSM44BAEwggEfAoGBAP1/U4EddRIpUt9KnC7s5Of2EbdSPO9EAMMeP4C2USZpRV1AIlH7WT2NWPq/xfW6MPbLm1Vs14E7gB00b/JmYLdrmVClpJ+f6AR7ECLCT7up1/63xhv4O1fnxqimFQ8E+4P208UewwI1VBNaFpEy9nXzrith1yrv8iIDGZ3RSAHHAhUAl2BQjxUjC8yykrmCouuEC/BYHPUCgYEA9+GghdabPd7LvKtcNrhXuXmUr7v6OuqC+VdMCz0HgmdRWVeOutRZT+ZxBxCBgLRJFnEj6EwoFhO3zwkyjMim4TwWeotUfI0o4KOuHiuzpnWRbqN/C/ohNWLx+2J6ASQ7zKTxvqhRkImog9/hWuWfBpKLZl6Ae1UlZAFMO/7PSSoDgYQAAoGAQ1s7c5fH289x2X0Y3nK1vJ6p/M8l0w==</public-key>
+            <public-key algorithm="SHA256withRSA">{rsaPubElem.getStringValue}</public-key>
+            <public-key algorithm="ML-DSA-87">AAAA</public-key>
+          </public-keys>.toDocument
+        val multiSignedDoc =
+          <signed-data>
+            <data>{licensePayloadXml}</data>
+            <signature>MCwCFDp6Ee9MYRjJnBcDA4RS2SjPjJ8PAhQ1zYrSudg9e7ZheQlnPGDSDiFiKQ==</signature>
+            <signature algorithm="SHA256withRSA">{rsaSigValue}</signature>
+            <signature algorithm="ML-DSA-87">AAAA</signature>
+          </signed-data>.toDocument
+        val multiVerifier = new SignatureVerifierProcessor
+        connect(new DOMGenerator(multiSignedDoc, "multi-signed", DOMGenerator.ZeroValidity, "oxf:/multi-signed.xml"), OUTPUT_DATA, multiVerifier, INPUT_DATA)
+        connect(new DOMGenerator(multiPublicKeysWithFutureDoc, "multi-pubs", DOMGenerator.ZeroValidity, "oxf:/multi-pubs.xml"), OUTPUT_DATA, multiVerifier, SignatureVerifierProcessor.INPUT_PUBLIC_KEY)
+        val multiVerSerializer = new DOMSerializer
+        connect(multiVerifier, OUTPUT_DATA, multiVerSerializer, INPUT_DATA)
+        val multiVerifiedDoc =
+          withNewPipelineContext("FipsStrictModeTest.verifyMultiSigned") { pc =>
+            multiVerSerializer.reset(pc)
+            multiVerSerializer.runGetDocument(pc)
+          }
+        assert(multiVerifiedDoc.getRootElement.element("licensee").getStringValue == "SAP SSM FIPS Customer")
 
         // 4. Confirm BCFIPS in approved_only mode actively blocks unapproved algorithms:
         // - DSA key generation is absent (`NoSuchAlgorithmException` under FIPS 186-5)

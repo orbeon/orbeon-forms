@@ -1290,4 +1290,59 @@ class FormBuilderFunctionsTest
       }
     }
   }
+
+  describe("Process control/section reference renaming (#7871)") {
+
+    it("must rename control/section references and XPath/AVT expressions in `<metadata><processes>`") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+
+        val untouchedText = "  save\n  then success-message(\"saved\")  "
+        val processesElem: NodeInfo =
+          <processes>
+            <process name="my-submit">{
+              s"""if ("xxf:non-blank($$$Control1)") then (
+                 |  control-setvalue(control-name = "$Control1", value = "upper-case($$$Control1)")
+                 |  then control-setvalue(control-name = "inner-ctrl", section-name = "section-1", value = "fr:control-string-value('$Control1', false())")
+                 |  then navigate(uri = "https://example.com/{$$$Control1}")
+                 |) else
+                 |  send(uri = "https://example.com/fallback/{$$$Control1}")""".stripMargin
+            }</process>
+            <process name="untouched">{untouchedText}</process>
+          </processes>
+
+        insert(into = List(ctx.metadataRootElem), origin = List(processesElem))
+
+        FormBuilder.renameControlIfNeeded(Control1, "order-number")
+        FormBuilder.renameControlIfNeeded("section-1", "order-section")
+        // Should not touch `control-name = "inner-ctrl"` because `section-name` targets a section template
+        FormBuilder.renameControlReferences("inner-ctrl", "renamed-inner")
+
+        val mySubmitText =
+          (ctx.metadataRootElem / "processes" / "process")
+            .find(_.attValueOpt("name").contains("my-submit"))
+            .map(_.stringValue)
+            .get
+
+        assert(mySubmitText.contains("""if ("xxf:non-blank($order-number)")"""))
+        assert(mySubmitText.contains("""control-name = "order-number""""))
+        assert(mySubmitText.contains("""value = "upper-case($order-number)""""))
+        assert(mySubmitText.contains("""control-name = "inner-ctrl""""))
+        assert(mySubmitText.contains("""section-name = "order-section""""))
+        assert(mySubmitText.contains("""value = "fr:control-string-value('order-number', false())""""))
+        assert(mySubmitText.contains("""uri = "https://example.com/{$order-number}""""))
+        assert(mySubmitText.contains("""uri = "https://example.com/fallback/{$order-number}""""))
+
+        // Unrelated process must preserve exact original formatting
+        val untouchedAfter =
+          (ctx.metadataRootElem / "processes" / "process")
+            .find(_.attValueOpt("name").contains("untouched"))
+            .map(_.stringValue)
+            .get
+        assert(untouchedAfter == untouchedText)
+
+        // Form Checker must report zero issues after renaming
+        assert(FormDefinitionValidator.validateFormDefinition(ctx.formDefinitionRootElem).isEmpty)
+      }
+    }
+  }
 }

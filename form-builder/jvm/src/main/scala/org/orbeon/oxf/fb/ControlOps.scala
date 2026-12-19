@@ -21,6 +21,9 @@ import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.NodeInfoCell.*
 import org.orbeon.oxf.fr.XMLNames.*
 import org.orbeon.oxf.fr.pdf.PdfHeaderFooterXML
+import org.orbeon.oxf.fr.process.ProcessEditorParams.{ActionDefsByName, ParamControlKind, ValueMode, containsAvtBraces, resolveUnnamedParamName}
+import org.orbeon.oxf.fr.process.ProcessParser.{ActionNode, ConditionNode, ExprNode, GroupNode}
+import org.orbeon.oxf.fr.process.{ProcessEditorUI, ProcessInterpreter, ProcessParser}
 import org.orbeon.oxf.fr.{Cell, FormRunner, FormRunnerRename, FormRunnerTemplatesOps, Names}
 import org.orbeon.oxf.util.ContentTypes.HtmlContentType
 import org.orbeon.oxf.util.CoreUtils.*
@@ -45,6 +48,7 @@ import org.orbeon.xml.NamespaceMapping
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.collection.mutable.ListBuffer
+import scala.util.Try
 
 
 /*
@@ -996,6 +1000,119 @@ trait ControlOps extends ResourcesOps {
 
       (pdfHeaderFooters / "pages" / * / * / * /@ "visible")
         .foreach(renameNodeContent(_, avt = false))
+    }
+
+    // Update process control/section references and XPath/AVT expressions in form metadata
+    // https://github.com/orbeon/orbeon-forms/issues/7871
+    locally {
+      for {
+        procElem  <- ctx.metadataRootElemOpt.toList / "processes" / "process"
+        source    <- procElem.stringValue.trimAllToOpt
+        rootGroup <- Try(ProcessParser.parse(source)).toOption
+      } locally {
+        val processXPathNamespaces =
+          NamespaceMapping(procElem.namespaceMappings.toMap ++ ProcessEditorUI.ProcessNamespaceMapping)
+        val processAvtNamespaces =
+          NamespaceMapping(procElem.namespaceMappings.toMap ++ ProcessInterpreter.StandardNamespaceMapping.mapping)
+
+        def renameExprStr(raw: String, ns: NamespaceMapping, avt: Boolean): Option[String] =
+          Try(
+            FormRunnerRename.replaceVarAndFnReferences(
+              xpathString      = raw,
+              namespaceMapping = ns,
+              functionLibrary  = functionLibrary,
+              avt              = avt,
+              oldName          = oldName,
+              newName          = newName
+            )
+          ).toOption.flatten
+
+        def rewriteExpr(expr: ExprNode): (ExprNode, Boolean) = expr match {
+          case GroupNode(first, rest) =>
+            val (newFirst, firstChanged) = rewriteExpr(first)
+            var anyChanged = firstChanged
+            val newRest = rest.map { case (comb, child) =>
+              val (newChild, childChanged) = rewriteExpr(child)
+              if (childChanged) anyChanged = true
+              (comb, newChild)
+            }
+            (if (anyChanged) GroupNode(newFirst, newRest) else expr, anyChanged)
+
+          case ConditionNode(xpath, thenBranch, elseBranch) =>
+            val newXpathOpt              = renameExprStr(xpath, processXPathNamespaces, avt = false)
+            val (newThen, thenChanged)   = rewriteExpr(thenBranch)
+            val (newElse, elseChanged)   =
+              elseBranch match {
+                case Some(e) =>
+                  val (ne, ec) = rewriteExpr(e)
+                  (Some(ne), ec)
+                case None =>
+                  (None, false)
+              }
+            val changed = newXpathOpt.isDefined || thenChanged || elseChanged
+            (if (changed) ConditionNode(newXpathOpt.getOrElse(xpath), newThen, newElse) else expr, changed)
+
+          case ActionNode(actionName, params) =>
+            val actionDefOpt = ActionDefsByName.get(actionName)
+            val presentNames =
+              params.map {
+                case (Some(pName), _) => pName
+                case (None, pVal)     => resolveUnnamedParamName(actionName, pVal)
+              }.filter(_.nonEmpty).toSet
+
+            var anyChanged = false
+            val newParams = params.map { case (keyOpt, pVal) =>
+              val pName       = keyOpt.getOrElse(resolveUnnamedParamName(actionName, pVal))
+              val paramDefOpt = actionDefOpt.flatMap(_.paramsByName.get(pName))
+              val valueMode   =
+                paramDefOpt
+                  .map(_.valueMode)
+                  .getOrElse(if (actionDefOpt.exists(_.allowsCustomParams)) ValueMode.Avt else ValueMode.Literal)
+
+              val newValOpt: Option[String] =
+                if (valueMode == ValueMode.XPath && pVal.nonAllBlank) {
+                  renameExprStr(pVal, processXPathNamespaces, avt = false)
+                } else if (valueMode == ValueMode.Avt && containsAvtBraces(pVal)) {
+                  renameExprStr(pVal, processAvtNamespaces, avt = true)
+                } else {
+                  paramDefOpt.map(_.kind) match {
+                    case Some(ParamControlKind.ControlNameSelect)
+                        if ! (presentNames - pName).contains("section-name") && pVal.trimAllToEmpty == oldName =>
+                      Some(newName)
+                    case Some(ParamControlKind.SectionNameSelect)
+                        if pVal.trimAllToEmpty == oldName =>
+                      Some(newName)
+                    case _ =>
+                      None
+                  }
+                }
+
+              newValOpt match {
+                case Some(newVal) =>
+                  anyChanged = true
+                  (keyOpt, newVal)
+                case None =>
+                  (keyOpt, pVal)
+              }
+            }
+            (if (anyChanged) ActionNode(actionName, newParams) else expr, anyChanged)
+        }
+
+        val (rewrittenRoot, changed) = rewriteExpr(rootGroup)
+        if (changed) {
+          val serialized = rewrittenRoot match {
+            case GroupNode(first, rest) =>
+              if (rest.isEmpty)
+                first.serialize
+              else
+                first.serialize + " " +
+                  rest.flatMap { case (comb, e) => List(comb.name, e.serialize) }.mkString(" ")
+            case other =>
+              other.serialize
+          }
+          updateNode(serialized)(procElem)
+        }
+      }
     }
 
     // Update Summary control column ordering in form metadata

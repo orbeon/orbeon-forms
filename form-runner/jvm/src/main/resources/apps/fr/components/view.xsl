@@ -688,7 +688,7 @@
     <xsl:template match="fr:title" name="fr-title">
         <!-- Q: Why do we need @ref here? -->
         <xh:h1 class="fr-navbar-title">
-            <xsl:if test="empty(@ref) and not($is-pdf-mode)">
+            <xsl:if test="empty(@ref)">
                 <xsl:choose>
                     <xsl:when test="$is-landing">
                         <xh:img

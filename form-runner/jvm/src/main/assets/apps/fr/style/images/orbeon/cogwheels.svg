@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="13 13 38 38" width="38" height="38">
   <style>
-    .glyph { stroke: #1043a8; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    .knob { fill: #1043a8; stroke: #1043a8; stroke-width: 1; }
+    .glyph { stroke: #1043a8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     @media (prefers-color-scheme: dark) {
       .glyph { stroke: #8bb2f5; }
-      .knob { fill: #8bb2f5; stroke: #8bb2f5; }
     }
   </style>
   <g class="glyph" transform="translate(16, 16)">
-    <line x1="6" y1="28" x2="6" y2="4"/>
-    <line x1="16" y1="28" x2="16" y2="4"/>
-    <line x1="26" y1="28" x2="26" y2="4"/>
-    <circle class="knob" cx="6" cy="18" r="3.2"/>
-    <circle class="knob" cx="16" cy="10" r="3.2"/>
-    <circle class="knob" cx="26" cy="21" r="3.2"/>
+    <line x1="6" y1="4" x2="6" y2="14.8"/>
+    <line x1="6" y1="21.2" x2="6" y2="28"/>
+    <circle cx="6" cy="18" r="3.2"/>
+    <line x1="16" y1="4" x2="16" y2="6.8"/>
+    <line x1="16" y1="13.2" x2="16" y2="28"/>
+    <circle cx="16" cy="10" r="3.2"/>
+    <line x1="26" y1="4" x2="26" y2="17.8"/>
+    <line x1="26" y1="24.2" x2="26" y2="28"/>
+    <circle cx="26" cy="21" r="3.2"/>
   </g>
 </svg>

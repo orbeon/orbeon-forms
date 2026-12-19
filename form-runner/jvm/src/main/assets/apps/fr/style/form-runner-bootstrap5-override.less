@@ -113,13 +113,19 @@
       min-inline-size: 0;
 
       .fr-navbar-title-icon {
-        display: block;
+        display: var(--orbeon-navbar-title-icon-display);
         flex: 0 0 auto;
         inline-size: 1.45em;
         block-size: 1.45em;
+        color-scheme: var(--orbeon-navbar-title-icon-color-scheme);
+
+        @media print {
+          display: none;
+        }
       }
 
-      .xforms-output {
+      .xforms-output,
+      > span {
         min-inline-size: 0;
         overflow: hidden;
         text-overflow: ellipsis;

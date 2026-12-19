@@ -688,11 +688,17 @@
     <xsl:template match="fr:title" name="fr-title">
         <!-- Q: Why do we need @ref here? -->
         <xh:h1 class="fr-navbar-title">
-            <xsl:if test="empty(@ref)">
+            <xsl:if test="empty(@ref) and not($is-pdf-mode)">
                 <xsl:choose>
+                    <xsl:when test="$is-landing">
+                        <xh:img
+                            src="/apps/fr/style/images/orbeon/landing.svg"
+                            alt=""
+                            class="fr-navbar-title-icon img-invertible"/>
+                    </xsl:when>
                     <xsl:when test="$is-home">
                         <xh:img
-                            src="{{if (xxf:get-request-path() = '/fr/admin') then '/apps/fr/style/images/orbeon/cogwheels.svg' else '/apps/fr/style/images/orbeon/book.svg'}}"
+                            src="{{let $p := xxf:get-request-path() return if ($p = '/fr/admin') then '/apps/fr/style/images/orbeon/cogwheels.svg' else if ($p = ('/fr/login', '/fr/logout-done', '/fr/login-error')) then '/apps/fr/style/images/orbeon/login.svg' else '/apps/fr/style/images/orbeon/book.svg'}}"
                             alt=""
                             class="fr-navbar-title-icon img-invertible"/>
                     </xsl:when>
@@ -717,6 +723,24 @@
                     <xsl:when test="$is-form-builder and $is-summary">
                         <xh:img
                             src="/apps/fr/style/images/orbeon/library.svg"
+                            alt=""
+                            class="fr-navbar-title-icon img-invertible"/>
+                    </xsl:when>
+                    <xsl:when test="$is-summary">
+                        <xh:img
+                            src="/apps/fr/style/images/orbeon/summary.svg"
+                            alt=""
+                            class="fr-navbar-title-icon img-invertible"/>
+                    </xsl:when>
+                    <xsl:when test="$is-import-page">
+                        <xh:img
+                            src="/apps/fr/style/images/orbeon/import.svg"
+                            alt=""
+                            class="fr-navbar-title-icon img-invertible"/>
+                    </xsl:when>
+                    <xsl:when test="$is-detail and not($is-form-builder) and not($is-test-mode)">
+                        <xh:img
+                            src="/apps/fr/style/images/orbeon/detail.svg"
                             alt=""
                             class="fr-navbar-title-icon img-invertible"/>
                     </xsl:when>

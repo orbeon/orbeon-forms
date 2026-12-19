@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="13 13 38 38" width="38" height="38">
   <style>
-    .glyph { stroke: #1043a8; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .glyph { stroke: #1043a8; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     @media (prefers-color-scheme: dark) {
       .glyph { stroke: #8bb2f5; }
     }

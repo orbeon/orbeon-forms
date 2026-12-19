@@ -110,6 +110,10 @@
                                 <item value="600"    family="600"    label="600"/>
                                 <item value="bold"   family="bold"   label="bold"/>
                             </weight>
+                            <display>
+                                <item value="block" family="block" label-key="display-show"/>
+                                <item value="none"  family="none"  label-key="display-hide"/>
+                            </display>
                         </choices>
                         <levels open="" only-set="">
                             <search/>
@@ -201,6 +205,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Fit</fit>
                             <font-system>System</font-system>
+                            <display-show>Show</display-show>
+                            <display-hide>Hide</display-hide>
                             <color-scheme>Color scheme</color-scheme>
                             <domain-text>Text</domain-text>
                             <domain-surfaces>Backgrounds and surfaces</domain-surfaces>
@@ -209,6 +215,7 @@
                             <domain-feedback>Feedback</domain-feedback>
                             <domain-typography>Typography</domain-typography>
                             <domain-corners>Corners</domain-corners>
+                            <domain-navbar>Navigation bar</domain-navbar>
                             <var-base-color>Text</var-base-color>
                             <var-base-strong-color>Strong text</var-base-strong-color>
                             <var-base-muted-color>Muted text</var-base-muted-color>
@@ -238,6 +245,7 @@
                             <var-body-decorations-border-radius-detail>Sections, cards and alerts</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menus and dialogs</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menus, help and dialogs</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Title icons</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Labels and hints</family-label>
                             <family-control>Controls</family-control>
@@ -342,6 +350,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Ajuster</fit>
                             <font-system>Système</font-system>
+                            <display-show>Afficher</display-show>
+                            <display-hide>Masquer</display-hide>
                             <color-scheme>Mode de couleurs</color-scheme>
                             <domain-text>Texte</domain-text>
                             <domain-surfaces>Fonds et surfaces</domain-surfaces>
@@ -350,6 +360,7 @@
                             <domain-feedback>Messages</domain-feedback>
                             <domain-typography>Typographie</domain-typography>
                             <domain-corners>Coins</domain-corners>
+                            <domain-navbar>Barre de navigation</domain-navbar>
                             <var-base-color>Texte</var-base-color>
                             <var-base-strong-color>Texte marqué</var-base-strong-color>
                             <var-base-muted-color>Texte atténué</var-base-muted-color>
@@ -379,6 +390,7 @@
                             <var-body-decorations-border-radius-detail>Sections, cartes et alertes</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menus et dialogues</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menus, aide et dialogues</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Icônes de titre</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Libellés et indications</family-label>
                             <family-control>Contrôles</family-control>
@@ -483,6 +495,8 @@
                             <zoom>التكبير</zoom>
                             <fit>ملاءمة</fit>
                             <font-system>خط النظام</font-system>
+                            <display-show>إظهار</display-show>
+                            <display-hide>إخفاء</display-hide>
                             <color-scheme>نظام الألوان</color-scheme>
                             <domain-text>النص</domain-text>
                             <domain-surfaces>الخلفيات والأسطح</domain-surfaces>
@@ -491,6 +505,7 @@
                             <domain-feedback>الرسائل</domain-feedback>
                             <domain-typography>الخطوط</domain-typography>
                             <domain-corners>الزوايا</domain-corners>
+                            <domain-navbar>شريط التنقل</domain-navbar>
                             <var-base-color>النص</var-base-color>
                             <var-base-strong-color>نص بارز</var-base-strong-color>
                             <var-base-muted-color>نص خافت</var-base-muted-color>
@@ -520,6 +535,7 @@
                             <var-body-decorations-border-radius-detail>الأقسام والبطاقات والتنبيهات</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>القوائم ومربعات الحوار</var-floating-border-radius>
                             <var-floating-border-radius-detail>القوائم والمساعدة ومربعات الحوار</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>أيقونات العنوان</var-navbar-title-icon-display>
                             <family-base>الأساسية</family-base>
                             <family-label>التسميات والتلميحات</family-label>
                             <family-control>عناصر التحكم</family-control>
@@ -624,6 +640,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Ajustar</fit>
                             <font-system>Sistema</font-system>
+                            <display-show>Mostra</display-show>
+                            <display-hide>Amaga</display-hide>
                             <color-scheme>Esquema de colors</color-scheme>
                             <domain-text>Text</domain-text>
                             <domain-surfaces>Fons i superfícies</domain-surfaces>
@@ -632,6 +650,7 @@
                             <domain-feedback>Missatges</domain-feedback>
                             <domain-typography>Tipografia</domain-typography>
                             <domain-corners>Cantonades</domain-corners>
+                            <domain-navbar>Barra de navegació</domain-navbar>
                             <var-base-color>Text</var-base-color>
                             <var-base-strong-color>Text intens</var-base-strong-color>
                             <var-base-muted-color>Text tènue</var-base-muted-color>
@@ -661,6 +680,7 @@
                             <var-body-decorations-border-radius-detail>Seccions, targetes i alertes</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menús i diàlegs</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menús, ajuda i diàlegs</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Icones de títol</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Etiquetes i suggeriments</family-label>
                             <family-control>Controls</family-control>
@@ -765,6 +785,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Tilpas</fit>
                             <font-system>System</font-system>
+                            <display-show>Vis</display-show>
+                            <display-hide>Skjul</display-hide>
                             <color-scheme>Farveskema</color-scheme>
                             <domain-text>Tekst</domain-text>
                             <domain-surfaces>Baggrunde og flader</domain-surfaces>
@@ -773,6 +795,7 @@
                             <domain-feedback>Meddelelser</domain-feedback>
                             <domain-typography>Typografi</domain-typography>
                             <domain-corners>Hjørner</domain-corners>
+                            <domain-navbar>Navigationslinje</domain-navbar>
                             <var-base-color>Tekst</var-base-color>
                             <var-base-strong-color>Fremhævet tekst</var-base-strong-color>
                             <var-base-muted-color>Dæmpet tekst</var-base-muted-color>
@@ -802,6 +825,7 @@
                             <var-body-decorations-border-radius-detail>Sektioner, kort og meddelelser</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menuer og dialogbokse</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menuer, hjælp og dialogbokse</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Titelikoner</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Etiketter og hjælpetekster</family-label>
                             <family-control>Kontrolelementer</family-control>
@@ -906,6 +930,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Anpassen</fit>
                             <font-system>System</font-system>
+                            <display-show>Anzeigen</display-show>
+                            <display-hide>Ausblenden</display-hide>
                             <color-scheme>Farbschema</color-scheme>
                             <domain-text>Text</domain-text>
                             <domain-surfaces>Hintergründe und Flächen</domain-surfaces>
@@ -914,6 +940,7 @@
                             <domain-feedback>Rückmeldungen</domain-feedback>
                             <domain-typography>Typografie</domain-typography>
                             <domain-corners>Ecken</domain-corners>
+                            <domain-navbar>Navigationsleiste</domain-navbar>
                             <var-base-color>Text</var-base-color>
                             <var-base-strong-color>Betonter Text</var-base-strong-color>
                             <var-base-muted-color>Gedämpfter Text</var-base-muted-color>
@@ -943,6 +970,7 @@
                             <var-body-decorations-border-radius-detail>Abschnitte, Karten und Meldungen</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menüs und Dialoge</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menüs, Hilfe und Dialoge</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Titelsymbole</var-navbar-title-icon-display>
                             <family-base>Basis</family-base>
                             <family-label>Beschriftungen und Hinweise</family-label>
                             <family-control>Steuerelemente</family-control>
@@ -1047,6 +1075,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Ajustar</fit>
                             <font-system>Sistema</font-system>
+                            <display-show>Mostrar</display-show>
+                            <display-hide>Ocultar</display-hide>
                             <color-scheme>Esquema de color</color-scheme>
                             <domain-text>Texto</domain-text>
                             <domain-surfaces>Fondos y superficies</domain-surfaces>
@@ -1055,6 +1085,7 @@
                             <domain-feedback>Mensajes</domain-feedback>
                             <domain-typography>Tipografía</domain-typography>
                             <domain-corners>Esquinas</domain-corners>
+                            <domain-navbar>Barra de navegación</domain-navbar>
                             <var-base-color>Texto</var-base-color>
                             <var-base-strong-color>Texto intenso</var-base-strong-color>
                             <var-base-muted-color>Texto tenue</var-base-muted-color>
@@ -1084,6 +1115,7 @@
                             <var-body-decorations-border-radius-detail>Secciones, tarjetas y alertas</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menús y diálogos</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menús, ayuda y diálogos</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Iconos de título</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Etiquetas y sugerencias</family-label>
                             <family-control>Controles</family-control>
@@ -1188,6 +1220,8 @@
                             <zoom>Zoomaus</zoom>
                             <fit>Sovita</fit>
                             <font-system>Järjestelmä</font-system>
+                            <display-show>Näytä</display-show>
+                            <display-hide>Piilota</display-hide>
                             <color-scheme>Väriteema</color-scheme>
                             <domain-text>Teksti</domain-text>
                             <domain-surfaces>Taustat ja pinnat</domain-surfaces>
@@ -1196,6 +1230,7 @@
                             <domain-feedback>Viestit</domain-feedback>
                             <domain-typography>Typografia</domain-typography>
                             <domain-corners>Kulmat</domain-corners>
+                            <domain-navbar>Navigointipalkki</domain-navbar>
                             <var-base-color>Teksti</var-base-color>
                             <var-base-strong-color>Vahva teksti</var-base-strong-color>
                             <var-base-muted-color>Himmeä teksti</var-base-muted-color>
@@ -1225,6 +1260,7 @@
                             <var-body-decorations-border-radius-detail>Osiot, kortit ja ilmoitukset</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Valikot ja ikkunat</var-floating-border-radius>
                             <var-floating-border-radius-detail>Valikot, ohjeet ja valintaikkunat</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Otsikkokuvakkeet</var-navbar-title-icon-display>
                             <family-base>Perusta</family-base>
                             <family-label>Nimikkeet ja vihjeet</family-label>
                             <family-control>Kontrollit</family-control>
@@ -1329,6 +1365,8 @@
                             <zoom>Nagyítás</zoom>
                             <fit>Illesztés</fit>
                             <font-system>Rendszer</font-system>
+                            <display-show>Megjelenítés</display-show>
+                            <display-hide>Elrejtés</display-hide>
                             <color-scheme>Színséma</color-scheme>
                             <domain-text>Szöveg</domain-text>
                             <domain-surfaces>Hátterek és felületek</domain-surfaces>
@@ -1337,6 +1375,7 @@
                             <domain-feedback>Üzenetek</domain-feedback>
                             <domain-typography>Tipográfia</domain-typography>
                             <domain-corners>Sarkok</domain-corners>
+                            <domain-navbar>Navigációs sáv</domain-navbar>
                             <var-base-color>Szöveg</var-base-color>
                             <var-base-strong-color>Erős szöveg</var-base-strong-color>
                             <var-base-muted-color>Halvány szöveg</var-base-muted-color>
@@ -1366,6 +1405,7 @@
                             <var-body-decorations-border-radius-detail>Szekciók, kártyák és értesítések</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menük és ablakok</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menük, súgó és párbeszédpanelek</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Címikonok</var-navbar-title-icon-display>
                             <family-base>Alap</family-base>
                             <family-label>Címkék és útmutatók</family-label>
                             <family-control>Vezérlők</family-control>
@@ -1470,6 +1510,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Adatta</fit>
                             <font-system>Sistema</font-system>
+                            <display-show>Mostra</display-show>
+                            <display-hide>Nascondi</display-hide>
                             <color-scheme>Schema di colori</color-scheme>
                             <domain-text>Testo</domain-text>
                             <domain-surfaces>Sfondi e superfici</domain-surfaces>
@@ -1478,6 +1520,7 @@
                             <domain-feedback>Messaggi</domain-feedback>
                             <domain-typography>Tipografia</domain-typography>
                             <domain-corners>Angoli</domain-corners>
+                            <domain-navbar>Barra di navigazione</domain-navbar>
                             <var-base-color>Testo</var-base-color>
                             <var-base-strong-color>Testo marcato</var-base-strong-color>
                             <var-base-muted-color>Testo tenue</var-base-muted-color>
@@ -1507,6 +1550,7 @@
                             <var-body-decorations-border-radius-detail>Sezioni, card e avvisi</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menu e finestre</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menu, aiuto e finestre di dialogo</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Icone del titolo</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Etichette e suggerimenti</family-label>
                             <family-control>Controlli</family-control>
@@ -1611,6 +1655,8 @@
                             <zoom>ズーム</zoom>
                             <fit>合わせる</fit>
                             <font-system>システム</font-system>
+                            <display-show>表示</display-show>
+                            <display-hide>非表示</display-hide>
                             <color-scheme>カラースキーム</color-scheme>
                             <domain-text>テキスト</domain-text>
                             <domain-surfaces>背景とサーフェス</domain-surfaces>
@@ -1619,6 +1665,7 @@
                             <domain-feedback>メッセージ</domain-feedback>
                             <domain-typography>タイポグラフィ</domain-typography>
                             <domain-corners>角丸</domain-corners>
+                            <domain-navbar>ナビゲーションバー</domain-navbar>
                             <var-base-color>テキスト</var-base-color>
                             <var-base-strong-color>強調テキスト</var-base-strong-color>
                             <var-base-muted-color>淡いテキスト</var-base-muted-color>
@@ -1648,6 +1695,7 @@
                             <var-body-decorations-border-radius-detail>セクション、カード、アラート</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>メニューとダイアログ</var-floating-border-radius>
                             <var-floating-border-radius-detail>メニュー、ヘルプ、ダイアログ</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>タイトルアイコン</var-navbar-title-icon-display>
                             <family-base>基本</family-base>
                             <family-label>ラベルとヒント</family-label>
                             <family-control>コントロール</family-control>
@@ -1752,6 +1800,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Passend</fit>
                             <font-system>Systeem</font-system>
+                            <display-show>Tonen</display-show>
+                            <display-hide>Verbergen</display-hide>
                             <color-scheme>Kleurenschema</color-scheme>
                             <domain-text>Tekst</domain-text>
                             <domain-surfaces>Achtergronden en vlakken</domain-surfaces>
@@ -1760,6 +1810,7 @@
                             <domain-feedback>Feedback</domain-feedback>
                             <domain-typography>Typografie</domain-typography>
                             <domain-corners>Hoeken</domain-corners>
+                            <domain-navbar>Navigatiebalk</domain-navbar>
                             <var-base-color>Tekst</var-base-color>
                             <var-base-strong-color>Benadrukte tekst</var-base-strong-color>
                             <var-base-muted-color>Gedempte tekst</var-base-muted-color>
@@ -1789,6 +1840,7 @@
                             <var-body-decorations-border-radius-detail>Secties, kaarten en meldingen</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menu's en dialoogvensters</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menu's, help en dialoogvensters</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Titelpictogrammen</var-navbar-title-icon-display>
                             <family-base>Basis</family-base>
                             <family-label>Labels en hints</family-label>
                             <family-control>Besturingselementen</family-control>
@@ -1893,6 +1945,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Tilpass</fit>
                             <font-system>System</font-system>
+                            <display-show>Vis</display-show>
+                            <display-hide>Skjul</display-hide>
                             <color-scheme>Fargemodus</color-scheme>
                             <domain-text>Tekst</domain-text>
                             <domain-surfaces>Bakgrunner og flater</domain-surfaces>
@@ -1901,6 +1955,7 @@
                             <domain-feedback>Tilbakemeldinger</domain-feedback>
                             <domain-typography>Typografi</domain-typography>
                             <domain-corners>Hjørner</domain-corners>
+                            <domain-navbar>Navigasjonslinje</domain-navbar>
                             <var-base-color>Tekst</var-base-color>
                             <var-base-strong-color>Fremhevet tekst</var-base-strong-color>
                             <var-base-muted-color>Dempet tekst</var-base-muted-color>
@@ -1930,6 +1985,7 @@
                             <var-body-decorations-border-radius-detail>Seksjoner, kort og varsler</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menyer og dialogbokser</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menyer, hjelp og dialogbokser</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Tittelikoner</var-navbar-title-icon-display>
                             <family-base>Grunnleggende</family-base>
                             <family-label>Etiketter og hjelpetekster</family-label>
                             <family-control>Kontroller</family-control>
@@ -2034,6 +2090,8 @@
                             <zoom>Powiększenie</zoom>
                             <fit>Dopasuj</fit>
                             <font-system>Systemowa</font-system>
+                            <display-show>Pokaż</display-show>
+                            <display-hide>Ukryj</display-hide>
                             <color-scheme>Schemat kolorów</color-scheme>
                             <domain-text>Tekst</domain-text>
                             <domain-surfaces>Tła i powierzchnie</domain-surfaces>
@@ -2042,6 +2100,7 @@
                             <domain-feedback>Komunikaty</domain-feedback>
                             <domain-typography>Typografia</domain-typography>
                             <domain-corners>Narożniki</domain-corners>
+                            <domain-navbar>Pasek nawigacji</domain-navbar>
                             <var-base-color>Tekst</var-base-color>
                             <var-base-strong-color>Tekst wyróżniony</var-base-strong-color>
                             <var-base-muted-color>Tekst stonowany</var-base-muted-color>
@@ -2071,6 +2130,7 @@
                             <var-body-decorations-border-radius-detail>Sekcje, karty i alerty</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menu i okna dialogowe</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menu, pomoc i okna dialogowe</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Ikony tytułu</var-navbar-title-icon-display>
                             <family-base>Podstawowe</family-base>
                             <family-label>Etykiety i podpowiedzi</family-label>
                             <family-control>Kontrolki</family-control>
@@ -2175,6 +2235,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Ajustar</fit>
                             <font-system>Sistema</font-system>
+                            <display-show>Mostrar</display-show>
+                            <display-hide>Ocultar</display-hide>
                             <color-scheme>Esquema de cores</color-scheme>
                             <domain-text>Texto</domain-text>
                             <domain-surfaces>Fundos e superfícies</domain-surfaces>
@@ -2183,6 +2245,7 @@
                             <domain-feedback>Mensagens</domain-feedback>
                             <domain-typography>Tipografia</domain-typography>
                             <domain-corners>Cantos</domain-corners>
+                            <domain-navbar>Barra de navegação</domain-navbar>
                             <var-base-color>Texto</var-base-color>
                             <var-base-strong-color>Texto intenso</var-base-strong-color>
                             <var-base-muted-color>Texto ténue</var-base-muted-color>
@@ -2212,6 +2275,7 @@
                             <var-body-decorations-border-radius-detail>Secções, cartões e alertas</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menus e diálogos</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menus, ajuda e caixas de diálogo</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Ícones de título</var-navbar-title-icon-display>
                             <family-base>Base</family-base>
                             <family-label>Rótulos e dicas</family-label>
                             <family-control>Controlos</family-control>
@@ -2316,6 +2380,8 @@
                             <zoom>Масштаб</zoom>
                             <fit>По размеру</fit>
                             <font-system>Системный</font-system>
+                            <display-show>Показать</display-show>
+                            <display-hide>Скрыть</display-hide>
                             <color-scheme>Цветовая схема</color-scheme>
                             <domain-text>Текст</domain-text>
                             <domain-surfaces>Фоны и поверхности</domain-surfaces>
@@ -2324,6 +2390,7 @@
                             <domain-feedback>Сообщения</domain-feedback>
                             <domain-typography>Типографика</domain-typography>
                             <domain-corners>Углы</domain-corners>
+                            <domain-navbar>Панель навигации</domain-navbar>
                             <var-base-color>Текст</var-base-color>
                             <var-base-strong-color>Выделенный текст</var-base-strong-color>
                             <var-base-muted-color>Приглушённый текст</var-base-muted-color>
@@ -2353,6 +2420,7 @@
                             <var-body-decorations-border-radius-detail>Разделы, карточки и оповещения</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Меню и диалоги</var-floating-border-radius>
                             <var-floating-border-radius-detail>Меню, помощь и диалоги</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Значки заголовка</var-navbar-title-icon-display>
                             <family-base>Базовые</family-base>
                             <family-label>Подписи и подсказки</family-label>
                             <family-control>Элементы управления</family-control>
@@ -2457,6 +2525,8 @@
                             <zoom>Zoom</zoom>
                             <fit>Anpassa</fit>
                             <font-system>System</font-system>
+                            <display-show>Visa</display-show>
+                            <display-hide>Dölj</display-hide>
                             <color-scheme>Färgschema</color-scheme>
                             <domain-text>Text</domain-text>
                             <domain-surfaces>Bakgrunder och ytor</domain-surfaces>
@@ -2465,6 +2535,7 @@
                             <domain-feedback>Återkoppling</domain-feedback>
                             <domain-typography>Typografi</domain-typography>
                             <domain-corners>Hörn</domain-corners>
+                            <domain-navbar>Navigeringsfält</domain-navbar>
                             <var-base-color>Text</var-base-color>
                             <var-base-strong-color>Framhävd text</var-base-strong-color>
                             <var-base-muted-color>Dämpad text</var-base-muted-color>
@@ -2494,6 +2565,7 @@
                             <var-body-decorations-border-radius-detail>Sektioner, kort och meddelanden</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menyer och dialogrutor</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menyer, hjälp och dialogrutor</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Titelikoner</var-navbar-title-icon-display>
                             <family-base>Bas</family-base>
                             <family-label>Etiketter och ledtexter</family-label>
                             <family-control>Kontroller</family-control>
@@ -2598,6 +2670,8 @@
                             <zoom>Yakınlaştırma</zoom>
                             <fit>Sığdır</fit>
                             <font-system>Sistem</font-system>
+                            <display-show>Göster</display-show>
+                            <display-hide>Gizle</display-hide>
                             <color-scheme>Renk düzeni</color-scheme>
                             <domain-text>Metin</domain-text>
                             <domain-surfaces>Arka planlar ve yüzeyler</domain-surfaces>
@@ -2606,6 +2680,7 @@
                             <domain-feedback>Mesajlar</domain-feedback>
                             <domain-typography>Tipografi</domain-typography>
                             <domain-corners>Köşeler</domain-corners>
+                            <domain-navbar>Gezinme çubuğu</domain-navbar>
                             <var-base-color>Metin</var-base-color>
                             <var-base-strong-color>Belirgin metin</var-base-strong-color>
                             <var-base-muted-color>Soluk metin</var-base-muted-color>
@@ -2635,6 +2710,7 @@
                             <var-body-decorations-border-radius-detail>Bölümler, kartlar ve bildirimler</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>Menüler ve iletişim kutuları</var-floating-border-radius>
                             <var-floating-border-radius-detail>Menüler, yardım ve iletişim kutuları</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>Başlık simgeleri</var-navbar-title-icon-display>
                             <family-base>Temel</family-base>
                             <family-label>Etiketler ve ipuçları</family-label>
                             <family-control>Denetimler</family-control>
@@ -2739,6 +2815,8 @@
                             <zoom>缩放</zoom>
                             <fit>自适应</fit>
                             <font-system>系统</font-system>
+                            <display-show>显示</display-show>
+                            <display-hide>隐藏</display-hide>
                             <color-scheme>配色方案</color-scheme>
                             <domain-text>文本</domain-text>
                             <domain-surfaces>背景与表面</domain-surfaces>
@@ -2747,6 +2825,7 @@
                             <domain-feedback>消息</domain-feedback>
                             <domain-typography>排版</domain-typography>
                             <domain-corners>圆角</domain-corners>
+                            <domain-navbar>导航栏</domain-navbar>
                             <var-base-color>文本</var-base-color>
                             <var-base-strong-color>突出文本</var-base-strong-color>
                             <var-base-muted-color>弱化文本</var-base-muted-color>
@@ -2776,6 +2855,7 @@
                             <var-body-decorations-border-radius-detail>章节、卡片和警示框</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>菜单和对话框</var-floating-border-radius>
                             <var-floating-border-radius-detail>菜单、帮助和对话框</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>标题图标</var-navbar-title-icon-display>
                             <family-base>基础</family-base>
                             <family-label>标签和提示</family-label>
                             <family-control>控件</family-control>
@@ -2880,6 +2960,8 @@
                             <zoom>縮放</zoom>
                             <fit>自動調整</fit>
                             <font-system>系統</font-system>
+                            <display-show>顯示</display-show>
+                            <display-hide>隱藏</display-hide>
                             <color-scheme>配色方案</color-scheme>
                             <domain-text>文字</domain-text>
                             <domain-surfaces>背景與表面</domain-surfaces>
@@ -2888,6 +2970,7 @@
                             <domain-feedback>訊息</domain-feedback>
                             <domain-typography>排版</domain-typography>
                             <domain-corners>圓角</domain-corners>
+                            <domain-navbar>導覽列</domain-navbar>
                             <var-base-color>文字</var-base-color>
                             <var-base-strong-color>突出文字</var-base-strong-color>
                             <var-base-muted-color>弱化文字</var-base-muted-color>
@@ -2917,6 +3000,7 @@
                             <var-body-decorations-border-radius-detail>章節、卡片與警示框</var-body-decorations-border-radius-detail>
                             <var-floating-border-radius>選單與對話方塊</var-floating-border-radius>
                             <var-floating-border-radius-detail>選單、說明與對話方塊</var-floating-border-radius-detail>
+                            <var-navbar-title-icon-display>標題圖示</var-navbar-title-icon-display>
                             <family-base>基礎</family-base>
                             <family-label>標籤與提示</family-label>
                             <family-control>控制項</family-control>
@@ -3551,10 +3635,10 @@
                                                             <xf:label value="replace(normalize-space(tokenize($value, ',')[1]), '^[&quot;''](.*)[&quot;'']$', '$1')"/>
                                                             <xf:value value="$value"/>
                                                         </xf:itemset>
-                                                        <xf:item>
+                                                        <xf:itemset ref="$setting[$kind != 'display']">
                                                             <xf:label value="fr:r('other')"/>
-                                                            <xf:value>~other</xf:value>
-                                                        </xf:item>
+                                                            <xf:value value="'~other'"/>
+                                                        </xf:itemset>
                                                         <!-- Other… shows the field. Choosing the family which the value
                                                              already has changes nothing. Choosing the family of the
                                                              inherited value removes the value of the theme, rather than

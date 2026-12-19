@@ -735,17 +735,18 @@ class StyleVariablesTest
     }
 
     // The theme editor shows the main variables first, with a control for their kind
-    it("must list 26 main variables, in known domains, which both built-in themes declare with a value of their kind, and a dark value for colors") {
+    it("must list 27 main variables, in known domains, which both built-in themes declare with a value of their kind, and a dark value for colors") {
 
       val Kinds = Map(
-        StyleVariables.ColorKind  -> """#[0-9a-fA-F]{3,8}|[a-z]+|(rgb|rgba|hsl|hsla|oklch|oklab|color-mix)\(.*\)""".r,
-        StyleVariables.LengthKind -> """0|[0-9]+(\.[0-9]+)?(px|em)""".r,
-        StyleVariables.FontKind   -> """[^()]*[A-Za-z][^()]*""".r,
-        StyleVariables.WeightKind -> """normal|bold|[1-9]00""".r
+        StyleVariables.ColorKind   -> """#[0-9a-fA-F]{3,8}|[a-z]+|(rgb|rgba|hsl|hsla|oklch|oklab|color-mix)\(.*\)""".r,
+        StyleVariables.LengthKind  -> """0|[0-9]+(\.[0-9]+)?(px|em)""".r,
+        StyleVariables.FontKind    -> """[^()]*[A-Za-z][^()]*""".r,
+        StyleVariables.WeightKind  -> """normal|bold|[1-9]00""".r,
+        StyleVariables.DisplayKind -> """block|none""".r
       )
 
-      assert(StyleVariables.MainVariables.size == 26)
-      assert(StyleVariables.MainVariables.map(_.name).distinct.size == 26)
+      assert(StyleVariables.MainVariables.size == 27)
+      assert(StyleVariables.MainVariables.map(_.name).distinct.size == 27)
       assert(StyleVariables.MainVariables.forall(v => StyleVariables.MainDomains.contains(v.domain) && Kinds.contains(v.kind)))
 
       for (theme <- List("2025", "2026")) {
@@ -764,7 +765,7 @@ class StyleVariablesTest
 
     it("must give the theme editor the main variables with the number of variables which follow them, and the variables which a variable follows") {
       val main = FormRunnerConfiguration.styleThemeVariables("2026") / "main" / "domain" / "variable"
-      assert(main.size == 26)
+      assert(main.size == 27)
       def followers(name: String) = main.find(_.attValue("name") == name).get.attValue("followers").toInt
       // The variables which follow the accent include the primary button, and the checked boxes through it
       val follows2026     = StyleVariables.themeVariablesForPath("/apps/fr/themes/2026/theme.css").get.follows

@@ -201,12 +201,13 @@ object StyleVariables {
   // labels from its resources. The names of the variables added in 2026 may still change: they are listed only here.
   case class MainVariable(name: String, domain: String, kind: String)
 
-  val ColorKind  = "color"
-  val LengthKind = "length"
-  val FontKind   = "font"
-  val WeightKind = "weight"
+  val ColorKind   = "color"
+  val LengthKind  = "length"
+  val FontKind    = "font"
+  val WeightKind  = "weight"
+  val DisplayKind = "display"
 
-  val MainDomains: List[String] = List("text", "surfaces", "borders", "accent", "feedback", "typography", "corners")
+  val MainDomains: List[String] = List("text", "surfaces", "borders", "accent", "feedback", "typography", "corners", "navbar")
 
   val MainVariables: List[MainVariable] = List(
     MainVariable("base-color",                         "text",       ColorKind),
@@ -234,7 +235,8 @@ object StyleVariables {
     MainVariable("control-border-radius",              "corners",    LengthKind),
     MainVariable("button-border-radius",               "corners",    LengthKind),
     MainVariable("body-decorations-border-radius",     "corners",    LengthKind),
-    MainVariable("floating-border-radius",             "corners",    LengthKind)
+    MainVariable("floating-border-radius",             "corners",    LengthKind),
+    MainVariable("navbar-title-icon-display",          "navbar",     DisplayKind)
   )
 
   // Families of variables, for the theme editor. A name belongs to the first known family with a prefix which is the

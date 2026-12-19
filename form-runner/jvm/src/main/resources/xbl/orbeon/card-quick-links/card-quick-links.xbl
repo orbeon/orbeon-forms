@@ -176,7 +176,7 @@
                         <xf:var
                             name="icon-src"
                             value="
-                                if      ($link-id = 'form-builder-new')     then '/apps/fr/style/images/orbeon/crane.svg'
+                                if      ($link-id = 'form-builder-new')     then '/apps/fr/style/images/orbeon/form-builder.svg'
                                 else if ($link-id = 'form-builder-summary') then '/apps/fr/style/images/orbeon/library.svg'
                                 else if ($link-id = 'published-forms')      then '/apps/fr/style/images/orbeon/book.svg'
                                 else if ($link-id = 'forms-admin')          then '/apps/fr/style/images/orbeon/cogwheels.svg'

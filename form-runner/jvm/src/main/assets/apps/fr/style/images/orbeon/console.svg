@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 13 38 38" width="38" height="38">
+  <style>
+    .glyph { stroke: #1043a8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .glyph { stroke: #8bb2f5; }
+    }
+  </style>
+  <g class="glyph" transform="translate(16, 16)">
+    <path d="M 4.2 23.5 A 13 13 0 1 1 27.8 23.5"/>
+    <circle cx="16" cy="19" r="2.5"/>
+    <line x1="17.8" y1="17.2" x2="23.5" y2="11.5"/>
+    <line x1="6" y1="27.5" x2="26" y2="27.5"/>
+  </g>
+</svg>

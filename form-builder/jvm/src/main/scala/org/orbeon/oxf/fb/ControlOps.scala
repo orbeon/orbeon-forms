@@ -20,6 +20,7 @@ import org.orbeon.oxf.fb.XMLNames.*
 import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.NodeInfoCell.*
 import org.orbeon.oxf.fr.XMLNames.*
+import org.orbeon.oxf.fr.pdf.PdfHeaderFooterXML
 import org.orbeon.oxf.fr.{Cell, FormRunner, FormRunnerRename, FormRunnerTemplatesOps, Names}
 import org.orbeon.oxf.util.ContentTypes.HtmlContentType
 import org.orbeon.oxf.util.CoreUtils.*
@@ -971,6 +972,30 @@ trait ControlOps extends ResourcesOps {
     // https://github.com/orbeon/orbeon-forms/issues/6897
     locally {
       (emailTemplates / "enable-if-true").foreach(renameNodeContent(_, avt = false))
+    }
+
+    // Update PDF header/footer control references and formulas in form metadata
+    // https://github.com/orbeon/orbeon-forms/issues/5660
+    locally {
+      val pdfHeaderFooters = ctx.metadataRootElemOpt.toList / PdfHeaderFooterXML.RootElemName
+
+      for (paramElem <- pdfHeaderFooters / "parameters" / "param") {
+        paramElem.attValueOpt("type").flatMap(_.trimAllToOpt) match {
+          case Some("control-value") =>
+            (paramElem /@ "control-name")
+              .filter(_.stringValue == oldName)
+              .foreach(updateNode(newName))
+          case Some("formula") =>
+            (paramElem /@ "value").find(_.stringValue.nonAllBlank) match {
+              case Some(valueAtt) => renameNodeContent(valueAtt, avt = false)
+              case None           => renameNodeContent(paramElem, avt = false)
+            }
+          case _ =>
+        }
+      }
+
+      (pdfHeaderFooters / "pages" / * / * / * /@ "visible")
+        .foreach(renameNodeContent(_, avt = false))
     }
 
     // Update Summary control column ordering in form metadata

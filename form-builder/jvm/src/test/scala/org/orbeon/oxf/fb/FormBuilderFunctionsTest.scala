@@ -1214,4 +1214,80 @@ class FormBuilderFunctionsTest
       }
     }
   }
+
+  describe("PDF header/footer control reference renaming (#5660)") {
+
+    it("must rename control references in `<pdf-header-footer>` parameters and cell visibility formulas") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+
+        val pdfHeaderFooterElem: NodeInfo =
+          <pdf-header-footer>
+            <pages>
+              <all>
+                <header>
+                  <right visible={s"xxf:non-blank($$$Control1)"}>
+                    <value>Order {{$ord-num}} ({{$summary}})</value>
+                  </right>
+                </header>
+                <footer>
+                  <left visible={s"fr:control-string-value('$Control1', false()) != ''"}>
+                    <value>{{$legacy-formula}}</value>
+                  </left>
+                </footer>
+              </all>
+            </pages>
+            <parameters>
+              <param name="ord-num"        type="control-value" control-name={Control1}/>
+              <param name="other-ctrl"     type="control-value" control-name="untouched-control"/>
+              <param name="summary"        type="formula"       value={s"concat('Ref: ', $$$Control1, ' / ', fr:control-string-value('$Control1', false()))"}/>
+              <param name="legacy-formula" type="formula">{s"upper-case($$$Control1)"}</param>
+            </parameters>
+          </pdf-header-footer>
+
+        insert(into = List(ctx.metadataRootElem), origin = List(pdfHeaderFooterElem))
+
+        FormBuilder.renameControlIfNeeded(Control1, "order-number")
+
+        val updatedPdf = (ctx.metadataRootElem / "pdf-header-footer").head
+
+        assert(
+          (updatedPdf / "parameters" / "param")
+            .find(_.attValueOpt("name").contains("ord-num"))
+            .flatMap(_.attValueOpt("control-name"))
+            .contains("order-number")
+        )
+        assert(
+          (updatedPdf / "parameters" / "param")
+            .find(_.attValueOpt("name").contains("other-ctrl"))
+            .flatMap(_.attValueOpt("control-name"))
+            .contains("untouched-control")
+        )
+        assert(
+          (updatedPdf / "parameters" / "param")
+            .find(_.attValueOpt("name").contains("summary"))
+            .flatMap(_.attValueOpt("value"))
+            .contains("concat('Ref: ', $order-number, ' / ', fr:control-string-value('order-number', false()))")
+        )
+        assert(
+          (updatedPdf / "parameters" / "param")
+            .find(_.attValueOpt("name").contains("legacy-formula"))
+            .map(_.stringValue)
+            .contains("upper-case($order-number)")
+        )
+        assert(
+          (updatedPdf / "pages" / "all" / "header" / "right" /@ "visible").stringValue == "xxf:non-blank($order-number)"
+        )
+        assert(
+          (updatedPdf / "pages" / "all" / "footer" / "left" /@ "visible").stringValue == "fr:control-string-value('order-number', false()) != ''"
+        )
+        assert(
+          (updatedPdf / "pages" / "all" / "header" / "right" / "value").stringValue == "Order {$ord-num} ({$summary})"
+        )
+
+        // Form Checker reports only the intentionally nonexistent `untouched-control`
+        val issues = FormDefinitionValidator.validateFormDefinition(ctx.formDefinitionRootElem)
+        assert(issues == List(ValidationIssue.UnresolvedControlReference(None, "pdf-header-footer:param:other-ctrl", "untouched-control")))
+      }
+    }
+  }
 }
